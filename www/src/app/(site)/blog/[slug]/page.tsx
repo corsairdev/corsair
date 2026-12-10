@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { BlogProse } from '@/components/blog/blog-prose';
 import type { BlogPost } from '@/lib/blog';
 import { formatPostDate, getAllSlugs, getPostBySlug } from '@/lib/blog';
+import { blogMarkdownPath } from '@/lib/blog-markdown';
 import {
 	buildBlogPostJsonLd,
 	faqsVisibleInBody,
@@ -60,6 +61,7 @@ export async function generateMetadata({
 		description,
 		alternates: {
 			canonical: `/blog/${post.slug}`,
+			types: { 'text/markdown': blogMarkdownPath(post.slug) },
 		},
 		openGraph: {
 			title,

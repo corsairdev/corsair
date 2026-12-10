@@ -1,0 +1,110 @@
+---
+title: "Phrase Strings API: Project Notes"
+sidebarTitle: "Project Notes"
+description: "Phrase Strings API reference for Project Notes: 3 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`projectNotes.delete`
+
+Deletes the note associated with a project. This operation is idempotent — it succeeds silently even when no note exists. The note is resolved against the main project — branch projects delete the main project's note. Requires manage permissions on the project and the `write` OAuth scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.projectNotes.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | Branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectNotes.get`
+
+Returns the Markdown-formatted note attached to a project. The note is resolved against the main project — branch projects return the main project's note. Returns 404 when no note has been created yet. Requires the `read` OAuth scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.projectNotes.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | Branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique code identifying the note. |
+| `body` | `string \| null` | No | Markdown-formatted content of the note (max 65,535 characters). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`projectNotes.update`
+
+Creates or updates the Markdown-formatted note for a project. If a note already exists it is updated in place; otherwise a new note is created. The note is stored on the main project — branch projects write to the main project's note. `body` is required. Requires manage permissions on the project and the `write` OAuth scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.projectNotes.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', body: '## Project context\n\nThis project contains all marketing strings.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | Branch to use |
+| `body` | `string` | Yes | Markdown content for the project note (max 65,535 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique code identifying the note. |
+| `body` | `string \| null` | No | Markdown-formatted content of the note (max 65,535 characters). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

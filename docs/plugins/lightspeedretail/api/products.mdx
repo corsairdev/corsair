@@ -1,0 +1,1361 @@
+---
+title: "Lightspeed Retail API: Products"
+sidebarTitle: "Products"
+description: "Lightspeed Retail API reference for Products: 9 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGenerateProductCodes
+
+`products.createGenerateProductCodes`
+
+Generate product codes. Lightspeed Retail POST /api/2026-10/products/generate_product_codes.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.products.createGenerateProductCodes({
+	codes: [{ count: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `codes` | `object[]` | Yes | Array of code generation specifications. Maximum total of 200 codes across all items. |
+
+<AccordionGroup>
+<Accordion title="codes full type">
+
+```text
+{
+  count: number,
+  prefix?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  codes?: string[] | null,
+  prefix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createImages
+
+`products.createImages`
+
+Add image to product. Lightspeed Retail POST /api/2026-10/products/&#123;id&#125;/images.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.products.createImages({ id: 'doc_8f2k1x9q', type: 'REDEMPTION', value: 'tony@starkinc.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+| `type` | `string` | Yes | Type of image |
+| `value` | `string` | Yes | Image value/URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family_id` | `string \| null` | No | ID of the product family (present when adding to a family) |
+| `id` | `string \| null` | No | ID of the newly created image |
+| `position` | `number \| null` | No | The image's position/sequence number |
+| `product_id` | `string \| null` | No | ID of the product (present when adding to a product) |
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete product. Lightspeed Retail DELETE /api/2026-10/products/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.products.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteImages
+
+`products.deleteImages`
+
+Delete product image. Lightspeed Retail DELETE /api/2026-10/products/&#123;id&#125;/images/&#123;image_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.products.deleteImages({ id: 'doc_8f2k1x9q', image_id: '1e702d2e-7781-5ad8-b178-17d9d4ddc248' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+| `image_id` | `string` | Yes | An image ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get product by ID. Lightspeed Retail GET /api/2026-10/products/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.products.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+| `includes[]` | `(families \| brands \| categories \| suppliers \| tags \| variant_attributes \| customizations \| composite_components)[]` | No | Side-load related entities. Repeat `includes[]` for each value. Note: brands, categories, suppliers, tags, variant_attributes, and customizations require 'families' to also be included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `includes` | `object \| null` | No | Optional side-loaded related entities. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_code?: {
+    purchase?: string | null | null,
+    sale?: string | null | null
+  } | null,
+  active?: {
+    ecwid?: boolean | null,
+    in_store?: boolean | null
+  } | null,
+  codes?: {
+    code?: string | null,
+    created_at?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  family_id?: string | null,
+  id?: string | null,
+  images?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    sizes?: {
+      original?: string | null,
+      raw?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null,
+    updated_at?: string | null,
+    url?: string | null
+  }[] | null | null,
+  measurements?: {
+    dimensions_height?: number | null | null,
+    dimensions_length?: number | null | null,
+    dimensions_unit?: string | null | null,
+    dimensions_width?: number | null | null,
+    weight?: number | null | null,
+    weight_unit?: string | null | null
+  } | null,
+  outlet_taxes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    outlet_default_tax_id?: string | null,
+    outlet_id?: string | null,
+    tax_id?: string | null | null,
+    updated_at?: string | null
+  }[] | null,
+  packaging?: {
+    amount?: number | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    inner_pack_product_id?: string | null,
+    outer_pack_product_id?: string | null,
+    updated_at?: string | null
+  }[] | null | null,
+  prices?: {
+    loyalty_amount?: string | null | null,
+    price_excluding_tax?: string | null,
+    price_including_tax?: string | null | null,
+    tax?: string | null | null
+  } | null,
+  sequence?: number | null,
+  sku?: string | null,
+  source?: {
+    id?: string | null | null,
+    source?: string | null,
+    variant_id?: string | null | null
+  } | null,
+  suppliers?: {
+    code?: string | null | null,
+    id?: string | null,
+    price?: number | null | null,
+    supplier_id?: string | null | null
+  }[] | null | null,
+  updated_at?: string | null,
+  variant_attributes?: string[] | null | null,
+  variant_name?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  brands?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  categories?: {
+    category_path?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    leaf_category?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  composite_components?: {
+    account_code?: {
+      purchase?: string | null | null,
+      sale?: string | null | null
+    } | null,
+    active?: {
+      ecwid?: boolean | null,
+      in_store?: boolean | null
+    } | null,
+    codes?: {
+      code?: string | null,
+      created_at?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    family_id?: string | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null | null,
+    measurements?: {
+      dimensions_height?: number | null | null,
+      dimensions_length?: number | null | null,
+      dimensions_unit?: string | null | null,
+      dimensions_width?: number | null | null,
+      weight?: number | null | null,
+      weight_unit?: string | null | null
+    } | null,
+    outlet_taxes?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      outlet_default_tax_id?: string | null,
+      outlet_id?: string | null,
+      tax_id?: string | null | null,
+      updated_at?: string | null
+    }[] | null,
+    packaging?: {
+      amount?: number | null,
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      inner_pack_product_id?: string | null,
+      outer_pack_product_id?: string | null,
+      updated_at?: string | null
+    }[] | null | null,
+    prices?: {
+      loyalty_amount?: string | null | null,
+      price_excluding_tax?: string | null,
+      price_including_tax?: string | null | null,
+      tax?: string | null | null
+    } | null,
+    sequence?: number | null,
+    sku?: string | null,
+    source?: {
+      id?: string | null | null,
+      source?: string | null,
+      variant_id?: string | null | null
+    } | null,
+    suppliers?: {
+      code?: string | null | null,
+      id?: string | null,
+      price?: number | null | null,
+      supplier_id?: string | null | null
+    }[] | null | null,
+    updated_at?: string | null,
+    variant_attributes?: string[] | null | null,
+    variant_name?: string | null,
+    version?: number | null
+  }[] | null,
+  customizations?: {
+    field_type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    required?: boolean | null
+  }[] | null,
+  product_families?: {
+    brand_id?: string | null | null,
+    category_id?: string | null | null,
+    classification?: string | null,
+    composite_components?: {
+      product_id?: string | null,
+      quantity?: number | null
+    }[] | null | null,
+    created_at?: string | null,
+    customization_ids?: string[] | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    family_count?: number | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null,
+    name?: string | null,
+    tag_ids?: string[] | null | null,
+    track_inventory?: boolean | null,
+    updated_at?: string | null,
+    variant_attribute_ids?: string[] | null | null
+  }[] | null,
+  suppliers?: {
+    created_at?: string | null,
+    default_markup?: number | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  tags?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  variant_attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products. Lightspeed Retail GET /api/2026-10/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `sku` | `string` | No | Load a product by one of its SKUs. All other query params are ignored if provided. |
+| `includes[]` | `(families \| brands \| categories \| suppliers \| tags \| variant_attributes \| customizations \| composite_components)[]` | No | Side-load related entities. Repeat `includes[]` for each value. Note: brands, categories, suppliers, tags, variant_attributes, and customizations require 'families' to also be included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of product objects. |
+| `includes` | `object \| null` | No | Optional side-loaded related entities. |
+| `version` | `object \| null` | No | An object containing the highest and lowest version numbers for all items of the returned collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_code?: {
+    purchase?: string | null | null,
+    sale?: string | null | null
+  } | null,
+  active?: {
+    ecwid?: boolean | null,
+    in_store?: boolean | null
+  } | null,
+  codes?: {
+    code?: string | null,
+    created_at?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  family_id?: string | null,
+  id?: string | null,
+  images?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    sizes?: {
+      original?: string | null,
+      raw?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null,
+    updated_at?: string | null,
+    url?: string | null
+  }[] | null | null,
+  measurements?: {
+    dimensions_height?: number | null | null,
+    dimensions_length?: number | null | null,
+    dimensions_unit?: string | null | null,
+    dimensions_width?: number | null | null,
+    weight?: number | null | null,
+    weight_unit?: string | null | null
+  } | null,
+  outlet_taxes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    outlet_default_tax_id?: string | null,
+    outlet_id?: string | null,
+    tax_id?: string | null | null,
+    updated_at?: string | null
+  }[] | null,
+  packaging?: {
+    amount?: number | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    inner_pack_product_id?: string | null,
+    outer_pack_product_id?: string | null,
+    updated_at?: string | null
+  }[] | null | null,
+  prices?: {
+    loyalty_amount?: string | null | null,
+    price_excluding_tax?: string | null,
+    price_including_tax?: string | null | null,
+    tax?: string | null | null
+  } | null,
+  sequence?: number | null,
+  sku?: string | null,
+  source?: {
+    id?: string | null | null,
+    source?: string | null,
+    variant_id?: string | null | null
+  } | null,
+  suppliers?: {
+    code?: string | null | null,
+    id?: string | null,
+    price?: number | null | null,
+    supplier_id?: string | null | null
+  }[] | null | null,
+  updated_at?: string | null,
+  variant_attributes?: string[] | null | null,
+  variant_name?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  brands?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  categories?: {
+    category_path?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    leaf_category?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  composite_components?: {
+    account_code?: {
+      purchase?: string | null | null,
+      sale?: string | null | null
+    } | null,
+    active?: {
+      ecwid?: boolean | null,
+      in_store?: boolean | null
+    } | null,
+    codes?: {
+      code?: string | null,
+      created_at?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    family_id?: string | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null | null,
+    measurements?: {
+      dimensions_height?: number | null | null,
+      dimensions_length?: number | null | null,
+      dimensions_unit?: string | null | null,
+      dimensions_width?: number | null | null,
+      weight?: number | null | null,
+      weight_unit?: string | null | null
+    } | null,
+    outlet_taxes?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      outlet_default_tax_id?: string | null,
+      outlet_id?: string | null,
+      tax_id?: string | null | null,
+      updated_at?: string | null
+    }[] | null,
+    packaging?: {
+      amount?: number | null,
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      inner_pack_product_id?: string | null,
+      outer_pack_product_id?: string | null,
+      updated_at?: string | null
+    }[] | null | null,
+    prices?: {
+      loyalty_amount?: string | null | null,
+      price_excluding_tax?: string | null,
+      price_including_tax?: string | null | null,
+      tax?: string | null | null
+    } | null,
+    sequence?: number | null,
+    sku?: string | null,
+    source?: {
+      id?: string | null | null,
+      source?: string | null,
+      variant_id?: string | null | null
+    } | null,
+    suppliers?: {
+      code?: string | null | null,
+      id?: string | null,
+      price?: number | null | null,
+      supplier_id?: string | null | null
+    }[] | null | null,
+    updated_at?: string | null,
+    variant_attributes?: string[] | null | null,
+    variant_name?: string | null,
+    version?: number | null
+  }[] | null,
+  customizations?: {
+    field_type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    required?: boolean | null
+  }[] | null,
+  product_families?: {
+    brand_id?: string | null | null,
+    category_id?: string | null | null,
+    classification?: string | null,
+    composite_components?: {
+      product_id?: string | null,
+      quantity?: number | null
+    }[] | null | null,
+    created_at?: string | null,
+    customization_ids?: string[] | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    family_count?: number | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null,
+    name?: string | null,
+    tag_ids?: string[] | null | null,
+    track_inventory?: boolean | null,
+    updated_at?: string | null,
+    variant_attribute_ids?: string[] | null | null
+  }[] | null,
+  suppliers?: {
+    created_at?: string | null,
+    default_markup?: number | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  tags?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  variant_attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null,
+  min?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFamily
+
+`products.listFamily`
+
+Get product family by product ID. Lightspeed Retail GET /api/2026-10/products/&#123;id&#125;/family.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.products.listFamily({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+| `includes[]` | `(families \| brands \| categories \| suppliers \| tags \| variant_attributes \| customizations \| composite_components)[]` | No | Side-load related entities. Repeat `includes[]` for each value. Note: brands, categories, suppliers, tags, variant_attributes, and customizations require 'families' to also be included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `includes` | `object \| null` | No | Optional related entities included in the response |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_id?: string | null | null,
+  category_id?: string | null | null,
+  classification?: string | null,
+  composite_components?: {
+    product_id?: string | null,
+    quantity?: number | null
+  }[] | null | null,
+  created_at?: string | null,
+  customization_ids?: string[] | null,
+  deleted_at?: string | null | null,
+  description?: string | null | null,
+  family_count?: number | null,
+  id?: string | null,
+  images?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    sizes?: {
+      original?: string | null,
+      raw?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null,
+    updated_at?: string | null,
+    url?: string | null
+  }[] | null,
+  name?: string | null,
+  products?: {
+    account_code?: {
+      purchase?: string | null | null,
+      sale?: string | null | null
+    } | null,
+    active?: {
+      ecwid?: boolean | null,
+      in_store?: boolean | null
+    } | null,
+    codes?: {
+      code?: string | null,
+      created_at?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    family_id?: string | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null | null,
+    measurements?: {
+      dimensions_height?: number | null | null,
+      dimensions_length?: number | null | null,
+      dimensions_unit?: string | null | null,
+      dimensions_width?: number | null | null,
+      weight?: number | null | null,
+      weight_unit?: string | null | null
+    } | null,
+    outlet_taxes?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      outlet_default_tax_id?: string | null,
+      outlet_id?: string | null,
+      tax_id?: string | null | null,
+      updated_at?: string | null
+    }[] | null,
+    packaging?: {
+      amount?: number | null,
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      inner_pack_product_id?: string | null,
+      outer_pack_product_id?: string | null,
+      updated_at?: string | null
+    }[] | null | null,
+    prices?: {
+      loyalty_amount?: string | null | null,
+      price_excluding_tax?: string | null,
+      price_including_tax?: string | null | null,
+      tax?: string | null | null
+    } | null,
+    sequence?: number | null,
+    sku?: string | null,
+    source?: {
+      id?: string | null | null,
+      source?: string | null,
+      variant_id?: string | null | null
+    } | null,
+    suppliers?: {
+      code?: string | null | null,
+      id?: string | null,
+      price?: number | null | null,
+      supplier_id?: string | null | null
+    }[] | null | null,
+    updated_at?: string | null,
+    variant_attributes?: string[] | null | null,
+    variant_name?: string | null,
+    version?: number | null
+  }[] | null,
+  tag_ids?: string[] | null | null,
+  track_inventory?: boolean | null,
+  updated_at?: string | null,
+  variant_attribute_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  brands?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  categories?: {
+    category_path?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    leaf_category?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  composite_components?: {
+    account_code?: {
+      purchase?: string | null | null,
+      sale?: string | null | null
+    } | null,
+    active?: {
+      ecwid?: boolean | null,
+      in_store?: boolean | null
+    } | null,
+    codes?: {
+      code?: string | null,
+      created_at?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    family_id?: string | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null | null,
+    measurements?: {
+      dimensions_height?: number | null | null,
+      dimensions_length?: number | null | null,
+      dimensions_unit?: string | null | null,
+      dimensions_width?: number | null | null,
+      weight?: number | null | null,
+      weight_unit?: string | null | null
+    } | null,
+    outlet_taxes?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      outlet_default_tax_id?: string | null,
+      outlet_id?: string | null,
+      tax_id?: string | null | null,
+      updated_at?: string | null
+    }[] | null,
+    packaging?: {
+      amount?: number | null,
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      inner_pack_product_id?: string | null,
+      outer_pack_product_id?: string | null,
+      updated_at?: string | null
+    }[] | null | null,
+    prices?: {
+      loyalty_amount?: string | null | null,
+      price_excluding_tax?: string | null,
+      price_including_tax?: string | null | null,
+      tax?: string | null | null
+    } | null,
+    sequence?: number | null,
+    sku?: string | null,
+    source?: {
+      id?: string | null | null,
+      source?: string | null,
+      variant_id?: string | null | null
+    } | null,
+    suppliers?: {
+      code?: string | null | null,
+      id?: string | null,
+      price?: number | null | null,
+      supplier_id?: string | null | null
+    }[] | null | null,
+    updated_at?: string | null,
+    variant_attributes?: string[] | null | null,
+    variant_name?: string | null,
+    version?: number | null
+  }[] | null,
+  customizations?: {
+    field_type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    required?: boolean | null
+  }[] | null,
+  product_families?: {
+    brand_id?: string | null | null,
+    category_id?: string | null | null,
+    classification?: string | null,
+    composite_components?: {
+      product_id?: string | null,
+      quantity?: number | null
+    }[] | null | null,
+    created_at?: string | null,
+    customization_ids?: string[] | null,
+    deleted_at?: string | null | null,
+    description?: string | null | null,
+    family_count?: number | null,
+    id?: string | null,
+    images?: {
+      created_at?: string | null,
+      deleted_at?: string | null | null,
+      id?: string | null,
+      sizes?: {
+        original?: string | null,
+        raw?: string | null,
+        sl?: string | null,
+        sm?: string | null,
+        ss?: string | null,
+        st?: string | null,
+        standard?: string | null,
+        thumb?: string | null
+      } | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null,
+    name?: string | null,
+    tag_ids?: string[] | null | null,
+    track_inventory?: boolean | null,
+    updated_at?: string | null,
+    variant_attribute_ids?: string[] | null | null
+  }[] | null,
+  suppliers?: {
+    created_at?: string | null,
+    default_markup?: number | null,
+    deleted_at?: string | null | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  tags?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  variant_attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPriceBookProducts
+
+`products.listPriceBookProducts`
+
+Get a list of price books the given product is in. Lightspeed Retail GET /api/2026-10/products/&#123;id&#125;/price_book_products.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.products.listPriceBookProducts({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The product id to find in the Price Books |
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `before` | `number` | No | The upper limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `deleted` | `boolean` | No | Include (true) or exclude (false) deleted price book products. Default value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Price Book objects wrapped in a top level `data` object. |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment?: number | null | null,
+  adjustment_type?: string | null,
+  created_at?: string | null | null,
+  default_display_price?: number | null,
+  deleted_at?: string | null | null,
+  discount?: number | null | null,
+  id?: string | null,
+  loyalty_value?: number | null | null,
+  max_units?: number | null | null,
+  min_units?: number | null | null,
+  price?: number | null,
+  price_book_id?: string | null,
+  product_id?: string | null,
+  retail_tax?: number | null,
+  rounding?: string | null,
+  tax_id?: string | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null | null,
+  min?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Update product. Lightspeed Retail PATCH /api/2026-10/products/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.products.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A product ID |
+| `account_code` | `object` | No | Account codes for this product |
+| `active` | `object` | No | Product active status |
+| `codes` | `object[] \| null` | No | Replace product codes. Set to null to clear all codes. |
+| `measurements` | `object \| null` | No | Product measurements. Individual fields set to null are cleared. |
+| `outlet_inventories` | `object[] \| null` | No | Update outlet-specific inventory settings. |
+| `outlet_taxes` | `object[] \| null` | No | Replace outlet tax overrides. Set to null to clear. |
+| `packaging` | `object[] \| null` | No | Replace packaging relationships. Set to null to clear. |
+| `prices` | `object` | No | — |
+| `suppliers` | `object[] \| null` | No | Replace supplier associations. Set to null to clear. |
+| `tax_category` | `string` | No | Avalara tax code (non-negative integer as string). Omit to leave unchanged. Set to empty string or "0" to clear. Null is not allowed. |
+| `tax_id` | `string \| null` | No | ID of the tax rate to apply to this product. Set to null to clear. |
+| `variant_attributes` | `string[] \| null` | No | Variant attribute values (e.g., ["Small", "Red"]). Set to null to clear. |
+
+<AccordionGroup>
+<Accordion title="account_code full type">
+
+```text
+{
+  purchase?: string | null,
+  sale?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="active full type">
+
+```text
+{
+  ecwid?: boolean,
+  in_store?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="codes full type">
+
+```text
+{
+  code: string,
+  type: CUSTOM | EAN | ISBN | ITF | JAN | UPC
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dimensions_height?: number | null,
+  dimensions_length?: number | null,
+  dimensions_unit?: IN | CM | MM | YD | null,
+  dimensions_width?: number | null,
+  weight?: number | null,
+  weight_unit?: CT | G | OZ | LB | KG | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outlet_inventories full type">
+
+```text
+{
+  current_amount?: number | null,
+  outlet_id: string,
+  reorder_amount?: number | null,
+  reorder_method?: FIXED | MIN_MAX | null,
+  reorder_point?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outlet_taxes full type">
+
+```text
+{
+  outlet_id: string,
+  tax_id: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packaging full type">
+
+```text
+{
+  amount: number,
+  inner_pack_product_sku: string,
+  outer_pack_product_sku: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  loyalty_amount?: string | null,
+  price_excluding_tax?: string | null,
+  price_including_tax?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="suppliers full type">
+
+```text
+{
+  code?: string | null,
+  price?: number | null,
+  supplier_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

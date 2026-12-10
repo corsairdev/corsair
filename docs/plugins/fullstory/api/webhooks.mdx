@@ -1,0 +1,384 @@
+---
+title: "Fullstory API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Fullstory API reference for Webhooks: 8 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create Endpoint (POST /webhooks/v1/endpoints).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The URL that will receive the webhook events. |
+| `event_types` | `object[]` | No | The types of events that this endpoint should receive. This is an array of objects; each object has an `eventName` property indicating the kind of event. The object may also have a `subcategory` property: some kinds of events require a subcategory. |
+| `secret` | `string` | No | The shared secret that will be used to sign the events, so that the endpoint can [authenticate Fullstory](/overview#authentication-with-the-shared-secret). |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  event_name?: string,
+  subcategory?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique ID for the endpoint |
+| `created` | `string \| null` | No | The time when the endpoint was created |
+| `modified` | `string \| null` | No | The time when the endpoint was last modified |
+| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
+| `url` | `string \| null` | No | The destination URL of this endpoint |
+| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  event_name?: string | null,
+  subcategory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete Endpoint (DELETE /webhooks/v1/endpoints/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fullstory.api.webhooks.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get Endpoint (GET /webhooks/v1/endpoints/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.webhooks.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique ID for the endpoint |
+| `created` | `string \| null` | No | The time when the endpoint was created |
+| `modified` | `string \| null` | No | The time when the endpoint was last modified |
+| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
+| `url` | `string \| null` | No | The destination URL of this endpoint |
+| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  event_name?: string | null,
+  subcategory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSampleData
+
+`webhooks.getSampleData`
+
+Get Sample Data (GET /webhooks/v1/event-types/&#123;event_name&#125;/sample).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.webhooks.getSampleData({ event_name: 'note.created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string` | Yes | — |
+| `subcategory` | `string` | No | — |
+| `version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Endpoints (GET /webhooks/v1/endpoints).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_token` | `string` | No | Optional pagination token, for retrieving further results after a previous page request. |
+| `limit` | `number` | No | Optional limit to the number of endpoints returned. If not specified, the max (100) endpoints are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | The list of endpoints, up to the limit. |
+| `next_pagination_token` | `string \| null` | No | If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  enabled?: boolean | null,
+  url?: string | null,
+  event_types?: {
+    event_name?: string | null,
+    subcategory?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventSubcategories
+
+`webhooks.listEventSubcategories`
+
+List Event Subcategories.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.webhooks.listEventSubcategories({ event_name: 'note.created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `string` | Yes | The name of an event type that has subcategories, as returned by the [List Event Types](../list-event-types) API. |
+| `pagination_token` | `string` | No | Optional pagination token, for retrieving further results after a previous page request. |
+| `limit` | `number` | No | Optional limit to the number of values returned. If not specified, the max (1000) values are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subcategory_defs` | `object[] \| null` | No | The list of subcategory definitions, up to the requested limit. |
+| `next_pagination_token` | `string \| null` | No | If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results. |
+
+<AccordionGroup>
+<Accordion title="subcategory_defs full type">
+
+```text
+{
+  subcategory?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+List Event Types (GET /webhooks/v1/event-types).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_defs` | `object[] \| null` | No | The list of event type definitions, up to the requested limit. |
+
+<AccordionGroup>
+<Accordion title="event_defs full type">
+
+```text
+{
+  event_name?: string | null,
+  display_name?: string | null,
+  has_subcategories?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update Endpoint (POST /webhooks/v1/endpoints/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.webhooks.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the endpoint that is returned by the [Create Endpoint](../create-endpoint) or the [List Endpoints](../list-endpoints) API. |
+| `disabled` | `boolean` | No | If present and true, the given endpoint will be disabled and stop receiving events. Otherwise, the given endpoint will be enabled. |
+| `event_types` | `object[]` | No | The new set of event types that the endpoint should receive. If absent or an empty list, the set of events will not be changed. |
+| `url` | `string` | No | The new URL for the endpoint. Note that changing the URL also changes the ID of the endpoint. See the `id` property in the response for the endpoint's new ID. If absent or an empty string, the URL will not be changed. |
+| `secret` | `string` | No | The new secret for the endpoint used for signing payloads. If absent or an empty string, the secret will not be changed. |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  event_name?: string,
+  subcategory?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique ID for the endpoint |
+| `created` | `string \| null` | No | The time when the endpoint was created |
+| `modified` | `string \| null` | No | The time when the endpoint was last modified |
+| `enabled` | `boolean \| null` | No | Whether or not this endpoint is active |
+| `url` | `string \| null` | No | The destination URL of this endpoint |
+| `event_types` | `object[] \| null` | No | A list of the event types that are currently configured to be sent to this endpoint |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  event_name?: string | null,
+  subcategory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

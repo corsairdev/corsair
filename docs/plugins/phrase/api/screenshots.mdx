@@ -1,0 +1,245 @@
+---
+title: "Phrase Strings API: Screenshots"
+sidebarTitle: "Screenshots"
+description: "Phrase Strings API reference for Screenshots: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`screenshots.create`
+
+Creates a screenshot in a project to provide visual context for in-context translation. Attach translation keys to regions of the uploaded image so translators can see where each string appears in your UI. This endpoint accepts a multipart/form-data request with a binary file upload, unlike most Phrase API endpoints that use JSON. Use a multipart form client or the -F flag in curl rather than a JSON body. The screenshot name must be unique within the project (case-insensitive). When name is omitted, it is derived from the uploaded filename. The account must have the Screenshots feature enabled; requests to projects on accounts without it return 403. Creating a screenshot requires a token with the write scope and manage access to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.screenshots.create({
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	name: 'Checkout page',
+	filename: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'checkout.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | No | Display name for the screenshot. Must be unique within the project (case-insensitive). When omitted, the name is derived from the uploaded filename. |
+| `description` | `string` | No | Optional free-text description of the screenshot. |
+| `filename` | `string \| object \| custom` | Yes | Image file to upload. Accepted formats are JPEG (jpg/jpeg), GIF, and PNG. Maximum file size is 10 MB. Submitting an unsupported format or a file exceeding the size limit returns 422. |
+
+<AccordionGroup>
+<Accordion title="filename full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `markers_count` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`screenshots.delete`
+
+Permanently removes a screenshot and all its associated markers from the project. Use this when you need to fully remove a screenshot that is no longer relevant — for example, after a UI redesign renders the captured screen obsolete. This is a hard delete: the screenshot record and every key-to-region marker linked to it are destroyed together and cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.screenshots.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`screenshots.get`
+
+Returns a single screenshot belonging to the specified project. Use this to retrieve the screenshot's name, description, hosted image URL, and marker count after uploading, or before creating, updating, or inspecting its markers. The response is a synchronous, idempotent read — repeated calls return the same record without side effects. The Attachable Screenshots feature must be enabled on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.screenshots.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `markers_count` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`screenshots.list`
+
+List all screenshots for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.screenshots.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `key_id` | `string` | No | filter by key |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  screenshot_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  markers_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`screenshots.update`
+
+Update an existing screenshot.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.screenshots.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+| `name` | `string` | No | Name of the screenshot |
+| `description` | `string \| null` | No | Description of the screenshot. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `filename` | `string \| object \| custom` | No | Screenshot file |
+
+<AccordionGroup>
+<Accordion title="filename full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `markers_count` | `number \| null` | No | — |
+
+
+
+---
+

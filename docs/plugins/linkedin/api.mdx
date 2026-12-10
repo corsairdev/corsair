@@ -10,11 +10,106 @@ description: "API reference for the LinkedIn plugin in Corsair: every `linkedin.
 
 ## Ads
 
+### getAnalytics
+
+`ads.getAnalytics`
+
+Retrieve ad performance (impressions, clicks, spend) for accounts, campaign groups or campaigns. Scope: r_ads_reporting.
+
+**Risk:** `read`
+
+```ts
+await corsair.linkedin.api.ads.getAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pivot` | `COMPANY \| ACCOUNT \| SHARE \| CAMPAIGN \| CREATIVE \| CAMPAIGN_GROUP \| CONVERSION \| CONVERSATION_NODE \| CONVERSATION_NODE_OPTION_INDEX \| SERVING_LOCATION \| CARD_INDEX \| MEMBER_COMPANY_SIZE \| MEMBER_INDUSTRY \| MEMBER_SENIORITY \| MEMBER_JOB_TITLE \| MEMBER_JOB_FUNCTION \| MEMBER_COUNTRY_V2 \| MEMBER_REGION_V2 \| MEMBER_COUNTY \| MEMBER_COMPANY \| MEMBER_DESIGNATED_MARKET_AREA \| PLACEMENT_NAME \| IMPRESSION_DEVICE_TYPE \| EVENT_STAGE` | Yes | What each row is grouped by, e.g. CAMPAIGN or CREATIVE. |
+| `time_granularity` | `ALL \| DAILY \| MONTHLY \| YEARLY` | Yes | ALL for one row per pivot value, or DAILY/MONTHLY/YEARLY rows. |
+| `date_range` | `object` | Yes | Reporting date range. |
+| `accounts` | `string[]` | No | Ad account IDs or URNs (urn:li:sponsoredAccount:...) to report on. |
+| `campaigns` | `string[]` | No | Campaign IDs or URNs (urn:li:sponsoredCampaign:...) to report on. |
+| `campaign_groups` | `string[]` | No | Campaign group IDs or URNs (urn:li:sponsoredCampaignGroup:...) to report on. |
+| `fields` | `string[]` | No | Metrics to return, up to 20 (e.g. impressions, clicks, costInLocalCurrency, dateRange, pivotValues). Without it LinkedIn returns impressions and clicks; list dateRange and pivotValues to keep them. |
+
+<AccordionGroup>
+<Accordion title="date_range full type">
+
+```text
+{
+  start: {
+    year: number,
+    month: number,
+    day: number
+  },
+  end?: {
+    year: number,
+    month: number,
+    day: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  pivotValues?: string[],
+  dateRange?: {
+    start?: {
+      year?: number,
+      month?: number,
+      day?: number
+    },
+    end?: {
+      year?: number,
+      month?: number,
+      day?: number
+    }
+  },
+  impressions?: number,
+  clicks?: number,
+  costInLocalCurrency?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  start?: number,
+  count?: number,
+  total?: number,
+  links?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### getAudienceCounts
 
 `ads.getAudienceCounts`
 
-Retrieve audience size counts for targeting criteria.
+Estimate the audience size for ad targeting criteria. Needs the Advertising API product.
 
 **Risk:** `read`
 
@@ -26,7 +121,25 @@ await corsair.linkedin.api.ads.getAudienceCounts({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `target` | `Record<string, any>` | Yes | Targeting criteria to estimate audience size for, as a LinkedIn targeting object (e.g. &#123; and: [ &#123; or: [...] &#125;] &#125;). |
+| `target` | `object` | Yes | A targetingCriteria object, e.g. &#123; include: &#123; and: [ &#123; or: &#123; "urn:li:adTargetingFacet:locations": ["urn:li:geo:102221843"] &#125; &#125; ] &#125; &#125;. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  include: {
+    and: {
+      or: Record<string, string[]>
+    }[]
+  },
+  exclude?: {
+    or: Record<string, string[]>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -34,13 +147,23 @@ await corsair.linkedin.api.ads.getAudienceCounts({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `Record<string, any>[]` | No | Audience size entries for the given targeting criteria. |
+| `elements` | `object[]` | Yes | — |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  total?: number,
+  active?: number
+}[]
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -59,7 +182,7 @@ await corsair.linkedin.api.ads.getAudienceCounts({});
 
 `ads.getTargetingFacets`
 
-Retrieve available LinkedIn ad targeting facets.
+List LinkedIn ad targeting facets. Needs the Advertising API product.
 
 **Risk:** `read`
 
@@ -74,8 +197,182 @@ await corsair.linkedin.api.ads.getTargetingFacets({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `facets` | `Record<string, any>[]` | No | Available targeting facets. |
-| `elements` | `Record<string, any>[]` | No | — |
+| `elements` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  facetName?: string,
+  adTargetingFacetUrn?: string,
+  entityTypes?: string[],
+  availableEntityFinders?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  start?: number,
+  count?: number,
+  total?: number,
+  links?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAccounts
+
+`ads.listAccounts`
+
+List the ad accounts the authenticated member can access. Scope: r_ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.linkedin.api.ads.listAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(ACTIVE \| DRAFT \| CANCELED \| PENDING_DELETION \| REMOVED)[]` | No | Only return accounts in these statuses. |
+| `type` | `(BUSINESS \| ENTERPRISE)[]` | No | Only return accounts of these types. |
+| `page_size` | `number` | No | Results per page, up to 1,000. |
+| `page_token` | `string` | No | metadata.nextPageToken from the previous page. |
+| `sort_order` | `ASCENDING \| DESCENDING` | No | Sort by ID. LinkedIn defaults to ASCENDING. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  currency?: string,
+  status?: string,
+  type?: string,
+  reference?: string,
+  test?: boolean,
+  servingStatuses?: string[],
+  changeAuditStamps?: Record<string, any>,
+  version?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextPageToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCampaigns
+
+`ads.listCampaigns`
+
+List the campaigns in an ad account. Scope: r_ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.linkedin.api.ads.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account` | `string` | Yes | Ad account ID (e.g. 507404993) or URN (urn:li:sponsoredAccount:507404993). |
+| `status` | `(ACTIVE \| PAUSED \| ARCHIVED \| COMPLETED \| CANCELED \| DRAFT \| PENDING_DELETION \| REMOVED)[]` | No | Only return campaigns in these statuses. Defaults to every status except PENDING_DELETION and REMOVED, since LinkedIn requires a search criterion. |
+| `type` | `(TEXT_AD \| SPONSORED_UPDATES \| SPONSORED_INMAILS \| DYNAMIC)[]` | No | Only return campaigns of these types. |
+| `campaign_group` | `string[]` | No | Only return campaigns in these campaign groups (urn:li:sponsoredCampaignGroup:...). |
+| `page_size` | `number` | No | Results per page, up to 1,000. |
+| `page_token` | `string` | No | metadata.nextPageToken from the previous page. |
+| `sort_order` | `ASCENDING \| DESCENDING` | No | Sort by ID. LinkedIn defaults to ASCENDING. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  account?: string,
+  campaignGroup?: string,
+  status?: string,
+  type?: string,
+  costType?: string,
+  dailyBudget?: {
+    amount?: string,
+    currencyCode?: string
+  },
+  totalBudget?: {
+    amount?: string,
+    currencyCode?: string
+  },
+  unitCost?: {
+    amount?: string,
+    currencyCode?: string
+  },
+  runSchedule?: {
+    start?: number,
+    end?: number
+  },
+  targetingCriteria?: Record<string, any>,
+  locale?: Record<string, any>,
+  servingStatuses?: string[],
+  test?: boolean,
+  changeAuditStamps?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextPageToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -85,7 +382,7 @@ await corsair.linkedin.api.ads.getTargetingFacets({});
 
 `ads.searchTargetingEntities`
 
-Search LinkedIn ad targeting entities via typeahead.
+Search ad targeting entities in one facet by typeahead. Needs the Advertising API product.
 
 **Risk:** `read`
 
@@ -97,8 +394,23 @@ await corsair.linkedin.api.ads.searchTargetingEntities({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | Typeahead search query for targeting entities. |
-| `type` | `string` | No | Optional facet type to scope the search (e.g. locations, titles, industries). |
+| `query` | `string` | Yes | Partial text to match, e.g. "softw". |
+| `facet` | `string` | No | Facet to search: a facet name such as locations, titles, industries or skills, or a facet URN (urn:li:adTargetingFacet:locations). Required unless type is set. |
+| `type` | `string` | No | Older name for facet, kept for existing callers. Used only when facet is not set. |
+| `entity_type` | `AGE \| COMPANY \| COMPANY_SIZE \| DEGREE \| FIELD_OF_STUDY \| FUNCTION \| GENDER \| GROUP \| INDUSTRY \| INTEREST \| LOCALE \| SCHOOL \| SENIORITY \| SKILL \| TITLE \| YEARS_OF_EXPERIENCE \| MEMBER_BEHAVIOR` | No | Only return entities of this type. |
+| `locale` | `object` | No | Language for entity names. LinkedIn defaults to en_US. |
+
+<AccordionGroup>
+<Accordion title="locale full type">
+
+```text
+{
+  language: string,
+  country: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -106,13 +418,24 @@ await corsair.linkedin.api.ads.searchTargetingEntities({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `Record<string, any>[]` | No | Matching targeting entities. |
+| `elements` | `object[]` | Yes | — |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  urn?: string,
+  name?: string,
+  facetUrn?: string
+}[]
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -133,7 +456,7 @@ await corsair.linkedin.api.ads.searchTargetingEntities({});
 
 `comments.create`
 
-Create a comment on a LinkedIn share, UGC post, or comment.
+Comment on a LinkedIn post, or reply to a comment. Scopes: w_member_social or w_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.
 
 **Risk:** `write`
 
@@ -145,9 +468,9 @@ await corsair.linkedin.api.comments.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `commented_on_urn` | `string` | Yes | URN of the object being commented on: a share, UGC post, or parent comment. |
+| `commented_on_urn` | `string` | Yes | URN of what is being commented on: a post (urn:li:share:..., urn:li:ugcPost:..., urn:li:activity:...) or, for a reply, the parent comment URN (urn:li:comment:(...)). |
 | `actor` | `string` | Yes | URN of the member or organization posting the comment, e.g. urn:li:person:... or urn:li:organization:.... |
-| `message` | `string` | Yes | The text of the comment (max 3000 characters). |
+| `message` | `string` | Yes | The text of the comment. |
 
 
 
@@ -155,10 +478,128 @@ await corsair.linkedin.api.comments.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | The URN of the created comment. |
-| `message` | `string` | No | The comment text. |
-| `object` | `string` | No | The URN the comment was posted on. |
-| `lastModified` | `Record<string, any>` | No | — |
+| `id` | `string` | No | The comment ID. |
+| `commentUrn` | `string` | No | Comment URN, usable as the parent of a reply. |
+| `actor` | `string` | No | — |
+| `agent` | `string` | No | — |
+| `object` | `string` | No | URN of the post that holds the comment. |
+| `parentComment` | `string` | No | — |
+| `message` | `object` | No | The comment text and any mentions. |
+| `content` | `Record<string, any>[]` | No | — |
+| `created` | `object` | No | — |
+| `lastModified` | `object` | No | — |
+| `likesSummary` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  text?: string,
+  attributes?: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="created full type">
+
+```text
+{
+  actor?: string,
+  impersonator?: string,
+  time?: number
+}
+```
+</Accordion>
+
+<Accordion title="lastModified full type">
+
+```text
+{
+  actor?: string,
+  impersonator?: string,
+  time?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+List comments on a LinkedIn post or comment. Scope: r_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.
+
+**Risk:** `read`
+
+```ts
+await corsair.linkedin.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_urn` | `string` | Yes | URN of the post (urn:li:share:..., urn:li:ugcPost:..., urn:li:activity:...) or comment whose comments to list. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string,
+  commentUrn?: string,
+  actor?: string,
+  agent?: string,
+  object?: string,
+  parentComment?: string,
+  message?: {
+    text?: string,
+    attributes?: Record<string, any>[]
+  },
+  content?: Record<string, any>[],
+  created?: {
+    actor?: string,
+    impersonator?: string,
+    time?: number
+  },
+  lastModified?: {
+    actor?: string,
+    impersonator?: string,
+    time?: number
+  },
+  likesSummary?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  start?: number,
+  count?: number,
+  total?: number,
+  links?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -170,7 +611,7 @@ await corsair.linkedin.api.comments.create({});
 
 `images.get`
 
-Retrieve details of a single LinkedIn image by URN.
+Retrieve a LinkedIn image (status, download URL) by URN. Scopes: w_organization_social or rw_ads.
 
 **Risk:** `read`
 
@@ -182,7 +623,7 @@ await corsair.linkedin.api.images.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `image_urn` | `string` | Yes | The image URN (e.g. urn:li:image:C4D22...) whose details to retrieve. |
+| `image_urn` | `string` | Yes | The image URN (e.g. urn:li:image:C4E10AQFn10iWtKexVA) whose details to retrieve. |
 
 
 
@@ -192,18 +633,22 @@ await corsair.linkedin.api.images.get({});
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The image URN. |
 | `owner` | `string` | No | — |
-| `status` | `string` | No | UPLOADING, AVAILABLE, WAITING_UPLOAD, etc. |
+| `status` | `string` | No | WAITING_UPLOAD, PROCESSING, AVAILABLE or PROCESSING_FAILED. |
 | `downloadUrl` | `string \| null` | No | — |
-| `original` | `object` | No | — |
+| `downloadUrlExpiresAt` | `number` | No | — |
+| `altText` | `string` | No | — |
+| `aspectRatioHeight` | `number` | No | — |
+| `aspectRatioWidth` | `number` | No | — |
+| `mediaLibraryMetadata` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="original full type">
+<Accordion title="mediaLibraryMetadata full type">
 
-```ts
+```text
 {
-  size?: string,
-  width?: number,
-  height?: number
+  associatedAccount?: string,
+  assetName?: string,
+  mediaLibraryStatus?: string
 }
 ```
 </Accordion>
@@ -217,7 +662,7 @@ await corsair.linkedin.api.images.get({});
 
 `images.initializeUpload`
 
-Initialize a LinkedIn image upload and return an upload URL.
+Start a LinkedIn image upload: returns an upload URL and the image URN to attach to a post. Scopes: w_member_social, w_organization_social or rw_ads.
 
 **Risk:** `write`
 
@@ -242,7 +687,7 @@ await corsair.linkedin.api.images.initializeUpload({});
 <AccordionGroup>
 <Accordion title="value full type">
 
-```ts
+```text
 {
   image: string,
   uploadUrl?: string,
@@ -260,7 +705,7 @@ await corsair.linkedin.api.images.initializeUpload({});
 
 `images.list`
 
-Retrieve LinkedIn image metadata.
+Retrieve LinkedIn images by URN, or an ad account's media-library images. Scopes: w_organization_social or rw_ads.
 
 **Risk:** `read`
 
@@ -272,10 +717,10 @@ await corsair.linkedin.api.images.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `owner` | `string` | No | Owner URN. Returns images owned by this member/org. |
-| `urns` | `string[]` | No | Specific image URNs to fetch in a single batch request. |
-| `start` | `number` | No | Pagination start index. |
-| `count` | `number` | No | Number of images per page. |
+| `urns` | `string[]` | No | Image URNs to fetch in one batch request. |
+| `associated_account` | `string` | No | Ad account URN (urn:li:sponsoredAccount:...) whose media-library images to list, newest first. LinkedIn has no finder by member or organization owner. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Images per page with associated_account, up to 1,000. LinkedIn defaults to 10. |
 
 
 
@@ -283,30 +728,58 @@ await corsair.linkedin.api.images.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `object[]` | Yes | — |
+| `elements` | `object[]` | Yes | The images found, in request order for a urns lookup, newest first for an ad account. |
+| `results` | `object` | No | — |
+| `statuses` | `Record<string, number>` | No | Per-URN HTTP status from the batch lookup. |
+| `errors` | `Record<string, Record<string, any>>` | No | Per-URN errors from the batch lookup, e.g. NOT_FOUND. |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
   id: string,
   owner?: string,
   status?: string,
   downloadUrl?: string | null,
-  original?: {
-    size?: string,
-    width?: number,
-    height?: number
+  downloadUrlExpiresAt?: number,
+  altText?: string,
+  aspectRatioHeight?: number,
+  aspectRatioWidth?: number,
+  mediaLibraryMetadata?: {
+    associatedAccount?: string,
+    assetName?: string,
+    mediaLibraryStatus?: string
   }
 }[]
 ```
 </Accordion>
 
+<Accordion title="results full type">
+
+```text
+Record<string, {
+  id: string,
+  owner?: string,
+  status?: string,
+  downloadUrl?: string | null,
+  downloadUrlExpiresAt?: number,
+  altText?: string,
+  aspectRatioHeight?: number,
+  aspectRatioWidth?: number,
+  mediaLibraryMetadata?: {
+    associatedAccount?: string,
+    assetName?: string,
+    mediaLibraryStatus?: string
+  }
+}>
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -325,7 +798,7 @@ await corsair.linkedin.api.images.list({});
 
 `images.registerUpload`
 
-Register a native image upload for feed shares.
+Start an image upload. Now the same Images API call as images.initializeUpload, which LinkedIn says replaces the Assets API registerUpload; returns value.image and value.uploadUrl.
 
 **Risk:** `write`
 
@@ -337,7 +810,7 @@ await corsair.linkedin.api.images.registerUpload({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `owner` | `string` | Yes | Owner URN for the media asset, e.g. urn:li:person:... or urn:li:organization:.... |
+| `owner` | `string` | Yes | Owner URN for the image, e.g. urn:li:person:... or urn:li:organization:.... |
 
 
 
@@ -350,11 +823,11 @@ await corsair.linkedin.api.images.registerUpload({});
 <AccordionGroup>
 <Accordion title="value full type">
 
-```ts
+```text
 {
-  asset: string,
-  mediaArtifact?: string,
-  uploadMechanism?: Record<string, any>
+  image: string,
+  uploadUrl?: string,
+  uploadUrlExpiresAt?: number
 }
 ```
 </Accordion>
@@ -370,7 +843,7 @@ await corsair.linkedin.api.images.registerUpload({});
 
 `organizations.getCompanyInfo`
 
-Retrieve organizations where the user has roles.
+List the organizations where the authenticated member holds a role. Scopes: r_organization_admin or rw_organization_admin.
 
 **Risk:** `read`
 
@@ -382,11 +855,10 @@ await corsair.linkedin.api.organizations.getCompanyInfo({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `role_assignee` | `string` | No | Person URN whose organization roles to list. Defaults to the authenticated member. |
-| `role` | `(ADMINISTRATOR \| DIRECT_SPONSORED_CONTENT_POSTER \| RECRUITING_POSTER \| LEAD_GEN_FORMS_MANAGER \| CONTENT_ADMIN \| ANALYTICS_ROLE)[]` | No | Filter to specific organization roles. |
-| `state` | `APPROVED \| PENDING \| REVOKED` | No | Filter to ACLs in a given state. Defaults to APPROVED. |
-| `start` | `number` | No | Zero-based pagination offset into the role list. |
-| `count` | `number` | No | Maximum number of roles to return per page. |
+| `role` | `ADMINISTRATOR \| DIRECT_SPONSORED_CONTENT_POSTER \| RECRUITING_POSTER \| LEAD_CAPTURE_ADMINISTRATOR \| LEAD_GEN_FORMS_MANAGER \| ANALYST \| CURATOR \| CONTENT_ADMINISTRATOR \| (ADMINISTRATOR \| DIRECT_SPONSORED_CONTENT_POSTER \| RECRUITING_POSTER \| LEAD_CAPTURE_ADMINISTRATOR \| LEAD_GEN_FORMS_MANAGER \| ANALYST \| CURATOR \| CONTENT_ADMINISTRATOR)[]` | No | Only return this role, e.g. ADMINISTRATOR. LinkedIn filters on one role per request; a one-item array is accepted. |
+| `state` | `APPROVED \| REQUESTED \| REJECTED \| REVOKED` | No | Only return roles in this state. Defaults to APPROVED. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Number of results per page. |
 
 
 
@@ -400,10 +872,10 @@ await corsair.linkedin.api.organizations.getCompanyInfo({});
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
   organization?: string,
-  organizationRoleAssignee?: string,
+  roleAssignee?: string,
   role?: string,
   state?: string
 }[]
@@ -412,7 +884,125 @@ await corsair.linkedin.api.organizations.getCompanyInfo({});
 
 <Accordion title="paging full type">
 
+```text
+{
+  start?: number,
+  count?: number,
+  total?: number,
+  links?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFollowerStats
+
+`organizations.getFollowerStats`
+
+Retrieve an organization's follower demographics, or follower gains over time. Scope: rw_organization_admin.
+
+**Risk:** `read`
+
 ```ts
+await corsair.linkedin.api.organizations.getFollowerStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_urn` | `string` | Yes | The organization URN, e.g. urn:li:organization:2414183. |
+| `time_integrated` | `object` | No | Optional time range. Without it, LinkedIn returns lifetime follower counts by seniority, industry, function, region and more; with it, daily, weekly or monthly follower gains (last 12 months, up to 2 days ago). |
+| `time_granularity` | `DAY \| WEEK \| MONTH` | No | Bucket size for a time range. Defaults to DAY. |
+
+<AccordionGroup>
+<Accordion title="time_integrated full type">
+
+```text
+{
+  start?: number,
+  end?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  organizationalEntity?: string,
+  timeRange?: {
+    start?: number,
+    end?: number
+  },
+  followerGains?: {
+    organicFollowerGain?: number,
+    paidFollowerGain?: number
+  },
+  followerCountsByAssociationType?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsBySeniority?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsByIndustry?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsByFunction?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsByStaffCountRange?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsByGeo?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[],
+  followerCountsByGeoCountry?: {
+    followerCounts?: {
+      organicFollowerCount?: number,
+      paidFollowerCount?: number
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
 {
   start?: number,
   count?: number,
@@ -431,7 +1021,7 @@ await corsair.linkedin.api.organizations.getCompanyInfo({});
 
 `organizations.getNetworkSize`
 
-Retrieve the follower count for a LinkedIn organization.
+Retrieve an organization's total follower count (networkSizes API). Scope: rw_organization_admin.
 
 **Risk:** `read`
 
@@ -443,7 +1033,7 @@ await corsair.linkedin.api.organizations.getNetworkSize({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_urn` | `string` | Yes | The organization URN (e.g. urn:li:organization:2414183) whose follower count to retrieve. |
+| `organization_urn` | `string` | Yes | The organization URN, e.g. urn:li:organization:2414183. |
 
 
 
@@ -451,24 +1041,8 @@ await corsair.linkedin.api.organizations.getNetworkSize({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `totalFollowerCount` | `number` | No | Total followers of the organization. |
-| `organizationFollowerCount` | `number` | No | — |
-| `elements` | `Record<string, any>[]` | No | — |
-| `paging` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="paging full type">
-
-```ts
-{
-  start?: number,
-  count?: number,
-  total?: number,
-  links?: Record<string, any>[]
-}
-```
-</Accordion>
-</AccordionGroup>
+| `firstDegreeSize` | `number` | No | Total followers of the organization, as LinkedIn returns it. |
+| `totalFollowerCount` | `number` | No | Same value as firstDegreeSize, kept for existing callers. |
 
 
 
@@ -478,7 +1052,7 @@ await corsair.linkedin.api.organizations.getNetworkSize({});
 
 `organizations.getPageStats`
 
-Retrieve page statistics for a LinkedIn organization.
+Retrieve page view and click statistics for an organization. Scope: rw_organization_admin.
 
 **Risk:** `read`
 
@@ -490,15 +1064,16 @@ await corsair.linkedin.api.organizations.getPageStats({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_urn` | `string` | Yes | The organization URN whose page statistics to retrieve. |
-| `time_integrated` | `object` | No | Optional time range for time-bound (aggregate) statistics. |
-| `start` | `number` | No | Pagination start index. |
+| `organization_urn` | `string` | Yes | The organization URN, e.g. urn:li:organization:2414183. |
+| `time_integrated` | `object` | No | Optional time range. Without it, LinkedIn returns lifetime statistics broken down by region, industry, function and more. |
+| `time_granularity` | `DAY \| MONTH` | No | Bucket size for a time range. Defaults to DAY. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
 | `count` | `number` | No | Number of results per page. |
 
 <AccordionGroup>
 <Accordion title="time_integrated full type">
 
-```ts
+```text
 {
   start?: number,
   end?: number
@@ -513,13 +1088,27 @@ await corsair.linkedin.api.organizations.getPageStats({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `Record<string, any>[]` | Yes | Page statistics entries. |
+| `elements` | `object[]` | Yes | Page statistics entries. |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  organization?: string,
+  timeRange?: {
+    start?: number,
+    end?: number
+  },
+  totalPageStatistics?: Record<string, any>
+}[]
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -538,7 +1127,7 @@ await corsair.linkedin.api.organizations.getPageStats({});
 
 `organizations.getShareStats`
 
-Retrieve share statistics for an organization.
+Retrieve organic post statistics for an organization or specific posts. Scope: rw_organization_admin.
 
 **Risk:** `read`
 
@@ -550,15 +1139,16 @@ await corsair.linkedin.api.organizations.getShareStats({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_urn` | `string` | Yes | The organization URN whose share statistics to retrieve. |
-| `time_integrated` | `object` | No | Optional time range to filter statistics. |
-| `start` | `number` | No | Pagination start index. |
-| `count` | `number` | No | Number of results per page. |
+| `organization_urn` | `string` | Yes | The organization URN, e.g. urn:li:organization:2414183. |
+| `time_integrated` | `object` | No | Optional time range. Without it, LinkedIn returns lifetime totals (organic only, rolling 12 months). Cannot be combined with shares or ugc_posts. |
+| `time_granularity` | `DAY \| MONTH` | No | Bucket size for a time range. Defaults to DAY. |
+| `shares` | `string[]` | No | Share URNs (urn:li:share:...) to return per-post statistics for. |
+| `ugc_posts` | `string[]` | No | UGC post URNs (urn:li:ugcPost:...) to return per-post statistics for. |
 
 <AccordionGroup>
 <Accordion title="time_integrated full type">
 
-```ts
+```text
 {
   start?: number,
   end?: number
@@ -573,13 +1163,37 @@ await corsair.linkedin.api.organizations.getShareStats({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `Record<string, any>[]` | Yes | Share statistics entries. |
+| `elements` | `object[]` | Yes | Share statistics entries. Posts with no activity are left out and have counts of 0. |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  organizationalEntity?: string,
+  share?: string,
+  ugcPost?: string,
+  timeRange?: {
+    start?: number,
+    end?: number
+  },
+  totalShareStatistics?: {
+    impressionCount?: number,
+    uniqueImpressionsCount?: number,
+    clickCount?: number,
+    likeCount?: number,
+    commentCount?: number,
+    shareCount?: number,
+    engagement?: number
+  }
+}[]
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -600,7 +1214,7 @@ await corsair.linkedin.api.organizations.getShareStats({});
 
 `posts.create`
 
-Create a new LinkedIn post for a member or organization.
+Create a LinkedIn post (text, article or image) as a member (w_member_social) or organization (w_organization_social).
 
 **Risk:** `write`
 
@@ -612,15 +1226,17 @@ await corsair.linkedin.api.posts.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `author` | `string` | Yes | Author URN. Use urn:li:person:... to post as a person (w_member_social) or urn:li:organization:... to post as an organization (w_organization_social). |
+| `author` | `string` | Yes | Author URN. Use urn:li:person:... to post as a member (w_member_social) or urn:li:organization:... to post as an organization (w_organization_social). |
 | `commentary` | `string` | Yes | The text commentary (body) of the post. |
-| `visibility` | `PUBLIC \| CONNECTIONS \| LOGGED_IN_MEMBERS` | No | Who can see the post. Defaults to PUBLIC. |
-| `lifecycleState` | `PUBLISHED \| DRAFT` | No | PUBLISHED to post immediately, DRAFT to save as a draft. |
+| `visibility` | `PUBLIC \| CONNECTIONS \| LOGGED_IN` | No | Who can see the post: PUBLIC (anyone), CONNECTIONS (1st-degree network) or LOGGED_IN (signed-in members). Defaults to PUBLIC. |
+| `lifecycleState` | `PUBLISHED` | No | PUBLISHED is the only lifecycle state LinkedIn accepts when creating a post. Defaults to PUBLISHED. |
 | `isReshareDisabledByAuthor` | `boolean` | No | When true, other members cannot reshare this post. |
 | `article_url` | `string` | No | Optional URL to attach as article content with the post. |
-| `article_title` | `string` | No | Title for the attached article. Requires article_url. |
+| `article_title` | `string` | No | Title for the attached article, under 400 characters. Required with article_url: LinkedIn does not scrape the URL. |
 | `article_description` | `string` | No | Description for the attached article. Requires article_url. |
-| `image_urn` | `string` | No | Optional image URN to attach as media. |
+| `article_thumbnail` | `string` | No | Image URN (urn:li:image:...) for the article thumbnail, from images.initializeUpload. Requires article_url. |
+| `image_urn` | `string` | No | Optional media URN to attach (urn:li:image:... from images.initializeUpload). |
+| `image_alt_text` | `string` | No | Alt text for the attached image. Requires image_urn. |
 
 
 
@@ -628,7 +1244,7 @@ await corsair.linkedin.api.posts.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The URN of the newly created post. |
+| `id` | `string` | Yes | URN of the new post (urn:li:share:... or urn:li:ugcPost:...), from the x-restli-id header. |
 
 
 
@@ -638,7 +1254,7 @@ await corsair.linkedin.api.posts.create({});
 
 `posts.createArticleShare`
 
-Create an article or URL share on LinkedIn.
+Share a URL as an article post. Now uses the Posts API (/rest/posts) instead of the legacy /v2/ugcPosts; article_title is required. Scopes: w_member_social or w_organization_social.
 
 **Risk:** `write`
 
@@ -650,14 +1266,14 @@ await corsair.linkedin.api.posts.createArticleShare({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `authorUrn` | `string` | Yes | Author URN, e.g. urn:li:person:... or urn:li:organization:.... |
+| `authorUrn` | `string` | Yes | Author URN, e.g. urn:li:person:... (w_member_social) or urn:li:organization:... (w_organization_social). |
 | `text` | `string` | No | Optional commentary to include alongside the shared URL. |
 | `article_url` | `string` | Yes | The URL to share as an article. |
-| `article_title` | `string` | No | Optional title for the article. |
+| `article_title` | `string` | Yes | Title for the article, under 400 characters. Required: the Posts API does not scrape the URL. |
 | `article_description` | `string` | No | Optional description for the article. |
-| `article_thumbnail` | `string` | No | Optional thumbnail URL for the article. |
+| `article_thumbnail` | `string` | No | Optional thumbnail as an image URN (urn:li:image:...) from images.initializeUpload. The Posts API does not accept a thumbnail URL. |
 | `visibility` | `PUBLIC \| CONNECTIONS` | No | Visibility of the share. Defaults to PUBLIC. |
-| `lifecycleState` | `PUBLISHED \| DRAFT` | No | PUBLISHED to post immediately, DRAFT to save as a draft. |
+| `lifecycleState` | `PUBLISHED` | No | PUBLISHED is the only lifecycle state LinkedIn accepts when creating a post. Defaults to PUBLISHED. |
 
 
 
@@ -665,8 +1281,7 @@ await corsair.linkedin.api.posts.createArticleShare({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The URN of the newly created UGC post. |
-| `activity` | `string` | No | — |
+| `id` | `string` | Yes | URN of the new post (urn:li:share:... or urn:li:ugcPost:...), from the x-restli-id header. |
 
 
 
@@ -676,7 +1291,7 @@ await corsair.linkedin.api.posts.createArticleShare({});
 
 `posts.delete`
 
-Delete a LinkedIn post via the Posts API.
+Delete a LinkedIn post via the Posts API. Scopes: w_member_social or w_organization_social.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -688,7 +1303,7 @@ await corsair.linkedin.api.posts.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `post_id` | `string` | Yes | The post URN or ID to delete via the Posts API (idempotent, returns 204). |
+| `post_id` | `string` | Yes | The post URN (urn:li:share:... or urn:li:ugcPost:...) to delete. Idempotent: LinkedIn returns 204 even if already deleted. |
 
 
 
@@ -706,7 +1321,7 @@ await corsair.linkedin.api.posts.delete({});
 
 `posts.deleteShare`
 
-Delete a LinkedIn post (share) by its share_id.
+Delete a LinkedIn share by ID or URN. Now uses the Posts API; the /v2/shares endpoint is retired. Scopes: w_member_social or w_organization_social.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -718,7 +1333,7 @@ await corsair.linkedin.api.posts.deleteShare({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `share_id` | `string` | Yes | The share ID of the LinkedIn share to delete. |
+| `share_id` | `string` | Yes | The share ID (e.g. 6844785523593134080) or share URN (urn:li:share:...) to delete. |
 
 
 
@@ -736,7 +1351,7 @@ await corsair.linkedin.api.posts.deleteShare({});
 
 `posts.deleteUgc`
 
-Delete a UGC post via the legacy v2/ugcPosts endpoint.
+Delete a UGC post by URN. Now uses the Posts API instead of the legacy /v2/ugcPosts. Scopes: w_member_social or w_organization_social.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -748,7 +1363,7 @@ await corsair.linkedin.api.posts.deleteUgc({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ugc_post_urn` | `string` | Yes | The UGC post URN (e.g. urn:li:ugcPost:12345) to delete. |
+| `ugc_post_urn` | `string` | Yes | The UGC post URN (e.g. urn:li:ugcPost:12345) or its numeric ID to delete. |
 
 
 
@@ -766,7 +1381,7 @@ await corsair.linkedin.api.posts.deleteUgc({});
 
 `posts.getContent`
 
-Retrieve detailed content of a specific LinkedIn post.
+Retrieve a LinkedIn post by URN. Scope: r_organization_social for organization posts.
 
 **Risk:** `read`
 
@@ -778,7 +1393,8 @@ await corsair.linkedin.api.posts.getContent({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `post_urn` | `string` | Yes | The post URN (e.g. urn:li:post:1234567890) whose content to retrieve. |
+| `post_urn` | `string` | Yes | The post URN (urn:li:share:... or urn:li:ugcPost:...) whose content to retrieve. |
+| `view_context` | `READER \| AUTHOR` | No | READER (default) returns the post as a reader sees it; AUTHOR includes the author's view, e.g. drafts and failed publishes. |
 
 
 
@@ -786,15 +1402,127 @@ await corsair.linkedin.api.posts.getContent({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string` | Yes | The post URN (urn:li:share:... or urn:li:ugcPost:...). |
 | `author` | `string` | No | — |
 | `commentary` | `string` | No | — |
-| `visibility` | `string` | No | — |
-| `lifecycleState` | `string` | No | — |
-| `createdAt` | `Record<string, any>` | No | — |
+| `visibility` | `string` | No | PUBLIC, CONNECTIONS, LOGGED_IN or CONTAINER. |
+| `lifecycleState` | `string` | No | PUBLISHED, DRAFT, PUBLISH_REQUESTED or PUBLISH_FAILED. |
+| `lifecycleStateInfo` | `Record<string, any>` | No | — |
+| `distribution` | `object` | No | — |
+| `content` | `Record<string, any>` | No | media, article, multiImage, poll, ... depending on the post. |
+| `container` | `string` | No | — |
+| `contentLandingPage` | `string` | No | — |
+| `contentCallToActionLabel` | `string` | No | — |
 | `isReshareDisabledByAuthor` | `boolean` | No | — |
-| `media` | `Record<string, any>` | No | — |
-| `content` | `Record<string, any>` | No | — |
+| `reshareContext` | `object` | No | — |
+| `adContext` | `Record<string, any>` | No | — |
+| `createdAt` | `number` | No | Epoch milliseconds. |
+| `publishedAt` | `number` | No | Epoch milliseconds. |
+| `lastModifiedAt` | `number` | No | Epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="distribution full type">
+
+```text
+{
+  feedDistribution?: string,
+  targetEntities?: Record<string, any>[],
+  thirdPartyDistributionChannels?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="reshareContext full type">
+
+```text
+{
+  parent?: string,
+  root?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`posts.list`
+
+List an organization's posts, newest first, with paging. Scope: r_organization_social.
+
+**Risk:** `read`
+
+```ts
+await corsair.linkedin.api.posts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `string` | Yes | Author URN whose posts to list, e.g. urn:li:organization:2414183. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Posts per page, up to 100. LinkedIn defaults to 10. |
+| `sort_by` | `LAST_MODIFIED \| CREATED` | No | Sort order. LinkedIn defaults to LAST_MODIFIED. |
+| `view_context` | `READER \| AUTHOR` | No | READER (default) returns the post as a reader sees it; AUTHOR includes the author's view, e.g. drafts and failed publishes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id: string,
+  author?: string,
+  commentary?: string,
+  visibility?: string,
+  lifecycleState?: string,
+  lifecycleStateInfo?: Record<string, any>,
+  distribution?: {
+    feedDistribution?: string,
+    targetEntities?: Record<string, any>[],
+    thirdPartyDistributionChannels?: any[]
+  },
+  content?: Record<string, any>,
+  container?: string,
+  contentLandingPage?: string,
+  contentCallToActionLabel?: string,
+  isReshareDisabledByAuthor?: boolean,
+  reshareContext?: {
+    parent?: string,
+    root?: string
+  },
+  adContext?: Record<string, any>,
+  createdAt?: number,
+  publishedAt?: number,
+  lastModifiedAt?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  start?: number,
+  count?: number,
+  total?: number,
+  links?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -806,7 +1534,7 @@ await corsair.linkedin.api.posts.getContent({});
 
 `profile.getMyInfo`
 
-Fetch the authenticated LinkedIn member's profile.
+Fetch the authenticated member's profile (id, name, picture, email). Scopes: openid, profile, email.
 
 **Risk:** `read`
 
@@ -826,14 +1554,15 @@ await corsair.linkedin.api.profile.getMyInfo({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sub` | `string` | No | — |
+| `sub` | `string` | No | The member ID (OIDC subject). |
 | `id` | `string` | No | — |
 | `name` | `string \| null` | No | — |
 | `given_name` | `string \| null` | No | — |
 | `family_name` | `string \| null` | No | — |
 | `picture` | `string \| null` | No | — |
 | `email` | `string \| null` | No | — |
-| `locale` | `string \| null` | No | — |
+| `email_verified` | `boolean \| null` | No | — |
+| `locale` | `string \| null` | No | e.g. "en-US". |
 | `vanityName` | `string` | No | — |
 | `headline` | `string` | No | — |
 
@@ -845,7 +1574,7 @@ await corsair.linkedin.api.profile.getMyInfo({});
 
 `profile.getPerson`
 
-Retrieve a LinkedIn member profile by person ID.
+Retrieve a LinkedIn member profile by person ID. Scope: r_basicprofile; LinkedIn limits lookups of other members to approved developers.
 
 **Risk:** `read`
 
@@ -857,7 +1586,7 @@ await corsair.linkedin.api.profile.getPerson({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `person_id` | `string` | Yes | The LinkedIn member ID of the person whose profile to retrieve. |
+| `person_id` | `string` | Yes | The member ID, or a person URN (urn:li:person:&#123;id&#125;), of the profile to retrieve. |
 | `projection` | `string` | No | Optional projection of fields. Defaults to the lite profile; add headline and vanityName for the basic profile (requires r_basicprofile). |
 
 
@@ -871,18 +1600,56 @@ await corsair.linkedin.api.profile.getPerson({});
 | `localizedLastName` | `string` | No | — |
 | `localizedHeadline` | `string` | No | — |
 | `vanityName` | `string` | No | — |
-| `firstName` | `Record<string, any>` | No | — |
-| `lastName` | `Record<string, any>` | No | — |
-| `headline` | `Record<string, any>` | No | — |
+| `firstName` | `object` | No | — |
+| `lastName` | `object` | No | — |
+| `headline` | `object` | No | — |
 | `profilePicture` | `object` | No | — |
 
 <AccordionGroup>
+<Accordion title="firstName full type">
+
+```text
+{
+  localized?: Record<string, string>,
+  preferredLocale?: {
+    country?: string,
+    language?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="lastName full type">
+
+```text
+{
+  localized?: Record<string, string>,
+  preferredLocale?: {
+    country?: string,
+    language?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="headline full type">
+
+```text
+{
+  localized?: Record<string, string>,
+  preferredLocale?: {
+    country?: string,
+    language?: string
+  }
+}
+```
+</Accordion>
+
 <Accordion title="profilePicture full type">
 
-```ts
+```text
 {
-  displayImage~?: string,
-  displayImage~:playableStreams?: Record<string, any>[]
+  displayImage?: string
 }
 ```
 </Accordion>
@@ -898,7 +1665,7 @@ await corsair.linkedin.api.profile.getPerson({});
 
 `reactions.list`
 
-List reactions on a LinkedIn entity.
+List reactions on a LinkedIn post or comment via the Reactions API. Scope: r_organization_social.
 
 **Risk:** `read`
 
@@ -910,9 +1677,10 @@ await corsair.linkedin.api.reactions.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entity_urn` | `string` | Yes | URN of the entity (share, post, or comment) whose reactions to list. |
-| `start` | `number` | No | Pagination start index. Defaults to 0. |
-| `count` | `number` | No | Number of reactions to return per page. |
+| `entity_urn` | `string` | Yes | URN of the entity (share, UGC post, activity or comment) whose reactions to list. |
+| `sort` | `REVERSE_CHRONOLOGICAL \| CHRONOLOGICAL \| RELEVANCE` | No | Sort order. Defaults to REVERSE_CHRONOLOGICAL (newest first). |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Number of results per page. |
 
 
 
@@ -920,24 +1688,39 @@ await corsair.linkedin.api.reactions.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `object[]` | Yes | The reactions on the entity. |
+| `elements` | `object[]` | Yes | — |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
-  actor?: string,
-  type?: string,
-  created?: Record<string, any>
+  id?: string,
+  reactionType?: string,
+  root?: string,
+  created?: {
+    actor?: string,
+    impersonator?: string,
+    time?: number
+  },
+  lastModified?: {
+    actor?: string,
+    impersonator?: string,
+    time?: number
+  },
+  deleted?: {
+    actor?: string,
+    impersonator?: string,
+    time?: number
+  }
 }[]
 ```
 </Accordion>
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,
@@ -958,7 +1741,7 @@ await corsair.linkedin.api.reactions.list({});
 
 `videos.list`
 
-Retrieve LinkedIn video metadata.
+Retrieve LinkedIn videos by URN, or an ad account's media-library videos. Scopes: w_organization_social, r_ads or rw_ads.
 
 **Risk:** `read`
 
@@ -971,10 +1754,10 @@ await corsair.linkedin.api.videos.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `video_urn` | `string` | No | A single video URN to retrieve. |
-| `owner` | `string` | No | Owner URN. Returns videos owned by this account. |
-| `urns` | `string[]` | No | Specific video URNs to fetch in a batch. |
-| `start` | `number` | No | Pagination start index. |
-| `count` | `number` | No | Number of videos per page. |
+| `urns` | `string[]` | No | Video URNs to fetch in one batch request. |
+| `associated_account` | `string` | No | Ad account URN (urn:li:sponsoredAccount:...) whose media-library videos to list, newest first. LinkedIn has no finder by member or organization owner. |
+| `start` | `number` | No | Zero-based index of the first result to return. |
+| `count` | `number` | No | Videos per page with associated_account, up to 1,000. LinkedIn defaults to 10. |
 
 
 
@@ -982,30 +1765,64 @@ await corsair.linkedin.api.videos.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `elements` | `object[]` | Yes | — |
+| `elements` | `object[]` | Yes | The videos found, in request order for a URN lookup, newest first for an ad account. |
+| `results` | `object` | No | — |
+| `statuses` | `Record<string, number>` | No | Per-URN HTTP status from the batch lookup. |
+| `errors` | `Record<string, Record<string, any>>` | No | Per-URN errors from the batch lookup, e.g. NOT_FOUND. |
 | `paging` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="elements full type">
 
-```ts
+```text
 {
   id: string,
   owner?: string,
   status?: string,
+  processingFailureReason?: string,
   downloadUrl?: string | null,
-  durationMilliseconds?: number,
-  original?: {
-    width?: number,
-    height?: number
+  downloadUrlExpiresAt?: number,
+  duration?: number,
+  aspectRatioWidth?: number,
+  aspectRatioHeight?: number,
+  thumbnail?: string,
+  captions?: string,
+  mediaLibraryMetadata?: {
+    associatedAccount?: string,
+    assetName?: string,
+    mediaLibraryStatus?: string
   }
 }[]
 ```
 </Accordion>
 
+<Accordion title="results full type">
+
+```text
+Record<string, {
+  id: string,
+  owner?: string,
+  status?: string,
+  processingFailureReason?: string,
+  downloadUrl?: string | null,
+  downloadUrlExpiresAt?: number,
+  duration?: number,
+  aspectRatioWidth?: number,
+  aspectRatioHeight?: number,
+  thumbnail?: string,
+  captions?: string,
+  mediaLibraryMetadata?: {
+    associatedAccount?: string,
+    assetName?: string,
+    mediaLibraryStatus?: string
+  }
+}>
+```
+</Accordion>
+
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   start?: number,
   count?: number,

@@ -1,0 +1,1316 @@
+---
+title: "Chargebee API: Plans"
+sidebarTitle: "Plans"
+description: "Chargebee API reference for Plans: 7 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`plans.copy`
+
+Copy a plan. Creates a plan in this site by copying its configurations from another site. Copying of archived plans is not supported. Note: The attribute *tax_profile_id* is not copied. In effect, if the plan is taxable, it will be mapped to the *Primary* tax profile. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.plans.copy({ from_site: 'example', id_at_from_site: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `from_site` | `string` | Yes | Your Chargebee site name having the plan to be copied. **Note:** Unless you are copying from a twin site (acme \\& acme-test are twin sites), [contact support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) to have this allow-listed. |
+| `id_at_from_site` | `string` | Yes | Id of the plan to be copied. The new plan created in this site will have the same Id. |
+| `id` | `string` | No | Id of copied plan in this site. |
+| `for_site_merging` | `boolean` | No | If copy action is performed as part of Chargebee site merge action, pass the value as true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`plans.create`
+
+Create a plan. This endpoint creates a new plan based on the plan Id and plan name. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.plans.create({ id: 'cust_8gsnbYfsMLds', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `id` | `string` | Yes | A unique ID for your system to identify the plan. |
+| `name` | `string` | Yes | The display name used in web interface for identifying the plan. |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `description` | `string` | No | Description about the plan to show in the hosted pages \\& customer portal. **Note:** If your input contains characters that are subjected to sanitization (like incomplete HTML tags), the sanitization process might increase the length of your input. If the sanitized input exceeds the limit, your request will be rejected. |
+| `trial_period` | `number` | No | The free time window for your customer to try your product. |
+| `trial_period_unit` | `day \| month` | No | Time unit for the trial period. * month - In months * day - In days |
+| `trial_end_action` | `site_default \| activate_subscription \| cancel_subscription` | No | Applicable only when [End-of-trial Action](https://www.chargebee.com/docs/1.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) has been enabled for the site. Whenever the plan has a trial period, this attribute (parameter) is returned (required) and specifies the operation to be carried out for the subscription once the trial ends. This can be overridden at the [subscription-level](/docs/api/v2/pcv-1/subscriptions/subscription-object#trial_end_action) . * cancel_subscription - The subscription cancels. * activate_subscription - The subscription activates and charges are raised for non-metered items. * site_default - The action [configured for the site](https://www.chargebee.com/docs/1.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) at the time when the trial ends, takes effect. |
+| `period` | `number` | No | Defines billing frequency. Example: to bill customer every 3 months, provide "3" here. |
+| `period_unit` | `day \| week \| month \| year` | No | Defines billing frequency in association with billing period. * month - Charge based on month(s) * day - Charge based on day(s) * week - Charge based on week(s) * year - Charge based on year(s) |
+| `setup_cost` | `number` | No | One-time setup fee charged as part of the first invoice. |
+| `price` | `number` | No | The price of the plan. The unit depends on the [type of currency](/docs/api/getting-started) . |
+| `price_in_decimal` | `string` | No | The price of the plan when the `pricing_model` is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the plan. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/v2/pcv-1/currencies) is enabled. . |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the plan. |
+| `billing_cycles` | `number` | No | The number of billing cycles the subscription is active. The subscription is moved to non renewing state and then to cancelled state automatically. |
+| `pricing_model` | `flat_fee \| per_unit \| tiered \| volume \| stairstep` | No | Defines how the recurring charges for the subscription is calculated. * tiered - There are quantity tiers for which per unit prices are set. Quantities are purchased from successive tiers. * per_unit - A fixed price per unit quantity. * flat_fee - A fixed price that is not quantity-based. * volume - The per unit price is based on the tier that the total quantity falls in. * stairstep - A quantity-based pricing scheme. The item is charged a fixed price based on the tier that the total quantity falls in. |
+| `free_quantity` | `number` | No | Free quantity the subscriptions of this plan will have. Only the quantity more than this will be charged for the subscription. |
+| `free_quantity_in_decimal` | `string` | No | The quantity of the plan that is available free-of-charge, represented in decimal. When a subscription is created for this plan or when the plan of a subscription is changed to this one, only the quantity above this number is charged for. Applicable for quantity-based plans and only when [multi-decimal pricing](/docs/api/v2/pcv-1/currencies) is enabled. . |
+| `addon_applicability` | `all \| restricted` | No | Indicates if all or only some addons are applicable with the plan. * all - All addons are applicable with this plan. * restricted - Only addons marked as 'applicable_addons' are applicable with the plan. |
+| `redirect_url` | `string` | No | The url to redirect on successful checkout. Eg: https://yoursite.com/success.html?plan=basic. |
+| `enabled_in_hosted_pages` | `boolean` | No | If true, allow checkout through plan specific hosted page URL for this plan. |
+| `enabled_in_portal` | `boolean` | No | If enabled, customers can switch to this plan using the 'Change Subscription' option in the customer portal. |
+| `taxable` | `boolean` | No | Specifies whether taxes apply to this plan. This value is set and returned even if [Taxes](https://www.chargebee.com/docs/tax.html) have been disabled in Chargebee. However, the value is effective only while Taxes are enabled. |
+| `tax_profile_id` | `string` | No | Tax profile of the plan. |
+| `tax_code` | `string` | No | The Avalara tax codes to which items are mapped to should be provided here. Applicable only if you use Chargebee's [AvaTax for Sales integration](https://www.chargebee.com/docs/avalara.html) . |
+| `hsn_code` | `string` | No | The [HSN code](https://cbic-gst.gov.in/gst-goods-services-rates.html) to which the item is mapped for calculating the customer's tax in India. Applicable only when both of the following conditions are true: * [**India**](https://www.chargebee.com/docs/indian-gst.html#configuring-indian-gst) has been enabled as a **Tax Region**. (An error is returned when this condition is not true.) * The [**AvaTax for Sales** integration](https://www.chargebee.com/docs/avalara.html) has been enabled in Chargebee. . |
+| `taxjar_product_code` | `string` | No | The TaxJar product codes to which items are mapped to should be provided here. Applicable only if you use Chargebee's [TaxJar integration](https://www.chargebee.com/docs/taxjar.html) . |
+| `avalara_sale_type` | `wholesale \| retail \| consumed \| vendor_use` | No | Indicates the type of sale carried out. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. * retail - Transaction is a sale to an end user * vendor_use - Transaction is for an item that is subject to vendor use tax * consumed - Transaction is for an item that is consumed directly * wholesale - Transaction is a sale to another company that will resell your product or service to another consumer |
+| `avalara_transaction_type` | `number` | No | Indicates the type of product to be taxed. Values for this field can be taken from Avalara. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. |
+| `avalara_service_type` | `number` | No | Indicates the type of service for the product to be taxed. Values for this field can be taken from Avalara. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. |
+| `sku` | `string` | No | The field is used as Product name/code in your third party accounting application. Chargebee will use it as an alternate name in your accounting application. |
+| `accounting_code` | `string` | No | This field is to capture the Account code setup in your Accounting system for integration purposes only. |
+| `accounting_category1` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**Xero:**](https://www.chargebee.com/docs/1.0/xero.html ) If you've categorized your products in Xero, provide the category name and option. Use the format: `:` . For example:`Location: Singapore.` * [**QuickBooks:**](https://www.chargebee.com/docs/1.0/quickbooks.html ) If you've categorized your product sales in QuickBooks according to Classes, provide the class name here. Use the following format: `::...` * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Classes, provide the class name here. Use the following format: `: : ....` For example: `Services : Plan.` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under Locations, provide the name of the Location here. |
+| `accounting_category2` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**Xero:**](https://www.chargebee.com/docs/1.0/xero.html ) If you've categorized your products in Xero, then provide the second category name and option here. Use the format: `: ....` For example, `Region: South` * [**QuickBooks:**](https://www.chargebee.com/docs/1.0/quickbooks.html ) If you've categorized your product sales in QuickBooks according to Location, provide the Location name here. Use the following format: `::....` For example: `Location: North America: Canada` * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Locations, provide the location name here. Use the following format `: : ....` For example: `NA:US:CA` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under Dimensions, provide the value of the Dimension here. |
+| `accounting_category3` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Departments, pass the department name here. Use the following format: `: : ....` For example: `Production: Assembly.` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under multiple Dimensions, provide the value of the second Dimension here. . |
+| `accounting_category4` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) Provide the "Revenue Recognition Rule Id" for the product from NetSuite. * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you have configured "Revenue Recognition Templates" for products in Intacct, provide the template ID for the product. . |
+| `is_shippable` | `boolean` | No | If enabled, charges for this plan/addon will be added to orders. |
+| `shipping_frequency_period` | `number` | No | Defines the shipping frequency. Example: to bill customer every 2 weeks, provide "2" here. |
+| `shipping_frequency_period_unit` | `year \| month \| week \| day` | No | Defines the shipping frequency in association with shipping period. * month - Ship based on month(s) * year - Ship based on year(s) * day - Ship based on day(s) * week - Ship based on week(s) |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the plan. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/v2/pcv-1/advanced-features) . |
+| `show_description_in_invoices` | `boolean` | No | Whether the [plan.description](/docs/api/v2/pcv-1/plans/plan-object) should be shown on [invoice PDFs](/docs/api/invoices/retrieve-invoice-as-pdf). If this Boolean is changed, only invoices generated (or [regenerated](https://www.chargebee.com/docs/billing/2.0/invoices-credit-notes-and-quotes/invoice-operations#actions-for-payment-due-not-paid-invoices) )after the change are affected; past invoices are not. |
+| `show_description_in_quotes` | `boolean` | No | Whether the [plan description](/docs/api/v2/pcv-1/plans/plan-object) should be shown on [quote PDFs](/docs/api/quotes/retrieve-quote-as-pdf). If this Boolean is changed, only quotes created after the change are affected; past quotes are not. |
+| `giftable` | `boolean` | No | Specifies if the plan should be gifted or not. |
+| `status` | `active \| archived` | No | The plan state. * archived - No new subscriptions allowed for the plan. Existing subscriptions on this plan will remain as-is and can be migrated to another active plan if required. * active - New subscriptions can be created with the plan. |
+| `claim_url` | `string` | No | The url to redirect on successful claim. Eg: https://yoursite.com/claim_success.html?plan=basic. |
+| `tiers` | `object` | No | Parameters for tiers |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+| `applicable_addons` | `object` | No | Parameters for applicable_addons |
+| `event_based_addons` | `object` | No | Parameters for event_based_addons |
+| `attached_addons` | `object` | No | Parameters for attached_addons |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name: string[],
+  field_id: string[],
+  field_value: string[]
+}
+```
+</Accordion>
+
+<Accordion title="applicable_addons full type">
+
+```text
+{
+  id?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="event_based_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[]
+}
+```
+</Accordion>
+
+<Accordion title="attached_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  billing_cycles?: number[],
+  type?: (recommended | mandatory)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Delete a plan. Deletes or archives a plan. This endpoint behaves differently based on the scenarios listed below: * When the plan has subscriptions/invoices linked, it is not deleted. Instead, it is moved to the archived state. Subscriptions already on it continue to renew. Product Catalog 1.0 sites only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.plans.delete({ planId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `planId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Retrieve a plan. This endpoint retrieves a specific plan using the plan ID. Product Catalog 1.0 sites only.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.plans.get({ planId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plans.list`
+
+List plans. This API fetches all the active and archived plans. If the limit parameter is not set, it will return upto 10 plans. Product Catalog 1.0 sites only.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter A unique ID for your system to identify the plan. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "Enterprise"* |
+| `name` | `object` | No | optional, string filter The display name used in web interface for identifying the plan. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *name\\[is\\] = "plan_enterprise"* |
+| `price` | `object` | No | optional, in cents filter The price of the plan. The unit depends on the [type of currency](/docs/api/getting-started) . **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *price\\[gte\\] = "1200"* |
+| `period` | `object` | No | optional, integer filter Defines billing frequency. Example: to bill customer every 3 months, provide "3" here. **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *period\\[lte\\] = "3"* |
+| `period_unit` | `object` | No | optional, enumerated string filter Defines billing frequency in association with billing period. Possible values are : day, week, month, year. **Supported operators :** is, is_not, in, not_in **Example →** *period_unit\\[is\\] = "month"* |
+| `trial_period` | `object` | No | optional, integer filter The free time window for your customer to try your product. **Supported operators :** is, is_not, lt, lte, gt, gte, between, is_present **Example →** *trial_period\\[lt\\] = "14"* |
+| `trial_period_unit` | `object` | No | optional, enumerated string filter Time unit for the trial period. Possible values are : day, month. **Supported operators :** is, is_not, in, not_in **Example →** *trial_period_unit\\[is\\] = "day"* |
+| `addon_applicability` | `object` | No | optional, enumerated string filter Indicates if all or only some addons are applicable with the plan. Possible values are : all, restricted. **Supported operators :** is, is_not, in, not_in **Example →** *addon_applicability\\[is\\] = "all"* |
+| `giftable` | `object` | No | optional, boolean filter Specifies if the plan should be gifted or not. Possible values are : *true, false* **Supported operators :** is **Example →** *giftable\\[is\\] = "true"* |
+| `pricing_model` | `object` | No | optional, enumerated string filter Defines how the recurring charges for the subscription is calculated. Possible values are : flat_fee, per_unit, tiered, volume, stairstep. **Supported operators :** is, is_not, in, not_in **Example →** *pricing_model\\[is\\] = "flat_fee"* |
+| `status` | `object` | No | optional, enumerated string filter The plan state. Possible values are : active, archived, deleted. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "active"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter To filter based on updated at. This attribute will be present only if the resource has been updated after 2016-11-09. **Supported operators :** after, before, on, between **Example →** *updated_at\\[before\\] = "1243545465"* |
+| `currency_code` | `object` | No | optional, string filter The currency code (ISO 4217 format) of the plan. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `channel` | `object` | No | optional, enumerated string filter The subscription channel this object originated from and is maintained in. Possible values are : web, app_store, play_store. **Supported operators :** is, is_not, in, not_in **Example →** *channel\\[is\\] = "APP STORE"* |
+| `include_deleted` | `boolean` | No | If set to true, includes the deleted resources in the response. For the deleted resources in the response, the '**deleted** ' attribute will be '**true** '. |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="period_unit full type">
+
+```text
+{
+  is?: day | week | month | year,
+  is_not?: day | week | month | year,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="trial_period full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="trial_period_unit full type">
+
+```text
+{
+  is?: day | month,
+  is_not?: day | month,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="addon_applicability full type">
+
+```text
+{
+  is?: all | restricted,
+  is_not?: all | restricted,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="giftable full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="pricing_model full type">
+
+```text
+{
+  is?: flat_fee | per_unit | tiered | volume | stairstep,
+  is_not?: flat_fee | per_unit | tiered | volume | stairstep,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived | deleted,
+  is_not?: active | archived | deleted,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  is?: web | app_store | play_store,
+  is_not?: web | app_store | play_store,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    price?: number | null,
+    currency_code?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    trial_period?: number | null,
+    trial_period_unit?: string | null,
+    trial_end_action?: string | null,
+    pricing_model?: string | null,
+    free_quantity?: number | null,
+    setup_cost?: number | null,
+    status?: string | null,
+    archived_at?: number | null,
+    billing_cycles?: number | null,
+    redirect_url?: string | null,
+    enabled_in_hosted_pages?: boolean | null,
+    enabled_in_portal?: boolean | null,
+    addon_applicability?: string | null,
+    tax_code?: string | null,
+    hsn_code?: string | null,
+    taxjar_product_code?: string | null,
+    avalara_sale_type?: string | null,
+    avalara_transaction_type?: number | null,
+    avalara_service_type?: number | null,
+    sku?: string | null,
+    accounting_code?: string | null,
+    accounting_category1?: string | null,
+    accounting_category2?: string | null,
+    accounting_category3?: string | null,
+    accounting_category4?: string | null,
+    is_shippable?: boolean | null,
+    shipping_frequency_period?: number | null,
+    shipping_frequency_period_unit?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    giftable?: boolean | null,
+    claim_url?: string | null,
+    free_quantity_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    channel?: string | null,
+    invoice_notes?: string | null,
+    taxable?: boolean | null,
+    tax_profile_id?: string | null,
+    meta_data?: {
+    } | null,
+    show_description_in_invoices?: boolean | null,
+    show_description_in_quotes?: boolean | null,
+    tiers?: {
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null
+    }[] | null,
+    tax_providers_fields?: {
+      provider_name?: string | null,
+      field_id?: string | null,
+      field_value?: string | null
+    }[] | null,
+    applicable_addons?: {
+      id?: string | null
+    }[] | null,
+    attached_addons?: {
+      id?: string | null,
+      quantity?: number | null,
+      billing_cycles?: number | null,
+      type?: string | null,
+      quantity_in_decimal?: string | null
+    }[] | null,
+    event_based_addons?: {
+      id?: string | null,
+      quantity?: number | null,
+      on_event?: string | null,
+      charge_once?: boolean | null,
+      quantity_in_decimal?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`plans.unarchive`
+
+Unarchive a plan. This endpoint unarchives a specific plan which was archived earlier. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.plans.unarchive({ planId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `planId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plans.update`
+
+Update a plan. When updating plans that are already linked to an invoice or a subscription, you can only update the following parameters: * name * invoice_name * setup_cost * price * trial_period * trial_period_unit * redirect_url * enabled_in_hosted_pages * meta_data. Product Catalog 1.0 sites only.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.plans.update({ planId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `planId` | `string` | Yes | — |
+| `name` | `string` | No | The display name used in web interface for identifying the plan. |
+| `invoice_name` | `string` | No | Display name used in invoice. If it is not configured then name is used in invoice. |
+| `description` | `string` | No | Description about the plan to show in the hosted pages \\& customer portal. **Note:** If your input contains characters that are subjected to sanitization (like incomplete HTML tags), the sanitization process might increase the length of your input. If the sanitized input exceeds the limit, your request will be rejected. |
+| `trial_period` | `number` | No | The free time window for your customer to try your product. If **zero** is passed, the trial period will be removed. |
+| `trial_period_unit` | `day \| month` | No | Time unit for the trial period. * month - In months * day - In days |
+| `trial_end_action` | `site_default \| activate_subscription \| cancel_subscription` | No | Applicable only when [End-of-trial Action](https://www.chargebee.com/docs/1.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) has been enabled for the site. Whenever the plan has a trial period, this attribute (parameter) is returned (required) and specifies the operation to be carried out for the subscription once the trial ends. This can be overridden at the [subscription-level](/docs/api/v2/pcv-1/subscriptions/subscription-object#trial_end_action) . * cancel_subscription - The subscription cancels. * activate_subscription - The subscription activates and charges are raised for non-metered items. * site_default - The action [configured for the site](https://www.chargebee.com/docs/1.0/trial_periods_hidden.html#how-to-define-the-end-of-trial-actions-for-subscriptions) at the time when the trial ends, takes effect. |
+| `period` | `number` | No | Defines billing frequency. Example: to bill customer every 3 months, provide "3" here. |
+| `period_unit` | `day \| week \| month \| year` | No | Defines billing frequency in association with billing period. * month - Charge based on month(s) * day - Charge based on day(s) * week - Charge based on week(s) * year - Charge based on year(s) |
+| `setup_cost` | `number` | No | One-time setup fee charged as part of the first invoice. |
+| `price` | `number` | No | The price of the plan. The unit depends on the [type of currency](/docs/api/getting-started) . |
+| `price_in_decimal` | `string` | No | The price of the plan when the `pricing_model` is `flat_fee`. When the pricing model is `per_unit` , it is the price per unit quantity of the plan. Not applicable for the other pricing models. The value is in decimal and in major units of the currency. Also, this is only applicable when [multi-decimal pricing](/docs/api/v2/pcv-1/currencies) is enabled. . |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the plan. Applicable if Multicurrency is enabled. |
+| `billing_cycles` | `number` | No | The number of billing cycles the subscription is active. The subscription is moved to non renewing state and then to cancelled state automatically. |
+| `pricing_model` | `flat_fee \| per_unit \| tiered \| volume \| stairstep` | No | Defines how the recurring charges for the subscription is calculated. * tiered - There are quantity tiers for which per unit prices are set. Quantities are purchased from successive tiers. * per_unit - A fixed price per unit quantity. * flat_fee - A fixed price that is not quantity-based. * volume - The per unit price is based on the tier that the total quantity falls in. * stairstep - A quantity-based pricing scheme. The item is charged a fixed price based on the tier that the total quantity falls in. |
+| `free_quantity` | `number` | No | Free quantity the subscriptions of this plan will have. Only the quantity more than this will be charged for the subscription. |
+| `free_quantity_in_decimal` | `string` | No | The quantity of the plan that is available free-of-charge, represented in decimal. When a subscription is created for this plan or when the plan of a subscription is changed to this one, only the quantity above this number is charged for. Applicable for quantity-based plans and only when [multi-decimal pricing](/docs/api/v2/pcv-1/currencies) is enabled. . |
+| `addon_applicability` | `all \| restricted` | No | Indicates if all or only some addons are applicable with the plan. * all - All addons are applicable with this plan. * restricted - Only addons marked as 'applicable_addons' are applicable with the plan. |
+| `redirect_url` | `string` | No | The url to redirect on successful checkout. Eg: https://yoursite.com/success.html?plan=basic. |
+| `enabled_in_hosted_pages` | `boolean` | No | If true, allow checkout through plan specific hosted page URL for this plan. |
+| `enabled_in_portal` | `boolean` | No | If enabled, customers can switch to this plan using the 'Change Subscription' option in the customer portal. |
+| `taxable` | `boolean` | No | Specifies whether taxes apply to this plan. This value is set and returned even if [Taxes](https://www.chargebee.com/docs/tax.html) have been disabled in Chargebee. However, the value is effective only while Taxes are enabled. |
+| `tax_profile_id` | `string` | No | Tax profile of the plan. |
+| `tax_code` | `string` | No | The Avalara tax codes to which items are mapped to should be provided here. Applicable only if you use Chargebee's [AvaTax for Sales integration](https://www.chargebee.com/docs/avalara.html) . |
+| `hsn_code` | `string` | No | The [HSN code](https://cbic-gst.gov.in/gst-goods-services-rates.html) to which the item is mapped for calculating the customer's tax in India. Applicable only when both of the following conditions are true: * [**India**](https://www.chargebee.com/docs/indian-gst.html#configuring-indian-gst) has been enabled as a **Tax Region**. (An error is returned when this condition is not true.) * The [**AvaTax for Sales** integration](https://www.chargebee.com/docs/avalara.html) has been enabled in Chargebee. . |
+| `taxjar_product_code` | `string` | No | The TaxJar product codes to which items are mapped to should be provided here. Applicable only if you use Chargebee's [TaxJar integration](https://www.chargebee.com/docs/taxjar.html) . |
+| `avalara_sale_type` | `wholesale \| retail \| consumed \| vendor_use` | No | Indicates the type of sale carried out. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. * retail - Transaction is a sale to an end user * vendor_use - Transaction is for an item that is subject to vendor use tax * consumed - Transaction is for an item that is consumed directly * wholesale - Transaction is a sale to another company that will resell your product or service to another consumer |
+| `avalara_transaction_type` | `number` | No | Indicates the type of product to be taxed. Values for this field can be taken from Avalara. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. |
+| `avalara_service_type` | `number` | No | Indicates the type of service for the product to be taxed. Values for this field can be taken from Avalara. This is applicable only if you use [Chargebee's AvaTax for Communications](https://www.chargebee.com/docs/avatax-for-communication.html) integration. |
+| `sku` | `string` | No | The field is used as Product name/code in your third party accounting application. Chargebee will use it as an alternate name in your accounting application. |
+| `accounting_code` | `string` | No | This field is to capture the Account code setup in your Accounting system for integration purposes only. |
+| `accounting_category1` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**Xero:**](https://www.chargebee.com/docs/1.0/xero.html ) If you've categorized your products in Xero, provide the category name and option. Use the format: `:` . For example:`Location: Singapore.` * [**QuickBooks:**](https://www.chargebee.com/docs/1.0/quickbooks.html ) If you've categorized your product sales in QuickBooks according to Classes, provide the class name here. Use the following format: `::...` * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Classes, provide the class name here. Use the following format: `: : ....` For example: `Services : Plan.` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under Locations, provide the name of the Location here. |
+| `accounting_category2` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**Xero:**](https://www.chargebee.com/docs/1.0/xero.html ) If you've categorized your products in Xero, then provide the second category name and option here. Use the format: `: ....` For example, `Region: South` * [**QuickBooks:**](https://www.chargebee.com/docs/1.0/quickbooks.html ) If you've categorized your product sales in QuickBooks according to Location, provide the Location name here. Use the following format: `::....` For example: `Location: North America: Canada` * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Locations, provide the location name here. Use the following format `: : ....` For example: `NA:US:CA` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under Dimensions, provide the value of the Dimension here. |
+| `accounting_category3` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) If you've categorized your products in NetSuite under Departments, pass the department name here. Use the following format: `: : ....` For example: `Production: Assembly.` * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you've classified your products in Intacct under multiple Dimensions, provide the value of the second Dimension here. . |
+| `accounting_category4` | `string` | No | Used exclusively with the following [accounting integrations](https://www.chargebee.com/docs/1.0/finance-integration-index.html ) * [**NetSuite:**](https://www.chargebee.com/docs/1.0/netsuite.html ) Provide the "Revenue Recognition Rule Id" for the product from NetSuite. * [**Intacct:**](https://www.chargebee.com/docs/1.0/intacct.html ) If you have configured "Revenue Recognition Templates" for products in Intacct, provide the template ID for the product. . |
+| `is_shippable` | `boolean` | No | If enabled, charges for this plan/addon will be added to orders. |
+| `shipping_frequency_period` | `number` | No | Defines the shipping frequency. Example: to bill customer every 2 weeks, provide "2" here. |
+| `shipping_frequency_period_unit` | `year \| month \| week \| day` | No | Defines the shipping frequency in association with shipping period. * month - Ship based on month(s) * year - Ship based on year(s) * day - Ship based on day(s) * week - Ship based on week(s) |
+| `invoice_notes` | `string` | No | A customer-facing note added to all invoices associated with this API resource. This note becomes one among [all the notes](/docs/api/invoices/invoice-object#notes) displayed on the invoice PDF. |
+| `meta_data` | `object` | No | A collection of key-value pairs that provides extra information about the plan. **Note:** There's a character limit of 65,535. [Learn more](/docs/api/v2/pcv-1/advanced-features) . |
+| `show_description_in_invoices` | `boolean` | No | Whether the [plan.description](/docs/api/v2/pcv-1/plans/plan-object) should be shown on [invoice PDFs](/docs/api/invoices/retrieve-invoice-as-pdf). If this Boolean is changed, only invoices generated (or [regenerated](https://www.chargebee.com/docs/billing/2.0/invoices-credit-notes-and-quotes/invoice-operations#actions-for-payment-due-not-paid-invoices) )after the change are affected; past invoices are not. |
+| `show_description_in_quotes` | `boolean` | No | Whether the [plan description](/docs/api/v2/pcv-1/plans/plan-object) should be shown on [quote PDFs](/docs/api/quotes/retrieve-quote-as-pdf). If this Boolean is changed, only quotes created after the change are affected; past quotes are not. |
+| `tiers` | `object` | No | Parameters for tiers |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields |
+| `applicable_addons` | `object` | No | Parameters for applicable_addons |
+| `event_based_addons` | `object` | No | Parameters for event_based_addons |
+| `attached_addons` | `object` | No | Parameters for attached_addons |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name: string[],
+  field_id: string[],
+  field_value: string[]
+}
+```
+</Accordion>
+
+<Accordion title="applicable_addons full type">
+
+```text
+{
+  id?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="event_based_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  on_event?: (subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[]
+}
+```
+</Accordion>
+
+<Accordion title="attached_addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  billing_cycles?: number[],
+  type?: (recommended | mandatory)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | Specifies the price with billing frequency for a subscription. Create separate plans for varied price or billing frequency. For example, if you need to charge $10 per month for a group of customers and $100 per year for another group of customers, then create separate plans for each. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  invoice_name?: string | null,
+  description?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  period?: number | null,
+  period_unit?: string | null,
+  trial_period?: number | null,
+  trial_period_unit?: string | null,
+  trial_end_action?: string | null,
+  pricing_model?: string | null,
+  free_quantity?: number | null,
+  setup_cost?: number | null,
+  status?: string | null,
+  archived_at?: number | null,
+  billing_cycles?: number | null,
+  redirect_url?: string | null,
+  enabled_in_hosted_pages?: boolean | null,
+  enabled_in_portal?: boolean | null,
+  addon_applicability?: string | null,
+  tax_code?: string | null,
+  hsn_code?: string | null,
+  taxjar_product_code?: string | null,
+  avalara_sale_type?: string | null,
+  avalara_transaction_type?: number | null,
+  avalara_service_type?: number | null,
+  sku?: string | null,
+  accounting_code?: string | null,
+  accounting_category1?: string | null,
+  accounting_category2?: string | null,
+  accounting_category3?: string | null,
+  accounting_category4?: string | null,
+  is_shippable?: boolean | null,
+  shipping_frequency_period?: number | null,
+  shipping_frequency_period_unit?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  giftable?: boolean | null,
+  claim_url?: string | null,
+  free_quantity_in_decimal?: string | null,
+  price_in_decimal?: string | null,
+  channel?: string | null,
+  invoice_notes?: string | null,
+  taxable?: boolean | null,
+  tax_profile_id?: string | null,
+  meta_data?: {
+  } | null,
+  show_description_in_invoices?: boolean | null,
+  show_description_in_quotes?: boolean | null,
+  tiers?: {
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  applicable_addons?: {
+    id?: string | null
+  }[] | null,
+  attached_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    billing_cycles?: number | null,
+    type?: string | null,
+    quantity_in_decimal?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

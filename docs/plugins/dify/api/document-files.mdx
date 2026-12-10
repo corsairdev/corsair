@@ -1,0 +1,873 @@
+---
+title: "Dify API: Document Files"
+sidebarTitle: "Document Files"
+description: "Dify API reference for Document Files: 11 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`documentFiles.delete`
+
+Requests the deletion of a document file and returns the deletion job. Every revision built on the file stops returning chunks through List Chunks. To remove a whole document, use Delete Document. Avoid deleting the file of a document's active revision. The document is left `failed` with no active revision and drops out of List Documents and Dify's document list. It still counts toward the document quota. Send the JSON body with this `DELETE`. If your client omits bodies on DELETE requests, configure it to send the body explicitly. For the deletion flow, see Delete Documents and Sources. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documentFiles.delete({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_file_id: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94',
+	expectedRevision: 1,
+	idempotencyKey: 'delete-refund-policy-2026-11-28',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_file_id` | `string` | Yes | Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). |
+| `idempotencyKey` | `string` | Yes | Repeating the same key and request with the same API key returns the original job with `202`. Reusing the key for a different request, or from another API key, answers `409`. Use printable ASCII characters without leading or trailing whitespace. |
+| `expectedRevision` | `number` | Yes | The document file's current `version`, from [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files) or [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). A document file's `version` is always `1`. Not the revision number from [List Document Revisions](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-revisions). A stale value answers `409` and nothing is deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_title` | `string \| null \| null` | No | The document's title, for a [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document) request. It's `null` when you resend the request with the same `Idempotency-Key`, and always `null` for document file deletions. |
+| `job` | `object \| null` | No | — |
+| `status_url` | `string \| null` | No | URL of [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job) for this job: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. The same value is sent in the `Location` response header. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  checkpoint?: string | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  mode?: string | null | null,
+  progress?: {
+    completed_items?: number | null,
+    current_item_kind?: string | null | null,
+    total_items?: number | null | null
+  } | null | null,
+  retry_at?: string | null | null,
+  run_state?: string | null,
+  target_id?: string | null,
+  target_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`documentFiles.deleteMany`
+
+Requests the deletion of up to 100 document files in one call and reports an outcome for each file. As with Delete Document File, avoid files of active revisions. Send the JSON body with this `DELETE`. If your client omits bodies on DELETE requests, configure it to send the body explicitly. Files are sorted by `documentId`, then `expectedRevision`, and each is handled on its own. A file that does not exist, has a stale `expectedRevision`, is already being deleted, or cannot be deleted with this key comes back in `results` as `rejected`, and the other files proceed. An infrastructure failure stops the run and leaves the remaining files `pending`. To continue after an infrastructure failure, or after the call fails as a whole, send the same request again with the same `Idempotency-Key`. It returns the original batch with the jobs already accepted and retries only the `pending` files. This call creates no bulk task. For the deletion flow, see Delete Documents and Sources. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documentFiles.deleteMany({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	documents: [{ documentId: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94', expectedRevision: 1 }],
+	idempotencyKey: 'delete-handbook-files-2026-11-28',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `idempotencyKey` | `string` | Yes | Repeating the same key and request with the same API key returns the original batch and retries its `pending` files. Reusing the key for a different request, or from another API key, answers `409`. Use printable ASCII characters without leading or trailing whitespace. |
+| `documents` | `object[]` | Yes | Files to delete. Each `documentId` must appear once. A larger batch answers `400`. The deployment may set a lower cap. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  documentId: string,
+  expectedRevision: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null \| null` | No | ID of the batch that records this request. |
+| `items` | `object[] \| null` | No | One entry per accepted file. |
+| `results` | `object[] \| null` | No | One entry per requested file, with its outcome. |
+| `status_url` | `string \| null \| null` | No | URL of [Get Deletion Batch](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-batch) for this batch: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. [Delete Document Files in Batch](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-files-in-batch) also sends it in the `Location` response header. |
+| `total` | `number \| null` | No | Number of files in the original request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  document_id?: string | null,
+  document_title?: string | null | null,
+  job?: {
+    checkpoint?: string | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    mode?: string | null | null,
+    progress?: {
+      completed_items?: number | null,
+      current_item_kind?: string | null | null,
+      total_items?: number | null | null
+    } | null | null,
+    retry_at?: string | null | null,
+    run_state?: string | null,
+    target_id?: string | null,
+    target_type?: string | null,
+    updated_at?: string | null
+  } | null,
+  status_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  document_id?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null | null,
+  job?: {
+    checkpoint?: string | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    mode?: string | null | null,
+    progress?: {
+      completed_items?: number | null,
+      current_item_kind?: string | null | null,
+      total_items?: number | null | null
+    } | null | null,
+    retry_at?: string | null | null,
+    run_state?: string | null,
+    target_id?: string | null,
+    target_type?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  status?: string | null,
+  status_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documentFiles.get`
+
+Returns one document file: the stored file behind a document, with its `version` and `parser_status`. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_file_id: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_file_id` | `string` | Yes | Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the file was stored, ISO 8601. |
+| `filename` | `string \| null` | No | Original file name. |
+| `id` | `string \| null` | No | Document file ID. Different from the document ID in the address bar of the open document in Dify. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `metadata` | `object \| null` | No | Metadata recorded with the file when it was uploaded or imported. |
+| `mime_type` | `string \| null` | No | MIME type of the file. |
+| `object_key` | `string \| null` | No | Key of the file in object storage. No operation in this API returns the file's content. |
+| `parser_status` | `string \| null` | No | Parse state of this version of the file: `pending`, `parsed`, or `failed`. Parsing is one step of indexing. A `parsed` file can still have no outline and no chunks. |
+| `sha256` | `string \| null` | No | SHA-256 hash of the file content, hex-encoded. |
+| `size_bytes` | `number \| null` | No | File size in bytes. |
+| `source_id` | `string \| null \| null` | No | ID of the source the file was imported from. `null` for uploaded files. |
+| `updated_at` | `string \| null \| null` | No | When the file record last changed, ISO 8601. `null` when it has not changed since creation. |
+| `version` | `number \| null` | No | Always `1` for this file ID. A content update, including a source sync, creates a different file ID rather than incrementing this value. This is separate from the document's content revision. Send it as `expectedRevision` to [Delete Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-file). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChunk
+
+`documentFiles.getChunk`
+
+Returns one chunk of one revision of a document. Takes the document ID from List Documents, not the document file ID, plus the revision number and the chunk ID. The chunk must belong to that revision. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.getChunk({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	revision: 1,
+	chunk_id: '4d2c8b1e-7f3a-4e9d-b6c5-1a2f3e4d5c6b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_id` | `string` | Yes | The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). |
+| `revision` | `number` | Yes | Revision number. From [List Document Revisions](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-revisions). |
+| `chunk_id` | `string` | Yes | Chunk ID. From [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the chunk was created, ISO 8601. |
+| `document_id` | `string \| null` | No | Document ID: the `id` of [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document). |
+| `document_revision` | `number \| null` | No | Revision the chunk belongs to. Each revision has its own chunks. A chunk ID is addressable only through its own revision. |
+| `enabled` | `boolean \| null` | No | Whether the chunk takes part in retrieval. No operation in this API changes it. |
+| `end_offset` | `number \| null \| null` | No | Zero-based UTF-8 byte offset in the parsed document text. Exclusive end. `null` when unknown. |
+| `id` | `string \| null` | No | Chunk ID. The `chunk_id` path value for [Get Chunk](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-chunk). |
+| `kind` | `string \| null` | No | What the chunk was built from: `chunk` for a run of body text (the default), `section` for a heading section, `table` for a table, `image` for an image, `summary` for a generated summary. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `ordinal` | `number \| null` | No | Position of the chunk within the revision, starting at `0`. Sort by it to read chunks in document order. |
+| `parent_chunk_id` | `string \| null \| null` | No | ID of the parent chunk for parent-child chunking. `null` for top-level chunks. |
+| `parse_element_ids` | `string[] \| null` | No | IDs of the parsed elements the chunk was built from. |
+| `section_path` | `string[] \| null` | No | Headings from the document root to the chunk's section. |
+| `start_offset` | `number \| null \| null` | No | Zero-based UTF-8 byte offset in the parsed document text. Inclusive start. `null` when unknown. |
+| `text` | `string \| null` | No | Chunk content. |
+| `token_count` | `number \| null` | No | Number of tokens in `text`. |
+| `user_metadata` | `object \| null` | No | Metadata attached to the chunk. Free-form object. |
+
+<AccordionGroup>
+<Accordion title="user_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutline
+
+`documentFiles.getOutline`
+
+Returns the heading tree built for the current version of a document file. The outline exists only after indexing has built it, and not at all for a file whose indexing failed before that step. After a re-index, this operation returns the outline the new indexing task built, once that task publishes. The response is not paginated. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.getOutline({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_file_id: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_file_id` | `string` | Yes | Document file ID. From [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact_hash` | `string \| null` | No | Internal. Not needed to read the outline. |
+| `created_at` | `string \| null` | No | When the outline was built, ISO 8601. |
+| `document_asset_id` | `string \| null` | No | ID of the document file the outline was built for. |
+| `id` | `string \| null` | No | Outline ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `metadata` | `object \| null` | No | Additional outline details. Free-form object. |
+| `nodes` | `object[] \| null` | No | Top-level headings, in document order. Nested headings are in each heading's `children`. |
+| `outline_version` | `string \| null` | No | Internal. Not needed to read the outline. |
+| `parse_artifact_id` | `string \| null` | No | Internal. Not needed to read the outline. |
+| `updated_at` | `string \| null \| null` | No | When the outline last changed, ISO 8601. `null` when it has not changed since it was built. |
+| `version` | `number \| null` | No | The document file's `version` the outline belongs to. It does not change when a re-index rebuilds the outline, because a document file's `version` never changes. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  child_node_ids?: string[] | null,
+  children?: {
+    child_node_ids?: string[] | null,
+    children?: (recursive)[] | null,
+    end_offset?: number | null | null,
+    end_page?: number | null | null,
+    id?: string | null,
+    level?: number | null,
+    metadata?: {
+    } | null,
+    section_path?: string[] | null,
+    source_element_ids?: string[] | null,
+    source_node_ids?: string[] | null,
+    start_offset?: number | null | null,
+    start_page?: number | null | null,
+    summary?: string | null | null,
+    title?: string | null,
+    title_location?: {
+    } | null | null,
+    toc_source?: string | null
+  }[] | null,
+  end_offset?: number | null | null,
+  end_page?: number | null | null,
+  id?: string | null,
+  level?: number | null,
+  metadata?: {
+  } | null,
+  section_path?: string[] | null,
+  source_element_ids?: string[] | null,
+  source_node_ids?: string[] | null,
+  start_offset?: number | null | null,
+  start_page?: number | null | null,
+  summary?: string | null | null,
+  title?: string | null,
+  title_location?: {
+  } | null | null,
+  toc_source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documentFiles.list`
+
+Lists the document files stored in a knowledge base. Returns document file IDs, not document IDs. List Documents lists the documents. Nothing on a document file says whether the knowledge base still serves it. A revision's `state` says that, on List Document Revisions, which takes the document ID. For how document IDs and document file IDs relate, see Browse Documents and Chunks. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.list({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Document files per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of document files, ordered by document file ID, ascending. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  filename?: string | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  metadata?: {
+  } | null,
+  mime_type?: string | null,
+  object_key?: string | null,
+  parser_status?: string | null,
+  sha256?: string | null,
+  size_bytes?: number | null,
+  source_id?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChunks
+
+`documentFiles.listChunks`
+
+Lists the chunks of one revision of a document, ordered by chunk ID rather than by position. Takes the document ID from List Documents, not the document file ID, plus the revision number. To read chunks in document order, fetch every page and sort by `ordinal`. Any revision can be listed, including a superseded one, as long as the document file version behind it still exists. For how document IDs and document file IDs relate, see Browse Documents and Chunks. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.listChunks({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_id` | `string` | Yes | The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). |
+| `revision` | `number` | Yes | Revision number. From [List Document Revisions](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-revisions). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `query` | `string` | No | Case-insensitive substring to match against `text`. Not a semantic search. Omit it to list every chunk. |
+| `limit` | `number` | No | Chunks per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of chunks, ordered by chunk ID. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  document_id?: string | null,
+  document_revision?: number | null,
+  enabled?: boolean | null,
+  end_offset?: number | null | null,
+  id?: string | null,
+  kind?: string | null,
+  knowledge_space_id?: string | null,
+  ordinal?: number | null,
+  parent_chunk_id?: string | null | null,
+  parse_element_ids?: string[] | null,
+  section_path?: string[] | null,
+  start_offset?: number | null | null,
+  text?: string | null,
+  token_count?: number | null,
+  user_metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`documentFiles.listRevisions`
+
+Lists a document's revisions, newest first. Takes the document ID from List Documents, not the document file ID. Each revision names the document file behind it. For how document IDs and document file IDs relate, see Browse Documents and Chunks. Revisions whose document file the key cannot read are left out before the page is filled. Follow `next_cursor` even when a page contains fewer than `limit` revisions. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.listRevisions({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_id` | `string` | Yes | The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or from the address bar of the open document (`/datasets/new/<knowledge base ID>/documents/<document ID>`). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Revisions per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of revisions, newest first. The newest revision is not always the `active` one. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activated_at?: string | null | null,
+  content_hash?: string | null,
+  created_at?: string | null,
+  document_asset_id?: string | null,
+  document_asset_version?: number | null,
+  document_id?: string | null,
+  knowledge_space_id?: string | null,
+  mime_type?: string | null,
+  revision?: number | null,
+  size_bytes?: number | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reindex
+
+`documentFiles.reindex`
+
+Queues an indexing task to rebuild each selected document's index from its current file. Returns a bulk task ID to follow the tasks together. Exactly one of `all: true` or `documentIds` must be given. No file is re-uploaded. Follow each task with Get Indexing Task using `compilation_job.id`, and the whole request with Get Bulk Task. For the re-index flow, see Re-index and Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documentFiles.reindex({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	idempotencyKey: 'reindex-refund-policy-2026-12-08',
+	documentIds: ['9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `idempotencyKey` | `string` | No | Send a key on every call. It makes the call safe to retry. Use 8 to 255 printable ASCII characters without leading or trailing whitespace; a malformed key answers `400`. Repeating the same key and body returns the original bulk task instead of starting new indexing tasks. Reusing the key with a different body, from another API key, in another knowledge base, or for another operation answers `409`. |
+| `all` | `boolean \| null \| true \| false \| null` | No | — |
+| `documentIds` | `string[] \| null \| never \| null \| any[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_job_id` | `string \| null` | No | Bulk task ID. Poll it with [Get Bulk Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-bulk-task). |
+| `items` | `object[] \| null` | No | One entry per distinct ID sent, in request order, followed by one entry per selected file when `all` is `true`. IDs that resolve to the same document file share one entry. |
+| `total` | `number \| null` | No | Number of entries in `items`. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset?: {
+    created_at?: string | null,
+    filename?: string | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    metadata?: {
+    } | null,
+    mime_type?: string | null,
+    object_key?: string | null,
+    parser_status?: string | null,
+    sha256?: string | null,
+    size_bytes?: number | null,
+    source_id?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  } | null | null,
+  code?: string | null | null,
+  compilation_job?: {
+    id?: string | null,
+    stage?: string | null
+  } | null | null,
+  document_id?: string | null | null,
+  error?: string | null | null,
+  status?: string | null,
+  status_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`documentFiles.resolve`
+
+Returns the document ID and the revision built from one version of a document file. Use it to turn a citation into its document: query records and research task results cite a document file by `documentAssetId` and `documentVersion`. When several revisions were built from the same file version, the newest is returned, whatever its `state`. For the revision in use, read the document's active revision with Get Document. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documentFiles.resolve({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_asset_id: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94', document_asset_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_asset_id` | `string` | Yes | Document file ID: `id` from [List Document Files](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-document-files), or `documentAssetId` in a citation. Must be a UUID. |
+| `document_asset_version` | `number` | Yes | The document file's `version`, or `documentVersion` in a citation. A document file's `version` is always `1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| null` | No | The document ID. Pass it to [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). |
+| `revision` | `number \| null` | No | The revision built from this file version. Pass it with `document_id` to [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks). |
+
+
+
+---
+
+## updateMetadata
+
+`documentFiles.updateMetadata`
+
+Merges keys into a document's `user_metadata` and returns the updated document. Unlike the other operations on this path, it takes the document ID, not a document file ID. Send the document's `row_version` as `expectedRowVersion`. Read the document right before updating it, and on `409` read it again and resend. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.documentFiles.updateMetadata({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_file_id: '9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94',
+	expectedRowVersion: 3,
+	patch: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_file_id` | `string` | Yes | The document ID: `id` from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents) or [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document), or `document_id` from [Get Document by File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-by-file). Not a document file ID, even though [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file) and [Delete Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-file) take one on this path. A document file ID answers `404`. |
+| `expectedRowVersion` | `number` | Yes | The document's current `row_version`, from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents), or the `row_version` this operation last returned. A newly active revision and enabling or disabling the document in Dify also change it, so read it right before updating. A stale value answers `409` and nothing changes. |
+| `patch` | `object` | Yes | Keys to merge into `user_metadata`: - A key with a value sets that key. - A key with `null` removes it. - Keys you leave out stay as they are. Each key names a metadata field, in lowercase snake case. The field must already exist: create it in Dify first. The value must match the field's type: a string for `string`, a finite number for `number`, and a UTC timestamp such as `2026-12-01T00:00:00Z` for `time`. Reserved keys answer `400`: `activeRevision`, `contentHash`, `documentAssetId`, `documentAssetVersion`, `mimeType`, `provenance`, `providerItemId`, `sourceId`, `system`, `systemMetadata`, `tenantId`, `__knowledgeFs`, and keys starting with `system.`, `provenance.`, or `__knowledgeFs.`. |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `object \| null` | No | The active revision: the content the knowledge base serves. Pass its `revision` to [List Chunks](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-chunks) and its `document_asset_id` to [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). `null` while no revision is active. |
+| `active_revision` | `number \| null \| null` | No | Number of the active revision. `null` while none is active. |
+| `created_at` | `string \| null` | No | When the document was created, ISO 8601. |
+| `disabled_at` | `string \| null \| null` | No | When the document was disabled in Dify, ISO 8601. |
+| `disabled_by_subject_id` | `string \| null \| null` | No | Internal ID of whoever disabled the document. Not needed to call this API. |
+| `enabled` | `boolean \| null` | No | `false` after the document is disabled in Dify. [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) skips disabled documents. |
+| `id` | `string \| null` | No | Document ID. It stays the same when the document's content is updated. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `latest_task` | `object \| null` | No | The newest indexing task behind the document's revisions, with `task_kind: document`. Follow it with [Get Document Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-document-indexing-task) using its `id`. `null` when there is none, and always `null` in the [Update Document Metadata](https://docs.dify.ai/en/api-reference/documents-and-chunks/update-document-metadata) response. |
+| `provider_item_id` | `string \| null \| null` | No | For a document imported from a source, the item's identifier there: the `providerItemId` sent to [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items), or the `page_id` of a website page. |
+| `row_version` | `number \| null` | No | Change counter. Send it as `expectedRowVersion` on [Update Document Metadata](https://docs.dify.ai/en/api-reference/documents-and-chunks/update-document-metadata), and as `expectedRevision` on [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document). It increases on metadata updates, when a new revision becomes active or the active revision's file is deleted, when the document's source is deleted with `documents=keep`, and when the document is enabled or disabled in Dify. |
+| `source_id` | `string \| null \| null` | No | Source the document came from. `null` for uploaded files. |
+| `status` | `string \| null` | No | `pending` (no revision active yet), `ready` (a revision is active), `failed` (the first revision failed to index and none is active), or `deleting`. A `ready` document stays `ready` when a later revision fails. |
+| `title` | `string \| null` | No | Document title. |
+| `updated_at` | `string \| null` | No | When the document last changed, ISO 8601. |
+| `user_metadata` | `object \| null` | No | Custom metadata, keyed by metadata field name. Change it with [Update Document Metadata](https://docs.dify.ai/en/api-reference/documents-and-chunks/update-document-metadata) or in Dify. |
+
+<AccordionGroup>
+<Accordion title="active full type">
+
+```text
+{
+  activated_at?: string | null | null,
+  content_hash?: string | null,
+  created_at?: string | null,
+  document_asset_id?: string | null,
+  document_asset_version?: number | null,
+  document_id?: string | null,
+  knowledge_space_id?: string | null,
+  mime_type?: string | null,
+  revision?: number | null,
+  size_bytes?: number | null,
+  state?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_task full type">
+
+```text
+{
+  can_cancel?: boolean | null,
+  can_retry?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  document_id?: string | null | null,
+  document_revision?: number | null | null,
+  document_title?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  failures?: {
+    document_id?: string | null,
+    document_title?: string | null | null,
+    error_code?: string | null,
+    error_message?: string | null,
+    failure?: {
+      action?: string | null | null,
+      category?: string | null,
+      code?: string | null,
+      message?: string | null,
+      parameters?: {
+      } | null | null,
+      retryPolicy?: string | null,
+      stage?: string | null | null,
+      traceId?: string | null | null
+    } | null,
+    job_id?: string | null | null
+  }[] | null | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  operation?: string | null,
+  progress_completed?: number | null,
+  progress_failed?: number | null,
+  progress_percent?: number | null,
+  progress_total?: number | null,
+  semantic_enrichment?: {
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    failure?: {
+      action?: string | null | null,
+      category?: string | null,
+      code?: string | null,
+      message?: string | null,
+      parameters?: {
+      } | null | null,
+      retryPolicy?: string | null,
+      stage?: string | null | null,
+      traceId?: string | null | null
+    } | null | null,
+    nodes_completed?: number | null,
+    nodes_total?: number | null | null,
+    provider_calls?: number | null | null,
+    provider_calls_maximum?: number | null | null,
+    state?: string | null,
+    updated_at?: string | null | null
+  } | null | null,
+  source_id?: string | null | null,
+  source_title?: string | null | null,
+  state?: string | null,
+  task_kind?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

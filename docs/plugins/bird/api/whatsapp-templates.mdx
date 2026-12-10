@@ -1,0 +1,1690 @@
+---
+title: "Bird API: Whatsapp Templates"
+sidebarTitle: "Whatsapp Templates"
+description: "Bird API reference for Whatsapp Templates: 17 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`whatsappTemplates.create`
+
+Create a message template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.create({
+	waba: 'Northwind',
+	slug: '12345',
+	category: 'authentication',
+	default_language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `waba` | `string` | Yes | The WhatsApp Business Account to author this template on. A template belongs to one account at Meta and is reviewed, approved and sent under it, so every create names the account explicitly. It must be an account connected to this workspace. |
+| `slug` | `string` | Yes | The template's workspace-unique handle, and what a send references. Editable only before the first submission. The `bird_` prefix is reserved for our built-in templates and is rejected. Meta's own template name is derived from this handle, so the handle itself is validated against the charset Meta accepts. |
+| `name` | `string` | No | The template's display name, shown wherever the template is listed. Free text, changeable at any time. Defaults to the slug when omitted. |
+| `description` | `string` | No | What the template is for. Free text. |
+| `category` | `authentication \| utility \| marketing` | Yes | The category Meta reviews the template under. Required, because Meta demands one on every template it holds and it determines what a send costs. There is no default. Meta can recategorize a template after review; the per-language summary reports what it actually holds. |
+| `default_language` | `string` | Yes | The language a send uses when it names none, and the last resort when a requested language is unavailable. When `languages` is supplied it must be one of its keys. |
+| `on_missing_language` | `fallback \| fail` | No | How a send behaves when it asks for a language this template does not carry. Defaults to `fail`: a WhatsApp send that silently fell back would deliver approved copy the recipient did not expect, at a price the sender did not choose. |
+| `language_source_required` | `boolean` | No | Whether a send has to name a language. Set it to have a send that names none rejected, leaving the default language for sends that ask for it. |
+| `languages` | `object` | No | Optional seed for the template's first draft, keyed by BCP-47 language tag. Supplying it opens the draft and writes every language in one transaction: any invalid entry fails the whole create, leaving no template behind. Tags are canonicalised, so `pt-br` lands as `pt-BR`, and two keys canonicalising to one tag are rejected. Omit it to create the template with no draft, and add content later through the version and language paths. Nothing here reaches Meta: content is submitted, never created. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  parameter_bindings?: Record<string, string | {
+    latitude: string,
+    longitude: string,
+    name?: string,
+    address?: string
+  }> | null,
+  optimization_spec?: {
+    bid_amount: number,
+    bid_strategy: lowest_cost_with_bid_cap,
+    bid_country_multiplier_overrides?: Record<string, number>
+  } | null,
+  message_send_ttl_seconds?: number | null,
+  components?: {
+    type: header | body | footer | buttons | carousel,
+    format?: text | image | video | gif | document | location,
+    text?: string,
+    add_security_recommendation?: boolean,
+    code_expiration_minutes?: number,
+    example_parameters?: {
+      type: text | image | video | gif | document,
+      text?: string,
+      url?: string,
+      name?: string
+    }[],
+    buttons?: {
+      type: url | quick_reply | phone_number | otp | copy_code | request_contact_info,
+      otp_type?: copy_code | one_tap | zero_tap,
+      text?: string,
+      url?: string,
+      phone_number?: string,
+      supported_apps?: {
+        package_name?: string,
+        signature_hash?: string
+      }[],
+      zero_tap_terms_accepted?: boolean,
+      example_parameters?: {
+        type: text | image | video | gif | document,
+        text?: string,
+        url?: string,
+        name?: string
+      }[]
+    }[],
+    cards?: {
+      components?: {
+        type: header | body | buttons,
+        format?: image | video,
+        text?: string,
+        example_parameters?: {
+          type: text | image | video | gif | document,
+          text?: string,
+          url?: string,
+          name?: string
+        }[],
+        buttons?: {
+          type: url | quick_reply | phone_number | otp | copy_code | request_contact_info,
+          otp_type?: copy_code | one_tap | zero_tap,
+          text?: string,
+          url?: string,
+          phone_number?: string,
+          supported_apps?: {
+            package_name?: string,
+            signature_hash?: string
+          }[],
+          zero_tap_terms_accepted?: boolean,
+          example_parameters?: {
+            type: text | image | video | gif | document,
+            text?: string,
+            url?: string,
+            name?: string
+          }[]
+        }[]
+      }[]
+    }[]
+  }[],
+  revision?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The template's handle, editable before the first submission. Address it by this handle, and reference it when sending. Handles beginning with `bird_` are reserved for our built-in templates. |
+| `slug_editable` | `boolean \| null` | No | Whether the slug can still be changed. False after the first submission and for built-in templates. |
+| `name` | `string \| null` | No | A display name for the template. Nothing resolves through it, so it is safe to show wherever a human reads the template. |
+| `description` | `string \| null \| null` | No | What the template is for. Null when unset. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `waba` | `string \| null` | No | The WhatsApp Business Account that holds this template's languages at Meta. Absent on a built-in template: those live on a WABA that Bird manages centrally rather than on your account, so it is not yours to reconcile against and is not disclosed. |
+| `category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `string \| null` | No | What a send does when the language it asks for has no approved copy. Defaults to `fail` on WhatsApp, because every language is separately approved and separately priced: falling back silently would send content the recipient did not expect at a rate the sender did not choose. |
+| `language_source_required` | `boolean \| null` | No | When true, a send must name a language explicitly rather than letting the template resolve one. |
+| `available_languages` | `string[] \| null` | No | The languages a send can resolve right now: approved and not held back by Meta. It shrinks for reasons you did not cause: Meta pauses, disables, archives or limits a language and it leaves the set with nobody having edited anything. Read `languages` to see which languages exist and why one is missing. |
+| `languages` | `object \| null` | No | Where each of the template's languages stands, keyed by BCP-47 language tag. This is the summary of the version currently in service, so a template reading `active` can still hold a rejected or paused language: the aggregate says something is sendable, and this says which. Content is not here; it lives under a version. |
+| `draft_version_id` | `string \| null \| null` | No | The open draft, or null when nobody is editing. Non-null is the answer to whether this template has unsubmitted work: a draft exists only because someone opened one. |
+| `live_version_id` | `string \| null \| null` | No | The version Meta is serving. A version goes live as a unit the moment any of its languages is approved, superseding the one before it. Null until a first approval. |
+| `pending_version_id` | `string \| null \| null` | No | A submitted version still awaiting verdicts: what to poll. It stays set while any language is unresolved, including after a sibling's approval took the version live. Null when nothing is outstanding. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null for a pre-approved built-in template. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in template, which Bird ships rather than stores. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in template, which Bird ships rather than stores. |
+| `next` | `object[] \| null` | No | What to do next with this template, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `draft` template routes to opening its draft, a `pending` one to the version under review, and a `rejected` or `inactive` one to a fresh draft. The template's `status` is the aggregate over its languages, so an entry may send you to the version to see where each language actually stands. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  quality?: {
+    current_score?: string | null,
+    previous_score?: string | null,
+    updated_at?: string | null
+  } | null,
+  submitted_at?: string | null | null,
+  editable_at?: string | null | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDiscardWhatsappTemplateLanguageEdits
+
+`whatsappTemplates.createDiscardWhatsappTemplateLanguageEdits`
+
+Discard a language's draft edits back to its submitted copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.createDiscardWhatsappTemplateLanguageEdits({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template: its id (`wat_…`) or its slug. A value that parses as a `wat_` id is treated as one; anything else is a slug. Slugs on this channel can spell a typed id, so the two are told apart by parsing the value rather than by its character set. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `revision` | `number` | No | The revision you last read for this language, making the discard a compare-and-set: a mismatch is refused with a conflict, leaving an edit you have not seen in place. Omit it for last-write-wins, which is what a single writer wants. Supplying it for a language the draft no longer holds is also refused with a conflict rather than recreating the language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | The canonical form of the tag you addressed. Use it in later calls for this language. |
+| `revision` | `number \| null` | No | The language's new revision, to pass back on your next write. |
+| `content_hash` | `string \| null` | No | A hash over the content as saved, so you can tell whether your next write would change anything without diffing the document. |
+| `updated_at` | `string \| null` | No | When this language was last written. |
+
+
+
+---
+
+## createDraft
+
+`whatsappTemplates.createDraft`
+
+Create a template draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.createDraft({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `version_number` | `number \| null \| null` | No | The version's sequence number, assigned when it is submitted. Null on a draft, which has not been submitted and has no place in the sequence yet. |
+| `submitted_at` | `string \| null \| null` | No | When this version was submitted to Meta. Null on a draft, which has not been submitted, and null for a built-in template's version, which Bird ships already approved rather than submitting on your behalf. |
+| `variables` | `object[] \| null` | No | The variable slots this version's content fills in from the values you supply when sending. Combined across every language, because languages need not declare the same slots: if the English body uses `first_name` and the French one uses `last_name`, both appear here. A template with named parameters keys them by name; a positional one keys them by their `{{n}}` position, as `1`, `2` and so on. Supply the slots the language you send declares, by these keys in `template.parameters` or through `components`. |
+| `languages` | `object \| null` | No | This version's content, keyed by BCP-47 language tag, with what its submission did with each language. |
+| `created_at` | `string \| null \| null` | No | When the version was opened. Null for a built-in template's version, which Bird ships rather than stores. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  parameter_bindings?: {
+  } | null,
+  components?: {
+    type?: string | null,
+    format?: string | null,
+    text?: string | null,
+    add_security_recommendation?: boolean | null,
+    code_expiration_minutes?: number | null,
+    example_parameters?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null,
+      name?: string | null
+    }[] | null,
+    buttons?: {
+      type?: string | null,
+      otp_type?: string | null,
+      autofill_text?: string | null,
+      supported_apps?: {
+        package_name?: string | null,
+        signature_hash?: string | null
+      }[] | null,
+      zero_tap_terms_accepted?: boolean | null,
+      text?: string | null,
+      url?: string | null,
+      phone_number?: string | null,
+      example_parameters?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    cards?: {
+      components?: {
+        type?: string | null,
+        format?: string | null,
+        text?: string | null,
+        example_parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          name?: string | null
+        }[] | null,
+        buttons?: {
+          type?: string | null,
+          otp_type?: string | null,
+          autofill_text?: string | null,
+          supported_apps?: {
+            package_name?: string | null,
+            signature_hash?: string | null
+          }[] | null,
+          zero_tap_terms_accepted?: boolean | null,
+          text?: string | null,
+          url?: string | null,
+          phone_number?: string | null,
+          example_parameters?: {
+            type?: string | null,
+            text?: string | null,
+            url?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  status?: string | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDuplicateWhatsappTemplate
+
+`whatsappTemplates.createDuplicateWhatsappTemplate`
+
+Duplicate a message template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.createDuplicateWhatsappTemplate({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', waba: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `waba` | `string` | Yes | The WhatsApp Business Account the copy is created on. A template belongs to one account at Meta. Meta reviews, approves, and sends it under that account. The copy therefore names its account rather than taking the source's. A built-in template's account is not one you can submit against. It must be an account connected to this workspace. |
+| `slug` | `string` | No | The copy's handle. The server assigns one when omitted. A `bird_` slug is rejected, and one already in use is a conflict. |
+| `name` | `string` | No | The copy's display name. Inherited from the source when omitted. |
+| `include_languages` | `string[]` | No | The languages the copy carries, when it should carry only some of them. Every entry must be a language the source holds. A copy narrows the set it inherits, it never adds to it. Omitted, the copy takes all of the source's languages. |
+| `default_language` | `string` | No | The copy's default language, which must be one of the languages the copy carries. Omitted, the copy keeps the source's default when `include_languages` still carries it. Otherwise it takes the first of the copy's languages sorted by canonical tag, which is the order the copy stores them in, not the order `include_languages` listed them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The template's handle, editable before the first submission. Address it by this handle, and reference it when sending. Handles beginning with `bird_` are reserved for our built-in templates. |
+| `slug_editable` | `boolean \| null` | No | Whether the slug can still be changed. False after the first submission and for built-in templates. |
+| `name` | `string \| null` | No | A display name for the template. Nothing resolves through it, so it is safe to show wherever a human reads the template. |
+| `description` | `string \| null \| null` | No | What the template is for. Null when unset. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `waba` | `string \| null` | No | The WhatsApp Business Account that holds this template's languages at Meta. Absent on a built-in template: those live on a WABA that Bird manages centrally rather than on your account, so it is not yours to reconcile against and is not disclosed. |
+| `category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `string \| null` | No | What a send does when the language it asks for has no approved copy. Defaults to `fail` on WhatsApp, because every language is separately approved and separately priced: falling back silently would send content the recipient did not expect at a rate the sender did not choose. |
+| `language_source_required` | `boolean \| null` | No | When true, a send must name a language explicitly rather than letting the template resolve one. |
+| `available_languages` | `string[] \| null` | No | The languages a send can resolve right now: approved and not held back by Meta. It shrinks for reasons you did not cause: Meta pauses, disables, archives or limits a language and it leaves the set with nobody having edited anything. Read `languages` to see which languages exist and why one is missing. |
+| `languages` | `object \| null` | No | Where each of the template's languages stands, keyed by BCP-47 language tag. This is the summary of the version currently in service, so a template reading `active` can still hold a rejected or paused language: the aggregate says something is sendable, and this says which. Content is not here; it lives under a version. |
+| `draft_version_id` | `string \| null \| null` | No | The open draft, or null when nobody is editing. Non-null is the answer to whether this template has unsubmitted work: a draft exists only because someone opened one. |
+| `live_version_id` | `string \| null \| null` | No | The version Meta is serving. A version goes live as a unit the moment any of its languages is approved, superseding the one before it. Null until a first approval. |
+| `pending_version_id` | `string \| null \| null` | No | A submitted version still awaiting verdicts: what to poll. It stays set while any language is unresolved, including after a sibling's approval took the version live. Null when nothing is outstanding. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null for a pre-approved built-in template. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in template, which Bird ships rather than stores. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in template, which Bird ships rather than stores. |
+| `next` | `object[] \| null` | No | What to do next with this template, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `draft` template routes to opening its draft, a `pending` one to the version under review, and a `rejected` or `inactive` one to a fresh draft. The template's `status` is the aggregate over its languages, so an entry may send you to the version to see where each language actually stands. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  quality?: {
+    current_score?: string | null,
+    previous_score?: string | null,
+    updated_at?: string | null
+  } | null,
+  submitted_at?: string | null | null,
+  editable_at?: string | null | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`whatsappTemplates.delete`
+
+Delete a message template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappTemplates.delete({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLanguage
+
+`whatsappTemplates.deleteLanguage`
+
+Delete a language from the draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappTemplates.deleteLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteVersion
+
+`whatsappTemplates.deleteVersion`
+
+Delete a template's open draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappTemplates.deleteVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`whatsappTemplates.get`
+
+Get a message template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.get({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The template's handle, editable before the first submission. Address it by this handle, and reference it when sending. Handles beginning with `bird_` are reserved for our built-in templates. |
+| `slug_editable` | `boolean \| null` | No | Whether the slug can still be changed. False after the first submission and for built-in templates. |
+| `name` | `string \| null` | No | A display name for the template. Nothing resolves through it, so it is safe to show wherever a human reads the template. |
+| `description` | `string \| null \| null` | No | What the template is for. Null when unset. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `waba` | `string \| null` | No | The WhatsApp Business Account that holds this template's languages at Meta. Absent on a built-in template: those live on a WABA that Bird manages centrally rather than on your account, so it is not yours to reconcile against and is not disclosed. |
+| `category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `string \| null` | No | What a send does when the language it asks for has no approved copy. Defaults to `fail` on WhatsApp, because every language is separately approved and separately priced: falling back silently would send content the recipient did not expect at a rate the sender did not choose. |
+| `language_source_required` | `boolean \| null` | No | When true, a send must name a language explicitly rather than letting the template resolve one. |
+| `available_languages` | `string[] \| null` | No | The languages a send can resolve right now: approved and not held back by Meta. It shrinks for reasons you did not cause: Meta pauses, disables, archives or limits a language and it leaves the set with nobody having edited anything. Read `languages` to see which languages exist and why one is missing. |
+| `languages` | `object \| null` | No | Where each of the template's languages stands, keyed by BCP-47 language tag. This is the summary of the version currently in service, so a template reading `active` can still hold a rejected or paused language: the aggregate says something is sendable, and this says which. Content is not here; it lives under a version. |
+| `draft_version_id` | `string \| null \| null` | No | The open draft, or null when nobody is editing. Non-null is the answer to whether this template has unsubmitted work: a draft exists only because someone opened one. |
+| `live_version_id` | `string \| null \| null` | No | The version Meta is serving. A version goes live as a unit the moment any of its languages is approved, superseding the one before it. Null until a first approval. |
+| `pending_version_id` | `string \| null \| null` | No | A submitted version still awaiting verdicts: what to poll. It stays set while any language is unresolved, including after a sibling's approval took the version live. Null when nothing is outstanding. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null for a pre-approved built-in template. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in template, which Bird ships rather than stores. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in template, which Bird ships rather than stores. |
+| `next` | `object[] \| null` | No | What to do next with this template, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `draft` template routes to opening its draft, a `pending` one to the version under review, and a `rejected` or `inactive` one to a fresh draft. The template's `status` is the aggregate over its languages, so an entry may send you to the version to see where each language actually stands. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  quality?: {
+    current_score?: string | null,
+    previous_score?: string | null,
+    updated_at?: string | null
+  } | null,
+  submitted_at?: string | null | null,
+  editable_at?: string | null | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`whatsappTemplates.getVersion`
+
+Get a template version.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.getVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `version_number` | `number \| null \| null` | No | The version's sequence number, assigned when it is submitted. Null on a draft, which has not been submitted and has no place in the sequence yet. |
+| `submitted_at` | `string \| null \| null` | No | When this version was submitted to Meta. Null on a draft, which has not been submitted, and null for a built-in template's version, which Bird ships already approved rather than submitting on your behalf. |
+| `variables` | `object[] \| null` | No | The variable slots this version's content fills in from the values you supply when sending. Combined across every language, because languages need not declare the same slots: if the English body uses `first_name` and the French one uses `last_name`, both appear here. A template with named parameters keys them by name; a positional one keys them by their `{{n}}` position, as `1`, `2` and so on. Supply the slots the language you send declares, by these keys in `template.parameters` or through `components`. |
+| `languages` | `object \| null` | No | This version's content, keyed by BCP-47 language tag, with what its submission did with each language. |
+| `created_at` | `string \| null \| null` | No | When the version was opened. Null for a built-in template's version, which Bird ships rather than stores. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  parameter_bindings?: {
+  } | null,
+  components?: {
+    type?: string | null,
+    format?: string | null,
+    text?: string | null,
+    add_security_recommendation?: boolean | null,
+    code_expiration_minutes?: number | null,
+    example_parameters?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null,
+      name?: string | null
+    }[] | null,
+    buttons?: {
+      type?: string | null,
+      otp_type?: string | null,
+      autofill_text?: string | null,
+      supported_apps?: {
+        package_name?: string | null,
+        signature_hash?: string | null
+      }[] | null,
+      zero_tap_terms_accepted?: boolean | null,
+      text?: string | null,
+      url?: string | null,
+      phone_number?: string | null,
+      example_parameters?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    cards?: {
+      components?: {
+        type?: string | null,
+        format?: string | null,
+        text?: string | null,
+        example_parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          name?: string | null
+        }[] | null,
+        buttons?: {
+          type?: string | null,
+          otp_type?: string | null,
+          autofill_text?: string | null,
+          supported_apps?: {
+            package_name?: string | null,
+            signature_hash?: string | null
+          }[] | null,
+          zero_tap_terms_accepted?: boolean | null,
+          text?: string | null,
+          url?: string | null,
+          phone_number?: string | null,
+          example_parameters?: {
+            type?: string | null,
+            text?: string | null,
+            url?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  status?: string | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersionLanguage
+
+`whatsappTemplates.getVersionLanguage`
+
+Get a version's language.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.getVersionLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parameter_bindings` | `object \| null` | No | This language's bindings, absent when it has none. |
+| `optimization_spec` | `object \| null` | No | This language's maximum price, or `null` when Meta's standard rate applies. |
+| `message_send_ttl_seconds` | `number \| null \| null` | No | How long WhatsApp keeps trying to deliver a message from this language, in seconds, or `null` when the language uses WhatsApp's default (10 minutes for authentication, 30 days otherwise). |
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `components` | `object[] \| null` | No | This language's content blocks, in display order, exactly as submitted or as they stand in the draft. |
+| `status` | `string \| null` | No | Language review and health status: - `approved`: Passed review and can be sent. - `pending`: Awaiting Meta's verdict, with no estimate. This includes a submission Meta has not yet confirmed receiving. Bird cannot speed it up. - `rejected`: Failed review. - `paused` or `disabled`: Sending is suspended. - `in_appeal`: A decision is being appealed. - `pending_deletion`: Scheduled for deletion by Meta. - `limit_exceeded`: Sending is blocked by a limit. - `archived`: Reclaimed after 12 months without use; recoverable for 28 days. - `deleted`: Permanently deleted. - `submit_failed`: A submission or a deletion did not complete and will not be retried. `error.description` says why, and `error.meta_error_code` is set only where WhatsApp itself refused. This is an open enum. Accept unrecognized values. |
+| `revision` | `number \| null` | No | A write counter, incremented every time the content it belongs to changes. It sits at 1 on content that has never been written through this API. |
+| `content_hash` | `string \| null` | No | A hash over the serialized `components` this API surfaces, prefixed with the algorithm that produced it (`sha256:`) so the algorithm can change without the field becoming ambiguous. It tells you whether a language differs without transferring its content. Compare hashes only within one version of this API. Adding a field to the component shape changes every hash even when the underlying content is unchanged. Email's field of the same name carries bare hex and predates this form. |
+| `category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `previous_category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `quality` | `object \| null` | No | Meta's quality rating for one language, with the rating it moved from and when it moved. Once Meta rates a language, list or get the template, or get the individual language on its live version, to read the rating. Version summaries always omit quality, including the live version's summary. Superseded versions carry no rating. |
+| `pause` | `object \| null` | No | WhatsApp's record of why it paused or disabled one language. Set when WhatsApp pauses or disables the language and removed once the language can send again. Present only on the version currently in service. |
+| `rejection` | `object \| null` | No | Why Meta refused this content, present when `status` is `rejected`. Absent otherwise. |
+| `error` | `object \| null` | No | Why the submission did not complete. Present when `status` is `submit_failed`. Also present when WhatsApp refused a change to `optimization_spec` or `message_send_ttl_seconds`; the language keeps sending on the maximum price and time-to-live WhatsApp already held. Absent otherwise, including on a rejection, whose reason is in `rejection`. |
+| `submitted_at` | `string \| null \| null` | No | When this content was submitted to Meta. Null on a draft, which has not been submitted, and null for a built-in template's language, which Bird ships already approved rather than submitting on your behalf. |
+| `approved_at` | `string \| null \| null` | No | When Meta approved this exact content. It is a permanent mark on the content rather than a status, so a later pause or archival does not clear it. Null for a built-in template's language, whose approval predates Bird holding a date for it. |
+| `whatsapp_manager_url` | `string \| null \| null` | No | Opens this language in Meta's WhatsApp Manager, for people with access to the business portfolio. Null until WhatsApp holds the language, which can take a minute after submitting, and null again once WhatsApp has deleted it. Always null for a built-in template's language. |
+| `updated_at` | `string \| null \| null` | No | When this language last changed. Null for a built-in template's language, which Bird ships rather than stores. |
+| `updated_by` | `string \| null \| null` | No | The workspace member who last wrote this language. Always null for a built-in template's language: nobody in the workspace authored it. |
+
+<AccordionGroup>
+<Accordion title="parameter_bindings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="optimization_spec full type">
+
+```text
+{
+  bid_amount?: number | null,
+  bid_strategy?: string | null,
+  bid_country_multiplier_overrides?: Record<string, number> | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  type?: string | null,
+  format?: string | null,
+  text?: string | null,
+  add_security_recommendation?: boolean | null,
+  code_expiration_minutes?: number | null,
+  example_parameters?: {
+    type?: string | null,
+    text?: string | null,
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  buttons?: {
+    type?: string | null,
+    otp_type?: string | null,
+    autofill_text?: string | null,
+    supported_apps?: {
+      package_name?: string | null,
+      signature_hash?: string | null
+    }[] | null,
+    zero_tap_terms_accepted?: boolean | null,
+    text?: string | null,
+    url?: string | null,
+    phone_number?: string | null,
+    example_parameters?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  cards?: {
+    components?: {
+      type?: string | null,
+      format?: string | null,
+      text?: string | null,
+      example_parameters?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null,
+        name?: string | null
+      }[] | null,
+      buttons?: {
+        type?: string | null,
+        otp_type?: string | null,
+        autofill_text?: string | null,
+        supported_apps?: {
+          package_name?: string | null,
+          signature_hash?: string | null
+        }[] | null,
+        zero_tap_terms_accepted?: boolean | null,
+        text?: string | null,
+        url?: string | null,
+        phone_number?: string | null,
+        example_parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quality full type">
+
+```text
+{
+  current_score?: string | null,
+  previous_score?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pause full type">
+
+```text
+{
+  started_at?: string | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rejection full type">
+
+```text
+{
+  category?: string | null,
+  reason?: string | null | null,
+  recommendation?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  description?: string | null,
+  meta_error_code?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`whatsappTemplates.list`
+
+List available message templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waba` | `string` | No | Filter to a single WhatsApp Business Account by its Meta WABA ID: the same value each template reports in its own `waba` field. Our built-in templates belong to no account and are never returned when this is set, and an account your workspace does not hold returns an empty page. |
+| `status` | `(draft \| pending \| active \| rejected \| inactive)[]` | No | Filter by lifecycle status. Repeat the parameter to match any of several. Our built-in templates are always `active`. |
+| `scope` | `system \| workspace` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `category` | `string` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `q` | `string` | No | A case-insensitive substring search across the template's slug, name, and description. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of templates available to your workspace. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  slug?: string | null,
+  slug_editable?: boolean | null,
+  name?: string | null,
+  description?: string | null | null,
+  scope?: string | null,
+  waba?: string | null,
+  category?: string | null,
+  status?: string | null,
+  default_language?: string | null,
+  on_missing_language?: string | null,
+  language_source_required?: boolean | null,
+  available_languages?: string[] | null,
+  languages?: Record<string, {
+    status?: string | null,
+    quality?: {
+      current_score?: string | null,
+      previous_score?: string | null,
+      updated_at?: string | null
+    } | null,
+    submitted_at?: string | null | null,
+    editable_at?: string | null | null,
+    rejection?: {
+      category?: string | null,
+      reason?: string | null | null,
+      recommendation?: string | null | null
+    } | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }> | null,
+  draft_version_id?: string | null | null,
+  live_version_id?: string | null | null,
+  pending_version_id?: string | null | null,
+  last_submitted_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`whatsappTemplates.listEvents`
+
+List WhatsApp template events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.listEvents({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of template events, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  language?: string | null,
+  version_id?: string | null,
+  summary?: string | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersionLanguages
+
+`whatsappTemplates.listVersionLanguages`
+
+List a version's languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.listVersionLanguages({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Every language this version holds, without content. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string | null,
+  status?: string | null,
+  revision?: number | null,
+  content_hash?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`whatsappTemplates.listVersions`
+
+List a template's versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappTemplates.listVersions({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of the template's versions, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  submitted_at?: string | null | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  languages?: Record<string, {
+    status?: string | null,
+    quality?: {
+      current_score?: string | null,
+      previous_score?: string | null,
+      updated_at?: string | null
+    } | null,
+    submitted_at?: string | null | null,
+    editable_at?: string | null | null,
+    rejection?: {
+      category?: string | null,
+      reason?: string | null | null,
+      recommendation?: string | null | null
+    } | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }> | null,
+  created_at?: string | null | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitVersion
+
+`whatsappTemplates.submitVersion`
+
+Submit a template version for review.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.submitVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `validate_only` | `boolean` | No | Check the draft without submitting it. Every language is checked and every problem reported, but nothing is frozen and nothing is sent to WhatsApp. A clean result does not guarantee WhatsApp approval: WhatsApp offers no way to ask in advance, so it can still refuse a submission these checks passed. Use a different idempotency key for the validation and the submission. Reusing one key with different request bodies is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the version passed every check. |
+| `errors` | `object[] \| null` | No | Every problem found across every language. One round trip identifies all problems. Empty when `valid` is true. |
+| `version` | `object \| null` | No | The version this submit froze, or null when nothing was frozen: a check run, or a submit that found problems. |
+| `next` | `object[] \| null` | No | What to do next with this outcome. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A failed check routes back to the languages that need an edit; a clean one routes to the real submit, and then to polling the template for WhatsApp's verdicts. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  language?: string | null | null,
+  field?: string | null | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  submitted_at?: string | null | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  languages?: Record<string, {
+    parameter_bindings?: {
+    } | null,
+    components?: {
+      type?: string | null,
+      format?: string | null,
+      text?: string | null,
+      add_security_recommendation?: boolean | null,
+      code_expiration_minutes?: number | null,
+      example_parameters?: {
+        type?: string | null,
+        text?: string | null,
+        url?: string | null,
+        name?: string | null
+      }[] | null,
+      buttons?: {
+        type?: string | null,
+        otp_type?: string | null,
+        autofill_text?: string | null,
+        supported_apps?: {
+          package_name?: string | null,
+          signature_hash?: string | null
+        }[] | null,
+        zero_tap_terms_accepted?: boolean | null,
+        text?: string | null,
+        url?: string | null,
+        phone_number?: string | null,
+        example_parameters?: {
+          type?: string | null,
+          text?: string | null,
+          url?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      cards?: {
+        components?: {
+          type?: string | null,
+          format?: string | null,
+          text?: string | null,
+          example_parameters?: {
+            type?: string | null,
+            text?: string | null,
+            url?: string | null,
+            name?: string | null
+          }[] | null,
+          buttons?: {
+            type?: string | null,
+            otp_type?: string | null,
+            autofill_text?: string | null,
+            supported_apps?: {
+              package_name?: string | null,
+              signature_hash?: string | null
+            }[] | null,
+            zero_tap_terms_accepted?: boolean | null,
+            text?: string | null,
+            url?: string | null,
+            phone_number?: string | null,
+            example_parameters?: {
+              type?: string | null,
+              text?: string | null,
+              url?: string | null,
+              name?: string | null
+            }[] | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    status?: string | null,
+    rejection?: {
+      category?: string | null,
+      reason?: string | null | null,
+      recommendation?: string | null | null
+    } | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }> | null,
+  created_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`whatsappTemplates.update`
+
+Update a message template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.update({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `slug` | `string` | No | A new workspace-unique handle. Editable only before the first submission. After a change, the old slug no longer resolves; the template ID stays the same. |
+| `name` | `string` | No | The template's display name. Editable at any time; it is not what a send references. |
+| `description` | `string \| null` | No | What the template is for. Send `null` to clear it. |
+| `default_language` | `string` | No | The language a send falls back to, and the one language the template is required to carry. Repointing it at a language the draft does not hold is refused, the same way removing the current default is: add the language first. |
+| `on_missing_language` | `fallback \| fail` | No | How a send behaves when it asks for a language this template does not carry. Omitting it leaves the template's current setting alone. The `fail` default belongs to a create, and a partial update never reapplies it. |
+| `language_source_required` | `boolean` | No | Whether a send has to name a language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The template's handle, editable before the first submission. Address it by this handle, and reference it when sending. Handles beginning with `bird_` are reserved for our built-in templates. |
+| `slug_editable` | `boolean \| null` | No | Whether the slug can still be changed. False after the first submission and for built-in templates. |
+| `name` | `string \| null` | No | A display name for the template. Nothing resolves through it, so it is safe to show wherever a human reads the template. |
+| `description` | `string \| null \| null` | No | What the template is for. Null when unset. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `waba` | `string \| null` | No | The WhatsApp Business Account that holds this template's languages at Meta. Absent on a built-in template: those live on a WABA that Bird manages centrally rather than on your account, so it is not yours to reconcile against and is not disclosed. |
+| `category` | `string \| null` | No | Meta's content classification for a template. - `authentication`: delivers one-time passcodes. - `utility`: delivers transaction-triggered updates (receipts, order status). - `marketing`: carries promotional content. The category determines the sender number and price. This is an open enum. Accept unrecognized values. |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `string \| null` | No | What a send does when the language it asks for has no approved copy. Defaults to `fail` on WhatsApp, because every language is separately approved and separately priced: falling back silently would send content the recipient did not expect at a rate the sender did not choose. |
+| `language_source_required` | `boolean \| null` | No | When true, a send must name a language explicitly rather than letting the template resolve one. |
+| `available_languages` | `string[] \| null` | No | The languages a send can resolve right now: approved and not held back by Meta. It shrinks for reasons you did not cause: Meta pauses, disables, archives or limits a language and it leaves the set with nobody having edited anything. Read `languages` to see which languages exist and why one is missing. |
+| `languages` | `object \| null` | No | Where each of the template's languages stands, keyed by BCP-47 language tag. This is the summary of the version currently in service, so a template reading `active` can still hold a rejected or paused language: the aggregate says something is sendable, and this says which. Content is not here; it lives under a version. |
+| `draft_version_id` | `string \| null \| null` | No | The open draft, or null when nobody is editing. Non-null is the answer to whether this template has unsubmitted work: a draft exists only because someone opened one. |
+| `live_version_id` | `string \| null \| null` | No | The version Meta is serving. A version goes live as a unit the moment any of its languages is approved, superseding the one before it. Null until a first approval. |
+| `pending_version_id` | `string \| null \| null` | No | A submitted version still awaiting verdicts: what to poll. It stays set while any language is unresolved, including after a sibling's approval took the version live. Null when nothing is outstanding. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null for a pre-approved built-in template. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in template, which Bird ships rather than stores. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in template, which Bird ships rather than stores. |
+| `next` | `object[] \| null` | No | What to do next with this template, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `draft` template routes to opening its draft, a `pending` one to the version under review, and a `rejected` or `inactive` one to a fresh draft. The template's `status` is the aggregate over its languages, so an entry may send you to the version to see where each language actually stands. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  quality?: {
+    current_score?: string | null,
+    previous_score?: string | null,
+    updated_at?: string | null
+  } | null,
+  submitted_at?: string | null | null,
+  editable_at?: string | null | null,
+  rejection?: {
+    category?: string | null,
+    reason?: string | null | null,
+    recommendation?: string | null | null
+  } | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertLanguage
+
+`whatsappTemplates.upsertLanguage`
+
+Upsert a language's content.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappTemplates.upsertLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'wav_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Template ID (`wat_` prefix) or slug. A value that parses as a valid ID resolves by ID; any other value resolves as a slug. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `parameter_bindings` | `object \| null` | No | Liquid that computes this language's send values from the send's `template.parameters`. Omit it to keep the current bindings, and send `null` to remove them. Changing only the bindings never needs a new review. |
+| `optimization_spec` | `object \| null` | No | This language's maximum price. Omit it to keep the current one. A new language written without it uses Meta's standard rate. Send `null` to return to the standard rate. Changing only the price updates Meta without a new review. |
+| `message_send_ttl_seconds` | `number \| null` | No | How long WhatsApp keeps trying to deliver a message from this language, in seconds. WhatsApp drops a message it cannot deliver in that time. Omit it to keep the current value. Send `null` to use WhatsApp's default: 10 minutes for authentication, 30 days for utility and marketing. A new language written without it uses WhatsApp's default. The range depends on the language's `category`: 30 to 900 for authentication, 30 to 43200 for utility, and 43200 to 1209600 for marketing. A value outside 30 to 1209600 fails request validation; one inside it but outside the category's range fails with `WhatsAppTemplateTTLOutOfRange`. On a marketing template, the value applies while the business account's `marketing_messages_onboarding_status` is `onboarded`. Changing only this value updates WhatsApp without a new review. |
+| `components` | `object[]` | No | The template's content blocks for this language. Header, footer and buttons are optional. Every variable needs an example value, which is what Meta reviews against. May be omitted or empty on a draft; a body block is required before the language can be submitted. |
+| `revision` | `number` | No | The revision you last read for this language, making the write a compare-and-set: a mismatch is refused with a conflict, leaving an edit you have not seen in place. Omit it for last-write-wins, which is what a single writer wants. Supplying it for a language that does not exist is also refused with a conflict rather than recreating the language. Inside a template's initial languages seed on create, a value here is refused, since no prior revision exists yet to compare against. |
+
+<AccordionGroup>
+<Accordion title="parameter_bindings full type">
+
+```text
+Record<string, string | {
+  latitude: string,
+  longitude: string,
+  name?: string,
+  address?: string
+}> | null
+```
+</Accordion>
+
+<Accordion title="optimization_spec full type">
+
+```text
+{
+  bid_amount: number,
+  bid_strategy: lowest_cost_with_bid_cap,
+  bid_country_multiplier_overrides?: Record<string, number>
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  type: header | body | footer | buttons | carousel,
+  format?: text | image | video | gif | document | location,
+  text?: string,
+  add_security_recommendation?: boolean,
+  code_expiration_minutes?: number,
+  example_parameters?: {
+    type: text | image | video | gif | document,
+    text?: string,
+    url?: string,
+    name?: string
+  }[],
+  buttons?: {
+    type: url | quick_reply | phone_number | otp | copy_code | request_contact_info,
+    otp_type?: copy_code | one_tap | zero_tap,
+    text?: string,
+    url?: string,
+    phone_number?: string,
+    supported_apps?: {
+      package_name?: string,
+      signature_hash?: string
+    }[],
+    zero_tap_terms_accepted?: boolean,
+    example_parameters?: {
+      type: text | image | video | gif | document,
+      text?: string,
+      url?: string,
+      name?: string
+    }[]
+  }[],
+  cards?: {
+    components?: {
+      type: header | body | buttons,
+      format?: image | video,
+      text?: string,
+      example_parameters?: {
+        type: text | image | video | gif | document,
+        text?: string,
+        url?: string,
+        name?: string
+      }[],
+      buttons?: {
+        type: url | quick_reply | phone_number | otp | copy_code | request_contact_info,
+        otp_type?: copy_code | one_tap | zero_tap,
+        text?: string,
+        url?: string,
+        phone_number?: string,
+        supported_apps?: {
+          package_name?: string,
+          signature_hash?: string
+        }[],
+        zero_tap_terms_accepted?: boolean,
+        example_parameters?: {
+          type: text | image | video | gif | document,
+          text?: string,
+          url?: string,
+          name?: string
+        }[]
+      }[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | The canonical form of the tag you addressed. Use it in later calls for this language. |
+| `revision` | `number \| null` | No | The language's new revision, to pass back on your next write. |
+| `content_hash` | `string \| null` | No | A hash over the content as saved, so you can tell whether your next write would change anything without diffing the document. |
+| `updated_at` | `string \| null` | No | When this language was last written. |
+
+
+
+---
+

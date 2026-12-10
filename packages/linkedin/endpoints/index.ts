@@ -16,6 +16,7 @@ export const PostsEndpoints = {
 	create: Posts.createPost,
 	createArticleShare: Posts.createArticleShare,
 	getContent: Posts.getPostContent,
+	list: Posts.listPosts,
 	delete: Posts.deletePost,
 	deleteShare: Posts.deleteSharePost,
 	deleteUgc: Posts.deleteUgcPost,
@@ -23,6 +24,7 @@ export const PostsEndpoints = {
 
 export const CommentsEndpoints = {
 	create: Comments.createComment,
+	list: Comments.listComments,
 };
 
 export const ReactionsEndpoints = {
@@ -43,6 +45,7 @@ export const VideosEndpoints = {
 export const OrganizationsEndpoints = {
 	getCompanyInfo: Organizations.getCompanyInfo,
 	getNetworkSize: Organizations.getNetworkSize,
+	getFollowerStats: Organizations.getFollowerStats,
 	getPageStats: Organizations.getOrgPageStats,
 	getShareStats: Organizations.getShareStats,
 };
@@ -51,6 +54,9 @@ export const AdsEndpoints = {
 	getTargetingFacets: Ads.getAdTargetingFacets,
 	getAudienceCounts: Ads.getAudienceCounts,
 	searchTargetingEntities: Ads.searchAdTargetingEntities,
+	listAccounts: Ads.listAdAccounts,
+	listCampaigns: Ads.listAdCampaigns,
+	getAnalytics: Ads.getAdAnalytics,
 };
 
 export * from './types';

@@ -1,0 +1,1172 @@
+{
+  "id": "zohorecruit",
+  "displayName": "Zoho Recruit",
+  "description": "Work with Recruit records, notes, attachments, user information, and module metadata.",
+  "npmPackageName": "@corsair-dev/zohorecruit",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohorecruit.api.attachments.delete",
+      "shortPath": "attachments.delete",
+      "description": "Delete a file attached to a Recruit record.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Download a file attached to a Recruit record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.attachments.list",
+      "shortPath": "attachments.list",
+      "description": "List attachments for a Recruit record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Attach a file or URL to a record. Provide attachments_category or attachments_category_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachments_category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments_category_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "attachmentUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.customViews.get",
+      "shortPath": "customViews.get",
+      "description": "Get a custom view for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_view_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ custom_views?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.customViews.list",
+      "shortPath": "customViews.list",
+      "description": "List custom views for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ custom_views?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List fields for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ fields?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.modules.get",
+      "shortPath": "modules.get",
+      "description": "Get the metadata for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ modules?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Create notes linked to Recruit records.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Delete one note by its record ID.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.deleteMany",
+      "shortPath": "notes.deleteMany",
+      "description": "Delete notes by a comma-separated list of record IDs.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List notes in the connected Recruit account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.update",
+      "shortPath": "notes.update",
+      "description": "Update a note by its record ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.notes.updateMany",
+      "shortPath": "notes.updateMany",
+      "description": "Update multiple notes in Recruit.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.noteTypes.list",
+      "shortPath": "noteTypes.list",
+      "description": "List note types available in Recruit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ note_types?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get the connected Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ org?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Get one of the profiles in the Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ profiles?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "List profiles in the Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ profiles?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create records and run the enabled Recruit workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "(workflow | approval | blueprint)[]"
+          },
+          {
+            "key": "$state",
+            "optional": true,
+            "type": "draft | save"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete one record from a Recruit module.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.deleteMany",
+      "shortPath": "records.deleteMany",
+      "description": "Delete multiple records from a Recruit module.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.get",
+      "shortPath": "records.get",
+      "description": "Get a record from a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.list",
+      "shortPath": "records.list",
+      "description": "List records from a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cvid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.listDeleted",
+      "shortPath": "records.listDeleted",
+      "description": "List record IDs deleted from a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | recycle | permanent"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.listRelated",
+      "shortPath": "records.listRelated",
+      "description": "List records linked to an existing record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "related_module",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.search",
+      "shortPath": "records.search",
+      "description": "Search for records in a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "criteria",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "word",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.update",
+      "shortPath": "records.update",
+      "description": "Update records and run the enabled Recruit workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "record_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "(workflow | approval | blueprint)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.updateMany",
+      "shortPath": "records.updateMany",
+      "description": "Update records and run the enabled Recruit workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "(workflow | approval | blueprint)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.records.upsert",
+      "shortPath": "records.upsert",
+      "description": "Insert or update records by a duplicate-check field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module_api_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "duplicate_check_fields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "(workflow | approval | blueprint)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.relatedLists.list",
+      "shortPath": "relatedLists.list",
+      "description": "List related lists for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ related_lists?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Get one of the roles in the Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roles?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles in the Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ roles?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.submissions.create",
+      "shortPath": "submissions.create",
+      "description": "Submit candidates to a client or hiring manager.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohorecruit.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags for a Recruit module.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tags?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "zohorecruit.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users in the connected Recruit organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "AllUsers | ActiveUsers | DeactiveUsers | ConfirmedUsers | NotConfirmedUsers | DeletedUsers | ActiveConfirmedUsers | AdminUsers | ActiveConfirmedAdmins | CurrentUser"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ users?: Record<string, any>[] | null, info?: { page?: number | null, per_page?: number | null, count?: number | null, more_records?: boolean | null } | null } | { success: true }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "hr"
+}

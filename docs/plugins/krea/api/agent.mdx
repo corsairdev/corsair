@@ -1,0 +1,218 @@
+---
+title: "Krea API: Agent"
+sidebarTitle: "Agent"
+description: "Krea API reference for Agent: 4 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSession
+
+`agent.getSession`
+
+Read the current status, latest assistant text, and deliverables of a session owned by the caller in the authenticated workspace. Does not wait for completion.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.agent.getSession({ sessionId: '5d0e8f3a-1b6c-4e9d-8a2f-7c4b1e9d3a65' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Session id returned by agent.sendMessage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | — |
+| `threadId` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `finished` | `boolean \| null` | No | True once status is completed, failed, or cancelled |
+| `text` | `string \| null` | No | Latest assistant message text |
+| `media` | `object[] \| null` | No | Media the session produced — the deliverables the agent presented, plus its other generations while a turn is running. Order is not significant. Each item is &#123;jobId, mediaKind?&#125; for a generation (fetch it with get_job), &#123;url&#125; for rehosted media, or &#123;uri, name, mimeType&#125; for a Krea file (read it with read_files) |
+| `error` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The session in the Krea app |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  jobId?: string | null,
+  mediaKind?: string | null,
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomAgents
+
+`agent.listCustomAgents`
+
+List the workspace's custom agents. Pass an `id` as `customAgentId` to `send-message` to start a session with that agent. Custom agents are available on Enterprise workspaces only.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.agent.listCustomAgents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customAgents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customAgents full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  imageUrl?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`agent.sendMessage`
+
+Start a Krea Agent session or send a follow-up turn by passing `sessionId`. Returns immediately while the Agent works in the background. Sessions are visible at the returned `url` and billed to the workspace's compute unit balance. The Agent does not ask questions, and cost and permission prompts are approved automatically: include all requirements in the prompt. A session runs one turn at a time. Attachments accept `http(s)` URLs and authorized Krea Files URIs (`file:<uuid>`). Model pins must be included in the workspace plan. Pass `customAgentId`, from agent.listCustomAgents, to start a new session with a workspace custom agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.agent.sendMessage({ prompt: 'Make three square product shots of a ceramic mug on a linen tablecloth', name: 'Mug product shots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | No | Omit to start a new session; pass an existing id to continue it |
+| `prompt` | `string` | No | — |
+| `attachments` | `object[]` | No | Transfer reference files that are not otherwise accessible to the Agent here. Usable URLs in the prompt, existing Krea context, and prior session files need not be repeated in attachments. The Agent does not inherit your conversation or attachments. Mentioning OpenAI file_ IDs in prompt text does not transfer their bytes, and those IDs cannot be converted to Krea file URIs. |
+| `model` | `openai/gpt-6.2-astra \| openai/gpt-6-astra \| openai/gpt-6.2-sol \| openai/gpt-6.1-sol \| openai/gpt-6.1-terra \| openai/gpt-6-sol \| openai/gpt-6-luna \| openai/gpt-5.6-sol \| openai/gpt-5.6-terra \| openai/gpt-5.6-luna \| openai/gpt-5.5 \| anthropic/claude-opus-5.5 \| anthropic/claude-opus-5 \| anthropic/claude-fable-5.2 \| anthropic/claude-fable-5.1 \| anthropic/claude-fable-5 \| anthropic/claude-opus-4.8 \| anthropic/claude-sonnet-5 \| anthropic/claude-sonnet-4.5 \| google/gemini-4-carbon \| google/gemini-4-neon \| google/gemini-4-argon \| google/gemini-3.8-flash \| google/gemini-3.5-flash \| google/gemini-3.5-flash-lite \| google/gemini-3.1-pro-preview \| google/gemini-3.1-flash-lite \| google/gemini-2.5-flash-lite \| xai/grok-4.5 \| zai/glm-5.2 \| moonshotai/kimi-k3` | No | The LLM for this turn. Omit it for Auto, and send it on every turn that should use a specific model. Must be included in the workspace plan. |
+| `effort` | `fast \| default \| high \| xhigh` | No | The effort for this turn. Omit it for default, and send it on every turn that should use another effort. |
+| `name` | `string` | No | Session name, new sessions only |
+| `customAgentId` | `string` | No | Start the new session with a custom agent from the workspace. New sessions only; a session keeps the custom agent it started with. Custom agents are available on Enterprise workspaces only. |
+| `desktopAppId` | `string` | No | An `appId` of one of the workspace's desktop apps (Krea's MCP tool `list_desktop_apps` lists them; the REST API has no route for it). The Agent then works inside that desktop app for this turn. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string | string,
+  name?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | — |
+| `threadId` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `model` | `string \| null \| null` | No | The pinned LLM this turn runs on, or null when Auto picks it |
+| `effort` | `string \| null` | No | The effort this turn runs at |
+
+
+
+---
+
+## waitForSession
+
+`agent.waitForSession`
+
+Wait until the Agent turn finishes or `timeoutSeconds` elapses (1-50 seconds here, default 30; Krea itself allows up to 300, but the client times out at 60 seconds). Pass the `runId` returned by `send-message` so an earlier turn is not mistaken for this one. Call again when `timedOut` is `true` until `finished` is `true`. A timeout does not stop the turn.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.agent.waitForSession({ sessionId: '5d0e8f3a-1b6c-4e9d-8a2f-7c4b1e9d3a65' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Session id returned by agent.sendMessage |
+| `timeoutSeconds` | `number` | No | Seconds to wait, 1-50 (default 30, sent when omitted). Krea allows up to 300 with a 60-second default, but the client times out at 60 seconds, so a larger value is refused before the call. Call again while `timedOut` is true. |
+| `runId` | `string` | No | runId from agent.sendMessage, so a previous turn's finished status is not mistaken for this one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| null` | No | — |
+| `threadId` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `finished` | `boolean \| null` | No | True once status is completed, failed, or cancelled |
+| `text` | `string \| null` | No | Latest assistant message text |
+| `media` | `object[] \| null` | No | Media the session produced — the deliverables the agent presented, plus its other generations while a turn is running. Order is not significant. Each item is &#123;jobId, mediaKind?&#125; for a generation (fetch it with get_job), &#123;url&#125; for rehosted media, or &#123;uri, name, mimeType&#125; for a Krea file (read it with read_files) |
+| `error` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The session in the Krea app |
+| `timedOut` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  jobId?: string | null,
+  mediaKind?: string | null,
+  url?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

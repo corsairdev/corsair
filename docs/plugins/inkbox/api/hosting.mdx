@@ -1,0 +1,260 @@
+---
+title: "Inkbox API: Hosting"
+sidebarTitle: "Hosting"
+description: "Inkbox API reference for Hosting: 5 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## callTool
+
+`hosting.callTool`
+
+Sends a JSON-RPC MCP request (`method`, `params`) to the identity's hosted tools endpoint, for example to list or call the tools its hosted agent uses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hosting.callTool({ agent_handle: 'support-agent', jsonrpc: '2.0', method: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `jsonrpc` | `2.0` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `method` | `string` | Yes | — |
+| `params` | `Record<string, any>` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deliveries.list
+
+`hosting.deliveries.list`
+
+Lists up to 100 incoming-event deliveries to an identity's hosted agent, with state, attempts and last error. Page back with `before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hosting.deliveries.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `before` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_before` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  event?: string | null,
+  state?: string | null,
+  attempts?: number | null,
+  received_at?: string | null,
+  last_error?: string | null | null,
+  retryable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.retry
+
+`hosting.deliveries.retry`
+
+Re-queues a failed event delivery to the identity's hosted agent. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hosting.deliveries.retry({ delivery_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`hosting.get`
+
+Returns an identity's hosted-agent configuration: harness, compute shape, state, default model, instructions, trigger events and current `generation`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hosting.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `machine_id` | `string \| null \| null` | No | — |
+| `harness` | `string \| null \| null` | No | — |
+| `tier` | `string \| null \| null` | No | — |
+| `shape_id` | `string \| null \| null` | No | Initial shape preference; workspace.computer.shape_id reports the current allocation. |
+| `state` | `string \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `applied_generation` | `number \| null` | No | — |
+| `default_model` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `trigger_events` | `string[] \| null` | No | — |
+| `default_trigger_events` | `string[] \| null` | No | — |
+| `follow_defaults` | `boolean \| null` | No | Derived equality with default_trigger_events; retained for older clients. |
+| `credential_binding_id` | `string \| null \| null` | No | — |
+| `idle_stop_enabled` | `boolean \| null` | No | — |
+| `idle_timeout_seconds` | `number \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `quota_blocker` | `object \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `url` | `string \| null \| null` | No | The hosted agent's address, e.g. https://&#123;handle&#125;.inkbox.sh. |
+| `delivery` | `string \| null` | No | How Inkbox events reach the agent: internally, or over the identity's tunnel. |
+
+<AccordionGroup>
+<Accordion title="quota_blocker full type">
+
+```text
+{
+  resource?: string | null,
+  usage?: number | null,
+  limit?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`hosting.set`
+
+Configures an identity's hosted agent (harness, `shape_id`, `default_model`, `instructions`, `trigger_events`) at `expected_generation`; admin key only. `enabled: false` deletes the computer and its files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hosting.set({ agent_handle: 'support-agent', expected_generation: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `expected_generation` | `number` | Yes | — |
+| `enabled` | `boolean` | No | — |
+| `harness` | `codex \| hermes \| claude_code \| opencode \| deepseek \| openclaw \| null` | No | — |
+| `tier` | `medium \| null` | No | — |
+| `shape_id` | `v1-cpu2-ram4gb \| v1-cpu4-ram8gb \| null` | No | Initial compute shape; defaults to v1-cpu2-ram4gb. v1-cpu4-ram8gb is available on paid plans. Use workspace resize to change an existing computer. |
+| `default_model` | `gpt-6-luna \| gpt-6.1-terra \| gpt-6.1-sol \| gpt-6-astra \| claude-haiku-5-5 \| claude-sonnet-5-5 \| claude-opus-5-5 \| claude-fable-5-2 \| deepseek-flash \| deepseek-v4-pro \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `trigger_events` | `(message.received \| message.sent \| message.forwarded \| message.delivered \| message.bounced \| message.failed \| text.received \| text.sent \| text.delivered \| text.delivery_failed \| text.delivery_unconfirmed \| call.ended \| imessage.received \| imessage.reaction_received \| imessage.sent \| imessage.delivered \| imessage.delivery_failed \| message.transcription_finished \| whatsapp.reaction_received \| whatsapp.received \| whatsapp.sent \| whatsapp.delivered \| whatsapp.delivery_failed \| whatsapp.delivery_unconfirmed \| a2a.task.created \| a2a.task.message \| a2a.task.canceled \| a2a.sent_task.updated \| slack.dm_received \| slack.group_dm_received \| slack.channel_message_received \| slack.mention_received \| slack.thread_reply_received \| slack.message_updated \| slack.message_deleted \| slack.reaction_added \| slack.reaction_removed \| slack.member_joined \| slack.member_left \| slack.channel_updated \| slack.file_shared \| slack.file_changed \| slack.file_deleted \| slack.pin_added \| slack.pin_removed \| slack.connection_changed \| slack.message_sent \| slack.message_send_failed \| slack.message_send_unknown \| slack.interaction \| slack.session_stopped)[] \| null` | No | — |
+| `follow_defaults` | `boolean \| null` | No | Legacy reset shortcut; true selects the current defaults. No automatic following. |
+| `credential_binding_id` | `string \| null` | No | Omit to preserve the current key. Null selects included credits; a UUID selects a saved key. |
+| `idle_stop_enabled` | `true \| null` | No | Automatic idle shutdown is required; only true is accepted. |
+| `reset_instructions` | `boolean` | No | — |
+| `idle_timeout_seconds` | `60 \| 300 \| null` | No | Sleep after 1 or 5 minutes of inactivity. New agents default to 60 seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | — |
+| `identity_id` | `string \| null` | No | — |
+| `machine_id` | `string \| null \| null` | No | — |
+| `harness` | `string \| null \| null` | No | — |
+| `tier` | `string \| null \| null` | No | — |
+| `shape_id` | `string \| null \| null` | No | Initial shape preference; workspace.computer.shape_id reports the current allocation. |
+| `state` | `string \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `applied_generation` | `number \| null` | No | — |
+| `default_model` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `trigger_events` | `string[] \| null` | No | — |
+| `default_trigger_events` | `string[] \| null` | No | — |
+| `follow_defaults` | `boolean \| null` | No | Derived equality with default_trigger_events; retained for older clients. |
+| `credential_binding_id` | `string \| null \| null` | No | — |
+| `idle_stop_enabled` | `boolean \| null` | No | — |
+| `idle_timeout_seconds` | `number \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `quota_blocker` | `object \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `url` | `string \| null \| null` | No | The hosted agent's address, e.g. https://&#123;handle&#125;.inkbox.sh. |
+| `delivery` | `string \| null` | No | How Inkbox events reach the agent: internally, or over the identity's tunnel. |
+
+<AccordionGroup>
+<Accordion title="quota_blocker full type">
+
+```text
+{
+  resource?: string | null,
+  usage?: number | null,
+  limit?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

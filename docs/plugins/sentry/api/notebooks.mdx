@@ -1,0 +1,1171 @@
+---
+title: "Sentry API: Notebooks"
+sidebarTitle: "Notebooks"
+description: "Sentry API reference for Notebooks: 6 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notebooks.create`
+
+Create a blank notebook, or a notebook for a producer's source. Returns 201 with notebook details, blocks, parameters, and orchestration summary, or 200 when an active notebook for the same source already exists. Requires a user or service account. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notebooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `title` | `string` | Yes | Investigation title. |
+| `projectIds` | `number[]` | No | Unique IDs of accessible projects to include. Defaults to an empty list. |
+| `filters` | `object` | No | Investigation filter object, stored with its original keys. |
+| `source` | `object` | No | What a producer writes this notebook about. type names a registered producer source type, and the other fields depend on it. Projects come from the source, so omit projectIds. An active notebook for the same source is returned instead of a new one. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The notebook ID |
+| `title` | `string \| null` | No | The notebook title |
+| `summary` | `string \| null \| null` | No | A one-line summary of the notebook, if one was generated |
+| `summaryDescription` | `string \| null \| null` | No | A longer summary of the notebook, if one was generated |
+| `status` | `string \| null` | No | active or archived. Archived notebooks are read-only |
+| `sourceType` | `string \| null` | No | What the notebook is about: manual, or a source type |
+| `createdBy` | `string \| null \| null` | No | The ID of the user who created the notebook, if a user did |
+| `creator` | `object \| null` | No | The user or service account that created the notebook |
+| `dateCreated` | `string \| null` | No | When the notebook was created |
+| `dateUpdated` | `string \| null` | No | When the notebook last changed |
+| `version` | `number \| null` | No | The notebook's concurrency token. Send it as notebookVersion with a change |
+| `blockCount` | `number \| null` | No | The number of blocks the notebook has |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the notebook |
+| `titleGeneration` | `object \| null` | No | The state of automatic title generation |
+| `orchestration` | `object \| null` | No | The agent's run for the notebook, if it has one |
+| `template` | `object \| null` | No | The template the notebook started from, if any |
+| `source` | `object \| null` | No | What the notebook is about |
+| `filters` | `object \| null` | No | Saved filters, stored with their original keys |
+| `projectIds` | `(number \| null)[] \| null` | No | The IDs of the projects the notebook covers |
+| `parameters` | `object[] \| null` | No | The notebook's parameters, in order |
+| `blocks` | `object[] \| null` | No | The notebook's blocks, in order |
+| `actionRequests` | `object[] \| null` | No | Steps the agent suggests, newest report first |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  type?: user | service_account | system | integration | agent | unknown | string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="titleGeneration full type">
+
+```text
+{
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orchestration full type">
+
+```text
+{
+  phase?: string | null,
+  status?: string | null,
+  heartbeatAt?: string | null | null,
+  notebookRevision?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  key?: string | null | null,
+  version?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  snapshot?: {
+  } | null,
+  type?: string | null,
+  ref?: {
+  } | null,
+  revision?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    label?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraints?: {
+    } | null,
+    defaultValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    savedValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    source?: string | null,
+    position?: number | null,
+    version?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    position?: number | null,
+    kind?: string | null,
+    title?: string | null,
+    content?: string | null,
+    generationPrompt?: string | null,
+    generatedContent?: string | null,
+    output?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    outputStatus?: string | null,
+    currentExecution?: {
+      id?: string | null,
+      status?: string | null,
+      executor?: string | null,
+      schemaVersion?: number | null,
+      startedAt?: string | null | null,
+      completedAt?: string | null | null,
+      error?: {
+      } | null | (any | null)[] | string | number | boolean | null
+    } | null | null,
+    config?: {
+    } | null,
+    display?: {
+    } | null,
+    dependencies?: (string | null)[] | null,
+    parameterKeys?: (string | null)[] | null,
+    version?: number | null,
+    staleAt?: string | null | null,
+    createdBy?: string | null | null,
+    lastEditedBy?: string | null | null,
+    producerKey?: string | null | null,
+    producerRevision?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actionRequests full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    reportRevision?: number | null,
+    primary?: boolean | null,
+    anchor?: {
+      type?: string | null,
+      id?: string | null,
+      blockId?: string | null | null
+    } | null | null,
+    title?: string | null,
+    rationale?: string | null,
+    impact?: string | null | null,
+    state?: string | null,
+    reason?: string | null | null,
+    action?: {
+    } | null | null,
+    canApply?: boolean | null,
+    cannotApplyReason?: investigation_archived | not_suggested | unsupported_action | no_access | not_target_detector | detector_not_found | permission_denied | dynamic_detector | string | null | null | null,
+    appliedBy?: {
+      identities?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          organization?: {
+            slug?: string | null,
+            name?: string | null
+          } | null,
+          provider?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          dateVerified?: string | null,
+          dateSynced?: string | null
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          name?: string | null,
+          dateCreated?: string | null,
+          dateUsed?: string | null | null
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    appliedDetails?: {
+      detectorId?: string | null,
+      detectorName?: string | null,
+      fields?: (string | null)[] | null
+    } | {
+      provider?: datadog | gcp | string | null
+    } | null | null,
+    dateApplied?: string | null | null,
+    error?: {
+      code?: already_applied | withdrawn | stale | validation_failed | action_changed | not_stale | not_retryable | string | null,
+      current?: {
+      } | null,
+      messages?: (string | null)[] | null
+    } | null | null,
+    followUp?: {
+      status?: accepted | dispatched | acknowledged | failed | string | null,
+      reason?: workflow_version_conflict | idempotency_conflict | invalid_command_target | action_requests_report_changed | run_cancelled | run_failed | provider_not_connected | provider_already_used | string | null | null | null,
+      rerun?: started | held | skipped | string | null | null | null,
+      retryable?: boolean | null
+    } | null | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBlock
+
+`notebooks.createBlock`
+
+Append a text or query block to an active investigation, using notebookVersion for concurrency. A producer sends key and revision instead to write its text block: the same key updates the block, overwriting user edits and bringing back a deleted block, and a block with a newer revision returns 409. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notebooks.createBlock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `notebook_id` | `string` | Yes | The ID of an investigation in this organization. |
+| `kind` | `text \| query` | Yes | Block kind: text for Markdown or query for an agent-generated data query. A producer's block must be text. * `text` - Text * `query` - Query |
+| `notebookVersion` | `number` | No | Current notebook version from the latest detail response. Stale versions return 409. Send this, or key and revision. |
+| `key` | `string` | No | The producer's stable key for the block. Writing the same key again updates the block, even if a user edited or deleted it. Send with revision instead of notebookVersion. Only service accounts and Seer agents can send it. |
+| `revision` | `number` | No | The producer's revision for the block. A block with a newer revision returns 409, and a write can raise it by at most 100. |
+| `position` | `number` | No | Index among the notebook's blocks where a producer's block goes. Later blocks shift down, and a larger index puts it last. A new block goes last when omitted, and an existing block stays put. |
+| `title` | `string` | No | Block title. May be empty. |
+| `content` | `string` | No | Markdown content. May be empty, except in a producer's block. |
+| `generationPrompt` | `string` | No | Instructions used when executing the block. May be empty. |
+| `config` | `object` | No | Block configuration object. Nested keys are preserved. |
+| `display` | `object` | No | Display settings. Text uses type markdown; query uses table, line, bar, or area. Versioned settings use version 1. Charts require xAxis and non-empty yAxes. Defaults to Markdown for text and table for query. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="display full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The block ID |
+| `position` | `number \| null` | No | The block's position in the notebook, starting at 0 |
+| `kind` | `string \| null` | No | text for Markdown, or query for a data query |
+| `title` | `string \| null` | No | The block title. May be empty |
+| `content` | `string \| null` | No | The block's content: Markdown for text, the query for query |
+| `generationPrompt` | `string \| null` | No | Instructions used when running the block |
+| `generatedContent` | `string \| null` | No | The latest generated content, before anyone edited it |
+| `output` | `object \| null \| (any \| null)[] \| string \| number \| boolean` | No | The latest successful result. Text blocks have schemaVersion and markdown |
+| `outputStatus` | `string \| null` | No | available, notRun, or the status of the latest execution |
+| `currentExecution` | `object \| null` | No | The latest execution, if the block has run |
+| `config` | `object \| null` | No | How the block runs, such as auto-run |
+| `display` | `object \| null` | No | How the block is shown. Text uses type markdown; query uses table, line, bar, or area |
+| `dependencies` | `(string \| null)[] \| null` | No | The IDs of blocks this block depends on |
+| `parameterKeys` | `(string \| null)[] \| null` | No | The keys of the parameters the block uses |
+| `version` | `number \| null` | No | The block's concurrency token. Send it as version with a change |
+| `staleAt` | `string \| null \| null` | No | When an input changed after the output was made, if one did |
+| `createdBy` | `string \| null \| null` | No | The ID of the user who added the block, if a user did |
+| `lastEditedBy` | `string \| null \| null` | No | The ID of the user who last edited the block, if a user did |
+| `producerKey` | `string \| null \| null` | No | The producer's key for the block, if a producer wrote it |
+| `producerRevision` | `number \| null \| null` | No | The producer's revision for the block, if a producer wrote it |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | null | (any | null)[] | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="currentExecution full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  executor?: string | null,
+  schemaVersion?: number | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  error?: {
+  } | null | (any | null)[] | string | number | boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="display full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBlock
+
+`notebooks.deleteBlock`
+
+Soft-delete an active block using notebook and block versions. Active executions and other state conflicts return 409. Returns no body. Requires a user or service account. Requires the organizations:investigations feature and open organization membership. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.notebooks.deleteBlock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `notebook_id` | `string` | Yes | The ID of an investigation in this organization. |
+| `block_id` | `string` | Yes | The ID of an active block in this investigation. |
+| `notebookVersion` | `number` | Yes | Current notebook version from the latest detail response. Stale versions return 409. |
+| `version` | `number` | Yes | Current block version from the latest block response. Stale versions return 409. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`notebooks.get`
+
+Return notebook metadata, source context, filters, project IDs, parameter definitions and saved values, and ordered active blocks. Poll this endpoint for notebook and block output updates. Requires the organizations:investigations feature and open organization membership. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.notebooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `notebook_id` | `string` | Yes | The ID of an investigation in this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The notebook ID |
+| `title` | `string \| null` | No | The notebook title |
+| `summary` | `string \| null \| null` | No | A one-line summary of the notebook, if one was generated |
+| `summaryDescription` | `string \| null \| null` | No | A longer summary of the notebook, if one was generated |
+| `status` | `string \| null` | No | active or archived. Archived notebooks are read-only |
+| `sourceType` | `string \| null` | No | What the notebook is about: manual, or a source type |
+| `createdBy` | `string \| null \| null` | No | The ID of the user who created the notebook, if a user did |
+| `creator` | `object \| null` | No | The user or service account that created the notebook |
+| `dateCreated` | `string \| null` | No | When the notebook was created |
+| `dateUpdated` | `string \| null` | No | When the notebook last changed |
+| `version` | `number \| null` | No | The notebook's concurrency token. Send it as notebookVersion with a change |
+| `blockCount` | `number \| null` | No | The number of blocks the notebook has |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the notebook |
+| `titleGeneration` | `object \| null` | No | The state of automatic title generation |
+| `orchestration` | `object \| null` | No | The agent's run for the notebook, if it has one |
+| `template` | `object \| null` | No | The template the notebook started from, if any |
+| `source` | `object \| null` | No | What the notebook is about |
+| `filters` | `object \| null` | No | Saved filters, stored with their original keys |
+| `projectIds` | `(number \| null)[] \| null` | No | The IDs of the projects the notebook covers |
+| `parameters` | `object[] \| null` | No | The notebook's parameters, in order |
+| `blocks` | `object[] \| null` | No | The notebook's blocks, in order |
+| `actionRequests` | `object[] \| null` | No | Steps the agent suggests, newest report first |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  type?: user | service_account | system | integration | agent | unknown | string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="titleGeneration full type">
+
+```text
+{
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orchestration full type">
+
+```text
+{
+  phase?: string | null,
+  status?: string | null,
+  heartbeatAt?: string | null | null,
+  notebookRevision?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  key?: string | null | null,
+  version?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  snapshot?: {
+  } | null,
+  type?: string | null,
+  ref?: {
+  } | null,
+  revision?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    label?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraints?: {
+    } | null,
+    defaultValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    savedValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    source?: string | null,
+    position?: number | null,
+    version?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    position?: number | null,
+    kind?: string | null,
+    title?: string | null,
+    content?: string | null,
+    generationPrompt?: string | null,
+    generatedContent?: string | null,
+    output?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    outputStatus?: string | null,
+    currentExecution?: {
+      id?: string | null,
+      status?: string | null,
+      executor?: string | null,
+      schemaVersion?: number | null,
+      startedAt?: string | null | null,
+      completedAt?: string | null | null,
+      error?: {
+      } | null | (any | null)[] | string | number | boolean | null
+    } | null | null,
+    config?: {
+    } | null,
+    display?: {
+    } | null,
+    dependencies?: (string | null)[] | null,
+    parameterKeys?: (string | null)[] | null,
+    version?: number | null,
+    staleAt?: string | null | null,
+    createdBy?: string | null | null,
+    lastEditedBy?: string | null | null,
+    producerKey?: string | null | null,
+    producerRevision?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actionRequests full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    reportRevision?: number | null,
+    primary?: boolean | null,
+    anchor?: {
+      type?: string | null,
+      id?: string | null,
+      blockId?: string | null | null
+    } | null | null,
+    title?: string | null,
+    rationale?: string | null,
+    impact?: string | null | null,
+    state?: string | null,
+    reason?: string | null | null,
+    action?: {
+    } | null | null,
+    canApply?: boolean | null,
+    cannotApplyReason?: investigation_archived | not_suggested | unsupported_action | no_access | not_target_detector | detector_not_found | permission_denied | dynamic_detector | string | null | null | null,
+    appliedBy?: {
+      identities?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          organization?: {
+            slug?: string | null,
+            name?: string | null
+          } | null,
+          provider?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          dateVerified?: string | null,
+          dateSynced?: string | null
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          name?: string | null,
+          dateCreated?: string | null,
+          dateUsed?: string | null | null
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    appliedDetails?: {
+      detectorId?: string | null,
+      detectorName?: string | null,
+      fields?: (string | null)[] | null
+    } | {
+      provider?: datadog | gcp | string | null
+    } | null | null,
+    dateApplied?: string | null | null,
+    error?: {
+      code?: already_applied | withdrawn | stale | validation_failed | action_changed | not_stale | not_retryable | string | null,
+      current?: {
+      } | null,
+      messages?: (string | null)[] | null
+    } | null | null,
+    followUp?: {
+      status?: accepted | dispatched | acknowledged | failed | string | null,
+      reason?: workflow_version_conflict | idempotency_conflict | invalid_command_target | action_requests_report_changed | run_cancelled | run_failed | provider_not_connected | provider_already_used | string | null | null | null,
+      rerun?: started | held | skipped | string | null | null | null,
+      retryable?: boolean | null
+    } | null | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderBlocks
+
+`notebooks.reorderBlocks`
+
+Set the order of all active blocks. Supply every active block ID exactly once and the current notebook version. Returns the updated notebook with ordered blocks. Requires a user or service account. Requires the organizations:investigations feature and open organization membership. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notebooks.reorderBlocks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `notebook_id` | `string` | Yes | The ID of an investigation in this organization. |
+| `notebookVersion` | `number` | Yes | Current notebook version from the latest detail response. Stale versions return 409. |
+| `blockIds` | `number[]` | Yes | Every active block ID exactly once, in the desired order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The notebook ID |
+| `title` | `string \| null` | No | The notebook title |
+| `summary` | `string \| null \| null` | No | A one-line summary of the notebook, if one was generated |
+| `summaryDescription` | `string \| null \| null` | No | A longer summary of the notebook, if one was generated |
+| `status` | `string \| null` | No | active or archived. Archived notebooks are read-only |
+| `sourceType` | `string \| null` | No | What the notebook is about: manual, or a source type |
+| `createdBy` | `string \| null \| null` | No | The ID of the user who created the notebook, if a user did |
+| `creator` | `object \| null` | No | The user or service account that created the notebook |
+| `dateCreated` | `string \| null` | No | When the notebook was created |
+| `dateUpdated` | `string \| null` | No | When the notebook last changed |
+| `version` | `number \| null` | No | The notebook's concurrency token. Send it as notebookVersion with a change |
+| `blockCount` | `number \| null` | No | The number of blocks the notebook has |
+| `isFavorited` | `boolean \| null` | No | Whether the requesting user favorited the notebook |
+| `titleGeneration` | `object \| null` | No | The state of automatic title generation |
+| `orchestration` | `object \| null` | No | The agent's run for the notebook, if it has one |
+| `template` | `object \| null` | No | The template the notebook started from, if any |
+| `source` | `object \| null` | No | What the notebook is about |
+| `filters` | `object \| null` | No | Saved filters, stored with their original keys |
+| `projectIds` | `(number \| null)[] \| null` | No | The IDs of the projects the notebook covers |
+| `parameters` | `object[] \| null` | No | The notebook's parameters, in order |
+| `blocks` | `object[] \| null` | No | The notebook's blocks, in order |
+| `actionRequests` | `object[] \| null` | No | Steps the agent suggests, newest report first |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  type?: user | service_account | system | integration | agent | unknown | string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="titleGeneration full type">
+
+```text
+{
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orchestration full type">
+
+```text
+{
+  phase?: string | null,
+  status?: string | null,
+  heartbeatAt?: string | null | null,
+  notebookRevision?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  key?: string | null | null,
+  version?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  snapshot?: {
+  } | null,
+  type?: string | null,
+  ref?: {
+  } | null,
+  revision?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    label?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraints?: {
+    } | null,
+    defaultValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    savedValue?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    source?: string | null,
+    position?: number | null,
+    version?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    position?: number | null,
+    kind?: string | null,
+    title?: string | null,
+    content?: string | null,
+    generationPrompt?: string | null,
+    generatedContent?: string | null,
+    output?: {
+    } | null | (any | null)[] | string | number | boolean | null,
+    outputStatus?: string | null,
+    currentExecution?: {
+      id?: string | null,
+      status?: string | null,
+      executor?: string | null,
+      schemaVersion?: number | null,
+      startedAt?: string | null | null,
+      completedAt?: string | null | null,
+      error?: {
+      } | null | (any | null)[] | string | number | boolean | null
+    } | null | null,
+    config?: {
+    } | null,
+    display?: {
+    } | null,
+    dependencies?: (string | null)[] | null,
+    parameterKeys?: (string | null)[] | null,
+    version?: number | null,
+    staleAt?: string | null | null,
+    createdBy?: string | null | null,
+    lastEditedBy?: string | null | null,
+    producerKey?: string | null | null,
+    producerRevision?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actionRequests full type">
+
+```text
+(
+  {
+    id?: string | null,
+    key?: string | null,
+    reportRevision?: number | null,
+    primary?: boolean | null,
+    anchor?: {
+      type?: string | null,
+      id?: string | null,
+      blockId?: string | null | null
+    } | null | null,
+    title?: string | null,
+    rationale?: string | null,
+    impact?: string | null | null,
+    state?: string | null,
+    reason?: string | null | null,
+    action?: {
+    } | null | null,
+    canApply?: boolean | null,
+    cannotApplyReason?: investigation_archived | not_suggested | unsupported_action | no_access | not_target_detector | detector_not_found | permission_denied | dynamic_detector | string | null | null | null,
+    appliedBy?: {
+      identities?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          organization?: {
+            slug?: string | null,
+            name?: string | null
+          } | null,
+          provider?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          dateVerified?: string | null,
+          dateSynced?: string | null
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          name?: string | null,
+          dateCreated?: string | null,
+          dateUsed?: string | null | null
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    appliedDetails?: {
+      detectorId?: string | null,
+      detectorName?: string | null,
+      fields?: (string | null)[] | null
+    } | {
+      provider?: datadog | gcp | string | null
+    } | null | null,
+    dateApplied?: string | null | null,
+    error?: {
+      code?: already_applied | withdrawn | stale | validation_failed | action_changed | not_stale | not_retryable | string | null,
+      current?: {
+      } | null,
+      messages?: (string | null)[] | null
+    } | null | null,
+    followUp?: {
+      status?: accepted | dispatched | acknowledged | failed | string | null,
+      reason?: workflow_version_conflict | idempotency_conflict | invalid_command_target | action_requests_report_changed | run_cancelled | run_failed | provider_not_connected | provider_already_used | string | null | null | null,
+      rerun?: started | held | skipped | string | null | null | null,
+      retryable?: boolean | null
+    } | null | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBlock
+
+`notebooks.updateBlock`
+
+Update at least one of title, content, generationPrompt, config, or display. Send both notebook and block versions. The block kind cannot change. Returns the updated block. Requires a user or service account. Requires the organizations:investigations feature and open organization membership. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.notebooks.updateBlock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `notebook_id` | `string` | Yes | The ID of an investigation in this organization. |
+| `block_id` | `string` | Yes | The ID of an active block in this investigation. |
+| `notebookVersion` | `number` | Yes | Current notebook version from the latest detail response. Stale versions return 409. |
+| `version` | `number` | Yes | Current block version from the latest block response. Stale versions return 409. |
+| `title` | `string` | No | Block title. May be empty. |
+| `content` | `string` | No | User-authored content. May be empty. |
+| `generationPrompt` | `string` | No | Instructions used when executing the block. May be empty. |
+| `config` | `object` | No | Block configuration object. Nested keys are preserved. |
+| `display` | `object` | No | Display settings. Text uses type markdown; query uses table, line, bar, or area. Versioned settings use version 1. Charts require xAxis and non-empty yAxes. Defaults to Markdown for text and table for query. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="display full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The block ID |
+| `position` | `number \| null` | No | The block's position in the notebook, starting at 0 |
+| `kind` | `string \| null` | No | text for Markdown, or query for a data query |
+| `title` | `string \| null` | No | The block title. May be empty |
+| `content` | `string \| null` | No | The block's content: Markdown for text, the query for query |
+| `generationPrompt` | `string \| null` | No | Instructions used when running the block |
+| `generatedContent` | `string \| null` | No | The latest generated content, before anyone edited it |
+| `output` | `object \| null \| (any \| null)[] \| string \| number \| boolean` | No | The latest successful result. Text blocks have schemaVersion and markdown |
+| `outputStatus` | `string \| null` | No | available, notRun, or the status of the latest execution |
+| `currentExecution` | `object \| null` | No | The latest execution, if the block has run |
+| `config` | `object \| null` | No | How the block runs, such as auto-run |
+| `display` | `object \| null` | No | How the block is shown. Text uses type markdown; query uses table, line, bar, or area |
+| `dependencies` | `(string \| null)[] \| null` | No | The IDs of blocks this block depends on |
+| `parameterKeys` | `(string \| null)[] \| null` | No | The keys of the parameters the block uses |
+| `version` | `number \| null` | No | The block's concurrency token. Send it as version with a change |
+| `staleAt` | `string \| null \| null` | No | When an input changed after the output was made, if one did |
+| `createdBy` | `string \| null \| null` | No | The ID of the user who added the block, if a user did |
+| `lastEditedBy` | `string \| null \| null` | No | The ID of the user who last edited the block, if a user did |
+| `producerKey` | `string \| null \| null` | No | The producer's key for the block, if a producer wrote it |
+| `producerRevision` | `number \| null \| null` | No | The producer's revision for the block, if a producer wrote it |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | null | (any | null)[] | string | number | boolean | null
+```
+</Accordion>
+
+<Accordion title="currentExecution full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  executor?: string | null,
+  schemaVersion?: number | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  error?: {
+  } | null | (any | null)[] | string | number | boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="display full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

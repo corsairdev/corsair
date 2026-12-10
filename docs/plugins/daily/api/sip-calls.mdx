@@ -1,0 +1,74 @@
+---
+title: "Daily API: Sip Calls"
+sidebarTitle: "Sip Calls"
+description: "Daily API reference for Sip Calls: 2 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## refer
+
+`sipCalls.refer`
+
+rooms/:name/sipRefer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.sipCalls.refer({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `sessionId` | `string` | No | — |
+| `toEndPoint` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | — |
+| `info` | `string \| null` | No | — |
+
+
+
+---
+
+## transfer
+
+`sipCalls.transfer`
+
+rooms/:name/sipCallTransfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.sipCalls.transfer({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `sessionId` | `string` | No | — |
+| `toEndPoint` | `string` | No | the SIP/phoneNumber endpoint to transfer the call to. |
+| `callerId` | `string` | No | The `id` of a [purchased phone number](/reference/rest-api/phone-numbers/list-purchased) on the domain, not the phone number itself. The phone number associated with this `id` is displayed as the caller ID on the called phone. |
+| `callerName` | `string` | No | The name the destination device shows for the incoming call: the display-name of the SIP `From` header. Only valid when `toEndPoint` is a SIP address, and not accepted by `/sipRefer`. Max 70 characters; `"`, `\\` and control characters are rejected. A back-to-back user agent (B2BUA) between Daily and the device decides what its own leg shows; see [caller name on the called device](/docs/guides/features/dial-in-dial-out/sip#caller-name-on-the-called-device). |
+| `waitBeforeExtensionDialSec` | `number` | No | number of seconds to wait before dialing the extension, once dialed number is connected. |
+| `extension` | `string` | No | the extension to dial after dialed number is connected. e.g. `1234` |
+
+
+
+**Output:** `any`
+
+
+---
+

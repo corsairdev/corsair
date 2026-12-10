@@ -1,0 +1,593 @@
+---
+title: "IPinfo API reference"
+sidebarTitle: "API"
+description: "API reference for the IPinfo plugin in Corsair: every `ipinfo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getQuota
+
+`account.getQuota`
+
+Check daily and monthly API request counts, quota limits, remaining requests, and enabled plan features for the configured token
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.account.getQuota({});
+```
+
+**Input:** _empty object_
+
+Calls `GET /me` and removes the echoed `token` field from the returned object.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object` | Yes | — |
+| `features` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  day?: number | null,
+  month?: number | null,
+  limit?: number | null,
+  remaining?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Asn
+
+### get
+
+`asn.get`
+
+Retrieve Autonomous System details including organization, RIR registry, IPv4 and IPv6 prefixes, peers, upstreams, and downstreams
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.asn.get({ asn: 'AS15169' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asn` | `number \| string` | Yes | Autonomous System Number, with or without the AS prefix (for example, "AS15169" or 15169). |
+
+Requires an IPinfo Custom API or paid ASN plan. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asn` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `allocated` | `string \| null` | No | — |
+| `registry` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `num_ips` | `number \| null` | No | — |
+| `route` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `prefixes` | `object[] \| null` | No | — |
+| `prefixes6` | `object[] \| null` | No | — |
+| `peers` | `string[] \| null` | No | — |
+| `upstreams` | `string[] \| null` | No | — |
+| `downstreams` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prefixes full type">
+
+```text
+{
+  netblock: string,
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  size?: string | null,
+  status?: string | null,
+  domain?: string | null,
+  rpki_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prefixes6 full type">
+
+```text
+{
+  netblock: string,
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  size?: string | null,
+  status?: string | null,
+  domain?: string | null,
+  rpki_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domains
+
+### getRanges
+
+`domains.getRanges`
+
+List all IPv4 and IPv6 CIDR ranges assigned to or operated by a company domain
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.domains.getRanges({ domain: 'nytimes.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Company domain name whose assigned IP CIDR ranges should be listed (for example, "nytimes.com"). |
+
+Requires an IPinfo Custom API IP ranges plan. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `redirects_to` | `string \| null` | No | — |
+| `num_ranges` | `number \| string \| null` | No | — |
+| `ranges` | `string[]` | Yes | — |
+
+
+
+---
+
+### listHosted
+
+`domains.listHosted`
+
+List domain names hosted on an IP address (reverse IP lookup) with zero-based pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.domains.listHosted({ ip: '198.35.26.96', page: 0, limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | IPv4 or IPv6 address whose hosted domains should be listed. |
+| `page` | `number` | No | Zero-based page index. Defaults to 0. |
+| `limit` | `number` | No | Number of domains per page (1 to 1000). Defaults to 100. |
+
+Requires an IPinfo Custom API hosted domains plan. Zero-based `page` pagination with up to 1,000 domains per page. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `total` | `number` | Yes | — |
+| `domains` | `string[]` | Yes | — |
+| `next_page` | `number \| null` | Yes | Next 0-based page index when more hosted domains can be retrieved, or null on the last page. IPinfo returns at most 1,000 domains per IP, so `total` can be larger than what paging reaches. |
+
+
+
+---
+
+## Ip
+
+### batch
+
+`ip.batch`
+
+Enrich between 1 and 1,000 IP addresses or IPinfo URL patterns in a single batch request across lookup, lite, or legacy tiers
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.ip.batch({ queries: ['8.8.8.8', '1.1.1.1'], tier: 'lite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `string[]` | Yes | Between 1 and 1,000 IP addresses or IPinfo URL patterns (for example, "8.8.8.8", "lite/1.1.1.1/country", "AS15169"). |
+| `tier` | `lookup \| lite \| legacy` | No | Batch endpoint tier. Defaults to "lookup" (api.ipinfo.io/batch, paid Core/Plus/Max). Use "lite" for free-tier tokens (api.ipinfo.io/batch/lite) or "legacy" for ipinfo.io/batch. |
+
+Default `tier: 'lookup'` requires Core, Plus, or Max (lower-tier tokens return per-item plan errors converted to `PLAN_ERROR`). Free-tier tokens should pass `tier: 'lite'` or `tier: 'legacy'`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, any>` | Yes | Map from each submitted query string to its lookup result. |
+| `count` | `number` | Yes | Number of entries returned in `results`. |
+
+
+
+---
+
+### getResidentialProxy
+
+`ip.getResidentialProxy`
+
+Check whether an IP address is part of a residential, mobile, or datacenter proxy pool with service name and 7-day activity percentage
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.ip.getResidentialProxy({ ip: '175.107.211.204' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | IPv4 or IPv6 address to check for residential proxy activity. |
+
+Requires IPinfo Custom API or enterprise residential proxy access. Lower-tier tokens receive HTTP 401 (`PLAN_ERROR`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `percent_days_seen` | `number \| null` | No | — |
+| `service` | `string \| null` | No | — |
+
+
+
+---
+
+### lookup
+
+`ip.lookup`
+
+Look up geolocation, hostname, ASN, and plan-enabled metadata for an IPv4/IPv6 address or the caller IP on ipinfo.io
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.ip.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | IPv4 or IPv6 address to look up. Omit to look up the caller's own IP address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `bogon` | `boolean \| null` | No | — |
+| `anycast` | `boolean \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `loc` | `string \| null` | No | — |
+| `org` | `string \| null` | No | — |
+| `postal` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `asn` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `carrier` | `object \| null` | No | — |
+| `privacy` | `object \| null` | No | — |
+| `abuse` | `object \| null` | No | — |
+| `domains` | `object \| null` | No | — |
+| `resproxy` | `object \| null` | No | — |
+| `is_anycast` | `boolean \| null` | No | — |
+| `is_mobile` | `boolean \| null` | No | — |
+| `is_anonymous` | `boolean \| null` | No | — |
+| `is_satellite` | `boolean \| null` | No | — |
+| `is_hosting` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asn full type">
+
+```text
+{
+  asn?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  route?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="carrier full type">
+
+```text
+{
+  name?: string | null,
+  mcc?: string | null,
+  mnc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="privacy full type">
+
+```text
+{
+  vpn?: boolean | null,
+  proxy?: boolean | null,
+  tor?: boolean | null,
+  relay?: boolean | null,
+  hosting?: boolean | null,
+  service?: string | null,
+  confidence?: number | null,
+  coverage?: number | null,
+  census?: boolean | null,
+  census_ports?: string | null,
+  device_activity?: boolean | null,
+  inferred?: boolean | null,
+  vpn_config?: boolean | null,
+  whois?: boolean | null,
+  first_seen?: string | null,
+  last_seen?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abuse full type">
+
+```text
+{
+  address?: string | null,
+  country?: string | null,
+  email?: string | null,
+  name?: string | null,
+  network?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  ip?: string | null,
+  page?: number | null,
+  total?: number | null,
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resproxy full type">
+
+```text
+{
+  ip?: string | null,
+  last_seen?: string | null,
+  percent_days_seen?: number | null,
+  service?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupCore
+
+`ip.lookupCore`
+
+Look up enriched geolocation, ASN, mobile carrier, anonymity, and place data on api.ipinfo.io (Core, Plus, or Max plans)
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.ip.lookupCore({ ip: '1.1.1.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | IPv4 or IPv6 address to look up on IPinfo Core, Plus, or Max. Omit to look up the caller's own IP. |
+
+Requires an IPinfo Core, Plus, or Max paid plan. Lower-tier tokens receive HTTP 403 (`PLAN_ERROR`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `bogon` | `boolean \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `geo` | `object \| null` | No | — |
+| `as` | `object \| null` | No | — |
+| `mobile` | `object \| null` | No | — |
+| `anonymous` | `object \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `is_place` | `boolean \| null` | No | — |
+| `is_anonymous` | `boolean \| null` | No | — |
+| `is_anycast` | `boolean \| null` | No | — |
+| `is_hosting` | `boolean \| null` | No | — |
+| `is_mobile` | `boolean \| null` | No | — |
+| `is_satellite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo full type">
+
+```text
+{
+  city?: string | null,
+  region?: string | null,
+  region_code?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  continent?: string | null,
+  continent_code?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  timezone?: string | null,
+  postal_code?: string | null,
+  dma_code?: string | null,
+  geoname_id?: string | number | null,
+  radius?: number | null,
+  last_changed?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="as full type">
+
+```text
+{
+  asn?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  type?: string | null,
+  last_changed?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  name?: string | null,
+  mcc?: string | null,
+  mnc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="anonymous full type">
+
+```text
+{
+  name?: string | null,
+  last_seen?: string | null,
+  percent_days_seen?: number | null,
+  is_proxy?: boolean | null,
+  is_relay?: boolean | null,
+  is_tor?: boolean | null,
+  is_vpn?: boolean | null,
+  is_res_proxy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  name?: string | null,
+  category?: string | null,
+  ssid?: string | null,
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupLite
+
+`ip.lookupLite`
+
+Look up country, continent, and ASN data for an IP address or the caller IP using the free unlimited IPinfo Lite API
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfo.api.ip.lookupLite({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | IPv4 or IPv6 address to look up on IPinfo Lite. Omit to look up the caller's own IP. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `bogon` | `boolean \| null` | No | — |
+| `asn` | `string \| null` | No | — |
+| `as_name` | `string \| null` | No | — |
+| `as_domain` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `continent_code` | `string \| null` | No | — |
+| `continent` | `string \| null` | No | — |
+
+
+
+---
+

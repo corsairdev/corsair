@@ -1,0 +1,89 @@
+---
+title: "Greenhouse API: Scorecard Question Answer Options"
+sidebarTitle: "Scorecard Question Answer Options"
+description: "Greenhouse API reference for Scorecard Question Answer Options: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`scorecardQuestionAnswerOptions.list`
+
+Lists the options interviewers picked on select-question answers, with one row per answer and option. Each row holds ids only. For option labels, use `GET /v3/scorecard_question_options`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecard_question_answer_options:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionAnswerOptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `scorecard_question_option_ids` | `number[]` | No | Return only the answer-option join rows that reference these scorecard question option ids (the selectable choices defined on a multi-select question). Use this to find which scorecards picked a given option. |
+| `scorecard_question_answer_ids` | `number[]` | No | Return only the answer-option join rows that belong to these scorecard question answer ids (a single interviewer's response to a multi-select question). Each parent answer can map to multiple selected options through this resource. |
+| `fields` | `(created_at \| id \| scorecard_question_answer_id \| scorecard_question_option_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scorecard_question_option_id?: number | null,
+  scorecard_question_answer_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

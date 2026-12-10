@@ -1,0 +1,197 @@
+---
+title: "Axiom API: Groups"
+sidebarTitle: "Groups"
+description: "Axiom API reference for Groups: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Creates a group of users. `members` lists user IDs and `roles` the role IDs the group grants (a custom role or a built-in one: axiom-owner, axiom-admin, axiom-user, axiom-read-only, axiom-none). Needs the role-based access control (RBAC) add-on on the Axiom Cloud plan; without it Axiom answers 403 "only supported for Enterprise plans" (live 2026-12-08).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.groups.create({
+	name: 'SRE on-call',
+	description: 'Engineers on the on-call rotation',
+	roles: ['axiom-user'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Detailed description of the group's purpose and scope |
+| `members` | `string[]` | No | List of user IDs that are assigned to this group |
+| `name` | `string` | Yes | Unique name identifier for the group |
+| `roles` | `string[]` | No | IDs of the roles assigned to the group. Use a custom role ID or a built-in role ID: `axiom-owner`, `axiom-admin`, `axiom-user`, `axiom-read-only`, or `axiom-none`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Detailed description of the group's purpose and scope |
+| `isManaged` | `boolean \| null` | No | Whether the group is synced from your identity provider. You can't delete a managed group or change its members. |
+| `members` | `string[] \| null` | No | List of user IDs that are assigned to this group |
+| `name` | `string \| null` | No | Unique name identifier for the group |
+| `roles` | `string[] \| null` | No | IDs of the roles assigned to the group. Use a custom role ID or a built-in role ID: `axiom-owner`, `axiom-admin`, `axiom-user`, `axiom-read-only`, or `axiom-none`. |
+| `id` | `string \| null` | No | Unique identifier for the group |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Permanently deletes a group. Its members lose the roles they had only through the group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.groups.delete({ id: 'grp_8Kd2Lq9Xv4Rt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the group to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Retrieves a group by ID with its members and roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.groups.get({ id: 'grp_8Kd2Lq9Xv4Rt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the group to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Detailed description of the group's purpose and scope |
+| `isManaged` | `boolean \| null` | No | Whether the group is synced from your identity provider. You can't delete a managed group or change its members. |
+| `members` | `string[] \| null` | No | List of user IDs that are assigned to this group |
+| `name` | `string \| null` | No | Unique name identifier for the group |
+| `roles` | `string[] \| null` | No | IDs of the roles assigned to the group. Use a custom role ID or a built-in role ID: `axiom-owner`, `axiom-admin`, `axiom-user`, `axiom-read-only`, or `axiom-none`. |
+| `id` | `string \| null` | No | Unique identifier for the group |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the groups in the organization with their members and roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  isManaged?: boolean | null,
+  members?: string[] | null,
+  name?: string | null,
+  roles?: string[] | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`groups.update`
+
+Replaces a group's name, description, members and roles with the request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.groups.update({
+	id: 'grp_8Kd2Lq9Xv4Rt',
+	name: 'SRE on-call',
+	description: 'Engineers on the on-call rotation',
+	roles: ['axiom-admin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the group to update |
+| `description` | `string` | No | Detailed description of the group's purpose and scope |
+| `members` | `string[]` | No | List of user IDs that are assigned to this group |
+| `name` | `string` | Yes | Unique name identifier for the group |
+| `roles` | `string[]` | No | IDs of the roles assigned to the group. Use a custom role ID or a built-in role ID: `axiom-owner`, `axiom-admin`, `axiom-user`, `axiom-read-only`, or `axiom-none`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Detailed description of the group's purpose and scope |
+| `isManaged` | `boolean \| null` | No | Whether the group is synced from your identity provider. You can't delete a managed group or change its members. |
+| `members` | `string[] \| null` | No | List of user IDs that are assigned to this group |
+| `name` | `string \| null` | No | Unique name identifier for the group |
+| `roles` | `string[] \| null` | No | IDs of the roles assigned to the group. Use a custom role ID or a built-in role ID: `axiom-owner`, `axiom-admin`, `axiom-user`, `axiom-read-only`, or `axiom-none`. |
+| `id` | `string \| null` | No | Unique identifier for the group |
+
+
+
+---
+

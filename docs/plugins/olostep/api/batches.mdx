@@ -1,0 +1,349 @@
+---
+title: "Olostep API: Batches"
+sidebarTitle: "Batches"
+description: "Olostep API reference for Batches: 7 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batches.cancel`
+
+Cancel a batch on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.batches.cancel({ batch_id: 'batch_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The ID of the batch to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | Total items in the batch. |
+| `done_count` | `number \| null` | No | Items already finished or canceled before this call. |
+| `in_flight_count` | `number \| null` | No | Items already running. They are not canceled. |
+| `canceled_count` | `number \| null` | No | Queued items canceled by this call. |
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Start a new batch on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.batches.create({
+	items: [{ custom_id: 'html-guide', url: 'https://en.wikipedia.org/wiki/Web_scraping' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Array of items to be processed in the batch. |
+| `country` | `string` | No | Country for the batch execution. Provide in ISO 3166-1 alpha-2 codes like US(USA), IN(India), etc |
+| `parser` | `object` | No | You can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers. |
+| `links_on_page` | `object` | No | Get all the links present on each page in the batch. Links are always returned as absolute URLs. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | Batch metadata. Olostep stores numbers and booleans as strings. |
+| `webhook` | `string` | No | HTTPS URL to receive a POST request when the batch completes. Must be a publicly accessible URL using `http://` or `https://` protocol. Cannot point to localhost or private IP addresses. See [Webhooks](https://docs.olostep.com/api-reference/common/webhooks) for payload format and retry behavior. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  custom_id: string,
+  url: string,
+  metadata?: Record<string, string | number | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="parser full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="links_on_page full type">
+
+```text
+{
+  include_links?: string[],
+  exclude_links?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch ID |
+| `object` | `string \| null` | No | The kind of object. "batch" for this endpoint. |
+| `status` | `string \| null` | No | `in_progress` or `completed` |
+| `created` | `number \| null` | No | Created epoch |
+| `total_urls` | `number \| null` | No | Count of URLs in the batch |
+| `completed_urls` | `number \| null` | No | Count of completed URLs |
+| `parser` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings. |
+| `webhook` | `string \| null` | No | Webhook URL to receive completion notification |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Retrieve batch information.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.batches.get({ batch_id: 'batch_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The ID of the batch to retrieve information for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch ID |
+| `object` | `string \| null` | No | The kind of object. "batch" for this endpoint. |
+| `status` | `string \| null` | No | `in_progress` or `completed` |
+| `created` | `number \| null` | No | Created epoch |
+| `total_urls` | `number \| null` | No | Count of URLs in the batch |
+| `completed_urls` | `number \| null` | No | Count of completed URLs |
+| `parser` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings. |
+| `webhook` | `string \| null` | No | Webhook URL to receive completion notification |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+
+
+---
+
+## items.list
+
+`batches.items.list`
+
+Retrieve completed or failed items for a specific batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.batches.items.list({ batch_id: 'batch_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The ID of the batch to retrieve items for. |
+| `status` | `completed \| failed` | No | Status of the URLs to retrieve (completed or failed). |
+| `cursor` | `number` | No | Pagination cursor. Omit on the first request. When the previous response includes `cursor`, pass that value to fetch the next page. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate). |
+| `limit` | `number` | No | Maximum number of items to return. Defaults to 10000. Maximum is 10000. When more items remain, the response includes a `cursor`. Pass it on the next request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `items_count` | `number \| null` | No | — |
+| `cursor` | `number \| null` | No | Pagination cursor. Present when more items remain. Pass this value as the next request's `cursor`. Absent on the last page of a completed batch. See [Paginate or Stream](https://docs.olostep.com/features/batches/example-paginate). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  custom_id?: string | null,
+  retrieve_id?: string | null,
+  url?: string | null,
+  metadata?: Record<string, string> | null,
+  links_on_page?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List recent batches on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of batches to return (default 50, max 100). |
+| `source` | `string` | No | Filter by source (optional). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  status?: string | null,
+  created?: number | null,
+  total_urls?: number | null,
+  completed_urls?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`batches.test`
+
+Test batch on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.batches.test({
+	items: [{ custom_id: 'html-guide', url: 'https://en.wikipedia.org/wiki/Web_scraping' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Array of items to be processed in the batch. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  custom_id: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch ID |
+
+
+
+---
+
+## update
+
+`batches.update`
+
+Update batch metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.olostep.api.batches.update({
+	batch_id: 'batch_a1b2c3d4e5f6g7h8',
+	metadata: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The ID of the batch to update. |
+| `metadata` | `Record<string, string \| number \| boolean>` | Yes | Batch metadata. Olostep stores numbers and booleans as strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Batch ID |
+| `object` | `string \| null` | No | The kind of object. "batch" for this endpoint. |
+| `status` | `string \| null` | No | `in_progress` or `completed` |
+| `created` | `number \| null` | No | Created epoch |
+| `total_urls` | `number \| null` | No | Count of URLs in the batch |
+| `completed_urls` | `number \| null` | No | Count of completed URLs |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs for storing additional information about an object. Follows Stripe's approach with validation rules: max 50 keys, key max 40 characters (no square brackets), value max 500 characters, all values stored as strings. |
+
+
+
+---
+

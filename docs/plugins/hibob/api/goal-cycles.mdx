@@ -1,0 +1,155 @@
+---
+title: "HiBob API: Goal Cycles"
+sidebarTitle: "Goal Cycles"
+description: "HiBob API reference for Goal Cycles: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMetadata
+
+`goalCycles.listMetadata`
+
+Returns the goal cycle fields metadata schema. **OAuth scope (app-user):** `company.metadata:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goalCycles.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null
+    }& any | null,
+    propertiesValues?: {
+      isRequired?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      displayName?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      description?: {
+        value?: string | boolean | number | number | null
+      }& any | null
+    }& any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`goalCycles.search`
+
+Search for available goal cycles. Returns all goal cycles accessible to the authenticated user. &lt;br&gt;&lt;br&gt;**Notes**: - Filters are not supported for this endpoint. Providing filters will result in a 400 error. - Pagination parameters are currently accepted but not enforced. **OAuth scope (app-user):** `goals:read` or `goals:write`. **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goalCycles.search({
+	fields: ['root.firstName'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | List of fields IDs to include in the response. Use the metadata endpoints to fetch the available fields. |
+| `filters` | `object[]` | No | Filters array (currently not supported - must be empty or omitted) |
+| `limit` | `number` | No | Number of items per page |
+| `cursor` | `string` | No | Pagination cursor for next page |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of Goal Cycle items |
+| `responseMetadata` | `object \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor for next page (null if no more pages) |
+| `errors` | `object \| null` | No | Error information if any |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    id?: {
+      value?: number | null
+    } | null,
+    name?: {
+      value?: string | null
+    } | null,
+    startDate?: {
+      value?: string | null
+    } | null,
+    endDate?: {
+      value?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responseMetadata full type">
+
+```text
+{
+  totalCount?: number | null,
+  pageSize?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

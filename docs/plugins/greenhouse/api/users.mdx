@@ -1,0 +1,633 @@
+---
+title: "Greenhouse API: Users"
+sidebarTitle: "Users"
+description: "Greenhouse API reference for Users: 11 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Reactivates a deactivated user. It also restores them as the responsible recruiter or coordinator on jobs where they are the only one. The call changes nothing for an already active user and succeeds, so retries are safe. Requires harvest:users:activate.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.users.activate({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## activateBulk
+
+`users.activateBulk`
+
+Queues the reactivation of many users by id and returns a `bulk_action_uuid` before any user is reactivated. Each row works like `POST /v3/users/{id}/activate`. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:activate.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.users.activateBulk({
+	data: ['42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `any[]` | Yes | Array of integer ids identifying the records the bulk member action should run against (for example user ids for bulk `activate`, `deactivate`, or `revoke_permissions`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Creates a user at the Basic permission level and returns the user. To grant job access, use `POST /v3/user_job_permissions` or `POST /v3/future_job_permissions`. The organization's permission rules may grant job access after the response, based on the user's offices, departments and custom fields. Requires harvest:users:create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.create({ first_name: 'Taylor', last_name: 'Jordan', primary_email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `send_email_invite` | `boolean` | No | If `true`, Greenhouse sends the new user an invitation email so they can set a password and sign in. Defaults to `false` — useful when an HRIS sync provisions accounts ahead of the user's actual hire date. |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `primary_email` | `string` | Yes | Primary email address for the new user. Sign-in identifier and the address Greenhouse uses for invitation and notification mail. Must be unique within the organization. |
+| `job_title` | `string` | No | Free-form job title to set on the user's Greenhouse profile (e.g. `Senior Recruiter`). |
+| `employee_id` | `string` | No | Partner-supplied external employee identifier — typically the user's HRIS or payroll id. Recommended for HRIS-driven user sync so the user can be looked up later via `employee_ids`. |
+| `office_ids` | `number[]` | No | Greenhouse office ids to pin the user to. Used for future job permission scoping. Mutually exclusive with `external_office_ids`. From `GET /v3/offices`. |
+| `external_office_ids` | `string[]` | No | External office identifiers (the offices' `external_id`) to pin the user to. Use this when the partner only has external office identifiers. Mutually exclusive with `office_ids`. |
+| `department_ids` | `number[]` | No | Greenhouse department ids to pin the user to. Used for future job permission scoping. Mutually exclusive with `external_department_ids`. From `GET /v3/departments`. |
+| `external_department_ids` | `string[]` | No | External department identifiers (the departments' `external_id`) to pin the user to. Use this when the partner only has external department identifiers. Mutually exclusive with `department_ids`. |
+| `interviewer_tag_ids` | `number[]` | No | Ids of interviewer tags to apply to the user, marking them as qualified for those skill or panel groupings. From `GET /v3/interviewer_tags`. |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: boolean | number | number | string | any | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `primary_email` | `string \| null` | No | Primary email address on the user's account. Sign-in identifier and the address Greenhouse uses for outbound mail; additional verified addresses are not surfaced here. Service accounts (integration/ISU users) have no email and are excluded from this endpoint by default; when included via `show_service_accounts=true`, their `primary_email` is an empty string. |
+| `job_title` | `string \| null \| null` | No | Free-form job title set on the user's Greenhouse profile (e.g. `Senior Recruiter`). Not synchronized with any HRIS title. |
+| `agency_id` | `number \| null \| null` | No | Id of the staffing agency this user belongs to, when the user is an external agency recruiter rather than an employee of your organization. `null` for in-house users. |
+| `name` | `string \| null \| null` | No | Concatenation of `first_name` and `last_name` rendered as a single display string. Provided for convenience; partners that need either component should read `first_name`/`last_name` directly. |
+| `deactivated` | `boolean \| null` | No | Whether the user has been deactivated. Deactivated users cannot sign in or be assigned to new jobs, but their historical activity (notes, scorecards, emails) is preserved. Toggle via `POST /v3/users/{id}/deactivate` and `POST /v3/users/{id}/activate`. |
+| `site_admin` | `boolean \| null` | No | Whether the user holds the Site Admin role. Site admins have unrestricted access to every non-confidential job and to organization-level settings. Demote a site admin to a Basic user with `POST /v3/users/{id}/revoke_permissions`. |
+| `employee_id` | `string \| null \| null` | No | Partner-supplied external employee identifier, typically the user's HRIS or payroll id. Free-form string; not unique across organizations and `null` when no employee id has been set. |
+| `linked_candidate_ids` | `number[] \| null` | No | Ids of candidate records linked to this user. Populated when an employee is represented by both a user record (for Greenhouse access) and a candidate record (for past or internal applications). |
+| `office_ids` | `number[] \| null` | No | Ids of the offices this user is assigned to. Used to scope future job permissions and to filter the user list by office. Empty when the user is not pinned to any office. |
+| `department_ids` | `number[] \| null` | No | Ids of the departments this user is assigned to. Used to scope future job permissions and to filter the user list by department. Empty when the user is not pinned to any department. |
+| `external_office_ids` | `string[] \| null` | No | `external_id`s of the offices this user is assigned to, for partners that reconcile office assignments against an HRIS by external id. Mirrors the `external_office_ids` accepted on create and update. Offices with no external id set are omitted, so this can be shorter than `office_ids`. |
+| `external_department_ids` | `string[] \| null` | No | `external_id`s of the departments this user is assigned to, for partners that reconcile department assignments against an HRIS by external id. Mirrors the `external_department_ids` accepted on create and update. Departments with no external id set are omitted, so this can be shorter than `department_ids`. |
+| `interviewer_tags` | `object[] \| null` | No | Interviewer tags applied to this user — the labeled skill or panel groupings (e.g. `Senior Engineer`, `Bar Raiser`) used to suggest qualified interviewers when building an interview plan. Each entry pairs the tag's `id` with its `name`. |
+| `emails` | `string[] \| null` | No | All email addresses on the user's account, including the primary address and any additional verified addresses. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interviewer_tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`users.createMany`
+
+Queues the creation of many users and returns a `bulk_action_uuid` before any user is created. Each row works like `POST /v3/users` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.createMany({
+	data: [{ first_name: 'Taylor', last_name: 'Jordan', primary_email: 'ada@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  send_email_invite?: boolean,
+  first_name: string,
+  last_name: string,
+  primary_email: string,
+  job_title?: string,
+  employee_id?: string,
+  office_ids?: number[],
+  external_office_ids?: string[],
+  department_ids?: number[],
+  external_department_ids?: string[],
+  interviewer_tag_ids?: number[],
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: boolean | number | number | string | any | any | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivates a user and clears their hiring team responsibilities and their default approver and default interviewer assignments. Reactivating with `POST /v3/users/{id}/activate` does not restore the approver and interviewer assignments. The call changes nothing for an already deactivated user and succeeds, so retries are safe. Requires harvest:users:deactivate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.deactivate({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## deactivateBulk
+
+`users.deactivateBulk`
+
+Queues the deactivation of many users by id and returns a `bulk_action_uuid` before any user is deactivated. Each row works like `POST /v3/users/{id}/deactivate`, which also clears the user's responsibilities and default assignments. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:deactivate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.deactivateBulk({
+	data: ['42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `any[]` | Yes | Array of integer ids identifying the records the bulk member action should run against (for example user ids for bulk `activate`, `deactivate`, or `revoke_permissions`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the organization's users, active and deactivated. A user who is not a Site Admin gets an empty list or is refused. To find a user by any of their addresses, use `GET /v3/user_emails`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:users:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `agency_ids` | `number[]` | No | Return only users belonging to one of these recruiting `Agency` ids. Greenhouse stores agencies as separate records from users — fetch ids via `GET /v3/agencies`. Users without an agency association will not match. |
+| `office_ids` | `number[]` | No | Comma separated list |
+| `department_ids` | `number[]` | No | Comma separated list |
+| `linked_candidate_ids` | `number[]` | No | Return only users who are linked to one of these candidate ids via a person link (used when a candidate also exists as a Greenhouse user, e.g. an ex-employee re-entering the funnel). Look up the candidate id via `GET /v3/candidates`. |
+| `interviewer_tag_ids` | `number[]` | No | Return only users who have one of these interviewer `Tag` ids assigned. Interviewer tags are used to group users into interview panels — resolve ids via the tags endpoint. |
+| `fields` | `(agency_id \| created_at \| custom_fields \| deactivated \| department_ids \| emails \| employee_id \| external_department_ids \| external_office_ids \| first_name \| id \| interviewer_tags \| job_title \| last_name \| linked_candidate_ids \| name \| office_ids \| primary_email \| site_admin \| updated_at)[]` | No | Comma separated list of fields to return |
+| `employee_ids` | `string[]` | No | Return only users whose `employee_id` is in this list. Useful for HRIS-driven sync where the partner only has external employee identifiers. |
+| `custom_field_option_id` | `number` | No | Return only users whose user-attribute custom field value selects this `custom_field_option` id. |
+| `deactivated` | `boolean` | No | Filter by activation state. `true` returns only deactivated users; `false` returns only active users; omit to return both. |
+| `primary_email` | `string` | No | Return only the user whose `primary_email` matches this address (exact match). |
+| `external_office_id` | `string` | No | Return only users assigned to the office whose `external_id` matches this value. Use this when the partner only has external office identifiers; prefer `office_id` (via the parent filter) when the Greenhouse id is already known. |
+| `external_department_id` | `string` | No | Return only users assigned to the department whose `external_id` matches this value. Use this when the partner only has external department identifiers; prefer `department_id` (via the parent filter) when the Greenhouse id is already known. |
+| `show_service_accounts` | `boolean` | No | If `true`, include integration/service-account users (used by Harvest integrations and ISUs) in the result set. Defaults to `false`, which omits them. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  primary_email?: string | null,
+  job_title?: string | null | null,
+  agency_id?: number | null | null,
+  name?: string | null | null,
+  deactivated?: boolean | null,
+  site_admin?: boolean | null,
+  employee_id?: string | null | null,
+  linked_candidate_ids?: number[] | null,
+  office_ids?: number[] | null,
+  department_ids?: number[] | null,
+  external_office_ids?: string[] | null,
+  external_department_ids?: string[] | null,
+  interviewer_tags?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  emails?: string[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokePermissions
+
+`users.revokePermissions`
+
+Demotes a user to the Basic permission level, removing Site Admin access, job permissions and future job permissions. It cannot be undone, and Site Admin access cannot be granted back through this API. A repeat call on the same user changes nothing and succeeds, so retries are safe. Requires harvest:users:revoke_permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.revokePermissions({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokePermissionsBulk
+
+`users.revokePermissionsBulk`
+
+Queues the demotion of many users by id to the Basic permission level. It returns a `bulk_action_uuid` before any user is demoted. Each row works like `POST /v3/users/{id}/revoke_permissions`, removing Site Admin access, job permissions and future job permissions. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. It cannot be undone. Requires harvest:users:revoke_permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.users.revokePermissionsBulk({
+	data: ['42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `any[]` | Yes | Array of integer ids identifying the records the bulk member action should run against (for example user ids for bulk `activate`, `deactivate`, or `revoke_permissions`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Updates a user's profile, offices, departments, interviewer tags and custom fields, and returns the user. Changing offices, departments or custom fields can change the job access that permission rules grant. That change happens after the response. To change activation or permissions, use `POST /v3/users/{id}/deactivate`, `POST /v3/users/{id}/activate`, `POST /v3/users/{id}/revoke_permissions` or `POST /v3/user_job_permissions`. Requires harvest:users:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.users.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `primary_email` | `string` | No | New primary email. It must already be a verified address on the user. Add an address with `POST /v3/user_emails`. |
+| `job_title` | `string` | No | New job title for the user's Greenhouse profile. |
+| `employee_id` | `string` | No | Partner-supplied external employee identifier (typically the user's HRIS or payroll id) to set on the user. |
+| `office_ids` | `number[]` | No | Greenhouse office ids to pin the user to. Replaces the user's current office assignments. Mutually exclusive with `external_office_ids`. From `GET /v3/offices`. |
+| `external_office_ids` | `string[]` | No | External office identifiers (the offices' `external_id`) to pin the user to. Replaces the user's current office assignments. Mutually exclusive with `office_ids`. |
+| `department_ids` | `number[]` | No | Greenhouse department ids to pin the user to. Replaces the user's current department assignments. Mutually exclusive with `external_department_ids`. From `GET /v3/departments`. |
+| `external_department_ids` | `string[]` | No | External department identifiers (the departments' `external_id`) to pin the user to. Replaces the user's current department assignments. Mutually exclusive with `department_ids`. |
+| `interviewer_tag_ids` | `number[]` | No | Ids of interviewer tags to apply to the user, from `GET /v3/interviewer_tags`. Replaces the user's current set of interviewer tags. |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: boolean | number | number | string | any | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `primary_email` | `string \| null` | No | Primary email address on the user's account. Sign-in identifier and the address Greenhouse uses for outbound mail; additional verified addresses are not surfaced here. Service accounts (integration/ISU users) have no email and are excluded from this endpoint by default; when included via `show_service_accounts=true`, their `primary_email` is an empty string. |
+| `job_title` | `string \| null \| null` | No | Free-form job title set on the user's Greenhouse profile (e.g. `Senior Recruiter`). Not synchronized with any HRIS title. |
+| `agency_id` | `number \| null \| null` | No | Id of the staffing agency this user belongs to, when the user is an external agency recruiter rather than an employee of your organization. `null` for in-house users. |
+| `name` | `string \| null \| null` | No | Concatenation of `first_name` and `last_name` rendered as a single display string. Provided for convenience; partners that need either component should read `first_name`/`last_name` directly. |
+| `deactivated` | `boolean \| null` | No | Whether the user has been deactivated. Deactivated users cannot sign in or be assigned to new jobs, but their historical activity (notes, scorecards, emails) is preserved. Toggle via `POST /v3/users/{id}/deactivate` and `POST /v3/users/{id}/activate`. |
+| `site_admin` | `boolean \| null` | No | Whether the user holds the Site Admin role. Site admins have unrestricted access to every non-confidential job and to organization-level settings. Demote a site admin to a Basic user with `POST /v3/users/{id}/revoke_permissions`. |
+| `employee_id` | `string \| null \| null` | No | Partner-supplied external employee identifier, typically the user's HRIS or payroll id. Free-form string; not unique across organizations and `null` when no employee id has been set. |
+| `linked_candidate_ids` | `number[] \| null` | No | Ids of candidate records linked to this user. Populated when an employee is represented by both a user record (for Greenhouse access) and a candidate record (for past or internal applications). |
+| `office_ids` | `number[] \| null` | No | Ids of the offices this user is assigned to. Used to scope future job permissions and to filter the user list by office. Empty when the user is not pinned to any office. |
+| `department_ids` | `number[] \| null` | No | Ids of the departments this user is assigned to. Used to scope future job permissions and to filter the user list by department. Empty when the user is not pinned to any department. |
+| `external_office_ids` | `string[] \| null` | No | `external_id`s of the offices this user is assigned to, for partners that reconcile office assignments against an HRIS by external id. Mirrors the `external_office_ids` accepted on create and update. Offices with no external id set are omitted, so this can be shorter than `office_ids`. |
+| `external_department_ids` | `string[] \| null` | No | `external_id`s of the departments this user is assigned to, for partners that reconcile department assignments against an HRIS by external id. Mirrors the `external_department_ids` accepted on create and update. Departments with no external id set are omitted, so this can be shorter than `department_ids`. |
+| `interviewer_tags` | `object[] \| null` | No | Interviewer tags applied to this user — the labeled skill or panel groupings (e.g. `Senior Engineer`, `Bar Raiser`) used to suggest qualified interviewers when building an interview plan. Each entry pairs the tag's `id` with its `name`. |
+| `emails` | `string[] \| null` | No | All email addresses on the user's account, including the primary address and any additional verified addresses. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interviewer_tags full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`users.updateMany`
+
+Queues updates to many users and returns a `bulk_action_uuid` before any update runs. Each row works like `PATCH /v3/users/{id}` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.users.updateMany({
+	data: [{ id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  primary_email?: string,
+  job_title?: string,
+  employee_id?: string,
+  office_ids?: number[],
+  external_office_ids?: string[],
+  department_ids?: number[],
+  external_department_ids?: string[],
+  interviewer_tag_ids?: number[],
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: boolean | number | number | string | any | any | null
+  }[],
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+

@@ -1,0 +1,752 @@
+---
+title: "Deepline API: Runs"
+sidebarTitle: "Runs"
+description: "Deepline API reference for Runs: 14 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## billing
+
+`runs.billing`
+
+Read credits billed to up to 100 runs and whether they are settling
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.billing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runIds` | `string[]` | Yes | One to 100 run ids to read billed credits for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId: string,
+  credits?: number,
+  settling: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## children
+
+`runs.children`
+
+List one page of async child Runs
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.children({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The runId returned by the related Deepline API call. |
+| `launchKey` | `string` | Yes | Authored ctx.runPlayAsync launch key. |
+| `cursor` | `string` | No | Opaque cursor returned by the previous page. |
+| `limit` | `number` | No | Page size from 1 through 50; defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `children` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="children full type">
+
+```text
+{
+  runId: string,
+  playName?: string | null | null,
+  launchKey?: string | null | null,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events
+
+`runs.events`
+
+Search structured run events across the workspace or one run
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.events({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | Inclusive UTC timestamp. Defaults to one hour before the request. A window spans at most seven days; events are kept seven days. |
+| `until` | `string` | No | Exclusive UTC timestamp. Defaults to the request time. |
+| `runId` | `string` | No | Only events for this run. Omit to search the whole workspace. |
+| `playName` | `string` | No | Exact Play name. |
+| `kind` | `string` | No | Exact dotted event kind, such as step.failed. |
+| `jsonpath` | `string` | No | JSONPath equality predicates joined with &&, at most eight and 512 bytes, e.g. $.level == "error". |
+| `includePayloads` | `boolean` | No | Include saved event details and receipt results. Limits the page to ten events. |
+| `limit` | `number` | No | Page size: default 100, maximum 200; at most 10 with payloads. |
+| `cursor` | `string` | No | nextCursor from the previous page. Reuse that page’s since, until and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `since` | `string` | Yes | — |
+| `until` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventId: string,
+  occurredAt: string,
+  ingestedAt?: string,
+  runId: string,
+  playName?: string | null,
+  kind: string,
+  level?: string | null | null,
+  message?: string | null | null,
+  searchDoc?: Record<string, any>,
+  eventPayload?: Record<string, any>,
+  payload?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Get one Play run status
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The runId returned by the related Deepline API call. |
+| `full` | `boolean` | No | true selects the legacy detail wrapper: status and result are top-level, and the compact package is nested under package. |
+| `include` | `string` | No | Optional comma-separated expansions: nodeStates, runInsights, configuration. |
+| `billing` | `boolean` | No | false omits billing enrichment from full or runInsights reads. |
+| `watchSnapshot` | `boolean` | No | true returns the bounded status snapshot used by SDK watch. |
+
+The default is the canonical run package. full true returns the legacy wrapper; watchSnapshot true returns a bounded snapshot.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schemaVersion: 1,
+  kind: play_run,
+  run: {
+    id: string,
+    playName: string,
+    status: string,
+    dashboardUrl?: string | null,
+    runUrl?: string | null
+  },
+  steps: Record<string, any>[],
+  outputs: Record<string, any>,
+  datasets: Record<string, any>[],
+  next: Record<string, any>
+} | {
+  status: string,
+  result?: any | null,
+  package: {
+    schemaVersion: 1,
+    kind: play_run,
+    run: {
+      id: string,
+      playName: string,
+      status: string,
+      dashboardUrl?: string | null,
+      runUrl?: string | null
+    },
+    steps: Record<string, any>[],
+    outputs: Record<string, any>,
+    datasets: Record<string, any>[],
+    next: Record<string, any>
+  }
+} | {
+  runId: string,
+  snapshot: Record<string, any>,
+  terminalStatus?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## history
+
+`runs.history`
+
+Search and page workspace run history
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Case-insensitive substring, at most 200 characters. |
+| `cursor` | `string` | No | Opaque continuation bound to the same workspace and search. |
+| `type` | `all \| plays \| monitors` | No | Search all, Play or Monitor runs by recorded trigger metadata; requires search. |
+| `limit` | `number` | No | Maximum indexed history entries examined in this page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `avatarsByName` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId: string,
+  workflowId: string,
+  workflowName: string,
+  playScope?: string | null | null,
+  status: string,
+  createdAt: number,
+  updatedAt: number,
+  callerName?: string | null | null,
+  callerEmail?: string | null | null,
+  authorName?: string | null | null,
+  authorEmail?: string | null | null,
+  callerAgent?: string | null | null,
+  executionMode?: string | null | null,
+  bindingId?: string | null | null,
+  parentWorkflowName?: string | null | null,
+  outputRowCount?: number | null | null,
+  hasOutput?: boolean | null,
+  billingTotalCredits?: number | null,
+  triggerSource?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## input
+
+`runs.input`
+
+Read the exact original input retained for a run
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.input({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `input` | `Record<string, any> \| any[]` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `sha256` | `string \| null \| null` | No | — |
+| `replayedFromRunId` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List Play runs filtered by Play, status or run id
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `play` | `string` | No | Saved Play name to list runs for. |
+| `status` | `string` | No | Run status to filter by, such as running, queued, waiting, completed, failed or cancelled. |
+| `runId` | `string` | No | Return only this run id. Unknown ids return HTTP 404. |
+| `node` | `string` | No | Mermaid node id; adds that node's latest settled input and output to each run. Requires play. |
+| `limit` | `number` | No | Maximum runs to return in this page. |
+| `offset` | `number` | No | Zero-based page offset. A non-zero offset requires play; status-only lists are not paginated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `playName` | `string \| null \| null` | No | — |
+| `total` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId: string,
+  workflowId?: string | null,
+  playName?: string | null | null,
+  parentRunId?: string | null | null,
+  rootRunId?: string | null | null,
+  status: string,
+  startedAt?: number | string | null | null,
+  createdAt?: number | string | null | null,
+  finishedAt?: number | string | null | null,
+  billingTotalCredits?: number | null,
+  billingMaxCreditsPerRun?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`runs.logs`
+
+Read retained run logs; continue with lastSeq as afterSeq
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.logs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `afterSeq` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `view` | `failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `entries` | `object[]` | Yes | — |
+| `totalLogCount` | `number` | No | — |
+| `firstSeq` | `number \| null` | No | — |
+| `lastSeq` | `number \| null` | No | — |
+| `lastStoredSeq` | `number` | No | — |
+| `hasMore` | `boolean` | No | — |
+| `logsTruncated` | `boolean` | No | — |
+| `view` | `string` | No | — |
+| `association` | `string` | No | — |
+| `warning` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  seq: number,
+  line: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## receipts
+
+`runs.receipts`
+
+Read retained tool results for a run by receipt key, without executing tools
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.receipts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+| `keys` | `string[]` | Yes | Receipt keys from exported evidence or execution metadata, at most 2048 characters each. Sent in batches of 100; results keep this order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `receipts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="receipts full type">
+
+```text
+{
+  receiptKey: string,
+  status?: string,
+  result?: {
+    status: string,
+    job_id?: string,
+    toolResponse: Record<string, any>
+  },
+  error?: {
+    code: string,
+    message: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerun
+
+`runs.rerun`
+
+Start a new run from a past run's input and revision (may spend credits)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.runs.rerun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+| `idempotencyKey` | `string` | Yes | Required, sent as Idempotency-Key. Persist it before calling: the same run and key always resolve to the same rerun, so reusing it after an uncertain result never starts a second paid run. |
+| `inputOverrides` | `Record<string, string \| number \| boolean \| null>` | No | Scalar edits to fields present in the original input. They apply only to the new run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `replayedFromRunId` | `string` | Yes | — |
+| `revisionId` | `string \| null \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `deduplicated` | `boolean` | No | — |
+| `rateLimited` | `Record<string, any> \| null` | No | — |
+| `next` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## resume
+
+`runs.resume`
+
+Continue a failed or cancelled run in place (may spend credits)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.runs.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `resumed` | `true` | Yes | — |
+| `epoch` | `number` | Yes | — |
+
+
+
+---
+
+## status
+
+`runs.status`
+
+Read the lifecycle status and progress counters of one run
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.runs.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  available: false,
+  runId: string
+} | {
+  available: true,
+  runId: string,
+  lifecycle: {
+    status: string,
+    updatedAt: number,
+    startedAt?: number | null | null,
+    finishedAt?: number | null | null
+  },
+  activity?: Record<string, any> | null,
+  calls?: {
+    logicalCalls: {
+      value: number | null,
+      confirmed: boolean
+    },
+    providerRequests: {
+      value: number | null,
+      confirmed: boolean
+    },
+    provider429s: {
+      value: number | null,
+      confirmed: boolean
+    }
+  },
+  steps?: {
+    observed: number,
+    running: number,
+    completed: number,
+    failed: number,
+    skipped: number,
+    confirmed: boolean
+  },
+  mapStepWork?: Record<string, any>,
+  datasets?: Record<string, any>,
+  wait?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stop
+
+`runs.stop`
+
+Stop one running Play run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.runs.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The run id returned by plays.run, runs.list or runs.history. |
+| `reason` | `string` | No | Reason recorded with the stop request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `stopped` | `boolean` | Yes | — |
+| `cancelling` | `boolean` | No | — |
+| `hitlCancelledCount` | `number` | No | — |
+| `hitlCancellationPending` | `boolean` | No | — |
+| `staleSchedulerState` | `boolean` | No | — |
+| `error` | `string` | No | — |
+
+
+
+---
+
+## stopAll
+
+`runs.stopAll`
+
+Stop every active run in the workspace; dryRun only lists them
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.runs.stopAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRun` | `boolean` | No | true lists the active runs a stop-all would target without stopping any. |
+| `reason` | `string` | No | Reason recorded with the stop request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dryRun: true,
+  scope: string,
+  includesChildren: boolean,
+  candidateCount: number,
+  truncated: boolean,
+  runs: {
+    runId: string,
+    playName?: string | null | null,
+    status?: string | null | null,
+    parentRunId?: string | null | null
+  }[]
+} | {
+  stopped: number,
+  cancelling?: number,
+  failed: number,
+  skipped: number,
+  partial?: boolean,
+  runs: {
+    runId: string,
+    state?: string,
+    stopped: boolean,
+    cancelling?: boolean,
+    hitlCancelledCount?: number,
+    hitlCancellationPending?: boolean,
+    staleSchedulerState?: boolean,
+    error?: string,
+    status?: string | null | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

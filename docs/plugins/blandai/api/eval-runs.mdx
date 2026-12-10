@@ -1,0 +1,911 @@
+---
+title: "Bland AI API: Eval Runs"
+sidebarTitle: "Eval Runs"
+description: "Bland AI API reference for Eval Runs: 9 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`evalRuns.cancel`
+
+Cancel a pending, queued, or running eval run. Cancels an eval run in the `PENDING`, `QUEUED`, or `RUNNING` status. Runs in a terminal status return a `409` error.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.evalRuns.cancel({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The ID of the eval run to cancel. The run must be in the `PENDING`, `QUEUED`, or `RUNNING` status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the eval run. |
+| `org_id` | `string \| null` | No | The organization that owns this run. |
+| `status` | `string \| null` | No | Updated status of the run. Will be `CANCELLED`. |
+| `triggered_by` | `string \| null` | No | How the run was triggered. One of `manual`, `auto`, `backfill`. |
+| `run_mode` | `string \| null` | No | The scoring modality. One of `text`, `audio`, `full`. |
+| `submitted_call_ids` | `string[] \| null` | No | The call IDs that were submitted for scoring. |
+| `submitted_attached_agents` | `object[] \| null` | No | The agent attachments submitted with the run. |
+| `workbench_setup_id` | `string \| null \| null` | No | The associated workbench setup, if any. |
+| `workbench_setup_version_id` | `string \| null \| null` | No | The pinned workbench setup version, if any. |
+| `resolved_call_count` | `number \| null` | No | Number of calls resolved for the run. |
+| `resolved_agent_count` | `number \| null` | No | Number of eval agents resolved for the run. |
+| `resolved_atom_count` | `number \| null` | No | Total call-by-agent evaluations in the run. |
+| `completed_atom_count` | `number \| null` | No | Number of evaluations completed before cancellation. |
+| `summary` | `object \| null` | No | Partial scoring summary if any atoms completed before cancellation, otherwise `null`. |
+| `billable_cost_usd` | `number \| null \| null` | No | Billable cost for evaluations completed before cancellation, or `null` if not yet finalized. |
+| `error_code` | `string \| null \| null` | No | Error code if applicable, otherwise `null`. |
+| `error_message` | `string \| null \| null` | No | Human-readable error message if applicable, otherwise `null`. |
+| `workflow_id` | `string \| null \| null` | No | Internal workflow identifier, if applicable. |
+| `metadata` | `object \| null` | No | Key-value metadata attached to the run. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp when the run was created. |
+| `started_at` | `string \| null \| null` | No | ISO 8601 timestamp when the run started, or `null` if it never started. |
+| `completed_at` | `string \| null \| null` | No | ISO 8601 timestamp when the run was cancelled. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitted_attached_agents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  status?: string | null,
+  triggered_by?: string | null,
+  run_mode?: string | null,
+  submitted_call_ids?: string[] | null,
+  submitted_attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  workbench_setup_id?: any | null | null,
+  workbench_setup_version_id?: any | null | null,
+  resolved_call_count?: number | null,
+  resolved_agent_count?: number | null,
+  resolved_atom_count?: number | null,
+  completed_atom_count?: number | null,
+  summary?: any | null | null,
+  billable_cost_usd?: number | null,
+  error_code?: any | null | null,
+  error_message?: any | null | null,
+  workflow_id?: any | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`evalRuns.create`
+
+Start a new eval run over a batch of calls. Runs the eval agents over the selected calls, billed per token; check the price first with evalRuns.estimate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.evalRuns.create({
+	call_ids: ['95330a0e-d441-4586-96f8-28ea60677296'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_ids` | `string[]` | Yes | The call IDs to score. Between 1 and 5000 calls. |
+| `attached_agents` | `object[]` | No | The eval agents to score with. Maximum 50 agents. Each object: |
+| `run_mode` | `string` | No | The scoring modality. One of `text`, `audio`, or `full`. Defaults to `text`. |
+| `pass_threshold_pct` | `number` | No | Percentage of evaluations that must pass for the run to be marked passing overall, 0-100. Omit to run without a threshold. |
+| `workbench_setup_id` | `string` | No | UUID of a workbench setup to associate with this run. Must be provided together with `workbench_setup_version_id`. |
+| `workbench_setup_version_id` | `string` | No | UUID of the pinned workbench setup version. The version's agent roster is used when `attached_agents` is omitted. Must be provided together with `workbench_setup_id`. |
+| `triggered_by` | `string` | No | How this run was initiated. One of `manual`, `auto`, or `backfill`. Defaults to `manual`. |
+| `metadata` | `object` | No | Key-value metadata to attach to the run. Keys and values must be strings. |
+
+<AccordionGroup>
+<Accordion title="attached_agents full type">
+
+```text
+{
+  eval_agent_id: string,
+  eval_agent_version_id?: string,
+  weight?: number,
+  target_level_keys?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the newly created eval run. |
+| `org_id` | `string \| null` | No | The organization that owns this run. |
+| `status` | `string \| null` | No | Initial status of the run. Will be `PENDING` immediately after creation. |
+| `triggered_by` | `string \| null` | No | How the run was triggered. |
+| `run_mode` | `string \| null` | No | The scoring modality for this run. |
+| `submitted_call_ids` | `string[] \| null` | No | The call IDs submitted for scoring. |
+| `submitted_attached_agents` | `object[] \| null` | No | The agent attachments submitted with the run. Each object contains `eval_agent_id`, `eval_agent_version_id`, `weight`, and `target_level_keys`. |
+| `workbench_setup_id` | `string \| null \| null` | No | The associated workbench setup, if provided. |
+| `workbench_setup_version_id` | `string \| null \| null` | No | The pinned workbench setup version, if provided. |
+| `resolved_call_count` | `number \| null` | No | Number of calls resolved for the run. |
+| `resolved_agent_count` | `number \| null` | No | Number of eval agents resolved for the run. |
+| `resolved_atom_count` | `number \| null` | No | Total call-by-agent evaluations to perform. |
+| `completed_atom_count` | `number \| null` | No | Number of evaluations completed so far. |
+| `summary` | `any \| null \| null` | No | Always `null` at creation time. |
+| `billable_cost_usd` | `any \| null \| null` | No | Always `null` at creation time. |
+| `error_code` | `string \| null \| null` | No | Error code if the run failed, otherwise `null`. |
+| `error_message` | `string \| null \| null` | No | Human-readable error message if the run failed, otherwise `null`. |
+| `workflow_id` | `string \| null \| null` | No | Internal workflow identifier, if applicable. |
+| `metadata` | `object \| null` | No | Key-value metadata attached to the run. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp when the run was created. |
+| `started_at` | `any \| null \| null` | No | Always `null` at creation time. |
+| `completed_at` | `any \| null \| null` | No | Always `null` at creation time. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitted_attached_agents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  status?: string | null,
+  triggered_by?: string | null,
+  run_mode?: string | null,
+  submitted_call_ids?: string[] | null,
+  submitted_attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  workbench_setup_id?: any | null | null,
+  workbench_setup_version_id?: any | null | null,
+  resolved_call_count?: number | null,
+  resolved_agent_count?: number | null,
+  resolved_atom_count?: number | null,
+  completed_atom_count?: number | null,
+  summary?: any | null | null,
+  billable_cost_usd?: any | null | null,
+  error_code?: any | null | null,
+  error_message?: any | null | null,
+  workflow_id?: any | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  started_at?: any | null | null,
+  completed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimate
+
+`evalRuns.estimate`
+
+Preview the size and cost of a run before starting it.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.estimate({
+	call_ids: ['95330a0e-d441-4586-96f8-28ea60677296'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_ids` | `string[]` | Yes | The call IDs to include in the estimate. Between 1 and 5000 calls. |
+| `attached_agents` | `Record<string, any>[]` | No | The eval agents to score with. Required when `workbench_setup_version_id` is not provided. |
+| `workbench_setup_version_id` | `string` | No | Pinned workbench setup version whose agent roster supplies the agents. Required when `attached_agents` is not provided. Must be provided together with `workbench_setup_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resolved_atom_count` | `number \| null` | No | Number of call-by-agent evaluations the run will perform. |
+| `estimated_input_tokens` | `number \| null` | No | Estimated number of input tokens consumed by judge calls. |
+| `estimated_output_tokens` | `number \| null` | No | Estimated number of output tokens produced by judge calls. |
+| `estimated_cost_usd_cents` | `number \| null` | No | Estimated billable cost in USD cents. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resolved_atom_count?: number | null,
+  estimated_input_tokens?: number | null,
+  estimated_output_tokens?: number | null,
+  estimated_cost_usd_cents?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`evalRuns.get`
+
+Fetch one eval run and its current status and summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.get({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The ID of the eval run to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the eval run. |
+| `org_id` | `string \| null` | No | The organization that owns this run. |
+| `status` | `string \| null` | No | Current status. One of `PENDING`, `QUEUED`, `RUNNING`, `COMPLETE`, `PARTIAL`, `FAILED`, `CANCELLED`. |
+| `triggered_by` | `string \| null` | No | How the run was triggered. One of `manual`, `auto`, `backfill`. |
+| `run_mode` | `string \| null` | No | The scoring modality. One of `text`, `audio`, `full`. |
+| `submitted_call_ids` | `string[] \| null` | No | The call IDs submitted for scoring. |
+| `submitted_attached_agents` | `object[] \| null` | No | The agent attachments submitted with the run. Each object contains `eval_agent_id`, `eval_agent_version_id`, `weight`, and `target_level_keys`. |
+| `workbench_setup_id` | `string \| null \| null` | No | The associated workbench setup, if any. |
+| `workbench_setup_version_id` | `string \| null \| null` | No | The pinned workbench setup version, if any. |
+| `resolved_call_count` | `number \| null` | No | Number of calls resolved for the run. |
+| `resolved_agent_count` | `number \| null` | No | Number of eval agents resolved for the run. |
+| `resolved_atom_count` | `number \| null` | No | Total call-by-agent evaluations in the run. |
+| `completed_atom_count` | `number \| null` | No | Number of evaluations completed so far. |
+| `summary` | `object \| null` | No | Aggregate scoring summary, or `null` if not yet available. |
+| `billable_cost_usd` | `number \| null \| null` | No | Billable cost for this run in USD, or `null` if not yet finalized. |
+| `error_code` | `string \| null \| null` | No | Error code if the run failed, otherwise `null`. |
+| `error_message` | `string \| null \| null` | No | Human-readable error message if the run failed, otherwise `null`. |
+| `workflow_id` | `string \| null \| null` | No | Internal workflow identifier, if applicable. |
+| `metadata` | `object \| null` | No | Key-value metadata attached to the run. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp when the run was created. |
+| `started_at` | `string \| null \| null` | No | ISO 8601 timestamp when the run started, or `null` if not yet started. |
+| `completed_at` | `string \| null \| null` | No | ISO 8601 timestamp when the run completed, or `null` if not yet complete. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitted_attached_agents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  overall_score_mean?: number | null | null,
+  text_score_mean?: number | null | null,
+  audio_score_mean?: number | null | null,
+  successful_call_count?: number | null,
+  failed_call_count?: number | null,
+  insufficient_evidence_count?: number | null,
+  target_match_count?: number | null,
+  pass_threshold_pct?: number | null | null,
+  overall_pass?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  status?: string | null,
+  triggered_by?: string | null,
+  run_mode?: string | null,
+  submitted_call_ids?: string[] | null,
+  submitted_attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  workbench_setup_id?: any | null | null,
+  workbench_setup_version_id?: any | null | null,
+  resolved_call_count?: number | null,
+  resolved_agent_count?: number | null,
+  resolved_atom_count?: number | null,
+  completed_atom_count?: number | null,
+  summary?: {
+    overall_score_mean?: number | null,
+    text_score_mean?: number | null,
+    audio_score_mean?: any | null | null,
+    successful_call_count?: number | null,
+    failed_call_count?: number | null,
+    insufficient_evidence_count?: number | null,
+    target_match_count?: number | null,
+    pass_threshold_pct?: number | null,
+    overall_pass?: boolean | null
+  } | null,
+  billable_cost_usd?: number | null,
+  error_code?: any | null | null,
+  error_message?: any | null | null,
+  workflow_id?: any | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`evalRuns.getStatus`
+
+Check whether the Evals feature is enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether Evals is enabled for your organization. |
+| `gate` | `string \| null` | No | The feature gate key. Always `evals_enabled`. |
+| `reason` | `string \| null` | No | Why the feature is unavailable, or `null` when enabled. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabled?: boolean | null,
+  gate?: string | null,
+  reason?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evalRuns.list`
+
+List eval runs in your organization, with optional filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eval_agent_id` | `string` | No | Filter to runs that included this eval agent. |
+| `workbench_setup_id` | `string` | No | Filter to runs started from this workbench setup. |
+| `status` | `string` | No | Filter by run status. Possible values: `PENDING`, `QUEUED`, `RUNNING`, `COMPLETE`, `PARTIAL`, `FAILED`, `CANCELLED`. |
+| `triggered_by` | `string` | No | Filter by how the run was triggered. Possible values: `manual`, `auto`, `backfill`. |
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of eval run objects. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to use in `starting_after` to retrieve the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  triggered_by?: string | null,
+  run_mode?: string | null,
+  resolved_call_count?: number | null,
+  resolved_agent_count?: number | null,
+  resolved_atom_count?: number | null,
+  completed_atom_count?: number | null,
+  summary?: {
+    overall_score_mean?: number | null | null,
+    text_score_mean?: number | null | null,
+    audio_score_mean?: number | null | null,
+    successful_call_count?: number | null,
+    failed_call_count?: number | null,
+    insufficient_evidence_count?: number | null,
+    target_match_count?: number | null,
+    pass_threshold_pct?: number | null | null,
+    overall_pass?: boolean | null | null
+  } | null | null,
+  billable_cost_usd?: number | null | null,
+  workbench_setup_id?: string | null | null,
+  workbench_setup_version_id?: string | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    triggered_by?: string | null,
+    run_mode?: string | null,
+    resolved_call_count?: number | null,
+    resolved_agent_count?: number | null,
+    resolved_atom_count?: number | null,
+    completed_atom_count?: number | null,
+    summary?: {
+      overall_score_mean?: number | null,
+      text_score_mean?: number | null,
+      audio_score_mean?: any | null | null,
+      successful_call_count?: number | null,
+      failed_call_count?: number | null,
+      insufficient_evidence_count?: number | null,
+      target_match_count?: number | null,
+      pass_threshold_pct?: number | null,
+      overall_pass?: boolean | null
+    } | null | null,
+    billable_cost_usd?: number | null | null,
+    workbench_setup_id?: string | null | null,
+    workbench_setup_version_id?: string | null | null,
+    metadata?: {
+      pipeline?: string | null
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentResults
+
+`evalRuns.listAgentResults`
+
+List every individual judge verdict in an eval run.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.listAgentResults({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The ID of the eval run. |
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of agent result objects, one per call-by-agent evaluation. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to use in `starting_after` to retrieve the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_run_id?: string | null,
+  eval_run_call_result_id?: string | null,
+  eval_run_agent_snapshot_id?: string | null,
+  eval_agent_id?: string | null,
+  eval_agent_version_id?: string | null,
+  call_id?: string | null,
+  selected_level_key?: string | null | null,
+  selected_level_label?: string | null | null,
+  score_normalized_0_100?: number | null | null,
+  is_target_match?: boolean | null | null,
+  is_insufficient_evidence?: boolean | null,
+  confidence?: number | null | null,
+  reasoning_md?: string | null | null,
+  evidence?: {
+    source?: string | null,
+    speaker?: string | null | null,
+    start_ms?: number | null | null,
+    end_ms?: number | null | null,
+    text?: string | null
+  }[] | null,
+  failed?: boolean | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  billable_cost_usd?: number | null | null,
+  audit?: {
+    prompt_version?: string | null,
+    input_tokens?: number | null | null,
+    output_tokens?: number | null | null,
+    latency_ms?: number | null | null
+  } | null,
+  created_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_run_id?: string | null,
+    eval_run_call_result_id?: string | null,
+    eval_run_agent_snapshot_id?: string | null,
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    call_id?: string | null,
+    selected_level_key?: string | null,
+    selected_level_label?: string | null,
+    score_normalized_0_100?: number | null,
+    is_target_match?: boolean | null,
+    is_insufficient_evidence?: boolean | null,
+    confidence?: number | null,
+    reasoning_md?: string | null,
+    evidence?: {
+      source?: string | null,
+      speaker?: string | null,
+      start_ms?: number | null,
+      end_ms?: number | null,
+      text?: string | null
+    }[] | null,
+    failed?: boolean | null,
+    failure_code?: any | null | null,
+    failure_message?: any | null | null,
+    billable_cost_usd?: number | null,
+    audit?: {
+      prompt_version?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null,
+      latency_ms?: number | null
+    } | null,
+    created_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentSnapshots
+
+`evalRuns.listAgentSnapshots`
+
+List the frozen agent configurations a run scored against.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.listAgentSnapshots({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The ID of the eval run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | All agent snapshots for the run. Returns all snapshots in a single page. |
+| `has_more` | `boolean \| null` | No | Always `false`. All snapshots are returned in a single page. |
+| `next_cursor` | `any \| null \| null` | No | Always `null`. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_run_id?: string | null,
+  eval_agent_id?: string | null,
+  eval_agent_version_id?: string | null,
+  position?: number | null,
+  key?: string | null,
+  name?: string | null,
+  modality?: string | null,
+  system_prompt_md?: string | null,
+  prompt_md?: string | null,
+  prompt_version?: string | null,
+  levels?: {
+    level_key?: string | null,
+    label?: string | null,
+    prompt_md?: string | null,
+    color?: string | null
+  }[] | null,
+  target_level_keys?: string[] | null,
+  weight?: number | null,
+  created_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_run_id?: string | null,
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    position?: number | null,
+    key?: string | null,
+    name?: string | null,
+    modality?: string | null,
+    system_prompt_md?: string | null,
+    prompt_md?: string | null,
+    prompt_version?: string | null,
+    levels?: {
+      level_key?: string | null,
+      label?: string | null,
+      prompt_md?: string | null,
+      color?: string | null
+    }[] | null,
+    target_level_keys?: string[] | null,
+    weight?: number | null,
+    created_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCallResults
+
+`evalRuns.listCallResults`
+
+List the per-call results for an eval run.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.evalRuns.listCallResults({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The ID of the eval run. |
+| `include_agent_results` | `boolean` | No | Embed each call's per-agent verdicts inline in the `agent_results` field. When `false`, `agent_results` is an empty array. |
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of call result objects. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to use in `starting_after` to retrieve the next page, or `null` if there are no more results. |
+| `run_status` | `string \| null` | No | The eval run's current status. |
+| `run_resolved_call_count` | `number \| null` | No | Total number of calls resolved for the run. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  eval_run_id?: string | null,
+  call_id?: string | null,
+  call_display_name?: string | null | null,
+  call_started_at?: string | null | null,
+  call_duration_seconds?: number | null | null,
+  call_ended_by?: string | null | null,
+  transcript_snapshot_ref?: string | null | null,
+  transcript_snapshot_expires_at?: string | null | null,
+  status?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  overall_score_normalized_0_100?: number | null | null,
+  text_score_normalized_0_100?: number | null | null,
+  audio_score_normalized_0_100?: number | null | null,
+  failed_agent_count?: number | null,
+  insufficient_evidence_agent_count?: number | null,
+  agent_results?: {
+  }[] | null,
+  created_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    org_id?: string | null,
+    eval_run_id?: string | null,
+    call_id?: string | null,
+    call_display_name?: string | null,
+    call_started_at?: string | null,
+    call_duration_seconds?: number | null,
+    call_ended_by?: string | null,
+    transcript_snapshot_ref?: string | null,
+    transcript_snapshot_expires_at?: string | null,
+    status?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    overall_score_normalized_0_100?: number | null,
+    text_score_normalized_0_100?: number | null,
+    audio_score_normalized_0_100?: any | null | null,
+    failed_agent_count?: number | null,
+    insufficient_evidence_agent_count?: number | null,
+    agent_results?: any[] | null,
+    created_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

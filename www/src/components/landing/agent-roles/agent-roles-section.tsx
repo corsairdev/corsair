@@ -179,7 +179,8 @@ export function AgentRolesSection() {
 								href="/integrations"
 								className="text-[13px] text-muted-foreground no-underline hover:text-primary"
 							>
-								{item.apps.map((app) => app.name).join(', ')} and 700+ more apps
+								{item.apps.map((app) => app.name).join(', ')} and 1,000+ more
+								apps
 							</Link>
 							<div className="flex shrink-0 items-center gap-4">
 								{item.useCase ? (

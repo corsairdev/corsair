@@ -1,0 +1,336 @@
+---
+title: "Voiceflow API: Mcp Servers"
+sidebarTitle: "Mcp Servers"
+description: "Voiceflow API reference for Mcp Servers: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mcpServers.create`
+
+Adds an MCP server to the environment, a registered Model Context Protocol server whose tools an agent can call. The URL and header values are plain strings that can reference a project secret as &#123;secret_name&#125;, and the response carries the ID that later calls address it by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.mcpServers.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Northstar order tools',
+	url: 'https://mcp.northstar-supply.com/mcp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | A human-readable description of what the MCP server provides. |
+| `url` | `string` | Yes | Plain text resolved at runtime and never shown to a model. &#123;variable_name&#125; inserts a variable or entity, &#123;secret_name&#125; a project secret, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. When a name is both a variable and a secret, the secret wins. A name matching none is stored as literal text and reported in unresolvedReferences. Where the field is sent to an upstream system, an unresolved placeholder may be sent as literal text; on an MCP server it is re-resolved by name at connect time, so a literal that matches a real secret binds. |
+| `headers` | `object[]` | No | — |
+| `specification` | `2025-03-26 \| 2025-06-18` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcpServer` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="mcpServer full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null | null,
+  name?: string | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  specification?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mcpServers.delete`
+
+Deletes a single MCP server by ID. A MCP server is a registered Model Context Protocol server whose tools an agent can call. The response carries only a confirmation message, so refetch the MCP servers to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.mcpServers.delete({ serverID: '6745c1a9e3b0f2a1d4c8e90e', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverID` | `string` | Yes | The ID of the MCP server to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`mcpServers.get`
+
+Returns a single MCP server by ID, with the fields that define it. An MCP server is a registered Model Context Protocol server whose tools an agent can call; its header values read back as [redacted].
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.mcpServers.get({ serverID: '6745c1a9e3b0f2a1d4c8e90e', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverID` | `string` | Yes | The ID of the MCP server to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcpServer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mcpServer full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null | null,
+  name?: string | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  specification?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mcpServers.list`
+
+Returns every MCP server in the environment. An MCP server is a registered Model Context Protocol server whose tools an agent can call; header values read back as [redacted]. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.mcpServers.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcpServers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mcpServers full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null | null,
+  name?: string | null,
+  image?: string | null | null,
+  headers?: {
+    key?: string | null | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  specification?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`mcpServers.sync`
+
+Refreshes the stored list of tools an MCP server advertises, which is how MCP tools come to exist rather than being created by hand.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.mcpServers.sync({ serverID: '6745c1a9e3b0f2a1d4c8e90e', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverID` | `string` | Yes | The ID of the MCP server to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## update
+
+`mcpServers.update`
+
+Changes an existing MCP server in place, taking URL and header values as plain strings that can reference a project secret as &#123;secret_name&#125;. The response lists any references that did not resolve; read the server again to see its new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.mcpServers.update({
+	serverID: '6745c1a9e3b0f2a1d4c8e90e',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'Order lookup and returns tools.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverID` | `string` | Yes | The ID of the MCP server to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | A human-readable description of what the MCP server provides. |
+| `specification` | `2025-03-26 \| 2025-06-18` | No | — |
+| `url` | `string` | No | Plain text resolved at runtime and never shown to a model. &#123;variable_name&#125; inserts a variable or entity, &#123;secret_name&#125; a project secret, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. When a name is both a variable and a secret, the secret wins. A name matching none is stored as literal text and reported in unresolvedReferences. Where the field is sent to an upstream system, an unresolved placeholder may be sent as literal text; on an MCP server it is re-resolved by name at connect time, so a literal that matches a real secret binds. |
+| `headers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

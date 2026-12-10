@@ -1,0 +1,870 @@
+---
+title: "Felt API: Layers"
+sidebarTitle: "Layers"
+description: "Felt API reference for Layers: 14 `felt.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Felt API reference](/plugins/felt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFromSource
+
+`layers.addFromSource`
+
+Add a layer to a map from a source: one of its datasets, a SQL query or a STAC asset
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.addFromSource({ map_id: 'a1b2c3d4e5', from: 'dataset', dataset_id: 'dataset_123' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  map_id: string,
+  from: dataset,
+  dataset_id: string
+} | {
+  map_id: string,
+  from: sql,
+  source_id: string,
+  query: string
+} | {
+  map_id: string,
+  from: stac,
+  source_id: string,
+  stac_asset_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `links` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## createCustomExport
+
+`layers.createCustomExport`
+
+Request an export of layer data in a specified format
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.createCustomExport({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123', output_format: 'geojson' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `output_format` | `string` | Yes | — |
+| `email_on_completion` | `boolean` | No | — |
+| `filters` | `any[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_request_id` | `string` | Yes | — |
+| `poll_endpoint` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`layers.delete`
+
+Permanently delete a map layer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.felt.api.layers.delete({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `id` | `string` | No | — |
+
+
+
+---
+
+## duplicate
+
+`layers.duplicate`
+
+Duplicate layers across maps
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.duplicate({
+	layers: [{ destination_map_id: 'a1b2c3d4e5', source_layer_id: 'layer_123' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+(
+  {
+    source_layer_id: string,
+    destination_map_id: string
+  } | {
+    source_layer_group_id: string,
+    destination_map_id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layers` | `object[]` | No | — |
+| `layer_groups` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  caption?: string | null,
+  geometry_type?: Line | Point | Polygon | Raster | string | null,
+  hide_from_legend?: boolean | null,
+  is_spreadsheet?: boolean | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null,
+  legend_display?: default | name_only | string | null,
+  legend_visibility?: hide | show | string | null,
+  ordering_key?: number | null,
+  paused_reason?: string | null,
+  progress?: number,
+  refresh_period?: string,
+  refresh_status?: string,
+  status?: string,
+  style?: Record<string, any>,
+  tile_url?: string | null,
+  metadata?: {
+    attribution_text?: string | null,
+    attribution_url?: string | null,
+    description?: string | null,
+    license?: string | null,
+    source_abbreviation?: string | null,
+    source_name?: string | null,
+    source_url?: string | null,
+    updated_at?: string | null
+  },
+  attributes?: {
+    name: string,
+    type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`layers.get`
+
+Get details of a specific map layer
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.layers.get({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `name` | `string` | No | — |
+| `caption` | `string \| null` | No | — |
+| `geometry_type` | `Line \| Point \| Polygon \| Raster \| string \| null` | No | — |
+| `hide_from_legend` | `boolean \| null` | No | — |
+| `is_spreadsheet` | `boolean \| null` | No | — |
+| `last_refreshed_at` | `string \| null` | No | — |
+| `next_refresh_at` | `string \| null` | No | — |
+| `legend_display` | `default \| name_only \| string \| null` | No | — |
+| `legend_visibility` | `hide \| show \| string \| null` | No | — |
+| `ordering_key` | `number \| null` | No | — |
+| `paused_reason` | `string \| null` | No | — |
+| `progress` | `number` | No | — |
+| `refresh_period` | `string` | No | — |
+| `refresh_status` | `string` | No | — |
+| `status` | `string` | No | — |
+| `style` | `Record<string, any>` | No | — |
+| `tile_url` | `string \| null` | No | — |
+| `metadata` | `object` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  attribution_text?: string | null,
+  attribution_url?: string | null,
+  description?: string | null,
+  license?: string | null,
+  source_abbreviation?: string | null,
+  source_name?: string | null,
+  source_url?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportLink
+
+`layers.getExportLink`
+
+Get a direct download link for layer data
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.layers.getExportLink({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_link` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`layers.list`
+
+List all layers within a map
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.layers.list({ map_id: 'a1b2c3d4e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `include_uploading` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  caption?: string | null,
+  geometry_type?: Line | Point | Polygon | Raster | string | null,
+  hide_from_legend?: boolean | null,
+  is_spreadsheet?: boolean | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null,
+  legend_display?: default | name_only | string | null,
+  legend_visibility?: hide | show | string | null,
+  ordering_key?: number | null,
+  paused_reason?: string | null,
+  progress?: number,
+  refresh_period?: string,
+  refresh_status?: string,
+  status?: string,
+  style?: Record<string, any>,
+  tile_url?: string | null,
+  metadata?: {
+    attribution_text?: string | null,
+    attribution_url?: string | null,
+    description?: string | null,
+    license?: string | null,
+    source_abbreviation?: string | null,
+    source_name?: string | null,
+    source_url?: string | null,
+    updated_at?: string | null
+  },
+  attributes?: {
+    name: string,
+    type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLibrary
+
+`layers.listLibrary`
+
+List layers available in the library
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.layers.listLibrary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | — |
+| `layers` | `object[]` | No | — |
+| `layer_groups` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  caption?: string | null,
+  geometry_type?: Line | Point | Polygon | Raster | string | null,
+  hide_from_legend?: boolean | null,
+  is_spreadsheet?: boolean | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null,
+  legend_display?: default | name_only | string | null,
+  legend_visibility?: hide | show | string | null,
+  ordering_key?: number | null,
+  paused_reason?: string | null,
+  progress?: number,
+  refresh_period?: string,
+  refresh_status?: string,
+  status?: string,
+  style?: Record<string, any>,
+  tile_url?: string | null,
+  metadata?: {
+    attribution_text?: string | null,
+    attribution_url?: string | null,
+    description?: string | null,
+    license?: string | null,
+    source_abbreviation?: string | null,
+    source_name?: string | null,
+    source_url?: string | null,
+    updated_at?: string | null
+  },
+  attributes?: {
+    name: string,
+    type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollCustomExport
+
+`layers.pollCustomExport`
+
+Check status and get download URL of a layer export request
+
+**Risk:** `read`
+
+```ts
+await corsair.felt.api.layers.pollCustomExport({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123', export_id: 'exp_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `export_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `download_url` | `string \| null` | No | — |
+| `filters` | `any[] \| null` | No | — |
+
+
+
+---
+
+## publish
+
+`layers.publish`
+
+Publish a layer to the library
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.publish({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `feltServerId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `name` | `string` | No | — |
+| `caption` | `string \| null` | No | — |
+| `geometry_type` | `Line \| Point \| Polygon \| Raster \| string \| null` | No | — |
+| `hide_from_legend` | `boolean \| null` | No | — |
+| `is_spreadsheet` | `boolean \| null` | No | — |
+| `last_refreshed_at` | `string \| null` | No | — |
+| `next_refresh_at` | `string \| null` | No | — |
+| `legend_display` | `default \| name_only \| string \| null` | No | — |
+| `legend_visibility` | `hide \| show \| string \| null` | No | — |
+| `ordering_key` | `number \| null` | No | — |
+| `paused_reason` | `string \| null` | No | — |
+| `progress` | `number` | No | — |
+| `refresh_period` | `string` | No | — |
+| `refresh_status` | `string` | No | — |
+| `status` | `string` | No | — |
+| `style` | `Record<string, any>` | No | — |
+| `tile_url` | `string \| null` | No | — |
+| `metadata` | `object` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  attribution_text?: string | null,
+  attribution_url?: string | null,
+  description?: string | null,
+  license?: string | null,
+  source_abbreviation?: string | null,
+  source_name?: string | null,
+  source_url?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`layers.refresh`
+
+Trigger a refresh of a live data layer
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.refresh({ map_id: 'a1b2c3d4e5', layer_id: 'layer_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer_id` | `string` | Yes | — |
+| `layer_group_id` | `string` | No | — |
+| `url` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `presigned_attributes` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`layers.update`
+
+Update multiple map layers in bulk
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.update({
+	map_id: 'a1b2c3d4e5',
+	layers: [{ id: 'layer_123', name: 'Updated Points of Interest' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  caption?: string,
+  subtitle?: string,
+  layer_group_id?: string | null,
+  legend_display?: default | name_only,
+  legend_visibility?: hide | show,
+  ordering_key?: number,
+  refresh_period?: 15 min | 30 min | hour | 3 hours | 6 hours | 12 hours | day | week | month | disabled,
+  metadata?: {
+    attribution_text?: string | null,
+    attribution_url?: string | null,
+    description?: string | null,
+    license?: string | null,
+    source_abbreviation?: string | null,
+    source_name?: string | null,
+    source_url?: string | null,
+    updated_at?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  caption?: string | null,
+  geometry_type?: Line | Point | Polygon | Raster | string | null,
+  hide_from_legend?: boolean | null,
+  is_spreadsheet?: boolean | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null,
+  legend_display?: default | name_only | string | null,
+  legend_visibility?: hide | show | string | null,
+  ordering_key?: number | null,
+  paused_reason?: string | null,
+  progress?: number,
+  refresh_period?: string,
+  refresh_status?: string,
+  status?: string,
+  style?: Record<string, any>,
+  tile_url?: string | null,
+  metadata?: {
+    attribution_text?: string | null,
+    attribution_url?: string | null,
+    description?: string | null,
+    license?: string | null,
+    source_abbreviation?: string | null,
+    source_name?: string | null,
+    source_url?: string | null,
+    updated_at?: string | null
+  },
+  attributes?: {
+    name: string,
+    type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStyle
+
+`layers.updateStyle`
+
+Update visual style of a layer using Felt Style Language
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.updateStyle({
+	map_id: 'a1b2c3d4e5',
+	layer_id: 'layer_123',
+	style: { color: '#ff0000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `style` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `name` | `string` | No | — |
+| `caption` | `string \| null` | No | — |
+| `geometry_type` | `Line \| Point \| Polygon \| Raster \| string \| null` | No | — |
+| `hide_from_legend` | `boolean \| null` | No | — |
+| `is_spreadsheet` | `boolean \| null` | No | — |
+| `last_refreshed_at` | `string \| null` | No | — |
+| `next_refresh_at` | `string \| null` | No | — |
+| `legend_display` | `default \| name_only \| string \| null` | No | — |
+| `legend_visibility` | `hide \| show \| string \| null` | No | — |
+| `ordering_key` | `number \| null` | No | — |
+| `paused_reason` | `string \| null` | No | — |
+| `progress` | `number` | No | — |
+| `refresh_period` | `string` | No | — |
+| `refresh_status` | `string` | No | — |
+| `status` | `string` | No | — |
+| `style` | `Record<string, any>` | No | — |
+| `tile_url` | `string \| null` | No | — |
+| `metadata` | `object` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  attribution_text?: string | null,
+  attribution_url?: string | null,
+  description?: string | null,
+  license?: string | null,
+  source_abbreviation?: string | null,
+  source_name?: string | null,
+  source_url?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  type?: INTEGER | REAL | TEXT | BOOLEAN | DATE | DATETIME | GEOMETRY | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`layers.upload`
+
+Upload a data layer to a map from a URL or file upload parameters
+
+**Risk:** `write`
+
+```ts
+await corsair.felt.api.layers.upload({ map_id: 'a1b2c3d4e5', import_url: 'https://example.com/data.geojson', name: 'Points of Interest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `map_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `import_url` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lng` | `number` | No | — |
+| `zoom` | `number` | No | — |
+| `metadata` | `object` | No | — |
+| `hints` | `Record<string, any>[]` | No | — |
+
+Imports spatial data into a Felt map from a publicly accessible URL or pre-signed upload URL.
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  attribution_text?: string | null,
+  attribution_url?: string | null,
+  description?: string | null,
+  license?: string | null,
+  source_abbreviation?: string | null,
+  source_name?: string | null,
+  source_url?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layer_id` | `string` | Yes | — |
+| `layer_group_id` | `string` | No | — |
+| `url` | `string \| null` | No | — |
+| `type` | `string` | No | — |
+| `presigned_attributes` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

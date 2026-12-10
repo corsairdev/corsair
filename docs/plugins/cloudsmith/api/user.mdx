@@ -1,0 +1,183 @@
+---
+title: "Cloudsmith API: User"
+sidebarTitle: "User"
+description: "Cloudsmith API reference for User: 5 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKeys.create
+
+`user.apiKeys.create`
+
+Creates an API key for the current user. Returns it with the key value (a secret).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.user.apiKeys.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | The time at which the API key was created. |
+| `key` | `string \| null` | No | The unique API key used for authentication. This will be obfuscated on read-only HTTP methods. |
+| `slug_perm` | `string \| null` | No | The slug_perm for token. |
+
+
+
+---
+
+## apiKeys.list
+
+`user.apiKeys.list`
+
+Lists the current user's API keys: slug_perm, when each was created and the key masked to its last characters. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.user.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  created?: string | null,
+  key?: string | null,
+  slug_perm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apiKeys.refresh
+
+`user.apiKeys.refresh`
+
+Replaces one of the current user's API keys with a new one: the old key stops working, including for this plugin if it is the key in use. Returns the new key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.user.apiKeys.refresh({ slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | The time at which the API key was created. |
+| `key` | `string \| null` | No | The unique API key used for authentication. This will be obfuscated on read-only HTTP methods. |
+| `slug_perm` | `string \| null` | No | The slug_perm for token. |
+
+
+
+---
+
+## get
+
+`user.get`
+
+Returns the user the API key belongs to: name, email, slug and profile URL, and whether the call was authenticated.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authenticated` | `boolean \| null` | No | If true then you're logged in as a user. |
+| `email` | `string \| null \| null` | No | Your email address that we use to contact you. This is only visible to you. |
+| `name` | `string \| null \| null` | No | The full name of the user (if any). |
+| `profile_url` | `string \| null \| null` | No | The URL for the full profile of the user. |
+| `self_url` | `string \| null` | No | — |
+| `slug` | `string \| null \| null` | No | — |
+| `slug_perm` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getProfile
+
+`user.getProfile`
+
+Returns a user's public profile by slug: name, company, job title, tagline, URL and join date.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.user.getProfile({ slug: 'jordan-lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `job_title` | `string \| null \| null` | No | — |
+| `joined_at` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `tagline` | `string \| null \| null` | No | Your tagline is a sentence about you. Make it funny. Make it professional. Either way, it's public and it represents who you are. |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

@@ -103,6 +103,7 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
  * inside the mark stays.
  */
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
+	'freshsales',
 	'griptape',
 	'recallai',
 	'taggun',
@@ -146,6 +147,22 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// merchants.google.com has no icon of its own; Google's own Merchant Center
+	// product mark (the 192px branding PNG).
+	googlemerchantcenter:
+		'https://www.gstatic.com/images/branding/product/2x/merchant_center_96dp.png',
+	// Google's own AdSense and Business Profile product marks (192px branding
+	// PNGs; Google's Business Profile help center uses the same mark). The
+	// domain lookup gave the generic Google G, and Google's Business Profile
+	// SVG wraps a raster shadow.
+	googleadsense:
+		'https://www.gstatic.com/images/branding/product/2x/adsense_96dp.png',
+	googlebusinessprofile:
+		'https://www.gstatic.com/images/branding/product/2x/google_my_business_96dp.png',
+	// freshworks.com serves no Freshsales mark of its own (the domain lookup gave
+	// the Freshworks logo); Freshsales' App Store icon is its own orange mark.
+	freshsales:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/4e/d1/c94ed1f1-c2a2-a0ad-6635-3f25c13a12de/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.png',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',
@@ -185,10 +202,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// passcreator.com only serves a 32 px favicon; its GitHub organisation
 	// logo is the same orange mark at a usable size.
 	passcreator: 'https://github.com/passcreator.png?size=256',
-	// plugin-docs.yaml names zoho.com, whose icon is the generic Zoho mark;
-	// App Store icon is Zoho Invoice's own.
-	zohoinvoice:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6b/9d/8a/6b9d8a63-d208-8234-859f-1e4799464bd2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
 	googledocs:
 		'https://www.gstatic.com/images/branding/product/2x/docs_2020q4_96dp.png',
 	// slides.google.com's favicon is the generic Google G; Google's own Slides
@@ -263,10 +276,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// is the current black knot on pink.
 	typesafe:
 		'https://framerusercontent.com/images/kcuF2BEp5XaVfkmFB634IPRKQH0.png',
-	// plugin-docs.yaml names zoho.com, whose icon is the generic 32px Zoho mark.
-	// Zoho Desk's own mark is its App Store icon (zoho.com/desk has no touch icon).
-	zohodesk:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a9/08/3e/a9083ec8-1697-2db1-92d4-d175d9121cac/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-85-220.png/180x180bb.png',
 	// dnsfilter.com only has a 32px favicon, so twenty-icons returns a blur.
 	// DNSFilter's App Store icon (Roaming Client) is the same mark at 180px.
 	dnsfilter:
@@ -340,12 +349,6 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// pink brush mark from winstonai.com; Winston AI is gowinston.ai.
 	winstonai:
 		'https://gowinston.ai/wp-content/uploads/2023/01/cropped-favicon-2-192x192.png',
-	// 32px generic Zoho mark; App Store icon is Zoho Inventory's own.
-	zohoinventory:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/05/cd/1c/05cd1ccf-f203-a247-f0e3-d14e1b5af0d2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
-	// 32px generic Zoho mark; App Store icon is Zoho Mail's own.
-	zohomail:
-		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/d0/c4/9bd0c4c3-c05f-07d8-4944-5c1344808d78/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/256x256bb.png',
 	// twenty-icons only had a 16-64px favicon, or a 128px file upscaled from
 	// one, which shows as a blur. These are the brand's own larger marks: the
 	// App Store icon, the GitHub org avatar, or the site's touch icon.
@@ -397,6 +400,14 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	webscrapingai: 'https://github.com/webscraping-ai.png?size=256',
 	witai: 'https://github.com/wit-ai.png?size=256',
 	workday: 'https://github.com/Workday.png?size=256',
+	// hydradb.com's own touch icon (the orange mark on black); the domain lookup
+	// gave an unrelated black-and-white pixel ring.
+	hydradb:
+		'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
+	// The global game's app icon. dfoneople.com only serves a 16px favicon, and
+	// dungeonfighteronline.com doesn't resolve.
+	dungeonfighteronline:
+		'https://media.brand.dev/aa5cdee5-8696-4eb9-b2a4-e37766391306.jpg',
 };
 
 type FetchResult =

@@ -1,0 +1,399 @@
+---
+title: "Zoho CRM API: Holidays"
+sidebarTitle: "Holidays"
+description: "Zoho CRM API reference for Holidays: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`holidays.create`
+
+Holidays. To create one or more business or shift holidays in Zoho CRM. Business holidays apply to all users, while shift holidays must specify a valid shift_hour identifier.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.holidays.create({
+	holidays: [{ name: 'example', date: 'example', type: 'business_holiday' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[]` | Yes | Specify the list of holidays to create. At least **one** holiday object is required. |
+| `info` | `object` | No | Contains optional pagination context included in the request schema. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  name: string,
+  date: string,
+  type: business_holiday | shift_holiday,
+  shift_hour?: {
+    name: string,
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  per_page?: number | string,
+  page?: number | string,
+  count?: number | string,
+  more_records?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  holidays?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  holidays?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`holidays.delete`
+
+Holiday. To permanently delete a holiday from Zoho CRM using its unique identifier. The deletion cannot be undone. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.holidays.delete({ holidayId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidayId` | `string` | Yes | Specify the unique identifier of the holiday. |
+| `year` | `number \| string` | No | Specify the year for which to filter holidays. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[] \| null` | No | Contains the result for each holiday included in the create request. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`holidays.get`
+
+A specific holiday. To retrieve the complete details of a specific holiday record from Zoho CRM using its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.holidays.get({ holidayId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidayId` | `string` | Yes | Specify the unique identifier of the holiday. |
+| `year` | `number \| string` | No | Specify the year for which to filter holidays. |
+| `type` | `business_holiday \| shift_holiday` | No | Specify the type of holidays to retrieve. Possible values: business_holiday, shift_holiday. |
+| `shift_id` | `string` | No | Specify the unique identifier of the shift hour whose holidays to retrieve. Required when the type parameter is set to shift_holiday. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  holidays?: {
+    name?: string | null,
+    date?: string | null,
+    type?: string | null,
+    shift_hour?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    id?: string | null,
+    year?: number | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`holidays.list`
+
+Holidays. To retrieve the list of holidays configured in Zoho CRM. Business holidays apply to all users, while shift holidays are specific to configured shift schedules. Returns paginated results.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.holidays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number \| string` | No | Specify the year for which to filter holidays. |
+| `type` | `business_holiday \| shift_holiday` | No | Specify the type of holidays to retrieve. Possible values: business_holiday, shift_holiday. |
+| `shift_id` | `string` | No | Specify the unique identifier of the shift hour whose holidays to retrieve. Required when the type parameter is set to shift_holiday. |
+| `page` | `number \| string` | No | Specify the page number for paginated results. Defaults to 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  holidays?: {
+    name?: string | null,
+    date?: string | null,
+    type?: string | null,
+    shift_hour?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    id?: string | null,
+    year?: number | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`holidays.update`
+
+A specific holiday. To update the name or date of a specific holiday record in Zoho CRM using its unique identifier.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.holidays.update({ holidayId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidayId` | `string` | Yes | Specify the unique identifier of the holiday. |
+| `holidays` | `object[]` | No | Specify the updated details for the holiday. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  name?: string | null,
+  date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[] \| null` | No | Contains the result for the updated holiday. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`holidays.updateMany`
+
+Multiple Holidays. To update one or more existing holiday records in Zoho CRM by providing each holiday ID with the updated field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.holidays.updateMany({
+	holidays: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `holidays` | `object[]` | Yes | Specify the list of holidays to update. Each entry must include the holiday **ID**. |
+| `info` | `object` | No | Contains optional pagination context included in the request schema. |
+
+<AccordionGroup>
+<Accordion title="holidays full type">
+
+```text
+{
+  name?: string,
+  date?: string,
+  type?: business_holiday | shift_holiday,
+  shift_hour?: {
+    name: string,
+    id: string
+  },
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  per_page?: number | string,
+  page?: number | string,
+  count?: number | string,
+  more_records?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  holidays?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  holidays?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

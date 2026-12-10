@@ -1,0 +1,281 @@
+---
+title: "Zoho Analytics API: Formula Columns"
+sidebarTitle: "Formula Columns"
+description: "Zoho Analytics API reference for Formula Columns: 5 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyFormulas
+
+`formulaColumns.copyFormulas`
+
+Copy Custom Formulas.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.formulaColumns.copyFormulas({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {
+		formulaColumnNames: ['Zylker Orders'],
+		destWorkspaceId: 1,
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `destination_organization_id` | `string` | No | ID of the destination organisation. Send this when an Organization Admin copies into a workspace that belongs to an organisation other than the one identified by ZANALYTICS-ORGID. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that identifies the formula columns to be copied and the destination workspace. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  formulaColumnNames: string[],
+  destWorkspaceId: number,
+  workspaceKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`formulaColumns.create`
+
+Add Custom Formula in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.formulaColumns.create({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { formulaName: 'Zylker Orders', expression: 'SUM(Amount)' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that defines the custom formula column to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  formulaName: string,
+  expression: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identity of the newly created formula column. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  formulaId?: string | null,
+  formulaName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`formulaColumns.delete`
+
+Delete Custom Formula.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.formulaColumns.delete({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	formula_id: '3888833000000114027',
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+| `CONFIG` | `object` | No | Configuration that controls how the views depending on the formula column are handled during the deletion. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  deleteDependentViews?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCustomFormulaList
+
+`formulaColumns.getCustomFormulaList`
+
+Get Custom Formulas.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.formulaColumns.getCustomFormulaList({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the list of custom formula columns. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customFormulas?: {
+    formulaId?: string | null,
+    formulaName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`formulaColumns.update`
+
+Edit Custom Formula.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.formulaColumns.update({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	formula_id: '3888833000000114027',
+	CONFIG: { expression: 'SUM(Amount)' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+| `CONFIG` | `object` | Yes | Configuration that holds the new expression of the formula column, together with any attribute to be updated alongside it. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  expression: string,
+  formulaName?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

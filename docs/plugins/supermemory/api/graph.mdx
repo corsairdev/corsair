@@ -1,0 +1,260 @@
+---
+title: "Supermemory API: Graph"
+sidebarTitle: "Graph"
+description: "Supermemory API reference for Graph: 1 `supermemory.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`graph.get`
+
+Get memory graph. Page through a namespace's documents with their memories as graph nodes and edges, for example to render @supermemory/memory-graph. Pass nextCursor back as cursor until it is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.graph.get({ namespace: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `filter` | `object` | No | A type-safe metadata filter predicate or nested and/or expression. The API validates up to 5 levels of nesting. |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: string,
+  operator: eq | neq,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: eq | neq,
+  value: number | boolean
+} | {
+  field: string,
+  operator: gt | gte | lt | lte,
+  value: number
+} | {
+  field: string,
+  operator: contains | notContains,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: arrayContains | arrayNotContains,
+  value: string
+} | {
+  operator: and,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (recursive)[]
+    } | {
+      operator: or,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  operator: or,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    } | {
+      operator: or,
+      operands: (recursive)[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    kind?: string | null,
+    id?: string | null,
+    customId?: string | null | null,
+    title?: string | null | null,
+    summary?: string | null | null,
+    type?: string | null,
+    namespaces?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | {
+    kind?: string | null,
+    id?: string | null,
+    memory?: string | null,
+    namespace?: string | null | null,
+    isStatic?: boolean | null,
+    isLatest?: boolean | null,
+    isForgotten?: boolean | null,
+    isInference?: boolean | null,
+    forgetAfter?: string | null | null,
+    forgetReason?: string | null | null,
+    version?: number | null,
+    parentMemoryId?: string | null | null,
+    rootMemoryId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+(
+  {
+    type?: string | null,
+    source?: string | null,
+    target?: string | null,
+    sourceAddedAt?: string | null | null,
+    sourceRelevanceScore?: number | null | null
+  } | {
+    type?: string | null,
+    source?: string | null,
+    target?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

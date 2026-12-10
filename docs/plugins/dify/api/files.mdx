@@ -1,0 +1,113 @@
+---
+title: "Dify API: Files"
+sidebarTitle: "Files"
+description: "Dify API reference for Files: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## preview
+
+`files.preview`
+
+Returns the raw bytes of a file previously returned by Upload File. A file is reachable only through the app whose messages reference it. Available for Chatflow, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.files.preview({ file_id: '72fa9618-8f89-4a37-9b33-7e1178a24a67' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | ID of the file to download, from the Upload File response. |
+| `as_attachment` | `boolean` | No | When `true`, the file downloads as an attachment instead of rendering inline in the browser. |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. It has no effect on file access here, which is scoped by app and message rather than by `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file and returns its `id` for later requests to reference. The file belongs to the uploading end user: only requests carrying the same `user` can reference it. Which file types an app actually consumes depends on its file-upload settings; read them from Get App Parameters. Available for Chatflow, Workflow, Agent, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.files.upload({
+	file: { base64: 'T3JkZXIgMTA0ODI6IDIgeCB3aXJlbGVzcyBoZWFkcGhvbmVzLCBzaGlwcGVkIDIwMjYtMTItMDEgd2l0aCBVUFMuCg==', filename: 'order-10482.txt', contentType: 'text/plain' },
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload, as one `multipart/form-data` part. The filename must not contain `/` or `\\`. Any extension is accepted unless it is on the deployment's security blacklist (`UPLOAD_FILE_EXTENSION_BLACKLIST`, empty by default). Size limits per category: images 10 MB, audio 50 MB, video 100 MB, other files 15 MB by default (Dify Cloud uses the defaults). Self-hosted deployments adjust them with the `UPLOAD_*_FILE_SIZE_LIMIT` [environment variables](https://docs.dify.ai/en/self-host/deploy/configuration/environments). |
+| `user` | `string` | No | End-user identifier this upload belongs to, defined by your app and unique within it. Omit it to attribute the upload to the shared `DEFAULT-USER`. Only later requests with the same `user` can reference the file. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null \| null` | No | ID of the associated conversation. |
+| `created_at` | `number \| null` | No | Upload timestamp (Unix epoch seconds). |
+| `created_by` | `string \| null \| null` | No | End-user ID of the uploader. Look up details with [Get End User Info](https://docs.dify.ai/en/api-reference/end-users/get-end-user-info). |
+| `extension` | `string \| null \| null` | No | File extension. |
+| `file_key` | `string \| null \| null` | No | Unused; always `null`. |
+| `id` | `string \| null` | No | Unique file ID. |
+| `mime_type` | `string \| null \| null` | No | MIME type of the file. |
+| `name` | `string \| null` | No | File name. |
+| `original_url` | `string \| null \| null` | No | Original URL of the file. |
+| `preview_url` | `string \| null \| null` | No | Preview URL for the file. |
+| `reference` | `string \| null \| null` | No | Opaque file reference used internally when attaching files in agent and tool contexts. Always `null` for files uploaded through this endpoint. |
+| `size` | `number \| null` | No | File size in bytes. |
+| `source_url` | `string \| null` | No | Signed URL for downloading the file. |
+| `tenant_id` | `string \| null \| null` | No | ID of the associated tenant. |
+| `user_id` | `string \| null \| null` | No | Unused; always `null`. |
+
+
+
+---
+

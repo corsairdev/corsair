@@ -1,0 +1,72 @@
+---
+title: "GitHub API: Markdown"
+sidebarTitle: "Markdown"
+description: "GitHub API reference for Markdown: 2 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## render
+
+`markdown.render`
+
+Render a Markdown document. Depending on what is rendered in the Markdown, you may need to provide additional token scopes for labels, such as `issues:read` or `pull_requests:read`. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.markdown.render({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The Markdown text to render in HTML. |
+| `mode` | `markdown \| gfm` | No | The rendering mode. |
+| `context` | `string` | No | The repository context to use when creating references in `gfm` mode. For example, setting `context` to `octo-org/octo-repo` will change the text `#42` into an HTML link to issue 42 in the `octo-org/octo-repo` repository. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | The response body as text. |
+
+
+
+---
+
+## renderRaw
+
+`markdown.renderRaw`
+
+Render a Markdown document in raw mode. You must send Markdown as plain text (using a `Content-Type` header of `text/plain` or `text/x-markdown`) to this endpoint, rather than using JSON format. In raw mode, [GitHub Flavored Markdown](https://github.github.com/gfm/) is not supported and Markdown will be rendered in plain format like a README.md file. Markdown content must be 400 KB or less.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.markdown.renderRaw({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The Markdown to render. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | The response body as text. |
+
+
+
+---
+

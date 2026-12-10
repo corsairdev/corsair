@@ -1,0 +1,1551 @@
+---
+title: "Ahrefs API: Brand Radar"
+sidebarTitle: "Brand Radar"
+description: "Ahrefs API reference for Brand Radar: 20 `ahrefs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ahrefs API reference](/plugins/ahrefs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aiResponses
+
+`brandRadar.aiResponses`
+
+Brand Radar: get AI assistant answers that mention the brand or competitors
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.aiResponses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `date_compared` | `string` | No | A date to compare date with, in YYYY-MM-DD format. |
+| `order_by` | `relevance \| volume` | No | A column to order the results by. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_responses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ai_responses full type">
+
+```text
+{
+  brand_sentiment?: any[] | null,
+  country?: string | null,
+  data_source?: string | null,
+  funnel_stage?: string | null,
+  intent?: string[] | null,
+  last_updated?: string | null,
+  links?: any[] | null,
+  question?: string | null,
+  response?: string | null,
+  search_queries?: string[] | null,
+  status?: string | null,
+  tags?: string[] | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiResponsesEntities
+
+`brandRadar.aiResponsesEntities`
+
+Brand Radar: get AI assistant answers that mention the brand or competitors, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.aiResponsesEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `date_compared` | `string` | No | A date to compare date with, in YYYY-MM-DD format. |
+| `order_by` | `relevance \| volume \| object` | No | How to order the results: a column, or how the responses talk about one brand, as the Sentiment page in Brand Radar can. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `brand_filter` | `Record<string, any>` | No | A filter expression for your brand's visibility, mirroring the "Your brand" filter. |
+| `volume_range` | `object` | No | The volume range to filter by. |
+| `changes` | `object` | No | Requires date_compared. |
+| `sentiment_filter` | `Record<string, any>` | No | A filter on how the responses talk about your brands and competitors, like the Sentiment filter in Brand Radar. |
+| `opinions_first` | `boolean` | No | Puts the responses with a positive, negative or mixed mention of a tracked brand before the others, each group by relevance, as the Sentiment page in Brand Rada |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="order_by full type">
+
+```text
+relevance | volume | {
+  direction: most_negative | most_positive,
+  brand: string,
+  aspect?: features_specs | performance_effectiveness | price_value | reputation_popularity | quality_reliability | design_comfort | usability_compatibility | availability_delivery | safety_health | service_support | general
+}
+```
+</Accordion>
+
+<Accordion title="volume_range full type">
+
+```text
+{
+  from?: number,
+  to?: number
+}
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  prompt?: (new | lost | no_change)[],
+  mentions?: (new | lost | no_change)[],
+  citations?: (new | lost | no_change)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_responses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ai_responses full type">
+
+```text
+{
+  brand_sentiment?: any[] | null,
+  country?: string | null,
+  data_source?: string | null,
+  funnel_stage?: string | null,
+  intent?: string[] | null,
+  last_updated?: string | null,
+  links?: any[] | null,
+  question?: string | null,
+  response?: string | null,
+  search_queries?: string[] | null,
+  status?: string | null,
+  tags?: string[] | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citationsHistoryEntities
+
+`brandRadar.citationsHistoryEntities`
+
+Brand Radar: get citation counts over time, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citationsHistoryEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  citations?: number | null,
+  date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citationsOverviewEntities
+
+`brandRadar.citationsOverviewEntities`
+
+Brand Radar: get citation counts per brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citationsOverviewEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  no_tracked_brands?: number | null,
+  only_competitors_brands?: number | null,
+  only_target_brand?: number | null,
+  target_and_competitors_brands?: number | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citedDomains
+
+`brandRadar.citedDomains`
+
+Brand Radar: get domains AI assistants cite in answers about the brand
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citedDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  mentions?: any[] | null,
+  pages?: number | null,
+  responses?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citedDomainsEntities
+
+`brandRadar.citedDomainsEntities`
+
+Brand Radar: get domains AI assistants cite in answers about the brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citedDomainsEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `brand_filter` | `Record<string, any>` | No | A filter expression for your brand's visibility, mirroring the "Your brand" filter. |
+| `volume_range` | `object` | No | The volume range to filter by. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="volume_range full type">
+
+```text
+{
+  from?: number,
+  to?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  mentions?: any[] | null,
+  pages?: number | null,
+  responses?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citedPages
+
+`brandRadar.citedPages`
+
+Brand Radar: get pages AI assistants cite in answers about the brand
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citedPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `tracked_urls` | `string` | No | A comma-separated list of tracked page URLs. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  mentions?: any[] | null,
+  responses?: number | null,
+  title?: string | null,
+  url?: string | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## citedPagesEntities
+
+`brandRadar.citedPagesEntities`
+
+Brand Radar: get pages AI assistants cite in answers about the brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.citedPagesEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `limit` | `number` | No | The number of results to return. |
+| `date` | `string` | No | The date to search for in YYYY-MM-DD format. |
+| `tracked_urls` | `string[]` | No | A list of tracked page URLs. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `brand_filter` | `Record<string, any>` | No | A filter expression for your brand's visibility, mirroring the "Your brand" filter. |
+| `volume_range` | `object` | No | The volume range to filter by. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="volume_range full type">
+
+```text
+{
+  from?: number,
+  to?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  mentions?: any[] | null,
+  responses?: number | null,
+  title?: string | null,
+  url?: string | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## impressionsHistory
+
+`brandRadar.impressionsHistory`
+
+Brand Radar: get AI answer impressions over time
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.impressionsHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | Yes | The brand to search for. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  impressions?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## impressionsHistoryEntities
+
+`brandRadar.impressionsHistoryEntities`
+
+Brand Radar: get AI answer impressions over time, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.impressionsHistoryEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  impressions?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## impressionsOverview
+
+`brandRadar.impressionsOverview`
+
+Brand Radar: get AI answer impressions per brand
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.impressionsOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  no_tracked_brands?: number | null,
+  only_competitors_brands?: number | null,
+  only_target_brand?: number | null,
+  target_and_competitors_brands?: number | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## impressionsOverviewEntities
+
+`brandRadar.impressionsOverviewEntities`
+
+Brand Radar: get AI answer impressions per brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.impressionsOverviewEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  no_tracked_brands?: number | null,
+  only_competitors_brands?: number | null,
+  only_target_brand?: number | null,
+  target_and_competitors_brands?: number | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mentionsHistory
+
+`brandRadar.mentionsHistory`
+
+Brand Radar: get brand mentions in AI answers over time
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.mentionsHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | Yes | The brand to search for. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  mentions?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mentionsHistoryEntities
+
+`brandRadar.mentionsHistoryEntities`
+
+Brand Radar: get brand mentions in AI answers over time, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.mentionsHistoryEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  mentions?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mentionsOverview
+
+`brandRadar.mentionsOverview`
+
+Brand Radar: get brand mentions in AI answers per brand
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.mentionsOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of fields to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  no_tracked_brands?: number | null,
+  only_competitors_brands?: number | null,
+  only_target_brand?: number | null,
+  target_and_competitors_brands?: number | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mentionsOverviewEntities
+
+`brandRadar.mentionsOverviewEntities`
+
+Brand Radar: get brand mentions in AI answers per brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.mentionsOverviewEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | Yes | A list of fields to return. |
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  no_tracked_brands?: number | null,
+  only_competitors_brands?: number | null,
+  only_target_brand?: number | null,
+  target_and_competitors_brands?: number | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sovHistory
+
+`brandRadar.sovHistory`
+
+Brand Radar: get AI share of voice over time
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.sovHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  share_of_voice?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sovHistoryEntities
+
+`brandRadar.sovHistoryEntities`
+
+Brand Radar: get AI share of voice over time, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.sovHistoryEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  share_of_voice?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sovOverview
+
+`brandRadar.sovOverview`
+
+Brand Radar: get AI share of voice per brand
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.sovOverview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brand` | `string` | No | A comma-separated list of brands to search for. |
+| `competitors` | `string` | No | A comma-separated list of competitors of your brands. |
+| `data_source` | `string` | Yes | Comma-separated chatbot models: chatgpt, google_ai_overviews, google_ai_mode, gemini, perplexity, copilot, claude (custom prompts only), grok, google_ai_overviews_keywords, google_ai_mode_keywords. |
+| `country` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  share_of_voice?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sovOverviewEntities
+
+`brandRadar.sovOverviewEntities`
+
+Brand Radar: get AI share of voice per brand, with brands and competitors given as names or URL groups
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.brandRadar.sovOverviewEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `Record<string, any>` | No | Filter expression as a JSON object; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `report_id` | `string` | No | The ID of the report to use. |
+| `brands` | `object[]` | No | A list of brand names and websites to search for. |
+| `competitors` | `object[]` | No | A list of competitor names and websites to search for. |
+| `content_filter` | `object` | No | Optional phrases used to include or exclude results based on their content. |
+| `data_source` | `(chatgpt \| google_ai_overviews \| google_ai_mode \| gemini \| perplexity \| copilot \| claude \| grok \| google_ai_overviews_keywords \| google_ai_mode_keywords)[]` | Yes | A list of chatbot models. |
+| `country` | `string[]` | No | A list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `prompts` | `ahrefs \| custom` | No | The type of prompts to use. |
+| `tags_filter` | `Record<string, any>` | No | A filter expression for prompt tags. |
+| `output` | `json` | No | — |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+  names?: string[],
+  url_groups?: {
+    target: string,
+    scope: url | path | domain | subdomains
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="content_filter full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  brand?: string | null,
+  entity_type?: string | null,
+  share_of_voice?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

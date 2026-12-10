@@ -1,0 +1,227 @@
+---
+title: "HiBob API: Employees"
+sidebarTitle: "Employees"
+description: "HiBob API reference for Employees: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invite
+
+`employees.invite`
+
+&lt;p&gt;Explore the &lt;a href="https://apidocs.hibob.com/reference/people"&gt;People API&lt;/a&gt; main reference page for information about rate limits, permissions, troubleshooting and more.&lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.employees.invite({ employeeId: '1001', welcomeWizardId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The Employee ID as pulled from the database, or from the URL In Bob when viewing the employee. &lt;br&gt; For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `welcomeWizardId` | `number` | Yes | The Welcome wizard ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeAccess
+
+`employees.revokeAccess`
+
+&lt;p&gt;Explore the &lt;a href="https://apidocs.hibob.com/reference/people"&gt;People API&lt;/a&gt; main reference page for information about rate limits, permissions, troubleshooting and more.&lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.employees.revokeAccess({ identifier: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The backend-id of the Employee. Retrieve this ID from the database. For testing purposes, you can pull it from the URL in Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`employees.search`
+
+Resolves which holiday calendar applies to each employee in a single bulk call. Each employee's effective calendar is computed server-side using the canonical resolution rule (matches Bob's product behaviour): 1. **Employment override** — if `payroll.employment.calendarId` is set on the employee's employment record **and** that calendar currently exists in the company, it is returned with `source = employment`. 2. **Site default** — otherwise, the calendar assigned to the employee's site is returned with `source = site`. 3. **None** — if neither layer supplies a calendar (no override and the site has no calendar configured, or the employee has no site), the item is returned with `source = none` and `calendarId` / `calendarName` set to `null`. **Missing employees:** Employee IDs that don't exist in the caller's company are silently dropped from `items` (the request does **not** fail). Diff the requested IDs against the returned `employeeId`s to detect unknowns. **IAM permission:** `Sett
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employees.search({
+	filters: [{
+		fieldId: '/employeeCalendar/employeeId',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/employeeCalendar/employeeId \| /employeeCalendar/calendarId \| /employeeCalendar/calendarName \| /employeeCalendar/source \| /employeeCalendar/siteId)[] \| null` | No | List of field IDs to include in each result item (see `EmployeeCalendarFieldId` for the available field IDs — they match the keys on each item in the response). When omitted, all available fields are returned. |
+| `filters` | `object[]` | Yes | Filters to apply to the search. You MUST always provide exactly one filter on `/employeeCalendar/employeeId` listing the employees to resolve. The list of values is deduplicated server-side and may contain at most **5000** employee IDs per request; otherwise the API returns **400** with key `exception.employeeCalendar.publicApi.tooManyEmployeeIds`. Only the `equals` operator is supported for this filter. On top of the mandatory `employeeId` filter you may add optional filters to narrow the results. Supported filter field IDs (see `EmployeeCalendarFilterFieldId`): `/employeeCalendar/employeeId`, `/employeeCalendar/calendarId`, `/employeeCalendar/siteId`, `/employeeCalendar/source`. Any other `fieldId` under `filters` is rejected with **400** and key `exception.employeeCalendar.publicApi.unsupportedFilterField`. Example minimal payload: `[{"fieldId":"/employeeCalendar/employeeId","operator":"equals","values":["3001234567890123456"]}]` |
+| `limit` | `number \| null` | No | Maximum number of results per page (allowed range 1–1000). When omitted, the server applies its own default (100). |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's `response_metadata.next_cursor`. Omit on the first request; when present it must be a non-empty opaque token (empty string is not valid). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /employeeCalendar/employeeId | /employeeCalendar/calendarId | /employeeCalendar/siteId | /employeeCalendar/source,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Page of resolved employee calendars. Each item is keyed by field ID (e.g. `/employeeCalendar/employeeId`, `/employeeCalendar/calendarId`); only the fields requested in `fields` are populated. Items for employees that don't exist in the caller's company are silently omitted (no error). Diff the requested employee IDs against the returned `employeeId`s to detect unknowns. |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /employeeCalendar/employeeId?: string | null | null,
+  /employeeCalendar/calendarId?: string | null | null,
+  /employeeCalendar/calendarName?: string | null | null,
+  /employeeCalendar/source?: string | null | null,
+  /employeeCalendar/siteId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStartDate
+
+`employees.setStartDate`
+
+&lt;p&gt;Explore the &lt;a href="https://apidocs.hibob.com/reference/people"&gt;People API&lt;/a&gt; main reference page for information about rate limits, permissions, troubleshooting and more.&lt;/p&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.employees.setStartDate({ employeeId: '1001', startDate: '2025-01-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The backend-id of the Employee. Retrieve this ID from the database. &lt;br&gt; For testing purposes, you can pull it from the URL in Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `startDate` | `string` | Yes | The date this entry becomes effective. |
+| `reason` | `string` | No | Additional info for the start date update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## terminate
+
+`employees.terminate`
+
+This changes the employee’s status to Terminated according to specified termination date. &lt;br /&gt; &lt;p&gt;Explore the &lt;a href="https://apidocs.hibob.com/reference/people"&gt;People API&lt;/a&gt; main reference page for information about rate limits, permissions, troubleshooting and more.&lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.employees.terminate({ identifier: '1001', terminationDate: '2025-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The backend-id of the Employee. Retrieve this ID from the database. &lt;br&gt; For testing purposes, you can pull it from the URL in Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `terminationDate` | `string` | Yes | The employee's termination date |
+| `terminationReason` | `string` | No | The ID of the 'terminationReason' list entry |
+| `reasonType` | `string` | No | The ID of the 'lifecycleReasonType' list entry |
+| `noticePeriod` | `object` | No | Notice period length |
+| `lastDayOfWork` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="noticePeriod full type">
+
+```text
+{
+  unit?: days | weeks | month | years,
+  length?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

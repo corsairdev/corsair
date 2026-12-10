@@ -1,0 +1,112 @@
+---
+title: "Moz API: Competitors"
+sidebarTitle: "Competitors"
+description: "Moz API reference for Competitors: 1 `moz.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Moz API reference](/plugins/moz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fetch
+
+`competitors.fetch`
+
+Get the top ranking competitors for a given target site, sorted by rivalry descending. Asynchronous: answers with an async_call to poll with jobs.lookup. Draws on the mozscape rows quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.competitors.fetch({ target_query: { query: 'moz.com', scope: 'domain', locale: 'en-US' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_query` | `object` | Yes | The target site to fetch competitors for. |
+
+`data.site.competitor.fetch` is asynchronous: the answer is an
+async_call receipt, and the competitors arrive through jobs.lookup once
+the status is complete. It spends the mozscape quota bucket.
+
+<AccordionGroup>
+<Accordion title="target_query full type">
+
+```text
+{
+  query: string,
+  scope: domain | subdomain | subfolder,
+  locale: en-US | en-GB | en-CA | en-AU
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="async_call full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  status?: string | null,
+  ttl?: number | null,
+  result?: {
+    target_query?: {
+      query?: string | null,
+      scope?: string | null,
+      locale?: string | null,
+      original_target_query?: {
+        query?: string | null,
+        scope?: string | null,
+        locale?: string | null
+      } | null,
+      suggestion?: {
+        query?: string | null,
+        scope?: string | null,
+        locale?: string | null,
+        explanation?: string | null,
+        issue?: string | null
+      } | null
+    } | null,
+    competitors?: (
+      {
+        domain?: string | null,
+        domain_authority?: number | null,
+        proximity?: number | null,
+        overlap?: number | null,
+        relevance?: number | null,
+        rivalry?: number | null,
+        keywords?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    status?: number | null,
+    data?: {
+      explanation?: string | null,
+      issue?: string | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

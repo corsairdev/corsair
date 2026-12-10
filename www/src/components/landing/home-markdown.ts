@@ -44,7 +44,7 @@ function prose(text: string): string {
 function pillarExtra(id: (typeof PILLARS)[number]['id']): string[] {
 	if (id === 'connect') {
 		return [
-			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 700+ more.`,
+			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 1,000+ more.`,
 		];
 	}
 	if (id === 'control') {

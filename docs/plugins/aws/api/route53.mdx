@@ -1,0 +1,4613 @@
+---
+title: "AWS API: Route53"
+sidebarTitle: "Route53"
+description: "AWS API reference for Route53: 83 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateKeySigningKey
+
+`route53.activateKeySigningKey`
+
+Activates a key-signing key (KSK) so that it can be used for signing by DNSSEC. This operation changes the KSK status to ACTIVE.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.activateKeySigningKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `Name` | `string` | Yes | A string used to identify a key-signing key (KSK). Name can include numbers, letters, and underscores (_). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## associateVPCWithHostedZone
+
+`route53.associateVPCWithHostedZone`
+
+Associates an Amazon VPC with a private hosted zone. To perform the association, the VPC and the private hosted zone must already exist. You can't convert a public hosted zone into a private hosted zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.associateVPCWithHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the private hosted zone that you want to associate an Amazon VPC with. |
+| `VPC` | `object` | Yes | A complex type that contains information about the VPC that you want to associate with a private hosted zone. |
+| `Comment` | `string` | No | Optional: A comment about the association request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string,
+  VPCId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | A complex type that describes the changes made to your hosted zone. |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeCidrCollection
+
+`route53.changeCidrCollection`
+
+Creates, changes, or deletes CIDR blocks within a collection. Contains authoritative IP information mapping blocks to one or multiple locations.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.changeCidrCollection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The UUID of the CIDR collection to update. |
+| `CollectionVersion` | `number` | No | A sequential counter that Amazon Route 53 sets to 1 when you create a collection and increments it by 1 each time you update the collection. |
+| `Changes` | `object[]` | Yes | Information about changes to a CIDR collection. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Changes full type">
+
+```text
+{
+  LocationName: string,
+  Action: string,
+  CidrList: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID that is returned by ChangeCidrCollection. You can use it as input to GetChange to see if a CIDR collection change has propagated or not. |
+
+
+
+---
+
+## changeResourceRecordSets
+
+`route53.changeResourceRecordSets`
+
+Creates, changes, or deletes a resource record set, which contains authoritative DNS information for a specified domain name or subdomain name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.route53.changeResourceRecordSets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the resource record sets that you want to change. |
+| `ChangeBatch` | `object` | Yes | A complex type that contains an optional comment and the Changes element. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ChangeBatch full type">
+
+```text
+{
+  Comment?: string,
+  Changes: {
+    Action: string,
+    ResourceRecordSet: {
+      Name: string,
+      Type: string,
+      SetIdentifier?: string,
+      Weight?: number,
+      Region?: string,
+      GeoLocation?: {
+        ContinentCode?: string,
+        CountryCode?: string,
+        SubdivisionCode?: string
+      },
+      Failover?: string,
+      MultiValueAnswer?: boolean,
+      TTL?: number,
+      ResourceRecords?: {
+        Value: string
+      }[],
+      AliasTarget?: {
+        HostedZoneId: string,
+        DNSName: string,
+        EvaluateTargetHealth?: boolean
+      },
+      HealthCheckId?: string,
+      TrafficPolicyInstanceId?: string,
+      CidrRoutingConfig?: {
+        CollectionId: string,
+        LocationName: string
+      },
+      GeoProximityLocation?: {
+        AWSRegion?: string,
+        LocalZoneGroup?: string,
+        Coordinates?: {
+          Latitude: string,
+          Longitude: string
+        },
+        Bias?: number
+      },
+      AZAffinity?: {
+        LocationType?: string,
+        LocationId?: string
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | A complex type that contains information about changes made to your hosted zone. |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeTagsForResource
+
+`route53.changeTagsForResource`
+
+Adds, edits, or deletes tags for a health check, a health check source, or a hosted zone. For information about using tags for cost allocation, see Using Cost Allocation Tags in the Billing and Cost Management User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.changeTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceType` | `string` | Yes | The type of the resource. The resource type for health checks is healthcheck. The resource type for health check sources is healthchecksource. One of: healthcheck, hostedzone, healthchecksource. |
+| `ResourceId` | `string` | Yes | The ID of the resource for which you want to add, change, or delete tags. |
+| `AddTags` | `object[]` | No | A complex type that contains a list of the tags that you want to add to the specified health check, health check source, or hosted zone and/or the tag… |
+| `RemoveTagKeys` | `string[]` | No | A complex type that contains a list of the tags that you want to delete from the specified health check or hosted zone. You can specify up to 10 keys. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AddTags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createCidrCollection
+
+`route53.createCidrCollection`
+
+Creates a CIDR collection in the current Amazon Web Services account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createCidrCollection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | A unique identifier for the account that can be used to reference the collection from other API calls. |
+| `CallerReference` | `string` | Yes | A client-specific token that allows requests to be securely retried so that the intended outcome will only occur once, retries receive a similar respo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Collection` | `object \| null` | No | A complex type that contains information about the CIDR collection. |
+| `Location` | `string \| null` | No | A unique URL that represents the location for the CIDR collection. |
+
+<AccordionGroup>
+<Accordion title="Collection full type">
+
+```text
+{
+  Arn?: string | null,
+  Id?: string | null,
+  Name?: string | null,
+  Version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHealthCheck
+
+`route53.createHealthCheck`
+
+Creates a new health check. For information about adding health checks to resource record sets, see HealthCheckId in ChangeResourceRecordSets.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createHealthCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallerReference` | `string` | Yes | A unique string that identifies the request and that allows you to retry a failed CreateHealthCheck request without the risk of creating two identical… |
+| `HealthCheckConfig` | `object` | Yes | A complex type that contains settings for a new health check. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="HealthCheckConfig full type">
+
+```text
+{
+  IPAddress?: string,
+  Port?: number,
+  Type: string,
+  ResourcePath?: string,
+  FullyQualifiedDomainName?: string,
+  SearchString?: string,
+  RequestInterval?: number,
+  FailureThreshold?: number,
+  MeasureLatency?: boolean,
+  Inverted?: boolean,
+  Disabled?: boolean,
+  HealthThreshold?: number,
+  ChildHealthChecks?: string[],
+  EnableSNI?: boolean,
+  Regions?: string[],
+  AlarmIdentifier?: {
+    Region: string,
+    Name: string
+  },
+  InsufficientDataHealthStatus?: string,
+  RoutingControlArn?: string,
+  EndpointType?: string,
+  HealthCheckSourceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheck` | `object \| null` | No | A complex type that contains identifying information about the health check. |
+| `Location` | `string \| null` | No | The unique URL representing the new health check. |
+
+<AccordionGroup>
+<Accordion title="HealthCheck full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  HealthCheckConfig?: {
+    IPAddress?: string | null,
+    Port?: number | null,
+    Type?: string | null,
+    ResourcePath?: string | null,
+    FullyQualifiedDomainName?: string | null,
+    SearchString?: string | null,
+    RequestInterval?: number | null,
+    FailureThreshold?: number | null,
+    MeasureLatency?: boolean | null,
+    Inverted?: boolean | null,
+    Disabled?: boolean | null,
+    HealthThreshold?: number | null,
+    ChildHealthChecks?: (string | null)[] | null,
+    EnableSNI?: boolean | null,
+    Regions?: (string | null)[] | null,
+    AlarmIdentifier?: {
+      Region?: string | null,
+      Name?: string | null
+    } | null,
+    InsufficientDataHealthStatus?: string | null,
+    RoutingControlArn?: string | null,
+    EndpointType?: string | null,
+    HealthCheckSourceId?: string | null
+  } | null,
+  HealthCheckVersion?: number | null,
+  CloudWatchAlarmConfiguration?: {
+    EvaluationPeriods?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    Period?: number | null,
+    MetricName?: string | null,
+    Namespace?: string | null,
+    Statistic?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHealthCheckSource
+
+`route53.createHealthCheckSource`
+
+Creates a health check source, which defines the virtual private cloud (VPC), subnets, and security groups from which Route 53 sends private endpoint health check requests. To use this operation, you must have the route53:CreateHealthCheckSource permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createHealthCheckSource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallerReference` | `string` | No | A unique, case-sensitive identifier that ensures that the operation completes no more than one time. |
+| `HealthCheckSourceConfig` | `object` | Yes | A complex type that contains the virtual private cloud (VPC), subnets, and security groups for the health check source. |
+| `Tags` | `object[]` | No | A complex type that contains a list of the tags that you want to apply to the health check source when you create it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="HealthCheckSourceConfig full type">
+
+```text
+{
+  VpcId: string,
+  SubnetConfigurationList: {
+    SubnetId: string,
+    AvailabilityZoneId: string,
+    SecurityGroupIdList: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSourceId` | `string \| null` | No | The ID of the new health check source. Route 53 assigns this ID when it creates the source. |
+| `HealthCheckSourceStatus` | `string \| null` | No | The current status of the health check source. Immediately after you create a health check source, the status is CREATE_PENDING. One of: CREATE_PENDING, CREATE_IN_PROGRESS, CREATE_COMPLETED, CREATE_FAILED, DELETE_PENDING, DELETE_IN_PROGRESS, DELETE_COMPLETED, DELETE_FAILED. |
+| `Location` | `string \| null` | No | The unique URL representing the new health check source. |
+
+
+
+---
+
+## createHostedZone
+
+`route53.createHostedZone`
+
+Creates a new public or private hosted zone. You create records in a public hosted zone to define how you want to route traffic on the internet for a domain, such as example.com, and its subdomains (apex.example.com, acme.example.com).
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the domain. Specify a fully qualified domain name, for example, www.example.com . |
+| `VPC` | `object` | No | (Private hosted zones only) A complex type that contains information about the Amazon VPC that you're associating with this hosted zone. |
+| `CallerReference` | `string` | Yes | A unique string that identifies the request and that allows failed CreateHostedZone requests to be retried without the risk of executing the operation… |
+| `HostedZoneConfig` | `object` | No | (Optional) A complex type that contains the following optional values: For public and private hosted zones, an optional comment For private hosted zon… |
+| `DelegationSetId` | `string` | No | If you want to associate a reusable delegation set with this hosted zone, the ID that Amazon Route 53 assigned to the reusable delegation set when you… |
+| `EnablePublicDNSFallback` | `boolean` | No | Specifies whether to enable public DNS fallback for the hosted zone. |
+| `ChangeGuardrails` | `object[]` | No | Specify the optional Change Guardrails to turn on for the hosted zone. Each entry specifies the name and status of a guardrail. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string,
+  VPCId?: string
+}
+```
+</Accordion>
+
+<Accordion title="HostedZoneConfig full type">
+
+```text
+{
+  Comment?: string,
+  PrivateZone?: boolean,
+  HostedZoneTier?: string
+}
+```
+</Accordion>
+
+<Accordion title="ChangeGuardrails full type">
+
+```text
+{
+  Name: string,
+  Status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZone` | `object \| null` | No | A complex type that contains general information about the hosted zone. |
+| `ChangeInfo` | `object \| null` | No | A complex type that contains information about the CreateHostedZone request. |
+| `DelegationSet` | `object \| null` | No | A complex type that describes the name servers for this hosted zone. |
+| `VPC` | `object \| null` | No | A complex type that contains information about an Amazon VPC that you associated with this hosted zone. |
+| `Location` | `string \| null` | No | The unique URL representing the new hosted zone. |
+
+<AccordionGroup>
+<Accordion title="HostedZone full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  CallerReference?: string | null,
+  Config?: {
+    Comment?: string | null,
+    PrivateZone?: boolean | null,
+    HostedZoneTier?: string | null
+  } | null,
+  ResourceRecordSetCount?: number | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  Features?: {
+    AcceleratedRecoveryStatus?: string | null,
+    PublicDNSFallbackStatus?: string | null,
+    ChangeHistory?: {
+      Status?: string | null,
+      RetentionStartsAt?: string | null
+    } | null,
+    FailureReasons?: {
+      AcceleratedRecovery?: string | null
+    } | null,
+    ChangeGuardrails?: (
+      {
+        Name?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DelegationSet full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  NameServers?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string | null,
+  VPCId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createKeySigningKey
+
+`route53.createKeySigningKey`
+
+Creates a new key-signing key (KSK) associated with a hosted zone. You can only have two KSKs per hosted zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createKeySigningKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallerReference` | `string` | Yes | A unique string that identifies the request. |
+| `HostedZoneId` | `string` | Yes | The unique string (ID) used to identify a hosted zone. |
+| `KeyManagementServiceArn` | `string` | Yes | The Amazon resource name (ARN) for a customer managed key in Key Management Service (KMS). |
+| `Name` | `string` | Yes | A string used to identify a key-signing key (KSK). Name can include numbers, letters, and underscores (_). |
+| `Status` | `string` | Yes | A string specifying the initial status of the key-signing key (KSK). You can set the value to ACTIVE or INACTIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+| `KeySigningKey` | `object \| null` | No | The key-signing key (KSK) that the request creates. |
+| `Location` | `string \| null` | No | The unique URL representing the new key-signing key (KSK). |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="KeySigningKey full type">
+
+```text
+{
+  Name?: string | null,
+  KmsArn?: string | null,
+  Flag?: number | null,
+  SigningAlgorithmMnemonic?: string | null,
+  SigningAlgorithmType?: number | null,
+  DigestAlgorithmMnemonic?: string | null,
+  DigestAlgorithmType?: number | null,
+  KeyTag?: number | null,
+  DigestValue?: string | null,
+  PublicKey?: string | null,
+  DSRecord?: string | null,
+  DNSKEYRecord?: string | null,
+  Status?: string | null,
+  StatusMessage?: string | null,
+  CreatedDate?: string | null,
+  LastModifiedDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createQueryLoggingConfig
+
+`route53.createQueryLoggingConfig`
+
+Creates a configuration for DNS query logging. After you create a query logging configuration, Amazon Route 53 begins to publish log data to an Amazon CloudWatch Logs log group.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createQueryLoggingConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want to log queries for. You can log queries only for public hosted zones. |
+| `CloudWatchLogsLogGroupArn` | `string` | Yes | The Amazon Resource Name (ARN) for the log group that you want to Amazon Route 53 to send query logs to. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryLoggingConfig` | `object \| null` | No | A complex type that contains the ID for a query logging configuration, the ID of the hosted zone that you want to log queries for, and the ARN for the… |
+| `Location` | `string \| null` | No | The unique URL representing the new query logging configuration. |
+
+<AccordionGroup>
+<Accordion title="QueryLoggingConfig full type">
+
+```text
+{
+  Id?: string | null,
+  HostedZoneId?: string | null,
+  CloudWatchLogsLogGroupArn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createResourceRecordSetProtections
+
+`route53.createResourceRecordSetProtections`
+
+Creates one or more resource record set protections in a hosted zone. A protection applies to every resource record set in the hosted zone that has the specified name and type.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createResourceRecordSetProtections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the resource record sets that you want to protect. |
+| `Protections` | `object[]` | Yes | The protections to create. Each entry specifies a resource record set name and type, and an optional comment. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Protections full type">
+
+```text
+{
+  RecordName: string,
+  RecordType: string,
+  Comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createReusableDelegationSet
+
+`route53.createReusableDelegationSet`
+
+Creates a delegation set (a group of four name servers) that can be reused by multiple hosted zones that were created by the same Amazon Web Services account. You can also create a reusable delegation set that uses the four name servers that are associated with an existing hosted zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createReusableDelegationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallerReference` | `string` | Yes | A unique string that identifies the request, and that allows you to retry failed CreateReusableDelegationSet requests without the risk of executing th… |
+| `HostedZoneId` | `string` | No | If you want to mark the delegation set for an existing hosted zone as reusable, the ID for that hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationSet` | `object \| null` | No | A complex type that contains name server information. |
+| `Location` | `string \| null` | No | The unique URL representing the new reusable delegation set. |
+
+<AccordionGroup>
+<Accordion title="DelegationSet full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  NameServers?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficPolicy
+
+`route53.createTrafficPolicy`
+
+Creates a traffic policy, which you use to create multiple DNS resource record sets for one domain name (such as example.com) or one subdomain name (such as www.example.com).
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createTrafficPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the traffic policy. |
+| `Document` | `string` | Yes | The definition of this traffic policy in JSON format. For more information, see Traffic Policy Document Format. |
+| `Comment` | `string` | No | (Optional) Any comments that you want to include about the traffic policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicy` | `object \| null` | No | A complex type that contains settings for the new traffic policy. |
+| `Location` | `string \| null` | No | A unique URL that represents a new traffic policy. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  Version?: number | null,
+  Name?: string | null,
+  Type?: string | null,
+  Document?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficPolicyInstance
+
+`route53.createTrafficPolicyInstance`
+
+Creates resource record sets in a specified hosted zone based on the settings in a specified traffic policy version. In addition, CreateTrafficPolicyInstance associates the resource record sets with a specified domain name (such as example.com) or subdomain name (such as www.example.com).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.route53.createTrafficPolicyInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want Amazon Route 53 to create resource record sets in by using the configuration in a traffic policy. |
+| `Name` | `string` | Yes | The domain name (such as example.com) or subdomain name (such as www.example.com) for which Amazon Route 53 responds to DNS queries by using the resou… |
+| `TTL` | `number` | Yes | (Optional) The TTL that you want Amazon Route 53 to assign to all of the resource record sets that it creates in the specified hosted zone. |
+| `TrafficPolicyId` | `string` | Yes | The ID of the traffic policy that you want to use to create resource record sets in the specified hosted zone. |
+| `TrafficPolicyVersion` | `number` | Yes | The version of the traffic policy that you want to use to create resource record sets in the specified hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstance` | `object \| null` | No | A complex type that contains settings for the new traffic policy instance. |
+| `Location` | `string \| null` | No | A unique URL that represents a new traffic policy instance. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstance full type">
+
+```text
+{
+  Id?: string | null,
+  HostedZoneId?: string | null,
+  Name?: string | null,
+  TTL?: number | null,
+  State?: string | null,
+  Message?: string | null,
+  TrafficPolicyId?: string | null,
+  TrafficPolicyVersion?: number | null,
+  TrafficPolicyType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficPolicyVersion
+
+`route53.createTrafficPolicyVersion`
+
+Creates a new version of an existing traffic policy. When you create a new version of a traffic policy, you specify the ID of the traffic policy that you want to update and a JSON-formatted document that describes the new version.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createTrafficPolicyVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy for which you want to create a new version. |
+| `Document` | `string` | Yes | The definition of this version of the traffic policy, in JSON format. You specified the JSON in the CreateTrafficPolicyVersion request. |
+| `Comment` | `string` | No | The comment that you specified in the CreateTrafficPolicyVersion request, if any. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicy` | `object \| null` | No | A complex type that contains settings for the new version of the traffic policy. |
+| `Location` | `string \| null` | No | A unique URL that represents a new traffic policy version. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  Version?: number | null,
+  Name?: string | null,
+  Type?: string | null,
+  Document?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVPCAssociationAuthorization
+
+`route53.createVPCAssociationAuthorization`
+
+Authorizes the Amazon Web Services account that created a specified VPC to submit an AssociateVPCWithHostedZone request to associate the VPC with a specified hosted zone that was created by a different account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.createVPCAssociationAuthorization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the private hosted zone that you want to authorize associating a VPC with. |
+| `VPC` | `object` | Yes | A complex type that contains the VPC ID and region for the VPC that you want to authorize associating with your hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string,
+  VPCId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string \| null` | No | The ID of the hosted zone that you authorized associating a VPC with. |
+| `VPC` | `object \| null` | No | The VPC that you authorized associating with a hosted zone. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string | null,
+  VPCId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateKeySigningKey
+
+`route53.deactivateKeySigningKey`
+
+Deactivates a key-signing key (KSK) so that it will not be used for signing by DNSSEC. This operation changes the KSK status to INACTIVE.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.deactivateKeySigningKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `Name` | `string` | Yes | A string used to identify a key-signing key (KSK). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCidrCollection
+
+`route53.deleteCidrCollection`
+
+Deletes a CIDR collection in the current Amazon Web Services account. The collection must be empty before it can be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteCidrCollection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The UUID of the collection to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteHealthCheck
+
+`route53.deleteHealthCheck`
+
+Deletes a health check. Amazon Route 53 does not prevent you from deleting a health check even if the health check is associated with one or more resource record sets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteHealthCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckId` | `string` | Yes | The ID of the health check that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteHealthCheckSource
+
+`route53.deleteHealthCheckSource`
+
+Deletes a health check source. Before you delete a health check source, delete or update any health checks that reference it. Otherwise, the request fails with InvalidInput. The request also fails with InvalidInput if the status of the health check source is CREATE_PENDING or CREATE_IN_PROGRESS.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteHealthCheckSource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSourceId` | `string` | Yes | The ID of the health check source that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSourceId` | `string \| null` | No | The ID of the health check source that is being deleted. |
+| `HealthCheckSourceStatus` | `string \| null` | No | The status of the health check source after Route 53 accepts the delete request. One of: CREATE_PENDING, CREATE_IN_PROGRESS, CREATE_COMPLETED, CREATE_FAILED, DELETE_PENDING, DELETE_IN_PROGRESS, DELETE_COMPLETED, DELETE_FAILED. |
+
+
+
+---
+
+## deleteHostedZone
+
+`route53.deleteHostedZone`
+
+Deletes a hosted zone. If the hosted zone was created by another service, such as Cloud Map, see Deleting Public Hosted Zones That Were Created by Another Service in the Amazon Route 53 Developer Guide for information about how to delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the hosted zone you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | A complex type that contains the ID, the status, and the date and time of a request to delete a hosted zone. |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteKeySigningKey
+
+`route53.deleteKeySigningKey`
+
+Deletes a key-signing key (KSK). Before you can delete a KSK, you must deactivate it. The KSK must be deactivated before you can delete it regardless of whether the hosted zone is enabled for DNSSEC signing. You can use DeactivateKeySigningKey to deactivate the key before you delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteKeySigningKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `Name` | `string` | Yes | A string used to identify a key-signing key (KSK). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteQueryLoggingConfig
+
+`route53.deleteQueryLoggingConfig`
+
+Deletes a configuration for DNS query logging. If you delete a configuration, Amazon Route 53 stops sending query logs to CloudWatch Logs. Route 53 doesn't delete any logs that are already in CloudWatch Logs. For more information about DNS query logs, see CreateQueryLoggingConfig.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteQueryLoggingConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the configuration that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteResourceRecordSetProtections
+
+`route53.deleteResourceRecordSetProtections`
+
+Deletes one or more resource record set protections from a hosted zone. After a protection is deleted, you can change the resource record sets that have that name and type by using ChangeResourceRecordSets. The request is atomic.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteResourceRecordSetProtections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the protections that you want to delete. |
+| `Protections` | `object[]` | Yes | The name and type of each protection to delete. The list must contain at least one entry and can contain up to 100 entries. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Protections full type">
+
+```text
+{
+  RecordName: string,
+  RecordType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteReusableDelegationSet
+
+`route53.deleteReusableDelegationSet`
+
+Deletes a reusable delegation set. You can delete a reusable delegation set only if it isn't associated with any hosted zones.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteReusableDelegationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the reusable delegation set that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTrafficPolicy
+
+`route53.deleteTrafficPolicy`
+
+Deletes a traffic policy. When you delete a traffic policy, Route 53 sets a flag on the policy to indicate that it has been deleted. However, Route 53 never fully deletes the traffic policy. Note the following: Deleted traffic policies aren't listed if you run ListTrafficPolicies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteTrafficPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy that you want to delete. |
+| `Version` | `number` | Yes | The version number of the traffic policy that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTrafficPolicyInstance
+
+`route53.deleteTrafficPolicyInstance`
+
+Deletes a traffic policy instance and all of the resource record sets that Amazon Route 53 created when you created the instance. In the Route 53 console, traffic policy instances are known as policy records.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteTrafficPolicyInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy instance that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteVPCAssociationAuthorization
+
+`route53.deleteVPCAssociationAuthorization`
+
+Removes authorization to submit an AssociateVPCWithHostedZone request to associate a specified VPC with a hosted zone that was created by a different account. You must use the account that created the hosted zone to submit a DeleteVPCAssociationAuthorization request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.route53.deleteVPCAssociationAuthorization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | When removing authorization to associate a VPC that was created by one Amazon Web Services account with a hosted zone that was created with a differen… |
+| `VPC` | `object` | Yes | When removing authorization to associate a VPC that was created by one Amazon Web Services account with a hosted zone that was created with a differen… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string,
+  VPCId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableHostedZoneDNSSEC
+
+`route53.disableHostedZoneDNSSEC`
+
+Disables DNSSEC signing in a specific hosted zone. This action does not deactivate any key-signing keys (KSKs) that are active in the hosted zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.route53.disableHostedZoneDNSSEC({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateVPCFromHostedZone
+
+`route53.disassociateVPCFromHostedZone`
+
+Disassociates an Amazon Virtual Private Cloud (Amazon VPC) from an Amazon Route 53 private hosted zone. Note the following: You can't disassociate the last Amazon VPC from a private hosted zone. You can't convert a private hosted zone into a public hosted zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.route53.disassociateVPCFromHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the private hosted zone that you want to disassociate a VPC from. |
+| `VPC` | `object` | Yes | A complex type that contains information about the VPC that you're disassociating from the specified hosted zone. |
+| `Comment` | `string` | No | Optional: A comment about the disassociation request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VPC full type">
+
+```text
+{
+  VPCRegion?: string,
+  VPCId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | A complex type that describes the changes made to the specified private hosted zone. |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableHostedZoneDNSSEC
+
+`route53.enableHostedZoneDNSSEC`
+
+Enables DNSSEC signing in a specific hosted zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.enableHostedZoneDNSSEC({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountLimit
+
+`route53.getAccountLimit`
+
+Gets the specified limit for the current account, for example, the maximum number of health checks that you can create using the account. For the default limit, see Limits in the Amazon Route 53 Developer Guide . To request a higher limit, open a case.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getAccountLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | Yes | The limit that you want to get. Valid values include the following: MAX_HEALTH_CHECKS_BY_OWNER : The maximum number of health checks that you can crea… One of: MAX_HEALTH_CHECKS_BY_OWNER, MAX_HOSTED_ZONES_BY_OWNER, MAX_TRAFFIC_POLICY_INSTANCES_BY_OWNER, MAX_REUSABLE_DELEGATION_SETS_BY_OWNER, MAX_TRAFFIC_POLICIES_BY_OWNER, MAX_HEALTH_CHECK_SOURCES_BY_OWNER. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `object \| null` | No | The current setting for the specified limit. For example, if you specified MAX_HEALTH_CHECKS_BY_OWNER for the value of Type in the request, the value… |
+| `Count` | `number \| null` | No | The current number of entities that you have created of the specified type. |
+
+<AccordionGroup>
+<Accordion title="Limit full type">
+
+```text
+{
+  Type?: string | null,
+  Value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChange
+
+`route53.getChange`
+
+Returns the current status of a change batch request. The status is one of the following values: PENDING indicates that the changes in this request have not propagated to all Amazon Route 53 DNS servers managing the hosted zone. This is the initial status of all change batch requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getChange({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the change batch request. The value that you specify here is the value that ChangeResourceRecordSets returned in the Id element when you sub… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeInfo` | `object \| null` | No | A complex type that contains information about the specified change batch. |
+
+<AccordionGroup>
+<Accordion title="ChangeInfo full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  SubmittedAt?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCheckerIpRanges
+
+`route53.getCheckerIpRanges`
+
+Route 53 does not perform authorization for this API because it retrieves information that is already available to the public. GetCheckerIpRanges still works, but we recommend that you download ip-ranges.json, which includes IP address ranges for all Amazon Web Services services.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getCheckerIpRanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CheckerIpRanges` | `(string \| null)[] \| null` | No | A complex type that contains sorted list of IP ranges in CIDR format for Amazon Route 53 health checkers. |
+
+
+
+---
+
+## getDNSSEC
+
+`route53.getDNSSEC`
+
+Returns information about DNSSEC for a specific hosted zone, including the key-signing keys (KSKs) in the hosted zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getDNSSEC({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | A unique string used to identify a hosted zone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `object \| null` | No | A string representing the status of DNSSEC. |
+| `KeySigningKeys` | `object[] \| null` | No | The key-signing keys (KSKs) in your account. |
+
+<AccordionGroup>
+<Accordion title="Status full type">
+
+```text
+{
+  ServeSignature?: string | null,
+  StatusMessage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="KeySigningKeys full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    KmsArn?: string | null,
+    Flag?: number | null,
+    SigningAlgorithmMnemonic?: string | null,
+    SigningAlgorithmType?: number | null,
+    DigestAlgorithmMnemonic?: string | null,
+    DigestAlgorithmType?: number | null,
+    KeyTag?: number | null,
+    DigestValue?: string | null,
+    PublicKey?: string | null,
+    DSRecord?: string | null,
+    DNSKEYRecord?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    CreatedDate?: string | null,
+    LastModifiedDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGeoLocation
+
+`route53.getGeoLocation`
+
+Gets information about whether a specified geographic location is supported for Amazon Route 53 geolocation resource record sets. Route 53 does not perform authorization for this API because it retrieves information that is already available to the public.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getGeoLocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinentCode` | `string` | No | For geolocation resource record sets, a two-letter abbreviation that identifies a continent. |
+| `CountryCode` | `string` | No | Amazon Route 53 uses the two-letter country codes that are specified in ISO standard 3166-1 alpha-2. |
+| `SubdivisionCode` | `string` | No | The code for the subdivision, such as a particular state within the United States. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeoLocationDetails` | `object \| null` | No | A complex type that contains the codes and full continent, country, and subdivision names for the specified geolocation code. |
+
+<AccordionGroup>
+<Accordion title="GeoLocationDetails full type">
+
+```text
+{
+  ContinentCode?: string | null,
+  ContinentName?: string | null,
+  CountryCode?: string | null,
+  CountryName?: string | null,
+  SubdivisionCode?: string | null,
+  SubdivisionName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealthCheck
+
+`route53.getHealthCheck`
+
+Gets information about a specified health check.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHealthCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckId` | `string` | Yes | The identifier that Amazon Route 53 assigned to the health check when you created it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheck` | `object \| null` | No | A complex type that contains information about one health check that is associated with the current Amazon Web Services account. |
+
+<AccordionGroup>
+<Accordion title="HealthCheck full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  HealthCheckConfig?: {
+    IPAddress?: string | null,
+    Port?: number | null,
+    Type?: string | null,
+    ResourcePath?: string | null,
+    FullyQualifiedDomainName?: string | null,
+    SearchString?: string | null,
+    RequestInterval?: number | null,
+    FailureThreshold?: number | null,
+    MeasureLatency?: boolean | null,
+    Inverted?: boolean | null,
+    Disabled?: boolean | null,
+    HealthThreshold?: number | null,
+    ChildHealthChecks?: (string | null)[] | null,
+    EnableSNI?: boolean | null,
+    Regions?: (string | null)[] | null,
+    AlarmIdentifier?: {
+      Region?: string | null,
+      Name?: string | null
+    } | null,
+    InsufficientDataHealthStatus?: string | null,
+    RoutingControlArn?: string | null,
+    EndpointType?: string | null,
+    HealthCheckSourceId?: string | null
+  } | null,
+  HealthCheckVersion?: number | null,
+  CloudWatchAlarmConfiguration?: {
+    EvaluationPeriods?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    Period?: number | null,
+    MetricName?: string | null,
+    Namespace?: string | null,
+    Statistic?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealthCheckCount
+
+`route53.getHealthCheckCount`
+
+Retrieves the number of health checks that are associated with the current Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHealthCheckCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckCount` | `number \| null` | No | The number of health checks associated with the current Amazon Web Services account. |
+
+
+
+---
+
+## getHealthCheckLastFailureReason
+
+`route53.getHealthCheckLastFailureReason`
+
+Gets the reason that a specified health check failed most recently.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHealthCheckLastFailureReason({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckId` | `string` | Yes | The ID for the health check for which you want the last failure reason. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckObservations` | `object[] \| null` | No | A list that contains one Observation element for each Amazon Route 53 health checker that is reporting a last failure reason. |
+
+<AccordionGroup>
+<Accordion title="HealthCheckObservations full type">
+
+```text
+(
+  {
+    Region?: string | null,
+    IPAddress?: string | null,
+    StatusReport?: {
+      Status?: string | null,
+      CheckedTime?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealthCheckSource
+
+`route53.getHealthCheckSource`
+
+Gets information about a specified health check source, including its status and the virtual private cloud (VPC), subnets, and security groups that it uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHealthCheckSource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSourceId` | `string` | Yes | The ID of the health check source that you want to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSource` | `object \| null` | No | A complex type that contains information about the specified health check source. |
+
+<AccordionGroup>
+<Accordion title="HealthCheckSource full type">
+
+```text
+{
+  HealthCheckSourceId?: string | null,
+  HealthCheckSourceStatus?: string | null,
+  HealthCheckSourceConfig?: {
+    VpcId?: string | null,
+    SubnetConfigurationList?: (
+      {
+        SubnetId?: string | null,
+        AvailabilityZoneId?: string | null,
+        SecurityGroupIdList?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null,
+  StatusReasonCode?: string | null,
+  StatusReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealthCheckStatus
+
+`route53.getHealthCheckStatus`
+
+Gets status of a specified health check. This API is intended for use during development to diagnose behavior. It doesn’t support production use-cases with high query rates that require immediate and actionable responses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHealthCheckStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckId` | `string` | Yes | The ID for the health check that you want the current status for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckObservations` | `object[] \| null` | No | A list that contains one HealthCheckObservation element for each Amazon Route 53 health checker that is reporting a status about the health check endp… |
+
+<AccordionGroup>
+<Accordion title="HealthCheckObservations full type">
+
+```text
+(
+  {
+    Region?: string | null,
+    IPAddress?: string | null,
+    StatusReport?: {
+      Status?: string | null,
+      CheckedTime?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHostedZone
+
+`route53.getHostedZone`
+
+Gets information about a specified hosted zone including the four name servers assigned to the hosted zone. returns the VPCs associated with the specified hosted zone and does not reflect the VPC associations by Route 53 Profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the hosted zone that you want to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZone` | `object \| null` | No | A complex type that contains general information about the specified hosted zone. |
+| `DelegationSet` | `object \| null` | No | A complex type that lists the Amazon Route 53 name servers for the specified hosted zone. |
+| `VPCs` | `object[] \| null` | No | A complex type that contains information about the VPCs that are associated with the specified hosted zone. |
+
+<AccordionGroup>
+<Accordion title="HostedZone full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  CallerReference?: string | null,
+  Config?: {
+    Comment?: string | null,
+    PrivateZone?: boolean | null,
+    HostedZoneTier?: string | null
+  } | null,
+  ResourceRecordSetCount?: number | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  Features?: {
+    AcceleratedRecoveryStatus?: string | null,
+    PublicDNSFallbackStatus?: string | null,
+    ChangeHistory?: {
+      Status?: string | null,
+      RetentionStartsAt?: string | null
+    } | null,
+    FailureReasons?: {
+      AcceleratedRecovery?: string | null
+    } | null,
+    ChangeGuardrails?: (
+      {
+        Name?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DelegationSet full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  NameServers?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VPCs full type">
+
+```text
+(
+  {
+    VPCRegion?: string | null,
+    VPCId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHostedZoneChangeBatch
+
+`route53.getHostedZoneChangeBatch`
+
+Returns one change batch from the change history of a hosted zone, including every change in the batch. Each resource record set is in the same form that ListResourceRecordSets returns. For example, the name is in lowercase and ends with a dot.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHostedZoneChangeBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the change batch. |
+| `ChangeId` | `string` | Yes | The ID of the change batch that you want to get. This is the ID that ChangeResourceRecordSets returns in ChangeInfo/Id. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeBatchSummary` | `object \| null` | No | A summary of the change batch, including who submitted it and when. |
+| `ChangeBatch` | `object \| null` | No | The changes in the change batch. Each resource record set is in the same form that ListResourceRecordSets returns. |
+
+<AccordionGroup>
+<Accordion title="ChangeBatchSummary full type">
+
+```text
+{
+  ChangeId?: string | null,
+  Operation?: string | null,
+  SubmittedAt?: string | null,
+  SubmittedBy?: string | null,
+  RequestId?: string | null,
+  Comment?: string | null,
+  ChangeCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ChangeBatch full type">
+
+```text
+{
+  Comment?: string | null,
+  Changes?: (
+    {
+      Action?: string | null,
+      ResourceRecordSet?: {
+        Name?: string | null,
+        Type?: string | null,
+        SetIdentifier?: string | null,
+        Weight?: number | null,
+        Region?: string | null,
+        GeoLocation?: {
+          ContinentCode?: string | null,
+          CountryCode?: string | null,
+          SubdivisionCode?: string | null
+        } | null,
+        Failover?: string | null,
+        MultiValueAnswer?: boolean | null,
+        TTL?: number | null,
+        ResourceRecords?: (
+          {
+            Value?: string | null
+          } | null
+        )[] | null,
+        AliasTarget?: {
+          HostedZoneId?: string | null,
+          DNSName?: string | null,
+          EvaluateTargetHealth?: boolean | null
+        } | null,
+        HealthCheckId?: string | null,
+        TrafficPolicyInstanceId?: string | null,
+        CidrRoutingConfig?: {
+          CollectionId?: string | null,
+          LocationName?: string | null
+        } | null,
+        GeoProximityLocation?: {
+          AWSRegion?: string | null,
+          LocalZoneGroup?: string | null,
+          Coordinates?: {
+            Latitude?: string | null,
+            Longitude?: string | null
+          } | null,
+          Bias?: number | null
+        } | null,
+        AZAffinity?: {
+          LocationType?: string | null,
+          LocationId?: string | null
+        } | null
+      } | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHostedZoneCount
+
+`route53.getHostedZoneCount`
+
+Retrieves the number of hosted zones that are associated with the current Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHostedZoneCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneCount` | `number \| null` | No | The total number of public and private hosted zones that are associated with the current Amazon Web Services account. |
+
+
+
+---
+
+## getHostedZoneLimit
+
+`route53.getHostedZoneLimit`
+
+Gets the specified limit for a specified hosted zone, for example, the maximum number of records that you can create in the hosted zone. For the default limit, see Limits in the Amazon Route 53 Developer Guide . To request a higher limit, open a case.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getHostedZoneLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | Yes | The limit that you want to get. Valid values include the following: MAX_RRSETS_BY_ZONE : The maximum number of records that you can create in the spec… One of: MAX_RRSETS_BY_ZONE, MAX_VPCS_ASSOCIATED_BY_ZONE. |
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want to get a limit for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `object \| null` | No | The current setting for the specified limit. For example, if you specified MAX_RRSETS_BY_ZONE for the value of Type in the request, the value of Limit… |
+| `Count` | `number \| null` | No | The current number of entities that you have created of the specified type. |
+
+<AccordionGroup>
+<Accordion title="Limit full type">
+
+```text
+{
+  Type?: string | null,
+  Value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryLoggingConfig
+
+`route53.getQueryLoggingConfig`
+
+Gets information about a specified configuration for DNS query logging. For more information about DNS query logs, see CreateQueryLoggingConfig and Logging DNS Queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getQueryLoggingConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the configuration for DNS query logging that you want to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryLoggingConfig` | `object \| null` | No | A complex type that contains information about the query logging configuration that you specified in a GetQueryLoggingConfig request. |
+
+<AccordionGroup>
+<Accordion title="QueryLoggingConfig full type">
+
+```text
+{
+  Id?: string | null,
+  HostedZoneId?: string | null,
+  CloudWatchLogsLogGroupArn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReusableDelegationSet
+
+`route53.getReusableDelegationSet`
+
+Retrieves information about a specified reusable delegation set, including the four name servers that are assigned to the delegation set.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getReusableDelegationSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the reusable delegation set that you want to get a list of name servers for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationSet` | `object \| null` | No | A complex type that contains information about the reusable delegation set. |
+
+<AccordionGroup>
+<Accordion title="DelegationSet full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  NameServers?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReusableDelegationSetLimit
+
+`route53.getReusableDelegationSetLimit`
+
+Gets the maximum number of hosted zones that you can associate with the specified reusable delegation set. For the default limit, see Limits in the Amazon Route 53 Developer Guide . To request a higher limit, open a case.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getReusableDelegationSetLimit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Type` | `string` | Yes | Specify MAX_ZONES_BY_REUSABLE_DELEGATION_SET to get the maximum number of hosted zones that you can associate with the specified reusable delegation s… One of: MAX_ZONES_BY_REUSABLE_DELEGATION_SET. |
+| `DelegationSetId` | `string` | Yes | The ID of the delegation set that you want to get the limit for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `object \| null` | No | The current setting for the limit on hosted zones that you can associate with the specified reusable delegation set. |
+| `Count` | `number \| null` | No | The current number of hosted zones that you can associate with the specified reusable delegation set. |
+
+<AccordionGroup>
+<Accordion title="Limit full type">
+
+```text
+{
+  Type?: string | null,
+  Value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficPolicy
+
+`route53.getTrafficPolicy`
+
+Gets information about a specific traffic policy version. For information about how of deleting a traffic policy affects the response from GetTrafficPolicy, see DeleteTrafficPolicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getTrafficPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy that you want to get information about. |
+| `Version` | `number` | Yes | The version number of the traffic policy that you want to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicy` | `object \| null` | No | A complex type that contains settings for the specified traffic policy. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  Version?: number | null,
+  Name?: string | null,
+  Type?: string | null,
+  Document?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficPolicyInstance
+
+`route53.getTrafficPolicyInstance`
+
+Gets information about a specified traffic policy instance. Use GetTrafficPolicyInstance with the id of new traffic policy instance to confirm that the CreateTrafficPolicyInstance or an UpdateTrafficPolicyInstance request completed successfully. For more information, see the State response element.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getTrafficPolicyInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy instance that you want to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstance` | `object \| null` | No | A complex type that contains settings for the traffic policy instance. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstance full type">
+
+```text
+{
+  Id?: string | null,
+  HostedZoneId?: string | null,
+  Name?: string | null,
+  TTL?: number | null,
+  State?: string | null,
+  Message?: string | null,
+  TrafficPolicyId?: string | null,
+  TrafficPolicyVersion?: number | null,
+  TrafficPolicyType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficPolicyInstanceCount
+
+`route53.getTrafficPolicyInstanceCount`
+
+Gets the number of traffic policy instances that are associated with the current Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.getTrafficPolicyInstanceCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstanceCount` | `number \| null` | No | The number of traffic policy instances that are associated with the current Amazon Web Services account. |
+
+
+
+---
+
+## listCidrBlocks
+
+`route53.listCidrBlocks`
+
+Returns a paginated list of location objects and their CIDR blocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listCidrBlocks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CollectionId` | `string` | Yes | The UUID of the CIDR collection. |
+| `LocationName` | `string` | No | The name of the CIDR collection location. |
+| `NextToken` | `string` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `MaxResults` | `number` | No | Maximum number of results you want returned. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `CidrBlocks` | `object[] \| null` | No | A complex type that contains information about the CIDR blocks. |
+
+<AccordionGroup>
+<Accordion title="CidrBlocks full type">
+
+```text
+(
+  {
+    CidrBlock?: string | null,
+    LocationName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCidrCollections
+
+`route53.listCidrCollections`
+
+Returns a paginated list of CIDR collections in the Amazon Web Services account (metadata only).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listCidrCollections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `MaxResults` | `number` | No | The maximum number of CIDR collections to return in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `CidrCollections` | `object[] \| null` | No | A complex type with information about the CIDR collection. |
+
+<AccordionGroup>
+<Accordion title="CidrCollections full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    Id?: string | null,
+    Name?: string | null,
+    Version?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCidrLocations
+
+`route53.listCidrLocations`
+
+Returns a paginated list of CIDR locations for the given collection (metadata only, does not include CIDR blocks).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listCidrLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CollectionId` | `string` | Yes | The CIDR collection ID. |
+| `NextToken` | `string` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `MaxResults` | `number` | No | The maximum number of CIDR collection locations to return in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | An opaque pagination token to indicate where the service is to begin enumerating results. |
+| `CidrLocations` | `object[] \| null` | No | A complex type that contains information about the list of CIDR locations. |
+
+<AccordionGroup>
+<Accordion title="CidrLocations full type">
+
+```text
+(
+  {
+    LocationName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGeoLocations
+
+`route53.listGeoLocations`
+
+Retrieves a list of supported geographic locations. Countries are listed first, and continents are listed last. If Amazon Route 53 supports subdivisions for a country (for example, states or provinces), the subdivisions for that country are listed in alphabetical order immediately after the correspo…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listGeoLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartContinentCode` | `string` | No | The code for the continent with which you want to start listing locations that Amazon Route 53 supports for geolocation. |
+| `StartCountryCode` | `string` | No | The code for the country with which you want to start listing locations that Amazon Route 53 supports for geolocation. |
+| `StartSubdivisionCode` | `string` | No | The code for the state of the United States with which you want to start listing locations that Amazon Route 53 supports for geolocation. |
+| `MaxItems` | `number` | No | (Optional) The maximum number of geolocations to be included in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GeoLocationDetailsList` | `object[] \| null` | No | A complex type that contains one GeoLocationDetails element for each location that Amazon Route 53 supports for geolocation. |
+| `IsTruncated` | `boolean \| null` | No | A value that indicates whether more locations remain to be listed after the last location in this response. If so, the value of IsTruncated is true. |
+| `NextContinentCode` | `string \| null` | No | If IsTruncated is true, you can make a follow-up request to display more locations. |
+| `NextCountryCode` | `string \| null` | No | If IsTruncated is true, you can make a follow-up request to display more locations. |
+| `NextSubdivisionCode` | `string \| null` | No | If IsTruncated is true, you can make a follow-up request to display more locations. |
+| `MaxItems` | `number \| null` | No | The value that you specified for MaxItems in the request. |
+
+<AccordionGroup>
+<Accordion title="GeoLocationDetailsList full type">
+
+```text
+(
+  {
+    ContinentCode?: string | null,
+    ContinentName?: string | null,
+    CountryCode?: string | null,
+    CountryName?: string | null,
+    SubdivisionCode?: string | null,
+    SubdivisionName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHealthChecks
+
+`route53.listHealthChecks`
+
+Retrieve a list of the health checks that are associated with the current Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHealthChecks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more health checks. |
+| `MaxItems` | `number` | No | The maximum number of health checks that you want ListHealthChecks to return in response to the current request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthChecks` | `object[] \| null` | No | A complex type that contains one HealthCheck element for each health check that is associated with the current Amazon Web Services account. |
+| `Marker` | `string \| null` | No | For the second and subsequent calls to ListHealthChecks, Marker is the value that you specified for the marker parameter in the previous request. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more health checks to be listed. |
+| `NextMarker` | `string \| null` | No | If IsTruncated is true, the value of NextMarker identifies the first health check that Amazon Route 53 returns if you submit another ListHealthChecks… |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the call to ListHealthChecks that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="HealthChecks full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    CallerReference?: string | null,
+    LinkedService?: {
+      ServicePrincipal?: string | null,
+      Description?: string | null
+    } | null,
+    HealthCheckConfig?: {
+      IPAddress?: string | null,
+      Port?: number | null,
+      Type?: string | null,
+      ResourcePath?: string | null,
+      FullyQualifiedDomainName?: string | null,
+      SearchString?: string | null,
+      RequestInterval?: number | null,
+      FailureThreshold?: number | null,
+      MeasureLatency?: boolean | null,
+      Inverted?: boolean | null,
+      Disabled?: boolean | null,
+      HealthThreshold?: number | null,
+      ChildHealthChecks?: (string | null)[] | null,
+      EnableSNI?: boolean | null,
+      Regions?: (string | null)[] | null,
+      AlarmIdentifier?: {
+        Region?: string | null,
+        Name?: string | null
+      } | null,
+      InsufficientDataHealthStatus?: string | null,
+      RoutingControlArn?: string | null,
+      EndpointType?: string | null,
+      HealthCheckSourceId?: string | null
+    } | null,
+    HealthCheckVersion?: number | null,
+    CloudWatchAlarmConfiguration?: {
+      EvaluationPeriods?: number | null,
+      Threshold?: number | null,
+      ComparisonOperator?: string | null,
+      Period?: number | null,
+      MetricName?: string | null,
+      Namespace?: string | null,
+      Statistic?: string | null,
+      Dimensions?: (
+        {
+          Name?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHealthChecksBySource
+
+`route53.listHealthChecksBySource`
+
+Retrieves a list of the health checks that use a specified health check source. Results are paginated. If IsTruncated is true, specify the NextMarker value for marker to get more results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHealthChecksBySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSourceId` | `string` | Yes | The ID of the health check source whose health checks you want to list. |
+| `Marker` | `string` | No | The NextMarker value from the previous response, if the value of IsTruncated was true. Specify it to get the next group of health checks. |
+| `MaxItems` | `number` | No | The maximum number of health checks that you want ListHealthChecksBySource to return. Route 53 returns a maximum of 1000 health checks. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthChecks` | `object[] \| null` | No | A complex type that contains one HealthCheck element for each health check that uses the specified health check source. |
+| `Marker` | `string \| null` | No | The value that you specified for the marker parameter in the call to ListHealthChecksBySource that produced the current response. |
+| `IsTruncated` | `boolean \| null` | No | Specifies whether there are more health checks to list. If the value is true, specify the NextMarker value for marker to get the next group of health… |
+| `NextMarker` | `string \| null` | No | The identifier of the first health check in the next group of health checks. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the call to ListHealthChecksBySource that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="HealthChecks full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    CallerReference?: string | null,
+    LinkedService?: {
+      ServicePrincipal?: string | null,
+      Description?: string | null
+    } | null,
+    HealthCheckConfig?: {
+      IPAddress?: string | null,
+      Port?: number | null,
+      Type?: string | null,
+      ResourcePath?: string | null,
+      FullyQualifiedDomainName?: string | null,
+      SearchString?: string | null,
+      RequestInterval?: number | null,
+      FailureThreshold?: number | null,
+      MeasureLatency?: boolean | null,
+      Inverted?: boolean | null,
+      Disabled?: boolean | null,
+      HealthThreshold?: number | null,
+      ChildHealthChecks?: (string | null)[] | null,
+      EnableSNI?: boolean | null,
+      Regions?: (string | null)[] | null,
+      AlarmIdentifier?: {
+        Region?: string | null,
+        Name?: string | null
+      } | null,
+      InsufficientDataHealthStatus?: string | null,
+      RoutingControlArn?: string | null,
+      EndpointType?: string | null,
+      HealthCheckSourceId?: string | null
+    } | null,
+    HealthCheckVersion?: number | null,
+    CloudWatchAlarmConfiguration?: {
+      EvaluationPeriods?: number | null,
+      Threshold?: number | null,
+      ComparisonOperator?: string | null,
+      Period?: number | null,
+      MetricName?: string | null,
+      Namespace?: string | null,
+      Statistic?: string | null,
+      Dimensions?: (
+        {
+          Name?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHealthCheckSources
+
+`route53.listHealthCheckSources`
+
+Retrieves a list of the health check sources that are associated with the current Amazon Web Services account. Results are paginated. To get more results, specify the NextToken value from the previous response for NextToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHealthCheckSources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The NextToken value from the previous response, if it included one. Specify it to get the next group of health check sources. |
+| `MaxResults` | `number` | No | The maximum number of health check sources that you want ListHealthCheckSources to return. Route 53 returns a maximum of 100 health check sources. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckSources` | `object[] \| null` | No | A complex type that contains one HealthCheckSource element for each health check source that is associated with the current Amazon Web Services accoun… |
+| `NextToken` | `string \| null` | No | A pagination token. If there are more health check sources to list, specify this value for NextToken in the next request. |
+
+<AccordionGroup>
+<Accordion title="HealthCheckSources full type">
+
+```text
+(
+  {
+    HealthCheckSourceId?: string | null,
+    HealthCheckSourceStatus?: string | null,
+    HealthCheckSourceConfig?: {
+      VpcId?: string | null,
+      SubnetConfigurationList?: (
+        {
+          SubnetId?: string | null,
+          AvailabilityZoneId?: string | null,
+          SecurityGroupIdList?: (string | null)[] | null
+        } | null
+      )[] | null
+    } | null,
+    StatusReasonCode?: string | null,
+    StatusReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostedZoneChangeBatches
+
+`route53.listHostedZoneChangeBatches`
+
+Lists the change batches in an Amazon Route 53 hosted zone. For each change batch, the response contains its change ID, the operation that submitted it, and when and by whom it was submitted. It also contains the request ID, the comment if there is one, and the number of changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHostedZoneChangeBatches({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want to list change batches for. |
+| `SubmittedAfter` | `string` | No | The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. |
+| `SubmittedBefore` | `string` | No | The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. |
+| `StartAfterChangeId` | `string` | No | Returns the change batches after the specified change batch, not including it. |
+| `SortOrder` | `string` | No | The order in which you want Route 53 to return change batches. Valid values: DESCENDING – Newest first. This is the default. ASCENDING – Oldest first. One of: ASCENDING, DESCENDING. |
+| `MaxResults` | `number` | No | The maximum number of change batches that you want Route 53 to return in this response. Specify a value from 1 to 1,000. |
+| `NextToken` | `string` | No | If the response to a previous ListHostedZoneChangeBatches request included a NextToken element, specify that value here to get the next page of result… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ChangeBatchSummaries` | `object[] \| null` | No | A summary of each change batch on this page of results. The list is empty if there are no change batches in the range that you specified. |
+| `NextToken` | `string \| null` | No | If there might be more change batches to list, a token that you can specify in the NextToken parameter of another request to get the next page of resu… |
+
+<AccordionGroup>
+<Accordion title="ChangeBatchSummaries full type">
+
+```text
+(
+  {
+    ChangeId?: string | null,
+    Operation?: string | null,
+    SubmittedAt?: string | null,
+    SubmittedBy?: string | null,
+    RequestId?: string | null,
+    Comment?: string | null,
+    ChangeCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostedZones
+
+`route53.listHostedZones`
+
+Retrieves a list of the public and private hosted zones that are associated with the current Amazon Web Services account. The response includes a HostedZones child element for each hosted zone. Amazon Route 53 returns a maximum of 100 items in each response.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHostedZones({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more hosted zones. |
+| `MaxItems` | `number` | No | (Optional) The maximum number of hosted zones that you want Amazon Route 53 to return. |
+| `DelegationSetId` | `string` | No | If you're using reusable delegation sets and you want to list all of the hosted zones that are associated with a reusable delegation set, specify the… |
+| `HostedZoneType` | `string` | No | (Optional) Specifies if the hosted zone is private. One of: PrivateHostedZone. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZones` | `object[] \| null` | No | A complex type that contains general information about the hosted zone. |
+| `Marker` | `string \| null` | No | For the second and subsequent calls to ListHostedZones, Marker is the value that you specified for the marker parameter in the request that produced t… |
+| `IsTruncated` | `boolean \| null` | No | A flag indicating whether there are more hosted zones to be listed. |
+| `NextMarker` | `string \| null` | No | If IsTruncated is true, the value of NextMarker identifies the first hosted zone in the next group of hosted zones. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the call to ListHostedZones that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="HostedZones full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    CallerReference?: string | null,
+    Config?: {
+      Comment?: string | null,
+      PrivateZone?: boolean | null,
+      HostedZoneTier?: string | null
+    } | null,
+    ResourceRecordSetCount?: number | null,
+    LinkedService?: {
+      ServicePrincipal?: string | null,
+      Description?: string | null
+    } | null,
+    Features?: {
+      AcceleratedRecoveryStatus?: string | null,
+      PublicDNSFallbackStatus?: string | null,
+      ChangeHistory?: {
+        Status?: string | null,
+        RetentionStartsAt?: string | null
+      } | null,
+      FailureReasons?: {
+        AcceleratedRecovery?: string | null
+      } | null,
+      ChangeGuardrails?: (
+        {
+          Name?: string | null,
+          Status?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostedZonesByName
+
+`route53.listHostedZonesByName`
+
+Retrieves a list of your hosted zones in lexicographic order. The response includes a HostedZones child element for each hosted zone created by the current Amazon Web Services account. ListHostedZonesByName sorts hosted zones by name with the labels reversed. For example: com.example.www.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHostedZonesByName({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DNSName` | `string` | No | (Optional) For your first request to ListHostedZonesByName, include the dnsname parameter only if you want to specify the name of the first hosted zon… |
+| `HostedZoneId` | `string` | No | (Optional) For your first request to ListHostedZonesByName, do not include the hostedzoneid parameter. |
+| `MaxItems` | `number` | No | The maximum number of hosted zones to be included in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZones` | `object[] \| null` | No | A complex type that contains general information about the hosted zone. |
+| `DNSName` | `string \| null` | No | For the second and subsequent calls to ListHostedZonesByName, DNSName is the value that you specified for the dnsname parameter in the request that pr… |
+| `HostedZoneId` | `string \| null` | No | The ID that Amazon Route 53 assigned to the hosted zone when you created it. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more hosted zones to be listed. |
+| `NextDNSName` | `string \| null` | No | If IsTruncated is true, the value of NextDNSName is the name of the first hosted zone in the next group of maxitems hosted zones. |
+| `NextHostedZoneId` | `string \| null` | No | If IsTruncated is true, the value of NextHostedZoneId identifies the first hosted zone in the next group of maxitems hosted zones. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the call to ListHostedZonesByName that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="HostedZones full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    CallerReference?: string | null,
+    Config?: {
+      Comment?: string | null,
+      PrivateZone?: boolean | null,
+      HostedZoneTier?: string | null
+    } | null,
+    ResourceRecordSetCount?: number | null,
+    LinkedService?: {
+      ServicePrincipal?: string | null,
+      Description?: string | null
+    } | null,
+    Features?: {
+      AcceleratedRecoveryStatus?: string | null,
+      PublicDNSFallbackStatus?: string | null,
+      ChangeHistory?: {
+        Status?: string | null,
+        RetentionStartsAt?: string | null
+      } | null,
+      FailureReasons?: {
+        AcceleratedRecovery?: string | null
+      } | null,
+      ChangeGuardrails?: (
+        {
+          Name?: string | null,
+          Status?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostedZonesByVPC
+
+`route53.listHostedZonesByVPC`
+
+Lists all the private hosted zones that a specified VPC is associated with, regardless of which Amazon Web Services account or Amazon Web Services service owns the hosted zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listHostedZonesByVPC({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VPCId` | `string` | Yes | The ID of the Amazon VPC that you want to list hosted zones for. |
+| `VPCRegion` | `string` | Yes | For the Amazon VPC that you specified for VPCId, the Amazon Web Services Region that you created the VPC in. One of: us-east-1, us-east-2, us-west-1, us-west-2, eu-west-1, eu-west-2, eu-west-3, eu-central-1, eu-central-2, ap-east-1, me-south-1, us-gov-west-1, us-gov-east-1, us-iso-east-1, us-iso-west-1, us-isob-east-1, me-central-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-south-1, ap-south-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, eu-north-1, sa-east-1, ca-central-1, cn-north-1, cn-northwest-1, af-south-1, eu-south-1, eu-south-2, ap-southeast-4, il-central-1, ca-west-1, ap-southeast-5, mx-central-1, us-isof-south-1, us-isof-east-1, … (46 values). |
+| `MaxItems` | `number` | No | (Optional) The maximum number of hosted zones that you want Amazon Route 53 to return. |
+| `NextToken` | `string` | No | If the previous response included a NextToken element, the specified VPC is associated with more hosted zones. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneSummaries` | `object[] \| null` | No | A list that contains one HostedZoneSummary element for each hosted zone that the specified Amazon VPC is associated with. |
+| `MaxItems` | `number \| null` | No | The value that you specified for MaxItems in the most recent ListHostedZonesByVPC request. |
+| `NextToken` | `string \| null` | No | The value that you will use for NextToken in the next ListHostedZonesByVPC request. |
+
+<AccordionGroup>
+<Accordion title="HostedZoneSummaries full type">
+
+```text
+(
+  {
+    HostedZoneId?: string | null,
+    Name?: string | null,
+    Owner?: {
+      OwningAccount?: string | null,
+      OwningService?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueryLoggingConfigs
+
+`route53.listQueryLoggingConfigs`
+
+Lists the configurations for DNS query logging that are associated with the current Amazon Web Services account or the configuration that is associated with a specified hosted zone. For more information about DNS query logs, see CreateQueryLoggingConfig.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listQueryLoggingConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | No | (Optional) If you want to list the query logging configuration that is associated with a hosted zone, specify the ID in HostedZoneId. |
+| `NextToken` | `string` | No | (Optional) If the current Amazon Web Services account has more than MaxResults query logging configurations, use NextToken to get the second and subse… |
+| `MaxResults` | `number` | No | (Optional) The maximum number of query logging configurations that you want Amazon Route 53 to return in response to the current request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryLoggingConfigs` | `object[] \| null` | No | An array that contains one QueryLoggingConfig element for each configuration for DNS query logging that is associated with the current Amazon Web Serv… |
+| `NextToken` | `string \| null` | No | If a response includes the last of the query logging configurations that are associated with the current Amazon Web Services account, NextToken doesn'… |
+
+<AccordionGroup>
+<Accordion title="QueryLoggingConfigs full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    HostedZoneId?: string | null,
+    CloudWatchLogsLogGroupArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceRecordSetChanges
+
+`route53.listResourceRecordSetChanges`
+
+Lists the individual changes in the change history of a hosted zone. Each entry is one change, with the full resource record set that the change wrote or deleted. To list only the changes to the resource record sets that have a specific name and type, specify RecordName and RecordType.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listResourceRecordSetChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want to list changes for. |
+| `RecordName` | `string` | No | The name of the resource record sets that you want to list changes for, for example, www.example.com. |
+| `RecordType` | `string` | No | The DNS record type of the resource record sets that you want to list changes for. If you specify RecordType, you must also specify RecordName. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `SubmittedAfter` | `string` | No | The start of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-01T00:00:00Z or 2026-12-01T05:30:00.123+05:30. |
+| `SubmittedBefore` | `string` | No | The end of the time range, in ISO 8601 format with a UTC offset, for example 2026-12-02T00:00:00Z or 2026-12-02T05:30:00.123+05:30. |
+| `SortOrder` | `string` | No | The order in which you want Route 53 to return changes. Valid values: DESCENDING – Newest first. This is the default. ASCENDING – Oldest first. One of: ASCENDING, DESCENDING. |
+| `MaxResults` | `number` | No | The maximum number of changes that you want Route 53 to return in this response. Specify a value from 1 to 100. |
+| `NextToken` | `string` | No | If the response to a previous ListResourceRecordSetChanges request included a NextToken element, specify that value here to get the next page of resul… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceRecordSetChanges` | `object[] \| null` | No | The changes on this page of results. The list is empty if there are no changes that match the request. |
+| `NextToken` | `string \| null` | No | If there might be more changes to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. |
+
+<AccordionGroup>
+<Accordion title="ResourceRecordSetChanges full type">
+
+```text
+(
+  {
+    ChangeId?: string | null,
+    Operation?: string | null,
+    SubmittedAt?: string | null,
+    SubmittedBy?: string | null,
+    RequestId?: string | null,
+    Action?: string | null,
+    ResourceRecordSet?: {
+      Name?: string | null,
+      Type?: string | null,
+      SetIdentifier?: string | null,
+      Weight?: number | null,
+      Region?: string | null,
+      GeoLocation?: {
+        ContinentCode?: string | null,
+        CountryCode?: string | null,
+        SubdivisionCode?: string | null
+      } | null,
+      Failover?: string | null,
+      MultiValueAnswer?: boolean | null,
+      TTL?: number | null,
+      ResourceRecords?: (
+        {
+          Value?: string | null
+        } | null
+      )[] | null,
+      AliasTarget?: {
+        HostedZoneId?: string | null,
+        DNSName?: string | null,
+        EvaluateTargetHealth?: boolean | null
+      } | null,
+      HealthCheckId?: string | null,
+      TrafficPolicyInstanceId?: string | null,
+      CidrRoutingConfig?: {
+        CollectionId?: string | null,
+        LocationName?: string | null
+      } | null,
+      GeoProximityLocation?: {
+        AWSRegion?: string | null,
+        LocalZoneGroup?: string | null,
+        Coordinates?: {
+          Latitude?: string | null,
+          Longitude?: string | null
+        } | null,
+        Bias?: number | null
+      } | null,
+      AZAffinity?: {
+        LocationType?: string | null,
+        LocationId?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceRecordSetProtections
+
+`route53.listResourceRecordSetProtections`
+
+Lists the resource record set protections in a hosted zone. We recommend using pagination to ensure that the operation returns quickly and successfully. If the response includes a NextToken element, there are more protections to list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listResourceRecordSetProtections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the protections that you want to list. |
+| `StartRecordName` | `string` | No | The first resource record set name that you want Route 53 to list protections for. |
+| `StartRecordType` | `string` | No | The first resource record set type, within the name specified by StartRecordName, that you want Route 53 to list protections for. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `MaxResults` | `number` | No | The maximum number of protections that you want Route 53 to return in this response. |
+| `NextToken` | `string` | No | If the response to a previous ListResourceRecordSetProtections request included a NextToken element, specify that value here to get the next page of r… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceRecordSetProtections` | `object[] \| null` | No | The protections in the hosted zone. The list is empty if the hosted zone has no protections. |
+| `NextToken` | `string \| null` | No | If there are more protections to list, a token that you can specify in the NextToken parameter of another request to get the next page of results. |
+
+<AccordionGroup>
+<Accordion title="ResourceRecordSetProtections full type">
+
+```text
+(
+  {
+    RecordName?: string | null,
+    RecordType?: string | null,
+    Comment?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceRecordSets
+
+`route53.listResourceRecordSets`
+
+Lists the resource record sets in a specified hosted zone. ListResourceRecordSets returns up to 300 resource record sets at a time in ASCII order, beginning at a position specified by the name and type elements.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listResourceRecordSets({ HostedZoneId: 'Z0123456789ABCDEFGHIJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that contains the resource record sets that you want to list. |
+| `StartRecordName` | `string` | No | The first name in the lexicographic ordering of resource record sets that you want to list. |
+| `StartRecordType` | `string` | No | The type of resource record set to begin the record listing from. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `StartRecordIdentifier` | `string` | No | Resource record sets that have a routing policy other than simple: If results were truncated for a given DNS name and type, specify the value of NextR… |
+| `MaxItems` | `number` | No | (Optional) The maximum number of resource records sets to include in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceRecordSets` | `object[] \| null` | No | Information about multiple resource record sets. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether more resource record sets remain to be listed. |
+| `NextRecordName` | `string \| null` | No | If the results were truncated, the name of the next record in the list. This element is present only if IsTruncated is true. |
+| `NextRecordType` | `string \| null` | No | If the results were truncated, the type of the next record in the list. This element is present only if IsTruncated is true. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `NextRecordIdentifier` | `string \| null` | No | Resource record sets that have a routing policy other than simple: If results were truncated for a given DNS name and type, the value of SetIdentifier… |
+| `MaxItems` | `number \| null` | No | The maximum number of records you requested. |
+
+<AccordionGroup>
+<Accordion title="ResourceRecordSets full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Type?: string | null,
+    SetIdentifier?: string | null,
+    Weight?: number | null,
+    Region?: string | null,
+    GeoLocation?: {
+      ContinentCode?: string | null,
+      CountryCode?: string | null,
+      SubdivisionCode?: string | null
+    } | null,
+    Failover?: string | null,
+    MultiValueAnswer?: boolean | null,
+    TTL?: number | null,
+    ResourceRecords?: (
+      {
+        Value?: string | null
+      } | null
+    )[] | null,
+    AliasTarget?: {
+      HostedZoneId?: string | null,
+      DNSName?: string | null,
+      EvaluateTargetHealth?: boolean | null
+    } | null,
+    HealthCheckId?: string | null,
+    TrafficPolicyInstanceId?: string | null,
+    CidrRoutingConfig?: {
+      CollectionId?: string | null,
+      LocationName?: string | null
+    } | null,
+    GeoProximityLocation?: {
+      AWSRegion?: string | null,
+      LocalZoneGroup?: string | null,
+      Coordinates?: {
+        Latitude?: string | null,
+        Longitude?: string | null
+      } | null,
+      Bias?: number | null
+    } | null,
+    AZAffinity?: {
+      LocationType?: string | null,
+      LocationId?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReusableDelegationSets
+
+`route53.listReusableDelegationSets`
+
+Retrieves a list of the reusable delegation sets that are associated with the current Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listReusableDelegationSets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more reusable delegation sets. |
+| `MaxItems` | `number` | No | The number of reusable delegation sets that you want Amazon Route 53 to return in the response to this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationSets` | `object[] \| null` | No | A complex type that contains one DelegationSet element for each reusable delegation set that was created by the current Amazon Web Services account. |
+| `Marker` | `string \| null` | No | For the second and subsequent calls to ListReusableDelegationSets, Marker is the value that you specified for the marker parameter in the request that… |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more reusable delegation sets to be listed. |
+| `NextMarker` | `string \| null` | No | If IsTruncated is true, the value of NextMarker identifies the next reusable delegation set that Amazon Route 53 will return if you submit another Lis… |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the call to ListReusableDelegationSets that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="DelegationSets full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    CallerReference?: string | null,
+    NameServers?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`route53.listTagsForResource`
+
+Lists tags for one health check or hosted zone. For information about using tags for cost allocation, see Using Cost Allocation Tags in the Billing and Cost Management User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceType` | `string` | Yes | The type of the resource. The resource type for health checks is healthcheck. The resource type for health check sources is healthchecksource. One of: healthcheck, hostedzone, healthchecksource. |
+| `ResourceId` | `string` | Yes | The ID of the resource for which you want to retrieve tags. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceTagSet` | `object \| null` | No | A ResourceTagSet containing tags associated with the specified resource. |
+
+<AccordionGroup>
+<Accordion title="ResourceTagSet full type">
+
+```text
+{
+  ResourceType?: string | null,
+  ResourceId?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResources
+
+`route53.listTagsForResources`
+
+Lists tags for up to 10 health checks or hosted zones. For information about using tags for cost allocation, see Using Cost Allocation Tags in the Billing and Cost Management User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTagsForResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceType` | `string` | Yes | The type of the resources. The resource type for health checks is healthcheck. The resource type for health check sources is healthchecksource. One of: healthcheck, hostedzone, healthchecksource. |
+| `ResourceIds` | `string[]` | Yes | A complex type that contains the ResourceId element for each resource for which you want to get a list of tags. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceTagSets` | `object[] \| null` | No | A list of ResourceTagSets containing tags associated with the specified resources. |
+
+<AccordionGroup>
+<Accordion title="ResourceTagSets full type">
+
+```text
+(
+  {
+    ResourceType?: string | null,
+    ResourceId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrafficPolicies
+
+`route53.listTrafficPolicies`
+
+Gets information about the latest version for every traffic policy that is associated with the current Amazon Web Services account. Policies are listed in the order that they were created in.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTrafficPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyIdMarker` | `string` | No | (Conditional) For your first request to ListTrafficPolicies, don't include the TrafficPolicyIdMarker parameter. |
+| `MaxItems` | `number` | No | (Optional) The maximum number of traffic policies that you want Amazon Route 53 to return in response to this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicySummaries` | `object[] \| null` | No | A list that contains one TrafficPolicySummary element for each traffic policy that was created by the current Amazon Web Services account. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more traffic policies to be listed. |
+| `TrafficPolicyIdMarker` | `string \| null` | No | If the value of IsTruncated is true, TrafficPolicyIdMarker is the ID of the first traffic policy in the next group of MaxItems traffic policies. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the MaxItems parameter in the ListTrafficPolicies request that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicySummaries full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Name?: string | null,
+    Type?: string | null,
+    LatestVersion?: number | null,
+    TrafficPolicyCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrafficPolicyInstances
+
+`route53.listTrafficPolicyInstances`
+
+Gets information about the traffic policy instances that you created by using the current Amazon Web Services account. After you submit an UpdateTrafficPolicyInstance request, there's a brief delay while Amazon Route 53 creates the resource record sets that are specified in the traffic policy defini…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTrafficPolicyInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneIdMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. |
+| `TrafficPolicyInstanceNameMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. |
+| `TrafficPolicyInstanceTypeMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `MaxItems` | `number` | No | The maximum number of traffic policy instances that you want Amazon Route 53 to return in response to a ListTrafficPolicyInstances request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstances` | `object[] \| null` | No | A list that contains one TrafficPolicyInstance element for each traffic policy instance that matches the elements in the request. |
+| `HostedZoneIdMarker` | `string \| null` | No | If IsTruncated is true, HostedZoneIdMarker is the ID of the hosted zone of the first traffic policy instance that Route 53 will return if you submit a… |
+| `TrafficPolicyInstanceNameMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceNameMarker is the name of the first traffic policy instance that Route 53 will return if you submit anoth… |
+| `TrafficPolicyInstanceTypeMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceTypeMarker is the DNS type of the resource record sets that are associated with the first traffic policy… One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more traffic policy instances to be listed. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the MaxItems parameter in the call to ListTrafficPolicyInstances that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstances full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    HostedZoneId?: string | null,
+    Name?: string | null,
+    TTL?: number | null,
+    State?: string | null,
+    Message?: string | null,
+    TrafficPolicyId?: string | null,
+    TrafficPolicyVersion?: number | null,
+    TrafficPolicyType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrafficPolicyInstancesByHostedZone
+
+`route53.listTrafficPolicyInstancesByHostedZone`
+
+Gets information about the traffic policy instances that you created in a specified hosted zone. After you submit a CreateTrafficPolicyInstance or an UpdateTrafficPolicyInstance request, there's a brief delay while Amazon Route 53 creates the resource record sets that are specified in the traffic po…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTrafficPolicyInstancesByHostedZone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want to list traffic policy instances for. |
+| `TrafficPolicyInstanceNameMarker` | `string` | No | If the value of IsTruncated in the previous response is true, you have more traffic policy instances. |
+| `TrafficPolicyInstanceTypeMarker` | `string` | No | If the value of IsTruncated in the previous response is true, you have more traffic policy instances. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `MaxItems` | `number` | No | The maximum number of traffic policy instances to be included in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstances` | `object[] \| null` | No | A list that contains one TrafficPolicyInstance element for each traffic policy instance that matches the elements in the request. |
+| `TrafficPolicyInstanceNameMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceNameMarker is the name of the first traffic policy instance in the next group of traffic policy instances… |
+| `TrafficPolicyInstanceTypeMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceTypeMarker is the DNS type of the resource record sets that are associated with the first traffic policy… One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more traffic policy instances to be listed. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the MaxItems parameter in the ListTrafficPolicyInstancesByHostedZone request that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstances full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    HostedZoneId?: string | null,
+    Name?: string | null,
+    TTL?: number | null,
+    State?: string | null,
+    Message?: string | null,
+    TrafficPolicyId?: string | null,
+    TrafficPolicyVersion?: number | null,
+    TrafficPolicyType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrafficPolicyInstancesByPolicy
+
+`route53.listTrafficPolicyInstancesByPolicy`
+
+Gets information about the traffic policy instances that you created by using a specify traffic policy version. After you submit a CreateTrafficPolicyInstance or an UpdateTrafficPolicyInstance request, there's a brief delay while Amazon Route 53 creates the resource record sets that are specified in…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTrafficPolicyInstancesByPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyId` | `string` | Yes | The ID of the traffic policy for which you want to list traffic policy instances. |
+| `TrafficPolicyVersion` | `number` | Yes | The version of the traffic policy for which you want to list traffic policy instances. |
+| `HostedZoneIdMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. |
+| `TrafficPolicyInstanceNameMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. |
+| `TrafficPolicyInstanceTypeMarker` | `string` | No | If the value of IsTruncated in the previous response was true, you have more traffic policy instances. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `MaxItems` | `number` | No | The maximum number of traffic policy instances to be included in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstances` | `object[] \| null` | No | A list that contains one TrafficPolicyInstance element for each traffic policy instance that matches the elements in the request. |
+| `HostedZoneIdMarker` | `string \| null` | No | If IsTruncated is true, HostedZoneIdMarker is the ID of the hosted zone of the first traffic policy instance in the next group of traffic policy insta… |
+| `TrafficPolicyInstanceNameMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceNameMarker is the name of the first traffic policy instance in the next group of MaxItems traffic policy… |
+| `TrafficPolicyInstanceTypeMarker` | `string \| null` | No | If IsTruncated is true, TrafficPolicyInstanceTypeMarker is the DNS type of the resource record sets that are associated with the first traffic policy… One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more traffic policy instances to be listed. |
+| `MaxItems` | `number \| null` | No | The value that you specified for the MaxItems parameter in the call to ListTrafficPolicyInstancesByPolicy that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstances full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    HostedZoneId?: string | null,
+    Name?: string | null,
+    TTL?: number | null,
+    State?: string | null,
+    Message?: string | null,
+    TrafficPolicyId?: string | null,
+    TrafficPolicyVersion?: number | null,
+    TrafficPolicyType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrafficPolicyVersions
+
+`route53.listTrafficPolicyVersions`
+
+Gets information about all of the versions for a specified traffic policy. Traffic policy versions are listed in numerical order by VersionNumber.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listTrafficPolicyVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Specify the value of Id of the traffic policy for which you want to list all versions. |
+| `TrafficPolicyVersionMarker` | `string` | No | For your first request to ListTrafficPolicyVersions, don't include the TrafficPolicyVersionMarker parameter. |
+| `MaxItems` | `number` | No | The maximum number of traffic policy versions that you want Amazon Route 53 to include in the response body for this request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicies` | `object[] \| null` | No | A list that contains one TrafficPolicy element for each traffic policy version that is associated with the specified traffic policy. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more traffic policies to be listed. |
+| `TrafficPolicyVersionMarker` | `string \| null` | No | If IsTruncated is true, the value of TrafficPolicyVersionMarker identifies the first traffic policy that Amazon Route 53 will return if you submit ano… |
+| `MaxItems` | `number \| null` | No | The value that you specified for the maxitems parameter in the ListTrafficPolicyVersions request that produced the current response. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicies full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Version?: number | null,
+    Name?: string | null,
+    Type?: string | null,
+    Document?: string | null,
+    Comment?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVPCAssociationAuthorizations
+
+`route53.listVPCAssociationAuthorizations`
+
+Gets a list of the VPCs that were created by other accounts and that can be associated with a specified hosted zone because you've submitted one or more CreateVPCAssociationAuthorization requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.listVPCAssociationAuthorizations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone for which you want a list of VPCs that can be associated with the hosted zone. |
+| `NextToken` | `string` | No | Optional : If a response includes a NextToken element, there are more VPCs that can be associated with the specified hosted zone. |
+| `MaxResults` | `number` | No | Optional : An integer that specifies the maximum number of VPCs that you want Amazon Route 53 to return. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string \| null` | No | The ID of the hosted zone that you can associate the listed VPCs with. |
+| `NextToken` | `string \| null` | No | When the response includes a NextToken element, there are more VPCs that can be associated with the specified hosted zone. |
+| `VPCs` | `object[] \| null` | No | The list of VPCs that are authorized to be associated with the specified hosted zone. |
+
+<AccordionGroup>
+<Accordion title="VPCs full type">
+
+```text
+(
+  {
+    VPCRegion?: string | null,
+    VPCId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testDNSAnswer
+
+`route53.testDNSAnswer`
+
+Gets the value that Amazon Route 53 returns in response to a DNS request for a specified record name and type. You can optionally specify the IP address of a DNS resolver, an EDNS0 client subnet IP address, and a subnet mask. This call only supports querying public hosted zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.route53.testDNSAnswer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone that you want Amazon Route 53 to simulate a query for. |
+| `RecordName` | `string` | Yes | The name of the resource record set that you want Amazon Route 53 to simulate a query for. |
+| `RecordType` | `string` | Yes | The type of the resource record set. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `ResolverIP` | `string` | No | If you want to simulate a request from a specific DNS resolver, specify the IP address for that resolver. |
+| `EDNS0ClientSubnetIP` | `string` | No | If the resolver that you specified for resolverip supports EDNS0, specify the IPv4 or IPv6 address of a client in the applicable location, for example… |
+| `EDNS0ClientSubnetMask` | `string` | No | If you specify an IP address for edns0clientsubnetip, you can optionally specify the number of bits of the IP address that you want the checking tool… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Nameserver` | `string \| null` | No | The Amazon Route 53 name server used to respond to the request. |
+| `RecordName` | `string \| null` | No | The name of the resource record set that you submitted a request for. |
+| `RecordType` | `string \| null` | No | The type of the resource record set that you submitted a request for. One of: SOA, A, TXT, NS, CNAME, MX, NAPTR, PTR, SRV, SPF, AAAA, CAA, DS, TLSA, SSHFP, SVCB, HTTPS. |
+| `RecordData` | `(string \| null)[] \| null` | No | A list that contains values that Amazon Route 53 returned for this resource record set. |
+| `ResponseCode` | `string \| null` | No | A code that indicates whether the request is valid or not. The most common response code is NOERROR, meaning that the request is valid. |
+| `Protocol` | `string \| null` | No | The protocol that Amazon Route 53 used to respond to the request, either UDP or TCP. |
+
+
+
+---
+
+## updateHealthCheck
+
+`route53.updateHealthCheck`
+
+Updates an existing health check. Note that some values can't be updated. For more information about updating health checks, see Creating, Updating, and Deleting Health Checks in the Amazon Route 53 Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.updateHealthCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheckId` | `string` | Yes | The ID for the health check for which you want detailed information. |
+| `HealthCheckVersion` | `number` | No | A sequential counter that Amazon Route 53 sets to 1 when you create a health check and increments by 1 each time you update settings for the health ch… |
+| `IPAddress` | `string` | No | The IPv4 or IPv6 IP address for the endpoint that you want Amazon Route 53 to perform health checks on. |
+| `Port` | `number` | No | The port on the endpoint that you want Amazon Route 53 to perform health checks on. |
+| `ResourcePath` | `string` | No | The path that you want Amazon Route 53 to request when performing health checks. |
+| `FullyQualifiedDomainName` | `string` | No | Amazon Route 53 behavior depends on whether you specify a value for IPAddress. |
+| `SearchString` | `string` | No | If the value of Type is HTTP_STR_MATCH or HTTPS_STR_MATCH, the string that you want Amazon Route 53 to search for in the response body from the specif… |
+| `FailureThreshold` | `number` | No | The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhea… |
+| `Inverted` | `boolean` | No | Specify whether you want Amazon Route 53 to invert the status of a health check, for example, to consider a health check unhealthy when it otherwise w… |
+| `Disabled` | `boolean` | No | Stops Route 53 from performing health checks. When you disable a health check, here's what happens: Health checks that check the health of endpoints:… |
+| `HealthThreshold` | `number` | No | The number of child health checks that are associated with a CALCULATED health that Amazon Route 53 must consider healthy for the CALCULATED health ch… |
+| `ChildHealthChecks` | `string[]` | No | A complex type that contains one ChildHealthCheck element for each health check that you want to associate with a CALCULATED health check. |
+| `EnableSNI` | `boolean` | No | Specify whether you want Amazon Route 53 to send the value of FullyQualifiedDomainName to the endpoint in the client_hello message during TLS negotiat… |
+| `Regions` | `string[]` | No | A complex type that contains one Region element for each region that you want Amazon Route 53 health checkers to check the specified endpoint from. |
+| `AlarmIdentifier` | `object` | No | A complex type that identifies the CloudWatch alarm that you want Amazon Route 53 health checkers to use to determine whether the specified health che… |
+| `InsufficientDataHealthStatus` | `string` | No | When CloudWatch has insufficient data about the metric to determine the alarm state, the status that you want Amazon Route 53 to assign to the health… One of: Healthy, Unhealthy, LastKnownStatus. |
+| `ResetElements` | `string[]` | No | A complex type that contains one ResettableElementName element for each element that you want to reset to the default value. |
+| `HealthCheckSourceId` | `string` | No | The ID of the health check source from which Route 53 sends requests to the endpoint. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AlarmIdentifier full type">
+
+```text
+{
+  Region: string,
+  Name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HealthCheck` | `object \| null` | No | A complex type that contains the response to an UpdateHealthCheck request. |
+
+<AccordionGroup>
+<Accordion title="HealthCheck full type">
+
+```text
+{
+  Id?: string | null,
+  CallerReference?: string | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  HealthCheckConfig?: {
+    IPAddress?: string | null,
+    Port?: number | null,
+    Type?: string | null,
+    ResourcePath?: string | null,
+    FullyQualifiedDomainName?: string | null,
+    SearchString?: string | null,
+    RequestInterval?: number | null,
+    FailureThreshold?: number | null,
+    MeasureLatency?: boolean | null,
+    Inverted?: boolean | null,
+    Disabled?: boolean | null,
+    HealthThreshold?: number | null,
+    ChildHealthChecks?: (string | null)[] | null,
+    EnableSNI?: boolean | null,
+    Regions?: (string | null)[] | null,
+    AlarmIdentifier?: {
+      Region?: string | null,
+      Name?: string | null
+    } | null,
+    InsufficientDataHealthStatus?: string | null,
+    RoutingControlArn?: string | null,
+    EndpointType?: string | null,
+    HealthCheckSourceId?: string | null
+  } | null,
+  HealthCheckVersion?: number | null,
+  CloudWatchAlarmConfiguration?: {
+    EvaluationPeriods?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    Period?: number | null,
+    MetricName?: string | null,
+    Namespace?: string | null,
+    Statistic?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHostedZoneComment
+
+`route53.updateHostedZoneComment`
+
+Updates the comment for a specified hosted zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.updateHostedZoneComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID for the hosted zone that you want to update the comment for. |
+| `Comment` | `string` | No | The new comment for the hosted zone. If you don't specify a value for Comment, Amazon Route 53 deletes the existing value of the Comment element, if a… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZone` | `object \| null` | No | A complex type that contains the response to the UpdateHostedZoneComment request. |
+
+<AccordionGroup>
+<Accordion title="HostedZone full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  CallerReference?: string | null,
+  Config?: {
+    Comment?: string | null,
+    PrivateZone?: boolean | null,
+    HostedZoneTier?: string | null
+  } | null,
+  ResourceRecordSetCount?: number | null,
+  LinkedService?: {
+    ServicePrincipal?: string | null,
+    Description?: string | null
+  } | null,
+  Features?: {
+    AcceleratedRecoveryStatus?: string | null,
+    PublicDNSFallbackStatus?: string | null,
+    ChangeHistory?: {
+      Status?: string | null,
+      RetentionStartsAt?: string | null
+    } | null,
+    FailureReasons?: {
+      AcceleratedRecovery?: string | null
+    } | null,
+    ChangeGuardrails?: (
+      {
+        Name?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHostedZoneFeatures
+
+`route53.updateHostedZoneFeatures`
+
+Updates the features configuration for a hosted zone. This operation allows you to enable or disable specific features for your hosted zone, such as accelerated recovery and public DNS fallback.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.updateHostedZoneFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | The ID of the hosted zone for which you want to update features. This is the unique identifier for your hosted zone. |
+| `EnableAcceleratedRecovery` | `boolean` | No | Specifies whether to enable accelerated recovery for the hosted zone. Set to true to enable accelerated recovery, or false to disable it. |
+| `EnablePublicDNSFallback` | `boolean` | No | Specifies whether to enable public DNS fallback for the hosted zone. Set to true to enable public DNS fallback, or false to disable it. |
+| `ChangeGuardrails` | `object[]` | No | Specify the Change Guardrails to turn on or off for the hosted zone. |
+| `DryRun` | `boolean` | No | Specifies whether to validate the request without changing any features. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ChangeGuardrails full type">
+
+```text
+{
+  Name: string,
+  Status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateHostedZoneTier
+
+`route53.updateHostedZoneTier`
+
+Changes the tier of a hosted zone. The tier determines which features the hosted zone includes and which optional features you can turn on. For pricing information, see Amazon Route 53 pricing on the AWS website.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.updateHostedZoneTier({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostedZoneId` | `string` | Yes | Specify the ID of the hosted zone whose tier you want to change. |
+| `HostedZoneTier` | `string` | Yes | Specify the tier to move the hosted zone to. Valid values are the following: STANDARD: The default tier for new hosted zones. One of: STANDARD, ADVANCED. |
+| `DryRun` | `boolean` | No | Specifies whether to validate the request without changing the tier. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateTrafficPolicyComment
+
+`route53.updateTrafficPolicyComment`
+
+Updates the comment for a specified traffic policy version.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.route53.updateTrafficPolicyComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The value of Id for the traffic policy that you want to update the comment for. |
+| `Version` | `number` | Yes | The value of Version for the traffic policy that you want to update the comment for. |
+| `Comment` | `string` | Yes | The new comment for the specified traffic policy and version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicy` | `object \| null` | No | A complex type that contains settings for the specified traffic policy. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  Version?: number | null,
+  Name?: string | null,
+  Type?: string | null,
+  Document?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTrafficPolicyInstance
+
+`route53.updateTrafficPolicyInstance`
+
+After you submit a UpdateTrafficPolicyInstance request, there's a brief delay while Route 53 creates the resource record sets that are specified in the traffic policy definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.route53.updateTrafficPolicyInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the traffic policy instance that you want to update. |
+| `TTL` | `number` | Yes | The TTL that you want Amazon Route 53 to assign to all of the updated resource record sets. |
+| `TrafficPolicyId` | `string` | Yes | The ID of the traffic policy that you want Amazon Route 53 to use to update resource record sets for the specified traffic policy instance. |
+| `TrafficPolicyVersion` | `number` | Yes | The version of the traffic policy that you want Amazon Route 53 to use to update resource record sets for the specified traffic policy instance. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficPolicyInstance` | `object \| null` | No | A complex type that contains settings for the updated traffic policy instance. |
+
+<AccordionGroup>
+<Accordion title="TrafficPolicyInstance full type">
+
+```text
+{
+  Id?: string | null,
+  HostedZoneId?: string | null,
+  Name?: string | null,
+  TTL?: number | null,
+  State?: string | null,
+  Message?: string | null,
+  TrafficPolicyId?: string | null,
+  TrafficPolicyVersion?: number | null,
+  TrafficPolicyType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

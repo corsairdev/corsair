@@ -1,0 +1,300 @@
+---
+title: "Axiom API: Users"
+sidebarTitle: "Users"
+description: "Axiom API reference for Users: 7 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a user to the organization with the given role and sends them an invite email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.users.create({ email: 'jordan.lee@acme-corp.test', name: 'Jordan Lee', role: 'axiom-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the new user |
+| `name` | `string` | Yes | Full name of the new user |
+| `role` | `string` | Yes | Role to assign to the new user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `id` | `string \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | User's full name |
+| `role` | `object \| null` | No | Detailed information about a user's role |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Removes a user from the organization without deleting their Axiom account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.users.delete({ id: 'usr_123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieves a member of the organization by user ID, including their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.users.get({ id: 'usr_123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `id` | `string \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | User's full name |
+| `role` | `object \| null` | No | Detailed information about a user's role |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+Retrieves the user who owns the personal access token (PAT) used to authenticate. Needs a PAT; API tokens get 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `id` | `string \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | User's full name |
+| `role` | `object \| null` | No | Detailed information about a user's role |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists all members of the organization, including each member's role.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCurrent
+
+`users.updateCurrent`
+
+Updates the name of the user who owns the personal access token (PAT) used to authenticate. Needs a PAT; API tokens get 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.users.updateCurrent({ name: 'Jordan Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | New name for the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `id` | `string \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | User's full name |
+| `role` | `object \| null` | No | Detailed information about a user's role |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRole
+
+`users.updateRole`
+
+Changes the role of a member of the organization and returns the updated user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.users.updateRole({ id: 'usr_123456789', role: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | Role identifier to assign to the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `id` | `string \| null` | No | Unique identifier for the user |
+| `name` | `string \| null` | No | User's full name |
+| `role` | `object \| null` | No | Detailed information about a user's role |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

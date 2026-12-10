@@ -1,0 +1,473 @@
+---
+title: "US Census Bureau API reference"
+sidebarTitle: "API"
+description: "API reference for US Census Bureau: every `censusbureau.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Datasets
+
+### get
+
+`datasets.get`
+
+Get catalog metadata for a Census dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.datasets.get({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataset full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  identifier?: string | null,
+  c_vintage?: number | null,
+  c_dataset?: string[] | null,
+  c_geographyLink?: string | null,
+  c_variablesLink?: string | null,
+  c_tagsLink?: string | null,
+  c_examplesLink?: string | null,
+  c_groupsLink?: string | null,
+  c_isAggregate?: boolean | null,
+  c_isMicrodata?: boolean | null,
+  distribution?: {
+    accessURL?: string | null,
+    format?: string | null,
+    mediaType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`datasets.list`
+
+Discover datasets available from the Census Data API.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataset full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  identifier?: string | null,
+  c_vintage?: number | null,
+  c_dataset?: string[] | null,
+  c_geographyLink?: string | null,
+  c_variablesLink?: string | null,
+  c_tagsLink?: string | null,
+  c_examplesLink?: string | null,
+  c_groupsLink?: string | null,
+  c_isAggregate?: boolean | null,
+  c_isMicrodata?: boolean | null,
+  distribution?: {
+    accessURL?: string | null,
+    format?: string | null,
+    mediaType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`datasets.query`
+
+Query aggregate, time series, or microdata variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.datasets.query({ dataset: '2024/acs/acs5', get: 'NAME,B01001_001E', for: 'state:06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+| `get` | `string` | Yes | — |
+| `for` | `string` | No | — |
+| `in` | `string \| string[]` | No | — |
+| `time` | `string` | No | — |
+| `ucgid` | `string` | No | — |
+| `predicates` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>` | No | — |
+
+
+
+**Output:** `(string \| number \| boolean \| null)[][]`
+
+
+---
+
+## Examples
+
+### list
+
+`examples.list`
+
+List the published query examples for a dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.examples.list({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get` | `string[] \| null` | No | — |
+| `tabulate` | `object[] \| null` | No | — |
+| `fips` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tabulate full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fips full type">
+
+```text
+{
+  name?: string | null,
+  exampleValue?: string | null,
+  geoLevelDisplay?: string | null,
+  referenceDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Geographies
+
+### list
+
+`geographies.list`
+
+List geography levels and their parent levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.geographies.list({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fips` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fips full type">
+
+```text
+{
+  name?: string | null,
+  geoLevelDisplay?: string | null,
+  referenceDate?: string | null,
+  requires?: string[] | null,
+  wildcard?: string[] | null,
+  optionalWithWCFor?: string | null,
+  hierarchy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### get
+
+`groups.get`
+
+Get variables in a Census group.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.groups.get({ dataset: '2024/acs/acs5', group: 'B01001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+| `group` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  label?: string | null,
+  concept?: string | null,
+  predicateType?: string | null,
+  group?: string | null,
+  limit?: number | null,
+  attributes?: string | null,
+  required?: string | null,
+  predicateOnly?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List Census dataset variable groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.groups.list({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  variables?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List tags applied to a Census dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.tags.list({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## Variables
+
+### get
+
+`variables.get`
+
+Get metadata for one Census variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.variables.get({ dataset: '2024/acs/acs5', variable: 'B01001_001E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+| `variable` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `concept` | `string \| null` | No | — |
+| `predicateType` | `string \| null` | No | — |
+| `group` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `attributes` | `string \| null` | No | — |
+| `required` | `string \| null` | No | — |
+| `predicateOnly` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`variables.list`
+
+List variables defined by a Census dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.censusbureau.api.variables.list({ dataset: '2024/acs/acs5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  label?: string | null,
+  concept?: string | null,
+  predicateType?: string | null,
+  group?: string | null,
+  limit?: number | null,
+  attributes?: string | null,
+  required?: string | null,
+  predicateOnly?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

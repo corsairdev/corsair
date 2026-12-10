@@ -207,7 +207,11 @@ describe('Cal API v2 wire contract', () => {
 		const api = cal();
 		expect(api.id).toBe('cal');
 		expect(api.options?.authType).toBe('api_key');
-		expect(Object.keys(api.authConfig ?? {})).toEqual(['api_key', 'oauth_2']);
+		expect(Object.keys(api.authConfig ?? {})).toEqual([
+			'api_key',
+			'oauth_2',
+			'managed',
+		]);
 	});
 
 	it('keeps comma-joined statuses and repeats complete busy-times calendar values', async () => {

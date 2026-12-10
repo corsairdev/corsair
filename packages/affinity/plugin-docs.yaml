@@ -1,0 +1,317 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Affinity's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Affinity
+domain: affinity.co
+description: "Search and manage Affinity persons, companies, opportunities, lists, list entries, notes, reminders and interactions through API v2 (147 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key on Affinity's **Settings > Manage Apps** page (it needs the "Generate an API key" permission) and pass it in `key` or store it as `api_key`. The `key` option covers the default tenant only: a named tenant (such as `acme` below) always uses the `api_key` stored for it. Every request is sent with `Authorization: Bearer <key>` and pinned to API version `2026-09-17` with the `X-Affinity-Api-Version` header, so a change to the app's default version in Affinity does not change what this plugin sends or reads.
+
+  The API is only available on Affinity plans that include it (Scale, Advanced, Enterprise); Essentials accounts get 401/403. Lists return `{data, pagination: {nextUrl, prevUrl}}`: pass the `cursor` value from `pagination.nextUrl` as `cursor` to read the next page. On the operations that take `fieldIds` or `fieldTypes`, field data on persons, companies and list entries comes back only for the fields you ask for; `lists.entries.listBySavedView` takes neither and returns the columns its saved view selects.
+
+  Endpoints Affinity marks BETA are included and say so in their description; Affinity may change them without a new version. Affinity webhooks are not wired in: Affinity does not sign webhook deliveries.
+examples:
+  read:
+    path: persons.list
+    title: List persons
+    args: {"limit": 25}
+  write:
+    path: notes.create
+    title: Add a note to a company
+    args: {"type": "entities", "content": {"html": "<p>Intro call went well; follow up in two weeks.</p>"}, "companies": [{"id": 12345}]}
+apiExamples:
+  auth.getCurrentUser:
+    args: {}
+  calls.create:
+    args: {"startTime": "2023-01-01T00:00:00Z", "attendees": [{"person": {"id": 1}}, {"person": {"id": 2}}]}
+  calls.list:
+    args: {}
+  chatMessages.create:
+    args: {"sentAt": "2023-01-01T00:00:00Z", "direction": "sent", "participants": [{"id": 1}, {"id": 2}]}
+  chatMessages.list:
+    args: {}
+  companies.create:
+    args: {"name": "Horizon Technologies", "domain": "horizontech.com"}
+  companies.delete:
+    args: {"companyId": 1}
+  companies.fieldValues.batchUpdate:
+    args: {"companyId": 1, "operation": "update-fields", "updates": [{"id": "affinity-data-location", "value": {"type": "company-multi", "data": [{"id": 1}, {"id": 2}]}}]}
+  companies.fieldValues.get:
+    args: {"companyId": 1, "fieldId": "affinity-data-location"}
+  companies.fieldValues.list:
+    args: {"companyId": 1}
+  companies.fieldValues.listValues:
+    args: {"companyId": 1, "fieldId": "affinity-data-location"}
+  companies.fieldValues.update:
+    args: {"companyId": 1, "fieldId": "affinity-data-location"}
+  companies.fields.create:
+    args: {"name": "Sourced By", "valueType": "filterable-text"}
+  companies.fields.delete:
+    args: {"fieldId": "affinity-data-location"}
+  companies.fields.get:
+    args: {"fieldId": "affinity-data-location"}
+  companies.fields.list:
+    args: {}
+  companies.fields.listDropdownOptions:
+    args: {"fieldId": "affinity-data-location"}
+  companies.fields.update:
+    args: {"fieldId": "affinity-data-location"}
+  companies.get:
+    args: {"companyId": 1}
+  companies.list:
+    args: {}
+  companies.listDuplicateSuggestions:
+    args: {}
+  companies.listListEntries:
+    args: {"companyId": 1}
+  companies.listLists:
+    args: {"companyId": 1}
+  companies.listNotes:
+    args: {"companyId": 1}
+  companies.listRelationships:
+    args: {"companyId": 1}
+  companies.search:
+    args: {}
+  companyMerges.create:
+    args: {"primaryCompanyId": 12345, "duplicateCompanyId": 67890}
+  companyMerges.get:
+    args: {"mergeId": 12345}
+  companyMerges.getTask:
+    args: {"taskId": "123e4567-e89b-12d3-a456-426614174000"}
+  companyMerges.list:
+    args: {}
+  companyMerges.listTasks:
+    args: {}
+  emails.list:
+    args: {}
+  feedback.send:
+    args: {"type": "mcp", "subject": "New tool for MCP Server", "body": "I'd like to be able to update a note via the MCP Server"}
+  fieldValueChanges.list:
+    args: {}
+  files.get:
+    args: {"fileId": 1}
+  files.list:
+    args: {}
+  files.search:
+    args: {"prompt": "revenue projections pitch deck"}
+  files.upload:
+    args: {"fileBinary": {"base64": "SW50cm8gY2FsbCBub3Rlcw==", "filename": "intro-call-notes.txt", "contentType": "text/plain"}, "company": {"id": 12345}}
+  inferredConnections.listCoworkers:
+    args: {"filter": "target.currentCompany.id = 12345"}
+  inferredConnections.listInvestorExecutives:
+    args: {"filter": "target.currentCompany.id = 12345"}
+  introPaths.list:
+    args: {"filter": "target.id = 38706"}
+  lists.create:
+    args: {"name": "My Companies", "type": "company"}
+  lists.delete:
+    args: {"listId": 1}
+  lists.dropdownOptions.create:
+    args: {"listId": 1, "fieldId": "affinity-data-location", "type": "dropdown", "text": "Seed"}
+  lists.dropdownOptions.delete:
+    args: {"listId": 1, "fieldId": "affinity-data-location", "dropdownOptionId": 1}
+  lists.dropdownOptions.get:
+    args: {"listId": 1, "fieldId": "affinity-data-location", "dropdownOptionId": 1}
+  lists.dropdownOptions.list:
+    args: {"listId": 1, "fieldId": "affinity-data-location"}
+  lists.dropdownOptions.update:
+    args: {"listId": 1, "fieldId": "affinity-data-location", "dropdownOptionId": 1, "text": "Series A"}
+  lists.entries.create:
+    args: {"listId": 1, "entity": {"id": 12345}}
+  lists.entries.delete:
+    args: {"listId": 1, "listEntryId": 1}
+  lists.entries.get:
+    args: {"listId": 1, "listEntryId": 1}
+  lists.entries.list:
+    args: {"listId": 1}
+  lists.entries.listBySavedView:
+    args: {"listId": 1, "viewId": 1}
+  lists.entries.listFieldValueChanges:
+    args: {"listId": 1, "listEntryId": 1}
+  lists.entries.search:
+    args: {"listId": 1}
+  lists.entryFields.batchUpdate:
+    args: {"listId": 1, "listEntryId": 1, "operation": "update-fields", "updates": [{"id": "field-105"}]}
+  lists.entryFields.get:
+    args: {"listId": 1, "listEntryId": 1, "fieldId": "affinity-data-location"}
+  lists.entryFields.list:
+    args: {"listId": 1, "listEntryId": 1}
+  lists.entryFields.listValues:
+    args: {"listId": 1, "listEntryId": 1, "fieldId": "affinity-data-location"}
+  lists.entryFields.update:
+    args: {"listId": 1, "listEntryId": 1, "fieldId": "affinity-data-location"}
+  lists.fields.create:
+    args: {"listId": 1, "name": "Sourced By", "valueType": "filterable-text"}
+  lists.fields.delete:
+    args: {"listId": 1, "fieldId": "affinity-data-location"}
+  lists.fields.get:
+    args: {"listId": 1, "fieldId": "affinity-data-location"}
+  lists.fields.list:
+    args: {"listId": 1}
+  lists.fields.update:
+    args: {"listId": 1, "fieldId": "affinity-data-location"}
+  lists.get:
+    args: {"listId": 1}
+  lists.list:
+    args: {}
+  lists.listRequiredFieldTriggers:
+    args: {"listId": 1}
+  lists.savedViews.get:
+    args: {"listId": 1, "viewId": 1}
+  lists.savedViews.list:
+    args: {"listId": 1}
+  lists.savedViews.listColumns:
+    args: {"listId": 1, "viewId": 1}
+  lists.update:
+    args: {"listId": 1}
+  meetings.create:
+    args: {"startTime": "2023-01-01T00:00:00Z", "attendees": [{"person": {"id": 1}}, {"person": {"id": 2}}]}
+  meetings.get:
+    args: {"meetingId": 1}
+  meetings.list:
+    args: {}
+  notes.create:
+    args: {"type": "entities", "content": {"html": "<p>Intro call went well; follow up in two weeks.</p>"}, "companies": [{"id": 12345}]}
+  notes.delete:
+    args: {"noteId": 1}
+  notes.get:
+    args: {"noteId": 1}
+  notes.list:
+    args: {}
+  notes.listAttachedCompanies:
+    args: {"noteId": 1}
+  notes.listAttachedOpportunities:
+    args: {"noteId": 1}
+  notes.listAttachedPersons:
+    args: {"noteId": 1}
+  notes.listReplies:
+    args: {"noteId": 1}
+  notes.listShares:
+    args: {"noteId": 1}
+  notes.search:
+    args: {"prompt": "Series B terms"}
+  notes.update:
+    args: {"noteId": 1}
+  opportunities.create:
+    args: {"name": "Horizon Technologies Upsell $10k", "listId": 1}
+  opportunities.delete:
+    args: {"opportunityId": 1}
+  opportunities.get:
+    args: {"opportunityId": 1}
+  opportunities.list:
+    args: {}
+  opportunities.listNotes:
+    args: {"opportunityId": 1}
+  opportunities.update:
+    args: {"opportunityId": 1}
+  personMerges.create:
+    args: {"primaryPersonId": 12345, "duplicatePersonId": 67890}
+  personMerges.get:
+    args: {"mergeId": 12345}
+  personMerges.getTask:
+    args: {"taskId": "123e4567-e89b-12d3-a456-426614174000"}
+  personMerges.list:
+    args: {}
+  personMerges.listTasks:
+    args: {}
+  persons.create:
+    args: {"firstName": "Jane", "lastName": "Doe", "primaryEmailAddress": "jane.smith@northpointvc.com"}
+  persons.delete:
+    args: {"personId": 1}
+  persons.fieldValues.batchUpdate:
+    args: {"personId": 1, "operation": "update-fields", "updates": [{"id": "affinity-data-location", "value": {"type": "company-multi", "data": [{"id": 1}, {"id": 2}]}}]}
+  persons.fieldValues.get:
+    args: {"personId": 1, "fieldId": "affinity-data-location"}
+  persons.fieldValues.list:
+    args: {"personId": 1}
+  persons.fieldValues.listValues:
+    args: {"personId": 1, "fieldId": "affinity-data-location"}
+  persons.fieldValues.update:
+    args: {"personId": 1, "fieldId": "affinity-data-location"}
+  persons.fields.create:
+    args: {"name": "Sourced By", "valueType": "filterable-text"}
+  persons.fields.delete:
+    args: {"fieldId": "affinity-data-location"}
+  persons.fields.get:
+    args: {"fieldId": "affinity-data-location"}
+  persons.fields.list:
+    args: {}
+  persons.fields.listDropdownOptions:
+    args: {"fieldId": "affinity-data-location"}
+  persons.fields.update:
+    args: {"fieldId": "affinity-data-location"}
+  persons.get:
+    args: {"personId": 1}
+  persons.list:
+    args: {}
+  persons.listDuplicateSuggestions:
+    args: {}
+  persons.listListEntries:
+    args: {"personId": 1}
+  persons.listLists:
+    args: {"personId": 1}
+  persons.listNotes:
+    args: {"personId": 1}
+  persons.listRelationships:
+    args: {"personId": 1}
+  persons.search:
+    args: {}
+  persons.update:
+    args: {"personId": 1}
+  rateLimit.get:
+    args: {}
+  reminders.create:
+    args: {"owner": {"id": 1}, "entity": {"type": "company", "id": 1}, "type": "one-time", "dueDate": "2026-06-01T17:00:00Z"}
+  reminders.delete:
+    args: {"reminderId": 1}
+  reminders.get:
+    args: {"reminderId": 1}
+  reminders.list:
+    args: {}
+  reminders.update:
+    args: {"reminderId": 1}
+  semanticSearch.run:
+    args: {"prompt": "Fintech companies based in the United States with over 50 employees"}
+  suggestedFieldUpdates.decide:
+    args: {"suggestedFieldUpdateId": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "operation": "apply-suggested-field-updates", "decisions": [{"id": "0b1f5a2e-3c4d-4e5f-8a9b-1c2d3e4f5a6b", "status": "accepted"}]}
+  suggestedFieldUpdates.generate:
+    args: {"subject": {"type": "note", "id": 6789}}
+  suggestedFieldUpdates.get:
+    args: {"suggestedFieldUpdateId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"}
+  suggestedFieldUpdates.getTask:
+    args: {"taskId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"}
+  suggestedFieldUpdates.list:
+    args: {}
+  suggestedFieldUpdates.listTasks:
+    args: {}
+  teams.get:
+    args: {"teamId": 1}
+  teams.list:
+    args: {}
+  teams.listAccessibleLists:
+    args: {"teamId": 1}
+  teams.listMembers:
+    args: {"teamId": 1}
+  transcripts.delete:
+    args: {"transcriptId": 1}
+  transcripts.get:
+    args: {"transcriptId": 1}
+  transcripts.list:
+    args: {}
+  transcripts.listFragments:
+    args: {"transcriptId": 1}
+  users.get:
+    args: {"userId": 1}
+  users.list:
+    args: {}
+  webhooks.create:
+    args: {"url": "https://hooks.corsair.dev/affinity", "subscriptions": ["list.created"]}
+  webhooks.delete:
+    args: {"webhookId": 1}
+  webhooks.get:
+    args: {"webhookId": 1}
+  webhooks.list:
+    args: {}
+  webhooks.update:
+    args: {"webhookId": 1}

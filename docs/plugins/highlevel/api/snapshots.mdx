@@ -1,0 +1,190 @@
+---
+title: "HighLevel API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "HighLevel API reference for Snapshots: 4 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`snapshots.list`
+
+Get Snapshots (GET /snapshots/).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.snapshots.list({ companyId: 've9EPM428h8vShlRW1KT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareLink.create
+
+`snapshots.shareLink.create`
+
+Create Snapshot Share Link.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.snapshots.shareLink.create({ companyId: 've9EPM428h8vShlRW1KT', snapshot_id: '1eM2UgkfaECOYyUdCo9Pa', share_type: 'link' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `snapshot_id` | `string` | Yes | id for snapshot to be shared |
+| `share_type` | `link \| permanent_link \| agency_link \| location_link` | Yes | Type of share link to generate |
+| `relationship_number` | `string` | No | Comma separated Relationship number of Agencies to create agency restricted share link |
+| `share_location_id` | `string` | No | Comma separated Sub-Account ids to create sub-account restricted share link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | id for shared snapshot |
+| `shareLink` | `string \| null` | No | Share Link for snapshot |
+
+
+
+---
+
+## snapshotStatus.get
+
+`snapshots.snapshotStatus.get`
+
+Get Snapshot Push between Dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.snapshots.snapshotStatus.get({
+	snapshotId: '39It2BFz7EkNaNBALPif',
+	companyId: 've9EPM428h8vShlRW1KT',
+	from: '2022-10-10T12:00:00Z',
+	to: '2023-12-18T11:59:59Z',
+	lastDoc: 'VUJO4Sw2TrDNZ5lx4wZg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | — |
+| `companyId` | `string` | Yes | — |
+| `from` | `string` | Yes | Only accepts ISO 8601 format |
+| `to` | `string` | Yes | Only accepts ISO 8601 format |
+| `lastDoc` | `string` | Yes | Id for last document till what you want to skip |
+| `limit` | `string` | No | Limit of documents to return. Default is 20 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  locationId?: string | null,
+  status?: string | null,
+  dateAdded?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshotStatusLocation.get
+
+`snapshots.snapshotStatusLocation.get`
+
+Get Last Snapshot Push.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.snapshots.snapshotStatusLocation.get({ companyId: 've9EPM428h8vShlRW1KT', snapshotId: '39It2BFz7EkNaNBALPif', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `snapshotId` | `string` | Yes | — |
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  locationId?: string | null,
+  status?: string | null,
+  completed?: string[] | null,
+  pending?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,376 @@
+---
+title: "E2B API: Tags"
+sidebarTitle: "Tags"
+description: "E2B API reference for Tags: 7 `e2b.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [E2B API reference](/plugins/e2b/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`tags.assign`
+
+Assign tags
+
+**Risk:** `write`
+
+```ts
+await corsair.e2b.api.tags.assign({"body":{"target":"test","tags":["test"]}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target: string,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+| `buildID` | `string` | Yes | — |
+
+
+
+---
+
+## count
+
+`tags.count`
+
+Count template tags
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.tags.count({"path":{"templateID":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete tags
+
+**Risk:** `destructive`
+
+```ts
+await corsair.e2b.api.tags.delete({"body":{"name":"test","tags":["test"]}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `void`
+
+
+---
+
+## exists
+
+`tags.exists`
+
+Check template tag
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.tags.exists({"path":{"templateID":"test"},"query":{"tag":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  tag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean` | Yes | — |
+| `normalizedTag` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List template tags
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.tags.list({"path":{"templateID":"test"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag: string,
+  buildID: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssignments
+
+`tags.listAssignments`
+
+List template tag assignments
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.tags.listAssignments({"path":{"templateID":"test","tag":"test"},"query":{"cursor":"test","limit":50}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string,
+  tag: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignmentId: string,
+  buildId: string,
+  assignedAt: string,
+  buildCreatedAt: string,
+  buildFinishedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`tags.listGroups`
+
+List template tag groups
+
+**Risk:** `read`
+
+```ts
+await corsair.e2b.api.tags.listGroups({"path":{"templateID":"test"},"query":{"assignmentLimit":6,"tagsLimit":25,"tagsCursor":"test","search":"test","sort":"latest_desc"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  templateID: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  assignmentLimit?: number,
+  tagsLimit?: number,
+  tagsCursor?: string,
+  search?: string,
+  sort?: latest_desc | latest_asc | name_asc | name_desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag: string,
+  assignments: {
+    assignmentId: string,
+    buildId: string,
+    assignedAt: string,
+    buildCreatedAt: string,
+    buildFinishedAt: string | null
+  }[],
+  hasMore: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

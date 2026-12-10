@@ -1,0 +1,119 @@
+---
+title: "Coda API: Controls"
+sidebarTitle: "Controls"
+description: "Coda API reference for Controls: 2 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`controls.get`
+
+Get a control and its value
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.controls.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `controlIdOrName` | `string` | Yes | ID or name of the control. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `control` | Yes | — |
+| `href` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `parent` | `object` | No | — |
+| `controlType` | `aiBlock \| button \| checkbox \| datePicker \| dateRangePicker \| dateTimePicker \| lookup \| multiselect \| select \| scale \| slider \| reaction \| textbox \| timePicker` | Yes | — |
+| `value` | `string \| number \| boolean \| (string \| number \| boolean \| (string \| number \| boolean)[])[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id: string,
+  type: page,
+  href: string,
+  browserLink: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`controls.list`
+
+List controls in a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.controls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `sortBy` | `name` | No | Determines how to sort the given objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: control,
+  href: string,
+  name: string,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

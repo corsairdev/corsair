@@ -1,0 +1,198 @@
+---
+title: "Voiceflow API: Mcp Tools"
+sidebarTitle: "Mcp Tools"
+description: "Voiceflow API reference for Mcp Tools: 4 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## execute
+
+`mcpTools.execute`
+
+Calls one MCP tool on its server with the arguments in the body, using the server's saved URL, headers, and authorization. No conversation is involved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.mcpTools.execute({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { order_id: '4821' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the MCP tool to execute. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `inputs` | `Record<string, any>` | No | The tool's arguments, keyed by argument name and typed as its JSON Schema says; see get_schema. A top-level string value follows the ExecuteInputString rules, so &#123;secret_name&#125; inserts a project secret. Secrets work only at the top level: inside a nested object or array, &#123;secret_name&#125; is sent as written and no secret is filled in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the tool ran and reported no error. |
+| `latencyMs` | `number \| null` | No | How long the run took, in milliseconds, measured by this API around the call. |
+| `error` | `string \| null \| null` | No | Why the run failed when `success` is false, otherwise null. Secret values read `[secret]`. |
+| `truncated` | `boolean \| null` | No | Whether a returned payload was over 64 KB and was cut to its first 64 KB of JSON text, which then arrives as a string. |
+| `output` | `any \| null` | No | What the MCP server returned. A result with `isError: true` fails the run and keeps this output. Null when the call itself failed or did not answer in time. Secret values read `[secret]`. |
+
+
+
+---
+
+## get
+
+`mcpTools.get`
+
+Returns a single MCP tool by ID, with the fields that define it. A MCP tool is a tool an MCP server advertises, populated by syncing the server rather than by hand.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.mcpTools.get({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcpTool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mcpTool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  serverID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  inputSchema?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`mcpTools.getSchema`
+
+Returns the arguments an MCP tool takes, both as a flat list of its top-level arguments and as its full JSON Schema. Call it before executing so the arguments match the tool's types.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.mcpTools.getSchema({ toolID: '6745c1a9e3b0f2a1d4c8e903', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the MCP tool whose arguments to read. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverID` | `string \| null` | No | The ID of the MCP server the tool belongs to. |
+| `inputs` | `object[] \| null` | No | The tool's top-level arguments, read from its JSON Schema. |
+| `inputSchema` | `Record<string, any> \| null` | No | The tool's full JSON Schema, for nested arguments the flat list cannot show. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mcpTools.list`
+
+Returns every MCP tool in its server. A MCP tool is a tool an MCP server advertises, populated by syncing the server rather than by hand. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.mcpTools.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `serverID` | `string` | No | When provided, only tools belonging to the MCP server with this ID are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcpTools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mcpTools full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  serverID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  description?: string | null | null,
+  inputSchema?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

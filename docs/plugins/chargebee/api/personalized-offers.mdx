@@ -1,0 +1,110 @@
+---
+title: "Chargebee API: Personalized Offers"
+sidebarTitle: "Personalized Offers"
+description: "Chargebee API reference for Personalized Offers: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`personalizedOffers.create`
+
+List personalized offers. This API is used to retrieve a list of personalized offer(s) for a customer based on the context (such as customer or subscription details and end-user attributes). This allows you to retrieve any active offers targeted to the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.personalizedOffers.create({ customer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `first_name` | `string` | No | First name of the customer. **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `last_name` | `string` | No | Last name of the customer. **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `email` | `string` | No | Customer's email address. **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `roles` | `string[]` | No | Roles or user types associated with the end user. (Useful in offer targeting for B2B scenarios with multiple user roles.). **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `external_user_id` | `string` | No | The unique identifier of the user in the your system. This is used to identify the user for whom the offer is being created. **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `subscription_id` | `string` | No | The unique identifier of the subscription for which the offer should be retrieved. **Notes:** * **Required** if multiple brands are configured in your Growth application. * **Recommended** to always provide. * If omitted and the customer has multiple subscriptions, the system attempts to retrieve the offer associated with one of their subscriptions. |
+| `customer_id` | `string` | Yes | The ID of the customer in the billing system (Chargebee customer ID). |
+| `custom` | `object` | No | JSON object of custom attributes (key-value pairs) used for offer targeting or content. [Configure](https://www.chargebee.com/docs/retention/settings-and-installation/chargebee-retention-field-mappings) custom attributes in the dashboard. **Note** This parameter is ignored if it is not mapped to any field in the [settings](https://www.chargebee.com/docs/retention/chargebee-billing-integration.html#syncing-and-mapping-chargebee-fields-into-chargebee-retention). |
+| `request_context` | `object` | No | A JSON object with standard context attributes (browser, device, locale, etc.) of the end user's session. This can help in offer targeting based on user environment. |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="request_context full type">
+
+```text
+{
+  user_agent?: string,
+  locale?: string,
+  timezone?: string,
+  url?: string,
+  referrer_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalized_offers` | `object[] \| null` | No | List of best offers to be shown to the customer. Currently this will always return one personalized offer. This will be empty if no best offers are found. |
+| `brand` | `object \| null` | No | The brand to which this offer belongs, including its unique id and human-readable name |
+| `expires_at` | `number \| null` | No | The timestamp until which the offer remains active. After this time, you must retrieve the offer again via the List Personalised Offers API to get the latest. |
+
+<AccordionGroup>
+<Accordion title="personalized_offers full type">
+
+```text
+{
+  id?: string | null,
+  offer_id?: string | null,
+  content?: {
+    title?: string | null,
+    description?: string | null
+  } | null,
+  options?: {
+    id?: string | null,
+    label?: string | null,
+    processing_type?: string | null,
+    processing_layout?: string | null,
+    redirect_url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="brand full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

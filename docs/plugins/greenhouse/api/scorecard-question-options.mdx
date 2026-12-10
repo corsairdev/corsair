@@ -1,0 +1,167 @@
+---
+title: "Greenhouse API: Scorecard Question Options"
+sidebarTitle: "Scorecard Question Options"
+description: "Greenhouse API reference for Scorecard Question Options: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scorecardQuestionOptions.create`
+
+Adds an answer option to a `single_select` or `multi_select` question on an interview kit and returns the option. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_question_options:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionOptions.create({ scorecard_question_id: 1, name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scorecard_question_id` | `number` | Yes | Id of the question to add the option to. Its `answer_type` must be `single_select` or `multi_select`. The question can have at most 500 active options. Look up a kit's questions with `GET /v3/scorecard_questions`. |
+| `name` | `string` | Yes | Label interviewers see for this option, for example `Strong yes`. Up to 255 characters. Spaces and line breaks at the start and end are removed. It can't be empty, have a line break inside it, or exactly match the name of an active option on the question. The match is case-sensitive, so `Yes` and `yes` can both exist on one question. |
+| `sort_order` | `number` | No | Position of the option among the question's active options, starting at 0. Leave it out to add the option last. Options at or after this position move one place later. A value past the end puts the option last. Each new option renumbers the question's active options 0, 1, 2, and so on. After adding an option, read the options again instead of reusing saved values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `scorecard_question_id` | `number \| null` | No | Id of the parent `scorecard_question` this option belongs to. Only questions with `answer_type` of `single_select` or `multi_select` carry options. |
+| `name` | `string \| null` | No | Display label shown to interviewers in the scorecard dropdown (e.g. `Strong Hire`, `No Hire`). Persisted verbatim as the choice text on `scorecard_question_answers` that select this option via the `scorecard_question_answer_options` join. |
+| `sort_order` | `number \| null` | No | Display position within the parent question's choice list. Lower values render first; ties fall back to insertion order. Alias of the underlying `priority` column. |
+| `active` | `boolean \| null` | No | `true` while the option is selectable on new scorecards. Set to `false` after removal — historical `scorecard_question_answers` that already selected the option are preserved, so past scorecards still resolve to the original label. |
+
+
+
+---
+
+## list
+
+`scorecardQuestionOptions.list`
+
+Lists the answer options of `single_select` and `multi_select` scorecard questions. Results come newest first, not in display order. To get display order, filter by `scorecard_question_ids` and `active=true`, then sort by `sort_order`. To see which options interviewers picked, use `GET /v3/scorecard_question_answer_options`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:scorecard_question_options:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionOptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `scorecard_question_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(active \| created_at \| id \| name \| scorecard_question_id \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the option is still selectable on its parent question. Defaults to returning both active and removed options; set `true` for live options only, `false` for removed only. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scorecard_question_id?: number | null,
+  name?: string | null,
+  sort_order?: number | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scorecardQuestionOptions.update`
+
+Renames an answer option on a kit question, moves it within the question, or both, and returns the resulting option. The user must be a Site Admin, or a Job Admin who can edit the job's interview plan. Requires harvest:scorecard_question_options:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.scorecardQuestionOptions.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | New label interviewers see for this option. Up to 255 characters. Spaces and line breaks at the start and end are removed. It can't be empty, have a line break inside it, or exactly match the name of another active option on the question. The match is case-sensitive, so `Yes` and `yes` can both exist on one question. A new name removes this option and adds a new option with that name in its place, so the response has a new `id`. Scorecards already submitted keep the old name. |
+| `sort_order` | `number` | No | Position of the option among the question's active options, starting at 0. Leave it out to keep the option where it is. When set, the option moves to that position, and the options in between shift one place. A value past the end puts the option last. Every change renumbers the question's active options 0, 1, 2, and so on. Read the options again after a change instead of reusing saved values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `scorecard_question_id` | `number \| null` | No | Id of the parent `scorecard_question` this option belongs to. Only questions with `answer_type` of `single_select` or `multi_select` carry options. |
+| `name` | `string \| null` | No | Display label shown to interviewers in the scorecard dropdown (e.g. `Strong Hire`, `No Hire`). Persisted verbatim as the choice text on `scorecard_question_answers` that select this option via the `scorecard_question_answer_options` join. |
+| `sort_order` | `number \| null` | No | Display position within the parent question's choice list. Lower values render first; ties fall back to insertion order. Alias of the underlying `priority` column. |
+| `active` | `boolean \| null` | No | `true` while the option is selectable on new scorecards. Set to `false` after removal — historical `scorecard_question_answers` that already selected the option are preserved, so past scorecards still resolve to the original label. |
+
+
+
+---
+

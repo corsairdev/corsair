@@ -3,7 +3,7 @@
  * (corsair.dev/compare). Moved from lug.dev/compare: Corsair's hub repo,
  * apps/lug/src/data/compare.ts at 01b9a8d64 (2026-11-23). Only the naming
  * changed (Lug became Corsair) and the app count is stated the way the rest
- * of corsair.dev states it (700+). Every claim about another product comes
+ * of corsair.dev states it (1,000+). Every claim about another product comes
  * from its own public pages, checked on CHECKED; the links are in each
  * page's `sources`. Each page says plainly where the other product is the
  * better choice. Fact sheets with every source: corsair-brain
@@ -16,7 +16,7 @@ export const CHECKED = '2026-11-20';
 export const CHECKED_LABEL = '20 November 2026';
 
 /** How many apps the gateway connects, rounded down as on the rest of corsair.dev. */
-export const APP_COUNT = '700+';
+export const APP_COUNT = '1,000+';
 
 export type CompareGroup = 'one-url' | 'paid-data' | 'memory';
 
@@ -48,7 +48,7 @@ export type GatewayComparison = {
 const CORSAIR = {
 	what: 'One MCP URL, such as yourname.lug.dev/work, for the apps you sign in to, with files, memories and to-dos built in.',
 	connect:
-		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 22 tools however many apps are connected.",
+		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
 	free: 'Free: 10 connections, 10,000 tool calls and 100 credits a month, 5 GB of files.',
@@ -289,7 +289,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 22 however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -338,7 +338,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You want to read the source of every tool you call.',
 		],
 		pickCorsair: [
-			'Your agent should see a short tool list: Corsair shows at most 22 tools however many apps you connect.',
+			'Your agent should see a short tool list: Corsair shows at most 11 tools however many apps you connect.',
 			'Deletes, or every write, should wait for your approval.',
 			'You want skills and routines shared by every agent on your URL.',
 			'You want files, memories and Postgres built in.',

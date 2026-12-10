@@ -1,0 +1,647 @@
+---
+title: "eBay API: Inventory Item"
+sidebarTitle: "Inventory Item"
+description: "eBay API reference for Inventory Item: 7 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inventoryItem.create`
+
+inventoryItem.create. eBay PUT /sell/inventory/v1/inventory_item/&#123;sku&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.inventoryItem.create({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | This header sets the natural language that will be used in the field values of the request payload. For example, the value passed in this header should be &lt;code&gt;en-US&lt;/code&gt; for English or &lt;code&gt;de-DE&lt;/code&gt; for German.&lt;br&gt;&lt;br&gt;For more information on the Content-Language header, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value for the inventory item being created or updated. SKU values must be unique across the seller's inventory. &lt;br&gt;&lt;br&gt;&lt;strong&gt;Max length&lt;/strong&gt;: 50 |
+| `availability` | `object` | No | This type is used to specify the quantity of the inventory item that is available for purchase if the item will be shipped to the buyer, and the quantity of the inventory item that is available for In-Store Pickup at one or more of the merchant's physical stores. In-Store Pickup is only available to large merchants selling on the US, UK, Germany, and Australia sites. |
+| `condition` | `string` | No | This enumeration value indicates the condition of the item. Supported item condition values will vary by eBay site and category. To see which item condition values that a particular eBay category supports, use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getItemConditionPolicies" target="_blank"&gt;getItemConditionPolicies&lt;/a&gt; method of the &lt;strong&gt;Metadata API&lt;/strong&gt;. This method returns condition ID values that map to the enumeration values defined in the &lt;a href="/api-docs/sell/inventory/types/slr:ConditionEnum" target="_blank"&gt;ConditionEnum&lt;/a&gt; type. The &lt;a href="/api-docs/sell/static/metadata/condition-id-values.html" target="_blank"&gt;Item condition ID and name values&lt;/a&gt; topic in the &lt;strong&gt;Selling Integration Guide&lt;/strong&gt; has a table that maps condition ID values to &lt;strong&gt;ConditionEnum&lt;/strong&gt; values. The &lt;strong&gt;getItemConditionPolicies&lt;/strong&gt; call reference page has more information.&lt;br&gt;&lt;br&gt;A &lt;strong&gt;condition&lt;/strong&gt; value is optional up until the seller is ready to publish an offer with the SKU, at which time it becomes required for most eBay categories.&lt;br&gt;&lt;br&gt;&lt;div class="msgbox_important"&gt;&lt;p class="msgbox_importantInDiv" data-mc-autonum="&lt;b&gt;&lt;span style=&quot;color: #dd1e31;&quot; class=&quot;mcFormatColor&quot;&gt;Important! &lt;/span&gt;&lt;/b&gt;"&gt;&lt;span class="autonumber"&gt;&lt;span&gt;&lt;b&gt;&lt;span style="color: #dd1e31;" class="mcFormatColor"&gt;Important!&lt;/span&gt;&lt;/b&gt;&lt;/span&gt;&lt;/span&gt;Publish offer note: This field is required before an offer can be published to create an active listing. &lt;/p&gt;&lt;/span&gt;&lt;/div&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/inventory/types/slr:ConditionEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `conditionDescription` | `string` | No | This string field is used by the seller to more clearly describe the condition of a used inventory item, or an inventory item whose &lt;strong&gt;condition&lt;/strong&gt; value is not &lt;code&gt;NEW&lt;/code&gt;, &lt;code&gt;LIKE_NEW&lt;/code&gt;, &lt;code&gt;NEW_OTHER&lt;/code&gt;, or &lt;code&gt;NEW_WITH_DEFECTS&lt;/code&gt;.&lt;br&gt;&lt;br&gt;The &lt;strong&gt;conditionDescription&lt;/strong&gt; field is available for all eBay categories. If the &lt;strong&gt;conditionDescription&lt;/strong&gt; field is used with an item in one of the new conditions (mentioned in previous paragraph), eBay will simply ignore this field if included, and eBay will return a warning message to the user. &lt;br&gt;&lt;br&gt;This field should only be used to further clarify the condition of the used item. It should not be used for branding, promotions, shipping, returns, payment or other information unrelated to the condition of the used item. Make sure that the &lt;strong&gt;condition&lt;/strong&gt; value, condition description, listing description, and the item's pictures do not contradict one another. &lt;br&gt;&lt;br&gt;This field is not always required, but is required if an inventory item is being updated and a condition description already exists for that inventory item. &lt;br&gt;&lt;br&gt;This field is returned in the &lt;strong&gt;getInventoryItem&lt;/strong&gt; and &lt;strong&gt;getInventoryItems&lt;/strong&gt; calls if a condition description was provided for a used inventory item.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Max Length&lt;/strong&gt;: 1000. |
+| `conditionDescriptors` | `object[]` | No | This container is used by the seller to provide additional information about the condition of an item in a structured format. Condition descriptors are name-value attributes that can be either closed set or open text inputs.&lt;br&gt;&lt;br&gt;For trading card and coin listings in applicable categories, sellers must use either &lt;code&gt;LIKE_NEW&lt;/code&gt; (2750) or &lt;code&gt;USED_VERY_GOOD&lt;/code&gt; (4000) item condition to specify the item as &lt;b&gt;Graded&lt;/b&gt; or &lt;b&gt;Ungraded&lt;/b&gt;, respectively. Use of either of these conditions requires the seller to use this array to provide one or more applicable Condition Descriptor name-value pairs.&lt;br&gt;&lt;br&gt;To retrieve all condition descriptor numeric IDs for a category, use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getItemConditionPolicies" target="_blank"&gt;getItemConditionPolicies&lt;/a&gt; method of the Metadata API. |
+| `packageWeightAndSize` | `object` | No | This type is used to indicate the package type, weight, and dimensions of the shipping package. Package weight and dimensions are required when calculated shipping rates are used, and weight alone is required when flat-rate shipping is used, but with a weight surcharge. See the &lt;a href="https://pages.ebay.com/help/pay/calculated-shipping.html " target="_blank"&gt;Calculated shipping&lt;/a&gt; help page for more information on calculated shipping. |
+| `product` | `object` | No | This type is used to define the product details, such as a title, a product description, product aspects/item specifics, and links to images for the product. Optionally, in a &lt;strong&gt;createOrReplaceInventoryItem&lt;/strong&gt; call, a seller can pass in an eBay Product Identifier (ePID) or a Global Trade Item Number (GTIN) value, such as an EAN, an ISBN, a UPC, to identify a product to be matched with a product in the eBay Catalog. The information in this type is also returned in the &lt;strong&gt;getInventoryItem&lt;/strong&gt;, &lt;strong&gt;getInventoryItems&lt;/strong&gt;, and &lt;strong&gt;bulkGetInventoryItem&lt;/strong&gt; calls if defined. |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  pickupAtLocationAvailability?: {
+    availabilityType?: string,
+    fulfillmentTime?: {
+      unit?: string,
+      value?: number
+    },
+    merchantLocationKey?: string,
+    quantity?: number
+  }[],
+  shipToLocationAvailability?: {
+    availabilityDistributions?: {
+      fulfillmentTime?: {
+        unit?: string,
+        value?: number
+      },
+      merchantLocationKey?: string,
+      quantity?: number
+    }[],
+    quantity?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="conditionDescriptors full type">
+
+```text
+{
+  additionalInfo?: string,
+  name?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="packageWeightAndSize full type">
+
+```text
+{
+  dimensions?: {
+    height?: number,
+    length?: number,
+    unit?: string,
+    width?: number
+  },
+  packageType?: string,
+  shippingIrregular?: boolean,
+  weight?: {
+    unit?: string,
+    value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  aspects?: string,
+  brand?: string,
+  description?: string,
+  ean?: string[],
+  epid?: string,
+  imageUrls?: string[],
+  isbn?: string[],
+  mpn?: string,
+  subtitle?: string,
+  title?: string,
+  upc?: string[],
+  videoIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrReplaceProductCompatibility
+
+`inventoryItem.createOrReplaceProductCompatibility`
+
+inventoryItem.createOrReplaceProductCompatibility. eBay PUT /sell/inventory/v1/inventory_item/&#123;sku&#125;/product_compatibility.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.inventoryItem.createOrReplaceProductCompatibility({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-language` | `string` | No | This header sets the natural language that will be used in the field values of the request payload. For example, the value passed in this header should be &lt;code&gt;en-US&lt;/code&gt; for English or &lt;code&gt;de-DE&lt;/code&gt; for German.&lt;br&gt;&lt;br&gt;For more information on the Content-Language header, refer to &lt;a href="/api-docs/static/rest-request-components.html#HTTP" target="_blank "&gt;HTTP request headers&lt;/a&gt;. |
+| `sku` | `string` | Yes | This path parameter specifies the SKU (stock keeping unit) of the inventory item associated with the compatibility list being created.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItems" target="_blank "&gt;getInventoryItems&lt;/a&gt; method to retrieve SKU values. |
+| `compatibleProducts` | `object[]` | No | This container consists of an array of motor vehicles (make, model, year, trim, engine) that are compatible with the motor vehicle part or accessory specified by the sku value. |
+
+<AccordionGroup>
+<Accordion title="compatibleProducts full type">
+
+```text
+{
+  compatibilityProperties?: {
+    name?: string,
+    value?: string
+  }[],
+  notes?: string,
+  productFamilyProperties?: {
+    engine?: string,
+    make?: string,
+    model?: string,
+    trim?: string,
+    year?: string
+  },
+  productIdentifier?: {
+    epid?: string,
+    gtin?: string,
+    ktype?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warnings?: {
+    category?: string | null,
+    domain?: string | null,
+    errorId?: number | null,
+    inputRefIds?: string[] | null,
+    longMessage?: string | null,
+    message?: string | null,
+    outputRefIds?: string[] | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    subdomain?: string | null
+  }[] | null
+} | {
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inventoryItem.delete`
+
+inventoryItem.delete. eBay DELETE /sell/inventory/v1/inventory_item/&#123;sku&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.inventoryItem.delete({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value of the product whose inventory item record you wish to delete.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItems" target="_blank "&gt;getInventoryItems&lt;/a&gt; method to retrieve SKU values.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Max length&lt;/strong&gt;: 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteProductCompatibility
+
+`inventoryItem.deleteProductCompatibility`
+
+inventoryItem.deleteProductCompatibility. eBay DELETE /sell/inventory/v1/inventory_item/&#123;sku&#125;/product_compatibility.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.inventoryItem.deleteProductCompatibility({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | This path parameter specifies the SKU (stock keeping unit) of the inventory item that is associated with the product compatibility list that is being deleted.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItems" target="_blank "&gt;getInventoryItems&lt;/a&gt; method to retrieve SKU values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inventoryItem.get`
+
+inventoryItem.get. eBay GET /sell/inventory/v1/inventory_item/&#123;sku&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.inventoryItem.get({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value of the product whose inventory item record you wish to retrieve.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItems" target="_blank "&gt;getInventoryItems&lt;/a&gt; method to retrieve SKU values.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Max length&lt;/strong&gt;: 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | This type is used to specify the quantity of the inventory items that are available for purchase if the items will be shipped to the buyer, and the quantity of the inventory items that are available for In-Store Pickup at one or more of the merchant's physical stores.&lt;br&gt;&lt;br&gt;In-Store Pickup is only available to large merchants selling on the US, UK, Germany, and Australia sites. |
+| `condition` | `string \| null` | No | This enumeration value indicates the condition of the item. Supported item condition values will vary by eBay site and category. &lt;br&gt;&lt;br&gt;Since the condition of an inventory item must be specified before being published in an offer, this field is always returned in the 'Get' calls for SKUs that are part of a published offer. If a SKU is not part of a published offer, this field will only be returned if set for the inventory item. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/inventory/types/slr:ConditionEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `conditionDescription` | `string \| null` | No | This string field is used by the seller to more clearly describe the condition of used items, or items that are not 'Brand New', 'New with tags', or 'New in box'. The ConditionDescription field is available for all categories. If the ConditionDescription field is used with an item in a new condition (Condition IDs 1000-1499), eBay will simply ignore this field if included, and eBay will return a warning message to the user. This field should only be used to further clarify the condition of the used item. It should not be used for branding, promotions, shipping, returns, payment or other information unrelated to the condition of the item. Make sure that the condition value, condition description, listing description, and the item's pictures do not contradict one another.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Max length&lt;/strong&gt;: 1000 |
+| `conditionDescriptors` | `object[] \| null` | No | This container is used by the seller to provide additional information about the condition of an item in a structured format. Condition descriptors are name-value attributes that can be either closed set or open text inputs.&lt;br&gt;&lt;br&gt;For trading card and coin listings in applicable categories, sellers must use either &lt;code&gt;LIKE_NEW&lt;/code&gt; (2750) or &lt;code&gt;USED_VERY_GOOD&lt;/code&gt; (4000) item condition to specify the item as &lt;b&gt;Graded&lt;/b&gt; or &lt;b&gt;Ungraded&lt;/b&gt;, respectively. Use of either of these conditions requires the seller to use this array to provide one or more applicable Condition Descriptor name-value pairs.&lt;br&gt;&lt;br&gt;To retrieve all condition descriptor numeric IDs for a category, use the &lt;a href="/api-docs/sell/metadata/resources/marketplace/methods/getItemConditionPolicies" target="_blank"&gt;getItemConditionPolicies&lt;/a&gt; method of the Metadata API. |
+| `groupIds` | `string[] \| null` | No | This array is returned if the inventory item is associated with any inventory item group(s). The value(s) returned in this array are the unique identifier(s) of the inventory item group(s). This array is not returned if the inventory item is not associated with any inventory item groups. |
+| `inventoryItemGroupKeys` | `string[] \| null` | No | This array is returned if the inventory item is associated with any inventory item group(s). The value(s) returned in this array are the unique identifier(s) of the inventory item's variation in a multiple-variation listing. This array is not returned if the inventory item is not associated with any inventory item groups. |
+| `locale` | `string \| null` | No | This field returns the natural language that was provided in the field values of the request payload (i.e., en_AU, en_GB or de_DE). For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/inventory/types/slr:LocaleEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `packageWeightAndSize` | `object \| null` | No | This type is used to indicate the package type, weight, and dimensions of the shipping package. Package weight and dimensions are required when calculated shipping rates are used, and weight alone is required when flat-rate shipping is used, but with a weight surcharge. See the &lt;a href="https://pages.ebay.com/help/pay/calculated-shipping.html " target="_blank"&gt;Calculated shipping&lt;/a&gt; help page for more information on calculated shipping. |
+| `product` | `object \| null` | No | This type is used to define the product details, such as a title, a product description, product aspects/item specifics, and links to images for the product. Optionally, in a &lt;strong&gt;createOrReplaceInventoryItem&lt;/strong&gt; call, a seller can pass in an eBay Product Identifier (ePID) or a Global Trade Item Number (GTIN) value, such as an EAN, an ISBN, a UPC, to identify a product to be matched with a product in the eBay Catalog. The information in this type is also returned in the &lt;strong&gt;getInventoryItem&lt;/strong&gt;, &lt;strong&gt;getInventoryItems&lt;/strong&gt;, and &lt;strong&gt;bulkGetInventoryItem&lt;/strong&gt; calls if defined. |
+| `sku` | `string \| null` | No | The seller-defined Stock-Keeping Unit (SKU) of the inventory item. The seller should have a unique SKU value for every product that they sell. |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  pickupAtLocationAvailability?: {
+    availabilityType?: string | null,
+    fulfillmentTime?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    merchantLocationKey?: string | null,
+    quantity?: number | null
+  }[] | null,
+  shipToLocationAvailability?: {
+    allocationByFormat?: {
+      auction?: number | null,
+      fixedPrice?: number | null
+    } | null,
+    availabilityDistributions?: {
+      fulfillmentTime?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      merchantLocationKey?: string | null,
+      quantity?: number | null
+    }[] | null,
+    quantity?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditionDescriptors full type">
+
+```text
+{
+  additionalInfo?: string | null,
+  name?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packageWeightAndSize full type">
+
+```text
+{
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unit?: string | null,
+    width?: number | null
+  } | null,
+  packageType?: string | null,
+  shippingIrregular?: boolean | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  aspects?: string | null,
+  brand?: string | null,
+  description?: string | null,
+  ean?: string[] | null,
+  epid?: string | null,
+  imageUrls?: string[] | null,
+  isbn?: string[] | null,
+  mpn?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  upc?: string[] | null,
+  videoIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductCompatibility
+
+`inventoryItem.getProductCompatibility`
+
+inventoryItem.getProductCompatibility. eBay GET /sell/inventory/v1/inventory_item/&#123;sku&#125;/product_compatibility.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.inventoryItem.getProductCompatibility({ sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | This path parameter specifies the SKU (stock keeping unit) of the inventory item associated with the product compatibility list being retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/methods/getInventoryItems" target="_blank "&gt;getInventoryItems&lt;/a&gt; method to retrieve SKU values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compatibleProducts` | `object[] \| null` | No | This container consists of an array of motor vehicles (make, model, year, trim, engine) that are compatible with the motor vehicle part or accessory specified by the sku value. |
+| `sku` | `string \| null` | No | The seller-defined SKU value of the inventory item that will be associated with the compatible vehicles.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; This field is not applicable to the &lt;strong&gt;createOrReplaceProductCompatibility&lt;/strong&gt; method, as the SKU value for the inventory item is passed in as part of the call URI and not in the request payload. It is always returned with the &lt;a href="/api-docs/sell/inventory/resources/inventory_item/product_compatibility/methods/getProductCompatibility" target="_blank "&gt;getProductCompatibility&lt;/a&gt; method.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="compatibleProducts full type">
+
+```text
+{
+  compatibilityProperties?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  notes?: string | null,
+  productFamilyProperties?: {
+    engine?: string | null,
+    make?: string | null,
+    model?: string | null,
+    trim?: string | null,
+    year?: string | null
+  } | null,
+  productIdentifier?: {
+    epid?: string | null,
+    gtin?: string | null,
+    ktype?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inventoryItem.list`
+
+inventoryItem.list. eBay GET /sell/inventory/v1/inventory_item.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.inventoryItem.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The value passed in this query parameter sets the maximum number of records to return per page of data. Although this field is a string, the value passed in this field should be an integer from &lt;code&gt;1&lt;/code&gt; to &lt;code&gt;200&lt;/code&gt;.&lt;br&gt;&lt;br&gt;&lt;strong&gt;Min:&lt;/strong&gt; 1&lt;br&gt;&lt;br&gt;&lt;strong&gt;Max:&lt;/strong&gt; 200&lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 25 |
+| `offset` | `string` | No | The value passed in this query parameter sets the page number to retrieve. The first page of records has a value of &lt;code&gt;0&lt;/code&gt;, the second page of records has a value of &lt;code&gt;1&lt;/code&gt;, and so on. If this query parameter is not set, its value defaults to &lt;code&gt;0&lt;/code&gt;, and the first page of records is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | This is the URL to the current page of inventory items. |
+| `inventoryItems` | `object[] \| null` | No | This container is an array of one or more inventory items, with detailed information on each inventory item. |
+| `limit` | `number \| null` | No | This integer value is the number of inventory items that will be displayed on each results page. |
+| `next` | `string \| null` | No | This is the URL to the next page of inventory items. This field will only be returned if there are additional inventory items to view. |
+| `prev` | `string \| null` | No | This is the URL to the previous page of inventory items. This field will only be returned if there are previous inventory items to view. |
+| `size` | `number \| null` | No | This integer value indicates the total number of pages of results that are available. This number will depend on the total number of inventory items available for viewing, and on the &lt;strong&gt;limit&lt;/strong&gt; value. |
+| `total` | `number \| null` | No | This integer value is the total number of inventory items that exist for the seller's account. Based on this number and on the &lt;strong&gt;limit&lt;/strong&gt; value, the seller may have to toggle through multiple pages to view all inventory items. |
+
+<AccordionGroup>
+<Accordion title="inventoryItems full type">
+
+```text
+{
+  availability?: {
+    pickupAtLocationAvailability?: {
+      availabilityType?: string | null,
+      fulfillmentTime?: {
+        unit?: string | null,
+        value?: number | null
+      } | null,
+      merchantLocationKey?: string | null,
+      quantity?: number | null
+    }[] | null,
+    shipToLocationAvailability?: {
+      allocationByFormat?: {
+        auction?: number | null,
+        fixedPrice?: number | null
+      } | null,
+      availabilityDistributions?: {
+        fulfillmentTime?: {
+          unit?: string | null,
+          value?: number | null
+        } | null,
+        merchantLocationKey?: string | null,
+        quantity?: number | null
+      }[] | null,
+      quantity?: number | null
+    } | null
+  } | null,
+  condition?: string | null,
+  conditionDescription?: string | null,
+  conditionDescriptors?: {
+    additionalInfo?: string | null,
+    name?: string | null,
+    values?: string[] | null
+  }[] | null,
+  groupIds?: string[] | null,
+  inventoryItemGroupKeys?: string[] | null,
+  locale?: string | null,
+  packageWeightAndSize?: {
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unit?: string | null,
+      width?: number | null
+    } | null,
+    packageType?: string | null,
+    shippingIrregular?: boolean | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  product?: {
+    aspects?: string | null,
+    brand?: string | null,
+    description?: string | null,
+    ean?: string[] | null,
+    epid?: string | null,
+    imageUrls?: string[] | null,
+    isbn?: string[] | null,
+    mpn?: string | null,
+    subtitle?: string | null,
+    title?: string | null,
+    upc?: string[] | null,
+    videoIds?: string[] | null
+  } | null,
+  sku?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

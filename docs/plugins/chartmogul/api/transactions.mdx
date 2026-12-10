@@ -1,0 +1,305 @@
+---
+title: "ChartMogul API: Transactions"
+sidebarTitle: "Transactions"
+description: "ChartMogul API reference for Transactions: 6 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Create a Transaction. ChartMogul POST /v1/import/invoices/&#123;invoice_uuid&#125;/transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.create({
+	invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `type` | `string` | Yes | Either payment or refund . |
+| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | Yes | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `any \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createById
+
+`transactions.createById`
+
+Create a Transaction by External ID. ChartMogul POST /v1/import/transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.createById({
+	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	invoice_external_id: '2a64a35c-98ec-5726-b995-3f65d5e3b86e',
+	type: 'refund',
+	date: '2025-12-25 18:10:00',
+	result: 'successful',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the data source the invoice belongs to. Used together with invoice_external_id to identify the invoice. |
+| `invoice_external_id` | `string` | Yes | The external ID of the invoice to which you’re adding the transaction. Used together with data_source_uuid to identify the invoice. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `external_id` | `string` | No | A unique identifier specified by you for the transaction. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `type` | `string` | Yes | Either payment or refund . |
+| `date` | `string` | Yes | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | Yes | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `any \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`transactions.delete`
+
+Delete a Transaction. ChartMogul DELETE /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.transactions.delete({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to delete. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## disable
+
+`transactions.disable`
+
+Disable a Transaction. ChartMogul PATCH /v1/transactions/&#123;transaction_uuid&#125;/disabled_state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chartmogul.api.transactions.disable({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to disable. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `disabled` | `boolean` | Yes | Specifies whether a transaction should be disabled or enabled. Set this to true to disable a transaction. Set this to false to enable a previously disabled transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `transaction_fees_in_cents` | `number \| null` | No | — |
+| `transaction_fees_currency` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `string \| null` | No | — |
+| `disabled_by` | `string \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Retrieve a Transaction. ChartMogul GET /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.transactions.get({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to retrieve. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `validation_type` | `string` | No | The validation type of the transactions to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid transactions. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ). |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `transaction_fees_in_cents` | `any \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `edit_history_summary` | `object \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edit_history_summary full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`transactions.update`
+
+Update a Transaction. ChartMogul PATCH /v1/transactions/&#123;transaction_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.transactions.update({ transaction_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the transaction that you want to update. Required together with data_source_uuid if transaction_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the transaction belongs to. Required together with external_id if transaction_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `type` | `string` | No | Either payment or refund . |
+| `date` | `string` | No | The timestamp of when the transaction was attempted. Must be an ISO 8601 -formatted time. The timezone defaults to UTC unless otherwise specified. The time defaults to 00:00:00 unless specified otherwise. |
+| `result` | `string` | No | Either successful or failed depending on the result of this attempted transaction. |
+| `amount_in_cents` | `number` | No | The partial amount in cents (or pence for GBP, etc.) paid/refunded for this invoice. Defaults to the full amount. The sum of the partial payments/refunds should not exceed the invoiced amount. |
+| `transaction_fees_in_cents` | `number` | No | The amount of transaction fees in cents (or pence for GBP, etc.). Defaults to zero. |
+| `transaction_fees_currency` | `string` | No | The three-letter currency code for transaction_fees_in_cents , e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `any \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `amount_in_cents` | `number \| null` | No | — |
+| `transaction_fees_in_cents` | `number \| null` | No | — |
+| `transaction_fees_currency` | `any \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,203 @@
+---
+title: "Upstash API: Teams"
+sidebarTitle: "Teams"
+description: "Upstash API reference for Teams: 6 `upstash.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Upstash API reference](/plugins/upstash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`teams.addMember`
+
+Add a team member with the specified role
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.teams.addMember({ team_id: 'team-123', member_email: 'teammate@example.com', member_role: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `member_email` | `string` | Yes | — |
+| `member_role` | `admin \| dev \| finance` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+| `member_email` | `string` | Yes | — |
+| `member_role` | `string \| null` | No | — |
+| `copy_cc` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a team and choose whether to copy the account’s billing information
+
+**Risk:** `write`
+
+```ts
+await corsair.upstash.api.teams.create({ team_name: 'myteam', copy_cc: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | Yes | — |
+| `copy_cc` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `team_name` | `string \| null` | No | — |
+| `copy_cc` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a team
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.upstash.api.teams.delete({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`teams.list`
+
+List the teams accessible to the connected account
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  team_id: string,
+  team_name?: string | null,
+  copy_cc?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members
+
+`teams.members`
+
+List a team’s members and their roles
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.teams.members({ team_id: 'team-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  team_id?: string | null,
+  team_name?: string | null,
+  member_email: string,
+  member_role?: string | null,
+  copy_cc?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Remove a member from a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.teams.removeMember({ team_id: 'team-123', member_email: 'teammate@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `member_email` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+

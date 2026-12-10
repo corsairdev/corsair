@@ -1,0 +1,163 @@
+---
+title: "Omnisend API: Analytics"
+sidebarTitle: "Analytics"
+description: "Omnisend API reference for Analytics: 2 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateReport
+
+`analytics.generateReport`
+
+Generate report. Returns aggregated marketing analytics grouped by message send date. Covers delivery, engagement, and revenue attribution metrics for campaigns and automations. Supports optional dimensions (timestamp, channel, activity), filters, and up to 4 queries per request. Limited to 10 calls a minute and 55 a day per brand; a 429 comes back as is, without retries.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.analytics.generateReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  alias?: string,
+  dateRange?: {
+    from?: string,
+    interval?: string,
+    to?: string
+  },
+  dimensions?: {
+    granularity?: string,
+    name?: string
+  }[],
+  filters?: {
+    name?: string,
+    operator?: string,
+    values?: string[]
+  }[],
+  metrics?: {
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  alias?: string | null,
+  dimensions?: {
+    granularity?: string | null,
+    name?: string | null
+  }[] | null,
+  metrics?: {
+    name?: string | null
+  }[] | null,
+  rows?: Record<string, any>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateStatistics
+
+`analytics.generateStatistics`
+
+Generate report. Returns aggregated marketing analytics grouped by event date (when opens, clicks, orders actually occurred). Covers delivery, engagement, revenue attribution, and audience growth metrics. Requires a timestamp dimension. Limited to 10 calls a minute and 55 a day per brand; a 429 comes back as is, without retries.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.analytics.generateStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  alias?: string,
+  dateRange?: {
+    from?: string,
+    to?: string
+  },
+  dimensions?: {
+    granularity?: string,
+    name?: string
+  }[],
+  filters?: {
+    name?: string,
+    operator?: string,
+    values?: string[]
+  }[],
+  metrics?: {
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statistics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  alias?: string | null,
+  dimensions?: {
+    granularity?: string | null,
+    name?: string | null
+  }[] | null,
+  metrics?: {
+    name?: string | null
+  }[] | null,
+  rows?: Record<string, any>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

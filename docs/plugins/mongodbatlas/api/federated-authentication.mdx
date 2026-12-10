@@ -1,0 +1,1434 @@
+---
+title: "MongoDB Atlas API: Federated Authentication"
+sidebarTitle: "Federated Authentication"
+description: "MongoDB Atlas API reference for Federated Authentication: 18 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createIdentityProvider
+
+`federatedAuthentication.createIdentityProvider`
+
+Create One Identity Provider: creates one identity provider within the specified federation
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.createIdentityProvider({
+	federationSettingsId: '5f43e7f0a1b2c3d4e5f60718',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  associatedDomains?: string[],
+  audience?: string,
+  authorizationType?: GROUP | USER,
+  clientId?: string,
+  description?: string | null,
+  displayName?: string,
+  groupsClaim?: string,
+  idpType?: WORKFORCE | WORKLOAD,
+  issuerUri?: string,
+  protocol?: SAML | OIDC,
+  requestedScopes?: string[],
+  userClaim?: string
+} | {
+  audience?: string,
+  authorizationType?: GROUP | USER,
+  description?: string | null,
+  displayName?: string,
+  groupsClaim?: string,
+  idpType?: WORKFORCE | WORKLOAD,
+  issuerUri?: string,
+  protocol?: SAML | OIDC,
+  userClaim?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  associatedDomains?: string[] | null,
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  clientId?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  requestedScopes?: string[] | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+} | {
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRoleMapping
+
+`federatedAuthentication.createRoleMapping`
+
+Create One Role Mapping in One Organization Configuration: adds one role mapping to the specified organization in the specified federation
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.createRoleMapping({
+	federationSettingsId: '5f43e7f0a1b2c3d4e5f60718',
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	externalGroupName: 'example',
+	roleAssignments: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `externalGroupName` | `string` | Yes | Unique human-readable label that identifies the identity provider group to which this role mapping applies. |
+| `roleAssignments` | `object[]` | Yes | Atlas roles and the unique identifiers of the groups and organizations associated with each role. The array must include at least one element with an Organization role and its respective `orgId`. Each element in the array can have a value for `orgId` or `groupId`, but not both. |
+
+<AccordionGroup>
+<Accordion title="roleAssignments full type">
+
+```text
+{
+  groupId?: string,
+  orgId?: string,
+  role?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalGroupName` | `string \| null` | No | Unique human-readable label that identifies the identity provider group to which this role mapping applies. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this role mapping. |
+| `roleAssignments` | `object[] \| null` | No | Atlas roles and the unique identifiers of the groups and organizations associated with each role. The array must include at least one element with an Organization role and its respective `orgId`. Each element in the array can have a value for `orgId` or `groupId`, but not both. |
+
+<AccordionGroup>
+<Accordion title="roleAssignments full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFederationSetting
+
+`federatedAuthentication.deleteFederationSetting`
+
+Delete One Federation Settings Instance: deletes the federation settings instance and all associated data, including identity providers and domains
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.deleteFederationSetting({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteIdentityProvider
+
+`federatedAuthentication.deleteIdentityProvider`
+
+Delete One Identity Provider: deletes one identity provider in the specified federation
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.deleteIdentityProvider({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', identityProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `identityProviderId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the identity provider to connect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteRoleMapping
+
+`federatedAuthentication.deleteRoleMapping`
+
+Remove One Role Mapping from One Organization: removes one role mapping in the specified organization from the specified federation
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.deleteRoleMapping({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', id: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `id` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the role mapping that you want to remove. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getConnectedOrgConfig
+
+`federatedAuthentication.getConnectedOrgConfig`
+
+Return One Organization Configuration from One Federation: returns the specified connected organization configuration from the specified federation
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.getConnectedOrgConfig({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the connected organization configuration to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataAccessIdentityProviderIds` | `string[] \| null` | No | The collection of unique ids representing the identity providers that can be used for data access in this organization. |
+| `domainAllowList` | `string[] \| null` | No | Approved domains that restrict users who can join the organization based on their email address. |
+| `domainRestrictionEnabled` | `boolean \| null` | No | Value that indicates whether domain restriction is enabled for this connected organization. |
+| `identityProviderId` | `string \| null \| null` | No | Legacy 20-hexadecimal digit string that identifies the UI access identity provider that this connected organization configuration is associated with. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. |
+| `orgId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the connected organization configuration. |
+| `postAuthRoleGrants` | `(string \| null)[] \| null` | No | Atlas roles that are granted to a user in this organization after authenticating. Roles are a human-readable label that identifies the collection of privileges that MongoDB Cloud grants a specific MongoDB Cloud user. These roles can only be organization specific roles. |
+| `roleMappings` | `object[] \| null` | No | Role mappings that are configured in this organization. |
+| `userConflicts` | `object[] \| null` | No | List that contains the users who have an email address that doesn't match any domain on the allowed list. |
+
+<AccordionGroup>
+<Accordion title="roleMappings full type">
+
+```text
+{
+  externalGroupName?: string | null,
+  id?: string | null,
+  roleAssignments?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    role?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userConflicts full type">
+
+```text
+{
+  emailAddress?: string | null,
+  federationSettingsId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederationSettings
+
+`federatedAuthentication.getFederationSettings`
+
+Return Federation Settings for One Organization: returns information about the federation settings for the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.getFederationSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federatedDomains` | `string[] \| null` | No | List of domains associated with the organization's identity provider. |
+| `hasRoleMappings` | `boolean \| null` | No | Flag that indicates whether this organization has role mappings configured. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this federation. |
+| `identityProviderId` | `string \| null` | No | Legacy 20-hexadecimal digit string that identifies the identity provider connected to this organization. |
+| `identityProviderStatus` | `string \| null` | No | String enum that indicates whether the identity provider is active. |
+
+
+
+---
+
+## getIdentityProvider
+
+`federatedAuthentication.getIdentityProvider`
+
+Return One Identity Provider by ID: returns one identity provider in the specified federation by the identity provider's id
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.getIdentityProvider({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', identityProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `identityProviderId` | `string` | Yes | Unique string that identifies the identity provider to connect. If using an API version before 11-15-2023, use the legacy 20-hexadecimal digit id. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. For all other versions, use the 24-hexadecimal digit id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  acsUrl?: string | null | null,
+  associatedDomains?: string[] | null,
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audienceUri?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  pemFileInfo?: {
+    certificates?: {
+      notAfter?: string | null,
+      notBefore?: string | null
+    }[] | null,
+    fileName?: string | null
+  } | null,
+  protocol?: string | null,
+  requestBinding?: string | null,
+  responseSignatureAlgorithm?: string | null,
+  slug?: string | null | null,
+  ssoDebugEnabled?: boolean | null,
+  ssoUrl?: string | null,
+  status?: string | null,
+  updatedAt?: string | null | null
+} | {
+  associatedDomains?: string[] | null,
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  clientId?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  requestedScopes?: string[] | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+} | {
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getIdentityProviderMetadata
+
+`federatedAuthentication.getIdentityProviderMetadata`
+
+Return Metadata of One Identity Provider: returns the metadata of one identity provider in the specified federation
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.getIdentityProviderMetadata({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', identityProviderId: '5f43e7f0a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `identityProviderId` | `string` | Yes | Legacy 20-hexadecimal digit string that identifies the identity provider. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getRoleMapping
+
+`federatedAuthentication.getRoleMapping`
+
+Return One Role Mapping from One Organization: returns one role mapping from the specified organization in the specified federation
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.getRoleMapping({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', id: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `id` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the role mapping that you want to return. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalGroupName` | `string \| null` | No | Unique human-readable label that identifies the identity provider group to which this role mapping applies. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this role mapping. |
+| `roleAssignments` | `object[] \| null` | No | Atlas roles and the unique identifiers of the groups and organizations associated with each role. The array must include at least one element with an Organization role and its respective `orgId`. Each element in the array can have a value for `orgId` or `groupId`, but not both. |
+
+<AccordionGroup>
+<Accordion title="roleAssignments full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnectedOrgConfigs
+
+`federatedAuthentication.listConnectedOrgConfigs`
+
+Return All Organization Configurations from One Federation: returns all connected organization configurations in the specified federation (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.listConnectedOrgConfigs({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  dataAccessIdentityProviderIds?: string[] | null,
+  domainAllowList?: string[] | null,
+  domainRestrictionEnabled?: boolean | null,
+  identityProviderId?: string | null | null,
+  orgId?: string | null,
+  postAuthRoleGrants?: (string | null)[] | null,
+  roleMappings?: {
+    externalGroupName?: string | null,
+    id?: string | null,
+    roleAssignments?: {
+      groupId?: string | null,
+      orgId?: string | null,
+      role?: string | null
+    }[] | null
+  }[] | null,
+  userConflicts?: {
+    emailAddress?: string | null,
+    federationSettingsId?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    userId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIdentityProviders
+
+`federatedAuthentication.listIdentityProviders`
+
+Return All Identity Providers in One Federation: returns all identity providers with the provided protocol and type in the specified federation (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.listIdentityProviders({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `protocol` | `(SAML \| OIDC)[]` | No | The protocols of the target identity providers. |
+| `idpType` | `(WORKFORCE \| WORKLOAD)[]` | No | The types of the target identity providers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+(
+  {
+    acsUrl?: string | null | null,
+    associatedDomains?: string[] | null,
+    associatedOrgs?: {
+      dataAccessIdentityProviderIds?: string[] | null,
+      domainAllowList?: string[] | null,
+      domainRestrictionEnabled?: boolean | null,
+      identityProviderId?: string | null | null,
+      orgId?: string | null,
+      postAuthRoleGrants?: (string | null)[] | null,
+      roleMappings?: {
+        externalGroupName?: string | null,
+        id?: string | null,
+        roleAssignments?: {
+          groupId?: string | null,
+          orgId?: string | null,
+          role?: string | null
+        }[] | null
+      }[] | null,
+      userConflicts?: {
+        emailAddress?: string | null,
+        federationSettingsId?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        userId?: string | null
+      }[] | null
+    }[] | null,
+    audienceUri?: string | null | null,
+    createdAt?: string | null,
+    description?: string | null | null,
+    displayName?: string | null,
+    id?: string | null,
+    idpType?: string | null,
+    issuerUri?: string | null,
+    oktaIdpId?: string | null | null,
+    pemFileInfo?: {
+      certificates?: {
+        notAfter?: string | null,
+        notBefore?: string | null
+      }[] | null,
+      fileName?: string | null
+    } | null,
+    protocol?: string | null,
+    requestBinding?: string | null,
+    responseSignatureAlgorithm?: string | null,
+    slug?: string | null | null,
+    ssoDebugEnabled?: boolean | null,
+    ssoUrl?: string | null,
+    status?: string | null,
+    updatedAt?: string | null | null
+  } | {
+    associatedDomains?: string[] | null,
+    associatedOrgs?: {
+      dataAccessIdentityProviderIds?: string[] | null,
+      domainAllowList?: string[] | null,
+      domainRestrictionEnabled?: boolean | null,
+      identityProviderId?: string | null | null,
+      orgId?: string | null,
+      postAuthRoleGrants?: (string | null)[] | null,
+      roleMappings?: {
+        externalGroupName?: string | null,
+        id?: string | null,
+        roleAssignments?: {
+          groupId?: string | null,
+          orgId?: string | null,
+          role?: string | null
+        }[] | null
+      }[] | null,
+      userConflicts?: {
+        emailAddress?: string | null,
+        federationSettingsId?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        userId?: string | null
+      }[] | null
+    }[] | null,
+    audience?: string | null | null,
+    authorizationType?: string | null,
+    clientId?: string | null | null,
+    createdAt?: string | null,
+    description?: string | null | null,
+    displayName?: string | null,
+    groupsClaim?: string | null | null,
+    id?: string | null,
+    idpType?: string | null,
+    issuerUri?: string | null,
+    oktaIdpId?: string | null | null,
+    protocol?: string | null,
+    requestedScopes?: string[] | null,
+    updatedAt?: string | null | null,
+    userClaim?: string | null
+  } | {
+    associatedOrgs?: {
+      dataAccessIdentityProviderIds?: string[] | null,
+      domainAllowList?: string[] | null,
+      domainRestrictionEnabled?: boolean | null,
+      identityProviderId?: string | null | null,
+      orgId?: string | null,
+      postAuthRoleGrants?: (string | null)[] | null,
+      roleMappings?: {
+        externalGroupName?: string | null,
+        id?: string | null,
+        roleAssignments?: {
+          groupId?: string | null,
+          orgId?: string | null,
+          role?: string | null
+        }[] | null
+      }[] | null,
+      userConflicts?: {
+        emailAddress?: string | null,
+        federationSettingsId?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        userId?: string | null
+      }[] | null
+    }[] | null,
+    audience?: string | null | null,
+    authorizationType?: string | null,
+    createdAt?: string | null,
+    description?: string | null | null,
+    displayName?: string | null,
+    groupsClaim?: string | null | null,
+    id?: string | null,
+    idpType?: string | null,
+    issuerUri?: string | null,
+    oktaIdpId?: string | null | null,
+    protocol?: string | null,
+    updatedAt?: string | null | null,
+    userClaim?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoleMappings
+
+`federatedAuthentication.listRoleMappings`
+
+Return All Role Mappings from One Organization: returns all role mappings from the specified organization in the specified federation
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.listRoleMappings({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  externalGroupName?: string | null,
+  id?: string | null,
+  roleAssignments?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    role?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeConnectedOrgConfig
+
+`federatedAuthentication.removeConnectedOrgConfig`
+
+Remove One Organization Configuration from One Federation: removes one connected organization configuration from the specified federation
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.removeConnectedOrgConfig({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the connected organization configuration to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## revokeIdentityProviderJwks
+
+`federatedAuthentication.revokeIdentityProviderJwks`
+
+Revoke JWKS from One OIDC Identity Provider: revokes the JWKS tokens from the requested OIDC identity provider
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.revokeIdentityProviderJwks({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', identityProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `identityProviderId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the identity provider to connect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## updateConnectedOrgConfig
+
+`federatedAuthentication.updateConnectedOrgConfig`
+
+Update One Organization Configuration in One Federation: updates one connected organization configuration from the specified federation
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.updateConnectedOrgConfig({ federationSettingsId: '5f43e7f0a1b2c3d4e5f60718', orgId: '5f43e7f0a1b2c3d4e5f60718', domainRestrictionEnabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the connected organization configuration to update. |
+| `dataAccessIdentityProviderIds` | `string[]` | No | The collection of unique ids representing the identity providers that can be used for data access in this organization. |
+| `domainAllowList` | `string[]` | No | Approved domains that restrict users who can join the organization based on their email address. |
+| `domainRestrictionEnabled` | `boolean` | Yes | Value that indicates whether domain restriction is enabled for this connected organization. |
+| `identityProviderId` | `string \| null` | No | Legacy 20-hexadecimal digit string that identifies the UI access identity provider that this connected organization configuration is associated with. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. |
+| `postAuthRoleGrants` | `(ORG_OWNER \| ORG_MEMBER \| ORG_GROUP_CREATOR \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_READ_ONLY \| null)[]` | No | Atlas roles that are granted to a user in this organization after authenticating. Roles are a human-readable label that identifies the collection of privileges that MongoDB Cloud grants a specific MongoDB Cloud user. These roles can only be organization specific roles. |
+| `roleMappings` | `object[]` | No | Role mappings that are configured in this organization. |
+| `userConflicts` | `object[]` | No | List that contains the users who have an email address that doesn't match any domain on the allowed list. |
+
+<AccordionGroup>
+<Accordion title="roleMappings full type">
+
+```text
+{
+  externalGroupName: string,
+  roleAssignments: {
+    groupId?: string,
+    orgId?: string,
+    role?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="userConflicts full type">
+
+```text
+{
+  emailAddress: string,
+  federationSettingsId: string,
+  firstName: string,
+  lastName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataAccessIdentityProviderIds` | `string[] \| null` | No | The collection of unique ids representing the identity providers that can be used for data access in this organization. |
+| `domainAllowList` | `string[] \| null` | No | Approved domains that restrict users who can join the organization based on their email address. |
+| `domainRestrictionEnabled` | `boolean \| null` | No | Value that indicates whether domain restriction is enabled for this connected organization. |
+| `identityProviderId` | `string \| null \| null` | No | Legacy 20-hexadecimal digit string that identifies the UI access identity provider that this connected organization configuration is associated with. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. |
+| `orgId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the connected organization configuration. |
+| `postAuthRoleGrants` | `(string \| null)[] \| null` | No | Atlas roles that are granted to a user in this organization after authenticating. Roles are a human-readable label that identifies the collection of privileges that MongoDB Cloud grants a specific MongoDB Cloud user. These roles can only be organization specific roles. |
+| `roleMappings` | `object[] \| null` | No | Role mappings that are configured in this organization. |
+| `userConflicts` | `object[] \| null` | No | List that contains the users who have an email address that doesn't match any domain on the allowed list. |
+
+<AccordionGroup>
+<Accordion title="roleMappings full type">
+
+```text
+{
+  externalGroupName?: string | null,
+  id?: string | null,
+  roleAssignments?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    role?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userConflicts full type">
+
+```text
+{
+  emailAddress?: string | null,
+  federationSettingsId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIdentityProvider
+
+`federatedAuthentication.updateIdentityProvider`
+
+Update One Identity Provider: updates one identity provider in the specified federation
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.updateIdentityProvider({
+	federationSettingsId: '5f43e7f0a1b2c3d4e5f60718',
+	identityProviderId: 'example',
+	body: { ssoDebugEnabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `identityProviderId` | `string` | Yes | Unique string that identifies the identity provider to connect. If using an API version before 11-15-2023, use the legacy 20-hexadecimal digit id. This id can be found within the Federation Management Console &gt; Identity Providers tab by clicking the info icon in the IdP ID row of a configured identity provider. For all other versions, use the 24-hexadecimal digit id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  associatedDomains?: string[],
+  description?: string | null,
+  displayName?: string,
+  idpType?: WORKFORCE | WORKLOAD,
+  issuerUri?: string,
+  pemFileInfo?: {
+    certificates?: {
+      content?: string,
+      notAfter?: string,
+      notBefore?: string
+    }[],
+    fileName?: string
+  },
+  protocol?: SAML | OIDC,
+  requestBinding?: HTTP-POST | HTTP-REDIRECT,
+  responseSignatureAlgorithm?: SHA-1 | SHA-256,
+  slug?: string,
+  ssoDebugEnabled: boolean,
+  ssoUrl?: string,
+  status?: ACTIVE | INACTIVE | null
+} | {
+  associatedDomains?: string[],
+  audience?: string,
+  authorizationType?: GROUP | USER,
+  clientId?: string,
+  description?: string | null,
+  displayName?: string,
+  groupsClaim?: string,
+  idpType?: WORKFORCE | WORKLOAD,
+  issuerUri?: string,
+  protocol?: SAML | OIDC,
+  requestedScopes?: string[],
+  userClaim?: string
+} | {
+  audience?: string,
+  authorizationType?: GROUP | USER,
+  description?: string | null,
+  displayName?: string,
+  groupsClaim?: string,
+  idpType?: WORKFORCE | WORKLOAD,
+  issuerUri?: string,
+  protocol?: SAML | OIDC,
+  userClaim?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  acsUrl?: string | null | null,
+  associatedDomains?: string[] | null,
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audienceUri?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  pemFileInfo?: {
+    certificates?: {
+      notAfter?: string | null,
+      notBefore?: string | null
+    }[] | null,
+    fileName?: string | null
+  } | null,
+  protocol?: string | null,
+  requestBinding?: string | null,
+  responseSignatureAlgorithm?: string | null,
+  slug?: string | null | null,
+  ssoDebugEnabled?: boolean | null,
+  ssoUrl?: string | null,
+  status?: string | null,
+  updatedAt?: string | null | null
+} | {
+  associatedDomains?: string[] | null,
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  clientId?: string | null | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  requestedScopes?: string[] | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+} | {
+  associatedOrgs?: {
+    dataAccessIdentityProviderIds?: string[] | null,
+    domainAllowList?: string[] | null,
+    domainRestrictionEnabled?: boolean | null,
+    identityProviderId?: string | null | null,
+    orgId?: string | null,
+    postAuthRoleGrants?: (string | null)[] | null,
+    roleMappings?: {
+      externalGroupName?: string | null,
+      id?: string | null,
+      roleAssignments?: {
+        groupId?: string | null,
+        orgId?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null,
+    userConflicts?: {
+      emailAddress?: string | null,
+      federationSettingsId?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  audience?: string | null | null,
+  authorizationType?: string | null,
+  createdAt?: string | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  groupsClaim?: string | null | null,
+  id?: string | null,
+  idpType?: string | null,
+  issuerUri?: string | null,
+  oktaIdpId?: string | null | null,
+  protocol?: string | null,
+  updatedAt?: string | null | null,
+  userClaim?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoleMapping
+
+`federatedAuthentication.updateRoleMapping`
+
+Update One Role Mapping in One Organization: updates one role mapping in the specified organization in the specified federation
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.federatedAuthentication.updateRoleMapping({
+	federationSettingsId: '5f43e7f0a1b2c3d4e5f60718',
+	id: '5f43e7f0a1b2c3d4e5f60718',
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	externalGroupName: 'example',
+	roleAssignments: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `federationSettingsId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your federation. |
+| `id` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the role mapping that you want to update. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `externalGroupName` | `string` | Yes | Unique human-readable label that identifies the identity provider group to which this role mapping applies. |
+| `roleAssignments` | `object[]` | Yes | Atlas roles and the unique identifiers of the groups and organizations associated with each role. The array must include at least one element with an Organization role and its respective `orgId`. Each element in the array can have a value for `orgId` or `groupId`, but not both. |
+
+<AccordionGroup>
+<Accordion title="roleAssignments full type">
+
+```text
+{
+  groupId?: string,
+  orgId?: string,
+  role?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalGroupName` | `string \| null` | No | Unique human-readable label that identifies the identity provider group to which this role mapping applies. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this role mapping. |
+| `roleAssignments` | `object[] \| null` | No | Atlas roles and the unique identifiers of the groups and organizations associated with each role. The array must include at least one element with an Organization role and its respective `orgId`. Each element in the array can have a value for `orgId` or `groupId`, but not both. |
+
+<AccordionGroup>
+<Accordion title="roleAssignments full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

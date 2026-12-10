@@ -1,0 +1,507 @@
+---
+title: "Elasticsearch API: Esql"
+sidebarTitle: "Esql"
+description: "Elasticsearch API reference for Esql: 5 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## asyncQuery
+
+`esql.asyncQuery`
+
+Run an async ES|QL query.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.esql.asyncQuery({ query: 'FROM checkout-events | KEEP service.name | LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_partial_results` | `boolean` | No | If `true`, partial results will be returned if there are shard failures, but the query can continue to execute on other clusters and shards. If `false`, the query will fail if there are any failures. To override the default behavior, you can set the `esql.query.allow_partial_results` cluster setting to `false`. |
+| `delimiter` | `string` | No | The character to use between values within a CSV row. It is valid only for the CSV format. |
+| `drop_null_columns` | `boolean` | No | Indicates whether columns that are entirely `null` will be removed from the `columns` and `values` portion of the results. If `true`, the response will include an extra section under the name `all_columns` which has the name of all the columns. |
+| `format` | `csv \| json \| tsv \| txt \| yaml \| cbor \| smile \| arrow` | No | — |
+| `columnar` | `boolean` | No | By default, ES\|QL returns results as rows. For example, FROM returns each individual document as one row. For the JSON, YAML, CBOR and smile formats, ES\|QL can return the results in a columnar fashion where one row represents all the values of a certain column in the results. |
+| `filter` | `any` | No | Specify a Query DSL query in the filter parameter to filter the set of documents that an ES\|QL query runs on. |
+| `time_zone` | `string` | No | Sets the default timezone of the query. |
+| `locale` | `string` | No | Returns results (especially dates) formatted per the conventions of the locale. |
+| `params` | `(number \| number \| string \| boolean \| string \| null \| (number \| number \| string \| boolean \| string \| null)[])[] \| object[]` | No | To avoid any attempts of hacking or code injection, extract the values in a separate list of parameters. Use question mark placeholders (?) in the query string for each of the parameters. |
+| `profile` | `boolean` | No | If provided and `true` the response will include an extra `profile` object with information on how the query was executed. This information is for human debugging and its format can change at any time but it can give some insight into the performance of each part of the query. |
+| `query` | `string` | Yes | The ES\|QL query API accepts an ES\|QL query string in the query parameter, runs it, and returns the results. |
+| `tables` | `object` | No | Tables to use with the LOOKUP operation. The top level key is the table name and the next level key is the column name. |
+| `include_ccs_metadata` | `boolean` | No | When set to `true` and performing a cross-cluster/cross-project query, the response will include an extra `_clusters` object with information about the clusters that participated in the search along with info such as shards count. |
+| `include_execution_metadata` | `boolean` | No | When set to `true`, the response will include an extra `_clusters` object with information about the clusters that participated in the search along with info such as shards count. This is similar to `include_ccs_metadata`, but it also returns metadata when the query is not CCS/CPS |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | The period to wait for the request to finish. By default, the request waits for 1 second for the query results. If the query completes during this period, results are returned Otherwise, a query ID is returned that can later be used to retrieve the results. |
+| `keep_alive` | `string \| -1 \| 0` | No | The period for which the query and its results are stored in the cluster. The default period is five days. When this period expires, the query and its results are deleted, even if the query is still ongoing. If the `keep_on_completion` parameter is false, Elasticsearch only stores async queries that do not complete within the period set by the `wait_for_completion_timeout` parameter, regardless of this value. |
+| `keep_on_completion` | `boolean` | No | Indicates whether the query and its results are stored in the cluster. If false, the query and its results are stored in the cluster only if the request does not complete during the period set by the `wait_for_completion_timeout` parameter. |
+| `settings` | `object` | No | Per-query settings, the request-body equivalent of the in-query `SET` command. For example, `time_zone` can be supplied here instead of as a top-level field. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+(number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[])[] | Record<string, number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[] | {
+  value?: number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[],
+  identifier?: string,
+  pattern?: string
+}>[]
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+Record<string, Record<string, {
+  integer?: (number | number[])[],
+  keyword?: (string | string[])[],
+  long?: (number | number[])[],
+  double?: (number | number[])[]
+}>>
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  time_zone?: string,
+  approximation?: boolean | {
+    rows?: number,
+    confidence_level?: number
+  },
+  column_metadata?: boolean | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  took?: number | null,
+  is_partial?: boolean | null,
+  all_columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  values?: (number | number | string | boolean | string | null)[][] | null,
+  _clusters?: {
+    total?: number | null,
+    successful?: number | null,
+    running?: number | null,
+    skipped?: number | null,
+    partial?: number | null,
+    failed?: number | null,
+    details?: Record<string, {
+      status?: string | null,
+      indices?: string | null,
+      took?: number | null,
+      _shards?: {
+        total?: number | null,
+        successful?: number | null,
+        skipped?: number | null,
+        failed?: number | null
+      } | null,
+      failures?: {
+        shard?: number | null,
+        index?: string | string | null | null,
+        node?: string | null,
+        reason?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        } | null
+      }[] | null
+    }> | null
+  } | null,
+  profile?: {
+  } | null
+}& {
+  id?: string | null,
+  is_running?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## asyncQueryDelete
+
+`esql.asyncQueryDelete`
+
+Delete an async ES|QL query.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.esql.asyncQueryDelete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## asyncQueryGet
+
+`esql.asyncQueryGet`
+
+Get async ES|QL query results.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.esql.asyncQueryGet({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `drop_null_columns` | `boolean` | No | Indicates whether columns that are entirely `null` will be removed from the `columns` and `values` portion of the results. If `true`, the response will include an extra section under the name `all_columns` which has the name of all the columns. |
+| `format` | `csv \| json \| tsv \| txt \| yaml \| cbor \| smile \| arrow` | No | — |
+| `keep_alive` | `string \| -1 \| 0` | No | — |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  took?: number | null,
+  is_partial?: boolean | null,
+  all_columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  values?: (number | number | string | boolean | string | null)[][] | null,
+  _clusters?: {
+    total?: number | null,
+    successful?: number | null,
+    running?: number | null,
+    skipped?: number | null,
+    partial?: number | null,
+    failed?: number | null,
+    details?: Record<string, {
+      status?: string | null,
+      indices?: string | null,
+      took?: number | null,
+      _shards?: {
+        total?: number | null,
+        successful?: number | null,
+        skipped?: number | null,
+        failed?: number | null
+      } | null,
+      failures?: {
+        shard?: number | null,
+        index?: string | string | null | null,
+        node?: string | null,
+        reason?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        } | null
+      }[] | null
+    }> | null
+  } | null,
+  profile?: {
+  } | null
+}& {
+  id?: string | null,
+  is_running?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## asyncQueryStop
+
+`esql.asyncQueryStop`
+
+Stop async ES|QL query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.esql.asyncQueryStop({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `drop_null_columns` | `boolean` | No | Indicates whether columns that are entirely `null` will be removed from the `columns` and `values` portion of the results. If `true`, the response will include an extra section under the name `all_columns` which has the name of all the columns. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  took?: number | null,
+  is_partial?: boolean | null,
+  all_columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  columns?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  values?: (number | number | string | boolean | string | null)[][] | null,
+  _clusters?: {
+    total?: number | null,
+    successful?: number | null,
+    running?: number | null,
+    skipped?: number | null,
+    partial?: number | null,
+    failed?: number | null,
+    details?: Record<string, {
+      status?: string | null,
+      indices?: string | null,
+      took?: number | null,
+      _shards?: {
+        total?: number | null,
+        successful?: number | null,
+        skipped?: number | null,
+        failed?: number | null
+      } | null,
+      failures?: {
+        shard?: number | null,
+        index?: string | string | null | null,
+        node?: string | null,
+        reason?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        } | null
+      }[] | null
+    }> | null
+  } | null,
+  profile?: {
+  } | null
+}& {
+  id?: string | null,
+  is_running?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`esql.query`
+
+Run an ES|QL query (POST /_query).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.esql.query({ query: 'FROM checkout-events | KEEP service.name | LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json \| tsv \| txt \| yaml \| cbor \| smile \| arrow` | No | — |
+| `delimiter` | `string` | No | The character to use between values within a CSV row. Only valid for the CSV format. |
+| `drop_null_columns` | `boolean` | No | Should columns that are entirely `null` be removed from the `columns` and `values` portion of the results? Defaults to `false`. If `true` then the response will include an extra section under the name `all_columns` which has the name of all columns. |
+| `allow_partial_results` | `boolean` | No | If `true`, partial results will be returned if there are shard failures, but the query can continue to execute on other clusters and shards. If `false`, the query will fail if there are any failures. To override the default behavior, you can set the `esql.query.allow_partial_results` cluster setting to `false`. |
+| `columnar` | `boolean` | No | By default, ES\|QL returns results as rows. For example, FROM returns each individual document as one row. For the JSON, YAML, CBOR and smile formats, ES\|QL can return the results in a columnar fashion where one row represents all the values of a certain column in the results. |
+| `filter` | `any` | No | Specify a Query DSL query in the filter parameter to filter the set of documents that an ES\|QL query runs on. |
+| `time_zone` | `string` | No | Sets the default timezone of the query. |
+| `locale` | `string` | No | Returns results (especially dates) formatted per the conventions of the locale. |
+| `params` | `(number \| number \| string \| boolean \| string \| null \| (number \| number \| string \| boolean \| string \| null)[])[] \| object[]` | No | To avoid any attempts of hacking or code injection, extract the values in a separate list of parameters. Use question mark placeholders (?) in the query string for each of the parameters. |
+| `profile` | `boolean` | No | If provided and `true` the response will include an extra `profile` object with information on how the query was executed. This information is for human debugging and its format can change at any time but it can give some insight into the performance of each part of the query. |
+| `query` | `string` | Yes | The ES\|QL query API accepts an ES\|QL query string in the query parameter, runs it, and returns the results. |
+| `tables` | `object` | No | Tables to use with the LOOKUP operation. The top level key is the table name and the next level key is the column name. |
+| `include_ccs_metadata` | `boolean` | No | When set to `true` and performing a cross-cluster/cross-project query, the response will include an extra `_clusters` object with information about the clusters that participated in the search along with info such as shards count. |
+| `include_execution_metadata` | `boolean` | No | When set to `true`, the response will include an extra `_clusters` object with information about the clusters that participated in the search along with info such as shards count. This is similar to `include_ccs_metadata`, but it also returns metadata when the query is not CCS/CPS |
+| `settings` | `object` | No | Per-query settings, the request-body equivalent of the in-query `SET` command. For example, `time_zone` can be supplied here instead of as a top-level field. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+(number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[])[] | Record<string, number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[] | {
+  value?: number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[],
+  identifier?: string,
+  pattern?: string
+}>[]
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+Record<string, Record<string, {
+  integer?: (number | number[])[],
+  keyword?: (string | string[])[],
+  long?: (number | number[])[],
+  double?: (number | number[])[]
+}>>
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  time_zone?: string,
+  approximation?: boolean | {
+    rows?: number,
+    confidence_level?: number
+  },
+  column_metadata?: boolean | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `took` | `number \| null` | No | — |
+| `is_partial` | `boolean \| null` | No | — |
+| `all_columns` | `object[] \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `values` | `(number \| number \| string \| boolean \| string \| null)[][] \| null` | No | — |
+| `_clusters` | `object \| null` | No | Cross-cluster search information. Present if `include_ccs_metadata` was `true` in the request and a cross-cluster search was performed. |
+| `profile` | `object \| null` | No | Profiling information. Present if `profile` was `true` in the request. The contents of this field are currently unstable. |
+
+<AccordionGroup>
+<Accordion title="all_columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_clusters full type">
+
+```text
+{
+  total?: number | null,
+  successful?: number | null,
+  running?: number | null,
+  skipped?: number | null,
+  partial?: number | null,
+  failed?: number | null,
+  details?: Record<string, {
+    status?: string | null,
+    indices?: string | null,
+    took?: number | null,
+    _shards?: {
+      total?: number | null,
+      successful?: number | null,
+      skipped?: number | null,
+      failed?: number | null
+    } | null,
+    failures?: {
+      shard?: number | null,
+      index?: string | string | null | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null
+    }[] | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

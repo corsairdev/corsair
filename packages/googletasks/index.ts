@@ -15,6 +15,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { TaskLists, Tasks } from './endpoints';
 import type {
 	GoogleTasksEndpointInputs,
@@ -31,7 +32,7 @@ const READ_SCOPE = 'https://www.googleapis.com/auth/tasks.readonly';
 const WRITE_SCOPE = 'https://www.googleapis.com/auth/tasks';
 
 export type GoogleTasksPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Use the view-only Google scope when this connection will only call reads. */
 	scopeMode?: 'readonly' | 'full';
 	hooks?: InternalGoogleTasksPlugin['hooks'];
@@ -223,6 +224,9 @@ const googleTasksAuthConfig = {
 	oauth_2: {
 		account: ['tenant_external_id'] as const,
 	},
+	managed: {
+		account: ['tenant_external_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 const defaultAuthType: AuthTypes = 'oauth_2' as const;
@@ -285,6 +289,9 @@ export function googletasks<const T extends GoogleTasksPluginOptions>(
 			DEFAULT: callerDefault ?? builtInDefault,
 		},
 		keyBuilder: async (ctx: GoogleTasksKeyBuilderContext) => {
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googletasks');
+			}
 			if (ctx.authType !== 'oauth_2') {
 				throw new AuthMissingError('googletasks', 'oauth_2');
 			}

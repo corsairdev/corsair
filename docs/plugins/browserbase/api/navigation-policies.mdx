@@ -1,0 +1,288 @@
+---
+title: "Browserbase API: Navigation Policies"
+sidebarTitle: "Navigation Policies"
+description: "Browserbase API reference for Navigation Policies: 5 `browserbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Browserbase API reference](/plugins/browserbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`navigationPolicies.create`
+
+Create a Navigation Policy. Create a navigation policy for this project. Omitted fields take the defaults: enabled, block by default, block unknown domains, no category rules, and no overrides. Bind the policy to a session with browserSettings.riskPolicyId.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.navigationPolicies.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name. A policy's id identifies it, not its name. |
+| `description` | `string` | No | Free-form notes about the policy. |
+| `enabled` | `boolean` | No | Whether the policy can be bound to new sessions. Running sessions keep the policy they started with. A disabled policy stays editable and can be re-enabled. |
+| `defaultDecision` | `allow \| block` | No | Decision for each of a domain's categories that has no category rule. The strictest of a domain's category decisions applies, and overrides take precedence. |
+| `allowedCategories` | `(adult \| ai-tools \| alcohol-tobacco \| business \| child-abuse \| communication \| dating \| drugs \| education \| entertainment \| finance \| gambling \| games \| government-military \| hacking \| hate \| health \| illegal-activity \| infrastructure \| kids \| lifestyle \| malware \| newly-registered \| news \| parked-inactive \| phishing-scams \| piracy \| proxy-anonymizer \| search-portal \| self-harm \| shopping \| social-media \| society-culture \| sports \| technology \| terrorism-extremism \| travel \| url-shortener \| violence \| weapons)[]` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `blockedCategories` | `(adult \| ai-tools \| alcohol-tobacco \| business \| child-abuse \| communication \| dating \| drugs \| education \| entertainment \| finance \| gambling \| games \| government-military \| hacking \| hate \| health \| illegal-activity \| infrastructure \| kids \| lifestyle \| malware \| newly-registered \| news \| parked-inactive \| phishing-scams \| piracy \| proxy-anonymizer \| search-portal \| self-harm \| shopping \| social-media \| society-culture \| sports \| technology \| terrorism-extremism \| travel \| url-shortener \| violence \| weapons)[]` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `unknownDomainBehavior` | `allow \| block` | No | Decision for a domain, or one of its categories, that Browserbase can't classify. It counts as one of the domain's category decisions, so the strictest still applies. |
+| `domainOverrides` | `object[]` | No | Per-host decisions that take precedence over category rules and the default. Each host may appear once. |
+
+<AccordionGroup>
+<Accordion title="domainOverrides full type">
+
+```text
+{
+  domain: string,
+  decision: allow | block
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the navigation policy. |
+| `projectId` | `string \| null` | No | The project the policy belongs to. |
+| `name` | `string \| null` | No | Display name. A policy's id identifies it, not its name. |
+| `description` | `string \| null` | No | Free-form notes about the policy. |
+| `enabled` | `boolean \| null` | No | Whether the policy can be bound to new sessions. Running sessions keep the policy they started with. A disabled policy stays editable and can be re-enabled. |
+| `defaultDecision` | `string \| null` | No | Decision for each of a domain's categories that has no category rule. The strictest of a domain's category decisions applies, and overrides take precedence. |
+| `allowedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `blockedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `unknownDomainBehavior` | `string \| null` | No | Decision for a domain, or one of its categories, that Browserbase can't classify. It counts as one of the domain's category decisions, so the strictest still applies. |
+| `domainOverrides` | `object[] \| null` | No | Per-host decisions that take precedence over category rules and the default. Each host may appear once. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domainOverrides full type">
+
+```text
+{
+  domain?: string | null,
+  decision?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`navigationPolicies.delete`
+
+Delete a Navigation Policy. Delete a navigation policy. New sessions can no longer bind to it; running sessions keep the policy they started with. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.navigationPolicies.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The navigation policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Browserbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`navigationPolicies.get`
+
+Get a Navigation Policy. Retrieve a single navigation policy by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.navigationPolicies.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The navigation policy ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the navigation policy. |
+| `projectId` | `string \| null` | No | The project the policy belongs to. |
+| `name` | `string \| null` | No | Display name. A policy's id identifies it, not its name. |
+| `description` | `string \| null` | No | Free-form notes about the policy. |
+| `enabled` | `boolean \| null` | No | Whether the policy can be bound to new sessions. Running sessions keep the policy they started with. A disabled policy stays editable and can be re-enabled. |
+| `defaultDecision` | `string \| null` | No | Decision for each of a domain's categories that has no category rule. The strictest of a domain's category decisions applies, and overrides take precedence. |
+| `allowedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `blockedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `unknownDomainBehavior` | `string \| null` | No | Decision for a domain, or one of its categories, that Browserbase can't classify. It counts as one of the domain's category decisions, so the strictest still applies. |
+| `domainOverrides` | `object[] \| null` | No | Per-host decisions that take precedence over category rules and the default. Each host may appear once. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domainOverrides full type">
+
+```text
+{
+  domain?: string | null,
+  decision?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`navigationPolicies.list`
+
+List Navigation Policies. List the project's navigation policies, ordered by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.navigationPolicies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The project's navigation policies, ordered by name. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  defaultDecision?: string | null,
+  allowedCategories?: string[] | null,
+  blockedCategories?: string[] | null,
+  unknownDomainBehavior?: string | null,
+  domainOverrides?: {
+    domain?: string | null,
+    decision?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`navigationPolicies.update`
+
+Update a Navigation Policy. Update a navigation policy. Omitted fields keep their values; a supplied list replaces the stored list rather than adding to it. The change applies to sessions that start afterwards; running sessions keep the policy they started with.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.navigationPolicies.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The navigation policy ID. |
+| `name` | `string` | No | Display name. A policy's id identifies it, not its name. |
+| `description` | `string` | No | Free-form notes about the policy. |
+| `enabled` | `boolean` | No | Whether the policy can be bound to new sessions. Running sessions keep the policy they started with. A disabled policy stays editable and can be re-enabled. |
+| `defaultDecision` | `allow \| block` | No | Decision for each of a domain's categories that has no category rule. The strictest of a domain's category decisions applies, and overrides take precedence. |
+| `allowedCategories` | `(adult \| ai-tools \| alcohol-tobacco \| business \| child-abuse \| communication \| dating \| drugs \| education \| entertainment \| finance \| gambling \| games \| government-military \| hacking \| hate \| health \| illegal-activity \| infrastructure \| kids \| lifestyle \| malware \| newly-registered \| news \| parked-inactive \| phishing-scams \| piracy \| proxy-anonymizer \| search-portal \| self-harm \| shopping \| social-media \| society-culture \| sports \| technology \| terrorism-extremism \| travel \| url-shortener \| violence \| weapons)[]` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `blockedCategories` | `(adult \| ai-tools \| alcohol-tobacco \| business \| child-abuse \| communication \| dating \| drugs \| education \| entertainment \| finance \| gambling \| games \| government-military \| hacking \| hate \| health \| illegal-activity \| infrastructure \| kids \| lifestyle \| malware \| newly-registered \| news \| parked-inactive \| phishing-scams \| piracy \| proxy-anonymizer \| search-portal \| self-harm \| shopping \| social-media \| society-culture \| sports \| technology \| terrorism-extremism \| travel \| url-shortener \| violence \| weapons)[]` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `unknownDomainBehavior` | `allow \| block` | No | Decision for a domain, or one of its categories, that Browserbase can't classify. It counts as one of the domain's category decisions, so the strictest still applies. |
+| `domainOverrides` | `object[]` | No | Per-host decisions that take precedence over category rules and the default. Each host may appear once. |
+
+<AccordionGroup>
+<Accordion title="domainOverrides full type">
+
+```text
+{
+  domain: string,
+  decision: allow | block
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the navigation policy. |
+| `projectId` | `string \| null` | No | The project the policy belongs to. |
+| `name` | `string \| null` | No | Display name. A policy's id identifies it, not its name. |
+| `description` | `string \| null` | No | Free-form notes about the policy. |
+| `enabled` | `boolean \| null` | No | Whether the policy can be bound to new sessions. Running sessions keep the policy they started with. A disabled policy stays editable and can be re-enabled. |
+| `defaultDecision` | `string \| null` | No | Decision for each of a domain's categories that has no category rule. The strictest of a domain's category decisions applies, and overrides take precedence. |
+| `allowedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `blockedCategories` | `string[] \| null` | No | Navigation categories. Browserbase blocks a domain in any blocked category, even if it is also in an allowed one. |
+| `unknownDomainBehavior` | `string \| null` | No | Decision for a domain, or one of its categories, that Browserbase can't classify. It counts as one of the domain's category decisions, so the strictest still applies. |
+| `domainOverrides` | `object[] \| null` | No | Per-host decisions that take precedence over category rules and the default. Each host may appear once. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domainOverrides full type">
+
+```text
+{
+  domain?: string | null,
+  decision?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

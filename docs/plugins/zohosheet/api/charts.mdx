@@ -1,0 +1,1868 @@
+---
+title: "Zoho Sheet API: Charts"
+sidebarTitle: "Charts"
+description: "Zoho Sheet API reference for Charts: 9 `zohosheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Sheet API reference](/plugins/zohosheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`charts.clone`
+
+Clone Chart.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.charts.clone({ resource_id: 'aaaaabbbbbccccdddddeeeee', chart_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_id` | `string` | Yes | ID of the chart to be cloned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## delete
+
+`charts.delete`
+
+Delete Chart.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosheet.api.charts.delete({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	chart_ids: ['3888833000000114027'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_ids` | `string[]` | Yes | Array of chart IDs to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## export
+
+`charts.export`
+
+Export Chart.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.charts.export({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_ids` | `string[]` | No | Optional. Array of chart IDs whose images need to be retrieved. If provided, only the specified charts are returned. A maximum of 10 chart IDs can be provided per call. Example: ['9000000200001001', '9000000200001020', '9000000200001040'] |
+| `worksheet_name` | `string` | No | Optional. Name of the worksheet from which charts should be retrieved. If provided (and chart_ids is absent), all charts in that worksheet are returned. Example: Sheet1 |
+| `worksheet_id` | `string` | No | Optional. Worksheet ID can be used instead of worksheet_name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | Method name |
+| `status` | `string \| null` | No | Status of the API request |
+| `chartImages` | `Record<string, Record<string, string>> \| null` | No | Exported chart images grouped by worksheet name. Each key is a worksheet name, and the value is an object mapping chart IDs to their base64-encoded image strings. |
+
+
+
+---
+
+## insert
+
+`charts.insert`
+
+Insert Chart.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.charts.insert({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	type: 'col',
+	data_sources: ['Zylker Orders'],
+	worksheet_name: 'April Orders',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `type` | `col \| line \| spline \| stepLine \| pie \| semiPie \| donut \| semiDonut \| area \| areaSpline \| stackedArea \| stackedAreaSpline \| stackedPercentArea \| stackedPercentAreaSpline \| bar \| scatter \| wordcloud \| racebar \| stackedColumn \| stackedBar \| stackedPercentColumn \| stackedPercentBar \| groupedColumn \| groupedBar \| scatterLine \| scatterLineMarkers \| bubble \| funnel \| weightedFunnel \| bulletColumn \| bulletBar \| histogram \| lineTimeSeries \| areaTimeSeries \| areaTimeSeriesSpline \| combo \| tornado \| raceline \| ohlc \| candleStick \| polar \| spiderWeb \| pieParliament \| donutParliament \| pareto \| waterfall \| divergingBar \| boxPlotColumn \| boxPlotBar` | Yes | Specifies the chart type to be inserted. |
+| `worksheet_name` | `string` | No | Name of the worksheet where the chart should be inserted. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+| `row` | `number \| string` | No | Optional Parameter. Row index of the cell indicating where the top-left corner of the chart should be placed. |
+| `column` | `number \| string` | No | Optional Parameter. Column index of the cell indicating where the top-left corner of the chart should be placed. |
+| `data_sources` | `string[]` | Yes | Array of data sources for the chart. Each entry can be a cell range, named range, table name, named expression, or any formula that returns an array of values. Example: ['Sheet1.A1:B6'] |
+| `meta` | `object` | No | Optional Parameter. A JSON object to configure the chart's initial metadata at creation time. It supports two optional top-level keys: chartMeta and sheetMeta. You may provide one or both. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  chartMeta?: {
+    chart?: {
+      type?: col | line | spline | stepLine | pie | semiPie | donut | semiDonut | area | areaSpline | stackedArea | stackedAreaSpline | stackedPercentArea | stackedPercentAreaSpline | bar | scatter | wordcloud | racebar | stackedColumn | stackedBar | stackedPercentColumn | stackedPercentBar | groupedColumn | groupedBar | scatterLine | scatterLineMarkers | bubble | funnel | weightedFunnel | bulletColumn | bulletBar | histogram | lineTimeSeries | areaTimeSeries | areaTimeSeriesSpline | combo | tornado | raceline | ohlc | candleStick | polar | spiderWeb | pieParliament | donutParliament | pareto | waterfall | divergingBar | boxPlotColumn | boxPlotBar,
+      bgColor?: string,
+      bgOpacity?: number,
+      fill?: solid | gradient | none,
+      colors?: string[],
+      fontFamily?: string,
+      inverted?: boolean,
+      numberFormat?: global | indian,
+      navigatorStatus?: auto | true | false | auto | true | false,
+      navigatorScrollBarStatus?: auto | true | false | auto | true | false,
+      rangeSelectorStatus?: auto | true | false | auto | true | false,
+      marginTop?: number,
+      marginBottom?: number,
+      marginLeft?: number,
+      marginRight?: number,
+      animation?: boolean | {
+        enabled?: boolean,
+        duration?: number | string
+      },
+      gradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      border?: {
+        type?: none | solid,
+        lineType?: solid | dashed | dotted | double,
+        width?: number,
+        radius?: number,
+        color?: string,
+        opacity?: number
+      },
+      boxShadow?: {
+        enabled?: boolean,
+        type?: outside | inside,
+        degree?: number,
+        distance?: number,
+        blur?: number,
+        spread?: number,
+        color?: string,
+        opacity?: number
+      },
+      credits?: {
+        enabled?: boolean,
+        text?: string,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      }
+    },
+    title?: {
+      enabled?: boolean,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      hAlign?: left | center | right
+    },
+    subtitle?: {
+      enabled?: boolean,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      hAlign?: left | center | right
+    },
+    caption?: {
+      enabled?: boolean,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    legend?: {
+      status?: auto | on | off,
+      position?: top | bottom | left | right | topRight,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      }
+    },
+    xaxis?: Record<string, {
+      type?: category | datetime | linear,
+      reversed?: boolean,
+      opposite?: boolean,
+      prefix?: string,
+      suffix?: string,
+      max?: number,
+      lineColor?: string,
+      lineWidth?: number,
+      majorTickEnabled?: boolean,
+      majorTickPosition?: outside | inside,
+      majorTickLength?: number,
+      majorTickWidth?: number,
+      majorTickColor?: string,
+      minorTickEnabled?: boolean,
+      minorTickPosition?: outside | inside,
+      minorTickLength?: number,
+      minorTickWidth?: number,
+      minorTickColor?: string,
+      labels?: {
+        enabled?: boolean,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold,
+        rotation?: number | string,
+        staggerLines?: number | string,
+        textOverflow?: ellipsis | wrap | overlap
+      },
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontSize?: string,
+        fontColor?: string,
+        fontWeight?: normal | bold,
+        fontStyle?: normal | italic
+      },
+      gridLines?: {
+        majorGLEnabled?: boolean,
+        majorGLCount?: number | string,
+        majorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        majorGLColor?: string,
+        majorGLOpacity?: number,
+        majorGLWidth?: number,
+        minorGLEnabled?: boolean,
+        minorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        minorGLColor?: string,
+        minorGLOpacity?: number,
+        minorGLWidth?: number
+      }
+    }>,
+    yaxis?: Record<string, {
+      reversed?: boolean,
+      scaleType?: linear | logarithmic,
+      baseValue?: number,
+      yAffixes?: fromCurrency | fromPrefixSuffix | none,
+      prefix?: string,
+      suffix?: string,
+      min?: number,
+      max?: number,
+      tickInterval?: number,
+      yFormat?: auto | none | thousand | million | billion | scale_0_001 | scale_0_01 | scale_0_1 | scale_1000 | scale_1000000 | custom,
+      scaleCustomValue?: number,
+      visible?: boolean,
+      opposite?: boolean,
+      lineColor?: string,
+      lineWidth?: number,
+      majorTickEnabled?: boolean,
+      majorTickPosition?: outside | inside,
+      majorTickLength?: number,
+      majorTickWidth?: number,
+      majorTickColor?: string,
+      minorTickEnabled?: boolean,
+      minorTickPosition?: outside | inside,
+      minorTickLength?: number,
+      minorTickWidth?: number,
+      minorTickColor?: string,
+      labels?: {
+        enabled?: boolean,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      },
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontSize?: string,
+        fontColor?: string,
+        fontWeight?: normal | bold,
+        fontStyle?: normal | italic
+      },
+      gridLines?: {
+        majorGLEnabled?: boolean,
+        majorGLCount?: number | string,
+        majorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        majorGLColor?: string,
+        majorGLOpacity?: number,
+        majorGLWidth?: number,
+        minorGLEnabled?: boolean,
+        minorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        minorGLColor?: string,
+        minorGLOpacity?: number,
+        minorGLWidth?: number
+      },
+      plotLines?: Record<string, {
+        value?: number,
+        lineColor?: string,
+        lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        lineWidth?: number,
+        label?: {
+          text?: string,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold
+        }
+      }>
+    }>,
+    seriesProperties?: Record<string, {
+      type?: line | spline | stepLine | col | area | areaSpline | scatter | bar,
+      color?: string,
+      opacity?: number,
+      showInLegend?: boolean,
+      yAxis?: number,
+      threshold?: number | string,
+      negativeColor?: string,
+      negativeOpacity?: number,
+      decimals?: number,
+      sortEnabled?: boolean,
+      sortOrder?: ascending | descending,
+      sortKey?: y | name,
+      fill?: solid | gradient | none,
+      connectNulls?: boolean,
+      markerStatus?: boolean,
+      markerShape?: circle | square | triangle | triangle-down | diamond,
+      markerSize?: number | string,
+      markerColor?: string,
+      markerBorderColor?: string,
+      lineType?: Solid | Dash | DashDot | Dot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+      lineWidth?: number,
+      areaOpacity?: number,
+      areaLineType?: smooth | step | sharp,
+      lineColor?: string,
+      pointPadding?: number,
+      groupPadding?: number,
+      startAngle?: number,
+      endAngle?: number,
+      innerSize?: string,
+      upColor?: string,
+      downColor?: string,
+      totalColor?: string,
+      upOpacity?: number,
+      downOpacity?: number,
+      totalOpacity?: number,
+      upFill?: solid | gradient | none,
+      downFill?: solid | gradient | none,
+      totalFill?: solid | gradient | none,
+      upColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      downColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      totalColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      enableCumulation?: boolean,
+      stopAt?: last | first,
+      slider?: {
+        ticks?: number,
+        labels?: {
+          enabled?: boolean,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold
+        }
+      },
+      images?: {
+        series?: {
+          position?: bar | axis,
+          enabled?: boolean,
+          clip?: {
+            shape?: rounded | rect
+          }
+        },
+        caption?: {
+          enabled?: boolean,
+          clip?: {
+            shape?: rounded | rect
+          }
+        }
+      },
+      targetOptions?: {
+        color?: string
+      },
+      bubbleOpacity?: number,
+      upBorder?: {
+        type?: none | solid,
+        width?: number,
+        color?: string,
+        opacity?: number
+      },
+      downBorder?: {
+        type?: none | solid,
+        width?: number,
+        color?: string,
+        opacity?: number
+      },
+      outliersColor?: string,
+      meanColor?: string,
+      whiskersColor?: string,
+      medianColor?: string,
+      showOutliers?: boolean,
+      showMeanMarkers?: boolean,
+      gradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      border?: {
+        type?: none | solid,
+        width?: number,
+        radius?: number | string,
+        color?: string,
+        opacity?: number
+      },
+      shadow?: {
+        type?: none | outside,
+        color?: string,
+        opacity?: number,
+        spread?: number,
+        distance?: number,
+        degree?: number
+      },
+      trendline?: {
+        enabled?: boolean,
+        type?: linear | power | exponential | logarithmic | polynomial | movingAverage,
+        order?: number,
+        color?: string,
+        lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        opacity?: number,
+        fill?: solid | none
+      },
+      datalabels?: {
+        status?: auto | on | off,
+        format?: (V | L | S | P | C)[],
+        position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold,
+        fill?: none | solid | gradient,
+        bgColor?: string,
+        bgOpacity?: number,
+        shape?: roundedRect | rect | circle | ellipse,
+        x?: number,
+        y?: number,
+        rotation?: number,
+        custom?: string,
+        separator?: comma | semicolon | period | space | none,
+        border?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        }
+      },
+      dataProperties?: Record<string, {
+        color?: string,
+        opacity?: number,
+        sliced?: boolean,
+        markerStatus?: boolean,
+        markerShape?: circle | square | triangle | triangle-down | diamond,
+        markerSize?: number | string,
+        markerColor?: string,
+        markerBorderColor?: string,
+        fill?: solid | gradient | none,
+        gradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        border?: {
+          type?: none | solid,
+          width?: number,
+          radius?: number | string,
+          color?: string,
+          opacity?: number
+        },
+        datalabels?: {
+          status?: auto | on | off,
+          format?: (V | L | S | P | C)[],
+          position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold,
+          fill?: none | solid | gradient,
+          bgColor?: string,
+          bgOpacity?: number,
+          shape?: roundedRect | rect | circle | ellipse,
+          x?: number,
+          y?: number,
+          rotation?: number,
+          custom?: string,
+          separator?: comma | semicolon | period | space | none,
+          border?: {
+            type?: none | solid,
+            width?: number,
+            color?: string,
+            opacity?: number
+          }
+        }
+      }>
+    }>,
+    totalDatalabels?: {
+      enabled?: boolean,
+      type?: default | custom,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    totalLabel?: {
+      enabled?: boolean,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    sharedProperties?: {
+      series?: {
+        type?: line | spline | stepLine | col | area | areaSpline | scatter | bar,
+        color?: string,
+        opacity?: number,
+        showInLegend?: boolean,
+        yAxis?: number,
+        threshold?: number | string,
+        negativeColor?: string,
+        negativeOpacity?: number,
+        decimals?: number,
+        sortEnabled?: boolean,
+        sortOrder?: ascending | descending,
+        sortKey?: y | name,
+        fill?: solid | gradient | none,
+        connectNulls?: boolean,
+        markerStatus?: boolean,
+        markerShape?: circle | square | triangle | triangle-down | diamond,
+        markerSize?: number | string,
+        markerColor?: string,
+        markerBorderColor?: string,
+        lineType?: Solid | Dash | DashDot | Dot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        lineWidth?: number,
+        areaOpacity?: number,
+        areaLineType?: smooth | step | sharp,
+        lineColor?: string,
+        pointPadding?: number,
+        groupPadding?: number,
+        startAngle?: number,
+        endAngle?: number,
+        innerSize?: string,
+        upColor?: string,
+        downColor?: string,
+        totalColor?: string,
+        upOpacity?: number,
+        downOpacity?: number,
+        totalOpacity?: number,
+        upFill?: solid | gradient | none,
+        downFill?: solid | gradient | none,
+        totalFill?: solid | gradient | none,
+        upColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        downColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        totalColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        enableCumulation?: boolean,
+        stopAt?: last | first,
+        slider?: {
+          ticks?: number,
+          labels?: {
+            enabled?: boolean,
+            fontColor?: string,
+            fontSize?: string,
+            fontStyle?: normal | italic,
+            fontWeight?: normal | bold
+          }
+        },
+        images?: {
+          series?: {
+            position?: bar | axis,
+            enabled?: boolean,
+            clip?: {
+              shape?: rounded | rect
+            }
+          },
+          caption?: {
+            enabled?: boolean,
+            clip?: {
+              shape?: rounded | rect
+            }
+          }
+        },
+        targetOptions?: {
+          color?: string
+        },
+        bubbleOpacity?: number,
+        upBorder?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        },
+        downBorder?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        },
+        outliersColor?: string,
+        meanColor?: string,
+        whiskersColor?: string,
+        medianColor?: string,
+        showOutliers?: boolean,
+        showMeanMarkers?: boolean,
+        gradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        border?: {
+          type?: none | solid,
+          width?: number,
+          radius?: number | string,
+          color?: string,
+          opacity?: number
+        },
+        shadow?: {
+          type?: none | outside,
+          color?: string,
+          opacity?: number,
+          spread?: number,
+          distance?: number,
+          degree?: number
+        },
+        trendline?: {
+          enabled?: boolean,
+          type?: linear | power | exponential | logarithmic | polynomial | movingAverage,
+          order?: number,
+          color?: string,
+          lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+          opacity?: number,
+          fill?: solid | none
+        },
+        datalabels?: {
+          status?: auto | on | off,
+          format?: (V | L | S | P | C)[],
+          position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold,
+          fill?: none | solid | gradient,
+          bgColor?: string,
+          bgOpacity?: number,
+          shape?: roundedRect | rect | circle | ellipse,
+          x?: number,
+          y?: number,
+          rotation?: number,
+          custom?: string,
+          separator?: comma | semicolon | period | space | none,
+          border?: {
+            type?: none | solid,
+            width?: number,
+            color?: string,
+            opacity?: number
+          }
+        },
+        dataProperties?: Record<string, {
+          color?: string,
+          opacity?: number,
+          sliced?: boolean,
+          markerStatus?: boolean,
+          markerShape?: circle | square | triangle | triangle-down | diamond,
+          markerSize?: number | string,
+          markerColor?: string,
+          markerBorderColor?: string,
+          fill?: solid | gradient | none,
+          gradient?: {
+            type?: linear | radial,
+            degree?: number,
+            stops?: {
+              color?: string,
+              position?: number
+            }[]
+          },
+          border?: {
+            type?: none | solid,
+            width?: number,
+            radius?: number | string,
+            color?: string,
+            opacity?: number
+          },
+          datalabels?: {
+            status?: auto | on | off,
+            format?: (V | L | S | P | C)[],
+            position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+            fontColor?: string,
+            fontSize?: string,
+            fontStyle?: normal | italic,
+            fontWeight?: normal | bold,
+            fill?: none | solid | gradient,
+            bgColor?: string,
+            bgOpacity?: number,
+            shape?: roundedRect | rect | circle | ellipse,
+            x?: number,
+            y?: number,
+            rotation?: number,
+            custom?: string,
+            separator?: comma | semicolon | period | space | none,
+            border?: {
+              type?: none | solid,
+              width?: number,
+              color?: string,
+              opacity?: number
+            }
+          }
+        }>
+      }
+    },
+    tooltip?: {
+      enabled?: boolean
+    },
+    plotOptions?: {
+      series?: {
+        relation?: single | pair
+      },
+      groupHeaders?: boolean
+    }
+  },
+  sheetMeta?: {
+    chart?: {
+      visibility?: boolean,
+      name?: string
+    },
+    spatialParams?: {
+      sr?: number | string,
+      sc?: number | string,
+      height?: number,
+      width?: number
+    },
+    dataTableOptions?: {
+      includeHiddenCells?: boolean,
+      autoExpand?: boolean,
+      dataSources?: string[],
+      seriesIn?: rows | columns,
+      isFirstRowLabel?: boolean,
+      isFirstColLabel?: boolean,
+      dataJoinType?: horizontal | vertical | auto,
+      dataManipulationOptions?: {
+        aggregationOptions?: {
+          isAggregationEnabled?: boolean,
+          aggregationOperation?: NONE | count | sum | countDistinct | average | min | max | median | actual,
+          valueColumns?: (number | string)[],
+          axisColumn?: number | string,
+          legendColumn?: number | string,
+          axisGroupingType?: default | year | quarter | month | day | dayOfWeek | quarterByWeek | monthByYear,
+          legendGroupingType?: default | year | quarter | month | day | dayOfWeek | quarterByWeek | monthByYear
+        },
+        filterOptions?: {
+          isFilterEnabled?: boolean,
+          filterType?: top | bottom,
+          filterCount?: number | string,
+          filterColumn?: number | string
+        }
+      }
+    },
+    textReferences?: {
+      titleRef?: string,
+      subtitleRef?: string,
+      totalDatalabelsRef?: string,
+      legendTitleRef?: string,
+      seriesRef?: Record<string, {
+        datalabels?: {
+          custom?: string
+        }
+      }>,
+      yAxisRef?: Record<string, {
+        titleRef?: string,
+        min?: string,
+        max?: string,
+        tickInterval?: string,
+        plotLinesRef?: Record<string, {
+          valueRef?: string,
+          labelRef?: string
+        }>
+      }>,
+      xAxisRef?: Record<string, {
+        titleRef?: string,
+        suffixRef?: string,
+        prefixRef?: string
+      }>,
+      sharedPropsRef?: {
+        seriesRef?: {
+          threshold?: string
+        }
+      }
+    },
+    colorPalette?: {
+      paletteName?: palette_1 | palette_2 | palette_3 | palette_4 | monochromatic_1 | monochromatic_2 | monochromatic_3 | monochromatic_4 | monochromatic_5 | monochromatic_6 | custom,
+      reversed?: boolean,
+      customColor?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## list
+
+`charts.list`
+
+List Chart.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.charts.list({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | Method name |
+| `status` | `string \| null` | No | Status of the API request |
+| `charts` | `object \| null` | No | Charts grouped by worksheet name. Each key is a worksheet name, and the value is an array of chart objects on that sheet |
+
+<AccordionGroup>
+<Accordion title="charts full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  is_published?: boolean | null,
+  pcn?: string | null,
+  row?: number | null,
+  column?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`charts.move`
+
+Move Chart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.charts.move({ resource_id: 'aaaaabbbbbccccdddddeeeee', chart_id: '3888833000000114027', worksheet_name: 'April Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_id` | `string` | Yes | Chart ID of the chart to be moved. |
+| `worksheet_name` | `string` | No | Name of the target worksheet to which charts should be moved. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively, the worksheet ID of the target sheet can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## publish
+
+`charts.publish`
+
+Publish Chart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.charts.publish({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	chart_ids: ['3888833000000114027'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_ids` | `string[]` | Yes | Array of chart IDs to be published. A maximum of 10 chart IDs can be provided per call. Example: ['9000000200001001', '9000000200001020', '9000000200001040'] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## unpublish
+
+`charts.unpublish`
+
+Unpublish Chart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.charts.unpublish({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	chart_ids: ['3888833000000114027'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_ids` | `string[]` | Yes | Array of chart IDs to be unpublished. A maximum of 10 chart IDs can be provided per call. Example: ['9000000200001001', '9000000200001020', '9000000200001040'] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+
+## update
+
+`charts.update`
+
+Update Chart.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.charts.update({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	chart_id: '3888833000000114027',
+	meta: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `chart_id` | `string` | Yes | Chart ID of the chart to be updated Example: 9000000200001001 |
+| `meta` | `object` | Yes | Optional Parameter. A JSON object to configure the chart's metadata. It supports two optional top-level keys: chartMeta and sheetMeta. You may provide one or both. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  chartMeta?: {
+    chart?: {
+      type?: col | line | spline | stepLine | pie | semiPie | donut | semiDonut | area | areaSpline | stackedArea | stackedAreaSpline | stackedPercentArea | stackedPercentAreaSpline | bar | scatter | wordcloud | racebar | stackedColumn | stackedBar | stackedPercentColumn | stackedPercentBar | groupedColumn | groupedBar | scatterLine | scatterLineMarkers | bubble | funnel | weightedFunnel | bulletColumn | bulletBar | histogram | lineTimeSeries | areaTimeSeries | areaTimeSeriesSpline | combo | tornado | raceline | ohlc | candleStick | polar | spiderWeb | pieParliament | donutParliament | pareto | waterfall | divergingBar | boxPlotColumn | boxPlotBar,
+      bgColor?: string,
+      bgOpacity?: number,
+      fill?: solid | gradient | none,
+      colors?: string[],
+      fontFamily?: string,
+      inverted?: boolean,
+      numberFormat?: global | indian,
+      navigatorStatus?: auto | true | false | auto | true | false,
+      navigatorScrollBarStatus?: auto | true | false | auto | true | false,
+      rangeSelectorStatus?: auto | true | false | auto | true | false,
+      marginTop?: number,
+      marginBottom?: number,
+      marginLeft?: number,
+      marginRight?: number,
+      animation?: boolean | {
+        enabled?: boolean,
+        duration?: number | string
+      },
+      gradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      border?: {
+        type?: none | solid,
+        lineType?: solid | dashed | dotted | double,
+        width?: number,
+        radius?: number,
+        color?: string,
+        opacity?: number
+      },
+      boxShadow?: {
+        enabled?: boolean,
+        type?: outside | inside,
+        degree?: number,
+        distance?: number,
+        blur?: number,
+        spread?: number,
+        color?: string,
+        opacity?: number
+      },
+      credits?: {
+        enabled?: boolean,
+        text?: string,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      }
+    },
+    title?: {
+      enabled?: boolean,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      hAlign?: left | center | right
+    },
+    subtitle?: {
+      enabled?: boolean,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      hAlign?: left | center | right
+    },
+    caption?: {
+      enabled?: boolean,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    legend?: {
+      status?: auto | on | off,
+      position?: top | bottom | left | right | topRight,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold,
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      }
+    },
+    xaxis?: Record<string, {
+      type?: category | datetime | linear,
+      reversed?: boolean,
+      opposite?: boolean,
+      prefix?: string,
+      suffix?: string,
+      max?: number,
+      lineColor?: string,
+      lineWidth?: number,
+      majorTickEnabled?: boolean,
+      majorTickPosition?: outside | inside,
+      majorTickLength?: number,
+      majorTickWidth?: number,
+      majorTickColor?: string,
+      minorTickEnabled?: boolean,
+      minorTickPosition?: outside | inside,
+      minorTickLength?: number,
+      minorTickWidth?: number,
+      minorTickColor?: string,
+      labels?: {
+        enabled?: boolean,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold,
+        rotation?: number | string,
+        staggerLines?: number | string,
+        textOverflow?: ellipsis | wrap | overlap
+      },
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontSize?: string,
+        fontColor?: string,
+        fontWeight?: normal | bold,
+        fontStyle?: normal | italic
+      },
+      gridLines?: {
+        majorGLEnabled?: boolean,
+        majorGLCount?: number | string,
+        majorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        majorGLColor?: string,
+        majorGLOpacity?: number,
+        majorGLWidth?: number,
+        minorGLEnabled?: boolean,
+        minorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        minorGLColor?: string,
+        minorGLOpacity?: number,
+        minorGLWidth?: number
+      }
+    }>,
+    yaxis?: Record<string, {
+      reversed?: boolean,
+      scaleType?: linear | logarithmic,
+      baseValue?: number,
+      yAffixes?: fromCurrency | fromPrefixSuffix | none,
+      prefix?: string,
+      suffix?: string,
+      min?: number,
+      max?: number,
+      tickInterval?: number,
+      yFormat?: auto | none | thousand | million | billion | scale_0_001 | scale_0_01 | scale_0_1 | scale_1000 | scale_1000000 | custom,
+      scaleCustomValue?: number,
+      visible?: boolean,
+      opposite?: boolean,
+      lineColor?: string,
+      lineWidth?: number,
+      majorTickEnabled?: boolean,
+      majorTickPosition?: outside | inside,
+      majorTickLength?: number,
+      majorTickWidth?: number,
+      majorTickColor?: string,
+      minorTickEnabled?: boolean,
+      minorTickPosition?: outside | inside,
+      minorTickLength?: number,
+      minorTickWidth?: number,
+      minorTickColor?: string,
+      labels?: {
+        enabled?: boolean,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold
+      },
+      title?: {
+        enabled?: boolean,
+        text?: string,
+        fontSize?: string,
+        fontColor?: string,
+        fontWeight?: normal | bold,
+        fontStyle?: normal | italic
+      },
+      gridLines?: {
+        majorGLEnabled?: boolean,
+        majorGLCount?: number | string,
+        majorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        majorGLColor?: string,
+        majorGLOpacity?: number,
+        majorGLWidth?: number,
+        minorGLEnabled?: boolean,
+        minorGLType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        minorGLColor?: string,
+        minorGLOpacity?: number,
+        minorGLWidth?: number
+      },
+      plotLines?: Record<string, {
+        value?: number,
+        lineColor?: string,
+        lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        lineWidth?: number,
+        label?: {
+          text?: string,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold
+        }
+      }>
+    }>,
+    seriesProperties?: Record<string, {
+      type?: line | spline | stepLine | col | area | areaSpline | scatter | bar,
+      color?: string,
+      opacity?: number,
+      showInLegend?: boolean,
+      yAxis?: number,
+      threshold?: number | string,
+      negativeColor?: string,
+      negativeOpacity?: number,
+      decimals?: number,
+      sortEnabled?: boolean,
+      sortOrder?: ascending | descending,
+      sortKey?: y | name,
+      fill?: solid | gradient | none,
+      connectNulls?: boolean,
+      markerStatus?: boolean,
+      markerShape?: circle | square | triangle | triangle-down | diamond,
+      markerSize?: number | string,
+      markerColor?: string,
+      markerBorderColor?: string,
+      lineType?: Solid | Dash | DashDot | Dot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+      lineWidth?: number,
+      areaOpacity?: number,
+      areaLineType?: smooth | step | sharp,
+      lineColor?: string,
+      pointPadding?: number,
+      groupPadding?: number,
+      startAngle?: number,
+      endAngle?: number,
+      innerSize?: string,
+      upColor?: string,
+      downColor?: string,
+      totalColor?: string,
+      upOpacity?: number,
+      downOpacity?: number,
+      totalOpacity?: number,
+      upFill?: solid | gradient | none,
+      downFill?: solid | gradient | none,
+      totalFill?: solid | gradient | none,
+      upColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      downColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      totalColorGradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      enableCumulation?: boolean,
+      stopAt?: last | first,
+      slider?: {
+        ticks?: number,
+        labels?: {
+          enabled?: boolean,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold
+        }
+      },
+      images?: {
+        series?: {
+          position?: bar | axis,
+          enabled?: boolean,
+          clip?: {
+            shape?: rounded | rect
+          }
+        },
+        caption?: {
+          enabled?: boolean,
+          clip?: {
+            shape?: rounded | rect
+          }
+        }
+      },
+      targetOptions?: {
+        color?: string
+      },
+      bubbleOpacity?: number,
+      upBorder?: {
+        type?: none | solid,
+        width?: number,
+        color?: string,
+        opacity?: number
+      },
+      downBorder?: {
+        type?: none | solid,
+        width?: number,
+        color?: string,
+        opacity?: number
+      },
+      outliersColor?: string,
+      meanColor?: string,
+      whiskersColor?: string,
+      medianColor?: string,
+      showOutliers?: boolean,
+      showMeanMarkers?: boolean,
+      gradient?: {
+        type?: linear | radial,
+        degree?: number,
+        stops?: {
+          color?: string,
+          position?: number
+        }[]
+      },
+      border?: {
+        type?: none | solid,
+        width?: number,
+        radius?: number | string,
+        color?: string,
+        opacity?: number
+      },
+      shadow?: {
+        type?: none | outside,
+        color?: string,
+        opacity?: number,
+        spread?: number,
+        distance?: number,
+        degree?: number
+      },
+      trendline?: {
+        enabled?: boolean,
+        type?: linear | power | exponential | logarithmic | polynomial | movingAverage,
+        order?: number,
+        color?: string,
+        lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        opacity?: number,
+        fill?: solid | none
+      },
+      datalabels?: {
+        status?: auto | on | off,
+        format?: (V | L | S | P | C)[],
+        position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+        fontColor?: string,
+        fontSize?: string,
+        fontStyle?: normal | italic,
+        fontWeight?: normal | bold,
+        fill?: none | solid | gradient,
+        bgColor?: string,
+        bgOpacity?: number,
+        shape?: roundedRect | rect | circle | ellipse,
+        x?: number,
+        y?: number,
+        rotation?: number,
+        custom?: string,
+        separator?: comma | semicolon | period | space | none,
+        border?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        }
+      },
+      dataProperties?: Record<string, {
+        color?: string,
+        opacity?: number,
+        sliced?: boolean,
+        markerStatus?: boolean,
+        markerShape?: circle | square | triangle | triangle-down | diamond,
+        markerSize?: number | string,
+        markerColor?: string,
+        markerBorderColor?: string,
+        fill?: solid | gradient | none,
+        gradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        border?: {
+          type?: none | solid,
+          width?: number,
+          radius?: number | string,
+          color?: string,
+          opacity?: number
+        },
+        datalabels?: {
+          status?: auto | on | off,
+          format?: (V | L | S | P | C)[],
+          position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold,
+          fill?: none | solid | gradient,
+          bgColor?: string,
+          bgOpacity?: number,
+          shape?: roundedRect | rect | circle | ellipse,
+          x?: number,
+          y?: number,
+          rotation?: number,
+          custom?: string,
+          separator?: comma | semicolon | period | space | none,
+          border?: {
+            type?: none | solid,
+            width?: number,
+            color?: string,
+            opacity?: number
+          }
+        }
+      }>
+    }>,
+    totalDatalabels?: {
+      enabled?: boolean,
+      type?: default | custom,
+      text?: string,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    totalLabel?: {
+      enabled?: boolean,
+      fontColor?: string,
+      fontSize?: string,
+      fontStyle?: normal | italic,
+      fontWeight?: normal | bold
+    },
+    sharedProperties?: {
+      series?: {
+        type?: line | spline | stepLine | col | area | areaSpline | scatter | bar,
+        color?: string,
+        opacity?: number,
+        showInLegend?: boolean,
+        yAxis?: number,
+        threshold?: number | string,
+        negativeColor?: string,
+        negativeOpacity?: number,
+        decimals?: number,
+        sortEnabled?: boolean,
+        sortOrder?: ascending | descending,
+        sortKey?: y | name,
+        fill?: solid | gradient | none,
+        connectNulls?: boolean,
+        markerStatus?: boolean,
+        markerShape?: circle | square | triangle | triangle-down | diamond,
+        markerSize?: number | string,
+        markerColor?: string,
+        markerBorderColor?: string,
+        lineType?: Solid | Dash | DashDot | Dot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+        lineWidth?: number,
+        areaOpacity?: number,
+        areaLineType?: smooth | step | sharp,
+        lineColor?: string,
+        pointPadding?: number,
+        groupPadding?: number,
+        startAngle?: number,
+        endAngle?: number,
+        innerSize?: string,
+        upColor?: string,
+        downColor?: string,
+        totalColor?: string,
+        upOpacity?: number,
+        downOpacity?: number,
+        totalOpacity?: number,
+        upFill?: solid | gradient | none,
+        downFill?: solid | gradient | none,
+        totalFill?: solid | gradient | none,
+        upColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        downColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        totalColorGradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        enableCumulation?: boolean,
+        stopAt?: last | first,
+        slider?: {
+          ticks?: number,
+          labels?: {
+            enabled?: boolean,
+            fontColor?: string,
+            fontSize?: string,
+            fontStyle?: normal | italic,
+            fontWeight?: normal | bold
+          }
+        },
+        images?: {
+          series?: {
+            position?: bar | axis,
+            enabled?: boolean,
+            clip?: {
+              shape?: rounded | rect
+            }
+          },
+          caption?: {
+            enabled?: boolean,
+            clip?: {
+              shape?: rounded | rect
+            }
+          }
+        },
+        targetOptions?: {
+          color?: string
+        },
+        bubbleOpacity?: number,
+        upBorder?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        },
+        downBorder?: {
+          type?: none | solid,
+          width?: number,
+          color?: string,
+          opacity?: number
+        },
+        outliersColor?: string,
+        meanColor?: string,
+        whiskersColor?: string,
+        medianColor?: string,
+        showOutliers?: boolean,
+        showMeanMarkers?: boolean,
+        gradient?: {
+          type?: linear | radial,
+          degree?: number,
+          stops?: {
+            color?: string,
+            position?: number
+          }[]
+        },
+        border?: {
+          type?: none | solid,
+          width?: number,
+          radius?: number | string,
+          color?: string,
+          opacity?: number
+        },
+        shadow?: {
+          type?: none | outside,
+          color?: string,
+          opacity?: number,
+          spread?: number,
+          distance?: number,
+          degree?: number
+        },
+        trendline?: {
+          enabled?: boolean,
+          type?: linear | power | exponential | logarithmic | polynomial | movingAverage,
+          order?: number,
+          color?: string,
+          lineType?: Solid | Dash | Dot | DashDot | LongDash | LongDashDot | LongDashDotDot | ShortDash | ShortDashDot | ShortDashDotDot | ShortDot,
+          opacity?: number,
+          fill?: solid | none
+        },
+        datalabels?: {
+          status?: auto | on | off,
+          format?: (V | L | S | P | C)[],
+          position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+          fontColor?: string,
+          fontSize?: string,
+          fontStyle?: normal | italic,
+          fontWeight?: normal | bold,
+          fill?: none | solid | gradient,
+          bgColor?: string,
+          bgOpacity?: number,
+          shape?: roundedRect | rect | circle | ellipse,
+          x?: number,
+          y?: number,
+          rotation?: number,
+          custom?: string,
+          separator?: comma | semicolon | period | space | none,
+          border?: {
+            type?: none | solid,
+            width?: number,
+            color?: string,
+            opacity?: number
+          }
+        },
+        dataProperties?: Record<string, {
+          color?: string,
+          opacity?: number,
+          sliced?: boolean,
+          markerStatus?: boolean,
+          markerShape?: circle | square | triangle | triangle-down | diamond,
+          markerSize?: number | string,
+          markerColor?: string,
+          markerBorderColor?: string,
+          fill?: solid | gradient | none,
+          gradient?: {
+            type?: linear | radial,
+            degree?: number,
+            stops?: {
+              color?: string,
+              position?: number
+            }[]
+          },
+          border?: {
+            type?: none | solid,
+            width?: number,
+            radius?: number | string,
+            color?: string,
+            opacity?: number
+          },
+          datalabels?: {
+            status?: auto | on | off,
+            format?: (V | L | S | P | C)[],
+            position?: top | bottom | left | right | outsideEnd | insideEnd | insideMiddle | insideBase | outside | inside | auto,
+            fontColor?: string,
+            fontSize?: string,
+            fontStyle?: normal | italic,
+            fontWeight?: normal | bold,
+            fill?: none | solid | gradient,
+            bgColor?: string,
+            bgOpacity?: number,
+            shape?: roundedRect | rect | circle | ellipse,
+            x?: number,
+            y?: number,
+            rotation?: number,
+            custom?: string,
+            separator?: comma | semicolon | period | space | none,
+            border?: {
+              type?: none | solid,
+              width?: number,
+              color?: string,
+              opacity?: number
+            }
+          }
+        }>
+      }
+    },
+    tooltip?: {
+      enabled?: boolean
+    },
+    plotOptions?: {
+      series?: {
+        relation?: single | pair
+      },
+      groupHeaders?: boolean
+    }
+  },
+  sheetMeta?: {
+    chart?: {
+      visibility?: boolean,
+      name?: string
+    },
+    spatialParams?: {
+      sr?: number | string,
+      sc?: number | string,
+      height?: number,
+      width?: number
+    },
+    dataTableOptions?: {
+      includeHiddenCells?: boolean,
+      autoExpand?: boolean,
+      dataSources?: string[],
+      seriesIn?: rows | columns,
+      isFirstRowLabel?: boolean,
+      isFirstColLabel?: boolean,
+      dataJoinType?: horizontal | vertical | auto,
+      dataManipulationOptions?: {
+        aggregationOptions?: {
+          isAggregationEnabled?: boolean,
+          aggregationOperation?: NONE | count | sum | countDistinct | average | min | max | median | actual,
+          valueColumns?: (number | string)[],
+          axisColumn?: number | string,
+          legendColumn?: number | string,
+          axisGroupingType?: default | year | quarter | month | day | dayOfWeek | quarterByWeek | monthByYear,
+          legendGroupingType?: default | year | quarter | month | day | dayOfWeek | quarterByWeek | monthByYear
+        },
+        filterOptions?: {
+          isFilterEnabled?: boolean,
+          filterType?: top | bottom,
+          filterCount?: number | string,
+          filterColumn?: number | string
+        }
+      }
+    },
+    textReferences?: {
+      titleRef?: string,
+      subtitleRef?: string,
+      totalDatalabelsRef?: string,
+      legendTitleRef?: string,
+      seriesRef?: Record<string, {
+        datalabels?: {
+          custom?: string
+        }
+      }>,
+      yAxisRef?: Record<string, {
+        titleRef?: string,
+        min?: string,
+        max?: string,
+        tickInterval?: string,
+        plotLinesRef?: Record<string, {
+          valueRef?: string,
+          labelRef?: string
+        }>
+      }>,
+      xAxisRef?: Record<string, {
+        titleRef?: string,
+        suffixRef?: string,
+        prefixRef?: string
+      }>,
+      sharedPropsRef?: {
+        seriesRef?: {
+          threshold?: string
+        }
+      }
+    },
+    colorPalette?: {
+      paletteName?: palette_1 | palette_2 | palette_3 | palette_4 | monochromatic_1 | monochromatic_2 | monochromatic_3 | monochromatic_4 | monochromatic_5 | monochromatic_6 | custom,
+      reversed?: boolean,
+      customColor?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request |
+
+
+
+---
+

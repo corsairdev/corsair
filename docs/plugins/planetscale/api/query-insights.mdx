@@ -1,0 +1,401 @@
+---
+title: "PlanetScale API: Query Insights"
+sidebarTitle: "Query Insights"
+description: "PlanetScale API reference for Query Insights: 4 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBranchQuery
+
+`queryInsights.getBranchQuery`
+
+Retrieve a branch query.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsights.getBranchQuery({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	id: '34rbgzmvgb9m',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `id` | `string` | Yes | The query ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the query |
+| `password` | `object \| null` | No | The database password used for the query |
+| `tags` | `object[] \| null` | No | Tags associated with the query |
+| `fingerprint` | `string \| null` | No | The query fingerprint |
+| `started_at` | `string \| null \| null` | No | When the query started |
+| `statement_type` | `string \| null` | No | The type of SQL statement |
+| `keyspace` | `string \| null` | No | The keyspace the query ran against |
+| `tables` | `string[] \| null` | No | Tables accessed by the query |
+| `username` | `string \| null` | No | The username that executed the query |
+| `remote_address` | `string \| null` | No | The remote IP address of the client |
+| `shard_queries` | `number \| null` | No | The number of shard queries executed |
+| `rows_read` | `number \| null` | No | The number of rows read |
+| `rows_affected` | `number \| null` | No | The number of rows affected |
+| `rows_returned` | `number \| null` | No | The number of rows returned |
+| `egress_bytes` | `number \| null` | No | The number of bytes sent to the client |
+| `ingress_bytes` | `number \| null` | No | The number of bytes received from the client |
+| `total_duration_millis` | `number \| null` | No | Total query duration in milliseconds |
+| `error_message` | `string \| null` | No | Error message if the query failed |
+| `normalized_sql` | `string \| null` | No | The normalized SQL statement |
+| `syntax_highlighted_sql` | `string \| null` | No | Syntax highlighted SQL statement |
+| `created_at` | `string \| null` | No | When the query record was created |
+| `updated_at` | `string \| null` | No | When the query record was last updated |
+| `explainable` | `boolean \| null` | No | Whether the query can be explained |
+| `truncated` | `boolean \| null` | No | Whether the query was truncated |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueryStatistics
+
+`queryInsights.getQueryStatistics`
+
+Retrieve query statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsights.getQueryStatistics({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	fingerprint: 'be46d82c65198fef',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `fingerprint` | `string` | Yes | The query fingerprint |
+| `keyspace` | `string` | Yes | The keyspace to filter by, empty for queries that no keyspace served |
+| `from` | `string` | No | Start time for filtering query statistics (ISO 8601 timestamp) |
+| `to` | `string` | No | End time for filtering query statistics (ISO 8601 timestamp) |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Time period for filtering query statistics |
+| `page` | `number` | No | Ignored. This endpoint is not paginated and always returns the first page of results. |
+| `per_page` | `number` | No | Maximum number of results to return, from 1 to 100. Defaults to 100. This endpoint is not paginated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null \| null` | No | The current page number |
+| `per_page` | `number \| null \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  password?: {
+  } | null,
+  tags?: {
+  }[] | null,
+  fingerprint?: string | null,
+  started_at?: string | null | null,
+  statement_type?: string | null,
+  keyspace?: string | null,
+  tables?: string[] | null,
+  username?: string | null,
+  remote_address?: string | null,
+  shard_queries?: number | null,
+  rows_read?: number | null,
+  rows_affected?: number | null,
+  rows_returned?: number | null,
+  egress_bytes?: number | null,
+  ingress_bytes?: number | null,
+  total_duration_millis?: number | null,
+  error_message?: string | null,
+  normalized_sql?: string | null,
+  syntax_highlighted_sql?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  explainable?: boolean | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuerySummary
+
+`queryInsights.getQuerySummary`
+
+Retrieve a summary of query statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsights.getQuerySummary({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	fingerprint: 'be46d82c65198fef',
+	keyspace: 'commerce',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `fingerprint` | `string` | Yes | The query fingerprint |
+| `keyspace` | `string` | Yes | The keyspace to filter by, empty for queries that no keyspace served |
+| `from` | `string` | No | Start time for filtering query statistics (ISO 8601 timestamp) |
+| `to` | `string` | No | End time for filtering query statistics (ISO 8601 timestamp) |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Time period for filtering query statistics |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the query summary |
+| `fingerprint` | `string \| null` | No | The query fingerprint |
+| `statement_type` | `string \| null` | No | The type of SQL statement |
+| `keyspace` | `string \| null` | No | The keyspace the query ran against |
+| `normalized_sql` | `string \| null` | No | The normalized SQL statement |
+| `syntax_highlighted_sql` | `string \| null` | No | Syntax highlighted SQL statement |
+| `multishard` | `boolean \| null` | No | Whether the query is a multishard query |
+| `comment_count` | `number \| null` | No | How many comments are on this query pattern |
+| `query_count` | `number \| null` | No | The number of times this query was executed |
+| `error_count` | `number \| null` | No | The number of times this query resulted in an error |
+| `tables` | `string[] \| null` | No | Tables accessed by the query |
+| `qualified_tables` | `string[] \| null` | No | Fully qualified tables accessed by the query |
+| `table_keyspaces` | `string[] \| null` | No | Keyspaces or schemas accessed by the query |
+| `index_usages` | `object[] \| null` | No | Index usage information |
+| `routing_index_usages` | `object[] \| null` | No | Routing index usage information |
+| `sum_shard_queries` | `number \| null` | No | The total number of shard queries |
+| `max_shard_queries` | `number \| null` | No | The maximum number of shard queries for a single execution |
+| `avg_shard_queries` | `number \| null` | No | The average number of shard queries |
+| `avg_parallel_workers` | `number \| null` | No | The average number of parallel workers |
+| `sum_rows_read` | `number \| null` | No | The total number of rows read |
+| `sum_rows_affected` | `number \| null` | No | The total number of rows affected |
+| `sum_rows_returned` | `number \| null` | No | The total number of rows returned |
+| `rows_read_per_returned` | `number \| null` | No | Average rows read per row returned |
+| `rows_read_per_query` | `number \| null` | No | Average rows read per query |
+| `rows_returned_per_query` | `number \| null` | No | Average rows returned per query |
+| `rows_affected_per_query` | `number \| null` | No | Average rows affected per query |
+| `sum_total_duration_millis` | `number \| null` | No | Total duration in milliseconds across all executions |
+| `sum_total_duration_percent` | `number \| null` | No | Percentage of total query time |
+| `sum_cpu_duration_millis` | `number \| null` | No | Total CPU duration in milliseconds |
+| `sum_cpu_duration_percent` | `number \| null` | No | Percentage of total CPU time |
+| `sum_io_duration_millis` | `number \| null` | No | Total IO duration in milliseconds |
+| `sum_io_duration_percent` | `number \| null` | No | Percentage of total IO time |
+| `last_run_at` | `string \| null \| null` | No | When this query was last executed |
+| `time_per_query` | `number \| null` | No | Average time per query execution |
+| `p50_latency` | `number \| null` | No | 50th percentile latency |
+| `p99_latency` | `number \| null` | No | 99th percentile latency |
+| `max_latency` | `number \| null` | No | Maximum latency observed |
+| `egress_bytes` | `number \| null` | No | Total egress bytes |
+| `egress_bytes_per_query` | `number \| null` | No | Average egress bytes per query |
+| `max_egress_bytes` | `number \| null` | No | Maximum egress bytes for a single execution |
+| `ingress_bytes` | `number \| null` | No | Total ingress bytes |
+| `ingress_bytes_per_query` | `number \| null` | No | Average ingress bytes per query |
+| `max_ingress_bytes` | `number \| null` | No | Maximum ingress bytes for a single execution |
+| `blocks_read` | `number \| null` | No | Total blocks read from disk |
+| `blocks_hit` | `number \| null` | No | Total blocks found in cache |
+| `block_cache_hit_ratio` | `number \| null` | No | Cache hit ratio for blocks |
+| `blocks_dirtied` | `number \| null` | No | Total blocks dirtied |
+| `blocks_written` | `number \| null` | No | Total blocks written |
+| `traffic_control_warnings` | `number \| null` | No | The number of executions that triggered a traffic control warning |
+| `traffic_control_throttled` | `number \| null` | No | The number of executions throttled by traffic control |
+| `traffic_control_checked` | `number \| null` | No | The number of executions checked by traffic control rules |
+
+<AccordionGroup>
+<Accordion title="index_usages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="routing_index_usages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queryInsights.list`
+
+List branch queries (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/insights).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsights.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `q` | `string` | No | Search query statistics by SQL pattern |
+| `from` | `string` | No | Start time for filtering query statistics (ISO 8601 timestamp) |
+| `to` | `string` | No | End time for filtering query statistics (ISO 8601 timestamp) |
+| `period` | `15m \| 1h \| 3h \| 6h \| 12h \| 1d \| 2d \| 7d \| 8d` | No | Time period for filtering query statistics |
+| `sort` | `keyspace \| query \| lastRun \| count \| errorCount \| rowsRead \| rowsAffected \| rowsReturned \| rowsReadPerReturned \| rowsReadPerQuery \| rowsReturnedPerQuery \| rowsAffectedPerQuery \| totalTime \| cpuTime \| ioTime \| sumShardQueries \| maxShardQueries \| avgShardQueries \| avgParallelWorkers \| table \| qualifiedTable \| tableKeyspace \| indexes \| routingIndexes \| p50Latency \| p99Latency \| maxLatency \| percentTime \| percentCpuTime \| percentIoTime \| egressBytes \| egressBytesPerQuery \| maxEgressBytes \| ingressBytes \| ingressBytesPerQuery \| maxIngressBytes \| blocksRead \| blocksHit \| blockCacheHitRatio \| blocksDirtied \| blocksWritten \| trafficControlWarnings \| trafficControlThrottled \| trafficControlChecked \| trafficControlBudgetsUsed` | No | Field to sort by |
+| `dir` | `asc \| desc` | No | Sort direction |
+| `tablet_type` | `primary \| replica \| rdonly` | No | Filter by tablet type |
+| `type` | `SELECT \| INSERT \| UPDATE \| DELETE` | No | Filter by statement type |
+| `fields` | `string[]` | No | Specific fields to include in the response |
+| `page` | `number` | No | Ignored. This endpoint is not paginated and always returns the first page of results. |
+| `per_page` | `number` | No | Maximum number of results to return, from 1 to 100. Defaults to 100. This endpoint is not paginated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null \| null` | No | The current page number |
+| `per_page` | `number \| null \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  fingerprint?: string | null,
+  statement_type?: string | null,
+  keyspace?: string | null,
+  normalized_sql?: string | null,
+  syntax_highlighted_sql?: string | null,
+  multishard?: boolean | null,
+  comment_count?: number | null,
+  query_count?: number | null,
+  error_count?: number | null,
+  tables?: string[] | null,
+  qualified_tables?: string[] | null,
+  table_keyspaces?: string[] | null,
+  index_usages?: {
+  }[] | null,
+  routing_index_usages?: {
+  }[] | null,
+  sum_shard_queries?: number | null,
+  max_shard_queries?: number | null,
+  avg_shard_queries?: number | null,
+  avg_parallel_workers?: number | null,
+  sum_rows_read?: number | null,
+  sum_rows_affected?: number | null,
+  sum_rows_returned?: number | null,
+  rows_read_per_returned?: number | null,
+  rows_read_per_query?: number | null,
+  rows_returned_per_query?: number | null,
+  rows_affected_per_query?: number | null,
+  sum_total_duration_millis?: number | null,
+  sum_total_duration_percent?: number | null,
+  sum_cpu_duration_millis?: number | null,
+  sum_cpu_duration_percent?: number | null,
+  sum_io_duration_millis?: number | null,
+  sum_io_duration_percent?: number | null,
+  last_run_at?: string | null | null,
+  time_per_query?: number | null,
+  p50_latency?: number | null,
+  p99_latency?: number | null,
+  max_latency?: number | null,
+  egress_bytes?: number | null,
+  egress_bytes_per_query?: number | null,
+  max_egress_bytes?: number | null,
+  ingress_bytes?: number | null,
+  ingress_bytes_per_query?: number | null,
+  max_ingress_bytes?: number | null,
+  blocks_read?: number | null,
+  blocks_hit?: number | null,
+  block_cache_hit_ratio?: number | null,
+  blocks_dirtied?: number | null,
+  blocks_written?: number | null,
+  traffic_control_warnings?: number | null,
+  traffic_control_throttled?: number | null,
+  traffic_control_checked?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

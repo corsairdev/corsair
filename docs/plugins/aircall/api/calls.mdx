@@ -1,0 +1,1288 @@
+---
+title: "Aircall API: Calls"
+sidebarTitle: "Calls"
+description: "Aircall API reference for Calls: 23 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`calls.archive`
+
+Sets the archived attribute of a Call to false .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.calls.archive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## comment
+
+`calls.comment`
+
+Comments (also called Notes) can be added to Calls and a Call can have a maximum of five of them. After five comments added, those requests will fail with a 400 HTTP code. A comment posted via the Public API does not have an owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.calls.comment({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `content` | `string` | No | Content of the Comment. Emojis are removed from Comments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## dial
+
+`calls.dial`
+
+Outbound calls can be automatically started for a User from their Aircall Workspace. It is often used to build a Click-to-call feature!
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.calls.dial({ id: 1, number_id: 1, to: '+12025550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `number_id` | `number` | Yes | Unique identifier of the Number to use for the call. Mandatory field. |
+| `to` | `string` | Yes | The number to dial in E.164 format . Mandatory field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## dialInWorkspace
+
+`calls.dialInWorkspace`
+
+Sending a request to this endpoint will fill the User's Aircall Workspace with the to params. They will then be able to start the call within Aircall Workspace and will be free to choose from which Number they want to start the call from. It is often used to build a Click-to-dial feature!
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.calls.dialInWorkspace({ id: 1, to: '+12025550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `to` | `string` | Yes | The phone number to dial in E.164 format . Mandatory field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Use this endpoint to asynchronously retrieve a Call data like duration, direction, status, timestamps, comments or tags…
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fetch_contact` | `boolean` | No | — |
+| `fetch_short_urls` | `boolean` | No | — |
+| `fetch_call_timeline` | `boolean` | No | — |
+| `fetch_aiva_conv` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  id?: number | null,
+  sid?: string | null,
+  direct_link?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  missed_call_reason?: any | null | null,
+  started_at?: number | null,
+  answered_at?: number | null,
+  ended_at?: number | null,
+  duration?: number | null,
+  voicemail?: any | null | null,
+  recording?: any | null | null,
+  asset?: any | null | null,
+  raw_digits?: string | null,
+  user?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    email?: string | null,
+    available?: boolean | null,
+    availability_status?: string | null,
+    created_at?: string | null,
+    time_zone?: string | null,
+    language?: string | null
+  } | null,
+  contact?: any | null | null,
+  archived?: boolean | null,
+  assigned_to?: any | null | null,
+  transferred_by?: any | null | null,
+  transferred_to?: any | null | null,
+  cost?: string | null,
+  number?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    digits?: string | null,
+    created_at?: string | null,
+    country?: string | null,
+    time_zone?: string | null,
+    open?: boolean | null,
+    availability_status?: string | null,
+    is_ivr?: boolean | null,
+    live_recording_activated?: boolean | null,
+    priority?: any | null | null,
+    messages?: {
+    } | null
+  } | null,
+  comments?: {
+    id?: number | null,
+    content?: string | null,
+    posted_at?: number | null,
+    posted_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: number | null,
+    tagged_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  participants?: {
+    name?: string | null,
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  teams?: any[] | null,
+  ivr_options_selected?: {
+    id?: string | null,
+    title?: string | null,
+    key?: string | null,
+    branch?: string | null,
+    created_at?: string | null,
+    transition_started_at?: string | null,
+    transition_ended_at?: string | null
+  }[] | null,
+  ai_voice_agents?: {
+    agent_id?: string | null,
+    agent_name?: string | null,
+    end_reason?: string | null,
+    started_at?: number | null,
+    ended_at?: number | null,
+    escalation_reason?: string | null,
+    escalation_target?: {
+      type?: string | null,
+      destination?: string | null
+    } | null
+  }[] | null,
+  recording_short_url?: string | null | null,
+  voicemail_short_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActionItems
+
+`calls.getActionItems`
+
+Use this endpoint to get action items from a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getActionItems({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getCustomSummaryResult
+
+`calls.getCustomSummaryResult`
+
+Use this endpoint to retrieve the custom summary result for a specific call.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getCustomSummaryResult({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `custom_summary` | `object \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `call_id` | `string \| null` | No | — |
+| `number_id` | `number \| null` | No | — |
+| `summary_template_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_summary full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_template_results full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  content?: string | null,
+  ai_generated?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvaluations
+
+`calls.getEvaluations`
+
+Use this endpoint to retrieve the evaluations for a specific call.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getEvaluations({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `call_id` | `number \| null` | No | — |
+| `ai_generated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `number \| null` | No | — |
+| `updated_by` | `number \| null` | No | — |
+| `reviewed_at` | `string \| null` | No | — |
+| `evaluations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="evaluations full type">
+
+```text
+{
+  scorecard?: {
+    name?: string | null,
+    description?: string | null
+  } | null,
+  feedback?: string | null,
+  reviewee_user_id?: number | null,
+  reviewer_user_id?: number | null,
+  score?: {
+    score_points?: number | null,
+    total_points?: number | null,
+    normalized_score?: number | null
+  } | null,
+  categories?: {
+    name?: string | null,
+    order?: number | null,
+    score?: {
+      score_points?: number | null,
+      total_points?: number | null,
+      normalized_score?: number | null
+    } | null,
+    questions?: {
+      text?: string | null,
+      type?: string | null,
+      order?: number | null,
+      strictness?: number | null,
+      ai_enabled?: boolean | null,
+      answer?: string | null,
+      score?: {
+        score_points?: number | null,
+        total_points?: number | null,
+        normalized_score?: number | null
+      } | null,
+      feedback?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlaybookResult
+
+`calls.getPlaybookResult`
+
+Use this endpoint to get playbook result from a call. You'll need to subscribe to AI Assist Pro to generate and to call this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getPlaybookResult({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getPredictedCsat
+
+`calls.getPredictedCsat`
+
+Use this endpoint to retrieve Predicted CSAT scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getPredictedCsat({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `csat` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="csat full type">
+
+```text
+{
+  call_id?: number | null,
+  call_uuid?: string | null,
+  score?: number | null,
+  drivers?: {
+    polarity?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRealtimeTranscription
+
+`calls.getRealtimeTranscription`
+
+realtime_transcription endpoint will be deprecated soon. Please migrate to transcription endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getRealtimeTranscription({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number \| null` | No | — |
+| `call_uuid` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  language?: string | null,
+  utterances?: {
+    duration_ms?: number | null,
+    participant_type?: string | null,
+    text?: string | null,
+    timestamp?: number | null,
+    user_id?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSentiments
+
+`calls.getSentiments`
+
+Use this endpoint to retrieve sentiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getSentiments({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentiment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sentiment full type">
+
+```text
+{
+  id?: number | null,
+  call_id?: number | null,
+  participants?: {
+    phone_number?: string | null,
+    value?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`calls.getSummary`
+
+Use this endpoint to retrieve summary from a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getSummary({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  id?: number | null,
+  call_id?: number | null,
+  created_at?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopics
+
+`calls.getTopics`
+
+Use this endpoint to retrieve topics from a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getTopics({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topic full type">
+
+```text
+{
+  id?: number | null,
+  call_id?: number | null,
+  created_at?: string | null,
+  content?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranscription
+
+`calls.getTranscription`
+
+Use this endpoint to retrieve a transcription after a call is ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.getTranscription({ call_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | Yes | — |
+| `mode` | `string` | No | Transcription mode. Can be async or realtime . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcription full type">
+
+```text
+{
+  id?: number | null,
+  call_id?: number | null,
+  call_created_at?: string | null,
+  type?: string | null,
+  content?: {
+    language?: string | null,
+    utterances?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      text?: string | null,
+      participant_type?: string | null,
+      phone_number?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Fetch all Calls associated to a company and their information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for Calls (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for Calls (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `fetch_contact` | `boolean` | No | When set to true , adds contacts details in response. |
+| `fetch_short_urls` | `boolean` | No | When set to true , adds short urls in response. |
+| `fetch_call_timeline` | `boolean` | No | When set to true , it will ivr_options_selected at the same level of the call |
+| `fetch_aiva_conv` | `boolean` | No | When set to true , it will return ai_voice_agents at the same level of each call |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `calls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: string | null | null,
+  previous_page_link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  sid?: string | null,
+  direct_link?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  missed_call_reason?: any | null | null,
+  started_at?: number | null,
+  answered_at?: number | null,
+  ended_at?: number | null,
+  duration?: number | null,
+  voicemail?: any | null | null,
+  recording?: any | null | null,
+  asset?: any | null | null,
+  raw_digits?: string | null,
+  user?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    email?: string | null,
+    available?: boolean | null,
+    availability_status?: string | null,
+    created_at?: string | null,
+    time_zone?: string | null,
+    language?: string | null
+  } | null,
+  contact?: any | null | null,
+  archived?: boolean | null,
+  assigned_to?: any | null | null,
+  transferred_by?: any | null | null,
+  transferred_to?: any | null | null,
+  cost?: string | null,
+  number?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    digits?: string | null,
+    created_at?: string | null,
+    country?: string | null,
+    time_zone?: string | null,
+    open?: boolean | null,
+    availability_status?: string | null,
+    is_ivr?: boolean | null,
+    live_recording_activated?: boolean | null,
+    priority?: any | null | null,
+    messages?: {
+    } | null
+  } | null,
+  comments?: {
+    id?: number | null,
+    content?: string | null,
+    posted_at?: number | null,
+    posted_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: number | null,
+    tagged_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  participants?: {
+    name?: string | null,
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  teams?: any[] | null,
+  ivr_options_selected?: {
+    id?: string | null,
+    title?: string | null,
+    key?: string | null,
+    branch?: string | null,
+    created_at?: string | null,
+    transition_started_at?: string | null,
+    transition_ended_at?: string | null
+  }[] | null,
+  ai_voice_agents?: {
+    agent_id?: string | null,
+    agent_name?: string | null,
+    end_reason?: string | null,
+    started_at?: number | null,
+    ended_at?: number | null,
+    escalation_reason?: string | null,
+    escalation_target?: {
+      type?: string | null,
+      destination?: string | null
+    } | null
+  }[] | null,
+  recording_short_url?: string | null | null,
+  voicemail_short_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseRecording
+
+`calls.pauseRecording`
+
+When live recording is active on a Call , it can be automatically paused via the Public API.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.calls.pauseRecording({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## resumeRecording
+
+`calls.resumeRecording`
+
+When live recording is active on a Call and has been paused, it can be automatically resumed via the Public API.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.calls.resumeRecording({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`calls.search`
+
+Search for specific Calls depending on several Query Params like user_id , phone_number or tags . Given a call transferred between A and B phone numbers, the call will not appear when filtering by A but it will for B .
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.calls.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for Calls (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for Calls (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc . |
+| `direction` | `string` | No | Direction of the Calls. If specified, can be inbound or outbound . |
+| `user_id` | `number` | No | Unique ID of the User who made or received Calls. |
+| `phone_number` | `string` | No | The calling or receiving phone number of Calls. |
+| `tags` | `number[]` | No | Array of Tags IDs. Implemented as an AND condition: Aircall will search for Calls matching all the tags present in this array. |
+| `fetch_contact` | `boolean` | No | When set to true , adds contacts details in response. |
+| `fetch_short_urls` | `boolean` | No | When set to true , adds short urls in response. |
+| `fetch_call_timeline` | `boolean` | No | When set to true , it will return ivr_options_selected at the same level of the call |
+| `fetch_aiva_conv` | `boolean` | No | When set to true , it will return ai_voice_agents at the same level of each call |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `calls` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: string | null | null,
+  previous_page_link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  sid?: string | null,
+  direct_link?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  missed_call_reason?: any | null | null,
+  started_at?: number | null,
+  answered_at?: number | null,
+  ended_at?: number | null,
+  duration?: number | null,
+  voicemail?: any | null | null,
+  recording?: any | null | null,
+  asset?: any | null | null,
+  raw_digits?: string | null,
+  user?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    email?: string | null,
+    available?: boolean | null,
+    availability_status?: string | null,
+    created_at?: string | null,
+    time_zone?: string | null,
+    language?: string | null
+  } | null,
+  contact?: any | null | null,
+  archived?: boolean | null,
+  assigned_to?: any | null | null,
+  transferred_by?: any | null | null,
+  transferred_to?: any | null | null,
+  cost?: string | null,
+  number?: {
+    id?: number | null,
+    direct_link?: string | null,
+    name?: string | null,
+    digits?: string | null,
+    created_at?: string | null,
+    country?: string | null,
+    time_zone?: string | null,
+    open?: boolean | null,
+    availability_status?: string | null,
+    is_ivr?: boolean | null,
+    live_recording_activated?: boolean | null,
+    priority?: any | null | null,
+    messages?: {
+    } | null
+  } | null,
+  comments?: {
+    id?: number | null,
+    content?: string | null,
+    posted_at?: number | null,
+    posted_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  tags?: {
+    id?: number | null,
+    name?: string | null,
+    created_at?: number | null,
+    tagged_by?: {
+      id?: number | null,
+      direct_link?: string | null,
+      name?: string | null,
+      email?: string | null,
+      available?: boolean | null,
+      availability_status?: string | null,
+      created_at?: string | null
+    } | null
+  }[] | null,
+  participants?: {
+    name?: string | null,
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  teams?: any[] | null,
+  ivr_options_selected?: {
+    id?: string | null,
+    title?: string | null,
+    key?: string | null,
+    branch?: string | null,
+    created_at?: string | null,
+    transition_started_at?: string | null,
+    transition_ended_at?: string | null
+  }[] | null,
+  ai_voice_agents?: {
+    agent_id?: string | null,
+    agent_name?: string | null,
+    end_reason?: string | null,
+    started_at?: number | null,
+    ended_at?: number | null,
+    escalation_reason?: string | null,
+    escalation_target?: {
+      type?: string | null,
+      destination?: string | null
+    } | null
+  }[] | null,
+  recording_short_url?: string | null | null,
+  voicemail_short_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendInsightCards
+
+`calls.sendInsightCards`
+
+Insight Cards display custom data to Agents in their Aircall Workspace during ongoing Calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.calls.sendInsightCards({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contents` | `object[]` | No | Represents lines displayed on the Insight Card. Please check the following tables to see how to structure this object. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  type?: string,
+  text?: string,
+  link?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## tag
+
+`calls.tag`
+
+Tags are created in the Dashboard by Admins and calls can be tagged by Agents from Aircall Workspace .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.calls.tag({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `tags` | `number[]` | No | Array of Tag IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## transfer
+
+`calls.transfer`
+
+Calls can be transferred to another User , Team or phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.calls.transfer({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `user_id` | `number` | No | Unique identifier of the User the Call will be transferred to. |
+| `team_id` | `string` | No | Unique identifier of the Team the Call will be transferred to. |
+| `number` | `string` | No | External phone number the Call will be transferred to. Format must be e164 . More information in the dedicated phone numbers format section. |
+| `dispatching_strategy` | `string` | No | Specify dispatching strategy on team transfer, only values 'random', 'simultaneous' and 'longest_idle' are accepted. This parameter is optional if not specified 'simultaneous' strategy is implicitly used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## unarchive
+
+`calls.unarchive`
+
+Sets the archived attribute of a Call to false .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.calls.unarchive({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

@@ -1,0 +1,205 @@
+---
+title: "Tailscale API: User Invites"
+sidebarTitle: "User Invites"
+description: "Tailscale API reference for User Invites: 5 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userInvites.create`
+
+Invite people to join the tailnet with a role (member, admin, ...). Each invite gives an invite URL; with email set, Tailscale emails it. Needs a user's API access token (an invite needs an inviting user), not an OAuth client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.userInvites.create({
+	invites: [{ role: 'member', email: 'new.teammate@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `invites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  role?: member | admin | it-admin | network-admin | billing-admin | auditor,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  tailnetId?: number | null,
+  inviterId?: number | null,
+  email?: string | null,
+  lastEmailSentAt?: string | null,
+  inviteUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`userInvites.delete`
+
+Delete an invite to join the tailnet; its link stops working. Needs a user's API access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.userInvites.delete({ userInviteId: '29214' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `string` | Yes | ID of the user invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`userInvites.get`
+
+Get an invite to join the tailnet: role, invite URL, email and whether it was accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.userInvites.get({ userInviteId: '29214' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `string` | Yes | ID of the user invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the invite. Supply this value wherever `userInviteId` is indicated in the endpoint. |
+| `role` | `string \| null` | No | The tailnet user role to assign to the invited user upon accepting the invite. |
+| `tailnetId` | `number \| null` | No | The ID of the tailnet to which the user was invited. |
+| `inviterId` | `number \| null` | No | The ID of the user who created the invite. |
+| `email` | `string \| null` | No | The email to which the invite was sent. If empty, the invite was not emailed to anyone, but the inviteUrl can be shared manually. |
+| `lastEmailSentAt` | `string \| null` | No | The last time the invite was attempted to be sent to Email. Only ever set if `email` is not empty. |
+| `inviteUrl` | `string \| null` | No | Included when `email` is not part of the tailnet's domain, or when `email` is empty. It is the link to accept the invite. When included, anyone with this link can accept the invite. It is not restricted to the person to which the invite was emailed. When `email` is part of the tailnet's domain (has the same @domain.com suffix as the tailnet), the user can join the tailnet automatically by logging in with their domain email at https://login.tailscale.com/start. They'll be assigned the specified `role` upon signing in for the first time. |
+
+
+
+---
+
+## list
+
+`userInvites.list`
+
+List pending invites for people to join the tailnet; null when there are none. Invites need a user's API access token, not an OAuth client.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.userInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  tailnetId?: number | null,
+  inviterId?: number | null,
+  email?: string | null,
+  lastEmailSentAt?: string | null,
+  inviteUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`userInvites.resend`
+
+Email an invite to join the tailnet again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.userInvites.resend({ userInviteId: '29214' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userInviteId` | `string` | Yes | ID of the user invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

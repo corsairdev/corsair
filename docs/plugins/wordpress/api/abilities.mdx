@@ -1,0 +1,222 @@
+---
+title: "WordPress API: Abilities"
+sidebarTitle: "Abilities"
+description: "WordPress API reference for Abilities: 7 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## categories.get
+
+`abilities.categories.get`
+
+Get one ability category
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.abilities.categories.get({ slug: 'hello-world' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Unique identifier for the ability category. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## categories.list
+
+`abilities.categories.list`
+
+List the ability categories
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.abilities.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## get
+
+`abilities.get`
+
+Get one registered ability with its input and output schema
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.abilities.get({ name: 'core/latest-posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique identifier for the ability. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`abilities.list`
+
+List the abilities registered on the site (the Abilities API): name, label, input and output schema and annotations
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.abilities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `category` | `string` | No | Limit results to abilities in specific ability category. |
+| `namespace` | `string` | No | Limit results to abilities in a specific namespace. |
+| `meta` | `object` | No | Limit results to abilities matching all of the given meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  annotations?: {
+    readonly?: boolean | null,
+    destructive?: boolean | null,
+    idempotent?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## run
+
+`abilities.run`
+
+Run an ability that changes something (sent as POST with its input); what it does depends on the ability
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.abilities.run({ name: 'core/latest-posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique identifier for the ability. |
+| `input` | `any` | No | Input parameters for the ability execution. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## runDestructive
+
+`abilities.runDestructive`
+
+Run an ability marked destructive (sent as DELETE)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.abilities.runDestructive({ name: 'core/latest-posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique identifier for the ability. |
+| `input` | `any` | No | Input parameters for the ability execution. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## runReadonly
+
+`abilities.runReadonly`
+
+Run an ability marked readonly (sent as GET with its input)
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.abilities.runReadonly({ name: 'core/latest-posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique identifier for the ability. |
+| `input` | `any` | No | Input parameters for the ability execution. |
+
+
+
+**Output:** `any`
+
+
+---
+

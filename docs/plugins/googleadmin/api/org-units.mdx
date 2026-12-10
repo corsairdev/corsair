@@ -1,0 +1,213 @@
+---
+title: "Google Admin API: Org Units"
+sidebarTitle: "Org Units"
+description: "Google Admin API reference for Org Units: 5 `googleadmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Admin API reference](/plugins/googleadmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`orgUnits.delete`
+
+Delete an organizational unit. It must hold no users or child units first
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googleadmin.api.orgUnits.delete({ customerId: 'my_customer', orgUnitPath: 'engineering/apps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `orgUnitPath` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`orgUnits.get`
+
+Read one organizational unit
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadmin.api.orgUnits.get({ customerId: 'my_customer', orgUnitPath: 'engineering/apps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `orgUnitPath` | `string` | Yes | Full path without the leading slash, e.g. `engineering/apps`, or the unique ID |
+
+The path is the full one without a leading slash, e.g. `engineering/apps`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUnitId` | `string \| null` | No | — |
+| `orgUnitPath` | `string \| null` | No | Derived full path, e.g. `/engineering/apps` |
+| `name` | `string \| null` | No | The path segment, e.g. `apps` |
+| `description` | `string \| null` | No | — |
+| `parentOrgUnitId` | `string \| null` | No | — |
+| `parentOrgUnitPath` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## insert
+
+`orgUnits.insert`
+
+Create an organizational unit under a parent
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadmin.api.orgUnits.insert({ customerId: 'my_customer', name: 'apps', parentOrgUnitPath: '/engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `name` | `string` | Yes | Required. The path segment, e.g. `sales_support` |
+| `description` | `string \| null` | No | — |
+| `parentOrgUnitPath` | `string \| null` | No | Required unless parentOrgUnitId is set, e.g. `/corp/sales` |
+| `parentOrgUnitId` | `string \| null` | No | Required unless parentOrgUnitPath is set |
+
+Send `parentOrgUnitPath` or `parentOrgUnitId`; one of them is required.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUnitId` | `string \| null` | No | — |
+| `orgUnitPath` | `string \| null` | No | Derived full path, e.g. `/engineering/apps` |
+| `name` | `string \| null` | No | The path segment, e.g. `apps` |
+| `description` | `string \| null` | No | — |
+| `parentOrgUnitId` | `string \| null` | No | — |
+| `parentOrgUnitPath` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`orgUnits.list`
+
+List organizational units: immediate children, all descendants, or all descendants plus the unit itself
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadmin.api.orgUnits.list({ customerId: 'my_customer', type: 'children' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer ID, or `my_customer` for the caller's own account |
+| `orgUnitPath` | `string \| null` | No | Full path or unique ID; lists the children of this unit |
+| `type` | `all \| children \| allIncludingParent \| null` | No | Defaults to `children` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `organizationUnits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizationUnits full type">
+
+```text
+{
+  orgUnitId?: string | null,
+  orgUnitPath?: string | null,
+  name?: string | null,
+  description?: string | null,
+  parentOrgUnitId?: string | null,
+  parentOrgUnitPath?: string | null,
+  etag?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgUnits.update`
+
+Rename an organizational unit or move it under another parent, which changes the settings its users inherit
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadmin.api.orgUnits.update({ customerId: 'my_customer', orgUnitPath: 'engineering/apps', description: 'Client apps' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `orgUnitPath` | `string` | Yes | Full path of the unit to update, e.g. `engineering/apps` |
+| `name` | `string \| null` | No | A new path segment |
+| `description` | `string \| null` | No | — |
+| `parentOrgUnitPath` | `string \| null` | No | — |
+| `parentOrgUnitId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUnitId` | `string \| null` | No | — |
+| `orgUnitPath` | `string \| null` | No | Derived full path, e.g. `/engineering/apps` |
+| `name` | `string \| null` | No | The path segment, e.g. `apps` |
+| `description` | `string \| null` | No | — |
+| `parentOrgUnitId` | `string \| null` | No | — |
+| `parentOrgUnitPath` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+

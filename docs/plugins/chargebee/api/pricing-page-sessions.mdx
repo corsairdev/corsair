@@ -1,0 +1,293 @@
+---
+title: "Chargebee API: Pricing Page Sessions"
+sidebarTitle: "Pricing Page Sessions"
+description: "Chargebee API reference for Pricing Page Sessions: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForExistingSubscription
+
+`pricingPageSessions.createForExistingSubscription`
+
+Create pricing page for existing subscription. This endpoint streamlines the generation of a pricing page session to enable subscription upgrade , and downgrade workflows using Chargebee's hosted pricing pages (Atomic Pricing ). By providing a subscription ID as a parameter, you will obtain a hosted pricing page session URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.pricingPageSessions.createForExistingSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. |
+| `custom` | `object` | No | JSON object of custom attributes (key-value pairs) used for pricing page targeting or content. [Configure](https://www.chargebee.com/docs/retention/settings-and-installation/chargebee-retention-field-mappings) custom attributes in the dashboard. |
+| `pricing_page` | `object` | No | Parameters for pricing page |
+| `subscription` | `object` | No | Parameters for subscription |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `discounts` | `object` | No | Parameters for discounts |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pricing_page full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel | renew_once,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  apply_on?: (invoice_amount | specific_item_price)[],
+  duration_type: (one_time | forever | limited_period)[],
+  percentage?: number[],
+  amount?: number[],
+  period?: number[],
+  period_unit?: (day | week | month | year)[],
+  included_in_mrr?: boolean[],
+  item_price_id?: string[],
+  quantity?: number[],
+  label?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricing_page_session` | `object \| null` | No | The `pricing_page_session` resource allows you to create a pricing page that incorporates customer and subscription details. This page helps customers choose a plan, start a new subscription, or modify an existing one. Each session is distinct and has a limited duration, ensuring a unique and time-sensitive experience. |
+
+<AccordionGroup>
+<Accordion title="pricing_page_session full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForNewSubscription
+
+`pricingPageSessions.createForNewSubscription`
+
+Create pricing page for new subscription. This endpoint streamlines the generation of a pricing page session to enable new subscription creation workflows using Chargebee's hosted pricing pages (Atomic Pricing ). By providing a subscription ID and/or customer ID as a parameter, you'll obtain a pricing page session URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.pricingPageSessions.createForNewSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `redirect_url` | `string` | No | The customers will be redirected to this URL upon successful checkout. |
+| `business_entity_id` | `string` | No | Sets the [context](/docs/api/business_entities) for this operation to the [business entity](/docs/api/business_entities) specified. Applicable only when multiple business entities have been created for the site. When this parameter is provided, new subscription and customer resources are created within the business entity. |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this pricing page session should be linked to. Applicable only when multiple brands have been created for the site. The customer and subscription created through the session are linked to the same brand. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the default brand defined for the site is used. |
+| `auto_select_local_currency` | `boolean` | No | * **`false`:** The first currency in the dropdown list is selected. * **`true`:** Automatically determines the currency based on the visitor's geolocation. For example, if the visitor is from the United States and this flag is enabled, USD is selected as the currency-if it's available on the pricing page. Similarly, if the visitor is from India, INR is selected. If the visitor's country currency isn't available, the first currency in the dropdown list is selected. |
+| `custom` | `object` | No | JSON object of custom attributes (key-value pairs) used for pricing page targeting or content. [Configure](https://www.chargebee.com/docs/retention/settings-and-installation/chargebee-retention-field-mappings) custom attributes in the dashboard. |
+| `pricing_page` | `object` | No | Parameters for pricing page |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `billing_address` | `object` | No | Parameters for billing_address |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `contract_term` | `object` | No | Parameters for contract_term |
+| `discounts` | `object` | No | Parameters for discounts |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pricing_page full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  phone?: string,
+  locale?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel | renew_once,
+  cancellation_cutoff_period?: number
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  apply_on?: (invoice_amount | specific_item_price)[],
+  duration_type: (one_time | forever | limited_period)[],
+  percentage?: number[],
+  amount?: number[],
+  period?: number[],
+  period_unit?: (day | week | month | year)[],
+  included_in_mrr?: boolean[],
+  item_price_id?: string[],
+  quantity?: number[],
+  label?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricing_page_session` | `object \| null` | No | The `pricing_page_session` resource allows you to create a pricing page that incorporates customer and subscription details. This page helps customers choose a plan, start a new subscription, or modify an existing one. Each session is distinct and has a limited duration, ensuring a unique and time-sensitive experience. |
+
+<AccordionGroup>
+<Accordion title="pricing_page_session full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

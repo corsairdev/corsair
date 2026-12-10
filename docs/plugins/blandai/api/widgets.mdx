@@ -1,0 +1,369 @@
+---
+title: "Bland AI API: Widgets"
+sidebarTitle: "Widgets"
+description: "Bland AI API reference for Widgets: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`widgets.create`
+
+Creates a new widget. Marked destructive (X63): `webhook_url` receives the widget's conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.widgets.create({
+	allowed_domains: ['example.com'],
+	messages_per_minute: 1,
+	config: { timeoutSeconds: 86400 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | No | UUID of the pathway to associate with the widget. Must be defined if `agent_prompt` is null. |
+| `agent_prompt` | `string` | No | Prompt to use for the widget agent. Must be defined if `pathway_id` is null. |
+| `allowed_domains` | `string[]` | Yes | Array of domains where the widget can be embedded. |
+| `messages_per_minute` | `number` | Yes | Rate limit for messages (minimum: 0). |
+| `config` | `any` | Yes | Widget configuration object (flexible JSON). Supports `timeoutSeconds` to configure conversation timeout (default: 86400 seconds / 24 hours). |
+| `agent_id` | `string` | No | Optional UUID of agent to associate with widget. |
+| `webhook_url` | `string` | No | Optional URL to receive post-conversation webhook payloads when conversations end. See [Post-Conversation Webhooks](https://docs.bland.ai/tutorials/chat-widget#post-conversation-webhooks) for payload details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The created widget object containing: - `id` (string): Generated widget UUID - `pathway_id` (string): Associated pathway UUID - `agent_id` (string \| null): Associated agent UUID or null - `allowed_domains` (string[]): Array of allowed domains - `messages_per_minute` (number): Rate limit for messages - `config` (object): Widget configuration object - `webhook_url` (string \| null): Post-conversation webhook URL or null - `created_at` (string): ISO timestamp - `updated_at` (string): ISO timestamp |
+| `errors` | `any \| null \| null` | No | Always null on successful response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pathway_id?: string | null,
+  agent_id?: any | null | null,
+  allowed_domains?: string[] | null,
+  messages_per_minute?: number | null,
+  config?: {
+    theme?: string | null,
+    position?: string | null,
+    timeoutSeconds?: number | null
+  } | null,
+  webhook_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`widgets.get`
+
+Retrieves a specific widget by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.widgets.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the widget to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The widget object containing: - `id` (string): Widget UUID - `pathway_id` (string \| null): Associated pathway UUID - `agent_id` (string \| null): Associated agent UUID or null - `agent_prompt` (string \| null): Agent prompt used instead of pathway - `allowed_domains` (string[]): Array of allowed domains - `messages_per_minute` (number): Rate limit for messages - `config` (object): Widget configuration object - `created_at` (string): ISO timestamp - `updated_at` (string): ISO timestamp |
+| `errors` | `any \| null \| null` | No | Always null on successful response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pathway_id?: string | null,
+  agent_id?: string | null,
+  allowed_domains?: string[] | null,
+  messages_per_minute?: number | null,
+  config?: {
+    theme?: string | null,
+    position?: string | null,
+    greeting?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`widgets.list`
+
+Retrieves all widgets associated with your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.widgets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object[] \| null` | No | The widget object containing: - `id` (string): Widget UUID - `pathway_id` (string \| null): Associated pathway UUID - `agent_id` (string \| null): Associated agent UUID or null - `agent_prompt` (string \| null): Agent prompt used instead of pathway - `allowed_domains` (string[]): Array of allowed domains - `messages_per_minute` (number): Rate limit for messages - `config` (object): Widget configuration object - `created_at` (string): ISO timestamp - `updated_at` (string): ISO timestamp |
+| `errors` | `any \| null \| null` | No | Always null on successful response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pathway_id?: string | null,
+  agent_id?: string | null,
+  allowed_domains?: string[] | null,
+  messages_per_minute?: number | null,
+  config?: {
+    theme?: string | null,
+    position?: string | null,
+    greeting?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreads
+
+`widgets.listThreads`
+
+Retrieves all conversation threads for a specific widget. Returns threads ordered by creation date (newest first) with associated messages ordered chronologically.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.widgets.listThreads({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the widget to retrieve threads for. |
+| `page` | `number` | No | Page number for pagination (minimum 1). |
+| `limit` | `number` | No | Number of threads per page (minimum 1, maximum 100). |
+| `thread_id` | `string` | No | Filter results to a specific thread by its UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | - `threads` (array): Array of thread objects, each containing: - `id` (string): Thread UUID - `created_at` (string): ISO timestamp - `ended_at` (string \| null): ISO timestamp of when the thread ended - `live_agent_handoff_at` (string \| null): ISO timestamp of when the thread was handed off to a live agent - `visitor_id` (string \| null): UUID of visitor (if available) - `messages` (array): Array of message objects, each containing: - `id` (string): Message UUID - `sender_type` (string): Either "USER" or "ASSISTANT" - `created_at` (string): ISO timestamp - `content` (string): Message content - `original_content` (string \| null): Original message content before any modifications - `total` (number): Total number of threads matching the query (useful for calculating total pages) |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  threads?: {
+    id?: string | null,
+    created_at?: string | null,
+    ended_at?: string | null | null,
+    live_agent_handoff_at?: any | null | null,
+    visitor_id?: string | null | null,
+    messages?: {
+      id?: string | null,
+      sender_type?: string | null,
+      created_at?: string | null,
+      content?: string | null,
+      original_content?: any | null | null
+    }[] | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendLiveAgentMessage
+
+`widgets.sendLiveAgentMessage`
+
+Send a message from a live agent to the user, or end the conversation. Use this endpoint to send messages from your live agent platform back to the user in the widget. This is the counterpart to the webhooks Bland sends to your system during a live agent escalation (https://docs.bland.ai/tutorials/chat-widget#escalate-to-live-agents).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.widgets.sendLiveAgentMessage({
+	id: 'doc_8f2k1x9q',
+	thread_id: 'f5ff280b-b0d8-4261-a1ed-b74003e733a2',
+	type: 'MESSAGE',
+	content: 'Hi! I am a live agent. How can I help you today?',
+	sender_id: 'agent_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The widget ID. |
+| `thread_id` | `string` | Yes | The thread ID from the `INITIAL_CONVERSATION` webhook payload. |
+| `type` | `string` | Yes | Must be `"END_CONVERSATION"`. |
+| `content` | `string` | Yes | The message content to display to the user. |
+| `sender_id` | `string` | Yes | Identifier for the live agent sending the message. This can be used to distinguish between different agents in the conversation. |
+| `created_at` | `string` | No | Optional ISO 8601 timestamp for the message. Defaults to the current time if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | For `MESSAGE` requests, returns the created message object. For `END_CONVERSATION` requests, returns the updated thread object with `ended_at` timestamp. |
+| `errors` | `any[] \| null \| null` | No | Array of error objects if the request failed, otherwise null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  org_id?: string | null,
+  widget_id?: string | null,
+  thread_id?: string | null,
+  pathway_session_id?: any | null | null,
+  sender_type?: string | null,
+  sender_id?: string | null,
+  content?: string | null,
+  ended_at?: string | null,
+  live_agent_handoff_at?: string | null,
+  visitor_id?: string | null,
+  live_agent_endpoint_url?: string | null,
+  language?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Updates an existing widget. All fields in the request body are optional. Marked destructive (X63): `webhook_url` receives the widget's conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.widgets.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID of the widget to update. |
+| `pathway_id` | `string` | No | New pathway UUID to associate with the widget. Must be defined if `agent_prompt` is null. |
+| `agent_prompt` | `string` | No | New pathway UUID to associate with the widget. Must be defined if `pathway_id` is null. |
+| `allowed_domains` | `string[]` | No | New array of allowed domains where the widget can be embedded. |
+| `messages_per_minute` | `number` | No | New rate limit for messages (minimum: 0). |
+| `config` | `any` | No | New widget configuration object (flexible JSON). Supports `timeoutSeconds` to configure conversation timeout (default: 86400 seconds / 24 hours). |
+| `agent_id` | `string` | No | New agent UUID to associate with the widget. |
+| `webhook_url` | `string` | No | New URL to receive post-conversation webhook payloads when conversations end. See [Post-Conversation Webhooks](https://docs.bland.ai/tutorials/chat-widget#post-conversation-webhooks) for payload details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The updated widget object containing: - `id` (string): Widget UUID - `pathway_id` (string): Associated pathway UUID - `agent_id` (string \| null): Associated agent UUID or null - `allowed_domains` (string[]): Array of allowed domains - `messages_per_minute` (number): Rate limit for messages - `config` (object): Widget configuration object - `webhook_url` (string \| null): Post-conversation webhook URL or null - `created_at` (string): ISO timestamp - `updated_at` (string): Updated ISO timestamp |
+| `errors` | `any \| null \| null` | No | Always null on successful response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pathway_id?: string | null,
+  agent_id?: string | null,
+  allowed_domains?: string[] | null,
+  messages_per_minute?: number | null,
+  config?: {
+    theme?: string | null,
+    position?: string | null,
+    greeting?: string | null,
+    timeoutSeconds?: number | null
+  } | null,
+  webhook_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

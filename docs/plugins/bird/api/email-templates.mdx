@@ -1,0 +1,1448 @@
+---
+title: "Bird API: Email Templates"
+sidebarTitle: "Email Templates"
+description: "Bird API reference for Email Templates: 19 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailTemplates.create`
+
+Create an email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.create({ slug: '12345', category: 'transactional', source: 'html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `slug` | `string` | Yes | The template's workspace-unique handle, and a stable alternative to the template ID when sending by template. It can contain lowercase letters, numbers, hyphens, and underscores. It is fixed at creation, so pick it deliberately. Two prefixes are rejected: `bird_`, reserved for our built-in templates, and `emt_`, the template ID format, which a slug could never be distinguished from. |
+| `name` | `string` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string` | No | What the template is for, in your own words. |
+| `category` | `transactional \| marketing` | Yes | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `html` | Yes | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. Liquid supports variables, filters, and control flow such as `{% if %}` conditionals and `{% for %}` loops. A few constructs are rejected when you submit, and the error names exactly what to change: - Partial includes (`{% include %}`, `{% render %}`). - The `increment`, `decrement`, and `ifchanged` tags. - The `money`, `format_date`, `format_time`, `json`, `inspect`, and `type` filters. - Comparing against `empty`/`blank` (use `.size == 0` instead). - Blocks nested far deeper than real email markup needs. Broadcast template parameters accept scalar values; arrays and objects are unsupported. Broadcasts support `{% for %}` over a local collection created with `split`. Broadcasts without caller-supplied parameters also support literal ranges and `{% tablerow %}`. When a broadcast uses caller parameters, ranges and `{% tablerow %}` are unsupported. |
+| `languages` | `object` | No | The initial draft's content, keyed by language tag in BCP-47 form such as `en` or `pt-BR`. A template holds up to 25 languages, and a send picks one of them. Omit this to create an empty draft and add content later. The example's `{{ first_name }}` is a parameter, filled from `template.parameters` at send time. A `{{ bird.contact.<attribute> }}` placeholder reads a contact attribute. Broadcasts resolve each audience contact during preparation; previews use the selected contact or sample values. Missing attributes use their configured fallbacks, while explicit empty strings remain empty. Public API sends, including batch and scheduled sends, look up each To address in this workspace when the selected language reads contact attributes. A missing contact returns `422` (`E04099`), even if Liquid supplies a default. Each To receives its own personalized email, with Cc and Bcc copied on each. Resolved values are saved at acceptance for delivery and later content reads. |
+| `default_language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `fallback \| fail` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean` | No | Whether a send has to name a language. Set it to true to reject a send that names none instead of serving the default language. Pair it with `on_missing_language: fail` when every send must pick a language deliberately: on its own, `fail` is bypassed by naming no language at all. A broadcast must select a template language when this is set. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  subject?: string,
+  preview_text?: string,
+  html?: string,
+  text?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in its default language. Absent for built-in templates. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template, which no workspace owns. |
+| `slug` | `string \| null` | No | The name you send the template by. You can use either the slug or the id when you send. It never changes after the template is created. A built-in `system` template's slug always starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string \| null \| null` | No | What the template is for, in your own words. Null if you have not set one. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string \| null` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `string \| null \| null` | No | The visual theme a built-in template is designed in, or null for a template your workspace authored (which has no theme). |
+| `draft_version_id` | `string \| null \| null` | No | The current editable draft version. Null for a built-in `system` template, which has no draft. |
+| `live_version_id` | `string \| null \| null` | No | The version a send resolves to, or null if the template has never been published. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated: use `live_version_id` instead, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft's revision counter. Send it back on the next update to detect concurrent edits. Null for a built-in `system` template, which is unversioned. |
+| `languages` | `object \| null` | No | Every language this template has, keyed by language tag in BCP-47 form such as `en` or `pt-BR`, each with its state. One read tells you which languages are live and which have unpublished edits, without fetching any content. Content is not here: read a version's languages for that, one language at a time. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `live_default_language` | `string \| null \| null` | No | The live version's default language. While `language_source_required` is false, a send that names no language gets it, and a broadcast that selects no language gets the default of the published version it sends. A single send that names a language also gets it when `on_missing_language` is `fallback` and the live version stocks no form of that language, even one only the draft has added: a request for `pt-BR` is served by the live version's `pt-BR`, then by its `pt` or another `pt` variant, and only then by this default. Null if the template has never been published. A built-in `system` template is always published and reports the same language as `default_language`. |
+| `available_languages` | `string[] \| null` | No | The languages this template currently supports for sending, as BCP-47 tags. Empty until the template is published, because sends serve published content. The set may shrink for reasons other than editing, so read it rather than assuming it matches what was published. A built-in `system` template has no publish step and always reports its one language. |
+| `on_missing_language` | `string \| null` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean \| null` | No | Whether a send has to name a language. When true, a send that names none is rejected instead of being served the default language. A broadcast must select a template language when this is set. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null if it never has been. Submitting is the only thing that moves this timestamp: rolling back changes which version is live without counting as a submit, so this keeps reporting the last real submit. Read it alongside `languages`, which says where each language stands. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in `system` template. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in `system` template. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDuplicateEmailTemplate
+
+`emailTemplates.createDuplicateEmailTemplate`
+
+Duplicate an email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.createDuplicateEmailTemplate({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The source template to copy: a workspace template's id (`emt_…`) or slug, or a built-in `system` template's `bird_` slug. The copy is always a new workspace template. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `slug` | `string` | No | The copy's workspace-unique handle, and the stable alternative to the template ID when sending by template. It can contain lowercase letters, numbers, hyphens, and underscores. Omit it to derive one from the source (for example, `welcome-email-copy`), with a numeric suffix if that slug is already taken. Two prefixes are rejected: `bird_`, reserved for our built-in templates, and `emt_`, the template ID format, which a slug could never be distinguished from. If you supply a slug that is already in use in the workspace, the request returns a conflict. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in its default language. Absent for built-in templates. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template, which no workspace owns. |
+| `slug` | `string \| null` | No | The name you send the template by. You can use either the slug or the id when you send. It never changes after the template is created. A built-in `system` template's slug always starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string \| null \| null` | No | What the template is for, in your own words. Null if you have not set one. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string \| null` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `string \| null \| null` | No | The visual theme a built-in template is designed in, or null for a template your workspace authored (which has no theme). |
+| `draft_version_id` | `string \| null \| null` | No | The current editable draft version. Null for a built-in `system` template, which has no draft. |
+| `live_version_id` | `string \| null \| null` | No | The version a send resolves to, or null if the template has never been published. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated: use `live_version_id` instead, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft's revision counter. Send it back on the next update to detect concurrent edits. Null for a built-in `system` template, which is unversioned. |
+| `languages` | `object \| null` | No | Every language this template has, keyed by language tag in BCP-47 form such as `en` or `pt-BR`, each with its state. One read tells you which languages are live and which have unpublished edits, without fetching any content. Content is not here: read a version's languages for that, one language at a time. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `live_default_language` | `string \| null \| null` | No | The live version's default language. While `language_source_required` is false, a send that names no language gets it, and a broadcast that selects no language gets the default of the published version it sends. A single send that names a language also gets it when `on_missing_language` is `fallback` and the live version stocks no form of that language, even one only the draft has added: a request for `pt-BR` is served by the live version's `pt-BR`, then by its `pt` or another `pt` variant, and only then by this default. Null if the template has never been published. A built-in `system` template is always published and reports the same language as `default_language`. |
+| `available_languages` | `string[] \| null` | No | The languages this template currently supports for sending, as BCP-47 tags. Empty until the template is published, because sends serve published content. The set may shrink for reasons other than editing, so read it rather than assuming it matches what was published. A built-in `system` template has no publish step and always reports its one language. |
+| `on_missing_language` | `string \| null` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean \| null` | No | Whether a send has to name a language. When true, a send that names none is rejected instead of being served the default language. A broadcast must select a template language when this is set. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null if it never has been. Submitting is the only thing that moves this timestamp: rolling back changes which version is live without counting as a submit, so this keeps reporting the last real submit. Read it alongside `languages`, which says where each language stands. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in `system` template. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in `system` template. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRollbackEmailTemplate
+
+`emailTemplates.createRollbackEmailTemplate`
+
+Roll back an email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.createRollbackEmailTemplate({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. Rollback resets a draft, and a built-in `system` template has no draft, so its `bird_` slug returns `404` `not_found_error` here. |
+| `version_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `revision` | `number` | Yes | The draft revision you last read (from the template's `revision` field). A stale value returns a conflict so you can reload and retry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in its default language. Absent for built-in templates. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template, which no workspace owns. |
+| `slug` | `string \| null` | No | The name you send the template by. You can use either the slug or the id when you send. It never changes after the template is created. A built-in `system` template's slug always starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string \| null \| null` | No | What the template is for, in your own words. Null if you have not set one. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string \| null` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `string \| null \| null` | No | The visual theme a built-in template is designed in, or null for a template your workspace authored (which has no theme). |
+| `draft_version_id` | `string \| null \| null` | No | The current editable draft version. Null for a built-in `system` template, which has no draft. |
+| `live_version_id` | `string \| null \| null` | No | The version a send resolves to, or null if the template has never been published. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated: use `live_version_id` instead, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft's revision counter. Send it back on the next update to detect concurrent edits. Null for a built-in `system` template, which is unversioned. |
+| `languages` | `object \| null` | No | Every language this template has, keyed by language tag in BCP-47 form such as `en` or `pt-BR`, each with its state. One read tells you which languages are live and which have unpublished edits, without fetching any content. Content is not here: read a version's languages for that, one language at a time. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `live_default_language` | `string \| null \| null` | No | The live version's default language. While `language_source_required` is false, a send that names no language gets it, and a broadcast that selects no language gets the default of the published version it sends. A single send that names a language also gets it when `on_missing_language` is `fallback` and the live version stocks no form of that language, even one only the draft has added: a request for `pt-BR` is served by the live version's `pt-BR`, then by its `pt` or another `pt` variant, and only then by this default. Null if the template has never been published. A built-in `system` template is always published and reports the same language as `default_language`. |
+| `available_languages` | `string[] \| null` | No | The languages this template currently supports for sending, as BCP-47 tags. Empty until the template is published, because sends serve published content. The set may shrink for reasons other than editing, so read it rather than assuming it matches what was published. A built-in `system` template has no publish step and always reports its one language. |
+| `on_missing_language` | `string \| null` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean \| null` | No | Whether a send has to name a language. When true, a send that names none is rejected instead of being served the default language. A broadcast must select a template language when this is set. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null if it never has been. Submitting is the only thing that moves this timestamp: rolling back changes which version is live without counting as a submit, so this keeps reporting the last real submit. Read it alongside `languages`, which says where each language stands. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in `system` template. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in `system` template. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailTemplates.delete`
+
+Delete an email template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailTemplates.delete({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Write operations (update, delete) accept a workspace template only, because a `system` template is immutable. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLanguage
+
+`emailTemplates.deleteLanguage`
+
+Delete one language from a draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailTemplates.deleteLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Writing or removing a language requires a workspace template, because a `system` template has no draft to edit and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteVersion
+
+`emailTemplates.deleteVersion`
+
+Delete an email template draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailTemplates.deleteVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here, to its one permanently published version. Discarding a draft requires a workspace template, because a `system` template has no draft and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`emailTemplates.get`
+
+Get an email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.get({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Write operations (update, delete) accept a workspace template only, because a `system` template is immutable. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in its default language. Absent for built-in templates. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template, which no workspace owns. |
+| `slug` | `string \| null` | No | The name you send the template by. You can use either the slug or the id when you send. It never changes after the template is created. A built-in `system` template's slug always starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string \| null \| null` | No | What the template is for, in your own words. Null if you have not set one. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string \| null` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `string \| null \| null` | No | The visual theme a built-in template is designed in, or null for a template your workspace authored (which has no theme). |
+| `draft_version_id` | `string \| null \| null` | No | The current editable draft version. Null for a built-in `system` template, which has no draft. |
+| `live_version_id` | `string \| null \| null` | No | The version a send resolves to, or null if the template has never been published. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated: use `live_version_id` instead, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft's revision counter. Send it back on the next update to detect concurrent edits. Null for a built-in `system` template, which is unversioned. |
+| `languages` | `object \| null` | No | Every language this template has, keyed by language tag in BCP-47 form such as `en` or `pt-BR`, each with its state. One read tells you which languages are live and which have unpublished edits, without fetching any content. Content is not here: read a version's languages for that, one language at a time. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `live_default_language` | `string \| null \| null` | No | The live version's default language. While `language_source_required` is false, a send that names no language gets it, and a broadcast that selects no language gets the default of the published version it sends. A single send that names a language also gets it when `on_missing_language` is `fallback` and the live version stocks no form of that language, even one only the draft has added: a request for `pt-BR` is served by the live version's `pt-BR`, then by its `pt` or another `pt` variant, and only then by this default. Null if the template has never been published. A built-in `system` template is always published and reports the same language as `default_language`. |
+| `available_languages` | `string[] \| null` | No | The languages this template currently supports for sending, as BCP-47 tags. Empty until the template is published, because sends serve published content. The set may shrink for reasons other than editing, so read it rather than assuming it matches what was published. A built-in `system` template has no publish step and always reports its one language. |
+| `on_missing_language` | `string \| null` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean \| null` | No | Whether a send has to name a language. When true, a send that names none is rejected instead of being served the default language. A broadcast must select a template language when this is set. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null if it never has been. Submitting is the only thing that moves this timestamp: rolling back changes which version is live without counting as a submit, so this keeps reporting the last real submit. Read it alongside `languages`, which says where each language stands. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in `system` template. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in `system` template. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLanguage
+
+`emailTemplates.getLanguage`
+
+Get one language of a version.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.getLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Writing or removing a language requires a workspace template, because a `system` template has no draft to edit and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `authoring` | `boolean` | No | Return the HTML with its reusable block markers in place of the blocks' content, plus `shared_blocks`, so a language that links blocks can be saved back with its links intact. Compatibility locations still refer to the HTML with the blocks filled in. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `revision` | `number \| null` | No | This language's revision counter. Send it back when you save this language so a concurrent edit is caught instead of silently overwritten. It counts only this language's own changes, so editing another language never invalidates it. |
+| `authoring_mode` | `string \| null` | No | How this language is edited. `html` content is written as HTML and can be changed through the API, CLI and MCP. `visual` content is built in the Bird dashboard's visual editor; outside the dashboard, a visual section can still be copied by duplicating its block or restoring a published revision. The mode follows from the stored content and cannot be set directly. New values may be added; treat an unknown value as content you cannot edit through the API, CLI or MCP. |
+| `content_hash` | `string \| null \| null` | No | A hash over this language's content, prefixed with the algorithm that produced it (`sha256:`), so the algorithm can change without the field becoming ambiguous. It tells you whether a language differs without transferring the content, and is comparable only within one version of this API. Null for a language saved before fingerprints were recorded. |
+| `updated_at` | `string \| null \| null` | No | When this language was last saved. Null if that is not recorded. |
+| `content` | `object \| null` | No | One language's content for an email template. Each language carries its own subject, preview text and bodies, so a translation can differ in wording and length from every other language without affecting them. |
+| `compatibility_severity` | `string \| null` | No | The worst severity across every finding the response was computed from, which is the authoritative reading: a response that caps how many findings it lists still accounts here for the ones it left out. Each response's `compatibility` says which content it covered. - `problem`: at least one finding is a `problem`. - `warning`: every finding is a `warning`. - `none`: there are no findings. |
+| `compatibility` | `object[] \| null` | No | What the stored HTML uses that mail clients remove, ignore, or render inconsistently, in the order the patterns appear. Empty when nothing is worth reporting. Line and column count in the `content.html` this response carries. At most 200 findings come back, the first 200 in source order; `compatibility_severity` is derived from every finding the HTML produced, including any beyond those 200. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  has_shared_blocks?: boolean | null,
+  shared_blocks?: {
+    version?: number | null,
+    bindings?: Record<string, {
+      block_id?: string | null
+    }> | null
+  } | null,
+  subject?: string | null,
+  preview_text?: string | null,
+  html?: string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  rule_id?: string | null,
+  severity?: string | null,
+  language?: string | null | null,
+  field?: string | null,
+  message?: string | null,
+  fix?: string | null | null,
+  partial?: string | null | null,
+  line?: number | null,
+  column?: number | null,
+  match?: string | null,
+  unsupported_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null,
+  partial_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameters
+
+`emailTemplates.getParameters`
+
+Get published email template parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.getParameters({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | Workspace template ID, workspace template slug, or built-in template slug. |
+| `language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| null` | No | — |
+| `observed_version_id` | `string \| null` | No | — |
+| `requested_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `effective_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `requirements_fingerprint` | `string \| null` | No | An opaque value that changes when this content or the parameters and variables it uses change, including for built-in templates whose version ID stays the same. Compare it with an earlier value to tell whether they are still the same. Do not parse it. |
+| `parameters` | `object[] \| null` | No | The parameters the broadcast supplies, sorted by name. |
+| `variables` | `object[] \| null` | No | The `bird.` variables Bird fills in, sorted by path. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  value_domain?: string | null,
+  required?: boolean | null,
+  sensitive?: boolean | null,
+  use_constraints?: {
+    kind?: string | null,
+    site?: string | null,
+    path?: string | null,
+    operation?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  path?: string | null,
+  source?: string | null,
+  source_type?: string | null,
+  use_constraints?: {
+    kind?: string | null,
+    site?: string | null,
+    path?: string | null,
+    operation?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreview
+
+`emailTemplates.getPreview`
+
+Get an email template preview.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.getPreview({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template to preview: a workspace template's id (`emt_…`) or slug, or a built-in `system` template's `bird_` slug. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `content` | `object` | No | Render this content rather than the template's stored draft. It is what an editor uses to show a change as it is made, since nothing has to be saved first. The content is treated exactly as a draft would be: personalization is filled in the same way, a plain-text body is derived from the HTML when you omit it, and content that could not be published is refused with the same error. `version` asks for a published version's own content, so the two cannot be combined. |
+| `parameters` | `object` | No | Sample values for the variables the template uses, for this one preview only. A variable takes its value under its own name. A `bird.` value nests to match the token, so `{"bird": {"contact": {"first_name": "Ada"}}}` fills `{{ bird.contact.first_name }}`. A preview is more forgiving than a send: a parameter you leave out renders as empty here rather than being rejected. `parameters` is capped at 16 KB once serialized. |
+| `contact` | `string` | No | Render the template the way this contact would receive it. Every `{{ bird.contact.… }}` token takes its value from the contact's record, narrowed to the attributes the template reads and filled from each property's `fallback_value` where the contact holds no value: the same values a broadcast to this contact would send. Values are read as the contact stands right now, so a preview reflects an edit to their record as soon as you make it. A `bird.contact.…` value you also pass in `parameters` wins for that one attribute, so you can preview a contact with one field changed without editing them. |
+| `language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `version` | `string` | No | Preview a specific published version by its id, instead of the current draft. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  subject?: string,
+  preview_text?: string,
+  html?: string,
+  text?: string
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in the language this preview rendered. Absent for built-in templates, published-version previews, and previews of unsaved `content`. |
+| `subject` | `string \| null \| null` | No | The rendered subject line. Null when the template has no subject. |
+| `html` | `string \| null \| null` | No | The rendered HTML body. Null when the template has no HTML body. |
+| `text` | `string \| null \| null` | No | The rendered plain-text body. Derived from the HTML when the template has no separate plain-text body, and null when it has neither. |
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `variables` | `object[] \| null` | No | Every input definition this content uses, in one list: the parameters you fill in with `parameters`, and the values Bird fills in for each recipient. Read `system` to tell them apart. This list covers only the language named by `language`. A version read combines the inputs from every language the version holds. Preview each language separately to see its own. You can nest sample values under `bird` in preview `parameters`; sends reject that reserved namespace. |
+| `compatibility_severity` | `string \| null` | No | The worst severity across every finding the response was computed from, which is the authoritative reading: a response that caps how many findings it lists still accounts here for the ones it left out. Each response's `compatibility` says which content it covered. - `problem`: at least one finding is a `problem`. - `warning`: every finding is a `warning`. - `none`: there are no findings. |
+| `compatibility` | `object[] \| null` | No | What the previewed HTML uses that mail clients remove, ignore, or render inconsistently, in the order the patterns appear. Empty when nothing is worth reporting. Line and column count in the `content.html` you supplied, or in the template's own HTML when you supplied none, so they address the source rather than the rendered output. Previewing a published `version` is the exception: where the stored version keeps no authored copy of a language the publish step rewrote, the positions count in that rewritten body, which no response returns. A preview renders either way. At most 200 findings come back, the first 200 in source order; `compatibility_severity` is derived from every finding the HTML produced, including any beyond those 200. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  rule_id?: string | null,
+  severity?: string | null,
+  language?: string | null | null,
+  field?: string | null,
+  message?: string | null,
+  fix?: string | null | null,
+  partial?: string | null | null,
+  line?: number | null,
+  column?: number | null,
+  match?: string | null,
+  unsupported_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null,
+  partial_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`emailTemplates.getVersion`
+
+Get an email template version.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.getVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here, to its one permanently published version. Discarding a draft requires a workspace template, because a `system` template has no draft and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `version_number` | `number \| null \| null` | No | Sequential published-version number (1, 2, 3…). Null while the version is a draft. |
+| `status` | `string \| null` | No | Whether this version is still being edited or has been published. It records the version's publication history: a version that a later one replaced stays `published`. The template's `live_version_id` names the version a send resolves to now. `archived` is reserved and no version carries it yet. Version retirement will produce it, so it is declared here ahead of that feature: a client written against this list today keeps working when the first archived version arrives, rather than the value's arrival being a breaking change. |
+| `revision` | `number \| null` | No | The version's revision counter. |
+| `variables` | `object[] \| null` | No | Input definitions this version uses, including caller parameters and reserved Bird inputs. An entry with `system` false is yours to send in `template.parameters`. An entry with `system` true names a reserved Bird key; supported paths receive Bird values. A draft can also report unsupported reserved paths, including bare `bird`, whose `constraint` explains that no Bird value fills them. Correct these paths before publishing. Naming a reserved Bird key in a send is rejected with a `422`. The list combines all the languages, because languages do not have to use the same inputs: if the English body uses `discount_code` and the French body uses `shipping_date`, both appear here. A send requires values only for the caller parameters referenced by its resolved language. Preview each language to see its inputs. Extra parameters are ignored; omitting a caller parameter referenced by the resolved language returns a `422` naming it. |
+| `languages` | `object \| null` | No | The content this version holds, keyed by language tag in BCP-47 form such as `en` or `pt-BR`. Publishing freezes every language together, so a version shows exactly what it would send in each of them. On a published version this is the send content. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `created_at` | `string \| null` | No | When this version was created. |
+| `published_at` | `string \| null \| null` | No | When this version was published, or null if it has not been published. |
+| `updated_by` | `object \| null` | No | Who last saved this version: a member's own session, an OAuth token delegated from one, or a workspace API key. Publishing freezes a version, so on a published one this is whoever published it. Null means no actor is on record: a built-in template, which is code-defined rather than stored, or a version last saved by an API key before this field existed. Every other version has one, even when its display_name could not be resolved (a member whose account is gone, say). |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  has_shared_blocks?: boolean | null,
+  shared_blocks?: {
+    version?: number | null,
+    bindings?: Record<string, {
+      block_id?: string | null
+    }> | null
+  } | null,
+  subject?: string | null,
+  preview_text?: string | null,
+  html?: string | null,
+  text?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  display_name?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailTemplates.list`
+
+List email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `system \| workspace` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `category` | `transactional \| marketing` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `arcane \| barebone \| matte \| protocol \| studio` | No | Filter by the visual theme a built-in template is designed in. Only built-in `system` templates have a theme, so naming one returns built-ins alone. |
+| `status` | `draft \| pending \| active \| rejected \| inactive` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `q` | `string` | No | A case-insensitive substring search across the template's slug, name, and description. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of email templates. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  scope?: string | null,
+  status?: string | null,
+  category?: string | null,
+  source?: string | null,
+  theme?: string | null | null,
+  draft_version_id?: string | null | null,
+  live_version_id?: string | null | null,
+  published_version_id?: string | null | null,
+  live_version_number?: number | null | null,
+  available_languages?: string[] | null,
+  default_language?: string | null,
+  live_default_language?: string | null | null,
+  languages?: Record<string, {
+    status?: string | null,
+    draft?: boolean | null
+  }> | null,
+  last_submitted_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBroadcasts
+
+`emailTemplates.listBroadcasts`
+
+List the broadcasts blocking a template delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.listBroadcasts({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. A built-in `system` template's `bird_` slug also resolves here, but a system template can never be referenced by a broadcast, so this always returns an empty page for one. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of broadcasts blocking a delete of the template, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersionLanguages
+
+`emailTemplates.listVersionLanguages`
+
+List a version's languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.listVersionLanguages({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. A built-in `system` template's `bird_` slug also resolves here, to its one permanently published version. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Every language the version holds, ordered by language tag, without their content. Read a single language to get its content. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string | null,
+  revision?: number | null,
+  content_hash?: string | null | null,
+  updated_at?: string | null | null,
+  has_html?: boolean | null,
+  has_text?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`emailTemplates.listVersions`
+
+List email template versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailTemplates.listVersions({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. A built-in `system` template's `bird_` slug also resolves here, to its one permanently published version. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of the template's versions, newest first. Each entry describes a version and which languages it holds. Read a single version if you want its actual content. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  status?: string | null,
+  revision?: number | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  default_language?: string | null,
+  available_languages?: string[] | null,
+  created_at?: string | null,
+  published_at?: string | null | null,
+  updated_by?: {
+    id?: string | null,
+    type?: string | null,
+    display_name?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitVersion
+
+`emailTemplates.submitVersion`
+
+Submit an email template version.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.submitVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. Submit freezes a draft, and a built-in `system` template has no draft, so its `bird_` slug returns `404` `not_found_error` here. |
+| `version_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `validate_only` | `boolean` | No | Check the draft without actually submitting it. Every language gets checked and every problem gets reported back to you, but nothing is frozen and no new version gets created. Give a validation run its own `Idempotency-Key`, separate from the real submit that follows it. You can also send no key. The validation request and real submit have different bodies, so using the same key for both is rejected as key reuse. |
+| `expected_revision` | `number` | No | The draft revision you last read (from the template's `revision` field). A stale value returns a conflict so you can reload and retry. |
+| `languages` | `string[]` | No | Languages to process when submitting an already-published version. Email templates accept submissions only for drafts, so setting this field for an email template is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the version passed every check. |
+| `errors` | `object[] \| null` | No | Every problem found across the draft's languages. Empty when `valid` is `true`. |
+| `version` | `object \| null` | No | The version this submit created, or null when it was only a validation run and nothing got frozen. As soon as this is not null, sends already use that version. No further action is required to make it live. |
+| `template_ref` | `string \| null` | No | The template this call addressed, as its id, even when you addressed it by slug. Send it back as `template_ref` on a follow-up call. |
+| `version_id` | `string \| null` | No | — |
+| `compatibility_severity` | `string \| null` | No | The worst severity across every finding the response was computed from, which is the authoritative reading: a response that caps how many findings it lists still accounts here for the ones it left out. Each response's `compatibility` says which content it covered. - `problem`: at least one finding is a `problem`. - `warning`: every finding is a `warning`. - `none`: there are no findings. |
+| `compatibility` | `object[] \| null` | No | What the draft's HTML uses that mail clients remove, ignore, or render inconsistently, across every language, in alphabetical order of language tag and then the order the patterns appear. Empty when nothing is worth reporting. Advisory, and separate from `errors`: a finding never fails a submit, so the version froze either way. Each finding names the `language` it is in, and its line and column count in that language's HTML, which the language read returns as `content.html`. At most 200 findings come back, the first 200 in that order, so a draft that reaches the cap can omit a later language's findings entirely rather than trimming each language: read a language's own findings from its read or its write. `compatibility_severity` is derived from every finding the draft produced, including any beyond those 200. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  language?: string | null | null,
+  field?: string | null | null,
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  status?: string | null,
+  revision?: number | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  languages?: Record<string, {
+    has_shared_blocks?: boolean | null,
+    shared_blocks?: {
+      version?: number | null,
+      bindings?: Record<string, {
+        block_id?: string | null
+      }> | null
+    } | null,
+    subject?: string | null,
+    preview_text?: string | null,
+    html?: string | null,
+    text?: string | null
+  }> | null,
+  default_language?: string | null,
+  created_at?: string | null,
+  published_at?: string | null | null,
+  updated_by?: {
+    id?: string | null,
+    type?: string | null,
+    display_name?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  rule_id?: string | null,
+  severity?: string | null,
+  language?: string | null | null,
+  field?: string | null,
+  message?: string | null,
+  fix?: string | null | null,
+  partial?: string | null | null,
+  line?: number | null,
+  column?: number | null,
+  match?: string | null,
+  unsupported_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null,
+  partial_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailTemplates.update`
+
+Update an email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.update({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Write operations (update, delete) accept a workspace template only, because a `system` template is immutable. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `revision` | `number` | Yes | The draft revision you last read (from the template's `revision` field). A stale value returns a conflict so you can reload and retry. |
+| `name` | `string` | No | New display name, in free text. The slug stays fixed at creation, so renaming the template does not break whatever refers to it by slug or id. |
+| `description` | `string \| null` | No | What the template is for, in your own words. Send `null` to clear it. |
+| `default_language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `on_missing_language` | `fallback \| fail` | No | What a send does when it asks for a language this template does not carry. |
+| `language_source_required` | `boolean` | No | Whether a send has to name a language. Turning it on rejects a send that names none instead of serving the default language. A broadcast must select a template language when this is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editor_url` | `string \| null` | No | Optional link to open the saved draft in the browser editor, in its default language. Absent for built-in templates. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template, which no workspace owns. |
+| `slug` | `string \| null` | No | The name you send the template by. You can use either the slug or the id when you send. It never changes after the template is created. A built-in `system` template's slug always starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name, shown wherever the template is listed. You can change it any time. It defaults to the slug if you do not set one. |
+| `description` | `string \| null \| null` | No | What the template is for, in your own words. Null if you have not set one. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Whether the template is for `transactional` email or `marketing` email. |
+| `source` | `string \| null` | No | The authoring format the template is written in, fixed at creation. `html` is finished markup you provide, optionally personalized with Liquid. |
+| `theme` | `string \| null \| null` | No | The visual theme a built-in template is designed in, or null for a template your workspace authored (which has no theme). |
+| `draft_version_id` | `string \| null \| null` | No | The current editable draft version. Null for a built-in `system` template, which has no draft. |
+| `live_version_id` | `string \| null \| null` | No | The version a send resolves to, or null if the template has never been published. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated: use `live_version_id` instead, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft's revision counter. Send it back on the next update to detect concurrent edits. Null for a built-in `system` template, which is unversioned. |
+| `languages` | `object \| null` | No | Every language this template has, keyed by language tag in BCP-47 form such as `en` or `pt-BR`, each with its state. One read tells you which languages are live and which have unpublished edits, without fetching any content. Content is not here: read a version's languages for that, one language at a time. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `live_default_language` | `string \| null \| null` | No | The live version's default language. While `language_source_required` is false, a send that names no language gets it, and a broadcast that selects no language gets the default of the published version it sends. A single send that names a language also gets it when `on_missing_language` is `fallback` and the live version stocks no form of that language, even one only the draft has added: a request for `pt-BR` is served by the live version's `pt-BR`, then by its `pt` or another `pt` variant, and only then by this default. Null if the template has never been published. A built-in `system` template is always published and reports the same language as `default_language`. |
+| `available_languages` | `string[] \| null` | No | The languages this template currently supports for sending, as BCP-47 tags. Empty until the template is published, because sends serve published content. The set may shrink for reasons other than editing, so read it rather than assuming it matches what was published. A built-in `system` template has no publish step and always reports its one language. |
+| `on_missing_language` | `string \| null` | No | What a send does when it asks for a language this template does not carry. Defaults to `fallback` on email. |
+| `language_source_required` | `boolean \| null` | No | Whether a send has to name a language. When true, a send that names none is rejected instead of being served the default language. A broadcast must select a template language when this is set. |
+| `last_submitted_at` | `string \| null \| null` | No | When this template was last submitted. Null if it never has been. Submitting is the only thing that moves this timestamp: rolling back changes which version is live without counting as a submit, so this keeps reporting the last real submit. Read it alongside `languages`, which says where each language stands. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for a built-in `system` template. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for a built-in `system` template. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLanguage
+
+`emailTemplates.updateLanguage`
+
+Update one language of a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.updateLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Writing or removing a language requires a workspace template, because a `system` template has no draft to edit and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `subject` | `string` | No | The email subject line. It may be empty in a draft but is required to publish. |
+| `preview_text` | `string \| null` | No | A new line for the inbox to show after the subject in the message list. Send null to clear it, and the inbox shows the opening words of the body instead. |
+| `html` | `string` | No | A new HTML body for this language. Refused on a language that links blocks; change its body with a full save that includes `shared_blocks`. |
+| `text` | `string \| null` | No | A new plain-text body for this language. Send null to clear it, and a plain-text alternative is derived from the HTML when you submit. Refused on a language that links blocks, which always derives its text. |
+| `revision` | `number` | No | The revision you last read for this language, to detect a concurrent edit. The edit is rejected with a conflict if the language moved on since. Omit it to apply the edit unconditionally. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_blocks` | `object \| null` | No | — |
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `revision` | `number \| null` | No | This language's new revision. Send it back on your next save of this language so a concurrent edit is caught instead of silently overwritten. |
+| `authoring_mode` | `string \| null` | No | How this language is edited. `html` content is written as HTML and can be changed through the API, CLI and MCP. `visual` content is built in the Bird dashboard's visual editor; outside the dashboard, a visual section can still be copied by duplicating its block or restoring a published revision. The mode follows from the stored content and cannot be set directly. New values may be added; treat an unknown value as content you cannot edit through the API, CLI or MCP. |
+| `draft_revision` | `number \| null` | No | The draft's new revision. Saving a language moves it, so any template update you make next must send this value instead of the revision you read before the save. |
+| `content_hash` | `string \| null \| null` | No | A hash over the language's content as saved, prefixed with the algorithm that produced it (`sha256:`), so the algorithm can change without the field becoming ambiguous. It tells you whether a language differs without transferring the content, and is comparable only within one version of this API. |
+| `updated_at` | `string \| null \| null` | No | When this language was saved. |
+| `template_ref` | `string \| null` | No | The template this call addressed, as its id, even when you addressed it by slug. Send it back as `template_ref` on a follow-up call. |
+| `version_id` | `string \| null` | No | — |
+| `compatibility_severity` | `string \| null` | No | The worst severity across every finding the response was computed from, which is the authoritative reading: a response that caps how many findings it lists still accounts here for the ones it left out. Each response's `compatibility` says which content it covered. - `problem`: at least one finding is a `problem`. - `warning`: every finding is a `warning`. - `none`: there are no findings. |
+| `next` | `object[] \| null` | No | What to do next with this save. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `problem` in `compatibility` routes back to this same write, with the identifiers to address it already on this response; a `warning` says what degrades and leaves the draft as it is. |
+| `compatibility` | `object[] \| null` | No | What the HTML you just saved uses that mail clients remove, ignore, or render inconsistently, in the order the patterns appear. Empty when nothing is worth reporting. Advisory: the language was saved either way, and a finding never refuses a write. Line and column count in the HTML as saved, which the language read returns as `content.html`. A partial update reports on the language in full rather than on the fields it carried, so it reads the same as the read of the same language. At most 200 findings come back, the first 200 in source order; `compatibility_severity` is derived from every finding the HTML produced, including any beyond those 200. |
+
+<AccordionGroup>
+<Accordion title="shared_blocks full type">
+
+```text
+{
+  version?: number | null,
+  bindings?: Record<string, {
+    block_id?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  rule_id?: string | null,
+  severity?: string | null,
+  language?: string | null | null,
+  field?: string | null,
+  message?: string | null,
+  fix?: string | null | null,
+  partial?: string | null | null,
+  line?: number | null,
+  column?: number | null,
+  match?: string | null,
+  unsupported_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null,
+  partial_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertLanguage
+
+`emailTemplates.upsertLanguage`
+
+Upsert one language of a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailTemplates.upsertLanguage({
+	template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	version_id: 'emv_01krdgeqcxet5s7t44vh8rt9mg',
+	language: 'en',
+	subject: 'Customer kickoff',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's id (`emt_…`) or slug. On read, a built-in `system` template's `bird_` slug also resolves here. Writing or removing a language requires a workspace template, because a `system` template has no draft to edit and returns `404` `not_found_error`. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `shared_blocks` | `object` | No | Links reusable blocks into this language. Send the complete language with it: `html` with one HTML comment `bird:shared-block:OCCURRENCE_UUID` per binding, placed where a section can stand (between block-level elements, not inside a paragraph or a table row), empty `text`, and the `revision` you read (0 to create the language). Key each binding by a lowercase UUID for that occurrence. A newly linked block must be unarchived and published in this exact language. Keep an occurrence's UUID to move it, use a new one to add another, and delete both its marker and its binding to remove it. To remove every link, send HTML without markers and empty `bindings`. A language edited in the Bird dashboard's visual editor cannot be saved this way from outside the dashboard (`E04108`). |
+| `replace_custom_text` | `boolean` | No | Confirms replacing the language's custom plain-text body with text derived from the linked HTML, in the same save that links its first block. Requires `shared_blocks` and the language `revision`. |
+| `subject` | `string` | Yes | The email subject line. It may be empty in a draft but is required to publish. |
+| `preview_text` | `string` | No | The line an inbox shows after the subject in the message list. Leave it out and the inbox shows the opening words of the body instead. |
+| `html` | `string` | No | The HTML body for this language. On a language that links blocks, a save without `shared_blocks` is refused (`E04109`); read it with `authoring=true` for the HTML with its block markers first. |
+| `text` | `string` | No | The plain-text body for this language. Omit it and a plain-text alternative is derived from the HTML when you submit. |
+| `revision` | `number` | No | The revision you last read for this language, to detect a concurrent edit. The save is rejected with a conflict if the language moved on since. Omit it to save unconditionally. Creating a language does not need one. |
+
+<AccordionGroup>
+<Accordion title="shared_blocks full type">
+
+```text
+{
+  version: number,
+  bindings: Record<string, {
+    block_id: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shared_blocks` | `object \| null` | No | — |
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `revision` | `number \| null` | No | This language's new revision. Send it back on your next save of this language so a concurrent edit is caught instead of silently overwritten. |
+| `authoring_mode` | `string \| null` | No | How this language is edited. `html` content is written as HTML and can be changed through the API, CLI and MCP. `visual` content is built in the Bird dashboard's visual editor; outside the dashboard, a visual section can still be copied by duplicating its block or restoring a published revision. The mode follows from the stored content and cannot be set directly. New values may be added; treat an unknown value as content you cannot edit through the API, CLI or MCP. |
+| `draft_revision` | `number \| null` | No | The draft's new revision. Saving a language moves it, so any template update you make next must send this value instead of the revision you read before the save. |
+| `content_hash` | `string \| null \| null` | No | A hash over the language's content as saved, prefixed with the algorithm that produced it (`sha256:`), so the algorithm can change without the field becoming ambiguous. It tells you whether a language differs without transferring the content, and is comparable only within one version of this API. |
+| `updated_at` | `string \| null \| null` | No | When this language was saved. |
+| `template_ref` | `string \| null` | No | The template this call addressed, as its id, even when you addressed it by slug. Send it back as `template_ref` on a follow-up call. |
+| `version_id` | `string \| null` | No | — |
+| `compatibility_severity` | `string \| null` | No | The worst severity across every finding the response was computed from, which is the authoritative reading: a response that caps how many findings it lists still accounts here for the ones it left out. Each response's `compatibility` says which content it covered. - `problem`: at least one finding is a `problem`. - `warning`: every finding is a `warning`. - `none`: there are no findings. |
+| `next` | `object[] \| null` | No | What to do next with this save. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. A `problem` in `compatibility` routes back to this same write, with the identifiers to address it already on this response; a `warning` says what degrades and leaves the draft as it is. |
+| `compatibility` | `object[] \| null` | No | What the HTML you just saved uses that mail clients remove, ignore, or render inconsistently, in the order the patterns appear. Empty when nothing is worth reporting. Advisory: the language was saved either way, and a finding never refuses a write. Line and column count in the HTML as saved, which the language read returns as `content.html`. A partial update reports on the language in full rather than on the fields it carried, so it reads the same as the read of the same language. At most 200 findings come back, the first 200 in source order; `compatibility_severity` is derived from every finding the HTML produced, including any beyond those 200. |
+
+<AccordionGroup>
+<Accordion title="shared_blocks full type">
+
+```text
+{
+  version?: number | null,
+  bindings?: Record<string, {
+    block_id?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="compatibility full type">
+
+```text
+{
+  rule_id?: string | null,
+  severity?: string | null,
+  language?: string | null | null,
+  field?: string | null,
+  message?: string | null,
+  fix?: string | null | null,
+  partial?: string | null | null,
+  line?: number | null,
+  column?: number | null,
+  match?: string | null,
+  unsupported_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null,
+  partial_clients?: {
+    family?: string | null,
+    platforms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

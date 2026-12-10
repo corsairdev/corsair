@@ -1,0 +1,355 @@
+---
+title: "Fullstory API: Element Block Rules"
+sidebarTitle: "Element Block Rules"
+description: "Fullstory API reference for Element Block Rules: 5 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`elementBlockRules.create`
+
+Create Element Block Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.elementBlockRules.create({
+	name: 'Mobile Users',
+	source: { selector: 'div.sensitive-data' },
+	operation: { action: 'EXCLUDE', scope: 'ALL_SESSIONS' },
+	platforms: ['WEB'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
+| `name` | `string` | Yes | Human-readable name for the rule. |
+| `description` | `string` | No | Administrator notes about this rule. |
+| `source` | `object` | Yes | Defines what DOM elements the rule targets. The backup_selector field is output-only and ignored on input. |
+| `operation` | `object` | Yes | Defines what action the rule performs on matched elements. |
+| `platforms` | `(WEB \| ANDROID \| IOS)[]` | Yes | Which capture platforms this rule applies to. At least one platform must be specified. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  selector: string,
+  exception_selectors?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  action: EXCLUDE | MASK | UNMASK,
+  consent?: boolean,
+  scope: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Server-generated unique identifier. |
+| `name` | `string \| null` | No | Human-readable name for the rule. |
+| `description` | `string \| null` | No | Administrator notes about this rule. |
+| `source` | `object \| null` | No | Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy. |
+| `operation` | `object \| null` | No | Defines what action the rule performs on matched elements. |
+| `platforms` | `string[] \| null` | No | Which capture platforms this rule applies to. |
+| `editable` | `string \| null` | No | Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed. |
+| `group_id` | `number \| null` | No | Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules. |
+| `created_at` | `string \| null` | No | Output only. When this rule was created. |
+| `last_updated` | `string \| null` | No | Output only. When this rule was last updated. |
+| `last_updated_by` | `string \| null` | No | Output only. The user who last updated this rule. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  selector?: string | null,
+  exception_selectors?: string[] | null,
+  backup_selector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  action?: string | null,
+  consent?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`elementBlockRules.delete`
+
+Delete Element Block Rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fullstory.api.elementBlockRules.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the element block rule to delete. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`elementBlockRules.get`
+
+Get Element Block Rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.elementBlockRules.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the element block rule to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Server-generated unique identifier. |
+| `name` | `string \| null` | No | Human-readable name for the rule. |
+| `description` | `string \| null` | No | Administrator notes about this rule. |
+| `source` | `object \| null` | No | Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy. |
+| `operation` | `object \| null` | No | Defines what action the rule performs on matched elements. |
+| `platforms` | `string[] \| null` | No | Which capture platforms this rule applies to. |
+| `editable` | `string \| null` | No | Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed. |
+| `group_id` | `number \| null` | No | Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules. |
+| `created_at` | `string \| null` | No | Output only. When this rule was created. |
+| `last_updated` | `string \| null` | No | Output only. When this rule was last updated. |
+| `last_updated_by` | `string \| null` | No | Output only. The user who last updated this rule. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  selector?: string | null,
+  exception_selectors?: string[] | null,
+  backup_selector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  action?: string | null,
+  consent?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`elementBlockRules.list`
+
+List Element Block Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.elementBlockRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Pagination token returned from a previous list request. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of element block rules. |
+| `total_records` | `string \| null` | No | The total number of element block rules across all pages. |
+| `next_page_token` | `string \| null` | No | Pagination token for the next page of results. Null when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    selector?: string | null,
+    exception_selectors?: string[] | null,
+    backup_selector?: string | null
+  } | null,
+  operation?: {
+    action?: string | null,
+    consent?: boolean | null,
+    scope?: string | null
+  } | null,
+  platforms?: string[] | null,
+  editable?: string | null,
+  group_id?: number | null,
+  created_at?: string | null,
+  last_updated?: string | null,
+  last_updated_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`elementBlockRules.update`
+
+Update Element Block Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.elementBlockRules.update({
+	id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M',
+	name: 'Mobile Users',
+	source: { selector: 'div.sensitive-data' },
+	operation: { action: 'EXCLUDE', scope: 'ALL_SESSIONS' },
+	platforms: ['WEB'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the element block rule to update. |
+| `name` | `string` | Yes | Human-readable name for the rule. |
+| `description` | `string` | No | Administrator notes about this rule. |
+| `source` | `object` | Yes | Defines what DOM elements the rule targets. The backup_selector field is output-only and ignored on input. |
+| `operation` | `object` | Yes | Defines what action the rule performs on matched elements. |
+| `platforms` | `(WEB \| ANDROID \| IOS)[]` | Yes | Which capture platforms this rule applies to. At least one platform must be specified. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  selector: string,
+  exception_selectors?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  action: EXCLUDE | MASK | UNMASK,
+  consent?: boolean,
+  scope: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Server-generated unique identifier. |
+| `name` | `string \| null` | No | Human-readable name for the rule. |
+| `description` | `string \| null` | No | Administrator notes about this rule. |
+| `source` | `object \| null` | No | Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy. |
+| `operation` | `object \| null` | No | Defines what action the rule performs on matched elements. |
+| `platforms` | `string[] \| null` | No | Which capture platforms this rule applies to. |
+| `editable` | `string \| null` | No | Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed. |
+| `group_id` | `number \| null` | No | Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules. |
+| `created_at` | `string \| null` | No | Output only. When this rule was created. |
+| `last_updated` | `string \| null` | No | Output only. When this rule was last updated. |
+| `last_updated_by` | `string \| null` | No | Output only. The user who last updated this rule. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  selector?: string | null,
+  exception_selectors?: string[] | null,
+  backup_selector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
+  action?: string | null,
+  consent?: boolean | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

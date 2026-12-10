@@ -1,0 +1,91 @@
+---
+title: "Greenhouse API: Interview Media"
+sidebarTitle: "Interview Media"
+description: "Greenhouse API reference for Interview Media: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`interviewMedia.list`
+
+Lists the recordings and transcripts that Greenhouse AI notetaking created for interviews, as temporary download links. Each `video_url` and `transcript_url` expires after 7 days, so list the media again for a fresh link. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:interview_media:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.interviewMedia.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `interview_ids` | `number[]` | No | Return only interview media for these interview ids. |
+| `application_ids` | `number[]` | No | Return only interview media associated with these application ids. Includes media whose interview was deleted. |
+| `fields` | `(application_id \| created_at \| id \| interview_id \| transcript_url \| updated_at \| video_url)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview_id?: number | null | null,
+  application_id?: number | null,
+  video_url?: string | null | null,
+  transcript_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

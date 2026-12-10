@@ -1,0 +1,125 @@
+---
+title: "Follow Up Boss API: Reactions"
+sidebarTitle: "Reactions"
+description: "Follow Up Boss API reference for Reactions: 3 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reactions.create`
+
+Add a reaction to a note or other reference
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.reactions.create({ refType: 'Note', refId: '21', body: '👍' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refType` | `Note \| Call \| ThreadedReply` | Yes | The type of entity being reacted to. |
+| `refId` | `number \| string` | Yes | The ID of the entity being reacted to. |
+| `body` | `string` | No | The single-character emoji reaction. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  createdBy?: string | null,
+  createdById?: number | null,
+  refType?: string | null,
+  refId?: number | null,
+  body?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reactions.delete`
+
+Remove a reaction, sending the documented delete body
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.reactions.delete({ refType: 'Note', refId: '21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refType` | `Note \| Call \| ThreadedReply` | Yes | The type of entity the reaction is removed from. |
+| `refId` | `number \| string` | Yes | The ID of the entity. |
+| `emoji` | `string` | No | Single character emoji reaction to delete, as a query filter. |
+| `body` | `string` | No | The single-character emoji reaction, carried as the DELETE request body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `refType` | `string` | Yes | — |
+| `refId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`reactions.get`
+
+Get the reactions attached to a note
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.reactions.get({ id: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The reaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `refType` | `string \| null` | No | — |
+| `refId` | `number \| null` | No | — |
+| `body` | `string \| null` | No | — |
+
+
+
+---
+

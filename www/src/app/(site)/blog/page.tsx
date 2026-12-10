@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 
 import { ArticleCard } from '@/components/blog/article-card';
 import { getAllPosts } from '@/lib/blog';
+import { socialMetadata } from '@/lib/social-metadata';
+
+const TITLE = 'Blog: AI agent integrations, MCP and OAuth';
+const DESCRIPTION =
+	'Guides and tested comparisons on connecting AI agents to apps: MCP servers, multi-tenant OAuth, permissions and approvals, and the Corsair open-source SDK.';
 
 export const metadata: Metadata = {
-	title: 'Blog: AI agent integrations, MCP and OAuth',
-	description:
-		'Guides and tested comparisons on connecting AI agents to apps: MCP servers, multi-tenant OAuth, permissions and approvals, and the Corsair open-source SDK.',
+	title: TITLE,
+	description: DESCRIPTION,
 	alternates: {
 		canonical: '/blog',
 	},
+	...socialMetadata({ title: TITLE, description: DESCRIPTION, path: '/blog' }),
 };
 
 export default async function BlogPage() {

@@ -1,0 +1,244 @@
+---
+title: "OpenSEO API: Serp"
+sidebarTitle: "Serp"
+description: "OpenSEO API reference for Serp: 3 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## competitors
+
+`serp.competitors`
+
+Find the domains that compete in Google results for a set of keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.serp.competitors({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	keywords: ['coffee subscription', 'best coffee beans', 'whole bean coffee'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `keywords` | `string[]` | Yes | Keywords whose SERPs are compared (1-100). |
+| `market` | `object` | No | Legacy US selector. Prefer locationCode/languageCode for any Labs market. Explicit locationCode takes precedence; otherwise omitted = the project's default market. |
+| `locationCode` | `number` | No | Country-level DataForSEO Labs location code. Defaults to the project's market; takes precedence over the legacy market object. |
+| `languageCode` | `string` | No | Language for locationCode. Defaults to that location's primary language when locationCode overrides the project market. |
+| `resultTypes` | `(organic \| paid \| featured_snippet \| local_pack)[]` | No | SERP result types to include. Defaults to organic and local_pack. |
+| `excludeDomains` | `string[]` | No | Domains to exclude from results (e.g. the user's own site). |
+| `includeSubdomains` | `boolean` | No | Count subdomains as part of the same competitor domain. |
+| `sortBy` | `visibility \| traffic_estimate \| avg_position \| keyword_count` | No | Sort order for returned competitors. Defaults to visibility. |
+| `limit` | `number` | No | Maximum competitors to return (1-100). Defaults to 50. |
+| `offset` | `number` | No | Rows to skip for pagination. |
+
+<AccordionGroup>
+<Accordion title="market full type">
+
+```text
+{
+  country?: US | USA | United States | United States of America
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitors` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## results
+
+`serp.results`
+
+Get live Google organic results for 1-10 keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.serp.results({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	queries: [{ keyword: 'coffee subscription', device: 'desktop' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `queries` | `object[]` | Yes | 1-10 queries. Bulk-friendly — prefer this over multiple single-query calls. |
+| `depth` | `number` | No | How many Google results to read per keyword — a multiple of 10 from 10 to 100, default 10 (page 1). Merging the reads usually returns more sites than this. Google has no offset, so a deeper read re-fetches the top too: each additional 10 adds ~3.5 credits per keyword. Only raise it when you need ranks past page 1. |
+| `finalUrls` | `boolean` | No | Set true to get each result's page URL instead of a google.com/goto redirect. The search then takes a few minutes instead of seconds: the first call starts it and answers that it is still running, and the same call again 2-3 minutes later returns the results at no extra charge. For batch jobs, not while someone waits. Costs about half the credits. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  keyword: string,
+  locationCode?: number,
+  languageCode?: string,
+  locationName?: string,
+  device?: desktop | mobile
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    keyword?: string | null,
+    ok: true,
+    locationCode?: number | null,
+    languageCode?: string | null,
+    locationName?: string | null,
+    device?: string | null,
+    items?: {
+      type?: string | null | null,
+      rank?: number | null | null,
+      bestPosition?: number | null | null,
+      seenIn?: number | null,
+      title?: string | null | null,
+      url?: string | null | null,
+      domain?: string | null | null,
+      description?: string | null | null
+    }[] | null
+  } | {
+    keyword?: string | null,
+    ok: false,
+    error?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLocations
+
+`serp.searchLocations`
+
+Find the exact location name of a city or region for local searches
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.serp.searchLocations({ query: 'Austin', countryCode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Place name, e.g. "Catonsville" or "Portland OR". |
+| `countryCode` | `string` | Yes | Two-letter ISO country code, e.g. "us". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  locationName?: string | null,
+  locationCode?: number | null,
+  locationType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1975 @@
+---
+title: "InstaBox API: Orgs"
+sidebarTitle: "Orgs"
+description: "InstaBox API reference for Orgs: 30 `instabox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exports.create
+
+`orgs.exports.create`
+
+Export a sandbox's or a snapshot's /data
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.exports.create({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be a member. |
+| `machineId` | `string` | No | — |
+| `snapshotId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bytes` | `number \| null` | No | The archive's size, once ready. |
+| `createdAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When a ready archive is deleted, 7 days after it was built and never after the workspace's data. |
+| `fileName` | `string \| null` | No | The archive's download name: `<name>-data-<date>.tar.gz`. |
+| `id` | `string \| null` | No | `exp_...` |
+| `machineId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The sandbox's or snapshot's name when the export was asked for. |
+| `orgId` | `string \| null` | No | — |
+| `readyAt` | `string \| null` | No | — |
+| `requestedBy` | `number \| null` | No | — |
+| `savedAt` | `string \| null` | No | When the disk was saved: the sandbox's last stop or pause, or the snapshot. |
+| `sha256` | `string \| null` | No | The archive's SHA-256 (hex), once ready; also its download ETag. |
+| `snapshotId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `ready`: download it. `failed`: `error` says why; ask again. `expired`: deleted; ask again while the workspace is paused or disabled. |
+
+
+
+---
+
+## exports.list
+
+`orgs.exports.list`
+
+List what you can export from a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.exports.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be a member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportable` | `boolean \| null` | No | True while the workspace is paused for a failed payment or disabled: exports can be asked for. |
+| `purgeAt` | `string \| null` | No | When the workspace's sandboxes and snapshots are deleted. |
+| `sources` | `object[] \| null` | No | The sandboxes and snapshots the caller may export, each with its newest export that has not expired. |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  dataSizeBytes?: number | null,
+  export?: {
+    bytes?: number | null,
+    createdAt?: string | null,
+    error?: string | null,
+    expiresAt?: string | null,
+    fileName?: string | null,
+    id?: string | null,
+    machineId?: string | null,
+    name?: string | null,
+    orgId?: string | null,
+    readyAt?: string | null,
+    requestedBy?: number | null,
+    savedAt?: string | null,
+    sha256?: string | null,
+    snapshotId?: string | null,
+    status?: string | null
+  } | null,
+  exportable?: boolean | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orgs.get`
+
+An org you belong to, with its limits and this month's usage
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.get({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedSpecs` | `object[] \| null` | No | The sizes that may be created in the org, the default first (its plan's, then any an admin granted the org). |
+| `billing` | `object \| null` | No | The org's Stripe subscription (docs/pricing.md); absent when it never had one. |
+| `cardMissingAt` | `string \| null` | No | Set while a workspace has no card on file. On the free tier its sandboxes then answer `402 payment_method_required` and running ones are paused (`trigger: payment_method`); they run again once one is added (`POST /v1/orgs/{id}/billing/checkout` with no tier, or the portal). |
+| `createdAt` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | Set while the workspace cannot be used: its plan ended (cancelled, unpaid, or its credits ran out). Its sandboxes answer `402 subscription_required`; they and its snapshots are deleted 30 days later unless it subscribes again. |
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | `personal`: the account's own org, made when it signed up, on any tier but with no other members: it takes no invites. `workspace`: an org to share, on any tier; on the free tier it needs a card on file and has up to `limits.maxMembers` members. |
+| `limits` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `personal` | `boolean \| null` | No | `kind` is `personal`. |
+| `purgeAt` | `string \| null` | No | Set on a disabled workspace: when its sandboxes and snapshots are deleted. Until then its people can download their `/data` (`POST /v1/orgs/{id}/exports`). |
+| `role` | `string \| null` | No | Your role in the org. |
+| `tier` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | The org's usage this calendar month (UTC) as the hourly rating job priced it: running time by sandbox size, the allocated disk (`/data`) of the paid sandboxes beyond the plan's included disk, and egress beyond the plan's free egress a month, up to `ratedUntil`. Snapshots and the system disk are not billed. |
+
+<AccordionGroup>
+<Accordion title="allowedSpecs full type">
+
+```text
+{
+  gpuType?: string | null,
+  gpus?: number | null,
+  memMiB?: number | null,
+  persistentDiskGiB?: number | null,
+  rootDiskGiB?: number | null,
+  vcpus?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  cancelAtPeriodEnd?: boolean | null,
+  funding?: string | null,
+  graceUntil?: string | null,
+  pastDueSince?: string | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  scheduledTier?: string | null,
+  status?: string | null,
+  subscribed?: boolean | null,
+  tier?: string | null,
+  unpaidInvoiceIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  alwaysOn?: boolean | null,
+  earlyAllowanceEnded?: boolean | null,
+  extraStarts?: string | null,
+  freeSandboxHours?: number | null,
+  freeSandboxes?: number | null,
+  maxDiskGiB?: number | null,
+  maxMachines?: number | null,
+  maxMembers?: number | null,
+  maxRunning?: number | null,
+  maxSnapshots?: number | null,
+  maxStoredGiB?: number | null,
+  maxVCPUs?: number | null,
+  monthlyCreditUSD?: number | null,
+  overageAlert?: boolean | null,
+  spendCapUSD?: number | null | null,
+  startsPerMinute?: number | null,
+  thresholdBillingUSD?: number | null,
+  usageAlertPercent?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  allocatedDiskGiB?: number | null,
+  allowanceUSD?: number | null,
+  billableDiskGiB?: number | null,
+  chargedUSD?: number | null,
+  costUSD?: number | null,
+  creditRemainingUSD?: number | null,
+  creditsExpireAt?: string | null,
+  creditsUSD?: number | null,
+  creditsUsedUSD?: number | null,
+  egressGiB?: number | null,
+  egressUSD?: number | null,
+  extraStarts?: number | null,
+  extraStartsUSD?: number | null,
+  freeDiskGiBPerSandbox?: number | null,
+  freeMachines?: number | null,
+  freeSandboxHours?: number | null,
+  gpu?: {
+    gpuHours?: number | null,
+    hourUSD?: number | null,
+    model?: string | null,
+    type?: string | null,
+    usd?: number | null
+  }[] | null,
+  gpuUSD?: number | null,
+  includedDiskGiB?: number | null,
+  machines?: number | null,
+  macos?: {
+    hourUSD?: number | null,
+    macHours?: number | null,
+    pool?: string | null,
+    usd?: number | null
+  }[] | null,
+  macosUSD?: number | null,
+  memGiBHours?: number | null,
+  memUSD?: number | null,
+  overageUSD?: number | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  ratedUntil?: string | null,
+  remainingUSD?: number | null,
+  running?: number | null,
+  runtimeUSD?: number | null,
+  snapshots?: number | null,
+  starts?: {
+    days?: {
+      date?: string | null,
+      extraStarts?: number | null,
+      extraStartsUSD?: number | null
+    }[] | null,
+    extraDay?: number | null,
+    extraDayUSD?: number | null,
+    extraMonth?: number | null,
+    extraMonthUSD?: number | null,
+    extraStartUSD?: number | null,
+    extraStarts?: string | null,
+    nextStartUSD?: number | null | null,
+    startsMonth?: number | null,
+    windows?: {
+      charge?: boolean | null,
+      freesAt?: string | null,
+      included?: number | null,
+      max?: number | null,
+      used?: number | null,
+      window?: string | null
+    }[] | null
+  } | null,
+  storageComputedAt?: string | null | null,
+  storageGiBHours?: number | null,
+  storageUSD?: number | null,
+  storedBytes?: number | null | null,
+  usageCreditsUSD?: number | null,
+  vcpuHours?: number | null,
+  vcpuUSD?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## github.jobs.get
+
+`orgs.github.jobs.get`
+
+One of the org's GitHub Actions jobs, with where its wait went and its branch, commit and failed step
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.github.jobs.get({ id: 'org_4t7m1z', job: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `job` | `number` | Yes | GitHub's job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxCreatedAt` | `string \| null` | No | When its own CI box was created. Absent: no box yet, or GitHub ran the job on another job's box. |
+| `boxRunningAt` | `string \| null` | No | When that box first ran. |
+| `branch` | `string \| null` | No | Its run's branch, from GitHub. |
+| `commit` | `string \| null` | No | Its run's commit SHA, from GitHub. |
+| `failedStep` | `string \| null` | No | The first step that failed, from GitHub. |
+| `job` | `object \| null` | No | — |
+| `memMiB` | `number \| null` | No | — |
+| `vcpus` | `number \| null` | No | The machine of its size. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  actor?: string | null,
+  branch?: string | null,
+  commit?: string | null,
+  completedAt?: string | null,
+  completionSource?: string | null,
+  conclusion?: string | null,
+  createdAt?: string | null,
+  id?: number | null,
+  job?: string | null,
+  labels?: string[] | null,
+  machineId?: string | null,
+  ranOn?: string | null,
+  readyAt?: string | null,
+  reason?: string | null,
+  repo?: string | null,
+  size?: string | null,
+  snapshot?: string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  workflow?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## github.jobs.list
+
+`orgs.github.jobs.list`
+
+The org's GitHub Actions jobs run in CI boxes, with why a job waits or did not start
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.github.jobs.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `state` | `all \| running \| waiting \| succeeded \| failed` | No | The jobs of one state group: `running` (`starting` or `started`), `waiting`, `succeeded` (`completed` with conclusion `success`) or `failed` (`completed` with conclusion `failure` or `timed_out`, `refused` or `failed`; `cancelled` and `skipped` are not failures). |
+| `limit` | `number` | No | Page size. |
+| `from` | `string` | No | Only the jobs queued at or after this time (RFC 3339); `counts` follow it. |
+| `to` | `string` | No | Only the jobs queued before this time (RFC 3339), after `from`; `counts` follow it. |
+| `offset` | `number` | No | Jobs of the group to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object \| null` | No | The org's jobs in each state group that `state` takes. |
+| `hasMore` | `boolean \| null` | No | More jobs of the state group asked for follow this page (next: offset + limit). |
+| `installUrl` | `string \| null` | No | Where an owner or admin installs the App and links it to the org, in a browser signed in to instabox. |
+| `jobs` | `object[] \| null` | No | — |
+| `linked` | `boolean \| null` | No | An install of the GitHub App is linked to the org. |
+| `setup` | `object \| null` | No | What the CI page's setup steps count: only the jobs of the installs linked to the org now. An App uninstalled and installed again is a new install, so the setup starts over while the old jobs stay listed and in `counts`. |
+| `unlinked` | `object[] \| null` | No | Installs unlinked from the org when the member who linked them left it; their jobs start nothing until an owner or admin links them again. |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  all?: number | null,
+  failed?: number | null,
+  running?: number | null,
+  succeeded?: number | null,
+  waiting?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  actor?: string | null,
+  branch?: string | null,
+  commit?: string | null,
+  completedAt?: string | null,
+  completionSource?: string | null,
+  conclusion?: string | null,
+  createdAt?: string | null,
+  id?: number | null,
+  job?: string | null,
+  labels?: string[] | null,
+  machineId?: string | null,
+  ranOn?: string | null,
+  readyAt?: string | null,
+  reason?: string | null,
+  repo?: string | null,
+  size?: string | null,
+  snapshot?: string | null,
+  startedAt?: string | null,
+  state?: string | null,
+  workflow?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="setup full type">
+
+```text
+{
+  queued?: boolean | null,
+  ran?: boolean | null,
+  running?: number | null,
+  waiting?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unlinked full type">
+
+```text
+{
+  account?: string | null,
+  id?: number | null,
+  reason?: string | null,
+  unlinkedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## github.stats
+
+`orgs.github.stats`
+
+The org's GitHub Actions jobs of the last 7 days, today included, or of a time range, for the CI page
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.github.stats({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `tz` | `string` | No | The IANA time zone days are counted in, such as America/Los_Angeles. |
+| `from` | `string` | No | Only jobs queued at or after this time (RFC 3339); needs step. |
+| `to` | `string` | No | Only jobs queued before this time (RFC 3339); after from, and needs step. |
+| `step` | `number` | No | Count the jobs in buckets of this many seconds from from (needed) to to or now, at most 1000 buckets; perDay is then empty. A day (86400) counts the days of tz from from's midnight, each a day also when the clocks change. Needed with from or to: without it the days are the last 7. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[] \| null` | No | With step: every step from from, oldest first. |
+| `bySize` | `object[] \| null` | No | Each size with jobs, small to large. |
+| `days` | `number \| null` | No | How many days, today included. |
+| `jobs` | `number \| null` | No | Jobs queued. |
+| `passed` | `number \| null` | No | Of those, jobs with conclusion `success`. |
+| `perDay` | `object[] \| null` | No | Every day, oldest first. |
+| `ran` | `number \| null` | No | Jobs that ran to their end on a CI box, whatever their conclusion. |
+| `run` | `object \| null` | No | Seconds from a runner taking the job to its end. Absent when no job ended. |
+| `step` | `number \| null` | No | The step asked for, in seconds. |
+| `wait` | `object \| null` | No | Seconds from queued to a runner taking the job. Absent when no job was taken. |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  failed?: number | null,
+  other?: number | null,
+  passed?: number | null,
+  start?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bySize full type">
+
+```text
+{
+  jobs?: number | null,
+  p50?: number | null,
+  p90?: number | null,
+  size?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="perDay full type">
+
+```text
+{
+  date?: string | null,
+  failed?: number | null,
+  other?: number | null,
+  passed?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  p50?: number | null,
+  p90?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wait full type">
+
+```text
+{
+  boot?: number | null,
+  handover?: number | null,
+  p50?: number | null,
+  p90?: number | null,
+  pickup?: {
+    p50?: number | null,
+    p90?: number | null
+  } | null,
+  ready?: {
+    p50?: number | null,
+    p90?: number | null
+  } | null,
+  slot?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteCode.get
+
+`orgs.inviteCode.get`
+
+A paid org's invite code for people outside it. The owner and admins
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.inviteCode.get({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | The code to hand out. |
+| `createdAt` | `string \| null` | No | — |
+| `maxUses` | `number \| null` | No | How many people the workspace's codes let in together. |
+| `redeemers` | `object[] \| null` | No | Who joined with any of the workspace's codes and when, oldest first. |
+| `state` | `string \| null` | No | `used`: nobody else can join with it. |
+| `useCount` | `number \| null` | No | How many people joined with any of the workspace's codes. |
+
+<AccordionGroup>
+<Accordion title="redeemers full type">
+
+```text
+{
+  email?: string | null,
+  login?: string | null,
+  redeemedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteCode.regenerate
+
+`orgs.inviteCode.regenerate`
+
+Replace a paid workspace's invite code. The owner and admins
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.inviteCode.regenerate({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | The code to hand out. |
+| `createdAt` | `string \| null` | No | — |
+| `maxUses` | `number \| null` | No | How many people the workspace's codes let in together. |
+| `redeemers` | `object[] \| null` | No | Who joined with any of the workspace's codes and when, oldest first. |
+| `state` | `string \| null` | No | `used`: nobody else can join with it. |
+| `useCount` | `number \| null` | No | How many people joined with any of the workspace's codes. |
+
+<AccordionGroup>
+<Accordion title="redeemers full type">
+
+```text
+{
+  email?: string | null,
+  login?: string | null,
+  redeemedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invites.create
+
+`orgs.invites.create`
+
+Email an invite to join the org. The owner and admins
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.invites.create({ id: 'org_4t7m1z', email: 'ops@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `email` | `string` | Yes | Whom to invite; only an account with this email can join with it. |
+| `role` | `admin \| member` | No | The role the invitee joins with (default member). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `number \| null` | No | — |
+| `email` | `string \| null` | No | Where the invite was emailed, lowercased. Absent: a code with no recipient. |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `redeemedAt` | `string \| null` | No | — |
+| `redeemedBy` | `number \| null` | No | — |
+| `revokedAt` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## invites.list
+
+`orgs.invites.list`
+
+An org's invites, newest first. The owner and admins
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.invites.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: number | null,
+  email?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  orgId?: string | null,
+  redeemedAt?: string | null,
+  redeemedBy?: number | null,
+  revokedAt?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invites.resend
+
+`orgs.invites.resend`
+
+Email an open invite again. The owner and admins
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.invites.resend({ id: 'org_4t7m1z', inviteId: 'oi_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `inviteId` | `string` | Yes | Invite ID (oi_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `number \| null` | No | — |
+| `email` | `string \| null` | No | Where the invite was emailed, lowercased. Absent: a code with no recipient. |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `redeemedAt` | `string \| null` | No | — |
+| `redeemedBy` | `number \| null` | No | — |
+| `revokedAt` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## invites.revoke
+
+`orgs.invites.revoke`
+
+Revoke an unredeemed invite. The owner and admins
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.invites.revoke({ id: 'org_4t7m1z', inviteId: 'oi_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `inviteId` | `string` | Yes | Invite ID (oi_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `number \| null` | No | — |
+| `email` | `string \| null` | No | Where the invite was emailed, lowercased. Absent: a code with no recipient. |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `redeemedAt` | `string \| null` | No | — |
+| `redeemedBy` | `number \| null` | No | — |
+| `revokedAt` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`orgs.list`
+
+The orgs you belong to, your personal org first
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orgs full type">
+
+```text
+{
+  allowedSpecs?: {
+    gpuType?: string | null,
+    gpus?: number | null,
+    memMiB?: number | null,
+    persistentDiskGiB?: number | null,
+    rootDiskGiB?: number | null,
+    vcpus?: number | null
+  }[] | null,
+  billing?: {
+    cancelAtPeriodEnd?: boolean | null,
+    funding?: string | null,
+    graceUntil?: string | null,
+    pastDueSince?: string | null,
+    periodEnd?: string | null,
+    periodStart?: string | null,
+    scheduledTier?: string | null,
+    status?: string | null,
+    subscribed?: boolean | null,
+    tier?: string | null,
+    unpaidInvoiceIds?: string[] | null
+  } | null,
+  cardMissingAt?: string | null,
+  createdAt?: string | null,
+  disabledAt?: string | null,
+  id?: string | null,
+  kind?: string | null,
+  limits?: {
+    alwaysOn?: boolean | null,
+    earlyAllowanceEnded?: boolean | null,
+    extraStarts?: string | null,
+    freeSandboxHours?: number | null,
+    freeSandboxes?: number | null,
+    maxDiskGiB?: number | null,
+    maxMachines?: number | null,
+    maxMembers?: number | null,
+    maxRunning?: number | null,
+    maxSnapshots?: number | null,
+    maxStoredGiB?: number | null,
+    maxVCPUs?: number | null,
+    monthlyCreditUSD?: number | null,
+    overageAlert?: boolean | null,
+    spendCapUSD?: number | null | null,
+    startsPerMinute?: number | null,
+    thresholdBillingUSD?: number | null,
+    usageAlertPercent?: number | null
+  } | null,
+  name?: string | null,
+  personal?: boolean | null,
+  purgeAt?: string | null,
+  role?: string | null,
+  tier?: string | null,
+  usage?: {
+    allocatedDiskGiB?: number | null,
+    allowanceUSD?: number | null,
+    billableDiskGiB?: number | null,
+    chargedUSD?: number | null,
+    costUSD?: number | null,
+    creditRemainingUSD?: number | null,
+    creditsExpireAt?: string | null,
+    creditsUSD?: number | null,
+    creditsUsedUSD?: number | null,
+    egressGiB?: number | null,
+    egressUSD?: number | null,
+    extraStarts?: number | null,
+    extraStartsUSD?: number | null,
+    freeDiskGiBPerSandbox?: number | null,
+    freeMachines?: number | null,
+    freeSandboxHours?: number | null,
+    gpu?: {
+      gpuHours?: number | null,
+      hourUSD?: number | null,
+      model?: string | null,
+      type?: string | null,
+      usd?: number | null
+    }[] | null,
+    gpuUSD?: number | null,
+    includedDiskGiB?: number | null,
+    machines?: number | null,
+    macos?: {
+      hourUSD?: number | null,
+      macHours?: number | null,
+      pool?: string | null,
+      usd?: number | null
+    }[] | null,
+    macosUSD?: number | null,
+    memGiBHours?: number | null,
+    memUSD?: number | null,
+    overageUSD?: number | null,
+    periodEnd?: string | null,
+    periodStart?: string | null,
+    ratedUntil?: string | null,
+    remainingUSD?: number | null,
+    running?: number | null,
+    runtimeUSD?: number | null,
+    snapshots?: number | null,
+    starts?: {
+      days?: {
+        date?: string | null,
+        extraStarts?: number | null,
+        extraStartsUSD?: number | null
+      }[] | null,
+      extraDay?: number | null,
+      extraDayUSD?: number | null,
+      extraMonth?: number | null,
+      extraMonthUSD?: number | null,
+      extraStartUSD?: number | null,
+      extraStarts?: string | null,
+      nextStartUSD?: number | null | null,
+      startsMonth?: number | null,
+      windows?: {
+        charge?: boolean | null,
+        freesAt?: string | null,
+        included?: number | null,
+        max?: number | null,
+        used?: number | null,
+        window?: string | null
+      }[] | null
+    } | null,
+    storageComputedAt?: string | null | null,
+    storageGiBHours?: number | null,
+    storageUSD?: number | null,
+    storedBytes?: number | null | null,
+    usageCreditsUSD?: number | null,
+    vcpuHours?: number | null,
+    vcpuUSD?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.changeRole
+
+`orgs.members.changeRole`
+
+Change a member's role. The owner and admins
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.members.changeRole({ id: 'org_4t7m1z', userId: 1, role: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `userId` | `number` | Yes | The member's user ID. |
+| `role` | `admin \| member` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Instabox accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`orgs.members.list`
+
+The members of an org you belong to, the owner first
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.members.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  createdAt?: string | null,
+  email?: string | null,
+  login?: string | null,
+  role?: string | null,
+  userId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.remove
+
+`orgs.members.remove`
+
+Remove a member, or leave (your own user ID)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.members.remove({ id: 'org_4t7m1z', userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `userId` | `number` | Yes | The member's user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Instabox accepted the call; it answered with no body. |
+
+
+
+---
+
+## secrets.delete
+
+`orgs.secrets.delete`
+
+Delete an org Secret and its explicit sandbox grants
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.secrets.delete({ id: 'org_4t7m1z', name: 'OPENAI_API_KEY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. |
+| `name` | `string` | Yes | A unique environment variable name within an org. The names a sandbox's env reserves are reserved (shell variables such as PATH, HOME, BASH_ENV, ENV and IFS, session and trust-store variables, and INSTABOX_ and SSH_ prefixes). A Secret saved under a name before it was reserved is not delivered: the machine's guest status names it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Instabox accepted the call; it answered with no body. |
+
+
+
+---
+
+## secrets.import
+
+`orgs.secrets.import`
+
+Atomically create or replace a batch of org Secrets
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.secrets.import({
+	id: 'org_4t7m1z',
+	values: {},
+	delivery: 'proxy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. |
+| `delivery` | `proxy \| env` | Yes | Proxy supplies an opaque sandbox-specific placeholder for substitution in ordinary HTTPS headers on allowed hosts (port 443). Env supplies the real value, including credentials needed by native database clients. Unsupported traffic never falls back from proxy to env. |
+| `hosts` | `string[]` | No | Exact ASCII DNS hostnames, normalized to lowercase without a trailing dot, or a standalone `*` for every public HTTPS destination. Required for proxy delivery: omitted or empty is 400. No scheme, port, path, partial wildcard, IP literal, or local hostname. Destination checks also reject private and restricted resolved addresses. This scopes credential use, not all sandbox network access. |
+| `values` | `Record<string, string>` | Yes | Names and values to replace atomically; omitted names stay unchanged. Null values are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  delivery?: string | null,
+  hosts?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  orgId?: string | null,
+  size?: number | null,
+  updatedAt?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.list
+
+`orgs.secrets.list`
+
+List an org's Secret metadata, never values
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.secrets.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be a member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  delivery?: string | null,
+  hosts?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  orgId?: string | null,
+  size?: number | null,
+  updatedAt?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.set
+
+`orgs.secrets.set`
+
+Create or replace an org Secret
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.secrets.set({
+	id: 'org_4t7m1z',
+	name: 'OPENAI_API_KEY',
+	value: 'example',
+	delivery: 'proxy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. |
+| `name` | `string` | Yes | A unique environment variable name within an org. The names a sandbox's env reserves are reserved (shell variables such as PATH, HOME, BASH_ENV, ENV and IFS, session and trust-store variables, and INSTABOX_ and SSH_ prefixes). A Secret saved under a name before it was reserved is not delivered: the machine's guest status names it. |
+| `delivery` | `proxy \| env` | Yes | Proxy supplies an opaque sandbox-specific placeholder for substitution in ordinary HTTPS headers on allowed hosts (port 443). Env supplies the real value, including credentials needed by native database clients. Unsupported traffic never falls back from proxy to env. |
+| `hosts` | `string[]` | No | Exact ASCII DNS hostnames, normalized to lowercase without a trailing dot, or a standalone `*` for every public HTTPS destination. Required for proxy delivery: omitted or empty is 400. No scheme, port, path, partial wildcard, IP literal, or local hostname. Destination checks also reject private and restricted resolved addresses. This scopes credential use, not all sandbox network access. |
+| `value` | `string` | Yes | UTF-8 text without NUL, at most 65536 bytes. Empty values are valid. Proxy values must also be valid HTTP header values without CR or LF. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `delivery` | `string \| null` | No | Proxy supplies an opaque sandbox-specific placeholder for substitution in ordinary HTTPS headers on allowed hosts (port 443). Env supplies the real value, including credentials needed by native database clients. Unsupported traffic never falls back from proxy to env. |
+| `hosts` | `string[] \| null` | No | Exact ASCII DNS hostnames, normalized to lowercase without a trailing dot, or a standalone `*` for every public HTTPS destination. Required for proxy delivery: omitted or empty is 400. No scheme, port, path, partial wildcard, IP literal, or local hostname. Destination checks also reject private and restricted resolved addresses. This scopes credential use, not all sandbox network access. |
+| `id` | `string \| null` | No | Stable identity retained by replacements; deletion and recreation makes a new ID. |
+| `name` | `string \| null` | No | A unique environment variable name within an org. The names a sandbox's env reserves are reserved (shell variables such as PATH, HOME, BASH_ENV, ENV and IFS, session and trust-store variables, and INSTABOX_ and SSH_ prefixes). A Secret saved under a name before it was reserved is not delivered: the machine's guest status names it. |
+| `orgId` | `string \| null` | No | — |
+| `size` | `number \| null` | No | Raw value size in bytes. |
+| `updatedAt` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`orgs.update`
+
+Rename an org. The owner and admins
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.update({ id: 'org_4t7m1z', name: 'acme-agents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Org ID (org_...). |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedSpecs` | `object[] \| null` | No | The sizes that may be created in the org, the default first (its plan's, then any an admin granted the org). |
+| `billing` | `object \| null` | No | The org's Stripe subscription (docs/pricing.md); absent when it never had one. |
+| `cardMissingAt` | `string \| null` | No | Set while a workspace has no card on file. On the free tier its sandboxes then answer `402 payment_method_required` and running ones are paused (`trigger: payment_method`); they run again once one is added (`POST /v1/orgs/{id}/billing/checkout` with no tier, or the portal). |
+| `createdAt` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | Set while the workspace cannot be used: its plan ended (cancelled, unpaid, or its credits ran out). Its sandboxes answer `402 subscription_required`; they and its snapshots are deleted 30 days later unless it subscribes again. |
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | `personal`: the account's own org, made when it signed up, on any tier but with no other members: it takes no invites. `workspace`: an org to share, on any tier; on the free tier it needs a card on file and has up to `limits.maxMembers` members. |
+| `limits` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `personal` | `boolean \| null` | No | `kind` is `personal`. |
+| `purgeAt` | `string \| null` | No | Set on a disabled workspace: when its sandboxes and snapshots are deleted. Until then its people can download their `/data` (`POST /v1/orgs/{id}/exports`). |
+| `role` | `string \| null` | No | Your role in the org. |
+| `tier` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | The org's usage this calendar month (UTC) as the hourly rating job priced it: running time by sandbox size, the allocated disk (`/data`) of the paid sandboxes beyond the plan's included disk, and egress beyond the plan's free egress a month, up to `ratedUntil`. Snapshots and the system disk are not billed. |
+
+<AccordionGroup>
+<Accordion title="allowedSpecs full type">
+
+```text
+{
+  gpuType?: string | null,
+  gpus?: number | null,
+  memMiB?: number | null,
+  persistentDiskGiB?: number | null,
+  rootDiskGiB?: number | null,
+  vcpus?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  cancelAtPeriodEnd?: boolean | null,
+  funding?: string | null,
+  graceUntil?: string | null,
+  pastDueSince?: string | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  scheduledTier?: string | null,
+  status?: string | null,
+  subscribed?: boolean | null,
+  tier?: string | null,
+  unpaidInvoiceIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  alwaysOn?: boolean | null,
+  earlyAllowanceEnded?: boolean | null,
+  extraStarts?: string | null,
+  freeSandboxHours?: number | null,
+  freeSandboxes?: number | null,
+  maxDiskGiB?: number | null,
+  maxMachines?: number | null,
+  maxMembers?: number | null,
+  maxRunning?: number | null,
+  maxSnapshots?: number | null,
+  maxStoredGiB?: number | null,
+  maxVCPUs?: number | null,
+  monthlyCreditUSD?: number | null,
+  overageAlert?: boolean | null,
+  spendCapUSD?: number | null | null,
+  startsPerMinute?: number | null,
+  thresholdBillingUSD?: number | null,
+  usageAlertPercent?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  allocatedDiskGiB?: number | null,
+  allowanceUSD?: number | null,
+  billableDiskGiB?: number | null,
+  chargedUSD?: number | null,
+  costUSD?: number | null,
+  creditRemainingUSD?: number | null,
+  creditsExpireAt?: string | null,
+  creditsUSD?: number | null,
+  creditsUsedUSD?: number | null,
+  egressGiB?: number | null,
+  egressUSD?: number | null,
+  extraStarts?: number | null,
+  extraStartsUSD?: number | null,
+  freeDiskGiBPerSandbox?: number | null,
+  freeMachines?: number | null,
+  freeSandboxHours?: number | null,
+  gpu?: {
+    gpuHours?: number | null,
+    hourUSD?: number | null,
+    model?: string | null,
+    type?: string | null,
+    usd?: number | null
+  }[] | null,
+  gpuUSD?: number | null,
+  includedDiskGiB?: number | null,
+  machines?: number | null,
+  macos?: {
+    hourUSD?: number | null,
+    macHours?: number | null,
+    pool?: string | null,
+    usd?: number | null
+  }[] | null,
+  macosUSD?: number | null,
+  memGiBHours?: number | null,
+  memUSD?: number | null,
+  overageUSD?: number | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  ratedUntil?: string | null,
+  remainingUSD?: number | null,
+  running?: number | null,
+  runtimeUSD?: number | null,
+  snapshots?: number | null,
+  starts?: {
+    days?: {
+      date?: string | null,
+      extraStarts?: number | null,
+      extraStartsUSD?: number | null
+    }[] | null,
+    extraDay?: number | null,
+    extraDayUSD?: number | null,
+    extraMonth?: number | null,
+    extraMonthUSD?: number | null,
+    extraStartUSD?: number | null,
+    extraStarts?: string | null,
+    nextStartUSD?: number | null | null,
+    startsMonth?: number | null,
+    windows?: {
+      charge?: boolean | null,
+      freesAt?: string | null,
+      included?: number | null,
+      max?: number | null,
+      used?: number | null,
+      window?: string | null
+    }[] | null
+  } | null,
+  storageComputedAt?: string | null | null,
+  storageGiBHours?: number | null,
+  storageUSD?: number | null,
+  storedBytes?: number | null | null,
+  usageCreditsUSD?: number | null,
+  vcpuHours?: number | null,
+  vcpuUSD?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.create
+
+`orgs.webhooks.create`
+
+Register a webhook endpoint
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.webhooks.create({
+	id: 'org_4t7m1z',
+	url: 'https://example.com/api/webhook?tenantId=acme',
+	events: ['sandbox.started', 'sandbox.error'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `description` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `events` | `(sandbox.created \| sandbox.started \| sandbox.stopped \| sandbox.suspended \| sandbox.error \| sandbox.deleted \| snapshot.created \| snapshot.failed \| snapshot.deleted)[]` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disabledReason` | `string \| null` | No | Why the server disabled it: every attempt failed for 5 days. Absent when an admin did, or it is enabled. |
+| `enabled` | `boolean \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `failingSince` | `string \| null` | No | The first failed attempt since the last success. |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_` + base64 key), only in the responses of create and rotate. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## webhooks.delete
+
+`orgs.webhooks.delete`
+
+Delete a webhook endpoint with its pending deliveries and delivery log
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.webhooks.delete({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Instabox accepted the call; it answered with no body. |
+
+
+
+---
+
+## webhooks.deliveries.list
+
+`orgs.webhooks.deliveries.list`
+
+List an endpoint's deliveries, newest first, with their attempts
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.webhooks.deliveries.list({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attemptLog?: {
+    at?: string | null,
+    attempt?: number | null,
+    durationMs?: number | null,
+    error?: string | null,
+    response?: string | null,
+    status?: number | null
+  }[] | null,
+  attempts?: number | null,
+  createdAt?: string | null,
+  eventId?: string | null,
+  eventType?: string | null,
+  id?: string | null,
+  lastAttemptAt?: string | null,
+  lastError?: string | null,
+  lastStatus?: number | null,
+  nextAttemptAt?: string | null,
+  payload?: {
+    createdAt?: string | null,
+    data?: {
+    } | null,
+    id?: string | null,
+    orgId?: string | null,
+    type?: string | null
+  } | null,
+  retryable?: boolean | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.deliveries.retry
+
+`orgs.webhooks.deliveries.retry`
+
+Send a finished (succeeded or failed) delivery once more
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.webhooks.deliveries.retry({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x', deliveryId: 'dlv_6m3q8z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attemptLog` | `object[] \| null` | No | — |
+| `attempts` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `eventId` | `string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAttemptAt` | `string \| null` | No | — |
+| `lastError` | `string \| null` | No | — |
+| `lastStatus` | `number \| null` | No | — |
+| `nextAttemptAt` | `string \| null` | No | Pending only. |
+| `payload` | `object \| null` | No | The body of every webhook request. Requests are signed per Standard Webhooks: `webhook-id` (the event ID: deduplicate on it), `webhook-timestamp` (Unix seconds) and `webhook-signature` (`v1,<base64 HMAC-SHA256 of "<id>.<timestamp>.<body>">`, space separated when two secrets sign). |
+| `retryable` | `boolean \| null` | No | Whether POST .../retry would queue this delivery now: false while it is pending, and once its event is too old to retry (409 operation_conflict otherwise). |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attemptLog full type">
+
+```text
+{
+  at?: string | null,
+  attempt?: number | null,
+  durationMs?: number | null,
+  error?: string | null,
+  response?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  createdAt?: string | null,
+  data?: {
+  } | null,
+  id?: string | null,
+  orgId?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.get
+
+`orgs.webhooks.get`
+
+Get a webhook endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.webhooks.get({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disabledReason` | `string \| null` | No | Why the server disabled it: every attempt failed for 5 days. Absent when an admin did, or it is enabled. |
+| `enabled` | `boolean \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `failingSince` | `string \| null` | No | The first failed attempt since the last success. |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_` + base64 key), only in the responses of create and rotate. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## webhooks.list
+
+`orgs.webhooks.list`
+
+List an org's webhook endpoints
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.orgs.webhooks.list({ id: 'org_4t7m1z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypes` | `string[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `maxEndpoints` | `number \| null` | No | How many endpoints the org may have (default 10). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  createdAt?: string | null,
+  description?: string | null,
+  disabledReason?: string | null,
+  enabled?: boolean | null,
+  events?: string[] | null,
+  failingSince?: string | null,
+  id?: string | null,
+  orgId?: string | null,
+  secret?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.rotate
+
+`orgs.webhooks.rotate`
+
+Give an endpoint a new signing secret
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.webhooks.rotate({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disabledReason` | `string \| null` | No | Why the server disabled it: every attempt failed for 5 days. Absent when an admin did, or it is enabled. |
+| `enabled` | `boolean \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `failingSince` | `string \| null` | No | The first failed attempt since the last success. |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_` + base64 key), only in the responses of create and rotate. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## webhooks.test
+
+`orgs.webhooks.test`
+
+Queue a `webhook.test` event to an enabled endpoint
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instabox.api.orgs.webhooks.test({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attemptLog` | `object[] \| null` | No | — |
+| `attempts` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `eventId` | `string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAttemptAt` | `string \| null` | No | — |
+| `lastError` | `string \| null` | No | — |
+| `lastStatus` | `number \| null` | No | — |
+| `nextAttemptAt` | `string \| null` | No | Pending only. |
+| `payload` | `object \| null` | No | The body of every webhook request. Requests are signed per Standard Webhooks: `webhook-id` (the event ID: deduplicate on it), `webhook-timestamp` (Unix seconds) and `webhook-signature` (`v1,<base64 HMAC-SHA256 of "<id>.<timestamp>.<body>">`, space separated when two secrets sign). |
+| `retryable` | `boolean \| null` | No | Whether POST .../retry would queue this delivery now: false while it is pending, and once its event is too old to retry (409 operation_conflict otherwise). |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attemptLog full type">
+
+```text
+{
+  at?: string | null,
+  attempt?: number | null,
+  durationMs?: number | null,
+  error?: string | null,
+  response?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  createdAt?: string | null,
+  data?: {
+  } | null,
+  id?: string | null,
+  orgId?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.update
+
+`orgs.webhooks.update`
+
+Change a webhook endpoint
+
+**Risk:** `write`
+
+```ts
+await corsair.instabox.api.orgs.webhooks.update({ id: 'org_4t7m1z', webhookId: 'wh_2r8m5x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization ID. The caller must be its owner or an admin. |
+| `webhookId` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `events` | `(sandbox.created \| sandbox.started \| sandbox.stopped \| sandbox.suspended \| sandbox.error \| sandbox.deleted \| snapshot.created \| snapshot.failed \| snapshot.deleted)[]` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `disabledReason` | `string \| null` | No | Why the server disabled it: every attempt failed for 5 days. Absent when an admin did, or it is enabled. |
+| `enabled` | `boolean \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `failingSince` | `string \| null` | No | The first failed attempt since the last success. |
+| `id` | `string \| null` | No | — |
+| `orgId` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_` + base64 key), only in the responses of create and rotate. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

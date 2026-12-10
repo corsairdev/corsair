@@ -1,0 +1,570 @@
+---
+title: "Mailgun API: Dynamic Ip Pools"
+sidebarTitle: "Dynamic Ip Pools"
+description: "Mailgun API reference for Dynamic Ip Pools: 15 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configureDomain
+
+`dynamicIpPools.configureDomain`
+
+Enroll domain (POST /v3/domains/&#123;name&#125;/dynamic_pools).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.configureDomain({ name: 'hard bounce rate', replacement_ip: '192.0.2.21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Domain name |
+| `replacement_ip` | `string` | Yes | A valid IP address or 'shared' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## domains.list
+
+`dynamicIpPools.domains.list`
+
+List all domains assigned to dynamic IP pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of domains to return |
+| `account` | `string` | No | Filter domains by account ID. Can be specified multiple times. |
+| `pool` | `string` | No | Filter domains to a specific Dynamic IP Pool. Can be specified multiple times. |
+| `sort_by` | `bounce_rate \| complaint_rate \| name` | No | Specify which field to use to sort domains |
+| `sort_order` | `ascending \| descending` | No | Specify which field to use to sort domains |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  name?: string | null,
+  registered_at?: string | null,
+  pool?: string | null,
+  override?: boolean | null,
+  bounce_rate?: number | null | null,
+  complaint_rate?: number | null | null,
+  processed_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  Next?: string | null,
+  Previous?: string | null,
+  First?: string | null,
+  Last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainsHistory.list
+
+`dynamicIpPools.domainsHistory.list`
+
+List domain history (GET /v1/dynamic_pools/domains/&#123;name&#125;/history).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.domainsHistory.list({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `owning_account_id` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `domain_id` | `string \| null` | No | — |
+| `domain_name` | `string \| null` | No | — |
+| `new_band` | `string \| null` | No | — |
+| `prev_band` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `bounce_rate` | `number \| null \| null` | No | — |
+| `complaint_rate` | `number \| null \| null` | No | — |
+| `processed_count` | `number \| null \| null` | No | — |
+| `initiated_by` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+
+
+---
+
+## domainsOverride.delete
+
+`dynamicIpPools.domainsOverride.delete`
+
+Remove override (DELETE /v1/dynamic_pools/domains/&#123;name&#125;/override).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.domainsOverride.delete({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## domainsOverride.update
+
+`dynamicIpPools.domainsOverride.update`
+
+Override domain assignment.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.domainsOverride.update({ name: 'hard bounce rate', pool: 'dynamic_poor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+| `pool` | `string` | Yes | The name of the Dynamic IP pool to override the domain with. Must be a valid pool name (ex: dynamic_good, dynamic_new, etc.) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## domainsPreview.get
+
+`dynamicIpPools.domainsPreview.get`
+
+Preview domain assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.domainsPreview.get({ name: 'hard bounce rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The domain name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dynamicPools.add
+
+`dynamicIpPools.dynamicPools.add`
+
+Add IP to Dynamic IP Pool.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.add({ pool_name: 'transactional', ip: '1.2.3.4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_name` | `string` | Yes | The name of the Dynamic IP Pool to add the IP to (ex: dynamic_good, dynamic_poor, etc.) |
+| `ip` | `string` | Yes | The ip to add to the given Dynamic IP Pool |
+
+
+
+**Output:** `string`
+
+
+---
+
+## dynamicPools.delete
+
+`dynamicIpPools.dynamicPools.delete`
+
+Remove domain from dynamic IP pools.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.delete({ name: 'mg.northwind.test', replacement_ip: '192.0.2.21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Domain name |
+| `replacement_ip` | `string \| string[]` | No | A valid IP address or 'shared'. This field can be specified multiple times if all provided IPs are dedicated. Cannot be provided if providing 'replacement_pool_id' param |
+| `replacement_pool_id` | `string` | No | A valid dedicated IP pool ID to assign to the domain. Cannot be provided if providing 'replacement_ip' param |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## dynamicPools.deleteAll
+
+`dynamicIpPools.dynamicPools.deleteAll`
+
+Remove all dynamic IP pools.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## dynamicPools.list
+
+`dynamicIpPools.dynamicPools.list`
+
+List all Dynamic IP pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dynamicPools.update
+
+`dynamicIpPools.dynamicPools.update`
+
+Update pool IPs (PATCH /v3/dynamic_pools/&#123;pool_name&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPools.update({ pool_name: 'transactional', add_ip: '192.0.2.21', remove_ip: '192.0.2.20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_name` | `string` | Yes | The name of the dynamic IP pool |
+| `add_ip` | `string` | Yes | IP(s) to add to the pool |
+| `remove_ip` | `string` | Yes | IP(s) to remove from the pool |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## dynamicPoolsAssignable.list
+
+`dynamicIpPools.dynamicPoolsAssignable.list`
+
+List assignable domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPoolsAssignable.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount_id` | `string` | No | If provided, queries domains belonging to the subaccount. Must be a valid account ID |
+| `domain` | `string` | No | Regex search term to query a domain by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## dynamicPoolsEnroll.create
+
+`dynamicIpPools.dynamicPoolsEnroll.create`
+
+Enroll all account domains.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.dynamicPoolsEnroll.create({ include_subaccounts: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_subaccounts` | `boolean` | Yes | If true, domains belonging to subaccounts will also be enrolled in Dynamic IP Pools |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## enrollAll
+
+`dynamicIpPools.enrollAll`
+
+Initialize/set IPs for all pools.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.enrollAll({ good_reputation: 'mailgun-good', poor_reputation: 'mailgun-degraded', new_senders: 'mailgun-new' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `good_reputation` | `string` | Yes | IP(s) to include in the good_reputation pool |
+| `poor_reputation` | `string` | Yes | IP(s) to include in the poor_reputation pool |
+| `new_senders` | `string` | Yes | IP(s) to include in the new_senders pool |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## history.list
+
+`dynamicIpPools.history.list`
+
+List account history.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.dynamicIpPools.history.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | The maximum number of events to return |
+| `include_subaccounts` | `boolean` | No | If true, includes events from all subaccounts in addition to events from the parent account |
+| `domain` | `string` | No | Filter events by domain name |
+| `before` | `string` | No | Filter events emitted before a given timestamp (Format: Mon, 02 Jan 2006 15:04:05 MST) |
+| `after` | `string` | No | Filter events emitted after a given timestamp (Format: Mon, 02 Jan 2006 15:04:05 MST) |
+| `moved_to` | `string` | No | Filter events by which Dynamic Pool a domain was moved to (ex. dynamic_good, dynamic_poor, etc.) |
+| `moved_from` | `string` | No | Filter events by which Dynamic Pool a domain was moved from (ex. dynamic_good, dynamic_poor, etc.) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total_items` | `number \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  owning_account_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  domain_id?: string | null,
+  domain_name?: string | null,
+  new_band?: string | null,
+  prev_band?: string | null,
+  reason?: string | null,
+  bounce_rate?: number | null | null,
+  complaint_rate?: number | null | null,
+  processed_count?: number | null | null,
+  initiated_by?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  Next?: string | null,
+  Previous?: string | null,
+  First?: string | null,
+  Last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

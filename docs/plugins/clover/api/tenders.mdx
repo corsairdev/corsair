@@ -1,0 +1,208 @@
+---
+title: "Clover API: Tenders"
+sidebarTitle: "Tenders"
+description: "Clover API reference for Tenders: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tenders.create`
+
+Adds a new tender. Clover POST /v3/merchants/&#123;mId&#125;/tenders.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.tenders.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', label: 'northwind-label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `id` | `string` | No | Unique identifier. |
+| `editable` | `boolean` | No | If this merchant tender is editable. |
+| `labelKey` | `string` | No | Label Key. |
+| `label` | `string` | Yes | Label Key. |
+| `opensCashDrawer` | `boolean` | No | Indicates that tender is opening the cash drawer. |
+| `supportsTipping` | `boolean` | No | Allow tipping on payment from tender. |
+| `enabled` | `boolean` | No | Indicates that merchant tender is enabled. |
+| `visible` | `boolean` | No | Indicates that merchant tender is visible. |
+| `instructions` | `string` | No | Instructions for how to process tender. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `editable` | `boolean \| null` | No | If this merchant tender is editable. |
+| `labelKey` | `string \| null` | No | Label Key. |
+| `label` | `string \| null` | No | Label Key. |
+| `opensCashDrawer` | `boolean \| null` | No | Indicates that tender is opening the cash drawer. |
+| `supportsTipping` | `boolean \| null` | No | Allow tipping on payment from tender. |
+| `enabled` | `boolean \| null` | No | Indicates that merchant tender is enabled. |
+| `visible` | `boolean \| null` | No | Indicates that merchant tender is visible. |
+| `instructions` | `string \| null` | No | Instructions for how to process tender. |
+
+
+
+---
+
+## delete
+
+`tenders.delete`
+
+Deletes an existing tender. Clover DELETE /v3/merchants/&#123;mId&#125;/tenders/&#123;tenderId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.tenders.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', tenderId: '77baa880-8511-5aa5-9a1a-c44d90d3d63f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `tenderId` | `string` | Yes | Tender Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tenders.get`
+
+Get a single merchant tender. Clover GET /v3/merchants/&#123;mId&#125;/tenders/&#123;tenderId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.tenders.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', tenderId: '77baa880-8511-5aa5-9a1a-c44d90d3d63f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `tenderId` | `string` | Yes | Tender Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Merchant unique identifier. |
+| `editable` | `boolean \| null` | No | Indicates whether the merchant tender type is editable. Values: True False |
+| `labelKey` | `string \| null` | No | Label Key. |
+| `label` | `string \| null` | No | Label Key. |
+| `opensCashDrawer` | `boolean \| null` | No | Indicates that tender is opening the cash drawer. |
+| `supportsTipping` | `boolean \| null` | No | Allow tipping on payment from tender. |
+| `enabled` | `boolean \| null` | No | Indicates that merchant tender is enabled. |
+| `visible` | `boolean \| null` | No | Indicates that merchant tender is visible. |
+| `instructions` | `string \| null` | No | Instructions for how to process tender. |
+
+
+
+---
+
+## list
+
+`tenders.list`
+
+Get all tenders for a merchant. Clover GET /v3/merchants/&#123;mId&#125;/tenders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.tenders.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, visible, merchantId, instruction, systemTenderId, label, id, labelKey, opensCashDrawer, deletedTime, enabled] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the merchant tender. |
+| `editable` | `boolean \| null` | No | Indicates whether merchant tender is editable. |
+| `labelKey` | `string \| null` | No | Internal name of the payment tender, for example: label_key value is com.clover.tender.check. |
+| `label` | `string \| null` | No | Payment tender name that displays to the merchant and customer. |
+| `opensCashDrawer` | `boolean \| null` | No | Indicates whether the Open Cash Drawer option is selected for the cash tender. Values: True - When the Open Cash Drawer option is selected, all the cash drawers associated with a device hub or connected printer are opened. False - Open Cash drawer option is not selected. |
+| `supportsTipping` | `boolean \| null` | No | Indicates whether tipping is allowed using the selected tender. |
+| `enabled` | `boolean \| null` | No | Indicates whether tenders stored at the merchant level or custom merchant tenders are enabled. **Note:** Merchant can also create custom tenders that are not referenced with the system_tender, such as credit, debit, and cash. |
+| `visible` | `boolean \| null` | No | Indicates whether the merchant tender is visible. |
+| `instructions` | `string \| null` | No | Instructions for how to process tender. |
+
+
+
+---
+
+## update
+
+`tenders.update`
+
+Updates an existing tender. Clover POST /v3/merchants/&#123;mId&#125;/tenders/&#123;tenderId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.tenders.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', tenderId: '77baa880-8511-5aa5-9a1a-c44d90d3d63f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `tenderId` | `string` | Yes | Tender Id |
+| `id` | `string` | No | Unique identifier. |
+| `editable` | `boolean` | No | If this merchant tender is editable. |
+| `labelKey` | `string` | No | Label Key. |
+| `label` | `string` | No | Label Key. |
+| `opensCashDrawer` | `boolean` | No | Indicates that tender is opening the cash drawer. |
+| `supportsTipping` | `boolean` | No | Allow tipping on payment from tender. |
+| `enabled` | `boolean` | No | Indicates that merchant tender is enabled. |
+| `visible` | `boolean` | No | Indicates that merchant tender is visible. |
+| `instructions` | `string` | No | Instructions for how to process tender. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

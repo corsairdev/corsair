@@ -1,0 +1,360 @@
+---
+title: "Cal.com webhooks: Routing"
+sidebarTitle: "Routing"
+description: "Cal.com webhooks for Routing: 4 events with payload and response types."
+---
+
+<Info>
+Part of the [Cal.com webhooks reference](/plugins/cal/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Form Submitted
+
+`routing.formSubmitted`
+
+A routing form was submitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `FORM_SUBMITTED` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  formId?: string | null,
+  formName?: string | null,
+  teamId?: any | null,
+  responses?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: FORM_SUBMITTED,
+  createdAt: string,
+  payload: {
+    formId?: string | null,
+    formName?: string | null,
+    teamId?: any | null,
+    responses?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        routing: {
+            formSubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form Submitted No Event
+
+`routing.formSubmittedNoEvent`
+
+A routing form was submitted and no booking followed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `FORM_SUBMITTED_NO_EVENT` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  formId?: string | null,
+  formName?: string | null,
+  teamId?: any | null,
+  redirect?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  responseId?: number | null,
+  responses?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: FORM_SUBMITTED_NO_EVENT,
+  createdAt: string,
+  payload: {
+    formId?: string | null,
+    formName?: string | null,
+    teamId?: any | null,
+    redirect?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    responseId?: number | null,
+    responses?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        routing: {
+            formSubmittedNoEvent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Routing Form Fallback Hit
+
+`routing.routingFormFallbackHit`
+
+A routing form response matched no route and took the fallback.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `ROUTING_FORM_FALLBACK_HIT` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  formId?: string | null,
+  formName?: string | null,
+  teamId?: any | null,
+  responseId?: number | null,
+  fallbackAction?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  responses?: {
+  } | null,
+  platformOAuthClientId?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: ROUTING_FORM_FALLBACK_HIT,
+  createdAt: string,
+  payload: {
+    formId?: string | null,
+    formName?: string | null,
+    teamId?: any | null,
+    responseId?: number | null,
+    fallbackAction?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    responses?: {
+    } | null,
+    platformOAuthClientId?: any | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        routing: {
+            routingFormFallbackHit: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Wrong Assignment Report
+
+`routing.wrongAssignmentReport`
+
+Someone reported that a booking went to the wrong host.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `WRONG_ASSIGNMENT_REPORT` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  booking?: {
+    uid?: string | null,
+    id?: number | null,
+    title?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    status?: string | null,
+    eventType?: {
+      id?: number | null,
+      title?: string | null,
+      slug?: string | null,
+      teamId?: number | null
+    } | null
+  } | null,
+  report?: {
+    reportedBy?: {
+      id?: number | null,
+      email?: string | null,
+      name?: string | null
+    } | null,
+    routingReason?: string | null,
+    guest?: string | null,
+    host?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    correctAssignee?: string | null,
+    additionalNotes?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: WRONG_ASSIGNMENT_REPORT,
+  createdAt: string,
+  payload: {
+    booking?: {
+      uid?: string | null,
+      id?: number | null,
+      title?: string | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      status?: string | null,
+      eventType?: {
+        id?: number | null,
+        title?: string | null,
+        slug?: string | null,
+        teamId?: number | null
+      } | null
+    } | null,
+    report?: {
+      reportedBy?: {
+        id?: number | null,
+        email?: string | null,
+        name?: string | null
+      } | null,
+      routingReason?: string | null,
+      guest?: string | null,
+      host?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      correctAssignee?: string | null,
+      additionalNotes?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        routing: {
+            wrongAssignmentReport: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

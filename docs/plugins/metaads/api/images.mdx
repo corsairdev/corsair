@@ -1,0 +1,194 @@
+---
+title: "Meta Ads API: Images"
+sidebarTitle: "Images"
+description: "Meta Ads API reference for Images: 3 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`images.delete`
+
+Dissociate an unused image from an ad account library
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.images.delete({ accountId: '1234567890', hash: '0123456789abcdef0123456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `hash` | `string` | Yes | — |
+| `imageId` | `string` | No | — |
+
+Only images not currently used by an ad creative can be deleted from the account library.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`images.list`
+
+List images stored in an ad account library
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.images.list({ accountId: '1234567890', name: 'campaign image' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `hashes` | `string[]` | No | — |
+| `minHeight` | `number` | No | — |
+| `minWidth` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+| `summary` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hash: string,
+  id?: string,
+  account_id?: string,
+  created_time?: string,
+  creatives?: string[],
+  height?: number,
+  name?: string,
+  original_height?: number,
+  original_width?: number,
+  permalink_url?: string,
+  status?: ACTIVE | INTERNAL | DELETED | string,
+  updated_time?: string,
+  url?: string,
+  url_128?: string,
+  width?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload a base64 image or copy an image into an ad account library
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.images.upload({ accountId: '1234567890', bytes: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/jN8AAAAASUVORK5CYII=' });
+```
+
+**Input:** `object`
+
+Accepts base64 bytes or copies an image by source account and hash. The adapter removes upload form data from propagated core errors.
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  accountId: string,
+  bytes: string
+} | {
+  accountId: string,
+  copyFrom: {
+    sourceAccountId: string,
+    hash: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+Record<string, {
+  hash: string,
+  url?: string,
+  url_128?: string,
+  url_256?: string,
+  url_256_height?: number,
+  url_256_width?: number,
+  height?: number,
+  width?: number,
+  name?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

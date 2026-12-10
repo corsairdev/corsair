@@ -1,0 +1,3288 @@
+{
+  "id": "seranking",
+  "displayName": "SE Ranking",
+  "description": "Analyze backlinks, domains, keywords, Google SERPs, website audits and AI search visibility through the SE Ranking Data API.",
+  "npmPackageName": "@corsair-dev/seranking",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 65,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "seranking.api.account.getSubscription",
+      "shortPath": "account.getSubscription",
+      "description": "Returns information about your current subscription and the remaining API balance for the authenticated API key. Cost: 0 credits. Live (2026-12-08) the expiry field is spelled expiraton_date; the reference spells it expiration_date, so both are declared.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription_info",
+            "optional": true,
+            "type": "{ status?: string | null, start_date?: string | null, expiraton_date?: string | null, expiration_date?: string | null, units_limit?: number | null, units_left?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.aiSearch.discoverBrands",
+      "shortPath": "aiSearch.discoverBrands",
+      "description": "Identifies the brand name associated with the specified target domain. This utility endpoint is useful for programmatically finding a brand before using it in other queries. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "base_domain | domain | url",
+            "description": "Scope of analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "brands",
+            "optional": true,
+            "type": "any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.aiSearch.getLeaderboard",
+      "shortPath": "aiSearch.getLeaderboard",
+      "description": "Compares a primary domain against up to 10 competitors across multiple LLM engines and returns a share of voice leaderboard showing which domains have the highest AI search visibility. The leaderboard is calculated based on both brand and link presence across the selected engines. Cost: 7,500 credits per request (flat).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "primary",
+            "optional": false,
+            "type": "{ target: string, brand?: string }",
+            "description": "The domain to rank, and its brand name."
+          },
+          {
+            "key": "competitors",
+            "optional": false,
+            "type": "{ target: string, brand?: string }[]",
+            "description": "Competitors to compare, 1 to 10."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "base_domain | domain | url",
+            "description": "base_domain (the default) aggregates subdomains; domain is the exact host; url the exact URL."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional database (e.g., us)."
+          },
+          {
+            "key": "engines",
+            "optional": false,
+            "type": "string[]",
+            "description": "LLM engines to query (ai-overview, chatgpt, gemini, ai-mode)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, { chatgpt?: { brand_presence?: any | null, link_presence?: any | null } | null, ai-overview?: { brand_presence?: any | null, link_presence?: any | null } | null }> | null"
+          },
+          {
+            "key": "request_metadata",
+            "optional": true,
+            "type": "{ engines?: any[] | null, competitors?: any[] | null, source?: any | null, primary?: any | null } | null"
+          },
+          {
+            "key": "leaderboard",
+            "optional": true,
+            "type": "{ rank?: any | null, link_presence?: any | null, share_of_voice?: any | null, is_primary_target?: any | null, brand_presence?: any | null, domain?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.aiSearch.getOverview",
+      "shortPath": "aiSearch.getOverview",
+      "description": "Retrieves a high-level overview of a domain's brand presence in an LLM, including historical trends over time and other metrics like link presence, average position, and AI traffic. Cost: 800 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": false,
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode)."
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for the United States results). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "base_domain | domain | url",
+            "description": "Scope of analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain."
+          },
+          {
+            "key": "brand",
+            "optional": true,
+            "type": "string",
+            "description": "Brand to filter the brand presence analysis (e.g., SE Ranking)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ brand_presence?: { current?: any | null, previous?: any | null, change_absolute?: any | null, change_percent?: any | null } | null, link_presence?: { current?: any | null, previous?: any | null, change_absolute?: any | null, change_percent?: any | null } | null, average_position?: { current?: any | null, previous?: any | null, change_absolute?: any | null, change_percent?: any | null } | null, ai_opportunity_traffic?: { current?: any | null, previous?: any | null, change_absolute?: any | null, change_percent?: any | null } | null } | null"
+          },
+          {
+            "key": "time_series",
+            "optional": true,
+            "type": "{ overall_traffic?: { date?: any | null, value?: any | null }[] | null, organic_traffic?: { date?: any | null, value?: any | null }[] | null, ai_traffic?: { date?: any | null, value?: any | null }[] | null, link_presence?: { date?: any | null, value?: any | null }[] | null, average_position?: { date?: any | null, value?: any | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.aiSearch.listPromptsByBrand",
+      "shortPath": "aiSearch.listPromptsByBrand",
+      "description": "Retrieves a paginated list of prompts where the specified brand name is mentioned in LLM results. Cost: 200 credits per returned prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": false,
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode)."
+          },
+          {
+            "key": "brand",
+            "optional": false,
+            "type": "string",
+            "description": "Brand name to search for in LLM snippets."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort the results by: volume, type, snippet_length. Defaults to volume."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort order for the results: asc – for ascending; desc – for descending. Defaults to desc."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of prompts to return per page (max 1000). Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the paginated list. Defaults to 0."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ multi_keyword_included?: string, multi_keyword_excluded?: string }",
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "{ prompt?: any | null, volume?: any | null, type?: any | null, answer?: { text?: any | null, links?: any[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.aiSearch.listPromptsByTarget",
+      "shortPath": "aiSearch.listPromptsByTarget",
+      "description": "Retrieves a paginated list of prompts where the specified domain, subdomain, or URL appears in LLM results. Cost: 200 credits per returned prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engine",
+            "optional": false,
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode)."
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "base_domain | domain | url",
+            "description": "Scope of the analysis: base_domain – aggregate by registrable domain, includes all subdomains; domain – exact host only, no subdomain aggregation; url – exact URL including path and query. Defaults to base_domain."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort the results by: volume, type, snippet_length. Defaults to volume."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort order for the results: asc – for ascending; desc – for descending. Defaults to desc."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of prompts to return per page (max 1000). Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the paginated list. Defaults to 0."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ multi_keyword_included?: string, multi_keyword_excluded?: string }",
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "{ prompt?: any | null, volume?: any | null, type?: any | null, answer?: { text?: any | null, links?: any[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.create",
+      "shortPath": "audits.create",
+      "description": "Launches a standard audit that crawls the HTML of a website, for most static and server-side rendered sites. For a site that renders its content with JavaScript (a single-page application), use audits.createAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Returns the audit id; poll audits.getStatus, then read audits.getReport. The settings login, password and report_emails are left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain to be audited (e.g., domain.com)."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Custom title for the audit report, up to 300 characters. Defaults to the domain."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ source_site?: number, source_sitemap?: number, source_subdomain?: number, source_file?: number, check_robots?: number, ignore_noindex?: number, ignore_nofollow?: number, ignore_params?: number, custom_params?: string, user_agent?: number, max_pages?: number, max_depth?: number, max_req?: number, max_redirects?: number, max_size?: number, min_title_len?: number, max_title_len?: number, min_description_len?: number, max_description_len?: number, min_words?: number, max_h1_len?: number, max_h2_len?: number, allow?: string, disallow?: string, hide?: string, send_report?: number }",
+            "description": "Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.createAdvanced",
+      "shortPath": "audits.createAdvanced",
+      "description": "Launches an advanced audit that renders JavaScript before analyzing each page, for single-page applications and sites that load content dynamically. Cost: 20 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Takes the same body as audits.create.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain to be audited (e.g., domain.com)."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Custom title for the audit report, up to 300 characters. Defaults to the domain."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ source_site?: number, source_sitemap?: number, source_subdomain?: number, source_file?: number, check_robots?: number, ignore_noindex?: number, ignore_nofollow?: number, ignore_params?: number, custom_params?: string, user_agent?: number, max_pages?: number, max_depth?: number, max_req?: number, max_redirects?: number, max_size?: number, min_title_len?: number, max_title_len?: number, min_description_len?: number, max_description_len?: number, min_words?: number, max_h1_len?: number, max_h2_len?: number, allow?: string, disallow?: string, hide?: string, send_report?: number }",
+            "description": "Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.delete",
+      "shortPath": "audits.delete",
+      "description": "Permanently deletes a specified website audit report and all of its associated data. This action can't be undone. Cost: 0 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "seranking.api.audits.getHistory",
+      "shortPath": "audits.getHistory",
+      "description": "Retrieves a historical snapshot of a specific audit run, providing the full context of that audit, including the settings used, domain data at the time, and a summary of all issues found. Cost: 0 credits. settings.password (the audited site's HTTP-auth password, when one was set in SE Ranking's app) comes back as [REDACTED].",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit."
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Specific date of the historical audit to retrieve (YYYY-MM-DD)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_time",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "domain_data",
+            "optional": true,
+            "type": "{ dt?: any | null, domain?: any | null, backlinks?: any | null, index_google?: any | null } | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ source_site?: any | null, source_sitemap?: any | null, max_pages?: any | null, max_depth?: any | null } | null"
+          },
+          {
+            "key": "pages_data",
+            "optional": true,
+            "type": "{ css3xx?: any | null, css_big?: any | null, h1_long?: any | null, http4xx?: any | null, title_duplicate?: any | null, description_duplicate?: any | null } | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ total_pages?: any | null, total_warnings?: any | null, total_errors?: any | null, total_passed?: any | null } | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.getPageIssues",
+      "shortPath": "audits.getPageIssues",
+      "description": "Retrieves a detailed list of all issues (errors, warnings, and notices) found on a single, specific page within an audit. The response also includes the full page_data object for the complete context. Cost: 0 credits. Pass url_id or url.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit."
+          },
+          {
+            "key": "url_id",
+            "optional": true,
+            "type": "number",
+            "description": "Unique identifier of the page obtained from the Get all crawled pages endpoint. Required if url is not provided."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Full page URL. Required if url_id is not provided."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "page_data",
+            "optional": true,
+            "type": "{ h1?: any | null, h2?: any | null, js?: any | null, css?: any | null, doc?: any | null, img?: any | null, lang?: any | null, cache?: any | null, chars?: any | null, title?: any | null, words?: any | null, ext_js?: any | null, h1_len?: any | null, h2_len?: any | null, robots?: any | null, ext_doc?: any | null, h1_hash?: any | null, inlinks?: any | null, js_size?: any | null, css_size?: any | null, encoding?: any | null, h1_count?: any | null, h2_count?: any | null, h3_count?: any | null, h4_count?: any | null, img_size?: any | null, refpages?: any | null, canonical?: any | null, title_len?: any | null, html_ratio?: any | null, time_check?: any | null, title_hash?: any | null, description?: any | null, total_links?: any | null, errors_count?: any | null, issues_count?: any | null, num_keywords?: any | null, notices_count?: any | null, redirect_count?: any | null, redirect_links?: any | null, warnings_count?: any | null, description_len?: any | null, description_hash?: any | null, traffic_forecast?: any | null, last_modified?: any | null } | null"
+          },
+          {
+            "key": "issues",
+            "optional": true,
+            "type": "{ code?: any | null, type?: any | null, group?: any | null, snippet?: { type?: any | null, value?: any | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.getReport",
+      "shortPath": "audits.getReport",
+      "description": "Retrieves the full, detailed report for a completed website audit. The report includes the site's overall health score, domain properties, and a section-by-section breakdown of all checks performed, categorized by issue type (errors, warnings, notices). Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit for which to retrieve the report."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_warnings",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_errors",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_passed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_notices",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "is_finished",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "domain_props",
+            "optional": true,
+            "type": "{ dt?: any | null, domain?: any | null, domains?: any | null, expdate?: any | null, updated?: any | null, backlinks?: any | null, index_bing?: any | null, all_checked?: any | null, index_yahoo?: any | null, index_google?: any | null } | null"
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "{ uid?: any | null, name?: any | null, props?: { no_https?: { code?: any | null, status?: any | null, name?: any | null, value?: any | null } | null, mixed_content?: { code?: any | null, status?: any | null, name?: any | null, value?: any | null } | null, http4xx?: { code?: any | null, status?: any | null, name?: any | null, value?: any | null } | null, blocked_by_noindex?: { code?: any | null, status?: any | null, name?: any | null, value?: any | null } | null } | null }[] | null"
+          },
+          {
+            "key": "score_percent",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "audit_time",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.getStatus",
+      "shortPath": "audits.getStatus",
+      "description": "Checks the real-time status of a specific website audit, whether it's queued, currently processing, or already finished. This is useful for monitoring the progress of a crawl before fetching the full report. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit to check."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_warnings",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_errors",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "total_passed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "audit_time",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.list",
+      "shortPath": "audits.list",
+      "description": "Retrieves a list of all website audits associated with your account, providing key details and statistics for each. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of audits to return in the list. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position (offset) for the list of audits. Defaults to 0."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Filters the list by a search term matching the audit's title or URL."
+          },
+          {
+            "key": "date_start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for filtering audits (YYYY-MM-DD)."
+          },
+          {
+            "key": "date_end",
+            "optional": true,
+            "type": "string",
+            "description": "End date for filtering audits (YYYY-MM-DD)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: any | null, group_id?: any | null, url?: any | null, title?: any | null, has_project?: any | null, site_id?: any | null, last_update?: any | null, status?: any | null, error?: any | null, error_params?: any | null, stats?: { score?: any | null, errors?: any | null, warnings?: any | null, notices?: any | null, crawled?: any | null } | null, prev_stats?: any | null, version?: any | null, owner_account_id?: any | null, is_new?: any | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.listIssuePages",
+      "shortPath": "audits.listIssuePages",
+      "description": "Retrieves a paginated list of all URLs affected by a specific issue within a given audit. You can identify the code for an issue by first fetching the main audit report. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit report."
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "Unique code for the issue (e.g., title_duplicate). Audit Issue Codes for the full list of valid codes."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of URLs to return in the list. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position (offset) for the list of URLs. Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_urls",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "urls_type",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.listLinks",
+      "shortPath": "audits.listLinks",
+      "description": "Returns a paginated list of every hyperlink (e.g., in <a> tags, canonicals) discovered across the entire site during the audit. It allows for a complete analysis of all internal and outbound links. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit."
+          },
+          {
+            "key": "page_type",
+            "optional": true,
+            "type": "string",
+            "description": "Filters links by type. Possible values: internal, external, all. Defaults to all."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of links to return in the list."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the list of links."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ url?: any | null, id?: any | null, status?: any | null, type?: any | null, source_url?: any | null, source_noindex?: any | null, nofollow?: any | null, alt?: any | null, anchor_type?: any | null, anchor?: any | null, title?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.listPages",
+      "shortPath": "audits.listPages",
+      "description": "Returns a paginated list of all URLs found during an audit, providing a complete sitemap as discovered by the crawler. This includes pages with and without detected issues. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit report."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of pages to return in the list. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the list of pages. Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id?: any | null, url?: any | null, url_len?: any | null, type?: any | null, url_protocol?: any | null, sitemap?: any | null, status?: any | null, size?: any | null, depth?: any | null, noindex?: any | null, first_ms?: any | null, load_ms?: any | null, robots?: any | null, nofollow?: any | null, xrobots?: any | null, title_len?: any | null, description_len?: any | null, chars?: any | null, h1_len?: any | null, h2_len?: any | null, html_ratio?: any | null, blocked_robots?: any | null, img?: any | null, hreflang?: any | null, hreflang_link?: any | null, refresh_time?: any | null, meta_refresh?: any | null, redirect_url?: any | null, canonical_url?: any | null, single_h1?: any | null, single_h2?: any | null, h3_count?: any | null, h4_count?: any | null, h5_count?: any | null, h6_count?: any | null, words_count?: any | null, total_links?: any | null, mixed_count?: any | null, mixed?: any | null, last_modified?: any | null, content_hash?: any | null, title?: any | null, description?: any | null, h1?: any | null, h2?: any | null, issues?: any | null, errors?: any | null, warnings?: any | null, notices?: any | null, refpages?: any | null, inlinks?: any | null, inlinks_nofollow?: any | null, inlinks_follow?: any | null, redirect_links?: any | null, redirect_count?: any | null, img_size?: any | null, css_size?: any | null, js_size?: any | null, outlinks_external?: any | null, outlinks_internal?: any | null, title_duplicate?: any | null, description_duplicate?: any | null, h1_duplicate?: any | null, amp?: any | null, indexable?: any | null, indexable_status?: any | null, traffic_forecast?: any | null, num_keywords?: any | null, recheck_status?: any | null, time_check?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.audits.recheck",
+      "shortPath": "audits.recheck",
+      "description": "Launches a new standard crawl (HTML only) of an existing audit with the settings of its first run, to track changes and confirm that issues are fixed. For JavaScript rendering, use audits.recheckAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "The audit to crawl again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "seranking.api.audits.recheckAdvanced",
+      "shortPath": "audits.recheckAdvanced",
+      "description": "Launches a new advanced crawl with JavaScript rendering for an existing audit. Cost: 20 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "The audit to crawl again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "seranking.api.audits.updateTitle",
+      "shortPath": "audits.updateTitle",
+      "description": "Changes the title of an existing website audit report. Cost: 0 credits.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audit_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique identifier of the audit to update."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The new title, up to 300 characters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.count",
+      "shortPath": "backlinks.count",
+      "description": "Returns the total number of backlinks for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ target?: any | null, backlinks?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.countReferringDomains",
+      "shortPath": "backlinks.countReferringDomains",
+      "description": "Returns the number of unique domains linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ target?: any | null, refdomains?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.countReferringIps",
+      "shortPath": "backlinks.countReferringIps",
+      "description": "Returns the number of unique IPs linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ target?: any | null, ips?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.countReferringSubnets",
+      "shortPath": "backlinks.countReferringSubnets",
+      "description": "Returns the number of unique subnets (C-blocks) linking to a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 2 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ target?: any | null, subnets?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.export",
+      "shortPath": "backlinks.export",
+      "description": "Exports information about all backlinks pointing to a target. Due to the potentially large data volume, this endpoint works asynchronously and returns the complete dataset as a downloadable .csv.gz file once processing is complete. Cost: 1 credit per backlink. The answer is {task_status, task_id}; backlinks.getExportStatus returns download_file once the export is done.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "download_file",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getAuthority",
+      "shortPath": "backlinks.getAuthority",
+      "description": "Returns the InLink Rank (Page Authority) and Domain InLink Rank (Domain Authority) for a target. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ url?: any | null, inlink_rank?: any | null, domain_inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getCumulativeHistory",
+      "shortPath": "backlinks.getCumulativeHistory",
+      "description": "Returns the number of live backlinks for each day within the given date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backlinks_count",
+            "optional": true,
+            "type": "{ date?: any | null, backlinks?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getDomainAuthority",
+      "shortPath": "backlinks.getDomainAuthority",
+      "description": "Returns the Domain InLink Rank value of the target page's root domain. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ url?: any | null, domain_inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getDomainAuthorityDistribution",
+      "shortPath": "backlinks.getDomainAuthorityDistribution",
+      "description": "Returns the distribution of Domain InLink Rank values for domains that link to a target. This endpoint doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "histogramMode",
+            "optional": true,
+            "type": "string",
+            "description": "Mode of aggregation: domain – counts base domains per Domain InLink Rank; host – counts hosts per Domain InLink Rank. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "histogram",
+            "optional": true,
+            "type": "{ domain_inlink_rank?: any | null, refdomains?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getDomainAuthorityHistory",
+      "shortPath": "backlinks.getDomainAuthorityHistory",
+      "description": "Returns historical Domain InLink Rank values for a target. Results are returned for all dates in the requested range based on the selected granularity. This endpoint doesn't support batching. Only a single target can be specified per request. Cost: 4 credits per target + 1 credit per date point returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). The PLD is extracted automatically."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD, inclusive). Defaults to now − 1 month."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD, inclusive). Defaults to now."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "string",
+            "description": "Granularity at which data is returned (by_day, by_week, or by_month). Defaults to by_day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ranks",
+            "optional": true,
+            "type": "{ date?: any | null, domain_inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getExportStatus",
+      "shortPath": "backlinks.getExportStatus",
+      "description": "Poll a backlink export queued with backlinks.export. Once task_status is complete, download_file is the .csv.gz link. Polls count against the rate limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string",
+            "description": "The task_id returned by backlinks.export."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "task_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "download_file",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getHistoryCounts",
+      "shortPath": "backlinks.getHistoryCounts",
+      "description": "Returns the daily count of newly found or lost backlinks for a specified target with the given date range. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "new_lost_type",
+            "optional": true,
+            "type": "string",
+            "description": "Backlink status filter: new – counts newly found backlinks; lost – returns backlinks tagged as lost. If empty, both are returned."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today."
+          },
+          {
+            "key": "link_type",
+            "optional": true,
+            "type": "string",
+            "description": "Type of backlink: href – returns standard hyperlinks; redirect – returns redirect links. If empty, all types are counted."
+          },
+          {
+            "key": "anchor_type",
+            "optional": true,
+            "type": "string",
+            "description": "Anchor type: text – returns text links; image – returns image links (if the anchor contains both text and an image, it is classified as image); undefined – returns undefined links. If empty, all types are returned."
+          },
+          {
+            "key": "dofollow",
+            "optional": true,
+            "type": "string",
+            "description": "Follow status (dofollow, nofollow, undefined). If empty, all statuses are counted."
+          },
+          {
+            "key": "url_from",
+            "optional": true,
+            "type": "string",
+            "description": "Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_lost_backlinks_count",
+            "optional": true,
+            "type": "{ date?: any | null, new?: any | null, lost?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getMetrics",
+      "shortPath": "backlinks.getMetrics",
+      "description": "Returns key statistics for a target, including the number of backlinks and referring domains. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 10 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ target?: any | null, backlinks?: any | null, refdomains?: any | null, subnets?: any | null, ips?: any | null, nofollow_backlinks?: any | null, dofollow_backlinks?: any | null, edu_backlinks?: any | null, gov_backlinks?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getPageAuthority",
+      "shortPath": "backlinks.getPageAuthority",
+      "description": "Returns the InLink Rank value for a target URL. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 5 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ url?: any | null, inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getPageAuthorityHistory",
+      "shortPath": "backlinks.getPageAuthorityHistory",
+      "description": "Returns historical InLink Rank values for a page. This endpoint doesn't support batching. Only a single target can be specified per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html)."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to now – 1 month."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to now."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "string",
+            "description": "Granularity at which data is returned (by_day, by_week, or by_month). Aggregation uses the latest value within the aggregated range. Defaults to by_day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ranks",
+            "optional": true,
+            "type": "{ date?: any | null, inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getReferringDomainHistoryCounts",
+      "shortPath": "backlinks.getReferringDomainHistoryCounts",
+      "description": "Returns the number of referring domains with at least one backlink newly found or lost in the given date range for a target. The data is broken down by day. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 10 credits per target + 1 credit per date point returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "new_lost_type",
+            "optional": true,
+            "type": "string",
+            "description": "Refdomain status filter: new – returns referring domains from which at least one backlink was newly found; lost – returns referring domains from which at least one backlink was lost. If empty, both are returned."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_lost_refdomains_count",
+            "optional": true,
+            "type": "{ date?: any | null, new?: any | null, lost?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.getSummary",
+      "shortPath": "backlinks.getSummary",
+      "description": "Returns extended statistics for a target, including the number of backlinks, referring domains, subnets, IPs, top anchors, top TLDs, and more. Takes up to 100 targets in one call: pass target as a list, sent as repeated target= query parameters. Cost: 100 credits per target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ target?: any | null, backlinks?: any | null, refdomains?: any | null, subnets?: any | null, ips?: any | null, nofollow_backlinks?: any | null, dofollow_backlinks?: any | null, edu_backlinks?: any | null, gov_backlinks?: any | null, inlink_rank?: any | null, domain_inlink_rank?: any | null, from_home_page_backlinks?: any | null, dofollow_from_home_page_backlinks?: any | null, text_backlinks?: any | null, dofollow_refdomains?: any | null, from_home_page_refdomains?: any | null, edu_refdomains?: any | null, gov_refdomains?: any | null, anchors?: any | null, dofollow_anchors?: any | null, pages_with_backlinks?: any | null, top_anchors_by_backlinks?: { anchor?: any | null, backlinks?: any | null }[] | null, top_anchors_by_refdomains?: { anchor?: any | null, refdomains?: any | null }[] | null, top_pages_by_backlinks?: { url?: any | null, backlinks?: any | null }[] | null, top_pages_by_refdomains?: { url?: any | null, refdomains?: any | null }[] | null, top_tlds?: { tld?: any | null, count?: any | null }[] | null, top_countries?: { country?: any | null, count?: any | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.list",
+      "shortPath": "backlinks.list",
+      "description": "Returns information about backlinks pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per backlink.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          },
+          {
+            "key": "per_domain",
+            "optional": true,
+            "type": "number",
+            "description": "Number of backlinks to return per referring domain. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: date_found – returns the most recent backlinks first; domain_inlink_rank – returns backlinks with the highest Domain InLink Rank first; inlink_rank – returns backlinks with the highest InLink Rank first. Defaults to date_found."
+          },
+          {
+            "key": "inlink_rank_from",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum InLink Rank. Returns backlinks ≥ this value. Must be within the range: [0, 100]. Defaults to 0."
+          },
+          {
+            "key": "inlink_rank_to",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum InLink Rank. Returns backlinks ≤ this value. Must be within the range: [0, 100]. Defaults to 100."
+          },
+          {
+            "key": "domain_inlink_rank_from",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum Domain InLink Rank. Returns backlinks ≥ this value. Must be within the range: [0, 100]. Defaults to 0."
+          },
+          {
+            "key": "domain_inlink_rank_to",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum Domain InLink Rank. Returns backlinks ≤ this value. Must be within the range: [0, 100]. Defaults to 100."
+          },
+          {
+            "key": "url_from_filter",
+            "optional": true,
+            "type": "string",
+            "description": "Text filter for referring page URL (e.g., seo-software). Maximum 2063 ASCII symbols."
+          },
+          {
+            "key": "url_from_filter_mode",
+            "optional": true,
+            "type": "contains | does_not_contain",
+            "description": "Filter mode: contains – returns backlinks where url_from contains url_from_filter text; does_not_contain – returns backlinks where url_from doesn't contain url_from_filter text. Ignored if url_from_filter parameter is not set. Defaults to contains."
+          },
+          {
+            "key": "url_to_filter",
+            "optional": true,
+            "type": "string",
+            "description": "Text filter for destination URL (e.g., seranking.com/blog/). Maximum 2063 ASCII symbols."
+          },
+          {
+            "key": "url_to_filter_mode",
+            "optional": true,
+            "type": "contains | does_not_contain",
+            "description": "Filter mode: contains – returns backlinks where url_to contains url_to_filter text; does_not_contain – returns backlinks where url_to doesn't contain url_to_filter text. Ignored if url_to_filter parameter is not set. Defaults to contains."
+          },
+          {
+            "key": "anchor_filter",
+            "optional": true,
+            "type": "string",
+            "description": "Text filter for link anchor (e.g., seo). Maximum 2063 ASCII symbols."
+          },
+          {
+            "key": "anchor_filter_mode",
+            "optional": true,
+            "type": "contains | does_not_contain",
+            "description": "Filter mode: contains – returns backlinks where anchor contains anchor_filter text; does_not_contain – returns backlinks where anchor doesn't contain anchor_filter text. Ignored if anchor_filter parameter is not set. Defaults to contains."
+          },
+          {
+            "key": "nofollow_filter",
+            "optional": true,
+            "type": "nofollow_only | dofollow_only",
+            "description": "Filter mode: nofollow_only – returns only backlinks classified as nofollow; dofollow_only – returns only backlinks classified as dofollow. If empty, all backlinks are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backlinks",
+            "optional": true,
+            "type": "{ url_from?: any | null, url_to?: any | null, title?: any | null, anchor?: any | null, alt?: any | null, nofollow?: any | null, image?: any | null, image_source?: any | null, inlink_rank?: any | null, domain_inlink_rank?: any | null, first_seen?: any | null, last_visited?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listAll",
+      "shortPath": "backlinks.listAll",
+      "description": "Returns all backlinks pointing to a target using cursor-based pagination. Backlinks are delivered in sequential batches. This method supports pagination and doesn't provide sorting or filtering. Unlike the List all backlinks method, which supports ordering (e.g., by InLink Rank or recency), this endpoint is designed for complete backlink retrieval, batch by batch. Pagination is handled via a cursor (next parameter). The cursor marks a specific position in the dataset and remains valid unless the item is removed. Cursors are typically valid for up to 24 hours, even if new backlinks are added. Cost: 1 credit per backlink.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return in one page. Must be within the range: [1, 100,000]. Defaults to 10,000."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor pointing to the end of the previously returned page; Must not be included for the first page request; Not returned in the last page of data."
+          },
+          {
+            "key": "per_domain",
+            "optional": true,
+            "type": "number",
+            "description": "Number of sample backlinks to return per referring domain instead of all backlinks. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backlinks",
+            "optional": true,
+            "type": "{ url_from?: any | null, url_to?: any | null, title?: any | null, anchor?: any | null, alt?: any | null, nofollow?: any | null, image?: any | null, image_source?: any | null, inlink_rank?: any | null, domain_inlink_rank?: any | null, first_seen?: any | null, last_visited?: any | null }[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null",
+            "description": "Cursor for the next page, passed back as next; absent on the last page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listAnchors",
+      "shortPath": "backlinks.listAnchors",
+      "description": "Returns information about anchor texts of backlinks pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per anchor text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks – total number of backlinks using the anchor text; refdomains – total number of referring domains using the anchor text. Defaults to backlinks."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "anchors",
+            "optional": true,
+            "type": "{ anchor?: any | null, backlinks?: any | null, refdomains?: any | null, dofollow_backlinks?: any | null, nofollow_backlinks?: any | null, first_seen?: any | null, last_visited?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listHistory",
+      "shortPath": "backlinks.listHistory",
+      "description": "Returns backlinks that were newly found or lost within a specified date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per backlink.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "new_lost_type",
+            "optional": true,
+            "type": "string",
+            "description": "Backlink status filter: new – returns newly found backlinks; lost – returns backlinks tagged as lost. If empty, both are returned."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today."
+          },
+          {
+            "key": "link_type",
+            "optional": true,
+            "type": "string",
+            "description": "Type of backlink: href – returns standard hyperlinks; redirect – returns redirect links. If empty, all types are returned."
+          },
+          {
+            "key": "anchor_type",
+            "optional": true,
+            "type": "string",
+            "description": "Anchor type: text – returns text links; image – returns image links (if the anchor contains both text and an image, it is classified as image); undefined – returns undefined links. If empty, all types are returned."
+          },
+          {
+            "key": "dofollow",
+            "optional": true,
+            "type": "string",
+            "description": "Follow status (dofollow, nofollow, undefined). If empty, all statuses are returned."
+          },
+          {
+            "key": "url_from",
+            "optional": true,
+            "type": "string",
+            "description": "Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date – returns new or lost backlinks ordered by the date they were found or lost (most recent first); domain_inlink_rank – returns backlinks with the highest Domain InLink Rank first; inlink_rank – returns backlinks with the highest InLink Rank first. Defaults to new_lost_date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_lost_backlinks",
+            "optional": true,
+            "type": "{ new_lost_date?: any | null, new_lost_type?: any | null, url_from?: any | null, url_to?: any | null, title?: any | null, anchor?: any | null, alt?: any | null, link_type?: any | null, nofollow?: any | null, image?: any | null, image_source?: any | null, redirect_chain?: any | null, redirect_chain_urls?: any[] | null, reason_lost?: any | null, inlink_rank?: any | null, domain_inlink_rank?: any | null, first_seen?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listIndexedPages",
+      "shortPath": "backlinks.listIndexedPages",
+      "description": "Returns information about pages that belong to a target under the following conditions: The returned list contains no duplicate pages, with protocol differences taken into account when determining page uniqueness. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per site page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks – returns pages with the highest number of backlinks first; refdomains – returns pages with the highest number of referring domains first. Defaults to backlinks."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ url?: any | null, backlinks?: any | null, refdomains?: any | null, dofollow_backlinks?: any | null, nofollow_backlinks?: any | null, first_seen?: any | null, last_visited?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listReferringDomainHistory",
+      "shortPath": "backlinks.listReferringDomainHistory",
+      "description": "Returns referring domains for which at least one backlink was newly found or lost in the given date range for a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per refdomain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "new_lost_type",
+            "optional": true,
+            "type": "string",
+            "description": "Refdomain status filter: new – returns referring domains from which at least one backlink was newly found; lost – returns referring domains from which at least one backlink was lost. If empty, both are returned."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date – returns new or lost referring domains ordered by the date they were found or lost (most recent first); domain_inlink_rank – returns referring domains with the highest Domain InLink Rank first; inlink_rank – returns referring domains with the highest InLink Rank first. Defaults to new_lost_date."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "new_lost_refdomains",
+            "optional": true,
+            "type": "{ new_lost_date?: any | null, new_lost_type?: any | null, refdomain?: any | null, backlinks?: any | null, dofollow_backlinks?: any | null, first_seen?: any | null, domain_inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listReferringDomains",
+      "shortPath": "backlinks.listReferringDomains",
+      "description": "Returns information about referring domains pointing to a target. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per refdomain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date – returns most recent referring domains first; domain_inlink_rank – returns referring domains with the highest Domain InLink Rank first; inlink_rank – returns referring domains with the highest InLink Rank first. Defaults to date_found."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "refdomains",
+            "optional": true,
+            "type": "{ refdomain?: any | null, backlinks?: any | null, dofollow_backlinks?: any | null, first_seen?: any | null, domain_inlink_rank?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.backlinks.listReferringIps",
+      "shortPath": "backlinks.listReferringIps",
+      "description": "Returns information about IPv4 addresses from which backlinks linking to a target originate. IPv6 addresses are not supported. This endpoint supports GET and POST requests, but doesn't support batching. Only a single target can be specified per request. Cost: 1 credit per referring IP.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com)."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "domain | host | url",
+            "description": "Mode of operation: domain – analyzes all URLs in the domain, including subdomains; host – analyzes all URLs under this host only (subdomains excluded); url – analyzes a single, specific URL. Defaults to host."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks – returns IPs with the highest number of backlinks first; refdomains – returns IPs with the highest number of referring domains first. Defaults to backlinks."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ips",
+            "optional": true,
+            "type": "{ ip?: any | null, backlinks?: any | null, refdomains?: any | null, first_seen?: any | null, last_visited?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.domain.compareKeywords",
+      "shortPath": "domain.compareKeywords",
+      "description": "Analyzes and compares the keyword rankings of two websites using either domains or full URLs. It can find keywords they have in common or identify a ‘keyword gap'— keywords for which one site ranks, but the other does not. This is useful for competitive analysis and identifying ranking opportunities. Cost: 100 credits per request. Pass one of domain and url, and compare of the same kind.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Primary domain for the comparison (e.g., booking.com)."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Primary full URL for the comparison (e.g., https://www.booking.com)."
+          },
+          {
+            "key": "compare",
+            "optional": false,
+            "type": "string",
+            "description": "Competitor domain or full URL to compare against the primary domain or URL. Must match the type of the primary parameter (domain or url)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for paginated results when retrieving keywords (e.g., 1). Positive integer. Defaults to 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of keywords to return per page (e.g., 50). Accepts values from 1 to 1000. Defaults to 100."
+          },
+          {
+            "key": "diff",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Controls the comparison mode. Accepts values: 0, 1. See the section below for a detailed explanation. Defaults to 0."
+          },
+          {
+            "key": "order_field",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: keyword; volume; cpc; competition; difficulty; position. Defaults to keyword."
+          },
+          {
+            "key": "order_type",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to asc."
+          },
+          {
+            "key": "cols",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of response fields to include. If omitted, a default set of relevant columns is returned. Defaults to All relevant by default."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ keyword?: string, multi_keyword_included?: string, multi_keyword_excluded?: string, volume?: { from?: number, to?: number }, cpc?: { from?: number, to?: number }, competition?: { from?: number, to?: number }, difficulty?: { from?: number, to?: number }, intents?: string, serp_features?: string }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ keyword?: any | null, volume?: any | null, cpc?: any | null, competition?: any | null, difficulty?: any | null, total_sites?: any | null, intents?: any[] | null, serp_features?: any[] | null, compare_position?: any | null, compare_url?: any | null, compare_price?: any | null, compare_traffic?: any | null, position?: any | null, url?: any | null, price?: any | null, traffic?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.getHistory",
+      "shortPath": "domain.getHistory",
+      "description": "Retrieves historical data for a specified domain from a specific regional database. It tracks changes over time for key metrics, including the number of keywords, estimated traffic (clicks), and traffic cost estimates, for either organic or paid search. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain name for which to retrieve historical performance data (e.g., seranking.com)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic."
+          },
+          {
+            "key": "with_subdomains",
+            "optional": true,
+            "type": "number",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ keywords_count?: any | null, traffic_sum?: any | null, top1_5?: any | null, top6_10?: any | null, top11_20?: any | null, top21_50?: any | null, top51_100?: any | null, year?: any | null, month?: any | null, price_sum?: any | null, top1_2?: any | null, top3_5?: any | null, top6_8?: any | null, top9_11?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.getRegionalOverview",
+      "shortPath": "domain.getRegionalOverview",
+      "description": "Returns detailed keyword statistics for a specified domain within a single, selected regional database. It breaks down performance for both organic and paid traffic, offering insights into keyword rankings, traffic estimates, and position changes. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain for which to retrieve the keyword statistics (e.g., seranking.com)."
+          },
+          {
+            "key": "with_subdomains",
+            "optional": true,
+            "type": "number",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organic",
+            "optional": true,
+            "type": "{ base_domain?: any | null, price_sum?: any | null, traffic_sum?: any | null, keywords_new_count?: any | null, keywords_down_count?: any | null, keywords_up_count?: any | null, keywords_equal_count?: any | null, keywords_lost_count?: any | null, keywords_count?: any | null, top1_5?: any | null, top6_10?: any | null, top11_20?: any | null, top21_50?: any | null, top51_100?: any | null, year?: any | null, month?: any | null } | null"
+          },
+          {
+            "key": "adv",
+            "optional": true,
+            "type": "{ base_domain?: any | null, price_sum?: any | null, traffic_sum?: any | null, keywords_new_count?: any | null, keywords_down_count?: any | null, keywords_up_count?: any | null, keywords_equal_count?: any | null, keywords_lost_count?: any | null, keywords_count?: any | null, top1_2?: any | null, top3_5?: any | null, top6_8?: any | null, top9_11?: any | null, year?: any | null, month?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.domain.getUrlOverview",
+      "shortPath": "domain.getUrlOverview",
+      "description": "Aggregates and returns URL search performance statistics globally for the current month. The method provides a comprehensive view of worldwide organic and paid traffic metrics for a specific URL, with options to customize the returned data using selected fields. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Full URL to analyze (including protocol)."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of metrics to include in the response. Accepted values: keywords, traffic, price."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organic",
+            "optional": true,
+            "type": "{ source?: any | null, keywords_count?: any | null, traffic_sum?: any | null, price_sum?: any | null }[] | null"
+          },
+          {
+            "key": "adv",
+            "optional": true,
+            "type": "{ source?: any | null, keywords_count?: any | null, traffic_sum?: any | null, price_sum?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.domain.getWorldwideOverview",
+      "shortPath": "domain.getWorldwideOverview",
+      "description": "Aggregates and returns domain search performance statistics globally for the current month. The method provides a comprehensive view of worldwide organic and paid traffic metrics, with options to customize the returned data, including currency and specific fields. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain name for which to retrieve worldwide statistics (e.g., seranking.com)."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 4217 currency code to be used for any monetary values (like traffic cost) returned in the response (e.g., USD, EUR, GBP). Defaults to USD."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list specifying which data fields or categories to include in the response: price – shows traffic price/cost value; traffic – shows traffic volume value; keywords – shows keyword count statistics; positions_diff – shows statistics on position changes; positions_tops – shows statistics on top-ranking positions. Defaults to price, traffic, keywords."
+          },
+          {
+            "key": "show_zones_list",
+            "optional": true,
+            "type": "string",
+            "description": "Identifies whether the response should include a detailed breakdown of statistics by regional zone (country) in addition to aggregated worldwide statistics: 1 – include stats for each zone 0 – return worldwide stats only. Defaults to 0."
+          },
+          {
+            "key": "with_subdomains",
+            "optional": true,
+            "type": "number",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organic",
+            "optional": true,
+            "type": "{ source?: any | null, country?: any | null, keywords_count?: any | null, traffic_sum?: any | null, price_sum?: any | null, positions_new_count?: any | null, positions_up_count?: any | null, positions_down_count?: any | null, positions_lost_count?: any | null, positions_equal_count?: any | null, positions_tops?: { top1_5?: any | null, top6_10?: any | null, top11_20?: any | null, top21_50?: any | null, top51_100?: any | null } | null }[] | null"
+          },
+          {
+            "key": "adv",
+            "optional": true,
+            "type": "{ source?: any | null, country?: any | null, keywords_count?: any | null, traffic_sum?: any | null, price_sum?: any | null, positions_new_count?: any | null, positions_up_count?: any | null, positions_down_count?: any | null, positions_lost_count?: any | null, positions_equal_count?: any | null, positions_tops?: { top1_2?: any | null, top3_5?: any | null, top6_8?: any | null, top9_11?: any | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.domain.listCompetitors",
+      "shortPath": "domain.listCompetitors",
+      "description": "Retrieves a list of competitor domains for a specified target domain. The list can be tailored to show organic or paid competitors, and can optionally include or exclude major industry players. Furthermore, the level of detail in the response can be adjusted to include basic information or more extensive statistics for each competitor. The maximum number of competitors returned is 500. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Primary domain for which to find competitors (e.g., seranking.com)."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: any | null, common_keywords?: any | null, domain_relevance?: any | null, total_keywords?: any | null, missing_keywords?: any | null, traffic_sum?: any | null, price_sum?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.listKeywords",
+      "shortPath": "domain.listKeywords",
+      "description": "Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge.. Pass exactly one of domain and url, and year and month together or neither; leave both out for current rankings. With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us, uk, de). See Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Domain to retrieve rankings for (e.g., booking.com). Mutually exclusive with url."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Exact URL to retrieve rankings for (e.g., https://seranking.com/api.html). When supplied, the with_subdomains flag has no effect — only this exact URL is considered."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search-traffic type. adv returns paid-search keywords with snippet fields populated. Defaults to organic."
+          },
+          {
+            "key": "with_subdomains",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Pass true or false. Defaults to true."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for paginated results. Defaults to 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Values > 1000 are silently capped at 1000. Defaults to 100."
+          },
+          {
+            "key": "order_field",
+            "optional": true,
+            "type": "string",
+            "description": "Sort key. Valid values: traffic, volume, position, cpc, competition, kei, difficulty, traffic_percent, price. Defaults to traffic."
+          },
+          {
+            "key": "order_type",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Defaults to desc."
+          },
+          {
+            "key": "cols",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields to return. See Default response columns. Invalid column names are silently dropped."
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number",
+            "description": "Year of the historical snapshot to retrieve. Must be supplied together with month. Leave both out for current rankings."
+          },
+          {
+            "key": "month",
+            "optional": true,
+            "type": "number",
+            "description": "Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Leave both out for current rankings."
+          },
+          {
+            "key": "pos_change",
+            "optional": true,
+            "type": "up | down | new | lost | diff | same",
+            "description": "Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change — equivalent to up ∪ down), same (unchanged)."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ volume?: { from?: number, to?: number }, traffic?: { from?: number, to?: number }, traffic_percent?: { from?: number, to?: number }, position?: { from?: number, to?: number }, keyword_count?: { from?: number, to?: number }, characters_count?: { from?: number, to?: number }, cpc?: { from?: number, to?: number }, price?: { from?: number, to?: number }, competition?: { from?: number, to?: number }, difficulty?: { from?: number, to?: number }, keyword?: string, multi_keyword_included?: string, multi_keyword_excluded?: string, url?: string, intents?: string }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ block_type?: any | null, block_position?: any | null, keyword?: any | null, position?: any | null, prev_pos?: any | null, volume?: any | null, cpc?: any | null, competition?: any | null, url?: any | null, difficulty?: any | null, total_sites?: any | null, traffic?: any | null, traffic_percent?: any | null, price?: any | null, serp_features?: any[] | null, intents?: any[] | null, previous_position?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.listPages",
+      "shortPath": "domain.listPages",
+      "description": "Retrieves a list of individual pages ranking within a specified domain, along with their organic or paid search performance metrics. This endpoint helps identify which specific URLs contribute the most to visibility, traffic, and value in a regional database. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Root domain to analyze (e.g., seranking.com)."
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "base_domain | domain | url",
+            "description": "Scope of analysis: base_domain – includes all subdomains under the registrable domain; domain – analyzes pages under the specified host only; url – analyzes a single, specific URL including its path and query parameters."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic."
+          },
+          {
+            "key": "order_field",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count."
+          },
+          {
+            "key": "order_type",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to desc."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the paginated list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of pages to return in a single response. Defaults to 1000."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ domain_url?: string, domain_traffic_percent?: { from?: number, to?: number }, keywords_count?: { from?: number, to?: number }, traffic_sum?: { from?: number, to?: number }, price_sum?: { from?: number, to?: number } }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ traffic_sum?: any | null, traffic_percent?: any | null, price_sum?: any | null, keywords_count?: any | null, url?: any | null, title?: any | null, intents?: { I?: { count?: any | null, traffic?: any | null, percents?: any | null } | null, N?: { count?: any | null, traffic?: any | null, percents?: any | null } | null, L?: { count?: any | null, traffic?: any | null, percents?: any | null } | null, C?: { count?: any | null, traffic?: any | null, percents?: any | null } | null, T?: { count?: any | null, traffic?: any | null, percents?: any | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.listPaidAds",
+      "shortPath": "domain.listPaidAds",
+      "description": "Retrieves an overview of paid advertisements (PPC ads) run by various domains for a specific target keyword. The method shows which domains are advertising on that keyword, the extent of their advertising efforts over a period, and details of their ad creatives. Cost: 100 credits per request. With domain instead of keyword: Retrieves an overview of keywords a specific target domain is bidding on in paid search auctions. It details the ads run by this domain for those keywords, including ad copy, landing pages, and observed performance metrics over a specified period. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Domain whose ads to list (e.g., booking.com). Pass exactly one of keyword and domain."
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string",
+            "description": "Specific keyword for which to retrieve paid ad data. Accepts any valid keyword string (e.g., new york hotels). Pass exactly one of keyword and domain."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2017-01)."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2023-12)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for paginated results when retrieving domains advertising on the specified keyword (e.g., 1). Positive integer. Defaults to 1."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of domains advertising on the specified keyword to return per page. Accepts values from 1 to 100 (e.g., 20). Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: any | null, ads_count?: any | null, keywords_count?: any | null, traffic_sum?: any | null, price_sum?: any | null, snippets?: Record<string, { position?: any | null, snippet_title?: any | null, snippet_description?: any | null, snippet_display_url?: any | null, snippet_count?: any | null, url?: any | null, snippet_num?: any | null }> | any[] | null, keyword?: any | null, competition?: any | null, cpc?: any | null, volume?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.domain.listSubdomains",
+      "shortPath": "domain.listSubdomains",
+      "description": "Retrieves a list of subdomains for a specified domain, along with key organic or paid search performance metrics. This endpoint helps identify which subdomains contribute the most to visibility, traffic, and value within a regional database. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "Root domain to analyze (e.g., seranking.com)."
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "base_domain | domain | url",
+            "description": "Scope of analysis: base_domain – aggregates subdomains under the registrable domain; domain – aggregates subdomains under the specified host."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "organic | adv",
+            "description": "Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic."
+          },
+          {
+            "key": "order_field",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count."
+          },
+          {
+            "key": "order_type",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to desc."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting position for the paginated list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of subdomains to return in a single response (per page). Defaults to 1000."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ domain_url?: string, domain_traffic_percent?: { from?: number, to?: number }, keywords_count?: { from?: number, to?: number }, traffic_sum?: { from?: number, to?: number }, price_sum?: { from?: number, to?: number } }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ traffic_sum?: any | null, traffic_percent?: any | null, price_sum?: any | null, keywords_count?: any | null, url?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.keywords.getMetrics",
+      "shortPath": "keywords.getMetrics",
+      "description": "Retrieves various data points for a list of specified keywords within a given regional database. It's designed for bulk analysis and returns metrics like search volume, CPC, competition, keyword difficulty, search intent, and historical search volume trends for each submitted keyword. By default, the returned history_trend covers the 12 most recent months, ending at the current month. Use the optional history_to parameter to end the window at an earlier month, and history_from to start it later — together they return a custom date range (e.g. to reconstruct a keyword's seasonality as of a past date). The window is always capped at 12 months. Cost: 100 credits per request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us)."
+          },
+          {
+            "key": "keywords",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of keywords to analyze, e.g. [\"seo platform\", \"seranking.com\"]. Between 1 and 5,000 keywords per request."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "volume | cpc | difficulty | competition",
+            "description": "Field the results are sorted by: volume, cpc, difficulty, or competition. Defaults to cpc."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc (ascending) or desc (descending). Defaults to desc."
+          },
+          {
+            "key": "history_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start month of the history_trend window, YYYY-MM-DD (the day is ignored). Only takes effect together with history_to — sent on its own it is ignored. The window then runs from history_from through history_to inclusive, capped at the most recent 12 months. Must not be later than history_to."
+          },
+          {
+            "key": "history_to",
+            "optional": true,
+            "type": "string",
+            "description": "End month of the history_trend window, YYYY-MM-DD (the day is ignored). On its own it returns the 12 months ending at this month — e.g. 2024-05-01 returns 2023-06-01 through 2024-05-01. Combine with history_from for a shorter range. Must not be a future month. Defaults to Current month."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ is_data_found?: any | null, keyword?: any | null, volume?: any | null, cpc?: any | null, competition?: any | null, difficulty?: any | null, intents?: any[] | null, history_trend?: Record<string, any> | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.keywords.listQuestions",
+      "shortPath": "keywords.listQuestions",
+      "description": "Retrieves keywords phrased as common user questions related to a specified seed keyword within a regional database. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, and optional historical search volume trends. Cost: 10 credits per returned keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "Seed keyword to retrieve question-style keywords (e.g., avocado)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to desc."
+          },
+          {
+            "key": "history_trend",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ volume?: { from?: number, to?: number }, difficulty?: { from?: number, to?: number }, cpc?: { from?: number, to?: number }, competition?: { from?: number, to?: number }, keyword_count?: { from?: number, to?: number }, characters_count?: { from?: number, to?: number }, serp_features?: string, intents?: string, multi_keyword_included?: string, multi_keyword_excluded?: string }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ keyword?: any | null, cpc?: any | null, difficulty?: any | null, volume?: any | null, competition?: any | null, serp_features?: any[] | null, intents?: any[] | null, history_trend?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.keywords.listRelated",
+      "shortPath": "keywords.listRelated",
+      "description": "Retrieves keywords that are topically related to a specified seed keyword within a regional database. Topically related keywords are based on having a high degree of overlapping URLs in their search results. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, relevance score, and optional historical search volume trends. Cost: 10 credits per returned keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us, uk). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "Seed keyword used to find related keywords (e.g., avocado)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to desc."
+          },
+          {
+            "key": "history_trend",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ volume?: { from?: number, to?: number }, difficulty?: { from?: number, to?: number }, cpc?: { from?: number, to?: number }, competition?: { from?: number, to?: number }, keyword_count?: { from?: number, to?: number }, characters_count?: { from?: number, to?: number }, serp_features?: string, intents?: string, multi_keyword_included?: string, multi_keyword_excluded?: string }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ keyword?: any | null, cpc?: any | null, difficulty?: any | null, volume?: any | null, competition?: any | null, serp_features?: any[] | null, relevance?: any | null, intents?: any[] | null, history_trend?: Record<string, any> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.keywords.listSimilar",
+      "shortPath": "keywords.listSimilar",
+      "description": "Retrieves keywords similar to a specified seed keyword within a regional database. Semantically similar keywords include synonyms, close variations, or different phrasings with the same intent. The method returns metrics such as search volume, CPC, competition, keyword difficulty, search intent, and historical trends. Cost: 10 credits per returned keyword.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "Seed keyword used to find similar keywords (e.g., avocado)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sorting order: asc – ascending; desc – descending. Defaults to desc."
+          },
+          {
+            "key": "history_trend",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ volume?: { from?: number, to?: number }, difficulty?: { from?: number, to?: number }, cpc?: { from?: number, to?: number }, competition?: { from?: number, to?: number }, keyword_count?: { from?: number, to?: number }, characters_count?: { from?: number, to?: number }, serp_features?: string, intents?: string, multi_keyword_included?: string, multi_keyword_excluded?: string }",
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ keyword?: any | null, volume?: any | null, cpc?: any | null, difficulty?: any | null, competition?: any | null, intents?: any[] | null, serp_features?: any[] | null, history_trend?: Record<string, any> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.serp.addTasks",
+      "shortPath": "serp.addTasks",
+      "description": "Adds one or more search queries to the queue for SERP collection. Each task returns SERP results for the specified keywords, retrievable via the Get standard SERP results or Get advanced SERP results endpoints. Cost: 10 credits per keyword. Pass location_id or google_ads_location_id (serp.listLocations). The answer is one task per keyword; poll serp.listTasks until that task has is_completed true, then read serp.getResults. Results are kept for 24 hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_engine",
+            "optional": false,
+            "type": "google",
+            "description": "Search engine name (currently only google is supported)."
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of keywords, ≤ 255 characters each, e.g.: [\"avocado\", \"interstellar\"]. Up to 10 keywords per task can be included by default. Higher limits are available on custom plans. Submitting more keywords than allowed returns a 400 Bad Request error (for more information, see the Error handling section)."
+          },
+          {
+            "key": "device",
+            "optional": false,
+            "type": "desktop | mobile",
+            "description": "Search device type. Supported values: \"desktop\", \"mobile\"."
+          },
+          {
+            "key": "language_code",
+            "optional": false,
+            "type": "string",
+            "description": "Language code (ISO 639-1, e.g., fr)."
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number",
+            "description": "SE Ranking internal location identifier. Retrieve available IDs using the Get locations endpoint."
+          },
+          {
+            "key": "google_ads_location_id",
+            "optional": true,
+            "type": "number",
+            "description": "Google Ads location identifier. Retrieve available IDs using the Get locations endpoint or Google Ads Geo Target documentation."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Optional tag for grouping tasks."
+          },
+          {
+            "key": "expected_serp",
+            "optional": true,
+            "type": "({ top10_domains?: string[], domain?: string, position?: number } | null)[]",
+            "description": "What you expect the SERP of each keyword to contain, parallel to query (null for a keyword with no expectation). A reference for checking the collected SERP; it does not filter results or change the cost."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: any | null, query?: any | null, device?: any | null, location_id?: any | null, google_ads_location_id?: any | null, language_code?: any | null, is_completed?: any | null, added?: any | null }[]"
+      }
+    },
+    {
+      "path": "seranking.api.serp.getAdvancedResults",
+      "shortPath": "serp.getAdvancedResults",
+      "description": "Retrieves the full, detailed SERP results of a task previously added via the Add SERP tasks endpoint. This call returns summaries, SERP features, and detailed items (organic, videos, images, AI overviews, etc.). Results are stored for 24 hours and then deleted. Cost: 10 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique ID of the query task for which advanced results are requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "request_metadata",
+            "optional": true,
+            "type": "{ keyword?: any | null, device?: any | null, location_id?: any | null, language_code?: any | null, tag?: any | null, crawled_at?: any | null, serp_url?: any | null } | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_results?: any | null, organic_items_count?: any | null, SERP_features?: any[] | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ type?: any | null, rank_absolute?: any | null, rank_group?: any | null, position?: any | null, serp_features?: any[] | null, domain?: any | null, url?: any | null, title?: any | null, description?: any | null, breadcrumb?: any | null, highlighted_terms?: any[] | null, links?: { url?: any | null, title?: any | null }[] | null, searches?: any[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.serp.getHtml",
+      "shortPath": "serp.getHtml",
+      "description": "Retrieves the raw HTML version of Google search results pages for a completed SERP task. This method delivers the original SERP markup as rendered by Google, including pagination and layout. The response is returned as a ZIP archive containing Google SERP HTML files and a manifest. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique ID of the query task created using the Add SERP tasks method."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.serp.getResults",
+      "shortPath": "serp.getResults",
+      "description": "Retrieves the status or standard results of a SERP task previously added via the Add SERP tasks endpoint. If the SERP results have not yet been collected, the server returns a status object. Once the task is complete, the server returns a results array containing the top 100 SERP results. Results are stored for 24 hours and then deleted. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "number",
+            "description": "Unique ID of the query task created using the Add SERP tasks method."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "request_metadata",
+            "optional": true,
+            "type": "{ keyword?: any | null, device?: any | null, location_id?: any | null, language_code?: any | null, tag?: any | null, crawled_at?: any | null, serp_url?: any | null } | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_results?: any | null, organic_items_count?: any | null, SERP_features?: any[] | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ type?: any | null, rank_absolute?: any | null, rank_group?: any | null, serp_features?: any[] | null, position?: any | null, title?: any | null, links?: { url?: any | null, title?: any | null }[] | null, displayUrl?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.serp.listLocations",
+      "shortPath": "serp.listLocations",
+      "description": "Retrieves a list of available locations for SERP queries. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string",
+            "description": "Country code to filter locations by country. For acceptable values, see Regional database codes."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Parameter for matching a specific city."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Additional data to include in the response; currently supports google_ads_location_id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ location_id?: any | null, location_name?: any | null, country_code?: any | null, google_ads_location_id?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "seranking.api.serp.listTasks",
+      "shortPath": "serp.listTasks",
+      "description": "Retrieves a list of all SERP tasks that were added to the queue in the last 24 hours. Cost: 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: any | null, query?: any | null, location_id?: any | null, language_code?: any | null, is_completed?: any | null, added?: any | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "marketing"
+}

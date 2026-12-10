@@ -1,0 +1,107 @@
+---
+title: "Baserow API: User Files"
+sidebarTitle: "User Files"
+description: "Baserow API reference for User Files: 2 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## upload
+
+`userFiles.upload`
+
+Uploads a file to Baserow by uploading the file contents directly. A file multipart is expected containing the file contents. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userFiles.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `is_image` | `boolean \| null` | No | — |
+| `image_width` | `number \| null \| null` | No | — |
+| `image_height` | `number \| null \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thumbnails` | `Record<string, any> \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `original_name` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadViaUrl
+
+`userFiles.uploadViaUrl`
+
+Uploads a file to Baserow by downloading it from the provided URL. Takes a database token or a signed-in user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userFiles.uploadViaUrl({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `is_image` | `boolean \| null` | No | — |
+| `image_width` | `number \| null \| null` | No | — |
+| `image_height` | `number \| null \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thumbnails` | `Record<string, any> \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `original_name` | `string \| null` | No | — |
+
+
+
+---
+

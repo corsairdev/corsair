@@ -1,0 +1,436 @@
+---
+title: "Braintree API: Locations"
+sidebarTitle: "Locations"
+description: "Braintree API reference for Locations: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Creates a new In-Store Location to associate Readers.
+
+**Risk:** `write`
+
+```ts
+await corsair.braintree.api.locations.create({
+	input: {
+		location: {
+			name: 'Northwind recurring billing',
+			internalName: 'northwind-checkout',
+			address: {
+				streetAddress: '100 Main Street',
+				locality: 'Redmond',
+				region: 'WA',
+				postalCode: '98052',
+				countryCode: 'USA',
+			},
+			enableQRCodePayments: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for creating an in store location. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  location: {
+    name: string,
+    internalName: string,
+    address: {
+      streetAddress: string,
+      extendedAddress?: string,
+      locality: string,
+      region: string,
+      postalCode: string,
+      countryCode: string
+    },
+    payerId?: string,
+    enableQRCodePayments: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `location` | `object \| null` | No | An in-store location. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  internalName?: string | null,
+  payerId?: string | null,
+  qrCodePaymentsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Delete an In-Store Location.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.locations.delete({
+	input: { locationId: 'bG9jYXRpb25fNzgxMjM0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for deleting an in-store location. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  locationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+
+## list
+
+`locations.list`
+
+Retrieve a paginated list of all in-store locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  internalName?: string | null,
+  address?: {
+    streetAddress?: string | null,
+    extendedAddress?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null
+  } | null,
+  geoCoordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  payerId?: string | null,
+  qrCodePaymentsEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`locations.search`
+
+A paginated list of in-store locations that match the InStoreLocationSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.locations.search({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching in-store locations. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  conditionsIn?: {
+    id?: {
+      is?: string,
+      in?: string[]
+    },
+    name?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    internalName?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    address?: {
+      streetAddress?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      extendedAddress?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      locality?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      region?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      postalCode?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  internalName?: string | null,
+  address?: {
+    streetAddress?: string | null,
+    extendedAddress?: string | null,
+    locality?: string | null,
+    region?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null
+  } | null,
+  geoCoordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  payerId?: string | null,
+  qrCodePaymentsEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Updates an In-Store Location.
+
+**Risk:** `write`
+
+```ts
+await corsair.braintree.api.locations.update({
+	input: {
+		locationId: 'bG9jYXRpb25fNzgxMjM0',
+		location: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for updating an in-store location. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  locationId: string,
+  location: {
+    name?: string,
+    internalName?: string,
+    address?: {
+      streetAddress?: string,
+      extendedAddress?: string,
+      locality?: string,
+      region?: string,
+      postalCode?: string,
+      countryCode?: string
+    },
+    payerId?: string,
+    enableQRCodePayments?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `location` | `object \| null` | No | An in-store location. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  internalName?: string | null,
+  payerId?: string | null,
+  qrCodePaymentsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

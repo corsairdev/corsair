@@ -1,0 +1,668 @@
+---
+title: "Tailscale API: Devices"
+sidebarTitle: "Devices"
+description: "Tailscale API reference for Devices: 15 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`devices.authorize`
+
+Approve (authorized: true) or revoke approval for (authorized: false) a device when the tailnet requires device approval. Revoking cuts the device's access until it is approved again. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.authorize({ deviceId: 'nKLggijBzX11CNTRL', authorized: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `authorized` | `boolean` | Yes | - If `true`, authorize a new device or re-authorize a previously deauthorized device. - If `false`, deauthorize an authorized device. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## delete
+
+`devices.delete`
+
+Remove a device from the tailnet. It loses access at once and must be signed in again (with a new auth key or login) to rejoin. Cannot be undone. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.devices.delete({ deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## expireKey
+
+`devices.expireKey`
+
+Expire a device's node key now: the device is disconnected until someone signs in on it again. Use it to cut off a lost or compromised machine. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.devices.expireKey({ deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`devices.get`
+
+Get one device. fields: "all" adds routes, posture and connectivity details. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.devices.get({ deviceId: 'nKLggijBzX11CNTRL', fields: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `fields` | `all \| default` | No | Optionally controls whether the response returns **all** fields or only a predefined subset of fields. Currently, there are two supported options: - **`all`:** return all fields in the response - **`default`:** return the following fields - `addresses` - `id` - `nodeId` - `user` - `name` - `hostname` - `clientVersion` - `updateAvailable` - `os` - `created` - `connectedToControl` - `lastSeen` - `keyExpiryDisabled` - `expires` - `authorized` - `isExternal` - `machineKey` - `nodeKey` - `blocksIncomingConnections` - `tailnetLockKey` - `tailnetLockError` - `tags` - `isEphemeral` If the `fields` parameter is not supplied, then the default (limited fields) option is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `string[] \| null` | No | A list of Tailscale IP addresses for the device, including both IPv4 (formatted as 100.x.y.z) and IPv6 (formatted as fd7a:115c:a1e0:a:b:c:d:e) addresses. |
+| `id` | `string \| null` | No | The legacy identifier for a device; you can supply this value wherever &#123;deviceId&#125; is indicated in the endpoint. Note that although "id" is still accepted, "nodeId" is preferred. |
+| `nodeId` | `string \| null` | No | The preferred identifier for a device; supply this value wherever &#123;deviceId&#125; is indicated in the endpoint. |
+| `user` | `string \| null` | No | The user who registered the node. For untagged nodes, this user is the device owner. |
+| `name` | `string \| null` | No | The MagicDNS name of the device. Learn more about MagicDNS at https://tailscale.com/docs/features/magicdns. |
+| `hostname` | `string \| null` | No | The machine name in the admin console. Learn more about machine names at https://tailscale.com/docs/concepts/machine-names. |
+| `clientVersion` | `string \| null` | No | The version of the Tailscale client software; this is empty for external devices. |
+| `updateAvailable` | `boolean \| null` | No | 'true' if a Tailscale client version upgrade is available. This value is empty for external devices. |
+| `os` | `string \| null` | No | The operating system that the device is running. |
+| `created` | `string \| null` | No | The date on which the device was added to the tailnet; this is empty for external devices. |
+| `connectedToControl` | `boolean \| null` | No | Indicates if the device recently maintained a TCP connection to the Tailscale control server. |
+| `lastSeen` | `string \| null` | No | When the device was last connected to the Tailscale control server. Omitted if the device has never been online or `connectedToControl` is true. |
+| `keyExpiryDisabled` | `boolean \| null` | No | 'true' if the keys for the device will not expire. Learn more at https://tailscale.com/docs/features/access-control/key-expiry. |
+| `expires` | `string \| null` | No | The expiration date of the device's auth key. Learn more about key expiry at https://tailscale.com/docs/features/access-control/key-expiry. |
+| `authorized` | `boolean \| null` | No | 'true' if the device has been authorized to join the tailnet; otherwise, 'false'. Learn more about device authorization at https://tailscale.com/docs/features/access-control/device-management/device-approval. |
+| `isExternal` | `boolean \| null` | No | 'true', indicates that a device is not a member of the tailnet, but is shared in to the tailnet; if 'false', the device is a member of the tailnet. Learn more about node sharing at https://tailscale.com/docs/features/sharing. |
+| `multipleConnections` | `boolean \| null` | No | 'true', indicates that multiple devices are currently connected using the same node key, which is usually a sign of node state being copied between machines. If only one device is connected using this node's key, the field is omitted. If the number of live connections goes back to 0 or 1, this field is also omitted, meaning it's not sticky. In case an attacker steals node state from a legitimate node, they can mask their activities by not connecting concurrently with the legitimate node. |
+| `machineKey` | `string \| null` | No | For internal use and is not required for any API operations. This value is empty for external devices. |
+| `nodeKey` | `string \| null` | No | Mostly for internal use, required for select operations, such as adding a node to a locked tailnet. Learn about tailnet locks at https://tailscale.com/docs/features/tailnet-lock. |
+| `blocksIncomingConnections` | `boolean \| null` | No | 'true' if the device is not allowed to accept any connections over Tailscale, including pings. Learn more in the "Allow incoming connections" section of https://tailscale.com/docs/features/client/manage-preferences. |
+| `enabledRoutes` | `string[] \| null` | No | The subnet routes for this device that have been approved by a tailnet admin. Learn more about subnet routes at https://tailscale.com/docs/features/subnet-routers. |
+| `advertisedRoutes` | `string[] \| null` | No | The subnets this device requests to expose. Learn more about subnet routes at https://tailscale.com/docs/features/subnet-routers. |
+| `clientConnectivity` | `object \| null` | No | clientConnectivity provides a report on the device's current physical network conditions. |
+| `tags` | `string[] \| null` | No | Lets you assign an identity to a device that is separate from human users, and use it as part of an ACL to restrict access. Once a device is tagged, the tag is the owner of that device. A single node can have multiple tags assigned. This value is empty for external devices. Learn more about tags at https://tailscale.com/docs/features/tags. |
+| `tailnetLockError` | `string \| null` | No | Indicates an issue with the tailnet lock node-key signature on this device. This field is only populated when tailnet lock is enabled. |
+| `tailnetLockKey` | `string \| null` | No | The node's tailnet lock key. Every node generates a tailnet lock key (so the value will be present) even if tailnet lock is not enabled. Learn more about tailnet lock at https://tailscale.com/docs/features/tailnet-lock. |
+| `sshEnabled` | `boolean \| null` | No | 'true' if Tailscale SSH is enabled on this device. Learn more about Tailscale SSH at https://tailscale.com/docs/features/tailscale-ssh. |
+| `postureIdentity` | `object \| null` | No | Contains extra identifiers from the device when the tailnet it is connected to has device posture identification collection enabled. If the device has not opted-in to posture identification collection, this will contain &#123;"disabled": true&#125;. Learn more about posture identity at https://tailscale.com/docs/features/access-control/device-management/how-to/manage-identity. |
+| `postureStatus` | `object \| null` | No | Reports the status of a single posture for a device. |
+| `isEphemeral` | `boolean \| null` | No | 'true' if the device is ephemeral. Learn more about ephemeral nodes at https://tailscale.com/docs/features/ephemeral-nodes. |
+| `distro` | `object \| null` | No | distro provides details of the operating system distribution, if available. |
+
+<AccordionGroup>
+<Accordion title="clientConnectivity full type">
+
+```text
+{
+  endpoints?: string[] | null,
+  mappingVariesByDestIP?: boolean | null,
+  latency?: Record<string, {
+    preferred?: boolean | null,
+    latencyMs?: number | null
+  }> | null,
+  clientSupports?: {
+    hairPinning?: boolean | null | null,
+    ipv6?: boolean | null | null,
+    pcp?: boolean | null | null,
+    pmp?: boolean | null | null,
+    udp?: boolean | null | null,
+    upnp?: boolean | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="postureIdentity full type">
+
+```text
+{
+  serialNumbers?: string[] | null,
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="postureStatus full type">
+
+```text
+{
+  passing?: boolean | null,
+  impacting?: boolean | null,
+  failingAssertions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  codeName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`devices.list`
+
+List the devices in the tailnet: name, hostname, Tailscale IPs, owner, OS, client version, tags, last seen, key expiry, authorized. Pass fields: "all" to add advertised and enabled routes, posture and connectivity details. filters narrows the list on the server by exact match on top-level device fields, all of them required to match (for example &#123; tags: ["tag:prod"], isEphemeral: true &#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.devices.list({
+	filters: {
+		tags: ['tag:mcp'],
+	},
+	fields: 'all',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `fields` | `all \| default` | No | Optionally controls whether the response returns **all** fields or only a predefined subset of fields. Currently, there are two supported options: - **`all`:** return all fields in the response - **`default`:** return the following fields - `addresses` - `id` - `nodeId` - `user` - `name` - `hostname` - `clientVersion` - `updateAvailable` - `os` - `created` - `connectedToControl` - `lastSeen` - `keyExpiryDisabled` - `expires` - `authorized` - `isExternal` - `machineKey` - `nodeKey` - `blocksIncomingConnections` - `tailnetLockKey` - `tailnetLockError` - `tags` - `isEphemeral` If the `fields` parameter is not supplied, then the default (limited fields) option is used. |
+| `filters` | `Record<string, string \| number \| boolean \| string[]>` | No | Server-side filters: top-level device fields matched exactly, all of them together, for example &#123; "tags": ["tag:prod"], "isEphemeral": true, "hostname": "mcp-1" &#125;. A list value matches devices that have every item. Objects such as clientConnectivity cannot be filtered on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  addresses?: string[] | null,
+  id?: string | null,
+  nodeId?: string | null,
+  user?: string | null,
+  name?: string | null,
+  hostname?: string | null,
+  clientVersion?: string | null,
+  updateAvailable?: boolean | null,
+  os?: string | null,
+  created?: string | null,
+  connectedToControl?: boolean | null,
+  lastSeen?: string | null,
+  keyExpiryDisabled?: boolean | null,
+  expires?: string | null,
+  authorized?: boolean | null,
+  isExternal?: boolean | null,
+  multipleConnections?: boolean | null,
+  machineKey?: string | null,
+  nodeKey?: string | null,
+  blocksIncomingConnections?: boolean | null,
+  enabledRoutes?: string[] | null,
+  advertisedRoutes?: string[] | null,
+  clientConnectivity?: {
+    endpoints?: string[] | null,
+    mappingVariesByDestIP?: boolean | null,
+    latency?: Record<string, {
+      preferred?: boolean | null,
+      latencyMs?: number | null
+    }> | null,
+    clientSupports?: {
+      hairPinning?: boolean | null | null,
+      ipv6?: boolean | null | null,
+      pcp?: boolean | null | null,
+      pmp?: boolean | null | null,
+      udp?: boolean | null | null,
+      upnp?: boolean | null | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  tailnetLockError?: string | null,
+  tailnetLockKey?: string | null,
+  sshEnabled?: boolean | null,
+  postureIdentity?: {
+    serialNumbers?: string[] | null,
+    disabled?: boolean | null
+  } | null,
+  postureStatus?: {
+    passing?: boolean | null,
+    impacting?: boolean | null,
+    failingAssertions?: string[] | null
+  } | null,
+  isEphemeral?: boolean | null,
+  distro?: {
+    name?: string | null,
+    version?: string | null,
+    codeName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postureAttributes.batchUpdate
+
+`devices.postureAttributes.batchUpdate`
+
+Set or delete custom posture attributes on many devices in one call. A null value deletes that attribute. Applied all together or not at all.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.postureAttributes.batchUpdate({
+	nodes: {
+		nKLggijBzX11CNTRL: {
+			'custom:agentApproved': { value: true },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `nodes` | `object` | No | A mapping of deviceId → posture attributes. |
+| `comment` | `string` | No | An optional comment indicating why attributes are being set, which will be added to the audit log. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+Record<string, Record<string, {
+  value: string | number | boolean,
+  expiry?: string
+} | null>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## postureAttributes.delete
+
+`devices.postureAttributes.delete`
+
+Delete a custom posture attribute (custom:...) from a device. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.postureAttributes.delete({ deviceId: 'nKLggijBzX11CNTRL', attributeKey: 'custom:agentApproved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `attributeKey` | `string` | Yes | The name of the posture attribute to set. This must be prefixed with `custom`: Keys have a maximum length of 128 characters including the namespace, and can only contain letters, numbers, underscores, and colon. Keys are case-sensitive. Keys must be unique, but are checked for uniqueness in a case-insensitive manner. For example, `custom:MyAttribute` and `custom:myattribute` cannot both be set within a single tailnet. All values for a given key need to be of the same type, which is determined when the first value is written for a given key. For example, `custom:myattribute` cannot have a numeric value (`87`) for one node and a string value (`"78"`) for another node within the same tailnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## postureAttributes.get
+
+`devices.postureAttributes.get`
+
+Get a device's posture attributes: Tailscale's own (node:os, node:tsVersion, node:tsReleaseTrack, ...) and custom ones (custom:&lt;name&gt;) set through the API or a posture integration. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.devices.postureAttributes.get({ deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, string \| number \| boolean> \| null` | No | Contains all the posture attributes assigned to a node. Attribute values can be strings, numbers or booleans. |
+| `expiries` | `Record<string, string> \| null` | No | Contains the expiry time for each posture attribute, if set. |
+
+
+
+---
+
+## postureAttributes.set
+
+`devices.postureAttributes.set`
+
+Set a custom posture attribute on a device. attributeKey must start with custom: (for example custom:agentApproved); value is a string, number or boolean. expiry (RFC 3339) makes it lapse on its own. Policy postures can then allow or deny access on it. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.postureAttributes.set({
+	deviceId: 'nKLggijBzX11CNTRL',
+	attributeKey: 'custom:agentApproved',
+	value: true,
+	expiry: '2026-12-31T00:00:00Z',
+	comment: 'approved for agent access',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `attributeKey` | `string` | Yes | The name of the posture attribute to set. This must be prefixed with `custom`: Keys have a maximum length of 128 characters including the namespace, and can only contain letters, numbers, underscores, and colon. Keys are case-sensitive. Keys must be unique, but are checked for uniqueness in a case-insensitive manner. For example, `custom:MyAttribute` and `custom:myattribute` cannot both be set within a single tailnet. All values for a given key need to be of the same type, which is determined when the first value is written for a given key. For example, `custom:myattribute` cannot have a numeric value (`87`) for one node and a string value (`"78"`) for another node within the same tailnet. |
+| `value` | `string \| number \| boolean` | No | A value can be either a string, number or boolean. A string value can have a maximum length of 50 characters, and can only contain letters, numbers, underscores, and periods. A number value is an integer and must be a JSON safe number (up to 2^53 - 1). |
+| `expiry` | `string` | No | An optional expiry time for a given posture attribute. If set, Tailscale will automatically remove the attribute within a few minutes after the specified time. |
+| `comment` | `string` | No | An optional comment indicating a reason why an attribute is set, which will be added to the audit log. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, string \| number \| boolean> \| null` | No | Contains all the posture attributes assigned to a node. Attribute values can be strings, numbers or booleans. |
+| `expiries` | `Record<string, string> \| null` | No | Contains the expiry time for each posture attribute, if set. |
+
+
+
+---
+
+## routes.list
+
+`devices.routes.list`
+
+List the subnet routes and exit-node routes a device advertises and which of them are enabled. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.devices.routes.list({ deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertisedRoutes` | `string[] \| null` | No | The subnets this device requests to expose. |
+| `enabledRoutes` | `string[] \| null` | No | The subnet routes for this device that have been approved by a tailnet admin. |
+
+
+
+---
+
+## routes.set
+
+`devices.routes.set`
+
+Set which of the routes a device advertises are enabled (subnet routes, and 0.0.0.0/0 plus ::/0 for an exit node). Replaces the enabled list: routes left out are turned off. Only routes the device advertises can be enabled. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.routes.set({
+	deviceId: 'nKLggijBzX11CNTRL',
+	routes: ['10.0.0.0/24'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `routes` | `string[]` | No | The new list of enabled subnet routes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertisedRoutes` | `string[] \| null` | No | The subnets this device requests to expose. |
+| `enabledRoutes` | `string[] \| null` | No | The subnet routes for this device that have been approved by a tailnet admin. |
+
+
+
+---
+
+## setIp
+
+`devices.setIp`
+
+Change a device's Tailscale IPv4 address to an unused one in the tailnet's range (100.64.0.0/10 by default). Existing connections to the old address break and must reconnect to the new one. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.setIp({ deviceId: 'nKLggijBzX11CNTRL', ipv4: '100.80.0.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `ipv4` | `string` | Yes | The new IPv4 address for the device. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## setName
+
+`devices.setName`
+
+Rename a device: its MagicDNS name becomes &lt;name&gt;.&lt;tailnet&gt;.ts.net. Pass name: "" to go back to the machine's own hostname. Connections using the old name stop resolving. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.setName({ deviceId: 'nKLggijBzX11CNTRL', name: 'mcp-server-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `name` | `string` | Yes | The new name for the device. This can be provided as either the fully qualified domain name for the device (e.g. "nodename.your-domain.ts.net") or just the base name (e.g. "nodename"). If `name` is unset or provided empty, the device's name is reset to be generated from its OS hostname. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## setTags
+
+`devices.setTags`
+
+Replace a device's ACL tags (tag:server, tag:mcp, ...). Each tag must be defined in the policy file and owned by the caller (tagOwners). Tagging a user's device turns it into a tagged device that no longer belongs to that user, and the access rules for its tags apply from then on. Pass tags: [] to remove every tag. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.setTags({
+	deviceId: 'nKLggijBzX11CNTRL',
+	tags: ['tag:mcp'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `tags` | `string[]` | No | The new list of tags for the device. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## updateKey
+
+`devices.updateKey`
+
+Turn key expiry off (keyExpiryDisabled: true) or back on for a device, for servers that should stay signed in. deviceId is the device `id` or `nodeId` from devices.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.devices.updateKey({ deviceId: 'nKLggijBzX11CNTRL', keyExpiryDisabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `keyExpiryDisabled` | `boolean` | Yes | - If `true`, disable the device's key expiry. The original key expiry time is still maintained. Upon re-enabling, the key will expire at that original time. - If `false`, enable the device's key expiry. Sets the key to expire at the original expiry time prior to disabling. The key may already have expired. In that case, the device must be re-authenticated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+

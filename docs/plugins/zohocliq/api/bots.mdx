@@ -1,0 +1,837 @@
+---
+title: "Zoho Cliq API: Bots"
+sidebarTitle: "Bots"
+description: "Zoho Cliq API reference for Bots: 14 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createHandlerFor
+
+`bots.createHandlerFor`
+
+Create a handler for a specific bot.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.bots.createHandlerFor({ bot_id: 'b-53719000002124012', type: 'welcome_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `type` | `welcome_handler \| message_handler \| mention_handler \| context_handler \| participation_handler \| incoming_webhook_handler \| menu_handler \| call_handler` | Yes | Handler type to create.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;welcome_handler&lt;/code&gt;: Executes when a user subscribes to the bot, providing a personalized greeting or onboarding message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;message_handler&lt;/code&gt;: Triggers on incoming messages to the bot, enabling dynamic responses based on message content.&lt;/li&gt; &lt;li&gt;&lt;code&gt;mention_handler&lt;/code&gt;: Fires when the bot is mentioned in a conversation, allowing it to respond contextually.&lt;/li&gt; &lt;li&gt;&lt;code&gt;context_handler&lt;/code&gt;: Executes based on specific contextual triggers defined by the bot's logic.&lt;/li&gt; &lt;li&gt;&lt;code&gt;participation_handler&lt;/code&gt;: Activates when users interact with the bot in channels, such as joining or leaving.&lt;/li&gt; &lt;li&gt;&lt;code&gt;incoming_webhook_handler&lt;/code&gt;: Handles events from external systems via incoming webhooks.&lt;/li&gt; &lt;li&gt;&lt;code&gt;menu_handler&lt;/code&gt;: Defines custom menu actions for the bot, providing interactive options to users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_handler&lt;/code&gt;: Responds to bot call events, such as ringing, answered, ended, etc.&lt;/li&gt; &lt;/ul&gt; |
+| `script` | `string` | No | Deluge script source code to execute for the handler.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;256000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum size is 250KB.&lt;/b&gt;&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Deluge bots&lt;/b&gt;. Do not pass &lt;code&gt;script&lt;/code&gt; for Webhook bots - use &lt;code&gt;permissions&lt;/code&gt; instead. |
+| `permissions` | `(chat \| message \| user \| location \| attachments)[]` | No | List of data attributes to forward to your server in the webhook payload when the handler fires.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Webhook bots&lt;/b&gt;. Do not pass &lt;code&gt;permissions&lt;/code&gt; for Deluge bots - use &lt;code&gt;script&lt;/code&gt; instead.&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; 5 permissions per handler.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;chat&lt;/code&gt;: Chat context (chat ID, type, participants).&lt;/li&gt; &lt;li&gt;&lt;code&gt;message&lt;/code&gt;: Message content and metadata.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user&lt;/code&gt;: Sender's user profile details.&lt;/li&gt; &lt;li&gt;&lt;code&gt;location&lt;/code&gt;: Sender's location data.&lt;/li&gt; &lt;li&gt;&lt;code&gt;attachments&lt;/code&gt;: Attachment metadata and download info.&lt;/li&gt; &lt;/ul&gt; Not all permissions are valid for every handler type. Refer to the permissions availability table in the &lt;a href="#create_a_handler_for_a_bot" target="_blank"&gt;Create a handler&lt;/a&gt; endpoint description. |
+| `name` | `string` | No | Display name for the menu action, where this name will be shown as the menu action label.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 15 characters.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+| `icon` | `string` | No | &lt;ul&gt; &lt;li&gt;Custom icon reference for bot menu actions. This icon will be displayed alongside the menu action in the UI.&lt;/li&gt; &lt;li&gt;Refer to &lt;b&gt;&lt;a href="icons/#overview" target="_blank"&gt;icons&lt;/a&gt;&lt;/b&gt; for supported menu action icons that can be used to enhance the UI of the handler's menu action.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+| `sub_actions` | `object[]` | No | List of sub-actions for menu handlers. &lt;ul&gt; &lt;li&gt;Sub-actions allow you to create nested menu options under a main menu action, providing a structured and organized way to present multiple related actions to users.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum limit:&lt;/b&gt; 5 sub-actions can be defined for a menu handler.&lt;/li&gt; &lt;li&gt;Each sub-action includes a name, optional icon, and its own action definition, allowing for complex interaction flows within the bot's menu system.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+
+<AccordionGroup>
+<Accordion title="sub_actions full type">
+
+```text
+{
+  name: string,
+  icon?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Endpoint URL of the newly created handler resource. |
+| `type` | `string \| null` | No | Resource type identifier. |
+| `data` | `object \| null` | No | Configuration details of the created handler. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  script?: string | null,
+  return_type?: string | null,
+  params?: {
+    param_name?: string | null,
+    param_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNew
+
+`bots.createNew`
+
+Create a bot in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.bots.createNew({ name: 'Zylker Inventory', description: 'Quarterly inventory and order review', scope: 'organization' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `execution_type` | `deluge \| webhook` | No | Defines how the created bot will execute its handlers. The execution type determines the scripting environment for the bot's logic.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;deluge&lt;/code&gt;: Bot handlers will be implemented using Deluge scripts, allowing for complex logic and integration with Zoho services.&lt;/li&gt; &lt;li&gt;&lt;code&gt;webhook&lt;/code&gt;: Bot handlers will trigger external webhooks, enabling integration with third-party services and custom backend logic.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Default value&lt;/b&gt;: deluge |
+| `execution_url` | `string` | No | Required if &lt;b&gt;execution_type&lt;/b&gt; is set to &lt;code&gt;webhook&lt;/code&gt;. Requests for webhook bots without it are rejected.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 225 characters. &lt;ul&gt; &lt;li&gt;The URL that will be called when the bot's handlers are triggered.&lt;/li&gt; &lt;li&gt;This should be a publicly accessible endpoint that can receive POST requests from the Cliq platform.&lt;/li&gt; &lt;/ul&gt; |
+| `name` | `string` | Yes | Display name of the bot. Must be unique across the platform and can be updated later.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; The &lt;code&gt;unique_name&lt;/code&gt; (used to identify the bot in API calls) is auto-assigned by Cliq on creation and cannot be changed, even if the display name is updated.&lt;br&gt; &lt;b&gt;Maximum Length&lt;/b&gt;: 20 characters. |
+| `description` | `string` | Yes | Description of the bot. Provides details about the bot's functionality and purpose.&lt;br&gt; &lt;b&gt;Maximum Length&lt;/b&gt;: 300 characters. |
+| `scope` | `organization \| team \| personal \| private` | Yes | Access level for the bot. Determines the visibility and availability of the bot within the organization.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Bot is available to all users in the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Bot is available only to specified teams within the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Bot is available only to the creator but can be shared with other users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;private&lt;/code&gt;: Same as &lt;code&gt;personal&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt; |
+| `team_ids` | `number[]` | No | List of &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;team_ids&lt;/a&gt; that are allowed to access the bot when &lt;code&gt;scope&lt;/code&gt; is set to &lt;code&gt;team&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Minimum limit&lt;/b&gt;: At least 1 team ID when the field is sent.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;: 4 team IDs can be provided, and this is mandatory when the bot's &lt;b&gt;scope&lt;/b&gt; is set to &lt;code&gt;team&lt;/code&gt;. |
+| `status_messages` | `string[]` | No | Status messages shown for the bot. These messages will be displayed in the bot's profile or when users interact with the bot.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;: 10 messages. |
+| `image` | `string` | No | Base64-encoded avatar image for the bot. This image will represent the bot in conversations and the list of bots.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Base64 data, optionally as a data URI (&lt;code&gt;data:&lt;mime&gt;;base64,...&lt;/code&gt;).&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 3,000,000 characters. |
+| `channel_participation` | `(listen_message \| send_message \| auto_follow_thread)[]` | No | Channel participation capabilities of the bot. Defines how the bot can interact in channels.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;: 3.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;listen_message&lt;/code&gt;: Bot can listen to messages in channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;send_message&lt;/code&gt;: Bot can send messages to channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;auto_follow_thread&lt;/code&gt;: Bot will automatically follow threads it participates in.&lt;/li&gt; &lt;/ul&gt; |
+| `calls` | `enabled \| disabled` | No | Enables or disables the Bot Calls feature for this bot. Bot Calls let the bot initiate voice alerts to targeted users for urgent, high-priority notifications. When set to &lt;code&gt;enabled&lt;/code&gt;, the bot's &lt;b&gt;Call Handler&lt;/b&gt; becomes active and triggers on call state events: &lt;code&gt;ringing&lt;/code&gt;, &lt;code&gt;answered&lt;/code&gt;, &lt;code&gt;ended&lt;/code&gt;, &lt;code&gt;declined&lt;/code&gt;, &lt;code&gt;missed&lt;/code&gt;, &lt;code&gt;offline&lt;/code&gt;, and &lt;code&gt;busy&lt;/code&gt;.&lt;br&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;enabled&lt;/code&gt;: Bot can initiate voice calls to users. Bot calls override the recipient's Do Not Disturb setting, ensuring delivery of critical alerts.&lt;/li&gt; &lt;li&gt;&lt;code&gt;disabled&lt;/code&gt;: Bot cannot initiate voice calls.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Notes&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;Individual subscribers can toggle bot calls on or off from their own Bots and Tools settings.&lt;/li&gt; &lt;li&gt;Organization admins can override and lock this setting for all users via Resource Management in the Admin Panel.&lt;/li&gt; &lt;li&gt;When &lt;code&gt;calls&lt;/code&gt; is &lt;code&gt;enabled&lt;/code&gt;, you can optionally add a &lt;code&gt;call_handler&lt;/code&gt; to the bot to handle call state events programmatically.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the created bot resource. |
+| `type` | `string \| null` | No | Resource type. |
+| `data` | `object \| null` | No | The created bot object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_name?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  team_ids?: number[] | null,
+  status_messages?: string[] | null,
+  channel_participation?: string[] | null,
+  calls?: string | null,
+  handlers?: {
+  }[] | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  execution_type?: string | null,
+  status?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  subscriber_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteHandlerFrom
+
+`bots.deleteHandlerFrom`
+
+Delete a handler from a specific bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.bots.deleteHandlerFrom({ bot_id: 'b-53719000002124012', handler_type: 'message_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `handler_type` | `message_handler \| mention_handler \| welcome_handler \| context_handler \| participation_handler \| incoming_webhook_handler \| menu_handler \| call_handler` | Yes | Type of the handler to be deleted. Determines the event or trigger associated with the handler script.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;welcome_handler&lt;/code&gt;: Executes when a user subscribes to the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;message_handler&lt;/code&gt;: Executes when the bot receives a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;mention_handler&lt;/code&gt;: Executes when the bot is mentioned in a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;context_handler&lt;/code&gt;: Executes based on specific contextual triggers defined by the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;participation_handler&lt;/code&gt;: Executes when the bot is added to or removed from a channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;incoming_webhook_handler&lt;/code&gt;: Executes when a message is received via an incoming webhook.&lt;/li&gt; &lt;li&gt;&lt;code&gt;menu_handler&lt;/code&gt;: Executes when a user interacts with a menu action associated with the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_handler&lt;/code&gt;: Executes on bot call state events (e.g., ringing, answered, ended).&lt;/li&gt; &lt;/ul&gt; |
+| `handler_id` | `number` | No | ID of the handler. Used for menu handler alone, to target a specific variant of a multi-variant menu handler. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSpecific
+
+`bots.deleteSpecific`
+
+Delete a specific bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.bots.deleteSpecific({ bot_id: 'b-53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot. &lt;b&gt;How to retrieve BOT_ID?&lt;/b&gt;&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDetailsSpecific
+
+`bots.getDetailsSpecific`
+
+Retrieve details of a specific bot.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.bots.getDetailsSpecific({ bot_id: 'b-53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `fields` | `subscription_details` | No | Additonal field to be fetched in the response. By default, the API returns basic details of the bot along with a summary of its handlers (type and count). &lt;br&gt; &lt;b&gt;Allowed value&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;subscription_details&lt;/code&gt;: Includes the subscription details of the bot in the response.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the retrieved bot resource. |
+| `type` | `string \| null` | No | Resource type. |
+| `data` | `object \| null` | No | Full configuration and details of the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_name?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  channel_participation?: string[] | null,
+  handlers?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null,
+    position?: number | null,
+    sub_actions?: {
+      name?: string | null,
+      icon?: string | null
+    }[] | null
+  }[] | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  execution_type?: string | null,
+  status?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  subscriber_count?: number | null,
+  calls?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsSpecificHandler
+
+`bots.getDetailsSpecificHandler`
+
+Get details of a specific bot handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.bots.getDetailsSpecificHandler({ bot_id: 'b-53719000002124012', handler_type: 'message_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `handler_type` | `message_handler \| mention_handler \| welcome_handler \| context_handler \| participation_handler \| incoming_webhook_handler \| menu_handler \| call_handler` | Yes | Type of the handler to fetch details for. Determines the event or trigger associated with the handler script.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;welcome_handler&lt;/code&gt;: Executes when a user subscribes to the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;message_handler&lt;/code&gt;: Executes when the bot receives a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;mention_handler&lt;/code&gt;: Executes when the bot is mentioned in a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;context_handler&lt;/code&gt;: Executes based on specific contextual triggers defined by the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;participation_handler&lt;/code&gt;: Executes when the bot is added to or removed from a channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;incoming_webhook_handler&lt;/code&gt;: Executes when a message is received via an incoming webhook.&lt;/li&gt; &lt;li&gt;&lt;code&gt;menu_handler&lt;/code&gt;: Executes when a user interacts with a menu action associated with the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_handler&lt;/code&gt;: Executes on bot call state events (e.g., ringing, answered, ended).&lt;/li&gt; &lt;/ul&gt; |
+| `handler_id` | `number` | No | ID of the handler. Used for menu handler alone, to target a specific variant of a multi-variant menu handler. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Endpoint URL of the handler resource. |
+| `type` | `string \| null` | No | Resource type identifier. |
+| `data` | `object \| null` | No | Full configuration and metadata of the handler. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  script?: string | null,
+  handler_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  icon?: string | null,
+  return_type?: string | null,
+  params?: {
+    param_name?: string | null,
+    param_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bots.list`
+
+List all bots in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.bots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Size of the set to be fetched.&lt;br&gt; Default value is &lt;b&gt;20&lt;/b&gt; and maximum allowed value is &lt;b&gt;50&lt;/b&gt;.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; |
+| `sync_token` | `string` | No | To fetch the bots which recently got added or updated after the previous request was made.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `next_token` | `string` | No | Pagination token to fetch the next set of bots.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the listed resources. |
+| `type` | `string \| null` | No | Resource type. |
+| `next_token` | `string \| null` | No | Pagination token to fetch the next page of results. |
+| `sync_token` | `string \| null` | No | Token used for incremental synchronization to fetch changes since the last sync. |
+| `deleted` | `string[] \| null` | No | IDs of deleted bots returned during incremental sync. |
+| `data` | `object[] \| null` | No | List of bot objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_name?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  channel_participation?: string[] | null,
+  handlers?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    icon?: string | null,
+    position?: number | null,
+    sub_actions?: {
+      name?: string | null,
+      icon?: string | null
+    }[] | null
+  }[] | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  execution_type?: string | null,
+  status?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  subscriber_count?: number | null,
+  calls?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHandlerExecutions
+
+`bots.listHandlerExecutions`
+
+List execution records of a specific bot handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.bots.listHandlerExecutions({ bot_id: 'b-53719000002124012', handler_type: 'welcome_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique identifier of the bot. Format: &lt;code&gt;b-&lt;/code&gt; followed by digits. |
+| `handler_type` | `welcome_handler \| message_handler \| mention_handler \| context_handler \| participation_handler \| incoming_webhook_handler \| menu_handler \| configuration_handler \| call_handler` | Yes | Type of the bot handler. Accepted values: &lt;code&gt;welcome_handler&lt;/code&gt;, &lt;code&gt;message_handler&lt;/code&gt;, &lt;code&gt;mention_handler&lt;/code&gt;, &lt;code&gt;context_handler&lt;/code&gt;, &lt;code&gt;participation_handler&lt;/code&gt;, &lt;code&gt;incoming_webhook_handler&lt;/code&gt;, &lt;code&gt;menu_handler&lt;/code&gt;, &lt;code&gt;configuration_handler&lt;/code&gt;, &lt;code&gt;call_handler&lt;/code&gt;. |
+| `handler_id` | `number` | No | ID of a specific action handler variant. |
+| `from_time` | `number` | No | Start time of the range used to filter execution records.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Epoch milliseconds |
+| `to_time` | `number` | No | End time of the range used to filter execution records.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: &lt;code&gt;int64&lt;/code&gt;&lt;br&gt; &lt;b&gt;Unit&lt;/b&gt;: Epoch milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`bots.listSubscribers`
+
+List all subscribers of a specific bot.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.bots.listSubscribers({ bot_id_or_unique_name: 'Zylker Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id_or_unique_name` | `string` | Yes | Either the numeric bot ID (e.g. &lt;code&gt;b-1901318000009075007&lt;/code&gt;) or the bot's unique name (e.g. &lt;code&gt;supportbot&lt;/code&gt;).&lt;br&gt; To learn more, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; or &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_UNIQUE_NAME" target="_blank"&gt;BOT_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `limit` | `number` | No | Maximum number of subscribers to return. |
+| `next_token` | `string` | No | Pagination token to fetch the next set of subscribers. |
+| `sync_token` | `string` | No | Token to fetch only the subscribers who were added or updated after the previous request was made. |
+| `extension_key` | `string` | No | Encrypted application key for authentication. Required if the bot belongs to an extension. For bots created within the organization, this parameter is not needed. &lt;br&gt;To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The API endpoint URL to retrieve the list of subscribers for the specified bot. |
+| `type` | `string \| null` | No | The type of the response object. Typically indicates the resource or entity being described. |
+| `sync_token` | `string \| null` | No | A token used to synchronize and track the state of the subscribers list across requests. |
+| `data` | `object[] \| null` | No | An array containing subscriber details associated with the bot. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_id?: string | null,
+  user_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendIncomingWebhookMessage
+
+`bots.sendIncomingWebhookMessage`
+
+Send an incoming webhook message to a bot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.bots.sendIncomingWebhookMessage({ bot_unique_name: 'reminderbot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_unique_name` | `string` | Yes | Unique name of the bot. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_UNIQUE_NAME" target="_blank"&gt;BOT_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string` | No | Comma-separated user IDs to send the message to.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;3000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt;&lt;br&gt; Refer to &lt;a href="/cliq/help/restapi/v3/glossary/#USER_ID" target="_blank"&gt;USER_ID&lt;/a&gt; in the Glossary page for more details. |
+| `extension_key` | `string` | No | Encrypted application key for the bot, used as an authentication alternative to OAuth.&lt;br&gt; Refer to &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.'&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `custom_parameters` | `object` | No | Pass additional key-value pairs in the request body to provide context to the bot's handler. These parameters are user-defined and can carry any metadata relevant to your integration. &lt;br&gt;&lt;br&gt; &lt;b&gt;Rules for Custom Parameters&lt;/b&gt; &lt;ul&gt; &lt;li&gt;Up to 50 custom parameters are supported per request.&lt;/li&gt; &lt;li&gt;Each parameter value can be up to 10,000 characters.&lt;/li&gt; &lt;li&gt;All values must be of type string.&lt;/li&gt; &lt;li&gt;Parameter keys should be unique to avoid overwriting values in the bot handler.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Common Use Cases&lt;/b&gt; &lt;ul&gt; &lt;li&gt;Webhook Verification: Some platforms send a challenge_key during webhook registration to confirm that the endpoint is reachable. Your bot handler should echo it back in the response to complete the handshake.&lt;/li&gt; &lt;li&gt;CI/CD & Monitoring: Pass parameters like alert_type, build_status, or environment to notify teams about pipeline failures or infrastructure incidents in real time.&lt;/li&gt; &lt;li&gt;CRM & E-commerce: Send deal updates, order status changes, and customer activity metadata to keep sales and support teams informed without manual intervention.&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="custom_parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[] \| null` | No | List of user IDs to whom the bot message was successfully delivered. |
+
+
+
+---
+
+## sendMessage
+
+`bots.sendMessage`
+
+Send a bot message in Zoho Cliq.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.bots.sendMessage({ bot_unique_name: 'reminderbot', text: 'Planning starts at 10.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_unique_name` | `string` | Yes | Unique name of the bot to send the message from.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_UNIQUE_NAME" target="_blank"&gt;BOT_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `extension_key` | `string` | No | Encrypted application key for authentication.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `channel_unique_name` | `string` | No | Channel unique name to deliver the bot message.&lt;br&gt; To find the unique name of a channel, refer to &lt;a href="/cliq/help/restapi/v3/glossary/#CHANNEL_UNIQUE_NAME" target="_blank"&gt;CHANNEL_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `user_ids` | `string` | No | Comma-separated user IDs to send the message to.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;3000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `text` | `string` | Yes | Plain-text or rich-text message content.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 5000 characters. |
+| `buttons` | `object[]` | No | Array of action buttons attached to the message. Each button executes an action when clicked.&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; 5 buttons.&lt;br&gt; For the full button object structure and supported action types, refer to the &lt;a href="/cliq/help/restapi/v3/buttons/#overview" target="_blank"&gt;&lt;b&gt;Buttons documentation&lt;/b&gt;&lt;/a&gt;. |
+| `slides` | `object[]` | No | Array of structured content blocks (slides) rendered below the card inside the message. Sits at the top level alongside &lt;code&gt;text&lt;/code&gt; and &lt;code&gt;card&lt;/code&gt; - not nested inside &lt;code&gt;card&lt;/code&gt;. Most commonly paired with the &lt;code&gt;modern-inline&lt;/code&gt; card theme. Maximum 20 slides. &lt;br&gt;&lt;br&gt;&lt;b&gt;Supported slide types:&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;table&lt;/b&gt; - Renders a data table. Requires &lt;code&gt;data.headers&lt;/code&gt; (array of strings) and &lt;code&gt;data.rows&lt;/code&gt; (array of objects).&lt;/li&gt; &lt;li&gt;&lt;b&gt;list&lt;/b&gt; - Renders a bulleted list. &lt;code&gt;data&lt;/code&gt; is an array of strings.&lt;/li&gt; &lt;li&gt;&lt;b&gt;label&lt;/b&gt; - Renders labelled key-value pairs. &lt;code&gt;data&lt;/code&gt; is an array of objects with &lt;code&gt;label&lt;/code&gt; and &lt;code&gt;value&lt;/code&gt;.&lt;/li&gt; &lt;li&gt;&lt;b&gt;images&lt;/b&gt; - Renders images inline. &lt;code&gt;data&lt;/code&gt; is an array of image URL strings.&lt;/li&gt; &lt;/ul&gt; |
+| `card` | `object` | No | Message card object. Use to render a structured interactive card - poll, modern-inline, or prompt.&lt;br&gt; For the full card object structure, available themes, and field definitions, refer to the &lt;a href="/cliq/help/restapi/v3/messagecards/#overview" target="_blank"&gt;&lt;b&gt;Message Cards documentation&lt;/b&gt;&lt;/a&gt;. |
+| `bot` | `object` | No | Custom sender details to override the bot's default display name and avatar for this message. |
+| `reply_to` | `string` | No | Message ID to reply to. The new message will be posted as a reply to the specified message.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 100 characters. |
+| `reply_from` | `string` | No | Chat ID of a one-to-one chat. Send it to reply privately in that chat, for example to answer a user who mentioned the bot in a channel.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Chat ID (letters, digits, colon, underscore and hyphen) |
+| `references` | `object` | No | Instant button references used in &lt;code&gt;text&lt;/code&gt;. Each key is a reference number, and its value defines the button for that reference.&lt;br&gt; For the reference object structure, see &lt;b&gt;&lt;a href="/cliq/help/restapi/v3/buttons/#instant-buttons" target="_blank"&gt;Instant buttons&lt;/a&gt;&lt;/b&gt;. |
+| `message_topic` | `string` | No | Topic string used as the thread title when a thread is created from this message. Maximum length: 255 characters. |
+| `mark_as_read` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to automatically mark this message as read for the recipient. |
+| `sync_message` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to send the message synchronously. The response will include &lt;code&gt;chat_id&lt;/code&gt; and &lt;code&gt;message_id&lt;/code&gt;. |
+| `thread_chat_id` | `string` | No | Chat ID of an existing thread to post the message into. Maximum length: 100 characters. |
+| `thread_message_id` | `string` | No | Message UID from which a thread has been originated. Used to associate the message with a specific thread. |
+| `post_in_parent` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to also post the message in the parent chat or channel when sending to a thread. |
+| `thread_title` | `string` | No | Custom title for a newly created thread.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 100 characters. |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="slides full type">
+
+```text
+{
+  type: table | list | label | images | text,
+  title?: string,
+  data?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="bot full type">
+
+```text
+{
+  name?: string,
+  image?: string
+}
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chat_id?: string | null,
+  message_id?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerCalls
+
+`bots.triggerCalls`
+
+Trigger Bot Calls in Zoho Cliq.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocliq.api.bots.triggerCalls({ bot_unique_name: 'reminderbot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_unique_name` | `string` | Yes | Unique identifier of the bot from which bot call needs to be triggered. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_UNIQUE_NAME" target="_blank"&gt;BOT_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `extension_key` | `string` | No | Encrypted application key for authentication. Refer to &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `text` | `string` | No | The message to be dictated during the call. Required for Text Input.&lt;br&gt; &lt;b&gt;Minimum length&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `user_ids` | `string[]` | No | List of user ZUIDs or emails to call.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
+| `retry` | `number` | No | Number of retries if the user misses the call. System will retry after 2 minutes.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum Attempts:&lt;/b&gt; 3 |
+| `loop` | `number` | No | Number of times the message will be dictated.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; 3 |
+| `actions` | `object[]` | No | List of actions to be displayed as buttons during the call. &lt;br&gt;Each action includes a label, icon, and a specific action with its associated data. &lt;br&gt;&lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  label: string,
+  type?: + | -,
+  icon?: string,
+  hint?: string,
+  key?: string,
+  action: {
+    type: open.url | invoke.function | system.api | show.widget | preview.url | copy | invoke.form,
+    data: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[] \| null` | No | List of user ZUIDs associated with the alert instance |
+| `id` | `string \| null` | No | Unique ID of the alert instance |
+
+
+
+---
+
+## updateExisting
+
+`bots.updateExisting`
+
+Update an existing bot.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.bots.updateExisting({ bot_id: 'b-53719000002124012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot.&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `name` | `string` | No | Updated display name of the bot. Must be unique across the platform.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Updating the display name does not affect the &lt;code&gt;unique_name&lt;/code&gt;, which is permanently assigned by Cliq and cannot be changed.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 20 characters. |
+| `description` | `string` | No | Updated bot description.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 300 characters. |
+| `scope` | `organization \| team \| personal \| private` | No | Updated access level.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;organization&lt;/code&gt;: Bot is available to all users in the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Bot is available only to specified teams within the organization.&lt;/li&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Bot is available only to the creator but can be shared with other users.&lt;/li&gt; &lt;li&gt;&lt;code&gt;private&lt;/code&gt;: Same as &lt;code&gt;personal&lt;/code&gt;.&lt;/li&gt; &lt;/ul&gt; |
+| `team_ids` | `number[]` | No | List of &lt;a href="/cliq/help/restapi/v3/glossary/#TEAM_ID" target="_blank"&gt;team_ids&lt;/a&gt; that are allowed to access the bot when &lt;code&gt;scope&lt;/code&gt; is set to &lt;code&gt;team&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum limit:&lt;/b&gt; 4 team IDs can be provided, and this is mandatory when the bot's scope is set to &lt;code&gt;team&lt;/code&gt;. |
+| `status_messages` | `string[]` | No | Status messages shown for the bot. These messages will be displayed in the bot's profile or when users interact with the bot.&lt;br&gt; &lt;b&gt;Maximum limit:&lt;/b&gt; 10 messages.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt; characters |
+| `image` | `string` | No | Updated Base64-encoded avatar image.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: Base64 data, optionally as a data URI (&lt;code&gt;data:&lt;mime&gt;;base64,...&lt;/code&gt;).&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;3000000&lt;/code&gt; characters |
+| `channel_participation` | `(listen_message \| send_message \| auto_follow_thread)[]` | No | Updated channel participation capabilities of the bot. Defines how the bot can interact in channels.&lt;br&gt; &lt;b&gt;Maximum limit&lt;/b&gt;: 3.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;listen_message&lt;/code&gt;: Bot can listen to messages in channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;send_message&lt;/code&gt;: Bot can send messages to channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;auto_follow_thread&lt;/code&gt;: Bot will automatically follow threads it participates in.&lt;/li&gt; &lt;/ul&gt; |
+| `execution_url` | `string` | No | The server URL where the bot's webhook events are sent. Applicable only for &lt;b&gt;Webhook bots&lt;/b&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 225 characters.&lt;br&gt; This field can be updated independently to redirect the bot to a new endpoint without modifying any other configuration. |
+| `calls` | `enabled \| disabled` | No | Enables or disables the Bot Calls feature for this bot. When set to &lt;code&gt;enabled&lt;/code&gt;, the bot can initiate voice alerts to users and its &lt;b&gt;Call Handler&lt;/b&gt; becomes active, firing on call state events: &lt;code&gt;ringing&lt;/code&gt;, &lt;code&gt;answered&lt;/code&gt;, &lt;code&gt;ended&lt;/code&gt;, &lt;code&gt;declined&lt;/code&gt;, &lt;code&gt;missed&lt;/code&gt;, &lt;code&gt;offline&lt;/code&gt;, and &lt;code&gt;busy&lt;/code&gt;.&lt;br&gt;&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;enabled&lt;/code&gt;: Bot can initiate voice calls. Calls override the recipient's Do Not Disturb setting.&lt;/li&gt; &lt;li&gt;&lt;code&gt;disabled&lt;/code&gt;: Bot cannot initiate voice calls.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Notes&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;Individual subscribers can toggle bot calls on or off from their Bots and Tools settings.&lt;/li&gt; &lt;li&gt;Org admins can override and lock this setting for all users via the Admin Panel.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the updated bot resource. |
+| `type` | `string \| null` | No | Resource type. |
+| `data` | `object \| null` | No | The updated bot object reflecting all applied changes. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unique_name?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  scope?: string | null,
+  status_messages?: string[] | null,
+  channel_participation?: string[] | null,
+  calls?: string | null,
+  handlers?: {
+    type?: string | null
+  }[] | null,
+  creator?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  execution_type?: string | null,
+  status?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  subscriber_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHandlerFor
+
+`bots.updateHandlerFor`
+
+Update a handler for a specific bot.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.bots.updateHandlerFor({ bot_id: 'b-53719000002124012', handler_type: 'message_handler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | Unique numeric identifier of the bot. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#BOT_ID" target="_blank"&gt;BOT_ID&lt;/a&gt; in the Glossary page. |
+| `handler_type` | `message_handler \| mention_handler \| welcome_handler \| context_handler \| participation_handler \| incoming_webhook_handler \| menu_handler \| call_handler` | Yes | Type of the handler to be updated. Determines the event or trigger that will use the revised handler script or configuration.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;welcome_handler&lt;/code&gt;: Executes when a user subscribes to the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;message_handler&lt;/code&gt;: Executes when the bot receives a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;mention_handler&lt;/code&gt;: Executes when the bot is mentioned in a message.&lt;/li&gt; &lt;li&gt;&lt;code&gt;context_handler&lt;/code&gt;: Executes based on specific contextual triggers defined by the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;participation_handler&lt;/code&gt;: Executes when the bot is added to or removed from a channel.&lt;/li&gt; &lt;li&gt;&lt;code&gt;incoming_webhook_handler&lt;/code&gt;: Executes when a message is received via an incoming webhook.&lt;/li&gt; &lt;li&gt;&lt;code&gt;menu_handler&lt;/code&gt;: Executes when a user interacts with a menu action associated with the bot.&lt;/li&gt; &lt;li&gt;&lt;code&gt;call_handler&lt;/code&gt;: Executes on bot call state events (e.g., ringing, answered, ended).&lt;/li&gt; &lt;/ul&gt; |
+| `handler_id` | `number` | No | ID of the handler. Used for menu handler alone, to target a specific variant of a multi-variant menu handler. |
+| `script` | `string` | No | Updated Deluge script source code for the handler.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;256000&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum size is 250KB.&lt;/b&gt;&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Deluge bots&lt;/b&gt;. |
+| `permissions` | `(chat \| message \| user \| location \| attachments)[]` | No | Updated list of data attributes to forward to your server in the webhook payload.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;b&gt;Webhook bots&lt;/b&gt;.&lt;br&gt; &lt;b&gt;Maximum:&lt;/b&gt; 5 permissions per handler.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;: &lt;ul&gt; &lt;li&gt;&lt;code&gt;chat&lt;/code&gt;: Chat context (chat ID, type, participants).&lt;/li&gt; &lt;li&gt;&lt;code&gt;message&lt;/code&gt;: Message content and metadata.&lt;/li&gt; &lt;li&gt;&lt;code&gt;user&lt;/code&gt;: Sender's user profile details.&lt;/li&gt; &lt;li&gt;&lt;code&gt;location&lt;/code&gt;: Sender's location data.&lt;/li&gt; &lt;li&gt;&lt;code&gt;attachments&lt;/code&gt;: Attachment metadata and download info.&lt;/li&gt; &lt;/ul&gt; Not all permissions are valid for every handler type. Refer to the permissions availability table in the &lt;a href="#create_a_handler_for_a_bot" target="_blank"&gt;Create a handler&lt;/a&gt; endpoint description. |
+| `name` | `string` | No | Updated display name for the menu action.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 15 characters.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+| `icon` | `string` | No | Updated custom icon reference for menu handler variants.&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+| `sub_actions` | `object[]` | No | Updated list of sub-actions for menu handlers. &lt;ul&gt; &lt;li&gt;Sub-actions allow you to create nested menu options under a main menu action, providing a structured and organized way to present multiple related actions to users.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum limit:&lt;/b&gt; 5 sub-actions can be defined for a menu handler.&lt;/li&gt; &lt;li&gt;Each sub-action includes a name, optional icon, and its own action definition, allowing for complex interaction flows within the bot's menu system.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Note:&lt;/b&gt; Applicable only for &lt;code&gt;menu_handler&lt;/code&gt; type. |
+
+<AccordionGroup>
+<Accordion title="sub_actions full type">
+
+```text
+{
+  name: string,
+  icon?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Endpoint URL for the handler resource. |
+| `type` | `string \| null` | No | Resource type. |
+| `data` | `object \| null` | No | Handler payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,127 @@
+---
+title: "FreshBooks API: Gateways"
+sidebarTitle: "Gateways"
+description: "FreshBooks API reference for Gateways: 2 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`gateways.get`
+
+Read the account's online payment gateways (Stripe, FreshBooks Payments, PayPal) and their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.gateways.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gateway_connections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gateway_connections full type">
+
+```text
+{
+  stripe?: {
+    currencies?: any[] | null,
+    country?: any | null,
+    gateway_user_id?: any | null,
+    id?: any | null,
+    user_state?: any | null,
+    email?: any | null
+  } | null,
+  fbpay?: {
+    currencies?: any[] | null,
+    account_id?: any | null,
+    action_reasons?: any[] | null,
+    country?: any | null,
+    tos_accepted?: any | null,
+    email?: any | null,
+    manage_account_url?: any | null,
+    state?: any | null,
+    bank_info?: {
+      bank_name?: any | null,
+      withdrawal_period?: any | null,
+      last_payment_date?: any | null,
+      withdrawal_schedule?: any[] | null,
+      next_payout_date?: any | null,
+      incoming_pending_amount?: any | null,
+      last_payment_amount?: any | null,
+      withdrawal_type?: any | null,
+      outgoing_withdrawal_schedule?: any[] | null,
+      total_payout?: any | null
+    } | null,
+    pricing?: {
+      ach_tier_3?: any | null,
+      percent_amex?: any | null,
+      percent_non_amex_with_card?: any | null,
+      percent_non_amex?: any | null,
+      percent_virtual_terminal?: any | null,
+      percent_amex_with_card?: any | null,
+      ach_tier_1?: any | null,
+      ach_tier_2?: any | null,
+      tier_id?: any | null,
+      per_transaction_fee?: any | null
+    } | null,
+    visa_debit_accepted?: any | null,
+    id?: any | null,
+    bank_transfer_enabled?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisionFreshBooksPayments
+
+`gateways.provisionFreshBooksPayments`
+
+Start FreshBooks Payments for the account (the money-moving gateway).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.gateways.provisionFreshBooksPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `fname` | `any` | No | — |
+| `lname` | `any` | No | — |
+| `email` | `any` | No | — |
+| `orgname` | `any` | No | — |
+| `redirect_base_uri` | `any` | No | — |
+| `country` | `any` | No | — |
+| `allow_multiple_provision` | `any` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+

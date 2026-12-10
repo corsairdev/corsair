@@ -1,0 +1,5109 @@
+{
+  "id": "sendfox",
+  "displayName": "SendFox",
+  "description": "SendFox email marketing - contacts, lists, tags, custom fields, campaigns with stats and engagement, forms, automations, sender domains, saved templates and transactional email.",
+  "npmPackageName": "@corsair-dev/sendfox",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 74,
+    "webhooks": 0,
+    "db": 6
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "sendfox.api.account.me",
+      "shortPath": "account.me",
+      "description": "The account the token belongs to: name, contact count and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contacts_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "contact_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automationEmailActions.delete",
+      "shortPath": "automationEmailActions.delete",
+      "description": "Remove an action from an automation email",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automationEmails.addAction",
+      "shortPath": "automationEmails.addAction",
+      "description": "Add an action to an automation email",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "send | open | click"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "add | remove"
+          },
+          {
+            "key": "contact_tag_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "link_url",
+            "optional": true,
+            "type": "string",
+            "description": "Click event only. Run for this link, as written in the email. Omit for any link."
+          },
+          {
+            "key": "ends_automation",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "automation_email_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_tag_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "link_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "For a click action, the only link that runs it. Null means any link."
+          },
+          {
+            "key": "ends_automation",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this also takes the contact out of the automation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automationEmails.delete",
+      "shortPath": "automationEmails.delete",
+      "description": "Remove an email from an automation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automationEmails.update",
+      "shortPath": "automationEmails.update",
+      "description": "Update an automation email",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Can use personalization tags, such as `{{contact.first_name | there}}`."
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inbox preview text"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "Can use personalization tags. SendFox adds the unsubscribe footer. Paragraphs are spaced on save the same way as when creating a campaign."
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "delay_hours",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "send_order",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automation_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The step's email. Null for a condition."
+          },
+          {
+            "key": "parent_item_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The condition this step's path belongs to. Null for a step in the main flow."
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "delay_hours",
+            "optional": true,
+            "type": "number | null",
+            "description": "Hours to wait before this step. For a condition, the wait before the contact is checked."
+          },
+          {
+            "key": "send_order",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "What a condition checks. \"Previous\" is the nearest email before the condition."
+          },
+          {
+            "key": "condition_list_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "condition_contact_tag_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "condition_email_link_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "For clicked_previous, the link that must be clicked. Null means any link."
+          },
+          {
+            "key": "yes_path_ends",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether contacts leave the automation at the end of the Yes path, instead of continuing after the condition."
+          },
+          {
+            "key": "no_path_ends",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether contacts leave the automation at the end of the No path, instead of continuing after the condition."
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null",
+            "description": "Returned by GET /automations/{id}. What runs when this email is sent, opened or clicked."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.addEmail",
+      "shortPath": "automations.addEmail",
+      "description": "Add an email to an automation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Can use personalization tags, such as `{{contact.first_name | there}}`."
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inbox preview text"
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string",
+            "description": "Can use personalization tags. SendFox adds the unsubscribe footer. Paragraphs are spaced on save the same way as when creating a campaign."
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string",
+            "description": "Required unless the account has saved a default sender in Account Settings."
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string",
+            "description": "Required unless the account has saved a default sender in Account Settings."
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "delay_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Hours to wait before sending (default 24, first email defaults to 0)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automation_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The step's email. Null for a condition."
+          },
+          {
+            "key": "parent_item_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The condition this step's path belongs to. Null for a step in the main flow."
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "delay_hours",
+            "optional": true,
+            "type": "number | null",
+            "description": "Hours to wait before this step. For a condition, the wait before the contact is checked."
+          },
+          {
+            "key": "send_order",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "condition_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "What a condition checks. \"Previous\" is the nearest email before the condition."
+          },
+          {
+            "key": "condition_list_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "condition_contact_tag_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "condition_email_link_id",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "For clicked_previous, the link that must be clicked. Null means any link."
+          },
+          {
+            "key": "yes_path_ends",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether contacts leave the automation at the end of the Yes path, instead of continuing after the condition."
+          },
+          {
+            "key": "no_path_ends",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether contacts leave the automation at the end of the No path, instead of continuing after the condition."
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{ id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null",
+            "description": "Returned by GET /automations/{id}. What runs when this email is sent, opened or clicked."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.create",
+      "shortPath": "automations.create",
+      "description": "Create an automation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger_type",
+            "optional": true,
+            "type": "apply_list | apply_tag | open_campaign | click_campaign"
+          },
+          {
+            "key": "trigger_list_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is apply_list"
+          },
+          {
+            "key": "trigger_contact_tag_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is apply_tag"
+          },
+          {
+            "key": "trigger_campaign_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is open_campaign or click_campaign. Any campaign you own, sent or not yet sent, including an email inside another automation."
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automation_triggers",
+            "optional": true,
+            "type": "{ id?: number | null, automation_id?: number | null, type?: string | null, list_id?: number | null | null, contact_tag_id?: number | null | null, campaign_id?: number | null | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "automation_items",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null, automation_id?: number | null, campaign_id?: number | null | null, parent_item_id?: number | null | null, branch?: string | null | null, delay_hours?: number | null, send_order?: number | null, condition_type?: string | null | null, condition_list_id?: number | null | null, condition_contact_tag_id?: number | null | null, condition_email_link_id?: number | null | null, yes_path_ends?: boolean | null, no_path_ends?: boolean | null, campaign?: { id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, actions?: { id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.delete",
+      "shortPath": "automations.delete",
+      "description": "Delete an automation",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Get a specific automation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automation_triggers",
+            "optional": true,
+            "type": "{ id?: number | null, automation_id?: number | null, type?: string | null, list_id?: number | null | null, contact_tag_id?: number | null | null, campaign_id?: number | null | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "automation_items",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null, automation_id?: number | null, campaign_id?: number | null | null, parent_item_id?: number | null | null, branch?: string | null | null, delay_hours?: number | null, send_order?: number | null, condition_type?: string | null | null, condition_list_id?: number | null | null, condition_contact_tag_id?: number | null | null, condition_email_link_id?: number | null | null, yes_path_ends?: boolean | null, no_path_ends?: boolean | null, campaign?: { id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, actions?: { id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "List automations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, user_id?: number | null, title?: string | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, automation_triggers?: { id?: number | null, automation_id?: number | null, type?: string | null, list_id?: number | null | null, contact_tag_id?: number | null | null, campaign_id?: number | null | null, created_at?: string | null, updated_at?: string | null }[] | null, automation_items?: { id?: number | null, type?: string | null, automation_id?: number | null, campaign_id?: number | null | null, parent_item_id?: number | null | null, branch?: string | null | null, delay_hours?: number | null, send_order?: number | null, condition_type?: string | null | null, condition_list_id?: number | null | null, condition_contact_tag_id?: number | null | null, condition_email_link_id?: number | null | null, yes_path_ends?: boolean | null, no_path_ends?: boolean | null, campaign?: { id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, actions?: { id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.automations.update",
+      "shortPath": "automations.update",
+      "description": "Update an automation",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "trigger_type",
+            "optional": true,
+            "type": "apply_list | apply_tag | open_campaign | click_campaign"
+          },
+          {
+            "key": "trigger_list_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is apply_list"
+          },
+          {
+            "key": "trigger_contact_tag_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is apply_tag"
+          },
+          {
+            "key": "trigger_campaign_id",
+            "optional": true,
+            "type": "number",
+            "description": "Required when trigger_type is open_campaign or click_campaign"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "automation_triggers",
+            "optional": true,
+            "type": "{ id?: number | null, automation_id?: number | null, type?: string | null, list_id?: number | null | null, contact_tag_id?: number | null | null, campaign_id?: number | null | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "automation_items",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null, automation_id?: number | null, campaign_id?: number | null | null, parent_item_id?: number | null | null, branch?: string | null | null, delay_hours?: number | null, send_order?: number | null, condition_type?: string | null | null, condition_list_id?: number | null | null, condition_contact_tag_id?: number | null | null, condition_email_link_id?: number | null | null, yes_path_ends?: boolean | null, no_path_ends?: boolean | null, campaign?: { id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null } | null, actions?: { id?: number | null, automation_email_id?: number | null, event?: string | null, action?: string | null, contact_tag_id?: number | null | null, list_id?: number | null | null, link_url?: string | null | null, ends_automation?: boolean | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.batchStats",
+      "shortPath": "campaigns.batchStats",
+      "description": "Get statistics for multiple campaigns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_ids[]",
+            "optional": false,
+            "type": "number[]",
+            "description": "Repeat campaign_ids[] for each campaign ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ link_stats?: { url?: string | null, clicks?: number | null }[] | null, sent_count?: number | null, unique_open_count?: number | null, unique_click_count?: number | null, unsubscribe_count?: number | null, bounce_count?: number | null, spam_count?: number | null, open_rate?: number | null, click_rate?: number | null, unsubscribe_rate?: number | null, bounce_rate?: number | null, spam_rate?: number | null } & { id?: number | null })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create a campaign. Without scheduled_at it stays a draft; with scheduled_at it is scheduled and emails its lists and tags at that time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inbox preview snippet shown beneath the subject line. Optional."
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string",
+            "description": "Email body HTML content. Unless the campaign uses the Code Your Own layout, tags outside the editor's set are removed on save, along with event-handler attributes (such as onclick) and javascript: links. Paragraphs, images and lists have no margin in the email. If the body has no blank paragraph ..."
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string",
+            "description": "Required unless the account has saved a default sender in Account Settings. Omitted, it uses that default's name, else the last name sent from, else the account name."
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string",
+            "description": "Required unless the account has saved a default From email in Account Settings, which is used when this is omitted."
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string",
+            "description": "Schedule send time (omit for draft). Must include at least one list."
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of list IDs to send to"
+          },
+          {
+            "key": "excluded_lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "List IDs whose contacts should be excluded from the send. Exclusion wins over inclusion."
+          },
+          {
+            "key": "to_contact_tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "Tag IDs whose contacts should receive the campaign. Can be combined with lists."
+          },
+          {
+            "key": "excluded_contact_tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "Tag IDs whose contacts should be excluded from the send. Exclusion wins over inclusion."
+          },
+          {
+            "key": "web_publish",
+            "optional": true,
+            "type": "boolean",
+            "description": "Publish the email to the web on your primary Smart Page once it sends. Requires a Smart Page. Omit it to list the email on every Smart Page whose Newsletters tab is on; send false to keep it off the web."
+          },
+          {
+            "key": "web_gate",
+            "optional": true,
+            "type": "boolean",
+            "description": "On a published email, ask new readers for their email address to read past the opening. The account-wide signup requirement in Settings overrides this choice when enabled, including when false is sent or this field is omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inbox preview snippet shown beneath the subject line in most email clients."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null",
+            "description": "The lists this campaign is addressed to, including any archived since, which `GET /lists` no longer returns. `GET /campaigns` returns only `id` and `name`, so compare against `GET /lists` to spot an archived one."
+          },
+          {
+            "key": "is_web_gated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The saved per-issue signup requirement. Applies only to published web issues. If the account-wide signup requirement is enabled in Settings, the public page requires signup even when this field is false."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "Delete a draft campaign",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.engagement",
+      "shortPath": "campaigns.engagement",
+      "description": "List the contacts behind a campaign's engagement",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "openers | clickers | non_openers | bounced | unsubscribed",
+            "description": "Which engagement group to list"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Records per page"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, contact_id?: number | null, email?: string | null, first_name?: string | null | null, last_name?: string | null | null, sent_at?: string | null | null, opened_at?: string | null | null, clicked_at?: string | null | null, bounced_at?: string | null | null, unsubscribed_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get a specific campaign",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inbox preview snippet shown beneath the subject line in most email clients."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null",
+            "description": "The lists this campaign is addressed to, including any archived since, which `GET /lists` no longer returns. `GET /campaigns` returns only `id` and `name`, so compare against `GET /lists` to spot an archived one."
+          },
+          {
+            "key": "is_web_gated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The saved per-issue signup requirement. Applies only to published web issues. If the account-wide signup requirement is enabled in Settings, the public page requires signup even when this field is false."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number",
+            "description": "Only campaigns addressed to this list, archived lists included. An ID that isn't one of your lists returns an empty page."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, subject?: string | null, preview_text?: string | null | null, html?: string | null, from_name?: string | null, from_email?: string | null, reply_to_email?: string | null | null, scheduled_at?: string | null | null, sent_at?: string | null | null, timezone?: string | null, lists?: { id?: number | null, name?: string | null }[] | null, is_web_gated?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.resend",
+      "shortPath": "campaigns.resend",
+      "description": "Clone a sent campaign for part of its audience (non-openers, openers or clickers). Without scheduled_at the clone stays a draft; with it, SendFox schedules the clone to send at that time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "audience",
+            "optional": false,
+            "type": "non_openers | openers | clickers"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Optional new subject line; defaults to the original's"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Optional internal name; defaults to \"Resend: <original title>\""
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string",
+            "description": "Optional send time; omit to leave the resend as a draft"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inbox preview snippet shown beneath the subject line in most email clients."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null",
+            "description": "The lists this campaign is addressed to, including any archived since, which `GET /lists` no longer returns. `GET /campaigns` returns only `id` and `name`, so compare against `GET /lists` to spot an archived one."
+          },
+          {
+            "key": "is_web_gated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The saved per-issue signup requirement. Applies only to published web issues. If the account-wide signup requirement is enabled in Settings, the public page requires signup even when this field is false."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.send",
+      "shortPath": "campaigns.send",
+      "description": "Send a campaign now to its lists and tags. Emails real subscribers and cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inbox preview snippet shown beneath the subject line in most email clients."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null",
+            "description": "The lists this campaign is addressed to, including any archived since, which `GET /lists` no longer returns. `GET /campaigns` returns only `id` and `name`, so compare against `GET /lists` to spot an archived one."
+          },
+          {
+            "key": "is_web_gated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The saved per-issue signup requirement. Applies only to published web issues. If the account-wide signup requirement is enabled in Settings, the public page requires signup even when this field is false."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.sendTest",
+      "shortPath": "campaigns.sendTest",
+      "description": "Send a test of a campaign",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "Addresses to deliver the test to. Trimmed and de-duplicated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sent_to",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The addresses the test actually went to"
+          },
+          {
+            "key": "notice",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Set when the test was narrowed to the account's own address"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.stats",
+      "shortPath": "campaigns.stats",
+      "description": "Get campaign performance statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "include_link_stats",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, include the link_stats breakdown in the response"
+          },
+          {
+            "key": "link_limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many links to return in link_stats, most-clicked first. Ignored unless include_link_stats is true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_stats",
+            "optional": true,
+            "type": "{ url?: string | null, clicks?: number | null }[] | null",
+            "description": "The campaign's links ranked by click count, most-clicked first. Present only when include_link_stats is true — it is the one part of this payload that queries rather than reading a stored counter."
+          },
+          {
+            "key": "sent_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unique_open_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unique_click_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unsubscribe_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bounce_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "spam_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "open_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "click_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unsubscribe_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bounce_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "spam_rate",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Update a draft campaign. Setting scheduled_at schedules it to email its lists and tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inbox preview snippet. Pass null to clear."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "Email body HTML content. Filtered and spaced on save the same way as when creating a campaign, unless it is the body the campaign already has."
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Set to null to unschedule, or a datetime to schedule"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Replaces all list assignments"
+          },
+          {
+            "key": "excluded_lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Replaces the excluded lists (contacts in these lists are removed from the send)."
+          },
+          {
+            "key": "to_contact_tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "Replaces the included tag audience (contacts carrying these tags receive the campaign)."
+          },
+          {
+            "key": "excluded_contact_tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "Replaces the excluded tag audience (contacts carrying these tags are removed from the send)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inbox preview snippet shown beneath the subject line in most email clients."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to_email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where replies go. Empty uses the account's default reply-to, then `from_email`."
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null }[] | null",
+            "description": "The lists this campaign is addressed to, including any archived since, which `GET /lists` no longer returns. `GET /campaigns` returns only `id` and `name`, so compare against `GET /lists` to spot an archived one."
+          },
+          {
+            "key": "is_web_gated",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The saved per-issue signup requirement. Applies only to published web issues. If the account-wide signup requirement is enabled in Settings, the public page requires signup even when this field is false."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaignSections.get",
+      "shortPath": "campaignSections.get",
+      "description": "Get a saved campaign section",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaignSections.list",
+      "shortPath": "campaignSections.list",
+      "description": "List saved campaign sections",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by name using the existing library search (SQL LIKE wildcards are supported)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, html?: string | null | null, created_at?: string | null | null, updated_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_page_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "prev_page_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaignTemplates.get",
+      "shortPath": "campaignTemplates.get",
+      "description": "Get a saved campaign template",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "preview_text",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "campaign_layout_id",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.campaignTemplates.list",
+      "shortPath": "campaignTemplates.list",
+      "description": "List saved campaign templates",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by name using the existing library search (SQL LIKE wildcards are supported)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, html?: string | null | null, created_at?: string | null | null, updated_at?: string | null | null, subject?: string | null | null, preview_text?: string | null | null, campaign_layout_id?: string | null | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_page_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "prev_page_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.activity",
+      "shortPath": "contacts.activity",
+      "description": "Get email activity for a contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ last_sent_at?: string | null | null, last_opened_at?: string | null | null, last_clicked_at?: string | null | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null } | null"
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ data?: { campaign_title?: string | null, campaign_id?: number | null, sent_at?: string | null | null, opened_at?: string | null | null, clicked_at?: string | null | null, bounced_at?: string | null | null, unsubscribed_at?: string | null | null, spam_at?: string | null | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.addTag",
+      "shortPath": "contacts.addTag",
+      "description": "Attach a tag to a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, user_id?: number | null, name?: string | null, color?: string | null, contacts_count?: number | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.batchImport",
+      "shortPath": "contacts.batchImport",
+      "description": "Batch import contacts",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ email: string, first_name?: string, last_name?: string, lists?: number[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.bulkAction",
+      "shortPath": "contacts.bulkAction",
+      "description": "Apply or remove a tag, or add to or remove from a list, for every contact matching a filter (queued). dry_run: true only counts the matches. Bulk writes cannot be undone: removing a tag again also strips it from contacts that had it before.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "apply_tag | remove_tag | add_to_list | remove_from_list"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "number",
+            "description": "The tag id (apply_tag/remove_tag) or list id (add_to_list/remove_from_list)"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, only count the matches — nothing is modified"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ status?: active | engaged | inactive | new | unconfirmed | unsubscribed | bounced | bounce_paused | invalid, last_opened_after?: string, last_opened_before?: string, last_clicked_after?: string, last_clicked_before?: string, last_sent_after?: string, last_sent_before?: string, created_after?: string, created_before?: string, never_opened?: boolean, never_clicked?: boolean, never_sent?: boolean, in_list_ids?: number[], not_in_list_ids?: number[], tag_ids?: number[], not_tag_ids?: number[], opened_campaign_id?: number, not_opened_campaign_id?: number, clicked_campaign_id?: number }",
+            "description": "An engagement filter over the account's contacts. Every condition is AND-ed. Omitting the object entirely means \"all contacts\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable rendering of the filter that was applied"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of contacts the filter matched; null until counted"
+          },
+          {
+            "key": "processed_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add a contact, or update the one with that email. Never resubscribes anyone unless resubscribe is true, which emails them a confirmation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of list IDs to add the contact to"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "Legacy alias for `lists`. These are list IDs, not contact tag IDs. Use `contact_tags` to tag a contact."
+          },
+          {
+            "key": "contact_tags",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of contact tags (see `/contact-tags`) to add, up to 100. Applies to existing and unsubscribed contacts too; a tag the contact already has is left alone. An ID the account doesn't own returns 400 and nothing is written."
+          },
+          {
+            "key": "contact_fields",
+            "optional": true,
+            "type": "{ name?: string, value?: string }[]"
+          },
+          {
+            "key": "resubscribe",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set only when this person just asked to rejoin, such as on your own signup form. Never set it on a sync or import. If they unsubscribed from your account or from one of the given lists, they get a consent email and stay unsubscribed until they confirm it. Confirming covers your account-wide opt-o..."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { created?: boolean | null, subscription_status?: string | null, resubscribe_confirmation_sent?: boolean | null, resubscribe_confirmation_reason?: string | null | null }"
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get a specific contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bounced_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately."
+          },
+          {
+            "key": "bounce_paused_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell."
+          },
+          {
+            "key": "bounce_paused_until",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming."
+          },
+          {
+            "key": "invalid_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address was found to be invalid. It isn't mailed while this is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.getBulkAction",
+      "shortPath": "contacts.getBulkAction",
+      "description": "Check the progress of a bulk contact action",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable rendering of the filter that was applied"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of contacts the filter matched; null until counted"
+          },
+          {
+            "key": "processed_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts with their lists, filtered by search text, email, status, engagement dates, lists or tags; count_only returns just the count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering contacts"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter unsubscribed contacts"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by specific email"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Contacts per page"
+          },
+          {
+            "key": "count_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only the number of matching contacts, with no contact records"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "active | engaged | inactive | new | unconfirmed | unsubscribed | bounced | bounce_paused | invalid",
+            "description": "Engagement status"
+          },
+          {
+            "key": "filter[last_opened_after]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts whose most recent open is on or after this date"
+          },
+          {
+            "key": "filter[last_opened_before]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts whose most recent open is before this date. Excludes contacts who never opened — use filter[never_opened] for those."
+          },
+          {
+            "key": "filter[last_clicked_after]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts whose most recent click is on or after this date"
+          },
+          {
+            "key": "filter[last_clicked_before]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts whose most recent click is before this date"
+          },
+          {
+            "key": "filter[last_sent_after]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts last sent to on or after this date"
+          },
+          {
+            "key": "filter[last_sent_before]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts last sent to before this date"
+          },
+          {
+            "key": "filter[created_after]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts created on or after this date"
+          },
+          {
+            "key": "filter[created_before]",
+            "optional": true,
+            "type": "string",
+            "description": "Contacts created before this date"
+          },
+          {
+            "key": "filter[never_opened]",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only contacts who have never opened an email"
+          },
+          {
+            "key": "filter[never_clicked]",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only contacts who have never clicked a link"
+          },
+          {
+            "key": "filter[never_sent]",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only contacts who have never been sent an email"
+          },
+          {
+            "key": "filter[in_list_ids]",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only contacts still subscribed to any of these lists. Members who unsubscribed from the list are not matched, so results may be smaller than before per-list unsubscribe shipped."
+          },
+          {
+            "key": "filter[not_in_list_ids]",
+            "optional": true,
+            "type": "number[]",
+            "description": "Exclude contacts who are members of any of these lists, whether or not they unsubscribed from it."
+          },
+          {
+            "key": "filter[tag_ids]",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only contacts still subscribed to any of these tags. Somebody who opted out of the tag keeps it but is not matched. Same rule as filter[in_list_ids]; see the tag_ids note in the bulk-action filter schema."
+          },
+          {
+            "key": "filter[not_tag_ids]",
+            "optional": true,
+            "type": "number[]",
+            "description": "Exclude contacts carrying any of these tags"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: ({ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { lists?: ({ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null } & { list_unsubscribed_at?: string | null | null })[] | null })[] | null, current_page?: number | null, total?: number | null, per_page?: number | null } | { count?: number | null, filter?: string | null }"
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.removeTag",
+      "shortPath": "contacts.removeTag",
+      "description": "Remove a tag from a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, user_id?: number | null, name?: string | null, color?: string | null, contacts_count?: number | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.tags",
+      "shortPath": "contacts.tags",
+      "description": "List a contact's tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, user_id?: number | null, name?: string | null, color?: string | null, contacts_count?: number | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.unsubscribe",
+      "shortPath": "contacts.unsubscribe",
+      "description": "Unsubscribe a contact from all of the account's email. There is no resubscribe call: only the person can rejoin (contacts.create with resubscribe emails them to confirm).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bounced_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately."
+          },
+          {
+            "key": "bounce_paused_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell."
+          },
+          {
+            "key": "bounce_paused_until",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming."
+          },
+          {
+            "key": "invalid_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address was found to be invalid. It isn't mailed while this is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.unsubscribed",
+      "shortPath": "contacts.unsubscribed",
+      "description": "List unsubscribed contacts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering contacts"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { lists?: ({ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null } & { list_unsubscribed_at?: string | null | null })[] | null })[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Update a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Array of list IDs (replaces all current list memberships)"
+          },
+          {
+            "key": "contact_fields",
+            "optional": true,
+            "type": "{ name?: string, value?: string | null }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bounced_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately."
+          },
+          {
+            "key": "bounce_paused_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell."
+          },
+          {
+            "key": "bounce_paused_until",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming."
+          },
+          {
+            "key": "invalid_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address was found to be invalid. It isn't mailed while this is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contactTags.create",
+      "shortPath": "contactTags.create",
+      "description": "Create a contact tag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Optional brand palette hex color; auto-assigned when omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null",
+            "description": "Brand palette hex color (e.g. \"#FF644D\")."
+          },
+          {
+            "key": "contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of contacts carrying the tag (included on list/show)."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contactTags.delete",
+      "shortPath": "contactTags.delete",
+      "description": "Delete a contact tag",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contactTags.get",
+      "shortPath": "contactTags.get",
+      "description": "Get a contact tag",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null",
+            "description": "Brand palette hex color (e.g. \"#FF644D\")."
+          },
+          {
+            "key": "contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of contacts carrying the tag (included on list/show)."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contactTags.list",
+      "shortPath": "contactTags.list",
+      "description": "List contact tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, user_id?: number | null, name?: string | null, color?: string | null, contacts_count?: number | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.contactTags.update",
+      "shortPath": "contactTags.update",
+      "description": "Update a contact tag",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null",
+            "description": "Brand palette hex color (e.g. \"#FF644D\")."
+          },
+          {
+            "key": "contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of contacts carrying the tag (included on list/show)."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.domains.create",
+      "shortPath": "domains.create",
+      "description": "Add a sender domain",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain name (e.g., example.com). Do not include @ or protocol."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendgrid_whitelabel_domain_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "validated_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "dns",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "DNS records from SendGrid (included on show)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.domains.delete",
+      "shortPath": "domains.delete",
+      "description": "Delete a sender domain",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Get domain with DNS records",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendgrid_whitelabel_domain_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "validated_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "dns",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "DNS records from SendGrid (included on show)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List sender domains",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, domain?: string | null, sendgrid_whitelabel_domain_id?: number | null | null, validated_at?: string | null | null, dns?: Record<string, any> | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.domains.validate",
+      "shortPath": "domains.validate",
+      "description": "Check a sender domain's DNS records now and return what is still missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ id?: number | null, domain?: string | null, sendgrid_whitelabel_domain_id?: number | null | null, validated_at?: string | null | null, dns?: Record<string, any> | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a custom contact field",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "Human-readable field label"
+          },
+          {
+            "key": "contact_field_type_id",
+            "optional": true,
+            "type": "0abe5601-7738-43c8-858f-81911ecf89ee | e43c6471-b3ff-4541-80c5-964c62decd15 | fe7dd76c-5113-4159-bc7c-0dbf0ed8d404",
+            "description": "UUID of the field's data type. Required unless type is provided; must match type if both are provided."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "text | number | date",
+            "description": "Readable data type; required unless contact_field_type_id is provided."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable field label"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Machine-readable slug (auto-generated from label)"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Field type"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete a contact field",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.fields.get",
+      "shortPath": "fields.get",
+      "description": "Get a specific contact field",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable field label"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Machine-readable slug (auto-generated from label)"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Field type"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List user contact fields",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, label?: string | null, name?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Update a contact field label",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable field label"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Machine-readable slug (auto-generated from label)"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Field type"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Create a new form",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "number[]",
+            "description": "Array of list IDs to attach"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL to redirect to after subscription"
+          },
+          {
+            "key": "gdpr_required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether GDPR consent checkbox is required"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "landing_page_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "gdpr_required",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public subscribe URL"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null }[] | null",
+            "description": "Attached lists (included on create/update)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Delete a form",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Get a specific form",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "landing_page_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "gdpr_required",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public subscribe URL"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null }[] | null",
+            "description": "Attached lists (included on create/update)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List forms",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering forms"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, landing_page_id?: number | null | null, redirect_url?: string | null | null, gdpr_required?: boolean | null, url?: string | null, lists?: { id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null }[] | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Update a form",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "number[]",
+            "description": "Replaces all list assignments"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gdpr_required",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "landing_page_id",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "gdpr_required",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public subscribe URL"
+          },
+          {
+            "key": "lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null }[] | null",
+            "description": "Attached lists (included on create/update)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.addContact",
+      "shortPath": "lists.addContact",
+      "description": "Add a contact to a list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the contact to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bounced_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately."
+          },
+          {
+            "key": "bounce_paused_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell."
+          },
+          {
+            "key": "bounce_paused_until",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming."
+          },
+          {
+            "key": "invalid_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address was found to be invalid. It isn't mailed while this is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.contacts",
+      "shortPath": "lists.contacts",
+      "description": "Get contacts in a list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering contacts"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "subscribed | unsubscribed",
+            "description": "Optional. Omit for every member, which is the long-standing behaviour of this endpoint. `subscribed` returns members who can still be mailed from this list; `unsubscribed` returns members who have stopped it, whether by leaving this list or by unsubscribing from the account. The two do not sum to..."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { list_unsubscribed_at?: string | null | null })[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a new contact list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who can still be mailed from this list. Excludes anyone who unsubscribed from the list itself as well as anyone who unsubscribed from the account."
+          },
+          {
+            "key": "unsubscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who have stopped this list, by either the account-wide unsubscribe or this list's own. A hard bounce is included, because bouncing sets the account-wide flag. These two counts do not sum to total membership: an address flagged invalid is in neither."
+          },
+          {
+            "key": "public_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name subscribers see for this list on the unsubscribe and preference pages, or null to show the list's own name."
+          },
+          {
+            "key": "subscriber_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "What subscribers can expect from this list, shown below its name on the unsubscribe and preference pages. Returned by `GET /lists/{id}` and `PATCH /lists/{id}` only, not when lists are listed or embedded in a contact."
+          },
+          {
+            "key": "average_email_open_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "average_email_click_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a contact list",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get a specific contact list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who can still be mailed from this list. Excludes anyone who unsubscribed from the list itself as well as anyone who unsubscribed from the account."
+          },
+          {
+            "key": "unsubscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who have stopped this list, by either the account-wide unsubscribe or this list's own. A hard bounce is included, because bouncing sets the account-wide flag. These two counts do not sum to total membership: an address flagged invalid is in neither."
+          },
+          {
+            "key": "public_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name subscribers see for this list on the unsubscribe and preference pages, or null to show the list's own name."
+          },
+          {
+            "key": "subscriber_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "What subscribers can expect from this list, shown below its name on the unsubscribe and preference pages. Returned by `GET /lists/{id}` and `PATCH /lists/{id}` only, not when lists are listed or embedded in a contact."
+          },
+          {
+            "key": "average_email_open_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "average_email_click_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List contact lists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering lists"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, user_id?: number | null, subscribed_contacts_count?: number | null, unsubscribed_contacts_count?: number | null, public_description?: string | null | null, subscriber_description?: string | null | null, average_email_open_percent?: number | null, average_email_click_percent?: number | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.removeContact",
+      "shortPath": "lists.removeContact",
+      "description": "Remove a contact from a list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bounced_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately."
+          },
+          {
+            "key": "bounce_paused_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell."
+          },
+          {
+            "key": "bounce_paused_until",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming."
+          },
+          {
+            "key": "invalid_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When this address was found to be invalid. It isn't mailed while this is set."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.unsubscribeContact",
+      "shortPath": "lists.unsubscribeContact",
+      "description": "Unsubscribe a contact from one list. There is no resubscribe call: adding them back does not restart sending.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of a contact already on this list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { list_unsubscribed_at?: string | null, unsubscribed_scope?: string | null }"
+      }
+    },
+    {
+      "path": "sendfox.api.lists.unsubscribes",
+      "shortPath": "lists.unsubscribes",
+      "description": "Get everyone who has stopped this list",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search query for filtering contacts"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ id?: number | null, email?: string | null, first_name?: string | null, last_name?: string | null, ip_address?: string | null, unsubscribed_at?: string | null | null, bounced_at?: string | null | null, bounce_paused_at?: string | null | null, bounce_paused_until?: string | null | null, invalid_at?: string | null | null, created_at?: string | null, updated_at?: string | null } & { list_unsubscribed_at?: string | null | null, unsubscribed_scope?: string | null })[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Update a contact list",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "public_description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name subscribers see on the unsubscribe and preference pages. Blank uses the list's own name."
+          },
+          {
+            "key": "subscriber_description",
+            "optional": true,
+            "type": "string | null",
+            "description": "What subscribers can expect from this list, shown below its name on those pages. Blank clears it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "subscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who can still be mailed from this list. Excludes anyone who unsubscribed from the list itself as well as anyone who unsubscribed from the account."
+          },
+          {
+            "key": "unsubscribed_contacts_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Members who have stopped this list, by either the account-wide unsubscribe or this list's own. A hard bounce is included, because bouncing sets the account-wide flag. These two counts do not sum to total membership: an address flagged invalid is in neither."
+          },
+          {
+            "key": "public_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name subscribers see for this list on the unsubscribe and preference pages, or null to show the list's own name."
+          },
+          {
+            "key": "subscriber_description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "What subscribers can expect from this list, shown below its name on the unsubscribe and preference pages. Returned by `GET /lists/{id}` and `PATCH /lists/{id}` only, not when lists are listed or embedded in a contact."
+          },
+          {
+            "key": "average_email_open_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "average_email_click_percent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.transactional.get",
+      "shortPath": "transactional.get",
+      "description": "Get an email",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Opaque message id (`tm_` and 24 hex characters). Store it as a string; it is random, not sequential."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "test for messages to the sandbox test addresses, which never reach a mailbox and are never counted."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "The custom headers the email was sent with; `{}` when there were none."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ filename?: string | null, content_type?: string | null, size?: number | null }[] | null",
+            "description": "Only on `GET /transactional/emails/{id}`. The files sent with the email (never their content)."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "failure",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null"
+          },
+          {
+            "key": "accepted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "delivered_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "failed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ event?: string | null, occurred_at?: string | null, reason?: string | null | null, status?: string | null | null }[] | null",
+            "description": "Present on GET /transactional/emails/{id} only."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.transactional.list",
+      "shortPath": "transactional.list",
+      "description": "List emails",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | sent | delivered | bounced | complained | failed | suppressed"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Exact match on the first `to` address."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "live | test"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, mode?: string | null, from?: string | null, to?: string[] | null, cc?: string[] | null, bcc?: string[] | null, reply_to?: string | null | null, subject?: string | null, tag?: string | null | null, headers?: Record<string, any> | null, attachments?: { filename?: string | null, content_type?: string | null, size?: number | null }[] | null, idempotency_key?: string | null | null, failure?: { name?: string | null, message?: string | null } | null, accepted_at?: string | null, sent_at?: string | null | null, delivered_at?: string | null | null, failed_at?: string | null | null, created_at?: string | null, events?: { event?: string | null, occurred_at?: string | null, reason?: string | null | null, status?: string | null | null }[] | null }[] | null"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.transactional.send",
+      "shortPath": "transactional.send",
+      "description": "Send one transactional email (up to 10 addresses across to, cc and bcc). The sandbox sender onboarding@sendfoxmail.com only delivers to the account's own addresses.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa..."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string[]",
+            "description": "At most 2 addresses; counts toward the 10-address total."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null",
+            "description": "A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can..."
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "Custom headers, at most 20, as `{\"Name\": \"value\"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`..."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ filename: string, content: string, content_type?: string }[] | null",
+            "description": "Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda..."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendfox.api.transactional.sendBatch",
+      "shortPath": "transactional.sendBatch",
+      "description": "Send a batch of emails",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ from: string, to: string[], cc?: string[], bcc?: string[], reply_to?: string | null, subject: string, html?: string, text?: string, tag?: string | null, headers?: Record<string, any> | null, attachments?: { filename: string, content: string, content_type?: string }[] | null, idempotency_key?: string }[]",
+            "description": "1 to 100 emails. Each item takes the same fields as `POST /transactional/emails` plus an optional `idempotency_key`. The `html` and `text` of all items together may total at most 5 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ index?: number | null, id?: string | null, status?: string | null, replayed?: boolean | null, error?: { status?: number | null, name?: string | null, message?: string | null, fix?: string | null, link?: string | null, errors?: Record<string, any> | null } | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "sendfox.db.automations.search",
+      "entityName": "automations",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "created_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "sendfox.db.campaigns.search",
+      "entityName": "campaigns",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "subject",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "scheduled_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "sent_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "created_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "sendfox.db.contactTags.search",
+      "entityName": "contactTags",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "color",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "contacts_count",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        }
+      ]
+    },
+    {
+      "path": "sendfox.db.fields.search",
+      "entityName": "fields",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "label",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "sendfox.db.forms.search",
+      "entityName": "forms",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "created_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "sendfox.db.lists.search",
+      "entityName": "lists",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "created_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updated_at",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ],
+  "category": "marketing"
+}

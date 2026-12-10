@@ -17,9 +17,23 @@ const nextConfig: NextConfig = {
 		'/integrations/[slug]': [
 			'../explorer/data/icon-manifest.json',
 			'../explorer/data/catalog.json',
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+		],
+		// The category filter, and the checked-in catalog when there's no database.
+		'/integrations': [
+			'../explorer/data/categories.json',
+			'../scripts/plugin-categories.json',
+			'../explorer/data/catalog.json',
 		],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],
+	},
+	// No page reads the per-plugin schemas (260 MB on 12-08, more with every
+	// plugin). Kept out of every function so a read whose path the build can't
+	// pin down can't pack them and push a function past Vercel's 250 MB limit.
+	outputFileTracingExcludes: {
+		'*': ['../explorer/data/plugins/**'],
 	},
 	images: {
 		remotePatterns: [
@@ -122,6 +136,11 @@ const nextConfig: NextConfig = {
 	// catch-all — first match wins.
 	async rewrites() {
 		return [
+			// Each blog post as markdown, next to its page (app/blog-md).
+			{
+				source: '/blog/:slug.md',
+				destination: '/blog-md/:slug',
+			},
 			// Agents are told to read SKILL.md as often as skill.md.
 			{
 				source: '/SKILL.md',
