@@ -101,6 +101,24 @@ describe('Polar webhook signatures', () => {
 				'whsec_dGhlLW9sZC1zZWNyZXQtZm9yLXJvdGF0aW9u',
 			),
 		).toBe(false);
+		expect(
+			verifyPolarSignature(
+				{ headers, payload: {}, rawBody },
+				`whsec_dGhlLW9sZC1zZWNyZXQtZm9yLXJvdGF0aW9u\n${SECRET}`,
+			),
+		).toBe(true);
+	});
+
+	it('compares a stored secret whole, never split on spaces (Y90)', () => {
+		const rawBody = JSON.stringify(bodyOf('order.paid'));
+		const headers = signed(rawBody);
+		// Each word of a value with a space was once a secret of its own.
+		expect(
+			verifyPolarSignature(
+				{ headers, payload: {}, rawBody },
+				`whsec_dGhlLW9sZC1zZWNyZXQtZm9yLXJvdGF0aW9u ${SECRET}`,
+			),
+		).toBe(false);
 	});
 
 	it('refuses a delivery without its headers or with a malformed signature', () => {

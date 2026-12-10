@@ -321,7 +321,8 @@ function keysOf(secret: string): Buffer[] {
 
 /**
  * Checks a delivery's `webhook-signature` against each stored secret
- * (several, separated by spaces or commas, while one is being rotated).
+ * (several, separated by commas or new lines, while one is being rotated).
+ * A stored value is never split on spaces: each secret is compared whole (Y90).
  * The signed text is `{webhook-id}.{webhook-timestamp}.{raw body}`.
  */
 export function verifyPolarSignature(
@@ -352,7 +353,8 @@ export function verifyPolarSignature(
 	if (sent.length === 0) return false;
 	const signed = `${id}.${timestamp}.${request.rawBody}`;
 	return secrets
-		.split(/[\s,]+/)
+		.split(/[,\r\n]+/)
+		.map((secret) => secret.trim())
 		.filter((secret) => secret.length > 0)
 		.flatMap(keysOf)
 		.some((key) => {

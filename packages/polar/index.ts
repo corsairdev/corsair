@@ -50,7 +50,7 @@ export type PolarPluginOptions = {
 	/**
 	 * The webhook endpoint's `whsec_…` secret, for the default tenant. Other
 	 * tenants store theirs as `webhook_signature`. Several secrets, separated
-	 * by spaces or commas, are all accepted while one is rotated.
+	 * by commas or new lines, are all accepted while one is rotated.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalPolarPlugin['hooks'];
