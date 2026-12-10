@@ -75,7 +75,10 @@ it('sends the documented nested search filters and pages by cursor only', async 
 	expect(await api.search.findPeople(context, filters)).toEqual(page);
 	expectRequest('/v1/search', 'POST', filters);
 	reply({ leads: [] });
-	await api.search.findPeople(context, { cursor: 'page+2==' });
+	await api.search.findPeople(context, {
+		cursor: 'page+2==',
+		limit: undefined,
+	});
 	expectRequest('/v1/search?cursor=page%2B2%3D%3D', 'POST');
 });
 
@@ -286,4 +289,40 @@ it('never uses the default account key for another tenant', async () => {
 			'endpoint',
 		),
 	).rejects.toThrow();
+});
+
+it('calls the synchronous phone endpoint and returns the documented number field', async () => {
+	reply({
+		status: 'succeeded',
+		channel: 'phone',
+		personID,
+		phoneNumber: '+12025550123',
+	});
+	await expect(
+		api.enrichment.findPhone(context, { personID }),
+	).resolves.toHaveProperty('phoneNumber', '+12025550123');
+	expectRequest('/v1/enrichment/phone', 'POST', { personID });
+});
+
+it('preserves a documented error code that happens to match a request value', async () => {
+	reply(
+		{
+			code: 'bad_request',
+			message: 'Invalid request',
+			data: { validations: ['Duplicate clientRequestID bad_request'] },
+		},
+		400,
+	);
+	await expect(
+		api.enrichment.startEmails(context, {
+			personIDs: [personID],
+			clientRequestID: 'bad_request',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: {
+			code: 'bad_request',
+			data: { validations: ['Duplicate clientRequestID [REDACTED]'] },
+		},
+	});
 });

@@ -510,7 +510,12 @@ function refineInput(
 		case 'search.findPeople':
 			if (values.cursor === undefined && values.limit === undefined)
 				issue('limit', 'A new search needs a limit');
-			if (values.cursor !== undefined && Object.keys(values).length > 1)
+			if (
+				values.cursor !== undefined &&
+				Object.entries(values).some(
+					([field, value]) => field !== 'cursor' && value !== undefined,
+				)
+			)
 				issue('cursor', 'Send only the cursor when paging an existing search');
 			break;
 		case 'maps.startSearch':

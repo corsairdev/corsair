@@ -6,6 +6,23 @@ import { asErrorRecord, redactProviderText } from './error-detail';
 const BASE_URL = 'https://api.leadsforge.ai/public';
 const MAX_RETRY_WAIT_MS = 60_000;
 
+const ERROR_CODES = new Set([
+	'bad_request',
+	'missing_api_key',
+	'invalid_api_key',
+	'unauthorized',
+	'insufficient_credits',
+	'account_frozen',
+	'not_found',
+	'conflict',
+	'idempotency_conflict',
+	'gone',
+	'rate_limited',
+	'internal',
+	'bad_gateway',
+	'service_unavailable',
+]);
+
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
 ): Promise<string | undefined> {
@@ -110,7 +127,11 @@ export async function sendLeadsforge(
 		const message =
 			typeof failure.message === 'string' ? redact(failure.message) : undefined;
 		const code =
-			typeof failure.code === 'string' ? redact(failure.code) : undefined;
+			typeof failure.code === 'string'
+				? ERROR_CODES.has(failure.code)
+					? failure.code
+					: redact(failure.code)
+				: undefined;
 		const validation = asErrorRecord(failure.data).validations;
 		const validations = Array.isArray(validation)
 			? validation
