@@ -260,7 +260,7 @@ describe('rebuilt errors', () => {
 		);
 	}
 
-	it('keeps the rate-limit reason and drops the support email Gusto quotes', () => {
+	it('keeps the rate-limit reason and the support address Gusto quotes', () => {
 		const limited = rebuilt(
 			{ method: 'GET', url: '/v1/employees/{employee_id}' },
 			429,
@@ -293,7 +293,7 @@ describe('rebuilt errors', () => {
 			},
 		);
 		expect(scopes.message).toBe(
-			'Gusto 403: You do not have the necessary OAuth scopes for this request. Please reach out to [email] for assistance. (missing_oauth_scopes)',
+			'Gusto 403: You do not have the necessary OAuth scopes for this request. Please reach out to developer@gusto.com for assistance. (missing_oauth_scopes)',
 		);
 	});
 
