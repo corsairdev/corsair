@@ -1,0 +1,189 @@
+---
+title: "Rippling API: Draft Transitions"
+sidebarTitle: "Draft Transitions"
+description: "Rippling API reference for Draft Transitions: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`draftTransitions.create`
+
+Accept a batch of draft employment changes for asynchronous processing. This creates drafts, not applied employment changes. On append, supplied `reason_code` and `change_note` update shared metadata on the matched draft. Poll draftTransitions.get using the returned request_id until processing reaches a terminal status; inspect warning_items and failed_items for item-level outcomes. The create and status responses do not return `reason_code` or `change_note`. Reuse the same `idempotency_key` and payload when retrying: Rippling then returns the first request instead of creating another. Rippling scope: draft-transitions.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.draftTransitions.create({
+	effective_at: '2027-01-01',
+	timezone: 'America/Chicago',
+	items: [{
+		worker_id: '10f5ebe6acb4467b71602be4',
+		changes: {
+			employment_info: { title: 'Staff Engineer' },
+		},
+	}],
+	idempotency_key: 'promo-2027-01-priya',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | Non-empty key identifying this submission. Reuse it with the same payload to retrieve the existing request instead of creating another. |
+| `reason_code` | `string \| null` | No | Exact label of an active change reason configured by your company. Use a label provided by your company administrator. The API does not list available labels. On append, replaces the reason for all workers in the matched draft, including workers outside this request. Omit to preserve it; send null to clear it. |
+| `change_note` | `string \| null` | No | Additional note applied to the entire request. On append, replaces the note for all workers in the matched draft, including workers outside this request. Omit to preserve it; send null to clear it. |
+| `effective_at` | `string` | Yes | Effective timestamp applied to the entire draft transition request. |
+| `timezone` | `string` | Yes | IANA timezone used to interpret and display the request's effective timestamp. |
+| `items` | `object[]` | Yes | Draft transition items to accept for asynchronous processing. Maximum 500 items per request. Split larger batches into separate requests with distinct Idempotency-Key values. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  worker_id: string,
+  draft_grouping_preference?: APPEND_TO_MATCHING_DRAFT | CREATE_NEW_DRAFT,
+  changes: {
+    employment_info?: {
+      manager_id?: string | null,
+      department_id?: string | null,
+      level_id?: string | null,
+      job_family_id?: string | null,
+      title?: string | null,
+      employment_type_id?: string | null,
+      salary_per_unit?: {
+        currency_type: string,
+        value: number
+      } | null,
+      salary_unit?: string | null,
+      currency?: string | null,
+      teams_ids?: string[] | null,
+      start_date?: string | null,
+      annual_salary_equivalent?: {
+        currency_type: string,
+        value: number
+      } | null,
+      equity_num_shares?: number | null,
+      equity_value?: {
+        currency_type: string,
+        value: number
+      } | null,
+      equity_vesting_package_id?: string | null,
+      target_annual_bonus?: {
+        currency_type: string,
+        value: number
+      } | null,
+      target_annual_bonus_percent?: number | null,
+      target_annual_bonus_payment_frequency_unit?: MONTH | QUARTER | YEAR | SEMI_ANNUAL | null,
+      on_target_commission?: {
+        currency_type: string,
+        value: number
+      } | null,
+      relocation_reimbursement?: {
+        currency_type: string,
+        value: number
+      } | null
+    } | null,
+    work_location_info?: {
+      location_id?: string | null,
+      country_code?: string | null
+    } | null,
+    country_specific_info?: {
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Request identifier to poll with GET /draft-transitions/&#123;id&#125;/. |
+| `status` | `string \| null` | No | Current processing state. ACCEPTED is queued; PROCESSING is in progress. COMPLETED, COMPLETED_WITH_WARNINGS, COMPLETED_WITH_ERRORS, and FAILED are terminal states. |
+| `submitted_count` | `number \| null` | No | Number of items accepted in the original request. |
+| `created` | `boolean \| null` | No | True for a newly accepted request; false for an idempotent replay. |
+
+
+
+---
+
+## get
+
+`draftTransitions.get`
+
+Retrieve the current result of an asynchronously processed draft transition request. Poll while status is ACCEPTED or PROCESSING. Other statuses are terminal; inspect warning_items and failed_items for details. Completed drafts still require review and application. Rippling scope: draft-transitions.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.draftTransitions.get({ id: '17c3b0bc3fde32278d5febb5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Identifier of the submitted draft transition request. |
+| `status` | `string \| null` | No | Current processing state. Continue polling while ACCEPTED or PROCESSING. COMPLETED, COMPLETED_WITH_WARNINGS, COMPLETED_WITH_ERRORS, and FAILED are terminal states. |
+| `submitted_count` | `number \| null` | No | Total number of items accepted in the original request. |
+| `completed_count` | `number \| null` | No | Number of completed items, including items completed with warnings. |
+| `warning_count` | `number \| null` | No | Number of items completed with warnings; these are also included in completed_count. |
+| `failed_count` | `number \| null` | No | Number of failed items. |
+| `warning_items` | `object[] \| null` | No | Details for items completed with warnings; empty when none have warnings. |
+| `failed_items` | `object[] \| null` | No | Details for failed items; empty when none have failed. |
+
+<AccordionGroup>
+<Accordion title="warning_items full type">
+
+```text
+{
+  index?: number | null,
+  worker_id?: string | null,
+  status?: string | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    field_path?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed_items full type">
+
+```text
+{
+  index?: number | null,
+  worker_id?: string | null,
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    field_path?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
