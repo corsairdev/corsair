@@ -1,0 +1,125 @@
+---
+title: "Salesloft API: Activity Histories"
+sidebarTitle: "Activity Histories"
+description: "Salesloft API reference for Activity Histories: 1 `salesloft.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activityHistories.list`
+
+Fetches all of the customer's past activities for your application. Returns all the Activities that are found on the Salesloft Activity Feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.activityHistories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `occurred_at \| updated_at` | No | Key to sort on, must be one of: occurred_at, updated_at. Defaults to occurred_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `type` | `added_to_cadence \| account_added_to_cadence \| call \| completed_action \| dnc_event \| email_reply \| external_meeting \| missed_call \| live_chat \| meeting \| meeting_held \| meeting_logged \| message_conversation \| note \| opportunity_amount_change \| opportunity_close_date_change \| opportunity_stage_change \| received_email \| requested_email \| residency_change \| sent_email \| site_visit \| share_internal_note \| signal \| success \| task \| voicemail \| review` | No | Filter by the type of activity. Must be one of: added_to_cadence, account_added_to_cadence, call, completed_action, dnc_event, email_reply, external_meeting, missed_call, live_chat, meeting, meeting_held, meeting_logged, message_conversation, note, opportunity_amount_change, opportunity_close_date_change, opportunity_stage_change, received_email, requested_email, residency_change, sent_email, site_visit, share_internal_note, signal, success, task, voicemail, review. Can be provided as an array, or as an object of type[resource_type][]=type |
+| `pinned` | `boolean` | No | Filter by the pinned status of activity. Must be 'true' or 'false' |
+| `resource_type` | `person \| account \| crm_opportunity` | No | Filter by the resource type. A resource is a Salesloft object that the activity is attributed to. A valid resource types must be one of person, account, crm_opportunity. Can be provided as an array |
+| `resource_id` | `any[]` | No | Filter by the resource id. "resource_type" filter is required to use this filter. |
+| `ids` | `any[]` | No | Filter by the activity id. |
+| `user_guid` | `string` | No | Filter activities by a user's guid. |
+| `occurred_at` | `object` | No | Range filter on occurred_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `occurred_at[gt]=...`). |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="occurred_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  updated_at?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  static_data?: {
+  } | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  pinned_at?: string | null,
+  occurred_at?: string | null,
+  id?: string | null,
+  failed_dynamic_resources?: string[] | null,
+  dynamic_data?: {
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

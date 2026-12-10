@@ -1,0 +1,449 @@
+---
+title: "Salesloft API: Play Registrations"
+sidebarTitle: "Play Registrations"
+description: "Salesloft API reference for Play Registrations: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`playRegistrations.create`
+
+Create a Salesloft Play for a registered Signal and coinciding indicator. Plays are rulesets that turn Salesloft Signals into action when certain criteria are met. A Play cannot be registered without a coinciding Signal registration. The Play will be executed when indicator(s) of an incoming Signal match indicator(s) in the Play. A Play runs automatically for every incoming signal whose indicators match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.playRegistrations.create({
+	signal_registration_id: 219,
+	name: { 'en-us': 'E-Commerce Upsell Play' },
+	label: { 'en-us': 'When a customer passes a key milestone in product usage' },
+	description: { 'en-us': 'Reach out when a customer reaches a key milestone in usage.' },
+	indicators: ['passed_key_milestone'],
+	attributes: {
+		task_type: 'email',
+		task_subject: { 'en-us': 'Email Follow-Up on Product Usage' },
+		task_reminder_hours: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal_registration_id` | `number` | Yes | The Signal Registration ID to be associated with this Play Registration. |
+| `name` | `object` | Yes | The localized mapping of the Play Registration's name, which is displayed as the default title for the Play. Example: ``` { "en-us": "Video Watched", "es-mx": "Vídeo Visto" } ``` |
+| `label` | `object` | Yes | The localized mapping of the Play Registration's label, which provides a short description used to explain the signal and action combination. Example: ``` { "en-us": "Video Fully Watched", "es-mx": "Vídeo Visto en su Totalidad" } ``` |
+| `indicators` | `string[]` | Yes | List of indicators that must be present on the Signal for the Play to execute. Indicators come from Signal Registration Indicators. Only one indicator per Play is suggested. Example: ``` ["indicator_key_0"] ``` Execution Examples: ``` - Example 1 - Indicator present on Signal: ["indicator_key_0"] - Indicators registered on Play: ["indicator_key_0"] - Result: Play will execute. - Example 2 - Indicator present on Signal: ["indicator_key_0", "indicator_key_1"] - Indicators registered on Play: ["indicator_key_0"] - Result: Play will execute. - Example 3 - Indicator present on Signal: ["indicator_key_1"] - Indicators registered on Play: ["indicator_key_0"] - Result: Play will NOT execute. - Example 4 - Indicator present on Signal: ["indicator_key_1"] - Indicators registered on Play: ["indicator_key_0", "indicator_key_1"] - Result: Play will NOT execute. ``` |
+| `description` | `object` | Yes | The localized mapping of the Play Registration's description, which provides a more detailed description of the signal and action combination. ``` { "en-us": "This Play helps convert potential buyers by surfacing buyer actions. When a potential buyer watches a video completely, this play will schedule a follow-up task.", "es-mx": "Esta Play ayuda a convertir a compradores potenciales al mostrar las acciones de los compradores. Cuando un comprador potencial ve un vídeo por completo, esta reproducción programará una tarea de seguimiento." } ``` |
+| `attributes` | `object` | Yes | The attributes that describe the default settings for the Play, including default task values. The supported task types are 'call', 'email', and 'add_to_cadence'. **Call task - fields** ``` - `task_type`: The default type of task to be created. Must be `"call"` for call tasks. - type: `"call"` - required - `task_subject`: The subject of the task created by the Play. If {{name}} is included in the subject, it will be replaced with the name of the record associated with the Signal. - type: `String` - required - `description`: The default call notes displayed on the task. - type: `String` - optional - remind_hours: The default number of hours before the task is due that the Play will remind the user. - type: Integer (`0`, `24`, or`48` only) - default: `0` - optional ``` **Call task - example** ``` { task_type: "call", task_subject: "Follow-up with {{name}}", description: "Follow-up call to discuss the video watched.", remind_hours: 24 } ``` **Email task - fields** ``` - `task_type`: The default type of task to be created. Must be `"email"` for email tasks. - type: `"email"` - required - `task_subject`: The subject of the task created by the Play. If {{name}} is included in the subject, it will be replaced with the name of the record associated with the Signal. - type: `String` - required - `email_subject`: The default subject of the email created by the Play. - type: `String` - optional - `email_body`: The default body of the email created by the Play. Should in Markdown format. - type: `String` - optional - `use_recommended_content`: Whether to use recommended content in the email body. Requires recommended content to be configured and sent with the Signal. - type: `Boolean` - optional - remind_hours: The default number of hours before the task is due that the Play will remind the user. - type: Integer (`0`, `24`, or`48` only) - default: `0` - optional ``` **Email task - example** ``` { task_type: "email", task_subject: "Follow-up with {{name}}", email_subject: "Follow-up on video watched", email_body: "Hi {{name}}, I noticed you watched the video. Let's schedule a call to discuss how we can help you.", use_recommended_content: false, remind_hours: 24 } ``` **Add to Cadence task - fields** ``` - `task_type`: The default type of task to be created. Must be `"add_to_cadence"` for add to cadence tasks. - type: `"add_to_cadence"` - required - `task_subject`: The subject of the task created by the Play. If {{name}} is included in the subject, it will be replaced with the name of the record associated with the Signal. - type: `String` - required - `remind_hours`: The default number of hours before the task is due that the Play will remind the user. - type: Integer (`0`, `24`, or`48` only) - default: `0` - optional ``` **Add to Cadence task - example** ``` { task_type: "add_to_cadence", task_subject: "Add {{name}} to cadence", remind_hours: 24 } ``` |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="description full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  signal_type?: string | null,
+  signal_registration?: {
+  } | null,
+  owner_user_guid?: string | null,
+  owner_tenant_id?: number | null,
+  name?: {
+  } | null,
+  label?: {
+  } | null,
+  integration?: {
+  } | null,
+  indicators?: string[] | null,
+  identifier?: string | null,
+  id?: number | null,
+  enabled_at?: string | null,
+  description?: {
+  } | null,
+  created_at?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`playRegistrations.delete`
+
+Deletes a Play Registration. Please note that Play Registrations which have been enabled can not be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.playRegistrations.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Play Registration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  signal_type?: string | null,
+  signal_registration?: {
+  } | null,
+  owner_user_guid?: string | null,
+  owner_tenant_id?: number | null,
+  name?: {
+  } | null,
+  label?: {
+  } | null,
+  integration?: {
+  } | null,
+  indicators?: string[] | null,
+  identifier?: string | null,
+  id?: number | null,
+  enabled_at?: string | null,
+  description?: {
+  } | null,
+  created_at?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`playRegistrations.get`
+
+Fetch a Play Registration by ID. Please note that deleted Play Registrations cannot be shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.playRegistrations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Play Registration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  signal_type?: string | null,
+  signal_registration?: {
+  } | null,
+  owner_user_guid?: string | null,
+  owner_tenant_id?: number | null,
+  name?: {
+  } | null,
+  label?: {
+  } | null,
+  integration?: {
+  } | null,
+  indicators?: string[] | null,
+  identifier?: string | null,
+  id?: number | null,
+  enabled_at?: string | null,
+  description?: {
+  } | null,
+  created_at?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`playRegistrations.list`
+
+Fetches all Play Registrations created by owner of associated integration. The records can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.playRegistrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `id \| updated_at \| enabled_at` | No | Key to sort on, must be one of: id, updated_at, enabled_at. Defaults to enabled_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `enabled_at` | `object` | No | When present, returns any registrations enabled after this time. |
+| `limit` | `number` | No | The number to limit results returned. Defaults to 2000 |
+
+<AccordionGroup>
+<Accordion title="enabled_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  signal_type?: string | null,
+  signal_registration?: {
+  } | null,
+  owner_user_guid?: string | null,
+  owner_tenant_id?: number | null,
+  name?: {
+  } | null,
+  label?: {
+  } | null,
+  integration?: {
+  } | null,
+  indicators?: string[] | null,
+  identifier?: string | null,
+  id?: number | null,
+  enabled_at?: string | null,
+  description?: {
+  } | null,
+  created_at?: string | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`playRegistrations.update`
+
+Salesloft Plays are rulesets that turn Salesloft Signals into action if and when certain criteria are met - when indicator(s) of an incoming Signal match indicator(s) of a previously configured Play registration. A Play registration must be associated to an existing Signal registration. Play registration properties that can be updated include: name, label, description, indicators, and attributes. Please note, a Play registration can not be updated after it has been globally installed. Changes when the Play runs automatically and what it does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.playRegistrations.update({
+	id: 1,
+	label: { 'en-us': 'When a customer passes 80% usage' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Play Registration ID. |
+| `name` | `object` | No | The localized mapping of the Play Registration's name, which is displayed as the default title for the Play. Example: ``` { "en-us": "Video Watched", "es-mx": "Vídeo Visto" } ``` |
+| `label` | `object` | No | The localized mapping of the Play Registration's label, which provides a short description used to explain the signal and action combination. Example: ``` { "en-us": "Video Fully Watched", "es-mx": "Vídeo Visto en su Totalidad" } ``` |
+| `indicators` | `string[]` | No | List of indicators that must be present on the Signal for the Play to execute. Indicators come from Signal Registration Indicators. Only one indicator per Play is suggested. See Create Play Registration documentation for examples of how indicators are used to trigger Plays. Note: Indicators cannot be updated after a Play is made globally available. |
+| `description` | `object` | No | The localized mapping of the Play Registration's description, which provides a more detailed description of the signal and action combination. ``` { "en-us": "This Play helps convert potential buyers by surfacing buyer actions. When a potential buyer watches a video completely, this play will schedule a follow-up task.", "es-mx": "Esta Play ayuda a convertir a compradores potenciales al mostrar las acciones de los compradores. Cuando un comprador potencial ve un vídeo por completo, esta reproducción programará una tarea de seguimiento." } ``` |
+| `attributes` | `object` | No | The attributes that describe the default settings for the Play, including default task values. Values will be merged into existing `attributes`. If you would like to remove a field's value, set it to `null`. See Create Play Registration documentation for supported attributes. Example: ``` { "task_subject": "Updated Task Subject" } ``` |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="label full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="description full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null,
+  signal_type?: string | null,
+  signal_registration?: {
+  } | null,
+  owner_user_guid?: string | null,
+  owner_tenant_id?: number | null,
+  name?: {
+  } | null,
+  label?: {
+  } | null,
+  integration?: {
+  } | null,
+  indicators?: string[] | null,
+  identifier?: string | null,
+  id?: number | null,
+  enabled_at?: string | null,
+  description?: {
+  } | null,
+  created_at?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

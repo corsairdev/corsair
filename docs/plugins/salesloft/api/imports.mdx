@@ -1,0 +1,290 @@
+---
+title: "Salesloft API: Imports"
+sidebarTitle: "Imports"
+description: "Salesloft API reference for Imports: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`imports.create`
+
+Creates an import: a named group that people added with its `import_id` belong to, owned by `user_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.imports.create({ name: 'Webinar attendees', user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | ID of the User that owns this Import |
+| `name` | `string` | No | Name, recommended to be easily identifiable to a user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  current_people_count?: number | null,
+  imported_people_count?: number | null,
+  errors_list?: {
+  }[] | null,
+  user_id?: number | null,
+  import_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`imports.delete`
+
+Deletes an import, by ID only. The associated people can be deleted as part of the deletion process. Admin users can access imports for the entire team, but non-admin users can only access their own imports. With undo=all the import's people are deleted too, even when other imports hold them; undo=single deletes only the people this import alone holds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.imports.delete({ id: '1', undo: 'single' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import ID |
+| `undo` | `all \| single` | No | Whether to delete people on this Import. Possible values are: [not present], all, single. 'single' will delete people who are only present in this Import. 'all' will delete people even if they are present in other Imports. Not specifying this parameter will not delete any people |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`imports.get`
+
+Fetches an import, by ID only. Admin users can access imports for the entire team, but non-admin users can only access their own imports.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.imports.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  current_people_count?: number | null,
+  imported_people_count?: number | null,
+  errors_list?: {
+  }[] | null,
+  user_id?: number | null,
+  import_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`imports.list`
+
+Fetches multiple imports.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.imports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of imports to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `user_ids` | `number[]` | No | ID of users to fetch imports for. Using this filter will return an empty array for non-admin users who request other user's imports |
+| `import_type` | `string[]` | No | Filter imports by import type or import types |
+| `name` | `string[]` | No | Names of imports to fetch, name matches are partial and case insensitive |
+| `sort_by` | `created_at \| updated_at \| user_id \| import_type \| name \| imported_people_count` | No | Key to sort on, must be one of: created_at, updated_at, user_id, import_type, name, imported_people_count. Defaults to created_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `created_at` | `object` | No | Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  current_people_count?: number | null,
+  imported_people_count?: number | null,
+  errors_list?: {
+  }[] | null,
+  user_id?: number | null,
+  import_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`imports.update`
+
+Updates an import, by ID only. Admin users can access imports for the entire team, but non-admin users can only access their own imports.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.imports.update({ id: '1', name: 'December webinar attendees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Import ID |
+| `user_id` | `number` | No | ID of the User that owns this Import |
+| `name` | `string` | No | Name, recommended to be easily identifiable to a user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  current_people_count?: number | null,
+  imported_people_count?: number | null,
+  errors_list?: {
+  }[] | null,
+  user_id?: number | null,
+  import_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

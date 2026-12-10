@@ -1,0 +1,1358 @@
+---
+title: "Salesloft webhooks"
+sidebarTitle: "Webhooks"
+description: "Salesloft incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Salesloft plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/salesloft/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `account`
+  - `created` (`account.created`)
+  - `deleted` (`account.deleted`)
+  - `updated` (`account.updated`)
+- `bulkJob`
+  - `completed` (`bulkJob.completed`)
+- `cadence`
+  - `created` (`cadence.created`)
+  - `deleted` (`cadence.deleted`)
+  - `updated` (`cadence.updated`)
+- `cadenceMembership`
+  - `created` (`cadenceMembership.created`)
+  - `updated` (`cadenceMembership.updated`)
+- `call`
+  - `created` (`call.created`)
+  - `updated` (`call.updated`)
+- `callDataRecord`
+  - `created` (`callDataRecord.created`)
+  - `updated` (`callDataRecord.updated`)
+- `conversation`
+  - `created` (`conversation.created`)
+- `conversationRecording`
+  - `created` (`conversationRecording.created`)
+- `conversationTranscript`
+  - `created` (`conversationTranscript.created`)
+- `email`
+  - `updated` (`email.updated`)
+- `emailWithBodyAndSubject`
+  - `updated` (`emailWithBodyAndSubject.updated`)
+- `meeting`
+  - `booked` (`meeting.booked`)
+  - `updated` (`meeting.updated`)
+- `note`
+  - `created` (`note.created`)
+  - `deleted` (`note.deleted`)
+  - `updated` (`note.updated`)
+- `person`
+  - `created` (`person.created`)
+  - `deleted` (`person.deleted`)
+  - `updated` (`person.updated`)
+- `step`
+  - `created` (`step.created`)
+  - `deleted` (`step.deleted`)
+  - `updated` (`step.updated`)
+- `success`
+  - `created` (`success.created`)
+- `task`
+  - `completed` (`task.completed`)
+  - `created` (`task.created`)
+  - `deleted` (`task.deleted`)
+  - `updated` (`task.updated`)
+- `user`
+  - `created` (`user.created`)
+  - `updated` (`user.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Account
+
+### Created
+
+`account.created`
+
+An account was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        account: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`account.deleted`
+
+An account was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        account: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`account.updated`
+
+An account was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        account: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bulk Job
+
+### Completed
+
+`bulkJob.completed`
+
+A bulk job was completed; the body is the completed record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        bulkJob: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Cadence
+
+### Created
+
+`cadence.created`
+
+A cadence was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        cadence: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`cadence.deleted`
+
+A cadence was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        cadence: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`cadence.updated`
+
+A cadence was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        cadence: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Cadence Membership
+
+### Created
+
+`cadenceMembership.created`
+
+A cadence membership (a person's place on a cadence) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        cadenceMembership: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`cadenceMembership.updated`
+
+A cadence membership (a person's place on a cadence) was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        cadenceMembership: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call
+
+### Created
+
+`call.created`
+
+A call (its recording links left out) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        call: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`call.updated`
+
+A call (its recording links left out) was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        call: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call Data Record
+
+### Created
+
+`callDataRecord.created`
+
+A call data record (its recording link left out) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        callDataRecord: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`callDataRecord.updated`
+
+A call data record (its recording link left out) was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        callDataRecord: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation
+
+### Created
+
+`conversation.created`
+
+A conversation (a recorded call or meeting) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        conversation: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation Recording
+
+### Created
+
+`conversationRecording.created`
+
+A conversation's recording (its signed URL left out; conversations.getRecording returns it) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        conversationRecording: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation Transcript
+
+### Created
+
+`conversationTranscript.created`
+
+A conversation's transcript (its signed URL left out; transcriptions.getArtifact returns it) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        conversationTranscript: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email
+
+### Updated
+
+`email.updated`
+
+An email was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        email: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email With Body And Subject
+
+### Updated
+
+`emailWithBodyAndSubject.updated`
+
+An email, with its subject and body was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        emailWithBodyAndSubject: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Meeting
+
+### Booked
+
+`meeting.booked`
+
+A meeting was booked; the body is the new meeting.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        meeting: {
+            booked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`meeting.updated`
+
+A meeting was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        meeting: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note
+
+### Created
+
+`note.created`
+
+A note was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        note: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`note.deleted`
+
+A note was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        note: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`note.updated`
+
+A note was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        note: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Person
+
+### Created
+
+`person.created`
+
+A person was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        person: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`person.deleted`
+
+A person was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        person: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`person.updated`
+
+A person was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        person: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Step
+
+### Created
+
+`step.created`
+
+A cadence step was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        step: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`step.deleted`
+
+A cadence step was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        step: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`step.updated`
+
+A cadence step was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        step: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Success
+
+### Created
+
+`success.created`
+
+A success (a positive outcome recorded for a person) was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        success: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Completed
+
+`task.completed`
+
+A task was completed; the body is the completed record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        task: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`task.created`
+
+A task was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+A task was deleted; the body is the deleted record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+A task was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Created
+
+`user.created`
+
+A user was created; the body is the new record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        user: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`user.updated`
+
+A user was updated; the body is the updated record.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+salesloft({
+    webhookHooks: {
+        user: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

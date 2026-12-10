@@ -1,0 +1,428 @@
+---
+title: "Salesloft API: Notes"
+sidebarTitle: "Notes"
+description: "Salesloft API reference for Notes: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Creates a note on a person or account (`associated_with_type`, `associated_with_id`), optionally tied to a call, and synced to the CRM unless `skip_crm_sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.notes.create({ content: 'Prefers email over calls.', associated_with_type: 'person', associated_with_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | No | The content of the note |
+| `associated_with_type` | `person \| account` | No | Case insensitive type of item with which the note is associated. Value must be one of: person, account |
+| `associated_with_id` | `number` | No | ID of the item with which the note is associated |
+| `skip_crm_sync` | `boolean` | No | Boolean indicating if the CRM sync should be skipped. No syncing will occur if true |
+| `call_id` | `number` | No | ID of the call with which the note is associated. The call cannot already have a note |
+| `subject` | `string` | No | The subject of the note's crm activity, defaults to 'Note' |
+| `user_guid` | `string` | No | The user to create the note for. Only team admins may create notes on behalf of other users. Defaults to the requesting user |
+| `crm_activity_metadata` | `object` | No | JSONB metadata for CRM activity tracking |
+
+<AccordionGroup>
+<Accordion title="crm_activity_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  associated_type?: string | null,
+  crm_activity_metadata?: {
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  associated_with?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  call?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Deletes a note owned by authorized account. This operation is not reversible without contacting support. This operation can be called multiple times successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.notes.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Note ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Fetches a note, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.notes.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Note ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  associated_type?: string | null,
+  crm_activity_metadata?: {
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  associated_with?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  call?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Fetches multiple note records. The records can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associated_with_type` | `person \| account` | No | Case insensitive type of item with which the note is associated. Value must be one of: person, account |
+| `associated_with_id` | `number` | No | ID of the item with which the note is associated. The associated_with_type must also be present if this parameter is used |
+| `ids` | `number[]` | No | IDs of notes to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `sort_by` | `created_at \| updated_at` | No | Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  associated_type?: string | null,
+  crm_activity_metadata?: {
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  associated_with?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  call?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Updates a note. Any changes to the note or associated records will not reflect in your CRM.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.notes.update({ id: '1', content: 'Prefers email; call only after 2pm ET.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Note ID |
+| `content` | `string` | No | The content of the note |
+| `call_id` | `number` | No | ID of the call with which the note is associated. The call cannot already have a note. If the note is associated to a call already, it will become associated to the requested call |
+| `crm_activity_metadata` | `object` | No | JSONB metadata for CRM activity tracking |
+
+<AccordionGroup>
+<Accordion title="crm_activity_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_contacted_at?: string | null,
+  last_replied_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  display_name?: string | null,
+  email_address?: string | null,
+  full_email_address?: string | null,
+  secondary_email_address?: string | null,
+  personal_email_address?: string | null,
+  phone?: string | null,
+  phone_extension?: string | null,
+  home_phone?: string | null,
+  mobile_phone?: string | null,
+  linkedin_url?: string | null,
+  title?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_city?: string | null,
+  work_state?: string | null,
+  work_country?: string | null,
+  crm_url?: string | null,
+  crm_id?: string | null,
+  account_crm_id?: string | null,
+  crm_object_type?: string | null,
+  owner_crm_id?: string | null,
+  person_company_name?: string | null,
+  person_company_website?: string | null,
+  person_company_industry?: string | null,
+  do_not_contact?: boolean | null,
+  bouncing?: boolean | null,
+  locale?: string | null,
+  locale_utc_offset?: number | null,
+  eu_resident?: boolean | null,
+  personal_website?: string | null,
+  twitter_handle?: string | null,
+  last_contacted_type?: string | null,
+  job_seniority?: string | null,
+  job_function?: string | null,
+  custom_fields?: {
+  } | null,
+  tags?: string[] | null,
+  contact_restrictions?: string[] | null,
+  success_count?: number | null,
+  starred?: boolean | null,
+  untouched?: boolean | null,
+  hot_lead?: boolean | null,
+  partially_created?: boolean | null,
+  external_source?: string | null,
+  counts?: {
+    emails_sent?: number | null,
+    emails_viewed?: number | null,
+    emails_clicked?: number | null,
+    emails_replied_to?: number | null,
+    emails_bounced?: number | null,
+    calls?: number | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_contacted_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  import?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadences?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

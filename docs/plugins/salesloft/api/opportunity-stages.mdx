@@ -1,0 +1,271 @@
+---
+title: "Salesloft API: Opportunity Stages"
+sidebarTitle: "Opportunity Stages"
+description: "Salesloft API reference for Opportunity Stages: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`opportunityStages.create`
+
+Creates an Opportunity Stage. Opportunities cannot be created without valid stages.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.opportunityStages.create({ name: 'Ready to Close', order: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the new stage |
+| `order` | `number` | No | The order of the new stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order?: number | null,
+  active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`opportunityStages.delete`
+
+Deletes an Opportunity Stage.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.opportunityStages.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the Opportunity Stage record to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`opportunityStages.get`
+
+Fetches a single Opportunity Stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.opportunityStages.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Stage ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order?: number | null,
+  active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`opportunityStages.list`
+
+Lists Opportunity Stages synced from the CRM and created via API. The records can be filtered, paged, and sorted using the parameters below.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.opportunityStages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of Opportunity Stages to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `active` | `boolean` | No | Flag signalizing whether the Opportunity Stage is active |
+| `sort_by` | `created_at \| updated_at \| order` | No | Key to sort on, must be one of: created_at, updated_at, order. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order?: number | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`opportunityStages.update`
+
+Updates an Opportunity Stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.opportunityStages.update({ id: '1', order: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity Stage ID |
+| `name` | `string` | No | The name of the Opportunity Stage |
+| `order` | `number` | No | The order of the Opportunity Stage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  order?: number | null,
+  active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

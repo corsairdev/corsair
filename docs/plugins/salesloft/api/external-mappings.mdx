@@ -1,0 +1,175 @@
+---
+title: "Salesloft API: External Mappings"
+sidebarTitle: "External Mappings"
+description: "Salesloft API reference for External Mappings: 3 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`externalMappings.create`
+
+Creates a mapping. Valid object types are: people, users, accounts, and opportunities. Learn more about External ID mappings [here](https://developers.salesloft.com/docs/platform/guides/mapping-external-identifiers/).
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.externalMappings.create({
+	external_type: 'crm_lead',
+	external_id: 'CONTACT3456',
+	object_type: 'people',
+	object_id: 578495206,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `string` | Yes | Object type. Valid object types are: people, users, accounts, and opportunities. Example: people |
+| `object_id` | `number` | Yes | Object ID. This is the unique identifier for the object in Salesloft. Example: 1343567 |
+| `external_type` | `string` | Yes | External type. This is a user created value to identify your system of record. Example: salesforce |
+| `external_id` | `string` | Yes | External ID. This is the unique identifier for the object in your system of record. Example: 3456 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tenant_id?: number | null,
+  object_type?: string | null,
+  object_id?: number | null,
+  inserted_at?: string | null,
+  id?: number | null,
+  external_type?: string | null,
+  external_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`externalMappings.delete`
+
+Deletes a mapping, specified by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.externalMappings.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the mapping |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`externalMappings.list`
+
+Returns all mappings for a team, paginated and filtered by the date.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.externalMappings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_type` | `string` | No | Filter by external type. Example: salesforce |
+| `external_id` | `string` | No | Filter by external id. Example: ABC1234 |
+| `object_type` | `string` | No | Filter by SalesLoft object type. Example: person |
+| `object_id` | `number` | No | Filter by SalesLoft object id. Example: 1343567 |
+| `deleted` | `boolean` | No | Filter by deleted status. Example: true |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `id` | No | Key to sort on, must be one of: id. Defaults to id |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tenant_id?: number | null,
+  object_type?: string | null,
+  object_id?: number | null,
+  inserted_at?: string | null,
+  id?: number | null,
+  external_type?: string | null,
+  external_id?: string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

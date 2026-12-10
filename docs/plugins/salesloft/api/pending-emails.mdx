@@ -1,0 +1,136 @@
+---
+title: "Salesloft API: Pending Emails"
+sidebarTitle: "Pending Emails"
+description: "Salesloft API reference for Pending Emails: 2 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`pendingEmails.list`
+
+Fetches a list of emails ready to be sent by an external email service. Only emails sent with an External Email Client will appear here.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.pendingEmails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  mailbox?: string | null,
+  mime_email_payload?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pendingEmails.update`
+
+Updates the status of an email sent by an External Email Client. Does not affect lofted emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.pendingEmails.update({
+	id: '1',
+	status: 'sent',
+	message_id: '<CAF8a1@mail.acme.example>',
+	sent_at: '2026-12-15T15:00:00.000000-05:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email ID |
+| `message_id` | `string` | No | The message id of the email that was sent |
+| `status` | `sent \| failed` | No | Delivery status of the email. Valid statuses are 'sent' and 'failed' |
+| `error_message` | `string` | No | The error message indicating why the email failed to send |
+| `sent_at` | `string` | No | The time that the email was actually sent in iso8601 format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  mailbox?: string | null,
+  mime_email_payload?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

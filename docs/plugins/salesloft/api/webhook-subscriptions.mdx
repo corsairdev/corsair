@@ -1,0 +1,248 @@
+---
+title: "Salesloft API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Salesloft API reference for Webhook Subscriptions: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Creates a webhook subscription. Visit the webhooks page (https://developers.salesloft.com/docs/platform/webhooks) for additional details and a list of available webhooks. Request must be made with a valid Oauth token or API key. Scope requirements for this endpoint vary based on what 'event_type' you are requesting to subscribe to. Visit the webhook event types page (https://developers.salesloft.com/docs/platform/webhooks/event-types) for a list of available event types and their required scopes. Sends Salesloft events to the given URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.webhookSubscriptions.create({ callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme', event_type: 'person_created' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `account_created \| account_deleted \| account_updated \| bulk_job_completed \| cadence_created \| cadence_deleted \| cadence_membership_created \| cadence_membership_updated \| cadence_updated \| call_created \| call_data_record_created \| call_data_record_updated \| call_updated \| conversation_created \| conversation_recording_created \| conversation_transcript_created \| email_updated \| email_with_body_and_subject_updated \| meeting_booked \| meeting_updated \| note_created \| note_deleted \| note_updated \| person_created \| person_deleted \| person_updated \| step_created \| step_deleted \| step_updated \| success_created \| task_completed \| task_created \| task_deleted \| task_updated \| user_created \| user_updated` | Yes | Type of event the subscription is for. Visit the "Event Types" section of the webhooks page to find a list of supported event types. |
+| `callback_url` | `string` | Yes | URL for your callback handler |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  tenant_id?: number | null,
+  id?: number | null,
+  event_type?: string | null,
+  enabled?: boolean | null,
+  callback_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Deletes a webhook subscription. This operation is not reversible without contacting support. This operation can be called multiple times successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.webhookSubscriptions.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id of the Webhook Subscription to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Fetches a webhook subscription, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.webhookSubscriptions.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id for the Webhook Subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  tenant_id?: number | null,
+  id?: number | null,
+  event_type?: string | null,
+  enabled?: boolean | null,
+  callback_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Fetches all of the customer's webhook subscriptions for your application.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | Filters webhook subscriptions by whether is enabled or not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  tenant_id?: number | null,
+  id?: number | null,
+  event_type?: string | null,
+  enabled?: boolean | null,
+  callback_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Updates a webhook subscription. Request must be made with a valid Oauth token or API key. Turns the delivery of Salesloft events to the subscription's URL on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.webhookSubscriptions.update({ id: 1, enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Webhook Suscription id to update |
+| `enabled` | `boolean` | No | Enable or disable the webhook subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  tenant_id?: number | null,
+  id?: number | null,
+  event_type?: string | null,
+  enabled?: boolean | null,
+  callback_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

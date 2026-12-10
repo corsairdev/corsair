@@ -1,0 +1,791 @@
+---
+title: "Salesloft API: Cadences"
+sidebarTitle: "Cadences"
+description: "Salesloft API reference for Cadences: 10 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`cadences.activate`
+
+Transitions a draft cadence to active. Returns an error if the team has the cadence approval flow setting enabled — use the request review endpoint instead. An active cadence runs its steps, automated emails included, for every person on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadences.activate({ cadence_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadence_id` | `number` | Yes | Cadence ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null,
+  latest_active_date?: string | null,
+  team_cadence?: boolean | null,
+  shared?: boolean | null,
+  archived?: boolean | null,
+  remove_bounces_enabled?: boolean | null,
+  remove_replies_enabled?: boolean | null,
+  opt_out_link_included?: boolean | null,
+  draft?: boolean | null,
+  override_contact_restrictions?: boolean | null,
+  cadence_framework_id?: number | null,
+  archived_by?: string | null,
+  knowledge_library_document_ids?: number[] | null,
+  cadence_function?: string | null,
+  name?: string | null,
+  external_identifier?: string | null,
+  tags?: string[] | null,
+  current_state?: string | null,
+  creator?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  bounced_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  replied_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  added_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  finished_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence_priority?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  counts?: {
+    cadence_people?: number | null,
+    people_acted_on_count?: number | null,
+    target_daily_people?: number | null,
+    opportunities_created?: number | null,
+    meetings_booked?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkArchive
+
+`cadences.bulkArchive`
+
+Archives up to 100 cadences in the background. Cadences that are not visible to the current user are ignored. When `all` is true, cadences owned by inactive users are also ignored. The response lists the IDs of the cadences that were submitted for archiving. Visible cadences that cannot be archived in their current state, such as drafts when cadence approval is disabled, are not submitted and are listed in `skipped_cadence_ids`. When `remove_all_people` is true, all people are removed from the cadences as part of the archival. Removing people from team cadences requires the "Run team cadences" permission. Archives up to 100 cadences; with remove_all_people their people leave them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadences.bulkArchive({
+	cadence_ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadence_ids` | `number[]` | No | IDs of the cadences to archive. Up to 100 IDs are accepted. |
+| `remove_all_people` | `boolean` | No | Remove all people from the cadences when they are archived. Defaults to false. |
+| `all` | `boolean` | No | Ignore cadences owned by inactive users when set to true. Any other value is treated as false. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence_ids?: number[] | null,
+  skipped_cadence_ids?: number[] | null,
+  remove_all_people?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailExport
+
+`cadences.emailExport`
+
+Puts in a request to generate a cadence export download. The request will be processed asynchronously and the download will be sent to the user via email. The cadences that will be included in the export are determined by the filters provided in the request as well as the cadences visible to the user that requests the export. Salesloft builds the export in the background and emails it to the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.cadences.emailExport({ selected_owner_option: 'all', team_cadence: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operational_only` | `boolean` | No | Only include operational cadences in the export. |
+| `selected_owner_option` | `all \| all_including_inactive \| inactive \| specific` | No | Filter cadences by owner. Options are 'all', 'all_including_inactive', 'inactive', 'specific'. |
+| `filter_tags` | `string[]` | No | Filter cadences by tags. |
+| `filter_tag_ids` | `number[]` | No | Filter cadences by tag ids. |
+| `current_state` | `string[]` | No | Filter cadences by current state. |
+| `campaign_linking_status` | `string` | No | Filter cadences by campaign linking status. Options are 'linked', 'not_linked'.' |
+| `filter_by_active_people` | `string` | No | Filter cadences with active people. |
+| `team_cadence` | `boolean` | No | Filter cadences by team cadences. |
+| `account_id` | `number` | No | Filter cadences by account id when selected_owner_option is set to 'specific' |
+| `filter_group_ids` | `number[]` | No | Filter cadences by group ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cadences.get`
+
+Fetches a cadence, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Cadence ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null,
+  latest_active_date?: string | null,
+  team_cadence?: boolean | null,
+  shared?: boolean | null,
+  archived?: boolean | null,
+  remove_bounces_enabled?: boolean | null,
+  remove_replies_enabled?: boolean | null,
+  opt_out_link_included?: boolean | null,
+  draft?: boolean | null,
+  override_contact_restrictions?: boolean | null,
+  cadence_framework_id?: number | null,
+  archived_by?: string | null,
+  knowledge_library_document_ids?: number[] | null,
+  cadence_function?: string | null,
+  name?: string | null,
+  external_identifier?: string | null,
+  tags?: string[] | null,
+  current_state?: string | null,
+  creator?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  bounced_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  replied_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  added_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  finished_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence_priority?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  counts?: {
+    cadence_people?: number | null,
+    people_acted_on_count?: number | null,
+    target_daily_people?: number | null,
+    opportunities_created?: number | null,
+    meetings_booked?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`cadences.getExport`
+
+Exports a cadence as JSON.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.getExport({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Cadence ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence_content?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`cadences.getStats`
+
+Fetches stats for a cadence, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.getStats({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Cadence ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence_people_count?: number | null,
+  people_acted_on_count?: number | null,
+  in_progress_people_count?: number | null,
+  sent_emails_count?: number | null,
+  bounced_count?: number | null,
+  delivered_count?: number | null,
+  calls_count?: number | null,
+  replied_count?: number | null,
+  clicked_count?: number | null,
+  viewed_count?: number | null,
+  step_group_count?: number | null,
+  due_action_count?: number | null,
+  replied_rate?: string | null,
+  clicked_rate?: string | null,
+  viewed_rate?: string | null,
+  meetings_booked_count?: number | null,
+  opportunities_created_count?: number | null,
+  opportunities_created_rate?: string | null,
+  meetings_booked_rate?: string | null,
+  outcome_attribution_enabled?: boolean | null,
+  cadence_duration?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStepGroup
+
+`cadences.getStepGroup`
+
+Fetches a single step group of a cadence.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.getStepGroup({ cadence_id: '1', id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadence_id` | `string` | Yes | Cadence ID |
+| `id` | `string` | Yes | Step Group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  day?: number | null,
+  order?: number | null,
+  multitouch_enabled?: boolean | null,
+  automated?: boolean | null,
+  automated_settings?: {
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  steps?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`cadences.import`
+
+New cadences can be created or steps can be imported onto existing cadences which do not have steps. Visit here for more details (https://developers.salesloft.com/docs/platform/cadence-imports). Steps imported onto an existing cadence run for the people already on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadences.import({
+	settings: {
+		name: 'Phone Cadence Example',
+		target_daily_people: 10,
+		remove_replied: true,
+		remove_bounced: true,
+		cadence_function: 'outbound',
+	},
+	sharing_settings: { team_cadence: false },
+	cadence_content: {
+		step_groups: [{
+			day: 1,
+			due_immediately: true,
+			automated: false,
+			steps: [{
+				name: 'Phone Call',
+				enabled: true,
+				type: 'Phone',
+				type_settings: { instructions: 'Instructions' },
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object` | No | Settings for a cadence |
+| `sharing_settings` | `object` | No | The shared settings for a cadence |
+| `cadence_content` | `object` | No | Import data for cadence |
+| `collection_id` | `number` | No | ID of the cadence collection to place the imported cadence into |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="sharing_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="cadence_content full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cadences.list`
+
+Fetches multiple cadence records. The records can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of cadences to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `team_cadence` | `boolean` | No | Filters cadences by whether they are a team cadence or not |
+| `shared` | `boolean` | No | Filters cadences by whether they are shared |
+| `owned_by_guid` | `string[]` | No | Filters cadences by the owner's guid. Multiple owner guids can be applied |
+| `people_addable` | `boolean` | No | Filters cadences by whether they are able to have people added to them |
+| `name` | `string[]` | No | Filters cadences by name |
+| `group_ids` | `string` | No | Filters by group ids. Also supports group ids passed in as a JSON array string |
+| `tag_ids` | `number[]` | No | Filters by tags. |
+| `archived` | `boolean` | No | Filters by whether the Cadences have been archived. Excluding this field will result in both archived and unarchived Cadences to return. |
+| `override_contact_restrictions` | `boolean` | No | Filters by whether the Cadences are operational. Excluding this field will result in both operational and standard Cadences to return. |
+| `pending_actions_assigned_to` | `string[]` | No | Filters by whether the Cadence has at least one pending cadence action assigned to any of the provided accounts |
+| `sort_by` | `created_at \| updated_at \| name` | No | Key to sort on, must be one of: created_at, updated_at, name. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null,
+  latest_active_date?: string | null,
+  team_cadence?: boolean | null,
+  shared?: boolean | null,
+  archived?: boolean | null,
+  remove_bounces_enabled?: boolean | null,
+  remove_replies_enabled?: boolean | null,
+  opt_out_link_included?: boolean | null,
+  draft?: boolean | null,
+  override_contact_restrictions?: boolean | null,
+  cadence_framework_id?: number | null,
+  archived_by?: string | null,
+  knowledge_library_document_ids?: number[] | null,
+  cadence_function?: string | null,
+  name?: string | null,
+  external_identifier?: string | null,
+  tags?: string[] | null,
+  current_state?: string | null,
+  creator?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  bounced_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  replied_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  added_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  finished_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence_priority?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  counts?: {
+    cadence_people?: number | null,
+    people_acted_on_count?: number | null,
+    target_daily_people?: number | null,
+    opportunities_created?: number | null,
+    meetings_booked?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStepGroups
+
+`cadences.listStepGroups`
+
+Fetches the step groups of a cadence, ordered by day and then by their position within the day.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadences.listStepGroups({ cadence_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadence_id` | `string` | Yes | Cadence ID |
+| `ids` | `number[]` | No | IDs of step groups to fetch |
+| `day` | `number` | No | Filter by the day the step group is scheduled on |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  day?: number | null,
+  order?: number | null,
+  multitouch_enabled?: boolean | null,
+  automated?: boolean | null,
+  automated_settings?: {
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  steps?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,392 @@
+---
+title: "Salesloft API: Data Control"
+sidebarTitle: "Data Control"
+description: "Salesloft API reference for Data Control: 6 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## forgetPeople
+
+`dataControl.forgetPeople`
+
+This endpoint supports soft deleting a Person from Salesloft based on their Salesloft Person ID and redacting all P.I.I. (Personally Identifiable Data) from the Person and related Activity records and notes. This includes hard deletion of call recordings related to that Person in Salesloft as well. Note: This endpoint does not redact or delete Person data from video recordings or video transcripts. To remove a Person from video recordings and video transcripts, submit a support request to support@salesloft.com. Include a statement that the request is a right to be forgotten request and the Salesloft Person ID(s) to be deleted. This endpoint requires the "data-control" scope for access. Deletes the people and redacts their personal data from activities and notes, call recordings included; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.dataControl.forgetPeople({
+	people_ids: [1],
+	dry_run: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_ids` | `any[]` | Yes | People IDs |
+| `team_id` | `number` | No | Internal Use Only |
+| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequest
+
+`dataControl.getRequest`
+
+Get the details for a given Request This endpoint requires the "data-control" scope for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.dataControl.getRequest({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the Request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`dataControl.listRequests`
+
+Query Requests by some given filters This endpoint requires the "data-control" scope for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.dataControl.listRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `inserted_at` | No | Key to sort on, must be one of: inserted_at. Defaults to inserted_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `team_id` | `number` | No | Internal Use Only |
+| `request_type` | `string` | No | Standardized type of the Request |
+| `dry_run` | `boolean` | No | Whether or not the Request was a dry run |
+| `user_guid` | `string` | No | User guid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redactAccount
+
+`dataControl.redactAccount`
+
+Execute a workflow to affect data in all systems concerned with redacting a non-user account. This endpoint requires the "data-control" scope for access. Redacts the account's data in every Salesloft system; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.dataControl.redactAccount({ account_id: 1, dry_run: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | No | Internal Use Only |
+| `account_id` | `number` | Yes | The ID of the account to be redacted |
+| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redactAccountAndPeople
+
+`dataControl.redactAccountAndPeople`
+
+Initiate a request to redact and delete all data regarding accounts and their related people. This endpoint requires the "data-control" scope for access. Redacts and deletes all data about the accounts and their people; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.dataControl.redactAccountAndPeople({ account_id: 1, dry_run: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `number` | No | Internal Use Only |
+| `account_id` | `number` | Yes | The ID of the account to be redacted |
+| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## softDeletePeople
+
+`dataControl.softDeletePeople`
+
+This endpoint supports the ability to soft delete multiple People from Salesloft based on their Salesloft Person ID. This endpoint requires the "data-control" scope for access. Soft deletes the people from Salesloft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.dataControl.softDeletePeople({
+	people_ids: [1, 2],
+	dry_run: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_ids` | `any[]` | Yes | List of people IDs |
+| `team_id` | `number` | No | Internal Use Only |
+| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: number | null,
+  request_type?: string | null,
+  user_guid?: string | null,
+  dry_run?: boolean | null,
+  metadata?: {
+  } | null,
+  events?: {
+  }[] | null,
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

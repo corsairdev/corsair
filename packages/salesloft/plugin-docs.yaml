@@ -1,0 +1,438 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Salesloft's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Salesloft
+domain: salesloft.com
+category: crm
+description: "Work with Salesloft people, accounts, cadences, cadence memberships, calls, emails, tasks, notes, meetings, conversations and webhooks through the REST API v2 (206 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Salesloft takes an API key or an OAuth 2.0 access token, both sent as a Bearer token. An API key (Settings, API, API Keys) belongs to one user and is meant for that customer's own scripts; an app that connects other teams uses OAuth: register it on Salesloft's developer portal with its redirect URI and the scopes it needs (Salesloft keeps scopes on the app, not in the sign-in link). Access tokens last 2 hours; each refresh returns a new refresh token and revokes the old one, so core stores the newest pair after every refresh.
+
+  Every answer is wrapped in `data`; lists add `metadata` with the page (`per_page` up to 100, `page`, `next_page`) and, with `include_paging_counts: true`, `total_count` and `total_pages`. A few routes (webhook subscriptions, conversations, transcriptions) may answer without the wrapper; the plugin wraps those the same way, so every answer reads `data`. List filters are Rails query parameters, written by the plugin: a list goes out as `ids[]=1&ids[]=2`, a range as `updated_at: {gt: "2026-01-01T00:00:00Z"}`, and a filter that documents partial matching or exclusion takes `{_starts_with: "Hea"}` or `{_not_in: [123]}`.
+
+  Salesloft charges each team 600 cost points a minute; a request for a page number above 100 costs more (3 points for pages 101-150, 8 up to 250, 10 up to 500, 30 above), so read long lists with an `updated_at` range instead of deep pages. A 429 is retried after its `Retry-After` when that is at most a minute away. Deletes cannot be undone without Salesloft support. Adding people to a cadence (`cadenceMemberships.create`, `cadenceMemberships.bulkCreate`), activating a cadence and completing a cadence action start automated emails, so each needs approval.
+
+  Webhooks: Salesloft signs a delivery with `x-salesloft-signature`, the hex HMAC-SHA1 of the body keyed with the subscription's `callback_token`, and names the event in `x-salesloft-event`. Store a webhook secret for the tenant (`webhook_signature`); `webhookSubscriptions.create` sends it as the `callback_token`, so the secret never passes through the agent and answers never hand it back. The payload is the record alone, so give each tenant's subscription URL its own `?tenantId=<tenant>`. `link_swap` is left out of `event_type`: Salesloft waits for the answer to that event to replace the links in an email, and a Corsair webhook answers without links.
+examples:
+  read:
+    path: people.list
+    title: List people by email address
+    args: {"email_addresses": ["pat.johnson@acme.example"], "per_page": 25}
+  write:
+    path: people.create
+    title: Create a person on an account
+    args: {"email_address": "pat.johnson@acme.example", "first_name": "Pat", "last_name": "Johnson", "account_id": 1}
+apiExamples:
+  accountStages.get:
+    args: {"id": "1"}
+  accountStages.list:
+    args: {}
+  accountTeamMemberRoles.list:
+    args: {}
+  accountTiers.get:
+    args: {"id": "1"}
+  accountTiers.list:
+    args: {}
+  accounts.create:
+    args: {"name": "Acme, Inc.", "domain": "acme.example", "industry": "Software"}
+  accounts.delete:
+    args: {"id": "1"}
+  accounts.get:
+    args: {"id": "1"}
+  accounts.list:
+    args: {}
+  accounts.listTypes:
+    args: {}
+  accounts.update:
+    args: {"id": "1", "industry": "Financial Services", "custom_fields": {"Tier": "Enterprise"}}
+  accounts.upsert:
+    args: {"name": "Acme, Inc.", "domain": "acme.example", "upsert_key": "domain"}
+  actions.get:
+    args: {"id": "1"}
+  actions.list:
+    args: {}
+  activities.completeAction:
+    args: {"action_id": 1}
+  activityHistories.list:
+    args: {}
+  auditReports.create:
+    args: {"name": "December user changes", "record_type": "User", "email_notification": true}
+  auditReports.get:
+    args: {"id": 1}
+  auditReports.list:
+    args: {}
+  bulkJobs.addJobData:
+    args: {"bulk_jobs_id": 211, "data": [{"email_address": "pat.johnson@acme.example", "first_name": "Pat", "upsert_key": "email_address"}, {"email_address": "sam.lee@acme.example", "first_name": "Sam", "upsert_key": "email_address"}]}
+  bulkJobs.cancel:
+    args: {"id": 1}
+  bulkJobs.create:
+    args: {"type": "person/upsert"}
+  bulkJobs.get:
+    args: {"id": 1}
+  bulkJobs.list:
+    args: {}
+  bulkJobs.listJobData:
+    args: {"bulk_jobs_id": 1}
+  bulkJobs.listResults:
+    args: {"bulk_jobs_id": 1}
+  bulkJobs.update:
+    args: {"id": 211, "ready_to_execute": true}
+  cadenceCollections.emailExport:
+    args: {"collection_ids": [1]}
+  cadenceCollections.get:
+    args: {"id": 1}
+  cadenceCollections.getExport:
+    args: {"id": "1"}
+  cadenceCollections.import:
+    args: {"cadence_ids": [1, 2], "settings": {"name": "Q1 outbound"}}
+  cadenceCollections.list:
+    args: {}
+  cadenceMemberships.bulkCreate:
+    args: {"cadence_id": 1, "people_filter": {"ids": [1, 2, 3]}}
+  cadenceMemberships.create:
+    args: {"person_id": 1, "cadence_id": 1}
+  cadenceMemberships.delete:
+    args: {"id": "1"}
+  cadenceMemberships.get:
+    args: {"id": "1"}
+  cadenceMemberships.list:
+    args: {}
+  cadences.activate:
+    args: {"cadence_id": 1}
+  cadences.bulkArchive:
+    args: {"cadence_ids": [1, 2]}
+  cadences.emailExport:
+    args: {"selected_owner_option": "all", "team_cadence": true}
+  cadences.get:
+    args: {"id": "1"}
+  cadences.getExport:
+    args: {"id": "1"}
+  cadences.getStats:
+    args: {"id": "1"}
+  cadences.getStepGroup:
+    args: {"cadence_id": "1", "id": "1"}
+  cadences.import:
+    args: {"settings": {"name": "Phone Cadence Example", "target_daily_people": 10, "remove_replied": true, "remove_bounced": true, "cadence_function": "outbound"}, "sharing_settings": {"team_cadence": false}, "cadence_content": {"step_groups": [{"day": 1, "due_immediately": true, "automated": false, "steps": [{"name": "Phone Call", "enabled": true, "type": "Phone", "type_settings": {"instructions": "Instructions"}}]}]}}
+  cadences.list:
+    args: {}
+  cadences.listStepGroups:
+    args: {"cadence_id": "1"}
+  calendarEvents.availability:
+    args: {"start_date": "2026-12-15", "end_date": "2026-12-22", "duration": 1}
+  calendarEvents.create:
+    args: {"calendar_id": "primary", "calendar_type": "internal", "title": "Intro call", "start_time": "2026-12-15T15:00:00.000000-05:00", "end_time": "2026-12-15T15:30:00.000000-05:00", "person_id": "1", "do_not_sync_external_calendar": true}
+  calendarEvents.list:
+    args: {}
+  calendarEvents.listWithRecurring:
+    args: {"start_time": "2026-12-15T00:00:00Z", "end_time": "2026-12-22T00:00:00Z"}
+  calendarEvents.update:
+    args: {"id": "1", "no_show": true}
+  calendarEvents.upsert:
+    args: {"id": "evt_7c1d", "i_cal_uid": "7c1d2f4a@acme.example", "start_time": "2026-12-15T15:00:00.000000-05:00", "end_time": "2026-12-15T15:30:00.000000-05:00", "calendar_id": "primary", "title": "Intro call", "status": "confirmed"}
+  callDataRecords.create:
+    args: {"to": "+15555550123", "from": "+15555550199", "external_call_id": "dialer-8812", "direction": "outbound", "status": "completed", "duration": 180, "person_id": 1}
+  callDataRecords.get:
+    args: {"id": 1}
+  callDataRecords.getRecordingLink:
+    args: {"id": 1}
+  callDataRecords.list:
+    args: {}
+  callDataRecords.update:
+    args: {"id": 1, "status": "completed", "duration": 240}
+  callDispositions.get:
+    args: {"id": 1}
+  callDispositions.list:
+    args: {}
+  callInstructions.get:
+    args: {"id": "1"}
+  callInstructions.list:
+    args: {}
+  callSentiments.get:
+    args: {"id": 1}
+  callSentiments.list:
+    args: {}
+  calls.create:
+    args: {"person_id": 1, "to": "+15555550123", "duration": 180, "disposition": "Connected", "notes": "Asked for a pricing sheet."}
+  calls.get:
+    args: {"id": "1"}
+  calls.getRecordingLinks:
+    args: {"id": "1"}
+  calls.list:
+    args: {}
+  conversations.createCall:
+    args: {"to": "+15555550123", "from": "+15555550199", "duration": 180, "recording": {"url": "https://recordings.acme.example/calls/8812.mp3"}}
+  conversations.get:
+    args: {"id": "1"}
+  conversations.getExtensive:
+    args: {"id": "1"}
+  conversations.getRecording:
+    args: {"id": "1"}
+  conversations.list:
+    args: {}
+  crmAccountTeamMembers.list:
+    args: {}
+  crmActivities.get:
+    args: {"id": "1"}
+  crmActivities.list:
+    args: {}
+  crmActivityFields.list:
+    args: {}
+  crmTeamMembersWithRoles.list:
+    args: {}
+  crmUsers.list:
+    args: {}
+  customFields.create:
+    args: {"name": "Lead Source", "field_type": "person"}
+  customFields.delete:
+    args: {"id": "1"}
+  customFields.get:
+    args: {"id": "1"}
+  customFields.list:
+    args: {}
+  customRoles.get:
+    args: {"id": "1"}
+  customRoles.list:
+    args: {}
+  dataControl.forgetPeople:
+    args: {"people_ids": [1], "dry_run": true}
+  dataControl.getRequest:
+    args: {"id": 1}
+  dataControl.listRequests:
+    args: {}
+  dataControl.redactAccount:
+    args: {"account_id": 1, "dry_run": true}
+  dataControl.redactAccountAndPeople:
+    args: {"account_id": 1, "dry_run": true}
+  dataControl.softDeletePeople:
+    args: {"people_ids": [1, 2], "dry_run": true}
+  emailTemplateAttachments.list:
+    args: {}
+  emailTemplates.create:
+    args: {"title": "Intro", "subject": "Quick question, {{first_name}}", "body": "<p>Hi {{first_name}}, do you have 15 minutes this week?</p>"}
+  emailTemplates.findMissingTags:
+    args: {"person_id": 1, "subject": "Hi {{first_name}}", "body": "<p>How is {{account.name}} doing?</p>"}
+  emailTemplates.get:
+    args: {"id": "1"}
+  emailTemplates.list:
+    args: {}
+  emailTemplates.update:
+    args: {"id": "1", "subject": "Following up, {{first_name}}"}
+  emails.get:
+    args: {"id": "1"}
+  emails.list:
+    args: {}
+  externalConfigurations.create:
+    args: {"external_type": "external_id", "object_type": "accounts"}
+  externalConfigurations.delete:
+    args: {"id": 1}
+  externalConfigurations.list:
+    args: {}
+  externalEmails.create:
+    args: {"mailbox": "rep@acme.example", "raw": "RnJvbTogcGF0LmpvaG5zb25AZXhhbXBsZS5jb20KU3ViamVjdDogUmU6IEludHJvCgpUaGFua3Mh"}
+  externalIds.deleteOpportunity:
+    args: {"external_type": "external_id", "external_id": "OPP-2026-118"}
+  externalIds.list:
+    args: {"external_type": "crm_lead", "object_type": "people", "external_ids": ["CONTACT3456"]}
+  externalIds.upsert:
+    args: {"external_type": "crm_lead", "object_type": "people", "external_id": "CONTACT3456", "body": {"email_address": "christoper.doe@acme.example", "first_name": "Christopher", "last_name": "Doe", "account_id": 9872, "city": "Atlanta"}}
+  externalMappings.create:
+    args: {"external_type": "crm_lead", "external_id": "CONTACT3456", "object_type": "people", "object_id": 578495206}
+  externalMappings.delete:
+    args: {"id": 1}
+  externalMappings.list:
+    args: {}
+  groups.create:
+    args: {"name": "West sales", "parent_id": 1}
+  groups.delete:
+    args: {"id": 1}
+  groups.get:
+    args: {"id": "1"}
+  groups.list:
+    args: {}
+  groups.update:
+    args: {"id": 2, "name": "West and Central sales"}
+  imports.create:
+    args: {"name": "Webinar attendees", "user_id": 1}
+  imports.delete:
+    args: {"id": "1", "undo": "single"}
+  imports.get:
+    args: {"id": "1"}
+  imports.list:
+    args: {}
+  imports.update:
+    args: {"id": "1", "name": "December webinar attendees"}
+  liveFeedItems.create:
+    args: {"user_guid": "51398ccd-309e-467f-aae2-4b0f66b5c11d", "subject_type": "person", "subject_id": 1, "message": "Pat Johnson opened the pricing page.", "idempotency_key": "b056fa7d-ae6d-4d41-b95b-2ac28cbf075d", "event_occurred_at": "2026-12-15T15:00:00.000000-05:00"}
+  me.get:
+    args: {}
+  meetingSettings.list:
+    args: {"user_guids": ["51398ccd-309e-467f-aae2-4b0f66b5c11d"], "per_page": 25}
+  meetingSettings.update:
+    args: {"id": "1", "default_meeting_length": 30, "buffer_time_duration": 10}
+  meetings.getRescheduleLink:
+    args: {"id": "1"}
+  meetings.list:
+    args: {}
+  meetings.update:
+    args: {"id": "1", "no_show": true}
+  mimeEmailPayloads.get:
+    args: {"id": "1"}
+  notes.create:
+    args: {"content": "Prefers email over calls.", "associated_with_type": "person", "associated_with_id": 1}
+  notes.delete:
+    args: {"id": "1"}
+  notes.get:
+    args: {"id": "1"}
+  notes.list:
+    args: {}
+  notes.update:
+    args: {"id": "1", "content": "Prefers email; call only after 2pm ET."}
+  ongoingActions.create:
+    args: {"action_id": 1}
+  opportunities.get:
+    args: {"id": "1"}
+  opportunities.list:
+    args: {}
+  opportunityPeople.create:
+    args: {"opportunity_id": 180076055, "person_id": 327888714}
+  opportunityPeople.delete:
+    args: {"id": 1}
+  opportunityPeople.list:
+    args: {}
+  opportunityStages.create:
+    args: {"name": "Ready to Close", "order": 4}
+  opportunityStages.delete:
+    args: {"id": 1}
+  opportunityStages.get:
+    args: {"id": "1"}
+  opportunityStages.list:
+    args: {}
+  opportunityStages.update:
+    args: {"id": "1", "order": 5}
+  pendingEmails.list:
+    args: {}
+  pendingEmails.update:
+    args: {"id": "1", "status": "sent", "message_id": "<CAF8a1@mail.acme.example>", "sent_at": "2026-12-15T15:00:00.000000-05:00"}
+  people.create:
+    args: {"email_address": "pat.johnson@acme.example", "first_name": "Pat", "last_name": "Johnson", "title": "Head of Sales", "account_id": 1}
+  people.createTrackingParameter:
+    args: {"person_id": 1}
+  people.delete:
+    args: {"id": "1"}
+  people.get:
+    args: {"id": "1"}
+  people.list:
+    args: {}
+  people.update:
+    args: {"id": "1", "title": "VP of Sales", "custom_fields": {"Lead Source": "Webinar"}}
+  people.upsert:
+    args: {"email_address": "pat.johnson@acme.example", "first_name": "Pat", "last_name": "Johnson", "title": "Head of Sales", "account_id": 1, "upsert_key": "email_address"}
+  personStages.create:
+    args: {"name": "Qualified"}
+  personStages.delete:
+    args: {"id": "1"}
+  personStages.get:
+    args: {"id": "1"}
+  personStages.list:
+    args: {}
+  personStages.update:
+    args: {"id": "1", "name": "Sales qualified"}
+  phoneNumberAssignments.get:
+    args: {"id": "1"}
+  phoneNumberAssignments.list:
+    args: {}
+  phoneNumbers.getRecordingSettings:
+    args: {"id": "1"}
+  phoneNumbers.listCallerIds:
+    args: {"phone_number": "+17705550212"}
+  playRegistrations.create:
+    args: {"signal_registration_id": 219, "name": {"en-us": "E-Commerce Upsell Play"}, "label": {"en-us": "When a customer passes a key milestone in product usage"}, "description": {"en-us": "Reach out when a customer reaches a key milestone in usage."}, "indicators": ["passed_key_milestone"], "attributes": {"task_type": "email", "task_subject": {"en-us": "Email Follow-Up on Product Usage"}, "task_reminder_hours": 0}}
+  playRegistrations.delete:
+    args: {"id": 1}
+  playRegistrations.get:
+    args: {"id": 1}
+  playRegistrations.list:
+    args: {}
+  playRegistrations.update:
+    args: {"id": 1, "label": {"en-us": "When a customer passes 80% usage"}}
+  savedListViews.create:
+    args: {"name": "My hot leads", "view": "people", "view_params": {"owned_by_guid": ["me"]}}
+  savedListViews.delete:
+    args: {"id": "1"}
+  savedListViews.get:
+    args: {"id": "1"}
+  savedListViews.list:
+    args: {}
+  savedListViews.update:
+    args: {"id": "1", "name": "Hot leads this week"}
+  signalRegistrations.create:
+    args: {"integration_id": 1, "type": "product_usage_person", "signal_name": "Product usage", "description": {"en-us": "increased their usage of {{product_name}}"}, "indicators": [{"key": "passed_key_milestone", "description": {"en-us": "Product usage passed a milestone"}}], "attribution": ["person_id"]}
+  signalRegistrations.delete:
+    args: {"id": 1}
+  signalRegistrations.get:
+    args: {"id": 1}
+  signalRegistrations.list:
+    args: {}
+  signalRegistrations.update:
+    args: {"id": 1, "signal_name": "Product usage milestones"}
+  signals.create:
+    args: {"type": "product_usage_person", "broadcast_notification": true, "data": {"product_name": "Marketing Platform", "product_percentage": 0.75}, "indicators": [{"key": "passed_key_milestone", "metadata": {"product_percentage": 0.75}}], "idempotency_key": "9b2f0d7e-3c4a-4e61-8f5b-1a2c3d4e5f60", "occurred_at": "2024-05-01T14:44:56.621018-04:00", "urgency": "medium", "attribution": {"person_id": 207550815}}
+  steps.get:
+    args: {"id": "1"}
+  steps.list:
+    args: {}
+  successes.list:
+    args: {}
+  tags.list:
+    args: {}
+  tasks.bulkReschedule:
+    args: {"task_ids": [1, 2], "due_date": "2026-12-16"}
+  tasks.counts:
+    args: {}
+  tasks.create:
+    args: {"subject": "Call back about the renewal", "person_id": "1", "user_id": 1, "task_type": "call", "due_date": "2026-12-15"}
+  tasks.delete:
+    args: {"id": "1"}
+  tasks.get:
+    args: {"id": "1"}
+  tasks.list:
+    args: {}
+  tasks.update:
+    args: {"id": "1", "due_date": "2026-12-16", "description": "Asked for a pricing sheet."}
+  team.get:
+    args: {}
+  teamTemplateAttachments.list:
+    args: {}
+  teamTemplates.create:
+    args: {"title": "Pricing follow-up", "subject": "Pricing for {{account.name}}", "body": "<p>Hi {{first_name}}, here is our pricing.</p>"}
+  teamTemplates.get:
+    args: {"id": "1"}
+  teamTemplates.list:
+    args: {}
+  teamTemplates.update:
+    args: {"id": "1", "subject": "Updated pricing for {{account.name}}"}
+  transcriptions.get:
+    args: {"id": "1"}
+  transcriptions.getArtifact:
+    args: {"id": "1"}
+  transcriptions.list:
+    args: {}
+  transcriptions.listSentences:
+    args: {"id": "1"}
+  users.get:
+    args: {"id": "1"}
+  users.list:
+    args: {}
+  users.update:
+    args: {"id": "1", "work_country": "US"}
+  webhookSubscriptions.create:
+    args: {"callback_url": "https://api.corsair.dev/webhooks?tenantId=acme", "event_type": "person_created"}
+  webhookSubscriptions.delete:
+    args: {"id": 1}
+  webhookSubscriptions.get:
+    args: {"id": 1}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.update:
+    args: {"id": 1, "enabled": false}

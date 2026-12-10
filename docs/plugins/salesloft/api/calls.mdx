@@ -1,0 +1,452 @@
+---
+title: "Salesloft API: Calls"
+sidebarTitle: "Calls"
+description: "Salesloft API reference for Calls: 4 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Creates a call. The parameters of this endpoint can be used to create an action and ensure that the CRM Task is mapped correctly.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.calls.create({
+	person_id: 1,
+	to: '+15555550123',
+	duration: 180,
+	disposition: 'Connected',
+	notes: 'Asked for a pricing sheet.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `number` | No | The ID of the person whom this call will be logged for |
+| `to` | `string` | No | The phone number that was called |
+| `duration` | `number` | No | The length of the call, in seconds |
+| `disposition` | `string` | No | The disposition of the call. Can be required on a per-team basis. Must be present in the disposition list. |
+| `sentiment` | `string` | No | The sentiment of the call. Can be required on a per-team basis. Must be present in the sentiment list. |
+| `notes` | `string` | No | Notes to log for the call. This is similar to the notes endpoint, but ensures that the notes get synced to the user's CRM |
+| `user_guid` | `string` | No | Guid of the user whom this call should be logged for. Defaults to the authenticated user. Only team admins can pass another user's guid |
+| `action_id` | `number` | No | Action that this call is being logged for. This will validate that the action is still valid before completing it. The same action can never be successfully passed twice to this endpoint. The action must have a type of 'phone'. |
+| `task_id` | `number` | No | Task that this call is being logged for. This will validate that the task is still valid before completing it. The same task can never be successfully passed twice to this endpoint. The task must have a type of 'call.' Can not be present if action_id was also provided. |
+| `crm_params` | `object` | No | CRM specific parameters. Some parameters are required on a per-team basis. Consume the CrmActivityFields endpoint to receive a list of valid parameters. The "field" property is passed as the key of this object, and the value of this object is the value that you would like to set. If CrmActivityField has a non-null value, then that value must be submitted, or excluded from API calls, as these values are automatically applied. |
+| `linked_call_data_record_ids` | `number[]` | No | CallDataRecord associations that will become linked to the created call. It is possible to pass multiple CallDataRecord ids in this field; this can be used to represent multiple phone calls that made up a single call. Any call data record that is used must not already be linked to a call. It is not possible to link a call data record to multiple calls, and it is not possible to re-assign a call data record to a different call. |
+| `crm_activity_metadata` | `object` | No | Sets the CRM activity metadata on the call log |
+
+<AccordionGroup>
+<Accordion title="crm_params full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="crm_activity_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  to?: string | null,
+  duration?: number | null,
+  sentiment?: string | null,
+  disposition?: string | null,
+  positive?: boolean | null,
+  connected?: boolean | null,
+  call_data_record_ids?: number[] | null,
+  direction?: string | null,
+  log_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recordings?: {
+    status?: string | null,
+    recording_status?: string | null
+  }[] | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  called_person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  note?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Fetches a call, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.calls.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Call ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  to?: string | null,
+  duration?: number | null,
+  sentiment?: string | null,
+  disposition?: string | null,
+  positive?: boolean | null,
+  connected?: boolean | null,
+  call_data_record_ids?: number[] | null,
+  direction?: string | null,
+  log_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recordings?: {
+    status?: string | null,
+    recording_status?: string | null
+  }[] | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  called_person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  note?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordingLinks
+
+`calls.getRecordingLinks`
+
+Fetches a call with its recording links (`recordings[].url`, the call audio); `calls.get` leaves them out. Answers the links to the call's recordings (call audio).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.calls.getRecordingLinks({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Call ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  to?: string | null,
+  duration?: number | null,
+  sentiment?: string | null,
+  disposition?: string | null,
+  positive?: boolean | null,
+  connected?: boolean | null,
+  call_data_record_ids?: number[] | null,
+  direction?: string | null,
+  log_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recordings?: {
+    url?: string | null,
+    status?: string | null,
+    recording_status?: string | null
+  }[] | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  called_person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  note?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Fetches multiple call records. The records can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of calls to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `user_guid` | `string[]` | No | Filters list to only include guids |
+| `person_id` | `number[]` | No | Filters calls by person_id. Multiple person ids can be applied |
+| `sentiment` | `string[]` | No | Filters calls by sentiment. Sentiment matches are exact and case sensitive. Multiple sentiments are allowed. |
+| `disposition` | `string[]` | No | Filters calls by disposition. Disposition matches are exact and case sensitive. Multiple dispositions are allowed. |
+| `positive` | `boolean` | No | Filters calls by positive sentiment |
+| `connected` | `boolean` | No | Filters calls by connected disposition |
+| `sort_by` | `created_at \| updated_at` | No | Key to sort on, must be one of: created_at, updated_at. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `created_at` | `object` | No | Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  to?: string | null,
+  duration?: number | null,
+  sentiment?: string | null,
+  disposition?: string | null,
+  positive?: boolean | null,
+  connected?: boolean | null,
+  call_data_record_ids?: number[] | null,
+  direction?: string | null,
+  log_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recordings?: {
+    status?: string | null,
+    recording_status?: string | null
+  }[] | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  called_person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  note?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

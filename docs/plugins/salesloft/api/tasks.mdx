@@ -1,0 +1,538 @@
+---
+title: "Salesloft API: Tasks"
+sidebarTitle: "Tasks"
+description: "Salesloft API reference for Tasks: 7 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkReschedule
+
+`tasks.bulkReschedule`
+
+Reschedule many tasks in batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.tasks.bulkReschedule({
+	task_ids: [1, 2],
+	due_date: '2026-12-16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_ids` | `number[]` | No | The IDs of the tasks |
+| `due_date` | `string` | No | Date of when the Task is due, ISO-8601 date format required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tasks_count?: number | null,
+  new_due_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## counts
+
+`tasks.counts`
+
+Fetches task counts data grouped by the task type.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.tasks.counts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of tasks to fetch. |
+| `user_id` | `number[]` | No | Filters tasks by the user to which they are assigned. |
+| `person_id` | `number[]` | No | Filters tasks by the person to which they are associated. |
+| `account_id` | `number[]` | No | Filters tasks by the account to which they are associated. |
+| `current_state` | `string[]` | No | Filters tasks by their current state. Valid current_states include: ['scheduled', 'completed']. |
+| `task_type` | `string[]` | No | Filters tasks by their task type. Valid task_types include: ['call', 'email', 'general']. |
+| `time_interval_filter` | `string` | No | Filters tasks by time interval. Valid time_intervals include: ['overdue', 'today', 'tomorrow', 'this_week', 'next_week']. |
+| `completed_time_interval` | `string` | No | Filters tasks by time interval. Valid time_intervals include: ['today', 'yesterday', 'this_week', 'previous_week', 'this_month']. |
+| `idempotency_key` | `string` | No | Filters tasks by idempotency key. |
+| `locale` | `string[]` | No | Filters tasks by locale of the person to which they are associated. |
+| `source` | `string[]` | No | Filters tasks by source. |
+| `sort_by` | `string` | No | Key to sort on, must be one of: salesloft.prioritizers/rhythm. |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call?: number | null,
+  email?: number | null,
+  general?: number | null,
+  integration?: number | null,
+  other?: number | null,
+  total?: number | null,
+  custom?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Creates a task (a call, email or general to-do) for a user on a person, with a due date and an optional reminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.tasks.create({
+	subject: 'Call back about the renewal',
+	person_id: '1',
+	user_id: 1,
+	task_type: 'call',
+	due_date: '2026-12-15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | No | Subject line of the task. |
+| `person_id` | `string` | No | ID of the person to be contacted |
+| `user_id` | `number` | No | ID of the user linked to the task. Defaults to the authenticated user. |
+| `user_guid` | `string` | No | Guid of the user linked to the task. Defaults to the authenticated user. |
+| `task_type` | `call \| email \| general` | No | Task type, valid options are: call, email, general |
+| `due_date` | `string` | No | Date of when the Task is due, ISO-8601 date format required |
+| `remind_at` | `string` | No | Datetime of when the user will be reminded of the task, ISO-8601 datetime format required |
+| `idempotency_key` | `string` | No | Establishes a unique identifier to prevent duplicates from being created |
+| `description` | `string` | No | A description of the task recorded for person at completion time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  due_at?: string | null,
+  subject?: string | null,
+  current_state?: string | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  opportunity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  created_by_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  task_type?: string | null,
+  remind_at?: string | null,
+  expires_after?: string | null,
+  completed_at?: string | null,
+  completed_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task. This operation is not reversible without contacting support.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.tasks.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Fetches a task, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.tasks.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  due_at?: string | null,
+  subject?: string | null,
+  current_state?: string | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  opportunity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  created_by_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  task_type?: string | null,
+  remind_at?: string | null,
+  expires_after?: string | null,
+  completed_at?: string | null,
+  completed_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Fetches multiple task records. The records can be filtered, paged, and sorted according to the respective parameters. Tasks associated with cadence steps will not be returned in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of tasks to fetch. |
+| `user_id` | `number[]` | No | Filters tasks by the user to which they are assigned. |
+| `person_id` | `number[]` | No | Filters tasks by the person to which they are associated. |
+| `account_id` | `number[]` | No | Filters tasks by the account to which they are associated. |
+| `current_state` | `string[]` | No | Filters tasks by their current state. Valid current_states include: ['scheduled', 'completed']. |
+| `task_type` | `string[]` | No | Filters tasks by their task type. Valid task_types include: ['call', 'email', 'general']. |
+| `time_interval_filter` | `string` | No | Filters tasks by time interval. Valid time_intervals include: ['overdue', 'today', 'tomorrow', 'this_week', 'next_week']. |
+| `completed_time_interval` | `string` | No | Filters tasks by time interval. Valid time_intervals include: ['today', 'yesterday', 'this_week', 'previous_week', 'this_month']. |
+| `idempotency_key` | `string` | No | Filters tasks by idempotency key. |
+| `locale` | `string[]` | No | Filters tasks by locale of the person to which they are associated. |
+| `source` | `string[]` | No | Filters tasks by source. |
+| `sort_by` | `string` | No | Key to sort on, must be one of: due_date, due_at, utc_offset, company, updated_at, completed_at, salesloft.prioritizers/rhythm. Defaults to due_date |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to ASC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+| `completed_at` | `object` | No | Range filter on completed_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `completed_at[gt]=...`). |
+| `include_counts_acted_on` | `object` | No | Range filter on include_counts_acted_on: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `include_counts_acted_on[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="completed_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="include_counts_acted_on full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  due_at?: string | null,
+  subject?: string | null,
+  current_state?: string | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  opportunity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  created_by_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  task_type?: string | null,
+  remind_at?: string | null,
+  expires_after?: string | null,
+  completed_at?: string | null,
+  completed_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task: subject, type, due date, owner, reminder or description, or sets `current_state: completed` to complete it.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.tasks.update({ id: '1', due_date: '2026-12-16', description: 'Asked for a pricing sheet.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID |
+| `subject` | `string` | No | Subject line of the task |
+| `person_id` | `string` | No | ID of the person to be contacted |
+| `task_type` | `call \| email \| general` | No | Task type, valid options are: call, email, general |
+| `due_date` | `string` | No | Date of when the Task is due, ISO-8601 date format required |
+| `due_at` | `string` | No | DateTime of when the Task is due, ISO-8601 date format required |
+| `current_state` | `completed` | No | Current state of the task, valid options are: completed |
+| `user_id` | `number` | No | ID of the user linked to the task. Defaults to the authenticated user. |
+| `user_guid` | `string` | No | Guid of the user linked to the task. Defaults to the authenticated user. |
+| `remind_at` | `string` | No | Datetime of when the user will be reminded of the task, ISO-8601 datetime format required |
+| `description` | `string` | No | A description of the task recorded for person at completion time |
+| `is_logged` | `boolean` | No | A flag to indicate that the task should only be logged |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null,
+  due_date?: string | null,
+  due_at?: string | null,
+  subject?: string | null,
+  current_state?: string | null,
+  person?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  opportunity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  created_by_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  task_type?: string | null,
+  remind_at?: string | null,
+  expires_after?: string | null,
+  completed_at?: string | null,
+  completed_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

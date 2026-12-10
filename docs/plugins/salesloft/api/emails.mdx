@@ -1,0 +1,293 @@
+---
+title: "Salesloft API: Emails"
+sidebarTitle: "Emails"
+description: "Salesloft API reference for Emails: 2 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emails.get`
+
+Fetches an email, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.emails.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email ID |
+| `scoped_fields` | `string[]` | No | Specify explicit scoped fields desired on the Email Resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recipient_email_address?: string | null,
+  status?: string | null,
+  bounced?: boolean | null,
+  send_after?: string | null,
+  sent_at?: string | null,
+  view_tracking?: boolean | null,
+  click_tracking?: boolean | null,
+  message_id?: string | null,
+  headers?: {
+  } | null,
+  personalization?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  error_message?: string | null,
+  draft_with_ai?: boolean | null,
+  email_thread_id?: number | null,
+  counts?: {
+    clicks?: number | null,
+    views?: number | null,
+    replies?: number | null,
+    unique_devices?: number | null,
+    unique_locations?: number | null,
+    attachments?: number | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  recipient?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  mailing?: {
+    id?: number | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  email_template?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  additional_recipients?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+Fetches multiple email records. The records can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of emails to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `bounced` | `boolean` | No | Filters emails by whether they have bounced or not |
+| `crm_activity_id` | `number[]` | No | Filters emails by crm_activity_id. Multiple crm activity ids can be applied |
+| `action_id` | `number[]` | No | Filters emails by action_id. Multiple action ids can be applied |
+| `user_id` | `number[]` | No | Filters emails by user_id. Multiple User ids can be applied |
+| `status` | `(sent \| sent_from_gmail \| sent_from_external \| pending \| pending_reply_check \| scheduled \| sending \| delivering \| failed \| cancelled \| pending_through_gmail \| pending_through_external)[]` | No | Filters emails by status. Multiple status can be applied, possible values are sent, sent_from_gmail, sent_from_external, pending, pending_reply_check, scheduled, sending, delivering, failed, cancelled, pending_through_gmail, pending_through_external |
+| `cadence_id` | `number[]` | No | Filters emails by cadence. Multiple cadence ids can be applied |
+| `step_id` | `number[]` | No | Filters emails by step. Multiple step ids can be applied |
+| `one_off` | `boolean` | No | Filters emails by one-off only |
+| `scoped_fields` | `string[]` | No | Specify explicit scoped fields desired on the Email Resource. |
+| `person_id` | `number[]` | No | Filters emails by person_id. Multiple person ids can be applied |
+| `email_addresses` | `string[]` | No | Filters emails by recipient email address. Multiple emails can be applied. |
+| `personalization` | `string[]` | No | Filters emails by personalization score |
+| `email_template_id` | `number[]` | No | Filters emails by email_template_id. Multiple Email Template ids can be applied |
+| `account_id` | `number[]` | No | Filters emails by account_id. Multiple Account ids can be applied |
+| `has_replies` | `boolean` | No | Filters emails by whether they have any replies or none |
+| `has_clicks` | `boolean` | No | Filters emails by whether they have any clicks or none |
+| `has_views` | `boolean` | No | Filters emails by whether they have any views or none |
+| `draft_with_ai` | `boolean` | No | Filters emails by whether they were drafted with AI assistance or not |
+| `sort_by` | `updated_at \| recipient \| send_time \| account \| subject \| views \| clicks \| replies` | No | Key to sort on, must be one of: updated_at, recipient, send_time, account, subject, views, clicks, replies. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+| `sent_at` | `object` | No | Range filter on sent_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `sent_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="sent_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recipient_email_address?: string | null,
+  status?: string | null,
+  bounced?: boolean | null,
+  send_after?: string | null,
+  sent_at?: string | null,
+  view_tracking?: boolean | null,
+  click_tracking?: boolean | null,
+  message_id?: string | null,
+  headers?: {
+  } | null,
+  personalization?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  error_message?: string | null,
+  draft_with_ai?: boolean | null,
+  email_thread_id?: number | null,
+  counts?: {
+    clicks?: number | null,
+    views?: number | null,
+    replies?: number | null,
+    unique_devices?: number | null,
+    unique_locations?: number | null,
+    attachments?: number | null
+  } | null,
+  user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  recipient?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  mailing?: {
+    id?: number | null
+  } | null,
+  action?: {
+    id?: number | null
+  } | null,
+  task?: {
+    id?: number | null
+  } | null,
+  crm_activity?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  email_template?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  additional_recipients?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

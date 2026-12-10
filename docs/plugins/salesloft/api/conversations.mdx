@@ -1,0 +1,529 @@
+---
+title: "Salesloft API: Conversations"
+sidebarTitle: "Conversations"
+description: "Salesloft API reference for Conversations: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCall
+
+`conversations.createCall`
+
+Creates a dialer call. Uploads a call recording (voice data) from its URL for Salesloft to process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.conversations.createCall({
+	to: '+15555550123',
+	from: '+15555550199',
+	duration: 180,
+	recording: { url: 'https://recordings.acme.example/calls/8812.mp3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | Yes | Phone number that call was made to |
+| `from` | `string` | Yes | Phone number that call was made from |
+| `duration` | `number` | Yes | Duration of call in seconds |
+| `call_created_at` | `string` | No | Timestamp for when the call started. If not provided, will default to the time the request was received |
+| `user_guid` | `string` | No | Guid of the Salesloft User to assign the call to. If not provided, will default to the user within the authentication token |
+| `direction` | `inbound \| outbound` | No | Direction of the call |
+| `recording` | `object` | Yes | Object containing recording info including the supported audio file (.mp3, .wav, .ogg, .m4a) |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  to?: string | null,
+  from?: string | null,
+  duration?: number | null,
+  call_created_at?: string | null,
+  user_guid?: string | null,
+  direction?: string | null,
+  recording?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Fetches a single conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.conversations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null,
+  is_api?: boolean | null,
+  platform?: string | null,
+  media_type?: string | null,
+  organization_id?: string | null,
+  title?: string | null,
+  owner_id?: string | null,
+  user_guid?: string | null,
+  started_recording_at?: number | null,
+  event_end_date?: string | null,
+  event_start_date?: string | null,
+  language_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  call_id?: string | null,
+  account?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  recording?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_sentences?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_artifact?: {
+    id?: string | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExtensive
+
+`conversations.getExtensive`
+
+Fetches an extended version of a Conversation, it will include AI generated features if they are available, such as, Summary, Actions Items and Key Moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.conversations.getExtensive({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null,
+  is_api?: boolean | null,
+  platform?: string | null,
+  media_type?: string | null,
+  organization_id?: string | null,
+  title?: string | null,
+  owner_id?: string | null,
+  owner_email?: string | null,
+  user_guid?: string | null,
+  started_recording_at?: number | null,
+  event_end_date?: string | null,
+  event_start_date?: string | null,
+  language_code?: string | null,
+  created_at?: string | null,
+  call_id?: string | null,
+  updated_at?: string | null,
+  account?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  opportunity?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  recording?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_sentences?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_artifact?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  key_moments?: {
+    status?: string | null,
+    items?: {
+      name?: string | null,
+      categories?: {
+        category?: string | null,
+        mentions_count?: number | null,
+        summary?: string | null,
+        mentions?: {
+          recording_attendee_id?: string | null,
+          index_start?: number | null,
+          index_end?: number | null,
+          start_time?: number | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  summary?: {
+    id?: string | null,
+    text?: string | null,
+    status?: string | null,
+    created_at?: string | null
+  } | null,
+  action_items?: {
+    status?: string | null,
+    items?: {
+      id?: string | null,
+      original_text?: string | null,
+      edited_text?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  } | null,
+  attendees?: {
+    id?: string | null,
+    user_guid?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    auto_generated?: boolean | null,
+    is_internal?: boolean | null,
+    percent_talk_time?: number | null,
+    talk_time?: number | null,
+    external_id?: string | null
+  }[] | null,
+  invitees?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    status?: string | null
+  }[] | null,
+  meddpicc?: {
+    id?: string | null,
+    categories?: {
+      category?: string | null,
+      summary?: string | null,
+      mentions?: {
+        recording_attendee_id?: string | null,
+        index_start?: number | null,
+        index_end?: number | null,
+        start_time?: number | null
+      }[] | null
+    }[] | null
+  } | null,
+  meeting?: {
+    i_cal_uid?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecording
+
+`conversations.getRecording`
+
+Fetches an extended version of a Conversation including media. Answers a signed URL to the call or meeting recording that works for anyone holding it until it expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.conversations.getRecording({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Conversation Recording ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null,
+  content_type?: string | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  media_id?: {
+    id?: string | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Fetches multiple conversations. The conversations can be filtered, paged, and sorted according to the respective parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| object` | No | Filter conversations by title, this validation is an exact match of the title; or `{_starts_with: "..."}` for a prefix match. |
+| `language_code` | `en-AU \| en-AB \| en-GB \| en-IN \| en-IE \| en-NZ \| en-ZA \| en-US \| en-WL \| es-ES \| es-US \| nl-NL \| it-IT \| fr-FR \| fr-CA \| de-DE \| de-CH` | No | Filter conversations by language code of the transcription, this is the language of the conversation |
+| `platform` | `bluejeans \| gotomeeting \| joinme \| manual_upload \| ms_teams \| salesloft \| uberconference \| webex \| zoom \| google_meet \| external_audio` | No | Filter conversations by the source platform, this is the platform where the conversation was recorded |
+| `owner_ids` | `string[]` | No | Filter conversations by owner uuids, this is the user who owns the conversation |
+| `user_guids` | `string[]` | No | Filter conversations by user uuids, this is the user who recorded the conversation |
+| `ids` | `string[]` | No | Filter conversations by conversation identifiers. This parameter can be use to get multiple conversations by their identifiers |
+| `account_ids` | `number[]` | No | Filter conversations by account ids, this is the account that the conversation is associated with |
+| `person_ids` | `number[]` | No | Filter conversations by person ids, this is the person that the conversation is associated with |
+| `is_api` | `boolean` | No | Filter conversations by isAPI, this is the status of the conversation if it was generated by the API. Use string booleans true or false to differentiate it |
+| `media_type` | `audio \| video` | No | Filter conversations by media type, this is the type of media that the conversation is |
+| `sort_direction` | `asc \| desc` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `sort_by` | `created_at \| updated_at \| duration` | No | Sort by field, this is the field that the results will be sorted by. Defaults to created_at |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `created_at` | `object` | No | Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+| `duration` | `object` | No | Range filter on duration: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `duration[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+string | {
+  _starts_with: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  lt?: number,
+  lte?: number,
+  gt?: number,
+  gte?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null,
+  is_api?: boolean | null,
+  platform?: string | null,
+  media_type?: string | null,
+  organization_id?: string | null,
+  title?: string | null,
+  owner_id?: string | null,
+  user_guid?: string | null,
+  started_recording_at?: number | null,
+  event_end_date?: string | null,
+  event_start_date?: string | null,
+  language_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  call_id?: string | null,
+  account?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  person?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  recording?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_sentences?: {
+    id?: string | null,
+    _href?: string | null
+  } | null,
+  transcription_artifact?: {
+    id?: string | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
