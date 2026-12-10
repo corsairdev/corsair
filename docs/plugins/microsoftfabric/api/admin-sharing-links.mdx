@@ -1,0 +1,113 @@
+---
+title: "Microsoft Fabric API: Admin Sharing Links"
+sidebarTitle: "Admin Sharing Links"
+description: "Microsoft Fabric API reference for Admin Sharing Links: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkRemove
+
+`adminSharingLinks.bulkRemove`
+
+Deletes all organization sharing links for the specified Fabric items. This action cannot be undone (preview). Use LinksSharedToWholeOrganization PowerBI Admin REST API to get Power BI Reports shared via organizational sharing links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminSharingLinks.bulkRemove({
+	items: [{ id: 'fe472f5e-636e-4c10-a1c6-7e9edc0b542a', type: 'Report' }, { id: '476fcafe-b514-495d-b13f-ca9a4f0b1d8b', type: 'Report' }, { id: 'fe472f5e-636e-4c10-a1c6-7e9edc0b542c', type: 'Report' }, { id: '476fcafe-b514-495d-b13f-ca9a4f0b1d8f', type: 'Notebook' }],
+	sharingLinkType: 'OrgLink',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | A list of items. The list includes item ID and type. |
+| `sharingLinkType` | `OrgLink` | Yes | Specifies the type of sharing link that is required to be deleted for each Fabric item. Additional sharing link types may be added over time. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: Dashboard | Report | SemanticModel | PaginatedReport | Datamart | Lakehouse | Eventhouse | Environment | KQLDatabase | KQLQueryset | KQLDashboard | DataPipeline | Notebook | SparkJobDefinition | MLExperiment | MLModel | Warehouse | Eventstream | SQLEndpoint | MirroredWarehouse | MirroredDatabase | Reflex | GraphQLApi | MountedDataFactory | SQLDatabase | CopyJob | VariableLibrary | Dataflow | ApacheAirflowJob | WarehouseSnapshot | DigitalTwinBuilder | DigitalTwinBuilderFlow | MirroredAzureDatabricksCatalog | Map | AnomalyDetector | UserDataFunction | GraphModel | GraphQuerySet | SnowflakeDatabase | OperationsAgent | CosmosDBDatabase | Ontology | EventSchemaSet | DataAgent | MirroredCatalog | PolicySet | AppBackend | OrgApp | OrgAppAudience | DataBuildToolJob | AzureDatabricksStorage | Plan | Monitoring | DeploymentPlan | ShareSubscription | Share | Playbook | MirroredOneLake | PostgreSQLDatabase | CustomStreamConnector
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  itemsRemoveSharingLinksStatus?: {
+    id?: string | null,
+    type?: string | null,
+    status?: string | null
+  }[] | null,
+  sharingLinkType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAll
+
+`adminSharingLinks.removeAll`
+
+Deletes all organization sharing links for all Fabric items in the tenant. This action cannot be undone (preview). Use LinksSharedToWholeOrganization PowerBI Admin REST API to get Power BI Reports shared via organizational sharing links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminSharingLinks.removeAll({ sharingLinkType: 'OrgLink' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharingLinkType` | `OrgLink` | Yes | Specifies the type of sharing link that is required to be deleted for each Fabric item. Additional sharing link types may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

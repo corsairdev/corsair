@@ -1,0 +1,571 @@
+---
+title: "Microsoft Fabric API: App Backends"
+sidebarTitle: "App Backends"
+description: "Microsoft Fabric API reference for App Backends: 5 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appBackends.create`
+
+Create an AppBackend in the specified workspace. Creates an AppBackend in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.appBackends.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'AppBackend 1', description: 'An AppBackend description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The AppBackend display name. The name can't exceed 91 characters, can't use special characters (&lt; &gt; * % & : \\ / ? # ! [ ] = @ ^ " ' ; ( ) `), can't end with a period or space, and can't be a reserved name (master, msdb, model, tempdb, resource). |
+| `description` | `string` | No | The AppBackend description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the AppBackend is created with the workspace as its folder. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`appBackends.delete`
+
+Delete the specified AppBackend.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.appBackends.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', appBackendId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `appBackendId` | `string` | Yes | The AppBackend ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`appBackends.get`
+
+Get the specified AppBackend. Returns properties of the specified AppBackend.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.appBackends.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', appBackendId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `appBackendId` | `string` | Yes | The AppBackend ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appBackends.list`
+
+List AppBackends in the specified workspace. Lists AppBackends in the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.appBackends.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Indicates whether to list items recursively. If `true`, lists items in the folder and all nested folders. If `false`, lists only the items directly within the folder. Default is `true`. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of AppBackends. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appBackends.update`
+
+Update the specified AppBackend. Updates the properties of the specified AppBackend.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.appBackends.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	appBackendId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'AppBackend\'s New name',
+	description: 'AppBackend\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `appBackendId` | `string` | Yes | The AppBackend ID. |
+| `displayName` | `string` | No | The AppBackend display name. The name can't exceed 91 characters, can't use special characters (&lt; &gt; * % & : \\ / ? # ! [ ] = @ ^ " ' ; ( ) `), can't end with a period or space, and can't be a reserved name (master, msdb, model, tempdb, resource). |
+| `description` | `string` | No | The AppBackend description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

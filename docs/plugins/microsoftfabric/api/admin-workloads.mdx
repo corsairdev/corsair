@@ -1,0 +1,204 @@
+---
+title: "Microsoft Fabric API: Admin Workloads"
+sidebarTitle: "Admin Workloads"
+description: "Microsoft Fabric API reference for Admin Workloads: 4 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAssignment
+
+`adminWorkloads.createAssignment`
+
+Create workload assignment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkloads.createAssignment({ capacityId: 'a7b12741-80ce-444a-a493-ecf92fed4ffd', type: 'Capacity', workloadId: 'Fabric.SampleWorkloadV2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Capacity \| Tenant \| Workspace` | Yes | Which kind: Capacity, Tenant, Workspace. |
+| `workloadId` | `string` | Yes | The unique identifier of the workload to assign. |
+| `capacityId` | `string` | No | The unique identifier of the capacity to assign the workload to. |
+| `workspaceId` | `string` | No | The unique identifier of the workspace to assign the workload to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  workloadId?: string | null,
+  capacityId?: string | null,
+  capacityName?: string | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  workloadId?: string | null,
+  workspaceId?: string | null,
+  workspaceName?: string | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  workloadId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAssignment
+
+`adminWorkloads.deleteAssignment`
+
+Delete workload assignment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkloads.deleteAssignment({ assignmentId: '830f18e9-e7e5-43c7-88de-197bfe0b457e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentId` | `string` | Yes | Assignment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`adminWorkloads.list`
+
+Returns all workloads, optionally filtered by assignment status. If AssignmentStatus is not specified or set to AssignmentStatus.Any, the result will include assigned workloads and unassigned workloads. Note: Only published workloads are visible.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkloads.list({ assignmentStatus: 'Assigned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentStatus` | `Any \| Assigned \| Unassigned` | No | Assignment status of workloads. Additional assignment statuses may be added over time. |
+| `continuationToken` | `string` | No | Continuation token. Used to get the next items in the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | The list of workloads with their assignment information. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  publisher?: string | null,
+  isAssignable?: boolean | null,
+  isAssignedToTenant?: boolean | null,
+  assignedCapacitiesCount?: number | null,
+  assignedWorkspacesCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignments
+
+`adminWorkloads.listAssignments`
+
+List all workload assignments. The result contains a list of assignments which can be filtered by the workload ID and assignment type. Note: Only published workloads are visible.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkloads.listAssignments({ Type: 'Capacity', workloadId: 'Fabric.SampleWorkloadV2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | Continuation token. Used to get the next items in the list. |
+| `Type` | `Capacity \| Workspace \| Tenant` | No | Assignment type. Additional assignment types may be added over time. |
+| `workloadId` | `string` | No | WorkloadID filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | The list of workload assignments. Each item can be a Capacity, Workspace, or Tenant assignment. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string & string | null,
+    workloadId?: string | null,
+    capacityId?: string | null,
+    capacityName?: string | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    workloadId?: string | null,
+    workspaceId?: string | null,
+    workspaceName?: string | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    workloadId?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

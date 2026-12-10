@@ -1,0 +1,1570 @@
+---
+title: "Microsoft Fabric API: Apache Airflow Jobs"
+sidebarTitle: "Apache Airflow Jobs"
+description: "Microsoft Fabric API reference for Apache Airflow Jobs: 26 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apacheAirflowJobs.create`
+
+Creates an Apache Airflow job in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'ApacheAirflowJob1', description: 'An Apache Airflow job description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The Apache Airflow job display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The Apache Airflow job description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the Apache Airflow job is created with the workspace as its folder. |
+| `definition` | `object` | No | Apache Airflow job public definition object. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAirflowPoolTemplate
+
+`apacheAirflowJobs.createAirflowPoolTemplate`
+
+Create an Apache Airflow pool template (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.createAirflowPoolTemplate({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	name: 'MyAirflowPool',
+	nodeSize: 'Small',
+	computeScalability: { minNodeCount: 5, maxNodeCount: 8 },
+	apacheAirflowJobVersion: '1.0.0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `name` | `string` | Yes | The pool template name. |
+| `nodeSize` | `Small \| Large` | Yes | Node size. Additional `NodeSize` types may be added over time. |
+| `computeScalability` | `object` | Yes | Compute scalability properties. |
+| `apacheAirflowJobVersion` | `string` | Yes | The Apache Airflow job version (e.g., '1.0.0'). |
+
+<AccordionGroup>
+<Accordion title="computeScalability full type">
+
+```text
+{
+  minNodeCount: number,
+  maxNodeCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The pool template ID. |
+| `name` | `string \| null` | No | The pool template name. |
+| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
+| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
+| `computeScalability` | `object \| null` | No | Compute scalability properties. |
+| `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
+
+<AccordionGroup>
+<Accordion title="computeScalability full type">
+
+```text
+{
+  minNodeCount?: number | null,
+  maxNodeCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrUpdateFile
+
+`apacheAirflowJobs.createOrUpdateFile`
+
+Creates or updates an Apache Airflow job file (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.createOrUpdateFile({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715',
+	filePath: 'plugins/sample_plugin.py',
+	file: { base64: 'VGhlIGNvbnRlbnRzIG9mIHRoZSBmaWxlIGdvZXMgaGVyZS4=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `filePath` | `string` | Yes | The file path relative to the Apache Airflow job root. It must begin with either 'dags/' or 'plugins/' (for example, `dags/example_dag.py`). |
+| `file` | `string \| object \| custom` | Yes | The file to send. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`apacheAirflowJobs.delete`
+
+Deletes the specified Apache Airflow job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAirflowPoolTemplate
+
+`apacheAirflowJobs.deleteAirflowPoolTemplate`
+
+Delete an Apache Airflow pool template (preview). Deleting the default pool template will reset the workspace back to the starter pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.deleteAirflowPoolTemplate({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', poolTemplateId: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `poolTemplateId` | `string` | Yes | The Apache Airflow pool template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFile
+
+`apacheAirflowJobs.deleteFile`
+
+Deletes the specified Apache Airflow job file (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.deleteFile({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', filePath: 'dags/example_dag.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `filePath` | `string` | Yes | The file path relative to the Apache Airflow job root. It must begin with either 'dags/' or 'plugins/' (for example, `dags/example_dag.py`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deployRequirements
+
+`apacheAirflowJobs.deployRequirements`
+
+Deploys requirements for an Apache Airflow job environment (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.deployRequirements({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', filePath: 'dags/requirements.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `filePath` | `string` | No | The path to an existing requirements file to deploy. If not provided, the request body should contain the requirements file content. |
+| `content` | `string` | No | The text/plain body. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`apacheAirflowJobs.get`
+
+Returns properties of the specified Apache Airflow job.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', apacheAirflowJobId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAirflowPoolTemplate
+
+`apacheAirflowJobs.getAirflowPoolTemplate`
+
+Get an Apache Airflow pool template (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getAirflowPoolTemplate({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', poolTemplateId: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `poolTemplateId` | `string` | Yes | The Apache Airflow pool template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The pool template ID. |
+| `name` | `string \| null` | No | The pool template name. |
+| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
+| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
+| `computeScalability` | `object \| null` | No | Compute scalability properties. |
+| `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
+
+<AccordionGroup>
+<Accordion title="computeScalability full type">
+
+```text
+{
+  minNodeCount?: number | null,
+  maxNodeCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAirflowWorkspaceSettings
+
+`apacheAirflowJobs.getAirflowWorkspaceSettings`
+
+Get Apache Airflow workspace settings (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getAirflowWorkspaceSettings({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultPoolTemplateId` | `string \| null` | No | The default pool template ID for the workspace. |
+
+
+
+---
+
+## getCompute
+
+`apacheAirflowJobs.getCompute`
+
+Returns the compute configuration for the specified Apache Airflow job environment (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getCompute({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolTemplateId` | `string \| null` | No | The pool template ID. |
+| `poolTemplateName` | `string \| null` | No | The pool template name. |
+| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
+| `computeScalability` | `object \| null` | No | Compute scalability properties. |
+| `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
+| `apacheAirflowJobVersionDetails` | `object \| null` | No | Apache Airflow job version details. |
+| `availabilityZones` | `string \| null` | No | Availability zones status. Additional `AvailabilityZonesStatus` values may be added over time. |
+| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
+
+<AccordionGroup>
+<Accordion title="computeScalability full type">
+
+```text
+{
+  minNodeCount?: number | null,
+  maxNodeCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apacheAirflowJobVersionDetails full type">
+
+```text
+{
+  apacheAirflowVersion?: string | null,
+  pythonVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`apacheAirflowJobs.getDefinition`
+
+Returns the specified Apache Airflow job public definition. When you get an Apache Airflow job's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', apacheAirflowJobId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `format` | `string` | No | The format of the Apache Airflow job public definition. If no format is provided, the default Apache Airflow job definition format is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEnvironment
+
+`apacheAirflowJobs.getEnvironment`
+
+Gets the Apache Airflow environment for the specified Apache Airflow job (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getEnvironment({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Apache Airflow environment status. Additional statuses may be added over time. |
+
+
+
+---
+
+## getFile
+
+`apacheAirflowJobs.getFile`
+
+Returns the specified Apache Airflow job file (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getFile({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', filePath: 'dags/example_dag.py' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `filePath` | `string` | Yes | The file path relative to the Apache Airflow job root. It must begin with either 'dags/' or 'plugins/' (for example, `dags/example_dag.py`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSettings
+
+`apacheAirflowJobs.getSettings`
+
+Returns the environment settings for the specified Apache Airflow job (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.getSettings({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentVariables` | `object[] \| null` | No | Environment variables configured for the Airflow environment. |
+| `airflowConfigurationOverrides` | `object[] \| null` | No | Airflow configuration overrides. |
+| `triggerers` | `string \| null` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. |
+
+<AccordionGroup>
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="airflowConfigurationOverrides full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apacheAirflowJobs.list`
+
+Returns a list of Apache Airflow jobs from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of Apache Airflow job objects. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAirflowPoolTemplates
+
+`apacheAirflowJobs.listAirflowPoolTemplates`
+
+List Apache Airflow pool templates (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.listAirflowPoolTemplates({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of Apache Airflow pool templates. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  nodeSize?: string | null,
+  shutdownPolicy?: string | null,
+  computeScalability?: {
+    minNodeCount?: number | null,
+    maxNodeCount?: number | null
+  } | null,
+  apacheAirflowJobVersion?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`apacheAirflowJobs.listFiles`
+
+Returns a list of Apache Airflow job files from the specified Apache Airflow job (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.listFiles({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', rootPath: 'dags' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `rootPath` | `string` | No | The folder path to list. If not provided, the root directory is used. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of Apache Airflow job files. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  filePath?: string | null,
+  sizeInBytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLibraries
+
+`apacheAirflowJobs.listLibraries`
+
+Returns a list of installed libraries for the specified Apache Airflow job environment (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.listLibraries({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of installed libraries. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  name?: string | null,
+  libraryType?: string | null,
+  source?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startEnvironment
+
+`apacheAirflowJobs.startEnvironment`
+
+Starts an Apache Airflow job environment (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.startEnvironment({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stopEnvironment
+
+`apacheAirflowJobs.stopEnvironment`
+
+Stops an Apache Airflow job environment (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.stopEnvironment({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`apacheAirflowJobs.update`
+
+Updates the properties of the specified Apache Airflow job.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.update({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', description: 'Apache Airflow job\'s New description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `displayName` | `string` | No | The Apache Airflow job display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The Apache Airflow job description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAirflowWorkspaceSettings
+
+`apacheAirflowJobs.updateAirflowWorkspaceSettings`
+
+Update Apache Airflow workspace settings (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.updateAirflowWorkspaceSettings({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', defaultPoolTemplateId: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `defaultPoolTemplateId` | `string` | No | The default pool template ID for the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultPoolTemplateId` | `string \| null` | No | The default pool template ID for the workspace. |
+
+
+
+---
+
+## updateCompute
+
+`apacheAirflowJobs.updateCompute`
+
+Updates the compute configuration for an Apache Airflow job environment (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.updateCompute({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715', poolTemplateId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `poolTemplateId` | `string` | Yes | The pool template ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`apacheAirflowJobs.updateDefinition`
+
+Overrides the definition for the specified Apache Airflow job. Updating an Apache Airflow job's definition does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'ApacheAirflowJobV1.json', payload: 'ewogICJwcm9wZXJ0aWVzIjogewogICAgInR5cGUiOiAiQXBhY2hlQWlyZmxvd0pvYiIsCiAgICAidHlwZVByb3BlcnRpZXMiOiB7CiAgICAgICJhaXJmbG93UHJvcGVydGllcyI6IHsKICAgICAgICAiYWlyZmxvd1ZlcnNpb24iOiAiMi42LjMiLAogICAgICAgICJweXRob25WZXJzaW9uIjogIjMuOCIsCiAgICAgICAgImVudmlyb25tZW50VmFyaWFibGVzIjoge30sCiAgICAgICAgImFpcmZsb3dDb25maWd1cmF0aW9uT3ZlcnJpZGVzIjoge30sCiAgICAgICAgImFpcmZsb3dSZXF1aXJlbWVudHMiOiBbCiAgICAgICAgICAiZmxhc2stYmNyeXB0PT0wLjcuMSIKICAgICAgICBdLAogICAgICAgICJwYWNrYWdlUHJvdmlkZXJQYXRoIjogInBsdWdpbnMiLAogICAgICAgICJlbmFibGVBQURJbnRlZ3JhdGlvbiI6IHRydWUsCiAgICAgICAgImVuYWJsZVRyaWdnZXJlcnMiOiBmYWxzZSwKICAgICAgICAic2VjcmV0cyI6IFtdCiAgICAgIH0sCiAgICAgICJjb21wdXRlUHJvcGVydGllcyI6IHsKICAgICAgICAiY29tcHV0ZVBvb2wiOiAiU3RhcnRlclBvb2wiLAogICAgICAgICJsb2NhdGlvbiI6ICJDZW50cmFsIFVTIiwKICAgICAgICAiY29tcHV0ZVNpemUiOiAiU21hbGwiLAogICAgICAgICJleHRyYU5vZGVzIjogMCwKICAgICAgICAiZW5hYmxlQXZhaWxhYmlsaXR5Wm9uZXMiOiBmYWxzZSwKICAgICAgICAiZW5hYmxlQXV0b3NjYWxlIjogZmFsc2UKICAgICAgfQogICAgfQogIH0KfQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Apache Airflow job public definition object. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`apacheAirflowJobs.updateSettings`
+
+Updates the settings for an Apache Airflow job environment (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.apacheAirflowJobs.updateSettings({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	apacheAirflowJobId: '5b218778-e7a5-4d73-8187-f10824047715',
+	environmentVariables: [{ name: 'MY_ENV_VAR', value: 'my_value' }, { name: 'ANOTHER_VAR', value: 'another_value' }],
+	airflowConfigurationOverrides: [{ name: 'core.parallelism', value: '32' }],
+	triggerers: 'Enabled',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
+| `environmentVariables` | `object[]` | No | Environment variables to configure for the Airflow environment. When updating, users must submit the complete set of desired values; existing values will be replaced. |
+| `airflowConfigurationOverrides` | `object[]` | No | Airflow configuration overrides. When updating, users must submit the complete set of desired values; existing values will be replaced. |
+| `triggerers` | `Enabled \| Disabled` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. |
+
+<AccordionGroup>
+<Accordion title="environmentVariables full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="airflowConfigurationOverrides full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

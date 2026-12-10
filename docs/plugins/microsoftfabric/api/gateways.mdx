@@ -1,0 +1,1266 @@
+---
+title: "Microsoft Fabric API: Gateways"
+sidebarTitle: "Gateways"
+description: "Microsoft Fabric API reference for Gateways: 17 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoleAssignment
+
+`gateways.addRoleAssignment`
+
+Adds a gateway role assignment. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.addRoleAssignment({
+	gatewayId: 'd12d139f-4141-467c-9f53-80787b198843',
+	principal: { id: '6a002b3d-e4ec-43df-8c08-e8eb7547d9dd', type: 'User' },
+	role: 'ConnectionCreator',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `principal` | `object` | Yes | Represents an identity or a Microsoft Entra group. |
+| `role` | `Admin \| ConnectionCreatorWithResharing \| ConnectionCreator` | Yes | A Gateway role. Additional gateway roles may be added over time. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id: string,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+} | {
+  id: string,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+} | {
+  id: string,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+  groupDetails?: {
+    groupType?: Unknown | SecurityGroup | DistributionList
+  }
+} | {
+  id: string,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id: string,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+    } | {
+      id: string,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+    } | {
+      id: string,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+      groupDetails?: {
+        groupType?: Unknown | SecurityGroup | DistributionList
+      }
+    } | {
+      id: string,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive)
+      }
+    } | {
+      id: string,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+    }
+  }
+} | {
+  id: string,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The object ID of the gateway role assignment. |
+| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `role` | `string \| null` | No | A Gateway role. Additional gateway roles may be added over time. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkMemberStatus
+
+`gateways.checkMemberStatus`
+
+Checks the status of the specified gateway member.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.checkMemberStatus({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2', gatewayMemberId: 'f921ee6b-8feb-4595-8aa7-3ed34338e8b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `gatewayMemberId` | `string` | Yes | The ID of the gateway member. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  status?: string | null,
+  gatewayVersion?: string | null,
+  gatewayUpgradeState?: string | null,
+  errorDetails?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkStatus
+
+`gateways.checkStatus`
+
+Checks the status of the specified gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.checkStatus({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  status?: string | null,
+  gatewayVersion?: string | null,
+  gatewayUpgradeState?: string | null,
+  errorDetails?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`gateways.create`
+
+Creates a gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.gateways.create({
+	type: 'VirtualNetwork',
+	displayName: 'ContosoVirtualNetworkGateway',
+	capacityId: 'ed26b6f3-7bc5-44b0-9565-a8942619ef4c',
+	virtualNetworkAzureResource: {
+		subscriptionId: '879b4ba0-ed17-4ff2-851e-4a2228e00b70',
+		resourceGroupName: 'ContosoResourceGroup',
+		virtualNetworkName: 'ContosoVirtualNetwork',
+		subnetName: 'ContosoSubnet',
+	},
+	inactivityMinutesBeforeSleep: 120,
+	maxMemberGatewayCount: 3,
+	minMemberGatewayCount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `StreamingVirtualNetwork \| VirtualNetwork` | Yes | Which kind: StreamingVirtualNetwork, VirtualNetwork. |
+| `displayName` | `string` | Yes | The display name of the virtual network gateway. Maximum length is 200 characters. |
+| `capacityId` | `string` | No | The object ID of the Fabric license capacity. |
+| `virtualNetworkAzureResource` | `object` | Yes | The properties of a Virtual Network Azure resource |
+| `inactivityMinutesBeforeSleep` | `number` | No | The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440. |
+| `numberOfMemberGateways` | `number` | No | The number of member gateways. A number between 1 and 11. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount. |
+| `maxMemberGatewayCount` | `number` | No | The maximum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value. |
+| `minMemberGatewayCount` | `number` | No | The minimum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value. |
+
+<AccordionGroup>
+<Accordion title="virtualNetworkAzureResource full type">
+
+```text
+{
+  subscriptionId: string,
+  resourceGroupName: string,
+  virtualNetworkName?: string,
+  subnetName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null,
+  numberOfMemberGateways?: number | null,
+  loadBalancingSetting?: string | null,
+  allowCloudConnectionRefresh?: boolean | null,
+  allowCustomConnectors?: boolean | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  capacityId?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null,
+  inactivityMinutesBeforeSleep?: number | null,
+  numberOfMemberGateways?: number | null,
+  maxMemberGatewayCount?: number | null,
+  minMemberGatewayCount?: number | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`gateways.delete`
+
+Delete gateway by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.delete({ gatewayId: '411a04d3-7c15-4b69-9dd8-de6e80df1009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMember
+
+`gateways.deleteMember`
+
+Delete gateway member of an OnPremisesGateway by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.deleteMember({ gatewayId: 'ad457a0a-1fc4-4218-9867-1d84661ca4b8', gatewayMemberId: 'f921ee6b-8feb-4595-8aa7-3ed34338e8b6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `gatewayMemberId` | `string` | Yes | The ID of the gateway member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRoleAssignment
+
+`gateways.deleteRoleAssignment`
+
+Delete the specified role assignment for the gateway. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.deleteRoleAssignment({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2', gatewayRoleAssignmentId: '056afb37-8f6c-4fd8-9aa5-64ba7f1974e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway |
+| `gatewayRoleAssignmentId` | `string` | Yes | The ID of the role assignment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`gateways.get`
+
+Get gateway by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.get({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null,
+  numberOfMemberGateways?: number | null,
+  loadBalancingSetting?: string | null,
+  allowCloudConnectionRefresh?: boolean | null,
+  allowCustomConnectors?: boolean | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  capacityId?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null,
+  inactivityMinutesBeforeSleep?: number | null,
+  numberOfMemberGateways?: number | null,
+  maxMemberGatewayCount?: number | null,
+  minMemberGatewayCount?: number | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoleAssignment
+
+`gateways.getRoleAssignment`
+
+Returns the principal's role assignment for the gateway. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.getRoleAssignment({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2', gatewayRoleAssignmentId: '056afb37-8f6c-4fd8-9aa5-64ba7f1974e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway |
+| `gatewayRoleAssignmentId` | `string` | Yes | The ID of the gateway role assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The object ID of the gateway role assignment. |
+| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `role` | `string \| null` | No | A Gateway role. Additional gateway roles may be added over time. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gateways.list`
+
+Returns a list of all gateways the user has permission for, including on-premises, on-premises (personal mode), and virtual network gateways.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of gateways returned. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    publicKey?: {
+      exponent?: string | null,
+      modulus?: string | null
+    } | null,
+    version?: string | null,
+    numberOfMemberGateways?: number | null,
+    loadBalancingSetting?: string | null,
+    allowCloudConnectionRefresh?: boolean | null,
+    allowCustomConnectors?: boolean | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    publicKey?: {
+      exponent?: string | null,
+      modulus?: string | null
+    } | null,
+    version?: string | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    capacityId?: string | null,
+    virtualNetworkAzureResource?: {
+      subscriptionId?: string | null,
+      resourceGroupName?: string | null,
+      virtualNetworkName?: string | null,
+      subnetName?: string | null
+    } | null,
+    inactivityMinutesBeforeSleep?: number | null,
+    numberOfMemberGateways?: number | null,
+    maxMemberGatewayCount?: number | null,
+    minMemberGatewayCount?: number | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    virtualNetworkAzureResource?: {
+      subscriptionId?: string | null,
+      resourceGroupName?: string | null,
+      virtualNetworkName?: string | null,
+      subnetName?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`gateways.listMembers`
+
+Lists gateway members of an OnPremisesGateway by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.listMembers({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of gateway cluster members returned. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoleAssignments
+
+`gateways.listRoleAssignments`
+
+Returns a list of gateway role assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.gateways.listRoleAssignments({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of gateway role assignments. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`gateways.restart`
+
+Restarts the specified gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.restart({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shutdown
+
+`gateways.shutdown`
+
+Shuts down the specified gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.shutdown({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`gateways.update`
+
+Updates gateway by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.gateways.update({
+	gatewayId: '3d1290e1-e3ed-4bd6-93bc-2bbd5b49a789',
+	type: 'OnPremises',
+	displayName: 'ContosoGatewayCluster1',
+	loadBalancingSetting: 'Failover',
+	allowCloudConnectionRefresh: false,
+	allowCustomConnectors: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `type` | `OnPremises \| StreamingVirtualNetwork \| VirtualNetwork` | Yes | Which kind: OnPremises, StreamingVirtualNetwork, VirtualNetwork. |
+| `displayName` | `string` | No | The name of the gateway. Maximum length is 200 characters. |
+| `loadBalancingSetting` | `Failover \| DistributeEvenly` | No | The load balancing setting of the gateway cluster. Additional load balancing settings may be added over time. |
+| `allowCloudConnectionRefresh` | `boolean` | No | Whether to allow cloud connections to refresh through this on-premises gateway. True - Allow, False - Do not allow. |
+| `allowCustomConnectors` | `boolean` | No | Whether to allow custom connectors to be used with this on-premises gateway. True - Allow, False - Do not allow. |
+| `capacityId` | `string` | No | The object ID of the Fabric license capacity. |
+| `inactivityMinutesBeforeSleep` | `number` | No | The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440. |
+| `numberOfMemberGateways` | `number` | No | The number of member gateways. A number between 1 and 11. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount. |
+| `maxMemberGatewayCount` | `number` | No | The maximum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value. |
+| `minMemberGatewayCount` | `number` | No | The minimum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null,
+  numberOfMemberGateways?: number | null,
+  loadBalancingSetting?: string | null,
+  allowCloudConnectionRefresh?: boolean | null,
+  allowCustomConnectors?: boolean | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  publicKey?: {
+    exponent?: string | null,
+    modulus?: string | null
+  } | null,
+  version?: string | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  capacityId?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null,
+  inactivityMinutesBeforeSleep?: number | null,
+  numberOfMemberGateways?: number | null,
+  maxMemberGatewayCount?: number | null,
+  minMemberGatewayCount?: number | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  virtualNetworkAzureResource?: {
+    subscriptionId?: string | null,
+    resourceGroupName?: string | null,
+    virtualNetworkName?: string | null,
+    subnetName?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMember
+
+`gateways.updateMember`
+
+Updates gateway member of an OnPremisesGateway by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.gateways.updateMember({
+	gatewayId: '41d198df-5fb2-4463-8157-2af5153e6503',
+	gatewayMemberId: '1e624ffb-f74a-4dfb-9aa8-ea5056da37da',
+	displayName: 'ContosoGatewayMember1',
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway. |
+| `gatewayMemberId` | `string` | Yes | The ID of the gateway member. |
+| `displayName` | `string` | No | The display name of the gateway member. Maximum length is 200 characters. |
+| `enabled` | `boolean` | No | Whether the gateway member is enabled. True - Enabled, False - Not enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The object ID of the gateway member. |
+| `displayName` | `string \| null` | No | The display name of the gateway member. |
+| `publicKey` | `object \| null` | No | The public key of the on-premises gateway. |
+| `version` | `string \| null` | No | The version of the installed gateway member. |
+| `enabled` | `boolean \| null` | No | Whether the gateway member is enabled. True - Enabled, False - Not enabled. |
+
+<AccordionGroup>
+<Accordion title="publicKey full type">
+
+```text
+{
+  exponent?: string | null,
+  modulus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoleAssignment
+
+`gateways.updateRoleAssignment`
+
+Updates the principal's role assignment for the gateway. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.gateways.updateRoleAssignment({ gatewayId: '8e41c4dd-a382-4937-9bf3-695ab881f7c2', gatewayRoleAssignmentId: '43970761-afc9-4428-ae6e-3b08bef098ff', role: 'ConnectionCreator' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | Yes | The ID of the gateway |
+| `gatewayRoleAssignmentId` | `string` | Yes | The ID of the role assignment |
+| `role` | `Admin \| ConnectionCreatorWithResharing \| ConnectionCreator` | Yes | A Gateway role. Additional gateway roles may be added over time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The object ID of the gateway role assignment. |
+| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `role` | `string \| null` | No | A Gateway role. Additional gateway roles may be added over time. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

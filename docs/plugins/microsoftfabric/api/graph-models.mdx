@@ -1,0 +1,860 @@
+---
+title: "Microsoft Fabric API: Graph Models"
+sidebarTitle: "Graph Models"
+description: "Microsoft Fabric API reference for Graph Models: 10 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`graphModels.create`
+
+Creates a GraphModel in the specified workspace (preview). To create GraphModel with a public definition, refer to GraphModel article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'GraphModel 1', description: 'A GraphModel description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The GraphModel display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The GraphModel description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the GraphModel is created with the workspace as its folder. |
+| `definition` | `object` | No | GraphModel public definition object. Refer to this article for more details on the structure of the GraphModel definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: json,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`graphModels.delete`
+
+Deletes the specified GraphModel (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', graphModelId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## executeQuery
+
+`graphModels.executeQuery`
+
+Executes a query on the specified graph model (preview). For backward compatibility, `preview` is still supported and behaves the same as `beta`).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.executeQuery({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', graphModelId: '5b218778-e7a5-4d73-8187-f10824047715', query: 'MATCH (node_station:`station`) RETURN TO_JSON_STRING(node_station) AS `station` LIMIT 10;' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+| `query` | `string` | Yes | The query string. |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`graphModels.get`
+
+Returns properties of the specified GraphModel (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', graphModelId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`graphModels.getDefinition`
+
+Returns the specified GraphModel public definition (preview). When you get a GraphModel's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', graphModelId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+| `format` | `string` | No | The format of the GraphModel public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQueryableGraphType
+
+`graphModels.getQueryableGraphType`
+
+Get the current queryable graph type (preview). For backward compatibility, `preview` is still supported and behaves the same as `beta`).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.getQueryableGraphType({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', graphModelId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodeTypes` | `object[] \| null` | No | A list of graph node types. |
+| `edgeTypes` | `object[] \| null` | No | A list of graph edge types. |
+
+<AccordionGroup>
+<Accordion title="nodeTypes full type">
+
+```text
+{
+  alias?: string | null,
+  labels?: string[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  primaryKeyProperties?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edgeTypes full type">
+
+```text
+{
+  alias?: string | null,
+  labels?: string[] | null,
+  properties?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  sourceNodeType?: {
+    alias?: string | null
+  } | null,
+  destinationNodeType?: {
+    alias?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`graphModels.list`
+
+Returns a list of GraphModels from the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of Public Facing Collection Names. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runOnDemandRefreshGraph
+
+`graphModels.runOnDemandRefreshGraph`
+
+Run on-demand RefreshGraph job model (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.runOnDemandRefreshGraph({ workspaceId: '4b218778-e7a5-4d73-8187-f10824047715', graphModelId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`graphModels.update`
+
+Updates the properties of the specified GraphModel (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	graphModelId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'GraphModel\'s New name',
+	description: 'GraphModel\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+| `displayName` | `string` | No | The GraphModel display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The GraphModel description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`graphModels.updateDefinition`
+
+Overrides the definition for the specified GraphModel (preview). Updating the GraphModel's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.graphModels.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	graphModelId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		format: 'json',
+		parts: [{ path: 'graphType.json', payload: 'eyJleGVjdXRhYmxlRm..OWRmNDhhY2ZmZTgifQ==', payloadType: 'InlineBase64' }, { path: 'graphDefinition.json', payload: 'eyJleGVjdXRhYmxlRm..OWRmNDhhY2ZmZTgifQ==', payloadType: 'InlineBase64' }, { path: 'dataSources.json', payload: 'eyJleGVjdXRhYmxlRm..OWRmNDhhY2ZmZTgifQ==', payloadType: 'InlineBase64' }, { path: 'stylingConfiguration.json', payload: 'eyJleGVjdXRhYmxlRm..OWRmNDhhY2ZmZTgifQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `graphModelId` | `string` | Yes | The GraphModel ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | GraphModel public definition object. Refer to this article for more details on the structure of the GraphModel definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: json,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

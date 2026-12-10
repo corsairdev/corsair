@@ -1,0 +1,733 @@
+---
+title: "Microsoft Fabric API: Shortcuts"
+sidebarTitle: "Shortcuts"
+description: "Microsoft Fabric API reference for Shortcuts: 6 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shortcuts.create`
+
+Creates a new shortcut or updates an existing shortcut.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.create({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	path: 'Files/blafolder/folder3',
+	name: 'MyOneLakeShortcut',
+	target: {
+		oneLake: { workspaceId: 'acafbeb1-8037-4d0c-896e-a46fb27ff256', itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac', path: 'Tables/myTablesFolder/someTableSubFolder' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+| `itemId` | `string` | Yes | The ID of the data item. |
+| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. |
+| `path` | `string` | Yes | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
+| `name` | `string` | Yes | Name of the shortcut. |
+| `target` | `object` | Yes | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  oneLake?: {
+    itemId: string,
+    workspaceId: string,
+    path: string,
+    connectionId?: string
+  },
+  amazonS3?: {
+    location: string,
+    subpath?: string,
+    connectionId: string
+  },
+  adlsGen2?: {
+    location: string,
+    subpath: string,
+    connectionId: string
+  },
+  googleCloudStorage?: {
+    location: string,
+    subpath: string,
+    connectionId: string
+  },
+  s3Compatible?: {
+    location: string,
+    subpath: string,
+    bucket: string,
+    connectionId: string
+  },
+  dataverse?: {
+    environmentDomain: string,
+    connectionId: string,
+    deltaLakeFolder: string,
+    tableName: string
+  },
+  azureBlobStorage?: {
+    location: string,
+    subpath: string,
+    connectionId: string
+  },
+  oneDriveSharePoint?: {
+    location: string,
+    subpath: string,
+    connectionId: string,
+    updateFabricItemSensitivity?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
+| `name` | `string \| null` | No | Name of the shortcut. |
+| `target` | `object \| null` | No | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
+| `transform` | `object \| null` | No | An object that contains the transform name and its corresponding properties to be applied to target data. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type?: string | null,
+  oneLake?: {
+    itemId?: string | null,
+    workspaceId?: string | null,
+    path?: string | null,
+    connectionId?: string | null
+  } | null,
+  amazonS3?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  adlsGen2?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  googleCloudStorage?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  s3Compatible?: {
+    location?: string | null,
+    subpath?: string | null,
+    bucket?: string | null,
+    connectionId?: string | null
+  } | null,
+  dataverse?: {
+    environmentDomain?: string | null,
+    connectionId?: string | null,
+    deltaLakeFolder?: string | null,
+    tableName?: string | null
+  } | null,
+  externalDataShare?: {
+    connectionId?: string | null
+  } | null,
+  azureBlobStorage?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  oneDriveSharePoint?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null,
+    updateFabricItemSensitivity?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transform full type">
+
+```text
+{
+  type?: string & string | null,
+  includeSubfolders?: boolean | null,
+  properties?: {
+    delimiter?: string | null,
+    useFirstRowAsHeader?: boolean | null,
+    skipFilesWithErrors?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`shortcuts.createMany`
+
+Creates bulk shortcuts.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.createMany({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	createShortcutRequests: [{
+		path: 'Files/blafolder/folder1',
+		name: 'OneLakeShortcut1',
+		target: {
+			oneLake: {
+				workspaceId: 'acafbeb1-8037-4d0c-896e-a46fb27ff256',
+				itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac',
+				path: 'Tables/myTablesFolder/someTableSubFolder',
+				connectionId: '4c868756-f7ce-4df1-8198-b1e5225b668f',
+			},
+		},
+		transform: {
+			type: 'csvToDelta',
+			includeSubfolders: true,
+			properties: { delimiter: ',', skipFilesWithErrors: true, useFirstRowAsHeader: true },
+		},
+	}, {
+		path: 'Files/blafolder/folder2',
+		name: 'OneLakeShortcut2',
+		target: {
+			oneLake: {
+				workspaceId: 'acafbeb1-8037-4d0c-896e-a46fb27ff256',
+				itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac',
+				path: 'Tables/myTablesFolder/someTableSubFolder',
+				connectionId: '4c868756-f7ce-4df1-8198-b1e5225b668f',
+			},
+		},
+		transform: {
+			type: 'csvToDelta',
+			includeSubfolders: false,
+			properties: { delimiter: ',', skipFilesWithErrors: true, useFirstRowAsHeader: true },
+		},
+	}, {
+		path: 'Files/blafolder/folder3',
+		name: 'OneLakeShortcut3',
+		target: {
+			oneLake: { workspaceId: 'acafbeb1-8037-4d0c-896e-a46fb27ff256', itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac', path: 'Tables/myTablesFolder/someTableSubFolder' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+| `itemId` | `string` | Yes | The ID of the data item. |
+| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. |
+| `createShortcutRequests` | `object[]` | Yes | A list of shortcut creation requests. |
+
+<AccordionGroup>
+<Accordion title="createShortcutRequests full type">
+
+```text
+{
+  path: string,
+  name: string,
+  target: {
+    oneLake?: {
+      itemId: string,
+      workspaceId: string,
+      path: string,
+      connectionId?: string
+    },
+    amazonS3?: {
+      location: string,
+      subpath?: string,
+      connectionId: string
+    },
+    adlsGen2?: {
+      location: string,
+      subpath: string,
+      connectionId: string
+    },
+    googleCloudStorage?: {
+      location: string,
+      subpath: string,
+      connectionId: string
+    },
+    s3Compatible?: {
+      location: string,
+      subpath: string,
+      bucket: string,
+      connectionId: string
+    },
+    dataverse?: {
+      environmentDomain: string,
+      connectionId: string,
+      deltaLakeFolder: string,
+      tableName: string
+    },
+    azureBlobStorage?: {
+      location: string,
+      subpath: string,
+      connectionId: string
+    },
+    oneDriveSharePoint?: {
+      location: string,
+      subpath: string,
+      connectionId: string,
+      updateFabricItemSensitivity?: boolean
+    }
+  },
+  transform?: {
+    type: csvToDelta & csvToDelta,
+    includeSubfolders?: boolean,
+    properties?: {
+      delimiter?: string,
+      useFirstRowAsHeader?: boolean,
+      skipFilesWithErrors?: boolean
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  value?: {
+    request?: {
+      name?: string | null,
+      path?: string | null
+    } | null,
+    result?: {
+      path?: string | null,
+      name?: string | null,
+      target?: {
+        type?: string | null,
+        oneLake?: {
+          itemId?: string | null,
+          workspaceId?: string | null,
+          path?: string | null,
+          connectionId?: string | null
+        } | null,
+        amazonS3?: {
+          location?: string | null,
+          subpath?: string | null,
+          connectionId?: string | null
+        } | null,
+        adlsGen2?: {
+          location?: string | null,
+          subpath?: string | null,
+          connectionId?: string | null
+        } | null,
+        googleCloudStorage?: {
+          location?: string | null,
+          subpath?: string | null,
+          connectionId?: string | null
+        } | null,
+        s3Compatible?: {
+          location?: string | null,
+          subpath?: string | null,
+          bucket?: string | null,
+          connectionId?: string | null
+        } | null,
+        dataverse?: {
+          environmentDomain?: string | null,
+          connectionId?: string | null,
+          deltaLakeFolder?: string | null,
+          tableName?: string | null
+        } | null,
+        externalDataShare?: {
+          connectionId?: string | null
+        } | null,
+        azureBlobStorage?: {
+          location?: string | null,
+          subpath?: string | null,
+          connectionId?: string | null
+        } | null,
+        oneDriveSharePoint?: {
+          location?: string | null,
+          subpath?: string | null,
+          connectionId?: string | null,
+          updateFabricItemSensitivity?: boolean | null
+        } | null
+      } | null,
+      transform?: {
+        type?: string & string | null,
+        includeSubfolders?: boolean | null,
+        properties?: {
+          delimiter?: string | null,
+          useFirstRowAsHeader?: boolean | null,
+          skipFilesWithErrors?: boolean | null
+        } | null
+      } | null
+    } | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null,
+      requestId?: string | null,
+      moreDetails?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null
+      }[] | null,
+      isRetriable?: boolean | null
+    } | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shortcuts.delete`
+
+Deletes the shortcut but does not delete the destination storage folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.delete({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	shortcutPath: 'Files/blafolder/folder3',
+	shortcutName: 'MyOneLakeShortcut',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+| `itemId` | `string` | Yes | The ID of the data item. |
+| `shortcutPath` | `string` | Yes | The path of the shortcut to be deleted. For more information see: Directory and file names. |
+| `shortcutName` | `string` | Yes | The name of the shortcut to delete. For more information see: Directory and file names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shortcuts.get`
+
+Returns shortcut properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.get({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	shortcutPath: 'Files/blafolder/folder3',
+	shortcutName: 'MyOneLakeShortcut',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+| `itemId` | `string` | Yes | The ID of the data item. |
+| `shortcutPath` | `string` | Yes | The creation path of the shortcut. For more information see: Directory and file names. |
+| `shortcutName` | `string` | Yes | The name of the shortcut. For more information see: Directory and file names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
+| `name` | `string \| null` | No | Name of the shortcut. |
+| `target` | `object \| null` | No | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
+| `transform` | `object \| null` | No | An object that contains the transform name and its corresponding properties to be applied to target data. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type?: string | null,
+  oneLake?: {
+    itemId?: string | null,
+    workspaceId?: string | null,
+    path?: string | null,
+    connectionId?: string | null
+  } | null,
+  amazonS3?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  adlsGen2?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  googleCloudStorage?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  s3Compatible?: {
+    location?: string | null,
+    subpath?: string | null,
+    bucket?: string | null,
+    connectionId?: string | null
+  } | null,
+  dataverse?: {
+    environmentDomain?: string | null,
+    connectionId?: string | null,
+    deltaLakeFolder?: string | null,
+    tableName?: string | null
+  } | null,
+  externalDataShare?: {
+    connectionId?: string | null
+  } | null,
+  azureBlobStorage?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null
+  } | null,
+  oneDriveSharePoint?: {
+    location?: string | null,
+    subpath?: string | null,
+    connectionId?: string | null,
+    updateFabricItemSensitivity?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transform full type">
+
+```text
+{
+  type?: string & string | null,
+  includeSubfolders?: boolean | null,
+  properties?: {
+    delimiter?: string | null,
+    useFirstRowAsHeader?: boolean | null,
+    skipFilesWithErrors?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shortcuts.list`
+
+Returns a list of shortcuts for the item, including all the subfolders exhaustively.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `parentPath` | `string` | No | The starting path from which to retrieve the shortcuts |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of shortcuts. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  path?: string | null,
+  name?: string | null,
+  target?: {
+    type?: string | null,
+    oneLake?: {
+      itemId?: string | null,
+      workspaceId?: string | null,
+      path?: string | null,
+      connectionId?: string | null
+    } | null,
+    amazonS3?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    adlsGen2?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    googleCloudStorage?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    s3Compatible?: {
+      location?: string | null,
+      subpath?: string | null,
+      bucket?: string | null,
+      connectionId?: string | null
+    } | null,
+    dataverse?: {
+      environmentDomain?: string | null,
+      connectionId?: string | null,
+      deltaLakeFolder?: string | null,
+      tableName?: string | null
+    } | null,
+    externalDataShare?: {
+      connectionId?: string | null
+    } | null,
+    azureBlobStorage?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    oneDriveSharePoint?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null,
+      updateFabricItemSensitivity?: boolean | null
+    } | null
+  } | null,
+  transform?: {
+    type?: string & string | null,
+    includeSubfolders?: boolean | null,
+    properties?: {
+      delimiter?: string | null,
+      useFirstRowAsHeader?: boolean | null,
+      skipFilesWithErrors?: boolean | null
+    } | null
+  } | null,
+  isShortcutTransform?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetCache
+
+`shortcuts.resetCache`
+
+Deletes any cached files that were stored while reading from shortcuts.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.resetCache({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

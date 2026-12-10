@@ -1,0 +1,704 @@
+---
+title: "Microsoft Fabric API: Azure Databricks Storages"
+sidebarTitle: "Azure Databricks Storages"
+description: "Microsoft Fabric API reference for Azure Databricks Storages: 7 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`azureDatabricksStorages.create`
+
+Creates an AzureDatabricksStorage in the specified workspace (preview). To create an AzureDatabricksStorage with a public definition, refer to the AzureDatabricksStorage definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'AzureDatabricksStorage 1', description: 'An AzureDatabricksStorage description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The AzureDatabricksStorage display name. The display name must follow naming rules according to the item type. |
+| `description` | `string` | No | The AzureDatabricksStorage description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the AzureDatabricksStorage is created with the workspace as its folder. |
+| `definition` | `object` | No | AzureDatabricksStorage public definition object. Refer to this article for more details on the structure of the AzureDatabricksStorage definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: AzureDatabricksStorageV1,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`azureDatabricksStorages.delete`
+
+Deletes the specified AzureDatabricksStorage (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', azureDatabricksStorageId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `azureDatabricksStorageId` | `string` | Yes | The AzureDatabricksStorage ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`azureDatabricksStorages.get`
+
+Returns the properties of the specified AzureDatabricksStorage (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', azureDatabricksStorageId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `azureDatabricksStorageId` | `string` | Yes | The AzureDatabricksStorage ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`azureDatabricksStorages.getDefinition`
+
+Returns the specified AzureDatabricksStorage public definition (preview). When you get an AzureDatabricksStorage's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', azureDatabricksStorageId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `azureDatabricksStorageId` | `string` | Yes | The AzureDatabricksStorage ID. |
+| `format` | `AzureDatabricksStorageV1` | No | The format of the AzureDatabricksStorage public definition. Additional formats may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`azureDatabricksStorages.list`
+
+Returns a list of Azure Databricks storage items from the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in the specified folder, optionally including items in nested folders. When `true`, items in the folder and all nested folders are listed. When `false`, only items directly in the folder are listed. The default value is `true`. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of AzureDatabricksStorage items. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`azureDatabricksStorages.update`
+
+Updates the properties of the specified AzureDatabricksStorage (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	azureDatabricksStorageId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'AzureDatabricksStorage\'s New name',
+	description: 'AzureDatabricksStorage\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `azureDatabricksStorageId` | `string` | Yes | The AzureDatabricksStorage ID. |
+| `displayName` | `string` | No | The AzureDatabricksStorage display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The AzureDatabricksStorage description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`azureDatabricksStorages.updateDefinition`
+
+Overrides the definition for the specified AzureDatabricksStorage (preview). Updating the AzureDatabricksStorage's definition does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.azureDatabricksStorages.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	azureDatabricksStorageId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'definition.json', payload: 'e30=', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9naXRJbnRlZ3JhdGlvbi9wbGF0Zm9ybVByb3BlcnRpZXMvMi4wLjAvc2NoZW1hLmpzb24iLAogICJtZXRhZGF0YSI6IHsKICAgICJ0eXBlIjogIkF6dXJlRGF0YWJyaWNrc1N0b3JhZ2UiLAogICAgImRpc3BsYXlOYW1lIjogIkF6dXJlRGF0YWJyaWNrc1N0b3JhZ2VfMzQ3cG1fMTNNYXkiLAogICAgImRlc2NyaXB0aW9uIjogIkF1cm9yYSBDYXJ0IFN0b3JhZ2UgY3JlYXRlZCB2aWEgRmFicmljIHB1YmxpYyBBUEkuIgogIH0sCiAgImNvbmZpZyI6IHsKICAgICJ2ZXJzaW9uIjogIjIuMCIsCiAgICAibG9naWNhbElkIjogIjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMCIKICB9Cn0=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `azureDatabricksStorageId` | `string` | Yes | The AzureDatabricksStorage ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file. |
+| `definition` | `object` | Yes | AzureDatabricksStorage public definition object. Refer to this article for more details on the structure of the AzureDatabricksStorage definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: AzureDatabricksStorageV1,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

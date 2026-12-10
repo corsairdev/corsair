@@ -1,0 +1,122 @@
+---
+title: "Microsoft Fabric API: Operations"
+sidebarTitle: "Operations"
+description: "Microsoft Fabric API reference for Operations: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getResult
+
+`operations.getResult`
+
+Returns the result of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.operations.getResult({ operationId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | The operation ID |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getState
+
+`operations.getState`
+
+Returns the current state of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation. Once the operation status is 'Succeeded' use the Get Operation Result API to retrieve the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.operations.getState({ operationId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | The operation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The current status of the operation. Additional operation statuses may be added over time. |
+| `createdTimeUtc` | `string \| null` | No | The start date and time of the operation |
+| `lastUpdatedTimeUtc` | `string \| null` | No | The date and time of the last change to the operation |
+| `percentComplete` | `number \| null` | No | Operation progress as a percentage |
+| `error` | `object \| null` | No | The error response. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  errorCode?: string | null,
+  message?: string | null,
+  relatedResource?: {
+    resourceId?: string | null,
+    resourceType?: string | null
+  } | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null,
+    message?: string | null
+  }[] | null,
+  requestId?: string | null,
+  moreDetails?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  isRetriable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

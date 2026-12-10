@@ -1,0 +1,802 @@
+---
+title: "Microsoft Fabric API: Admin Domains"
+sidebarTitle: "Admin Domains"
+description: "Microsoft Fabric API reference for Admin Domains: 15 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignWorkspacesByCapacities
+
+`adminDomains.assignWorkspacesByCapacities`
+
+Assign all workspaces that reside on the specified capacities to the specified domain. Preexisting domain assignments will be overridden unless bulk reassignment is blocked by domain management tenant settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByCapacities({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	capacitiesIds: ['796ce6ad-9163-4c16-9559-c68192a251de'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `capacitiesIds` | `string[]` | No | The capacity IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignWorkspacesByIds
+
+`adminDomains.assignWorkspacesByIds`
+
+Assign workspaces to the specified domain by workspace ID. Preexisting domain assignments will be overridden unless bulk reassignment is blocked by domain management tenant settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByIds({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	workspacesIds: ['e8de1852-7382-480a-8404-d5b1f5e1ab65', '5348d3a9-c096-4074-9083-09e3ca69c8e5', 'ac561643-c5c5-4cf1-868e-8755a90e6fa3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `workspacesIds` | `string[]` | No | The workspace IDs that will be assigned to that domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## assignWorkspacesByPrincipals
+
+`adminDomains.assignWorkspacesByPrincipals`
+
+Assign workspaces to the specified domain, when one of the specified principals has admin permission in the workspace. Preexisting domain assignments will be overridden unless bulk reassignment is blocked by domain management tenant settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByPrincipals({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	principals: [{ id: '796ce6ad-9163-4c16-9559-c68192a251de', type: 'User' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `principals` | `object[]` | No | The principals that are admins of the workspaces. |
+
+<AccordionGroup>
+<Accordion title="principals full type">
+
+```text
+(
+  {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+    groupDetails?: {
+      groupType?: Unknown | SecurityGroup | DistributionList
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+        groupDetails?: {
+          groupType?: Unknown | SecurityGroup | DistributionList
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive)
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+      }
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`adminDomains.create`
+
+Creates a new domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.create({ displayName: 'Finance', description: 'This domain is used for identifying financial data and reports.', parentDomainId: '5f6552c3-816c-43e7-8289-842f8b35f9df' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | The domain display name.<br />The display name cannot contain more than 40 characters. |
+| `description` | `string` | No | The domain description.<br />The description cannot contain more than 256 characters. |
+| `parentDomainId` | `string` | No | The domain parent object ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The domain object ID. |
+| `displayName` | `string \| null` | No | The name of the domain. |
+| `description` | `string \| null` | No | The description of the domain. |
+| `parentDomainId` | `string \| null` | No | The domain parent object ID. |
+| `defaultLabelId` | `string \| null` | No | The domain default sensitivity label. |
+
+
+
+---
+
+## delete
+
+`adminDomains.delete`
+
+Deletes the specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.delete({ domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`adminDomains.get`
+
+Returns the specified domain info.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.get({ domainId: 'f2f6a374-789e-4d1d-9cc7-6e0b934fc529' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The domain object ID. |
+| `displayName` | `string \| null` | No | The name of the domain. |
+| `description` | `string \| null` | No | The description of the domain. |
+| `parentDomainId` | `string \| null` | No | The domain parent object ID. |
+| `defaultLabelId` | `string \| null` | No | The domain default sensitivity label. |
+
+
+
+---
+
+## list
+
+`adminDomains.list`
+
+Returns info for all domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.list({ nonEmptyOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nonEmptyOnly` | `boolean` | No | When true, only return domains with workspaces assigned that contain one or more items the user has at least read access to. Default: false. |
+| `withAssignedWorkspacesOnly` | `boolean` | No | When true, only return domains that have at least one workspace assigned to them, or to any of their subdomains. Default: false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | The list of domains. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  parentDomainId?: string | null,
+  defaultLabelId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoleAssignments
+
+`adminDomains.listRoleAssignments`
+
+Returns a list of domain role assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.listRoleAssignments({ domainId: '00cb3785-58b5-408e-9e5f-7a26d28f0b9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | The list of the domain role assignments. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  role?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaces
+
+`adminDomains.listWorkspaces`
+
+Returns a list of the workspaces assigned to the specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.listWorkspaces({ domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | The list of all the workspaces assigned to the domain. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignmentsBulkAssign
+
+`adminDomains.roleAssignmentsBulkAssign`
+
+Assign the specified admins or contributors to the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkAssign({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	type: 'Admins',
+	principals: [{ id: '796ce6ad-9163-4c16-9559-c68192a251de', type: 'User' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `type` | `Admin \| Admins \| Contributor \| Contributors` | Yes | Represents the domain members by the principal's request type. Additional request types may be added over time. |
+| `principals` | `object[]` | No | The principals that will be assigned to the domain role. |
+
+<AccordionGroup>
+<Accordion title="principals full type">
+
+```text
+(
+  {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+    groupDetails?: {
+      groupType?: Unknown | SecurityGroup | DistributionList
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+        groupDetails?: {
+          groupType?: Unknown | SecurityGroup | DistributionList
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive)
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+      }
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## roleAssignmentsBulkUnassign
+
+`adminDomains.roleAssignmentsBulkUnassign`
+
+Unassign the specified admins or contributors from the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkUnassign({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	type: 'Admins',
+	principals: [{ id: '796ce6ad-9163-4c16-9559-c68192a251de', type: 'User' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `type` | `Admin \| Admins \| Contributor \| Contributors` | Yes | Represents the domain members by the principal's request type. Additional request types may be added over time. |
+| `principals` | `object[]` | No | The principals that will be unassigned from the domain role. |
+
+<AccordionGroup>
+<Accordion title="principals full type">
+
+```text
+(
+  {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+    groupDetails?: {
+      groupType?: Unknown | SecurityGroup | DistributionList
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+        groupDetails?: {
+          groupType?: Unknown | SecurityGroup | DistributionList
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive)
+        }
+      } | {
+        id: string,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+      }
+    }
+  } | {
+    id: string,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## syncRoleAssignmentsToSubdomains
+
+`adminDomains.syncRoleAssignmentsToSubdomains`
+
+Sync the role assignments from the specified domain to its subdomains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.syncRoleAssignmentsToSubdomains({ domainId: 'd27d5b23-4a7e-4185-b81e-ac2b20cdd9a8', role: 'Contributor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `role` | `Admin \| Admins \| Contributor \| Contributors` | Yes | Represents the domain members by the principal's request type. Additional request types may be added over time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## unassignAllWorkspaces
+
+`adminDomains.unassignAllWorkspaces`
+
+Unassign all workspaces from the specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.unassignAllWorkspaces({ domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## unassignWorkspacesByIds
+
+`adminDomains.unassignWorkspacesByIds`
+
+Unassign workspaces from the specified domain by workspace ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.unassignWorkspacesByIds({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	workspacesIds: ['e8de1852-7382-480a-8404-d5b1f5e1ab65', '5348d3a9-c096-4074-9083-09e3ca69c8e5', 'ac561643-c5c5-4cf1-868e-8755a90e6fa3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `workspacesIds` | `string[]` | No | The workspace IDs that will be unassigned from that domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`adminDomains.update`
+
+Updates the specified domain info.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.adminDomains.update({
+	domainId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	displayName: 'Domain\'s new name',
+	description: 'Domain\'s new description',
+	defaultLabelId: 'd9a6c724-a08f-429d-9fa9-9659c5181b7f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string` | Yes | The domain ID. |
+| `displayName` | `string` | No | The domain display name.<br />The display name cannot contain more than 40 characters. |
+| `description` | `string` | No | The domain description.<br />The description cannot contain more than 256 characters. |
+| `defaultLabelId` | `string` | No | The domain default sensitivity label.<br /><br />To remove the defaultLabelId from a domain, set its value to an empty UUID in your request: "00000000-0000-0000-0000-000000000000". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The domain object ID. |
+| `displayName` | `string \| null` | No | The name of the domain. |
+| `description` | `string \| null` | No | The description of the domain. |
+| `parentDomainId` | `string \| null` | No | The domain parent object ID. |
+| `defaultLabelId` | `string \| null` | No | The domain default sensitivity label. |
+
+
+
+---
+

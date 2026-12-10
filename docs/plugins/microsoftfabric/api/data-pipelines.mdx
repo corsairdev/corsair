@@ -1,0 +1,1643 @@
+---
+title: "Microsoft Fabric API: Data Pipelines"
+sidebarTitle: "Data Pipelines"
+description: "Microsoft Fabric API reference for Data Pipelines: 15 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataPipelines.create`
+
+Creates a data pipeline in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'DataPipeline 1', description: 'A data pipeline description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The data pipeline display name. |
+| `description` | `string` | No | The data pipeline description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the data pipeline is created with the workspace as its folder. |
+| `definition` | `object` | No | Data pipeline public definition object. Refer to this article for more details on the structure of the Data pipeline definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataPipelines.delete`
+
+Deletes the specified data pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', dataPipelineId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteExecuteSchedule
+
+`dataPipelines.deleteExecuteSchedule`
+
+Deletes the specified execute schedule for a data pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.deleteExecuteSchedule({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `scheduleId` | `string` | Yes | The data pipeline schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataPipelines.get`
+
+Returns properties of the specified data pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', dataPipelineId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`dataPipelines.getDefinition`
+
+Returns the specified data pipeline public definition. When you get a DataPipeline's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', dataPipelineId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `format` | `string` | No | The format of the data pipeline public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExecuteJobInstance
+
+`dataPipelines.getExecuteJobInstance`
+
+Returns the specified execute job instance for a data pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.getExecuteJobInstance({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', jobInstanceId: 'aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `jobInstanceId` | `string` | Yes | The job instance ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job instance Id |
+| `itemId` | `string \| null` | No | Item Id |
+| `jobType` | `string \| null` | No | Job type |
+| `invokeType` | `string \| null` | No | The item job invoke type. Additional invokeTypes may be added over time. |
+| `status` | `string \| null` | No | The item job status. Additional statuses may be added over time. |
+| `rootActivityId` | `string \| null` | No | Root activity id to trace requests across services |
+| `startTimeUtc` | `string \| null` | No | Job start time in UTC |
+| `endTimeUtc` | `string \| null` | No | Job end time in UTC |
+| `failureReason` | `object \| null` | No | The error response. |
+
+<AccordionGroup>
+<Accordion title="failureReason full type">
+
+```text
+{
+  errorCode?: string | null,
+  message?: string | null,
+  relatedResource?: {
+    resourceId?: string | null,
+    resourceType?: string | null
+  } | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null,
+    message?: string | null
+  }[] | null,
+  requestId?: string | null,
+  moreDetails?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  isRetriable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecuteSchedule
+
+`dataPipelines.getExecuteSchedule`
+
+Returns the specified execute schedule for a data pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.getExecuteSchedule({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee', scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `scheduleId` | `string` | Yes | The data pipeline schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataPipelines.list`
+
+Returns a list of data pipelines from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of data pipelines. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecuteJobInstances
+
+`dataPipelines.listExecuteJobInstances`
+
+Returns a list of execute job instances for the specified data pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.listExecuteJobInstances({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of data pipeline execute job instances. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  itemId?: string | null,
+  jobType?: string | null,
+  invokeType?: string | null,
+  status?: string | null,
+  rootActivityId?: string | null,
+  startTimeUtc?: string | null,
+  endTimeUtc?: string | null,
+  failureReason?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null,
+    requestId?: string | null,
+    moreDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    isRetriable?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecuteSchedules
+
+`dataPipelines.listExecuteSchedules`
+
+Returns a list of execute schedules for the specified data pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.listExecuteSchedules({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of data pipeline execute schedules. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runOnDemandExecute
+
+`dataPipelines.runOnDemandExecute`
+
+Runs an on-demand execute job instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.runOnDemandExecute({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scheduleExecute
+
+`dataPipelines.scheduleExecute`
+
+Create a new execute schedule for a data pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.scheduleExecute({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	enabled: true,
+	configuration: {
+		startDateTime: '2026-03-28T00:00:00',
+		endDateTime: '2026-03-30T23:59:00',
+		localTimeZoneId: 'Central Standard Time',
+		type: 'Cron',
+		interval: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval?: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[],
+  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence?: number,
+  occurrence?: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth?: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex?: First | Second | Third | Fourth | Fifth,
+    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataPipelines.update`
+
+Updates the properties of the specified data pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	dataPipelineId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'A new name for the DataPipeline',
+	description: 'A new description for the data pipeline.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `displayName` | `string` | No | The data pipeline display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The data pipeline description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`dataPipelines.updateDefinition`
+
+Overrides the definition for the specified data pipeline. Updating the DataPipeline's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	dataPipelineId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'pipeline-content.json', payload: 'ewogICJwcm9wZXJ0aWVzIjogewogICAgImFjdGl2aXRpZXMiOiBbCiAgICAgIHsKICAgICAgICAibmFtZSI6ICJXYWl0MSIsCiAgICAgICAgInR5cGUiOiAiV2FpdCIsCiAgICAgICAgImRlcGVuZHNPbiI6IFtdLAogICAgICAgICJ0eXBlUHJvcGVydGllcyI6IHsKICAgICAgICAgICJ3YWl0VGltZUluU2Vjb25kcyI6IDEKICAgICAgICB9CiAgICAgIH0KICAgIF0KICB9Cn0=', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Data pipeline public definition object. Refer to this article for more details on the structure of the Data pipeline definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateExecuteSchedule
+
+`dataPipelines.updateExecuteSchedule`
+
+Updates the specified execute schedule for a data pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataPipelines.updateExecuteSchedule({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	dataPipelineId: 'dddddddd-9999-0000-1111-eeeeeeeeeeee',
+	scheduleId: 'bbbbbbbb-1111-2222-3333-cccccccccccc',
+	enabled: true,
+	configuration: {
+		startDateTime: '2026-03-28T00:00:00',
+		endDateTime: '2026-03-30T23:59:00',
+		localTimeZoneId: 'Central Standard Time',
+		type: 'Cron',
+		interval: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataPipelineId` | `string` | Yes | The data pipeline ID. |
+| `scheduleId` | `string` | Yes | The data pipeline schedule ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval?: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[],
+  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence?: number,
+  occurrence?: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth?: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex?: First | Second | Third | Fourth | Fifth,
+    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

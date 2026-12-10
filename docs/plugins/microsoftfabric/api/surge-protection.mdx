@@ -1,0 +1,875 @@
+---
+title: "Microsoft Fabric API: Surge Protection"
+sidebarTitle: "Surge Protection"
+description: "Microsoft Fabric API reference for Surge Protection: 16 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createActorAutoDetectionRule
+
+`surgeProtection.createActorAutoDetectionRule`
+
+Creates an actor auto-detection rule on the specified capacity. If a rule with the same actors subject to the rule already exists on the capacity, the request returns a conflict response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.createActorAutoDetectionRule({
+	capacityId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	actorsSubjectToRule: { type: 'AllWorkspaces' },
+	capacityUnitsConsumptionThresholdPercentage: 25,
+	blockDuration: { type: 'Hours', hours: 24 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorsSubjectToRule` | `object` | Yes | The base type that identifies which actors are subject to an actor auto-detection rule. |
+| `capacityUnitsConsumptionThresholdPercentage` | `number` | Yes | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. |
+| `blockDuration` | `object` | Yes | The base type that describes how long an automatically blocked actor remains blocked. |
+
+<AccordionGroup>
+<Accordion title="actorsSubjectToRule full type">
+
+```text
+{
+  type: AllWorkspaces & AllWorkspaces
+}
+```
+</Accordion>
+
+<Accordion title="blockDuration full type">
+
+```text
+{
+  type: (Indefinite | Hours)& Indefinite
+} | {
+  type: (Indefinite | Hours)& Hours,
+  hours?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The actor auto-detection rule ID. |
+| `actorsSubjectToRule` | `object \| null` | No | The base type that identifies which actors are subject to an actor auto-detection rule. |
+| `capacityUnitsConsumptionThresholdPercentage` | `number \| null` | No | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. |
+| `blockDuration` | `object \| null` | No | The base type that describes how long an automatically blocked actor remains blocked. |
+
+<AccordionGroup>
+<Accordion title="actorsSubjectToRule full type">
+
+```text
+{
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockDuration full type">
+
+```text
+{
+  type?: string & string | null
+} | {
+  type?: string & string | null,
+  hours?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBlockedActor
+
+`surgeProtection.createBlockedActor`
+
+Creates a blocked actor on a capacity. Creates a blocked actor on the specified capacity. The actor's background operations will be rejected regardless of capacity utilization. Upsert-by-actor semantics: If the specified actor is already blocked on this capacity, the existing record's `expirationPolicy` is overwritten with the values from this request and the updated record is returned with `200 OK`. If the actor is new, the record is created and returned with `201 Created`. When `expirationPolicy.policyType` is `ExpireAfterDate`, enforcement stops immediately when `expirationPolicy.expireAfterDateTime` passes. The record may remain visible via List and Get until an asynchronous background garbage-collection job removes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.createBlockedActor({
+	capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357',
+	actorDetails: { actorType: 'Workspace', workspaceId: 'a1f2c3d4-e5f6-7890-abcd-1234567890ef' },
+	expirationPolicy: { policyType: 'NeverExpire' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorDetails` | `object` | Yes | The details of the actor. |
+| `expirationPolicy` | `object` | Yes | Defines when a blocked actor expires. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType: Workspace & Workspace,
+  workspaceId?: string
+}
+```
+</Accordion>
+
+<Accordion title="expirationPolicy full type">
+
+```text
+{
+  policyType: (NeverExpire | ExpireAfterDate)& NeverExpire
+} | {
+  policyType: (NeverExpire | ExpireAfterDate)& ExpireAfterDate,
+  expireAfterDateTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The blocked actor ID. |
+| `actorDetails` | `object \| null` | No | The details of the actor. |
+| `expirationPolicy` | `object \| null` | No | Defines when a blocked actor expires. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType?: string & string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expirationPolicy full type">
+
+```text
+{
+  policyType?: string & string | null
+} | {
+  policyType?: string & string | null,
+  expireAfterDateTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMissionCriticalActor
+
+`surgeProtection.createMissionCriticalActor`
+
+Creates a mission critical actor on a capacity. Creates a mission critical actor on the specified capacity. The actor's operations will be shielded from surge-protection rejection. Idempotent no-op semantics: If the specified actor is already mission critical on this capacity, the existing record is returned unchanged with `200 OK`. If the actor is new, the record is created and returned with `201 Created`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.createMissionCriticalActor({
+	capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357',
+	actorDetails: { actorType: 'Workspace', workspaceId: 'b2c3d4e5-f6a7-8901-bcde-2345678901fa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorDetails` | `object` | Yes | The details of the actor. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType: Workspace & Workspace,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The mission critical actor ID. |
+| `actorDetails` | `object \| null` | No | The details of the actor. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType?: string & string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteActorAutoDetectionRule
+
+`surgeProtection.deleteActorAutoDetectionRule`
+
+Deletes the specified actor auto-detection rule. Deletes the specified actor auto-detection rule from the capacity. If this is the only rule, auto-detection is disabled for the capacity. Deleting a rule does not clear existing blocks. Actors blocked for a specified number of hours remain blocked until the originally scheduled expiration time, and actors blocked indefinitely remain blocked until an admin manually unblocks them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.deleteActorAutoDetectionRule({ capacityId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', actorAutoDetectionRuleId: 'a1f0c3e4-5b6d-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorAutoDetectionRuleId` | `string` | Yes | The actor auto-detection rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBlockedActor
+
+`surgeProtection.deleteBlockedActor`
+
+Deletes a blocked actor from a capacity. Deletes the specified blocked actor from the capacity. The actor's background operations will no longer be blocked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.deleteBlockedActor({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357', blockedActorId: '11223344-5566-7788-99aa-bbccddeeff00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `blockedActorId` | `string` | Yes | The blocked actor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMissionCriticalActor
+
+`surgeProtection.deleteMissionCriticalActor`
+
+Deletes a mission critical actor from a capacity. Deletes the specified mission critical actor from the capacity. The actor will no longer be shielded from surge-protection rejection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.deleteMissionCriticalActor({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357', missionCriticalActorId: '33445566-7788-99aa-bbcc-ddeeff001122' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `missionCriticalActorId` | `string` | Yes | The mission critical actor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`surgeProtection.get`
+
+Returns the surge protection configuration for the specified capacity. Surge protection lets a capacity administrator set utilization thresholds that proactively reject background operations to prevent the capacity from entering deep throttling states. A capacity with no configured surge protection returns `state` set to `Disabled` with the threshold properties omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.get({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. |
+| `rejectionThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which background operations are rejected. Present only when `state` is `Enabled`. Valid range: 15-100. |
+| `recoveryThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which surge protection deactivates. Present only when `state` is `Enabled`. Must be greater than 5 and strictly less than `rejectionThreshold`. |
+
+
+
+---
+
+## getActorAutoDetectionRule
+
+`surgeProtection.getActorAutoDetectionRule`
+
+Gets the specified actor auto-detection rule. Returns the specified actor auto-detection rule on the capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.getActorAutoDetectionRule({ capacityId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', actorAutoDetectionRuleId: 'a1f0c3e4-5b6d-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorAutoDetectionRuleId` | `string` | Yes | The actor auto-detection rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The actor auto-detection rule ID. |
+| `actorsSubjectToRule` | `object \| null` | No | The base type that identifies which actors are subject to an actor auto-detection rule. |
+| `capacityUnitsConsumptionThresholdPercentage` | `number \| null` | No | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. |
+| `blockDuration` | `object \| null` | No | The base type that describes how long an automatically blocked actor remains blocked. |
+
+<AccordionGroup>
+<Accordion title="actorsSubjectToRule full type">
+
+```text
+{
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockDuration full type">
+
+```text
+{
+  type?: string & string | null
+} | {
+  type?: string & string | null,
+  hours?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlockedActor
+
+`surgeProtection.getBlockedActor`
+
+Gets the specified blocked actor. Returns the specified blocked actor on the capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.getBlockedActor({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357', blockedActorId: '11223344-5566-7788-99aa-bbccddeeff00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `blockedActorId` | `string` | Yes | The blocked actor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The blocked actor ID. |
+| `actorDetails` | `object \| null` | No | The details of the actor. |
+| `expirationPolicy` | `object \| null` | No | Defines when a blocked actor expires. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType?: string & string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expirationPolicy full type">
+
+```text
+{
+  policyType?: string & string | null
+} | {
+  policyType?: string & string | null,
+  expireAfterDateTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMissionCriticalActor
+
+`surgeProtection.getMissionCriticalActor`
+
+Gets the specified mission critical actor. Returns the specified mission critical actor on the capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.getMissionCriticalActor({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357', missionCriticalActorId: '33445566-7788-99aa-bbcc-ddeeff001122' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `missionCriticalActorId` | `string` | Yes | The mission critical actor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The mission critical actor ID. |
+| `actorDetails` | `object \| null` | No | The details of the actor. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType?: string & string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActorAutoDetectionRules
+
+`surgeProtection.listActorAutoDetectionRules`
+
+Lists actor auto-detection rules on the specified capacity. Returns all actor auto-detection rules on the specified capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.listActorAutoDetectionRules({ capacityId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of actor auto-detection rules. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  actorsSubjectToRule?: {
+    type?: string & string | null
+  } | null,
+  capacityUnitsConsumptionThresholdPercentage?: number | null,
+  blockDuration?: {
+    type?: string & string | null
+  } | {
+    type?: string & string | null,
+    hours?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockedActors
+
+`surgeProtection.listBlockedActors`
+
+Lists blocked actors on a capacity. Returns a paginated list of blocked actors on the specified capacity. Blocked actors whose `expirationPolicy.expireAfterDateTime` has passed may still appear in the list until a background garbage-collection job removes them; enforcement has already stopped for those entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.listBlockedActors({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of blocked actors. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  actorDetails?: {
+    actorType?: string & string | null,
+    workspaceId?: string | null
+  } | null,
+  expirationPolicy?: {
+    policyType?: string & string | null
+  } | {
+    policyType?: string & string | null,
+    expireAfterDateTime?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMissionCriticalActors
+
+`surgeProtection.listMissionCriticalActors`
+
+Lists mission critical actors on a capacity. Returns a paginated list of mission critical actors on the specified capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.listMissionCriticalActors({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of mission critical actors. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  actorDetails?: {
+    actorType?: string & string | null,
+    workspaceId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`surgeProtection.update`
+
+Updates the surge protection configuration for the specified capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.update({
+	capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357',
+	state: 'Enabled',
+	rejectionThreshold: 70,
+	recoveryThreshold: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `state` | `Enabled \| Disabled` | No | The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. |
+| `rejectionThreshold` | `number` | No | The 24-hour background utilization percentage at which background operations are rejected. Valid range: 15-100. |
+| `recoveryThreshold` | `number` | No | The 24-hour background utilization percentage at which surge protection deactivates. Must be greater than 5 and strictly less than `rejectionThreshold`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. |
+| `rejectionThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which background operations are rejected. Present only when `state` is `Enabled`. Valid range: 15-100. |
+| `recoveryThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which surge protection deactivates. Present only when `state` is `Enabled`. Must be greater than 5 and strictly less than `rejectionThreshold`. |
+
+
+
+---
+
+## updateActorAutoDetectionRule
+
+`surgeProtection.updateActorAutoDetectionRule`
+
+Updates the specified actor auto-detection rule. Only the capacity unit consumption threshold percentage and block duration can be updated. The actors subject to the rule cannot be changed after creation. Omitting a property leaves it unchanged. When the block duration is provided, it replaces the entire existing block-duration configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.updateActorAutoDetectionRule({
+	capacityId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	actorAutoDetectionRuleId: 'a1f0c3e4-5b6d-7890-abcd-ef1234567890',
+	capacityUnitsConsumptionThresholdPercentage: 15,
+	blockDuration: { type: 'Hours', hours: 48 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `actorAutoDetectionRuleId` | `string` | Yes | The actor auto-detection rule ID. |
+| `capacityUnitsConsumptionThresholdPercentage` | `number` | No | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. Omit this property to leave the existing value unchanged. |
+| `blockDuration` | `object` | No | The base type that describes how long an automatically blocked actor remains blocked. |
+
+<AccordionGroup>
+<Accordion title="blockDuration full type">
+
+```text
+{
+  type: (Indefinite | Hours)& Indefinite
+} | {
+  type: (Indefinite | Hours)& Hours,
+  hours?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The actor auto-detection rule ID. |
+| `actorsSubjectToRule` | `object \| null` | No | The base type that identifies which actors are subject to an actor auto-detection rule. |
+| `capacityUnitsConsumptionThresholdPercentage` | `number \| null` | No | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. |
+| `blockDuration` | `object \| null` | No | The base type that describes how long an automatically blocked actor remains blocked. |
+
+<AccordionGroup>
+<Accordion title="actorsSubjectToRule full type">
+
+```text
+{
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockDuration full type">
+
+```text
+{
+  type?: string & string | null
+} | {
+  type?: string & string | null,
+  hours?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBlockedActor
+
+`surgeProtection.updateBlockedActor`
+
+Updates a blocked actor on a capacity. Updates the expiration configuration of the specified blocked actor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.surgeProtection.updateBlockedActor({
+	capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357',
+	blockedActorId: '11223344-5566-7788-99aa-bbccddeeff00',
+	expirationPolicy: { policyType: 'NeverExpire' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `blockedActorId` | `string` | Yes | The blocked actor ID. |
+| `expirationPolicy` | `object` | Yes | Defines when a blocked actor expires. |
+
+<AccordionGroup>
+<Accordion title="expirationPolicy full type">
+
+```text
+{
+  policyType: (NeverExpire | ExpireAfterDate)& NeverExpire
+} | {
+  policyType: (NeverExpire | ExpireAfterDate)& ExpireAfterDate,
+  expireAfterDateTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The blocked actor ID. |
+| `actorDetails` | `object \| null` | No | The details of the actor. |
+| `expirationPolicy` | `object \| null` | No | Defines when a blocked actor expires. |
+
+<AccordionGroup>
+<Accordion title="actorDetails full type">
+
+```text
+{
+  actorType?: string & string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expirationPolicy full type">
+
+```text
+{
+  policyType?: string & string | null
+} | {
+  policyType?: string & string | null,
+  expireAfterDateTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1677 @@
+---
+title: "Microsoft Fabric API: Shares"
+sidebarTitle: "Shares"
+description: "Microsoft Fabric API reference for Shares: 19 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAddAssets
+
+`shares.bulkAddAssets`
+
+Adds assets to the specified share (preview). Adds one or more Fabric items from the share's workspace to the specified share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkAddAssets({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	assets: [{
+		item: { referenceType: 'ById', itemId: 'd1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60', workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229' },
+		shareAs: 'MirroredOneLake',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `assets` | `object[]` | Yes | The assets to add to the share. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  item: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId?: string,
+    workspaceId?: string
+  },
+  shareAs?: MirroredOneLake | Self
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    item?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    itemType?: string | null,
+    displayName?: string | null,
+    shareAs?: string | null,
+    addedDateTime?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkAddPolicies
+
+`shares.bulkAddPolicies`
+
+Adds policies to the specified share (preview). Adds one or more policies to the specified share. The service assigns an identifier to each policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkAddPolicies({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	sharePolicies: [{
+		type: 'ShareExpiration',
+		properties: { expirationDateTime: '2026-12-31T23:59:59Z' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `sharePolicies` | `object[]` | Yes | The policies to add to the share. |
+
+<AccordionGroup>
+<Accordion title="sharePolicies full type">
+
+```text
+{
+  type: ShareExpiration & ShareExpiration,
+  properties?: {
+    expirationDateTime: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    type?: string & string | null,
+    properties?: {
+      expirationDateTime?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkAddRecipients
+
+`shares.bulkAddRecipients`
+
+Adds recipients to the specified share (preview). Adds one or more user or service principal recipients to the specified share.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkAddRecipients({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	recipients: [{ type: 'User', userPrincipalName: 'dana@fabrikam.com', tenantId: '9f8e7d6c-5b4a-3210-fedc-ba9876543210' }, { type: 'User', email: 'partner-analyst@contoso.com', tenantId: '7a6b5c4d-3e2f-1a0b-9c8d-7e6f5a4b3c2d' }, { type: 'ServicePrincipal', principalId: '11112222-3333-4444-5555-666677778888', tenantId: '9f8e7d6c-5b4a-3210-fedc-ba9876543210' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `recipients` | `object[]` | Yes | The recipient identities to add. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+(
+  {
+    type: (User | ServicePrincipal)& User,
+    userPrincipalName?: string,
+    email?: string,
+    tenantId?: string
+  } | {
+    type: (User | ServicePrincipal)& ServicePrincipal,
+    principalId?: string,
+    tenantId?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    recipient?: {
+      type?: string & string | null,
+      userPrincipalName?: string | null,
+      email?: string | null,
+      tenantId?: string | null
+    } | {
+      type?: string & string | null,
+      principalId?: string | null,
+      tenantId?: string | null
+    } | null,
+    invitationAcceptanceStatus?: string | null,
+    addedDateTime?: string | null,
+    invitationAcceptedDateTime?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkRemoveAssets
+
+`shares.bulkRemoveAssets`
+
+Removes assets from the specified share (preview). Removes one or more assets from the specified share by item reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkRemoveAssets({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	items: [{ referenceType: 'ById', itemId: 'd1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60', workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `items` | `object[]` | Yes | The item references for the assets to remove. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  referenceType: (ById | ByVariable)& ById,
+  itemId?: string,
+  workspaceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkRemovePolicies
+
+`shares.bulkRemovePolicies`
+
+Removes policies from the specified share (preview). Removes one or more policies from the specified share by policy identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkRemovePolicies({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	sharePolicyIds: ['e5f60718-2934-4a5b-8c6d-7e8f90112233'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `sharePolicyIds` | `string[]` | Yes | The policy IDs to remove. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkRemoveRecipients
+
+`shares.bulkRemoveRecipients`
+
+Removes recipients from the specified share (preview). Withdraws one or more recipients from the specified share by recipient identity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.bulkRemoveRecipients({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	recipients: [{ type: 'User', userPrincipalName: 'dana@fabrikam.com', tenantId: '9f8e7d6c-5b4a-3210-fedc-ba9876543210' }, { type: 'User', email: 'partner-analyst@contoso.com', tenantId: '7a6b5c4d-3e2f-1a0b-9c8d-7e6f5a4b3c2d' }, { type: 'ServicePrincipal', principalId: '11112222-3333-4444-5555-666677778888', tenantId: '9f8e7d6c-5b4a-3210-fedc-ba9876543210' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `recipients` | `object[]` | Yes | The recipient identities to remove. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+(
+  {
+    type: (User | ServicePrincipal)& User,
+    userPrincipalName?: string,
+    email?: string,
+    tenantId?: string
+  } | {
+    type: (User | ServicePrincipal)& ServicePrincipal,
+    principalId?: string,
+    tenantId?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`shares.create`
+
+Creates a share in the specified workspace (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.shares.create({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	displayName: 'Contoso Sales Q3 Share',
+	description: 'Curated Q3 sales content shared with the Fabrikam partner team.',
+	folderId: 'bcd6e0b1-8037-4d0c-896e-a46fb27ff229',
+	sensitivityLabelSettings: { labelId: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The share display name. |
+| `description` | `string` | No | The share description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the share is created with the workspace as its folder. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+| `definition` | `object` | No | The share public definition object. Refer to this article for more details on the structure of the Share definition. |
+
+<AccordionGroup>
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    invitationUrl?: string | null,
+    shareStatus?: string | null,
+    shareVersion?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Deletes the specified share (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.delete({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shares.get`
+
+Gets the specified share (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.get({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The system-generated share properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  invitationUrl?: string | null,
+  shareStatus?: string | null,
+  shareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`shares.getDefinition`
+
+Gets the specified share public definition (preview). The public definition contains the share's configured assets, recipients, and policies. Runtime state, including the invitation URL, share status, and share version, isn't included.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', shareId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## initialize
+
+`shares.initialize`
+
+Initializes the specified share (preview). Initializes an existing share by atomically adding assets, recipients, and optional policies. The share becomes initialized when this operation or any content bulk-add operation first succeeds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.initialize({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	assets: [{
+		item: { referenceType: 'ById', itemId: 'd1e2f3a4-5b6c-7d8e-9f0a-1b2c3d4e5f60', workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229' },
+		shareAs: 'MirroredOneLake',
+	}],
+	recipients: [{ type: 'User', userPrincipalName: 'dana@fabrikam.com', tenantId: '9f8e7d6c-5b4a-3210-fedc-ba9876543210' }],
+	sharePolicies: [{
+		type: 'ShareExpiration',
+		properties: { expirationDateTime: '2026-12-31T23:59:59Z' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `assets` | `object[]` | Yes | The assets with which to initialize the share. |
+| `recipients` | `object[]` | Yes | The recipients with which to initialize the share. |
+| `sharePolicies` | `object[]` | No | The optional policies with which to initialize the share. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  item: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId?: string,
+    workspaceId?: string
+  },
+  shareAs?: MirroredOneLake | Self
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+(
+  {
+    type: (User | ServicePrincipal)& User,
+    userPrincipalName?: string,
+    email?: string,
+    tenantId?: string
+  } | {
+    type: (User | ServicePrincipal)& ServicePrincipal,
+    principalId?: string,
+    tenantId?: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="sharePolicies full type">
+
+```text
+{
+  type: ShareExpiration & ShareExpiration,
+  properties?: {
+    expirationDateTime: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    invitationUrl?: string | null,
+    shareStatus?: string | null,
+    shareVersion?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`shares.list`
+
+Lists shares in the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.list({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of shares. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    invitationUrl?: string | null,
+    shareStatus?: string | null,
+    shareVersion?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`shares.listAssets`
+
+Lists assets in the specified share (preview). Lists the assets currently included in the specified share.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.listAssets({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of share assets. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  item?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  itemType?: string | null,
+  displayName?: string | null,
+  shareAs?: string | null,
+  addedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPolicies
+
+`shares.listPolicies`
+
+Lists policies for the specified share (preview). Lists the policies governing the specified share.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.listPolicies({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of share policies. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  properties?: {
+    expirationDateTime?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`shares.listRecipients`
+
+Lists recipients for the specified share (preview). Lists the recipients to whom the specified share is offered, including invitation acceptance status and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.listRecipients({ workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of share recipients. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  recipient?: {
+    type?: string & string | null,
+    userPrincipalName?: string | null,
+    email?: string | null,
+    tenantId?: string | null
+  } | {
+    type?: string & string | null,
+    principalId?: string | null,
+    tenantId?: string | null
+  } | null,
+  invitationAcceptanceStatus?: string | null,
+  addedDateTime?: string | null,
+  invitationAcceptedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`shares.preview`
+
+Previews the specified share (preview). Previews a share offered to the calling recipient before the recipient accepts it.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shares.preview({ producerTenantId: '72f988bf-86f1-41af-91ab-2d7cd011db47', producerWorkspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229', producerShareId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `producerTenantId` | `string` | Yes | The producer tenant ID. |
+| `producerWorkspaceId` | `string` | Yes | The producer workspace ID. |
+| `producerShareId` | `string` | Yes | The producer share ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `string \| null` | No | The producer share ID. |
+| `recipient` | `object \| null` | No | The identity of a share recipient. |
+| `items` | `object[] \| null` | No | The items included in the share. |
+| `producerTenantDetails` | `object \| null` | No | The producer tenant details for a share. |
+| `sharePolicies` | `object[] \| null` | No | The policies attached to the share. |
+| `sharedDateTime` | `string \| null` | No | The date and time when the share was shared with the recipient, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  type?: string & string | null,
+  userPrincipalName?: string | null,
+  email?: string | null,
+  tenantId?: string | null
+} | {
+  type?: string & string | null,
+  principalId?: string | null,
+  tenantId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  item?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  itemType?: string | null,
+  displayName?: string | null,
+  shareAs?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="producerTenantDetails full type">
+
+```text
+{
+  tenantId?: string | null,
+  displayName?: string | null,
+  verifiedDomainName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharePolicies full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  properties?: {
+    expirationDateTime?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shares.update`
+
+Updates the specified share (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.shares.update({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	displayName: 'Contoso Sales Q3 Share (Partner)',
+	description: 'Updated: Q3 sales content shared with the Fabrikam partner analytics team.',
+	sensitivityLabelSettings: { labelId: '7f8e9d0c-1b2a-3c4d-5e6f-7a8b9c0d1e2f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `displayName` | `string` | No | The share display name. |
+| `description` | `string` | No | The share description. Maximum length is 256 characters. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The system-generated share properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  invitationUrl?: string | null,
+  shareStatus?: string | null,
+  shareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`shares.updateDefinition`
+
+Overrides the definition for the specified share (preview). The supplied definition replaces the share's configured assets, recipients, and policies. When `updateMetadata` is true and the definition includes a `.platform` part, the share's item metadata is also updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	shareId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'share.json', payload: 'eyIkc2NoZW1hIjoiaHR0cHM6Ly9kZXZlbG9wZXIubWljcm9zb2Z0LmNvbS9qc29uLXNjaGVtYXMvZmFicmljL2l0ZW0vc2hhcmUvZGVmaW5pdGlvbi9zaGFyZS8xLjAuMC9zY2hlbWEuanNvbiIsImFzc2V0cyI6W3siaXRlbSI6eyJyZWZlcmVuY2VUeXBlIjoiQnlJZCIsIndvcmtzcGFjZUlkIjoiY2ZhZmJlYjEtODAzNy00ZDBjLTg5NmUtYTQ2ZmIyN2ZmMjI5IiwiaXRlbUlkIjoiZDRlNWY2YTctYjhjOS00YTIzLThlZjAtNDU2Nzg5MDEyMzQ1In0sInNoYXJlQXMiOiJzZWxmIn1dLCJyZWNpcGllbnRzIjpbeyJ0eXBlIjoiVXNlciIsInVzZXJQcmluY2lwYWxOYW1lIjoiYWxleEBmYWJyaWthbS5jb20iLCJ0ZW5hbnRJZCI6ImExYjJjM2Q0LWU1ZjYtNzg5MC1hYmNkLWVmMDEyMzQ1Njc4OSJ9XX0=', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'eyJtZXRhZGF0YSI6eyJ0eXBlIjoiU2hhcmUiLCJkaXNwbGF5TmFtZSI6IkNvbnRvc28gUTEgRGF0YSBTaGFyZSJ9LCJjb25maWciOnsidmVyc2lvbiI6IjIuMCIsImxvZ2ljYWxJZCI6ImU3ZjhhOWIwLWMxZDItNGUzNC05ZjAxLTIzNDU2Nzg5MGFiYyJ9fQ==', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the `.platform` file is provided as part of the definition, the item's metadata is updated using the metadata in the `.platform` file. |
+| `definition` | `object` | Yes | The share public definition object. Refer to this article for more details on the structure of the Share definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePolicies
+
+`shares.updatePolicies`
+
+Updates a policy for the specified share (preview). Updates the settings of a policy on the specified share. The request is a full explicit payload for the mutable policy fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.shares.updatePolicies({
+	workspaceId: 'a1b6e0b1-8037-4d0c-896e-a46fb27ff229',
+	shareId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	sharePolicyId: 'e5f60718-2934-4a5b-8c6d-7e8f90112233',
+	id: 'e5f60718-2934-4a5b-8c6d-7e8f90112233',
+	type: 'ShareExpiration',
+	properties: { expirationDateTime: '2027-03-31T23:59:59Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `shareId` | `string` | Yes | The share ID. |
+| `sharePolicyId` | `string` | Yes | The share policy ID. |
+| `id` | `string` | Yes | The policy ID. This value must match the policy ID in the request path. |
+| `type` | `ShareExpiration` | Yes | Which kind: ShareExpiration. |
+| `properties` | `object` | Yes | The properties of a share expiration policy. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  expirationDateTime: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  properties?: {
+    expirationDateTime?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,745 @@
+---
+title: "Microsoft Fabric API: Postgre Sql Databases"
+sidebarTitle: "Postgre Sql Databases"
+description: "Microsoft Fabric API reference for Postgre Sql Databases: 7 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`postgreSqlDatabases.create`
+
+Creates a PostgreSQL database in the specified workspace (preview). To create a PostgreSQL database with a definition, refer to the PostgreSQL database definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.create({ workspaceId: '11111111-2222-3333-4444-555555555555', displayName: 'SalesDb', description: 'Sales application database.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The PostgreSQL database display name. The display name must follow naming rules according to item type and can't exceed 63 characters. |
+| `description` | `string` | No | The PostgreSQL database description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the PostgreSQL database is created with the workspace as its folder. |
+| `definition` | `object` | No | The PostgreSQL database public definition object in the `pgschema` format. Refer to this article for more details on the structure of the PostgreSQL database definition. |
+| `creationPayload` | `object` | No | The optional provisioning information for creating a PostgreSQL database. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: pgschema,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="creationPayload full type">
+
+```text
+{
+  originatingProduct?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    databaseName?: string | null,
+    serverFqdn?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`postgreSqlDatabases.delete`
+
+Deletes the specified PostgreSQL database (preview). Deletes the specified PostgreSQL database immediately and permanently. The `hardDelete` parameter does not change this behavior for this item type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.delete({ workspaceId: '11111111-2222-3333-4444-555555555555', postgreSQLDatabaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', hardDelete: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `postgreSQLDatabaseId` | `string` | Yes | The PostgreSQL database ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. PostgreSQL databases are always deleted immediately and permanently, so `false` behaves the same as `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`postgreSqlDatabases.get`
+
+Gets the specified PostgreSQL database (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.get({ workspaceId: '11111111-2222-3333-4444-555555555555', postgreSQLDatabaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `postgreSQLDatabaseId` | `string` | Yes | The PostgreSQL database ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The properties of a PostgreSQL database. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  databaseName?: string | null,
+  serverFqdn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`postgreSqlDatabases.getDefinition`
+
+Gets the PostgreSQL database definition (preview). Gets the authored PostgreSQL schema in the `pgschema` definition format. The exported definition does not include table data, credentials, connection details, the item display name, the item description, or the sensitivity label.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.getDefinition({ workspaceId: '11111111-2222-3333-4444-555555555555', postgreSQLDatabaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', format: 'pgschema' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `postgreSQLDatabaseId` | `string` | Yes | The PostgreSQL database ID. |
+| `format` | `string` | No | The format of the PostgreSQL database public definition. The supported value is `pgschema`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`postgreSqlDatabases.list`
+
+Lists PostgreSQL databases in the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.list({ workspaceId: '11111111-2222-3333-4444-555555555555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of PostgreSQL databases. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    databaseName?: string | null,
+    serverFqdn?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`postgreSqlDatabases.update`
+
+Updates the specified PostgreSQL database (preview). Updates the display name, description, or both for the specified PostgreSQL database.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.update({
+	workspaceId: '11111111-2222-3333-4444-555555555555',
+	postgreSQLDatabaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+	displayName: 'RenamedSalesDb',
+	description: 'Updated description for the sales application database.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `postgreSQLDatabaseId` | `string` | Yes | The PostgreSQL database ID. |
+| `displayName` | `string` | No | The PostgreSQL database display name. The display name must follow naming rules according to item type and can't exceed 63 UTF-16 code units. A character outside the Basic Multilingual Plane, such as most emoji, counts as two. |
+| `description` | `string` | No | The PostgreSQL database description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The properties of a PostgreSQL database. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  databaseName?: string | null,
+  serverFqdn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`postgreSqlDatabases.updateDefinition`
+
+Updates the PostgreSQL database definition (preview). Overrides the authored PostgreSQL schema with the submitted `pgschema` definition. Any schema change requires `options.allowTableRebuild` to be `true`; an identical schema succeeds as a no-op without consent. Applying a definition does not change the item's sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.postgreSqlDatabases.updateDefinition({
+	workspaceId: '11111111-2222-3333-4444-555555555555',
+	postgreSQLDatabaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+	updateMetadata: false,
+	definition: {
+		format: 'pgschema',
+		parts: [{ path: 'definition.pgschema', payload: 'UEsDBBQAAAAAAAAAISgN3c61pgAAAKYAAAANAAAAbWFuaWZlc3QuanNvbnsiJHNjaGVtYSI6Imh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9pdGVtL3Bvc3RncmVTUUxEYXRhYmFzZS9kZWZpbml0aW9uL21hbmlmZXN0LzEuMC4wL3NjaGVtYS5qc29uIiwiZm9ybWF0IjoicGdzY2hlbWEiLCJ2ZXJzaW9uIjoiMS4wLjAifQpQSwMEFAAAAAAAAAAhKG2W9BY7AAAAOwAAAAgAAABtYWluLnNxbFxpIHNhbGVzL3RhYmxlcy9vcmRlcnMuc3FsClxpIHNhbGVzL3ZpZXdzL29yZGVyX3RvdGFscy5zcWwKUEsDBBQAAAAAAAAAISib6C0hpAAAAKQAAAAXAAAAc2FsZXMvdGFibGVzL29yZGVycy5zcWxDUkVBVEUgVEFCTEUgc2FsZXMub3JkZXJzICgKICAgIG9yZGVyX2lkIGJpZ2ludCBQUklNQVJZIEtFWSwKICAgIGN1c3RvbWVyX2lkIGJpZ2ludCBOT1QgTlVMTCwKICAgIHRvdGFsX2Ftb3VudCBudW1lcmljKDEyLCAyKSBOT1QgTlVMTCBDSEVDSyAodG90YWxfYW1vdW50ID49IDApCik7ClBLAwQUAAAAAAAAACEoo3LeeYAAAACAAAAAHAAAAHNhbGVzL3ZpZXdzL29yZGVyX3RvdGFscy5zcWxDUkVBVEUgVklFVyBzYWxlcy5vcmRlcl90b3RhbHMgQVMKU0VMRUNUIGN1c3RvbWVyX2lkLCBzdW0odG90YWxfYW1vdW50KSBBUyB0b3RhbF9hbW91bnQKRlJPTSBzYWxlcy5vcmRlcnMKR1JPVVAgQlkgY3VzdG9tZXJfaWQ7ClBLAQIUABQAAAAAAAAAISgN3c61pgAAAKYAAAANAAAAAAAAAAAAAAAAAAAAAABtYW5pZmVzdC5qc29uUEsBAhQAFAAAAAAAAAAhKG2W9BY7AAAAOwAAAAgAAAAAAAAAAAAAAAAA0QAAAG1haW4uc3FsUEsBAhQAFAAAAAAAAAAhKJvoLSGkAAAApAAAABcAAAAAAAAAAAAAAAAAMgEAAHNhbGVzL3RhYmxlcy9vcmRlcnMuc3FsUEsBAhQAFAAAAAAAAAAhKKNy3nmAAAAAgAAAABwAAAAAAAAAAAAAAAAACwIAAHNhbGVzL3ZpZXdzL29yZGVyX3RvdGFscy5zcWxQSwUGAAAAAAQABAAAAQAAxQIAAAAA', payloadType: 'InlineBase64' }],
+	},
+	options: { allowTableRebuild: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `postgreSQLDatabaseId` | `string` | Yes | The PostgreSQL database ID. |
+| `updateMetadata` | `boolean` | No | When set to `true` and the `.platform` file is provided as part of the definition, the item's display name and description are updated using the metadata in the `.platform` file. |
+| `definition` | `object` | Yes | The PostgreSQL database public definition object in the `pgschema` format. Refer to this article for more details on the structure of the PostgreSQL database definition. |
+| `options` | `object` | No | The options that apply when updating a PostgreSQL database definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: pgschema,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  allowTableRebuild?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

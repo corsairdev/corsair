@@ -1,0 +1,1272 @@
+---
+title: "Microsoft Fabric API: Ontologies"
+sidebarTitle: "Ontologies"
+description: "Microsoft Fabric API reference for Ontologies: 13 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ontologies.create`
+
+Creates an Ontology in the specified workspace (preview). To create an ontology with a definition, refer to Ontology definition. If `definition` is omitted, the created ontology uses generation 2. If `definition` is provided, the generation is resolved from the definition parts. The resolved generation is returned in the read-only `properties.generation` property.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Ontology_Generation2', description: 'A bare create with no definition that resolves to generation 2 by default.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The ontology display name. The display name must follow naming rules according to item type i.e., It should start with letter, only has numbers and letters or _ and is less than 100. |
+| `description` | `string` | No | The ontology description. Maximum length is 256 characters. |
+| `definition` | `object` | No | Ontology public definition object. Refer to this article for more details on the structure of the Ontology definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    generation?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createVersion
+
+`ontologies.createVersion`
+
+Creates a version of the specified ontology (preview). Captures the ontology's current definition as a new version. Each request creates a distinct version, even when the request has the same name and content as an existing version.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.createVersion({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	ontologyId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'v1.0 - Initial release',
+	description: 'Snapshot before adding new transformation logic.',
+	creationSource: 'Manual',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `displayName` | `string` | Yes | The display name of the version. The name does not need to be unique. |
+| `description` | `string` | No | The description of the version. |
+| `creationSource` | `Manual \| Automatic` | No | The source that created an item version. Additional item version creation source types may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  createdDateTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  creationSource?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`ontologies.delete`
+
+Deletes the specified Ontology (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteVersion
+
+`ontologies.deleteVersion`
+
+Deletes the specified ontology version (preview). Permanently deletes the version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.deleteVersion({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '5b218778-e7a5-4d73-8187-f10824047715', versionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `versionId` | `string` | Yes | The version ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ontologies.get`
+
+Gets the specified Ontology (preview). The response includes the resolved ontology generation in the read-only `properties.generation` property.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The properties of an ontology item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  generation?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`ontologies.getDefinition`
+
+Returns the specified Ontology public definition (preview). When you get an ontology public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `format` | `string` | No | The format of the Ontology public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVersion
+
+`ontologies.getVersion`
+
+Gets the specified ontology version (preview). Returns the version's metadata. Snapshot content is not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.getVersion({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '5b218778-e7a5-4d73-8187-f10824047715', versionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `versionId` | `string` | Yes | The version ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The version ID. |
+| `displayName` | `string \| null` | No | The display name of the version. |
+| `description` | `string \| null` | No | The description of the version. |
+| `createdDateTime` | `string \| null` | No | The time when the version was captured, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `createdBy` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `creationSource` | `string \| null` | No | The source that created an item version. Additional item version creation source types may be added over time. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ontologies.list`
+
+Lists Ontologies in the specified workspace (preview). Each returned ontology includes its resolved generation in the read-only `properties.generation` property.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of ontologies. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    generation?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`ontologies.listVersions`
+
+Lists versions of the specified ontology (preview). Returns the ontology versions in descending order by creation time. Snapshot content is not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.listVersions({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', ontologyId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of item versions in the current result page, ordered from newest to oldest. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  createdDateTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  creationSource?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreVersion
+
+`ontologies.restoreVersion`
+
+Restores the specified ontology version (preview). Overwrites the ontology's current definition with the snapshot stored in the selected version. If required import options are missing, the error response identifies them and the caller can submit the restore request again with those options.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.restoreVersion({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	ontologyId: '5b218778-e7a5-4d73-8187-f10824047715',
+	versionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	options: { allowOverrideItems: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `versionId` | `string` | Yes | The version ID. |
+| `options` | `Record<string, any>` | No | The item-type-defined import options controlling how the stored definition is applied. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`ontologies.update`
+
+Updates the properties of the specified Ontology (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	ontologyId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Ontology_New_Name',
+	description: 'A new description for ontology.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `displayName` | `string` | No | The ontology display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The ontology description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The properties of an ontology item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  generation?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`ontologies.updateDefinition`
+
+Updates the definition of a specified Ontology. The update overrides the current definition (preview). Updating the ontology definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	ontologyId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'definition.json', payload: 'e30=', payloadType: 'InlineBase64' }, { path: 'EntityTypes/8813598896083/definition.json', payload: 'ewogICJpZCI6ICI4ODEzNTk4ODk2MDgzIiwKICAibmFtZXNwYWNlIjogInVzZXJ0eXBlcyIsCiAgImJhc2VFbnRpdHlUeXBlSWQiOiBudWxsLAogICJuYW1lIjogIkVxdWlwbWVudDEiLAogICJlbnRpdHlJZFBhcnRzIjogWwogICAgIjMxMTcwNjgwMzYzNzQ1OTQwMTMiCiAgXSwKICAiZGlzcGxheU5hbWVQcm9wZXJ0eUlkIjogIjMxMTcwNjgwMzYzNzQ1OTQwMTMiLAogICJuYW1lc3BhY2VUeXBlIjogIkN1c3RvbSIsCiAgInZpc2liaWxpdHkiOiAiVmlzaWJsZSIsCiAgInByb3BlcnRpZXMiOiBbCiAgICB7CiAgICAgICJpZCI6ICIzMTE3MDY4MDM2Mzc0NTk0MDEzIiwKICAgICAgIm5hbWUiOiAiRGlzcGxheU5hbWUiLAogICAgICAicmVkZWZpbmVzIjogbnVsbCwKICAgICAgImJhc2VUeXBlTmFtZXNwYWNlVHlwZSI6IG51bGwsCiAgICAgICJ2YWx1ZVR5cGUiOiAiU3RyaW5nIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIjMxMTcwNjgwMzE5NTAwMDAzMzEiLAogICAgICAibmFtZSI6ICJNYW51ZmFjdHVyZXJOYW1lIiwKICAgICAgInJlZGVmaW5lcyI6IG51bGwsCiAgICAgICJiYXNlVHlwZU5hbWVzcGFjZVR5cGUiOiBudWxsLAogICAgICAidmFsdWVUeXBlIjogIlN0cmluZyIKICAgIH0KICBdLAogICJ0aW1lc2VyaWVzUHJvcGVydGllcyI6IFsKICAgIHsKICAgICAgImlkIjogIjMxMTQ1ODQ5ODEzNjg3OTY5NTMiLAogICAgICAibmFtZSI6ICJQcmVjaXNlVGltZXN0YW1wIiwKICAgICAgInJlZGVmaW5lcyI6IG51bGwsCiAgICAgICJiYXNlVHlwZU5hbWVzcGFjZVR5cGUiOiBudWxsLAogICAgICAidmFsdWVUeXBlIjogIkRhdGVUaW1lIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIjMxMTQ1ODQ5Nzk3NDMzMjA5MzQiLAogICAgICAibmFtZSI6ICJOYW1lIiwKICAgICAgInJlZGVmaW5lcyI6IG51bGwsCiAgICAgICJiYXNlVHlwZU5hbWVzcGFjZVR5cGUiOiBudWxsLAogICAgICAidmFsdWVUeXBlIjogIlN0cmluZyIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICIzMTE0NTg0OTc3NTYyNjc5NjcyIiwKICAgICAgIm5hbWUiOiAiVGVtcGVyYXR1cmUiLAogICAgICAicmVkZWZpbmVzIjogbnVsbCwKICAgICAgImJhc2VUeXBlTmFtZXNwYWNlVHlwZSI6IG51bGwsCiAgICAgICJ2YWx1ZVR5cGUiOiAiRG91YmxlIgogICAgfQogIF0KfQ==', payloadType: 'InlineBase64' }, { path: 'EntityTypes/8813598896083/DataBindings/66253a71-c26f-4c9d-877f-3af5632a4be2.json', payload: 'ew0KICAiaWQiOiAiNjYyNTNhNzEtYzI2Zi00YzlkLTg3N2YtM2FmNTYzMmE0YmUyIiwNCiAgImRhdGFCaW5kaW5nQ29uZmlndXJhdGlvbiI6IHsNCiAgICAiZGF0YUJpbmRpbmdUeXBlIjogIk5vblRpbWVTZXJpZXMiLA0KICAgICJwcm9wZXJ0eUJpbmRpbmdzIjogWw0KICAgICAgew0KICAgICAgICAic291cmNlQ29sdW1uTmFtZSI6ICJEaXNwbGF5TmFtZSIsDQogICAgICAgICJ0YXJnZXRQcm9wZXJ0eUlkIjogIjMxMTcwNjgwMzYzNzQ1OTQwMTMiDQogICAgICB9LA0KICAgICAgew0KICAgICAgICAic291cmNlQ29sdW1uTmFtZSI6ICJNYW51ZmFjdHVyZXIiLA0KICAgICAgICAidGFyZ2V0UHJvcGVydHlJZCI6ICIzMTE3MDY4MDMxOTUwMDAwMzMxIg0KICAgICAgfQ0KICAgIF0sDQogICAgInNvdXJjZVRhYmxlUHJvcGVydGllcyI6IHsNCiAgICAgICJzb3VyY2VUeXBlIjogIkxha2Vob3VzZVRhYmxlIiwNCiAgICAgICJ3b3Jrc3BhY2VJZCI6ICI1ODBmNDEwZS03MzNkLTQzYmQtOGE4Ny1iZTEyYjUzNmY3ZmYiLA0KICAgICAgIml0ZW1JZCI6ICJkMGQ4NjNiYy00OGUxLTQ1YjItOGY0Yi01NDc5NWM5N2JhNzEiLA0KICAgICAgInNvdXJjZVRhYmxlTmFtZSI6ICJlcXVpcG1lbnQxbm9udGltZXNlcmllcyIsDQogICAgICAic291cmNlU2NoZW1hIjogImRibyINCiAgICB9DQogIH0NCn0=', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `updateMetadata` | `boolean` | No | Whether to update the item's metadata if it is provided in the `.platform` file. True - Update the metadata if it is provided in the `.platform` file as part of the definition, False - Do not update the metadata. |
+| `definition` | `object` | Yes | Ontology public definition object. Refer to this article for more details on the structure of the Ontology definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVersion
+
+`ontologies.updateVersion`
+
+Updates the specified ontology version (preview). Updates the version's display name, description, or both. Snapshot content is not changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.ontologies.updateVersion({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	ontologyId: '5b218778-e7a5-4d73-8187-f10824047715',
+	versionId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	displayName: 'v1.0 - Initial release (stable)',
+	description: 'Updated description after validation.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `ontologyId` | `string` | Yes | The ontology ID. |
+| `versionId` | `string` | Yes | The version ID. |
+| `displayName` | `string` | No | The new display name of the version. |
+| `description` | `string` | No | The new description of the version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The version ID. |
+| `displayName` | `string \| null` | No | The display name of the version. |
+| `description` | `string \| null` | No | The description of the version. |
+| `createdDateTime` | `string \| null` | No | The time when the version was captured, in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `createdBy` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `creationSource` | `string \| null` | No | The source that created an item version. Additional item version creation source types may be added over time. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

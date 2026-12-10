@@ -1,0 +1,553 @@
+---
+title: "Microsoft Fabric API: Sql Endpoints"
+sidebarTitle: "Sql Endpoints"
+description: "Microsoft Fabric API reference for Sql Endpoints: 9 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConnectionString
+
+`sqlEndpoints.getConnectionString`
+
+Returns the SQL connection string of the specified warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.getConnectionString({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	sqlEndpointId: '5b218778-e7a5-4d73-8187-f10824047715',
+	guestTenantId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765',
+	privateLinkType: 'Workspace',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `sqlEndpointId` | `string` | Yes | The SQL endpoint ID. |
+| `guestTenantId` | `string` | No | The guest tenant ID if the end user's tenant is different from the SQL endpoint's tenant. |
+| `privateLinkType` | `None \| Workspace` | No | Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionString` | `string \| null` | No | The SQL connection string for the workspace containing this SQL endpoint. |
+
+
+
+---
+
+## getMetadataSyncMigrationStatus
+
+`sqlEndpoints.getMetadataSyncMigrationStatus`
+
+Gets the metadata sync migration status of the specified SQL analytics endpoint (preview). Returns the current synchronization architecture version, the direction of any migration in progress, and the results of the most recent completed migration attempt.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.getMetadataSyncMigrationStatus({ workspaceId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', itemId: '9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The SQL analytics endpoint ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncArchitectureVersion` | `string \| null` | No | The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time. |
+| `itemMigrationDirection` | `string \| null` | No | The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time. |
+| `tableFailures` | `object[] \| null` | No | The tables that failed in the most recent completed migration attempt. |
+| `lastMigrationAttempt` | `object \| null` | No | A summary of a completed metadata sync migration attempt. |
+
+<AccordionGroup>
+<Accordion title="tableFailures full type">
+
+```text
+{
+  schema?: string | null,
+  tableName?: string | null,
+  error?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lastMigrationAttempt full type">
+
+```text
+{
+  sourceSyncArchitectureVersion?: string | null,
+  targetSyncArchitectureVersion?: string | null,
+  itemMigrationStatus?: string | null,
+  completedDateTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSqlAuditSettings
+
+`sqlEndpoints.getSqlAuditSettings`
+
+Returns the settings associated with the SQL endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.getSqlAuditSettings({ workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778', itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
+| `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
+| `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
+| `predicateExpression` | `string \| null` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. An empty string means that no predicate is applied. |
+
+
+
+---
+
+## list
+
+`sqlEndpoints.list`
+
+Returns a list of SQL endpoints from the specified workspace (user sign-in only).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of SQL endpoints. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preflightMetadataSyncUpgrade
+
+`sqlEndpoints.preflightMetadataSyncUpgrade`
+
+Assesses the specified SQL analytics endpoint for a metadata sync upgrade (preview). Runs a readiness assessment without converting any table and returns blocking issues and table eligibility counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.preflightMetadataSyncUpgrade({ workspaceId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', itemId: '9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The SQL analytics endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  evaluatedTableCount?: number | null,
+  eligibleTableCount?: number | null,
+  blockers?: {
+    schema?: string | null,
+    tableName?: string | null,
+    correctiveAction?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshMetadata
+
+`sqlEndpoints.refreshMetadata`
+
+Refreshes tables within a SQL analytics endpoint. When `tables` is provided in the request body, only the specified tables are refreshed. When omitted or empty, all tables are refreshed.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.refreshMetadata({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', sqlEndpointId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `sqlEndpointId` | `string` | Yes | The SQL analytics endpoint ID. |
+| `timeout` | `object` | No | A duration. |
+| `recreateTables` | `boolean` | No | When set to true, this property instructs the system to drop and recreate all tables on the SQL analytics endpoint during the refresh process. Use this option if you need to fully rebuild tables from their source definitions, for example, to resolve inconsistencies or ensure a clean refresh. When combined with `tables`, the sync state reset is scoped only to the specified tables. The default value is false. |
+| `tables` | `object[]` | No | When provided, scopes the refresh to only the listed tables. When omitted or empty, all tables are refreshed. Each entry specifies a schema and one or more table names to refresh under that schema. The maximum number of tables that can be synchronized in a single request is 25. Table resolution depends on whether the SQL endpoint's parent item is schema-enabled. For schema-enabled items, tables are resolved using the caller-provided schema. For non-schema-enabled items, all tables resolve under the default schema regardless of the caller-provided schema value; tables under a non-default schema cannot be resolved and will be reported with a `DeltaTableNotFound` error. |
+
+<AccordionGroup>
+<Accordion title="timeout full type">
+
+```text
+{
+  value: number,
+  timeUnit: Seconds | Minutes | Hours | Days
+}
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+{
+  schema: string,
+  tableNames: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  value?: {
+    tableName?: string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    } | null,
+    status?: string | null,
+    lastSuccessfulSyncDateTime?: string | null,
+    syncArchitectureVersion?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAuditActionsAndGroups
+
+`sqlEndpoints.setAuditActionsAndGroups`
+
+Update the audit actions and groups for this SQL endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.setAuditActionsAndGroups({
+	workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778',
+	itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b',
+	body: ['SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP', 'FAILED_DATABASE_AUTHENTICATION_GROUP', 'BATCH_COMPLETED_GROUP'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSqlAuditSettings
+
+`sqlEndpoints.updateSqlAuditSettings`
+
+Update settings associated with the SQL endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.updateSqlAuditSettings({
+	workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778',
+	itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b',
+	state: 'Enabled',
+	retentionDays: 10,
+	predicateExpression: 'NOT statement LIKE \'SELECT %\'',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `state` | `Enabled \| Disabled` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
+| `retentionDays` | `number` | No | Retention days. |
+| `predicateExpression` | `string` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. When SQL auditing is enabled for the first time, omitting this property applies no predicate. On subsequent updates, omitting this property leaves the existing predicate unchanged. Specify an empty string to remove the existing predicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
+| `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
+| `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
+| `predicateExpression` | `string \| null` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. An empty string means that no predicate is applied. |
+
+
+
+---
+
+## upgradeMetadataSync
+
+`sqlEndpoints.upgradeMetadataSync`
+
+Upgrades metadata sync for the specified SQL analytics endpoint (preview). Migrates the endpoint's tables from the v1 regular-table architecture to the v2 external-table architecture. Repeated invocations reattempt only tables that have not reached v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.sqlEndpoints.upgradeMetadataSync({ workspaceId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', itemId: '9b1e77c2-6a4e-4f0b-bd3a-1f2c0d4e5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The SQL analytics endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  syncArchitectureVersion?: string | null,
+  itemMigrationStatus?: string | null,
+  tableStatuses?: {
+    schema?: string | null,
+    tableName?: string | null,
+    syncArchitectureVersion?: string | null,
+    lastSuccessfulSyncDateTime?: string | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

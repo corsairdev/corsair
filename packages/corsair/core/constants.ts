@@ -623,6 +623,7 @@ export const BaseProviders = [
 	'microsoftclarity',
 	'microsoftdefender',
 	'microsoftentraid',
+	'microsoftfabric',
 	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
@@ -1720,6 +1721,7 @@ export const ProviderDisplayNames = {
 	microsoftclarity: 'Microsoft Clarity',
 	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
+	microsoftfabric: 'Microsoft Fabric',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
@@ -2824,6 +2826,7 @@ export type AllProviders =
 	| 'microsoftclarity'
 	| 'microsoftdefender'
 	| 'microsoftentraid'
+	| 'microsoftfabric'
 	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'

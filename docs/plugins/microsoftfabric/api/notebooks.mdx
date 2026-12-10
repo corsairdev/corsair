@@ -1,0 +1,1456 @@
+---
+title: "Microsoft Fabric API: Notebooks"
+sidebarTitle: "Notebooks"
+description: "Microsoft Fabric API reference for Notebooks: 11 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notebooks.create`
+
+Creates a notebook in the specified workspace. To create notebook with definition, refer to Notebook definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Notebook 1', description: 'A notebook description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The notebook display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The notebook description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the notebook is created with the workspace as its folder. |
+| `definition` | `object` | No | Notebook public definition object. Refer to this article for more details on the structure of the Notebook definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notebooks.delete`
+
+Deletes the specified notebook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', notebookId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notebooks.get`
+
+Returns properties of the specified notebook.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', notebookId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`notebooks.getDefinition`
+
+Returns the specified notebook public definition. When you get a notebook's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', notebookId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `format` | `string` | No | The format of the notebook public definition. Supported format: `ipynb` and `fabricGitSource`. If no format is provided, `fabricGitSource` is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getJobInstance
+
+`notebooks.getJobInstance`
+
+Get one notebook's job instance (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.getJobInstance({ workspaceId: '1ede770b-e7b7-4b30-8acf-1c985425f4a7', notebookId: '28ecef4f-a073-485e-be94-fd75c68bfd49', jobInstanceId: 'f2d65699-dd22-4889-980c-15226deb0e1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `jobInstanceId` | `string` | Yes | The job instance ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job instance Id |
+| `itemId` | `string \| null` | No | Item Id |
+| `jobType` | `string \| null` | No | Job type |
+| `invokeType` | `string \| null` | No | The item job invoke type. Additional invokeTypes may be added over time. |
+| `status` | `string \| null` | No | The item job status. Additional statuses may be added over time. |
+| `rootActivityId` | `string \| null` | No | Root activity id to trace requests across services |
+| `startTimeUtc` | `string \| null` | No | Job start time in UTC |
+| `endTimeUtc` | `string \| null` | No | Job end time in UTC |
+| `failureReason` | `object \| null` | No | The error response. |
+| `properties` | `object \| null` | No | Notebook job instance properties. |
+
+<AccordionGroup>
+<Accordion title="failureReason full type">
+
+```text
+{
+  errorCode?: string | null,
+  message?: string | null,
+  relatedResource?: {
+    resourceId?: string | null,
+    resourceType?: string | null
+  } | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null,
+    message?: string | null
+  }[] | null,
+  requestId?: string | null,
+  moreDetails?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  isRetriable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  exitValue?: string | null,
+  compute?: string & string | null,
+  computeDetails?: {
+    highConcurrencyModeStatus?: {
+      sessionSource?: string | null,
+      sessionTag?: string | null
+    } | null,
+    livyId?: string | null,
+    monitoringInfo?: {
+      activityDetails?: {
+        sparkApplicationId?: string | null,
+        livyName?: string | null,
+        creatorItem?: {
+          referenceType?: string & string | null,
+          itemId?: string | null,
+          workspaceId?: string | null
+        } | null,
+        itemName?: string | null,
+        jobType?: string | null,
+        submittedDateTime?: string | null,
+        startDateTime?: string | null,
+        endDateTime?: string | null,
+        isHighConcurrency?: boolean | null,
+        cancellationReason?: string | null,
+        capacityId?: string | null,
+        operationName?: string | null,
+        runtimeVersion?: string | null
+      } | null,
+      sparkUiUrl?: string | null,
+      sparkJobDetailsUrl?: string | null,
+      driverLogUrl?: string | null,
+      executionSnapshotUrl?: string | null
+    } | null
+  } | null
+} | {
+  exitValue?: string | null,
+  compute?: string & string | null,
+  computeDetails?: {
+    activityId?: string | null,
+    monitoringInfo?: {
+      executionSnapshotUrl?: string | null
+    } | null
+  } | null
+} | {
+  exitValue?: string | null,
+  compute?: string & string | null,
+  computeDetails?: {
+    primaryWarehouse?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | null,
+    monitoringInfo?: {
+      executionSnapshotUrl?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLivySession
+
+`notebooks.getLivySession`
+
+Returns properties of the specified livy session.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.getLivySession({ workspaceId: 'f8113ba8-dd81-443e-811a-b385340f3f05', notebookId: '8cee7699-2e81-4121-9a53-cc9025046193', livyId: '9611f500-bf44-42e0-a0de-78dacb374398' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `livyId` | `string` | Yes | The session identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sparkApplicationId` | `string \| null` | No | A Spark application ID is a unique identifier assigned to each Apache Spark application. It also appears in the Spark UI. |
+| `state` | `string \| null` | No | Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time. |
+| `livyId` | `string \| null` | No | ID of the Livy session or Livy batch. |
+| `origin` | `string \| null` | No | Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time. |
+| `attemptNumber` | `number \| null` | No | Current attempt number. |
+| `maxNumberOfAttempts` | `number \| null` | No | Maximum number of attempts. |
+| `livyName` | `string \| null` | No | Name of the Livy session or Livy batch. |
+| `submitter` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `item` | `object \| null` | No | An item reference by ID object. |
+| `itemType` | `string \| null` | No | The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time. |
+| `itemName` | `string \| null` | No | Name of the item. |
+| `jobType` | `string \| null` | No | Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time. |
+| `submittedDateTime` | `string \| null` | No | Timestamp when the job was submitted in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `startDateTime` | `string \| null` | No | Timestamp when the job started in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `endDateTime` | `string \| null` | No | Timestamp when the job ended in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `queuedDuration` | `object \| null` | No | A duration. |
+| `runningDuration` | `object \| null` | No | A duration. |
+| `totalDuration` | `object \| null` | No | A duration. |
+| `jobInstanceId` | `string \| null` | No | ID of the job instance. |
+| `creatorItem` | `object \| null` | No | An item reference by ID object. |
+| `isHighConcurrency` | `boolean \| null` | No | Flag indicating high concurrency. |
+| `cancellationReason` | `string \| null` | No | Reason for the job cancellation. |
+| `capacityId` | `string \| null` | No | ID of the capacity. |
+| `operationName` | `string \| null` | No | Name of the operation. Possible values include: _Notebook run_, _Notebook HC run_ and _Notebook pipeline run_. |
+| `consumerId` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `runtimeVersion` | `string \| null` | No | The fabric runtime version. |
+| `livySessionItemResourceUri` | `string \| null` | No | The URI used to retrieve all Livy sessions for a given item. |
+| `driverMemory` | `number \| null` | No | The amount of memory (in GB) assigned to the Spark driver process. Affects the driver's ability to handle job coordination and metadata. |
+| `driverCores` | `number \| null` | No | The number of CPU cores allocated to the Spark driver. Controls how much parallel processing the driver can handle. |
+| `executorMemory` | `number \| null` | No | The amount of memory (in GB) assigned to each Spark executor process. Impacts how much data can be processed in memory per executor. |
+| `executorCores` | `any \| null` | No | The number of CPU cores allocated to each Spark executor. Determines how many tasks each executor can run in parallel. |
+| `numExecutors` | `number \| null` | No | The total number of executors requested for the Spark job. Controls the parallelism and scalability of the job. |
+| `isDynamicAllocationEnabled` | `boolean \| null` | No | Flag indicating whether dynamic allocation is enabled for the Spark job. |
+| `dynamicAllocationMaxExecutors` | `number \| null` | No | Sets the maximum number of executors that Spark's dynamic allocation can scale up to during job execution. |
+
+<AccordionGroup>
+<Accordion title="submitter full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  referenceType?: string & string | null,
+  itemId?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queuedDuration full type">
+
+```text
+{
+  value?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runningDuration full type">
+
+```text
+{
+  value?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalDuration full type">
+
+```text
+{
+  value?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creatorItem full type">
+
+```text
+{
+  referenceType?: string & string | null,
+  itemId?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="consumerId full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notebooks.list`
+
+Returns a list of notebooks from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of notebooks. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLivySessions
+
+`notebooks.listLivySessions`
+
+Returns a list of livy sessions from the specified item identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.listLivySessions({ workspaceId: 'f8113ba8-dd81-443e-811a-b385340f3f05', notebookId: '8cee7699-2e81-4121-9a53-cc9025046193' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `continuationToken` | `string` | No | Token to retrieve the next page of results, if available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of livy sessions. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  sparkApplicationId?: string | null,
+  state?: string | null,
+  livyId?: string | null,
+  origin?: string | null,
+  attemptNumber?: number | null,
+  maxNumberOfAttempts?: number | null,
+  livyName?: string | null,
+  submitter?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  item?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | null,
+  itemType?: string | null,
+  itemName?: string | null,
+  jobType?: string | null,
+  submittedDateTime?: string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  queuedDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  runningDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  totalDuration?: {
+    value?: number | null,
+    timeUnit?: string | null
+  } | null,
+  jobInstanceId?: string | null,
+  creatorItem?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | null,
+  isHighConcurrency?: boolean | null,
+  cancellationReason?: string | null,
+  capacityId?: string | null,
+  operationName?: string | null,
+  consumerId?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  runtimeVersion?: string | null,
+  livySessionItemResourceUri?: string | null,
+  driverMemory?: number | null,
+  driverCores?: number | null,
+  executorMemory?: number | null,
+  executorCores?: any | null,
+  numExecutors?: number | null,
+  isDynamicAllocationEnabled?: boolean | null,
+  dynamicAllocationMaxExecutors?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runOnDemand
+
+`notebooks.runOnDemand`
+
+Run on-demand notebook job instance. When calling this API - callers must set the query parameter `beta` to the value `false`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.runOnDemand({ workspaceId: 'd9438604-fdf3-472d-93d8-fcb832a1d2b6', notebookId: '5171b288-8487-4d1e-82b3-693edfa14aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook item ID. |
+| `executionData` | `object` | No | Execution data for the notebook run. |
+| `parameters` | `object[]` | No | The parameter list for run on-demand job request. Per-run, user-defined inputs to tailor this invocation. Note: parameter names are case-insensitive, but the casing must match the parameter name used in the code cell. |
+
+<AccordionGroup>
+<Accordion title="executionData full type">
+
+```text
+{
+  compute: (Spark | Jupyter | DataWarehouse)& Spark,
+  computeConfiguration?: {
+    name?: string,
+    driverCores?: number,
+    driverMemory?: 28g | 56g | 112g | 224g | 400g,
+    executorCores?: number,
+    executorMemory?: 28g | 56g | 112g | 224g | 400g,
+    numExecutors?: number,
+    jars?: string[],
+    pyFiles?: string[],
+    files?: string[],
+    archives?: string[],
+    sparkProperties?: {
+      key?: string,
+      value?: string | null
+    }[],
+    instancePool?: {
+      name?: string,
+      type?: Workspace | Capacity,
+      id?: string
+    },
+    mountPoints?: {
+      mountPointPath: string,
+      source: string
+    }[],
+    defaultLakehouse?: {
+      referenceType: (ById | ByVariable)& ById,
+      itemId?: string,
+      workspaceId?: string
+    },
+    attachedEnvironment?: {
+      referenceType: (ById | ByVariable)& ById,
+      itemId?: string,
+      workspaceId?: string
+    },
+    highConcurrencyModeOptions?: {
+      enabled: boolean,
+      sessionTag?: string
+    }
+  }
+} | {
+  compute: (Spark | Jupyter | DataWarehouse)& Jupyter,
+  computeConfiguration?: {
+    name?: string,
+    numCores?: number,
+    mountPoints?: {
+      mountPointPath: string,
+      source: string
+    }[],
+    defaultLakehouse?: {
+      referenceType: (ById | ByVariable)& ById,
+      itemId?: string,
+      workspaceId?: string
+    },
+    attachedEnvironment?: {
+      referenceType: (ById | ByVariable)& ById,
+      itemId?: string,
+      workspaceId?: string
+    }
+  }
+} | {
+  compute: (Spark | Jupyter | DataWarehouse)& DataWarehouse
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  type: VariableReference | Integer | Number | Text | Boolean | DateTime | Guid | Automatic,
+  value: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notebooks.update`
+
+Updates the properties of the specified notebook.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	notebookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Notebook\'s New name',
+	description: 'A new description for notebook.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `displayName` | `string` | No | The notebook display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The notebook description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`notebooks.updateDefinition`
+
+Overrides the definition for the specified notebook. Updating the notebook's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.notebooks.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	notebookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'notebook-content.py', payload: 'IyBGYWJyaWMgbm90ZWJv...', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `notebookId` | `string` | Yes | The notebook ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Notebook public definition object. Refer to this article for more details on the structure of the Notebook definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

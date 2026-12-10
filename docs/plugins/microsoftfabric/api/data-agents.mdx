@@ -1,0 +1,2612 @@
+---
+title: "Microsoft Fabric API: Data Agents"
+sidebarTitle: "Data Agents"
+description: "Microsoft Fabric API reference for Data Agents: 41 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataAgents.create`
+
+Creates a DataAgent in the specified workspace. To create DataAgent with a public definition, refer to DataAgent article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'DataAgent 1', description: 'A DataAgent description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The DataAgent display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The DataAgent description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the DataAgent is created with the workspace as its folder. |
+| `definition` | `object` | No | DataAgent public definition object. Refer to this article for more details on the structure of the DataAgent definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    publishedDescription?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStagingDatasource
+
+`dataAgents.createStagingDatasource`
+
+Creates a datasource in the staging environment of the specified DataAgent (preview). This operation creates a datasource for an existing Fabric item.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	type: 'LakehouseTables',
+	lakehouseReference: { referenceType: 'ById', itemId: 'b5e7c3a1-2d4f-4890-9a1b-3c5d7e9f0a2b', workspaceId: 'e1f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `type` | `FabricItem \| LakehouseTables` | Yes | The datasource type. Additional DatasourceType types may be added over time. |
+| `itemReference` | `object` | No | An item reference by ID object. |
+| `lakehouseReference` | `object` | No | An item reference by ID object. |
+
+<AccordionGroup>
+<Accordion title="itemReference full type">
+
+```text
+{
+  referenceType: (ById | ByVariable)& ById,
+  itemId?: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+
+<Accordion title="lakehouseReference full type">
+
+```text
+{
+  referenceType: (ById | ByVariable)& ById,
+  itemId?: string,
+  workspaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  itemReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  fabricItemType?: string | null
+} | {
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  lakehouseReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStagingDatasourceFewshot
+
+`dataAgents.createStagingDatasourceFewshot`
+
+Creates a new fewshot for a staging datasource of the specified DataAgent (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.createStagingDatasourceFewshot({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	question: 'What are the top 5 busiest pickup locations?',
+	query: 'SELECT TOP 5 pickup_location, COUNT(*) as trip_count FROM dbo.Trip GROUP BY pickup_location ORDER BY trip_count DESC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `question` | `string` | Yes | Natural language question. |
+| `query` | `string` | No | The SQL/KQL query answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The fewshot ID. |
+| `question` | `string \| null` | No | Natural language question. |
+| `query` | `string \| null` | No | The SQL/KQL query answer. |
+| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+
+<AccordionGroup>
+<Accordion title="validationStatus full type">
+
+```text
+{
+  value?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataAgents.delete`
+
+Deletes the specified DataAgent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAllStagingDatasourceFewshots
+
+`dataAgents.deleteAllStagingDatasourceFewshots`
+
+Deletes all fewshots for a staging datasource of the specified DataAgent (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.deleteAllStagingDatasourceFewshots({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStagingDatasource
+
+`dataAgents.deleteStagingDatasource`
+
+Deletes a datasource from the staging environment of the specified DataAgent (preview). Deletes the datasource from the DataAgent. The underlying Fabric item isn't deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasource({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: '70f9282b-1b64-4f08-9e4e-2ab9f0e20e01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStagingDatasourceElement
+
+`dataAgents.deleteStagingDatasourceElement`
+
+Deletes a schema element that is no longer present in the live schema from a staging datasource (preview). Use this API to remove a stale element from the saved datasource schema after it has been removed from the live datasource schema. This API does not automatically remove elements when the live schema changes, so callers can review the change and decide whether to delete the saved element themselves. An element can be deleted only when it is no longer present in the live datasource schema. If the element still exists in the live datasource schema, the request fails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceElement({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	id: 'U2NoZW1hcy9kYm8vVGFibGVzL1RyaXA=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `id` | `string` | Yes | The element identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStagingDatasourceFewshot
+
+`dataAgents.deleteStagingDatasourceFewshot`
+
+Deletes a specific staging fewshot (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceFewshot({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	fewShotId: 'c3f5e2a1-9b8d-4f7e-a6b2-1d0c8e3f9a5b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fewShotId` | `string` | Yes | The fewshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStagingDatasourceTopic
+
+`dataAgents.deleteStagingDatasourceTopic`
+
+Deletes a staging topic file (preview). Removes a topic file from the staging area.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceTopic({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	fileName: 'company-policies.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fileName` | `string` | Yes | The topic file name (e.g., "company-policies.md"). Must end with the .md extension. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadFeedbackAttachments
+
+`dataAgents.downloadFeedbackAttachments`
+
+Downloads the attachments for the specified feedback record as a ZIP file (preview, user sign-in only). The ZIP file contains the files attached to the feedback, such as a screenshot. These files can contain personal information. Downloaded attachments don't preserve Microsoft sensitivity labels or protections. To acknowledge this, set `allowDownloadWithoutSensitivityLabel` to `true` on every request. After the earlier checks described below pass, leaving it out or setting it to `false` returns `400 SensitivityLabelAcknowledgementRequired` and no attachment content. The API only returns attachments for feedback that the person who submitted it agreed to share with the creators of the Fabric data agent. Before returning any files, the API checks that the feedback record belongs to the Fabric data agent in the request. If that association can't be verified, the API returns `404 EntityNotFound`. The server chooses the file name; callers can't provide one. When the original attachments have expired, a successful download can contain only a localized `README.txt` file explaining their unavailability. Missing or unavailable feedback or attachment bundles can instead return `404 EntityNotFound`. Use the `language` parameter to choose the language of the retention notice. Query parameters must follow these rules: - `beta` must appear exactly once, set to `true`. Otherwise, the API returns a generic `404 Not Found` error. - `language` and `allowDownloadWithoutSensitivityLabel` can each appear only once, and their values can't be empty or whitespace-only. - `allowDownloadWithoutSensitivityLabel` must be a boolean value. Letter case and spaces around the value don't matter, but numbers such as `1` and `0` aren't accepted. Only `true` allows a download. Repeated, empty, or whitespace-only `language` or `allowDownloadWithoutSensitivityLabel` values, and non-boolean acknowledgement values, return `400 InvalidInput`. The API ignores query parameters that it doesn't recognize. The API checks each request in the following order. If more than one check fails, it returns the error for the first one: 1. Authentication, permissions, feature availability, and the `beta` parameter. 2. Repeated, empty, or whitespace-only query-parameter checks. 3. The `allowDownloadWithoutSensitivityLabel` value. 4. The format of the feedback ID and the `language` value. 5. Finding the feedback record, verifying ownership and consent, and retrieving its attachments. For example, assuming authentication, permissions, feature availability, `beta`, and the repeated/blank query-parameter checks pass, an invalid feedback ID without acknowledgement returns `SensitivityLabelAcknowledgementRequired`. Setting the acknowledgement to `true` makes the same request return `InvalidInput` instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.downloadFeedbackAttachments({
+	workspaceId: '00000000-0000-0000-0000-000000000001',
+	dataAgentId: '00000000-0000-0000-0000-000000000002',
+	feedbackId: 'fb_2026-07-15:001',
+	language: 'en',
+	allowDownloadWithoutSensitivityLabel: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The Fabric data agent ID. |
+| `feedbackId` | `string` | Yes | The ID of the feedback record. Use the `id` value from the Search Feedback (beta) results, exactly as returned. The maximum length is 200 characters. |
+| `language` | `string` | No | The language of the retention notice in `README.txt`. Use a BCP 47 language tag, such as `en` or `en-US`, with a maximum length of 35 characters. If omitted, the default is `en`. Invalid tags return `400 InvalidInput`. |
+| `allowDownloadWithoutSensitivityLabel` | `boolean` | Yes | Set to `true` to acknowledge that downloaded attachments don't preserve Microsoft sensitivity labels or protections. You must set it on every request. After earlier request checks pass, omission or boolean `false` returns `400 SensitivityLabelAcknowledgementRequired`. Repeated, empty, whitespace-only, or non-boolean values return `400 InvalidInput`. Letter case and surrounding spaces don't matter, but numeric values aren't accepted. The API checks acknowledgement before the feedback ID and language format, and before any OCV lookup or attachment retrieval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadPublishedDatasourceTopic
+
+`dataAgents.downloadPublishedDatasourceTopic`
+
+Downloads a published topic file by file name (preview). Returns the raw markdown content of the topic file.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.downloadPublishedDatasourceTopic({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	fileName: 'company-policies.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fileName` | `string` | Yes | The topic file name (e.g., "company-policies.md"). Must end with the .md extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadStagingDatasourceTopic
+
+`dataAgents.downloadStagingDatasourceTopic`
+
+Downloads a staging topic file by file name (preview). Returns the raw markdown content of the topic file.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.downloadStagingDatasourceTopic({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	fileName: 'company-policies.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fileName` | `string` | Yes | The topic file name (e.g., "company-policies.md"). Must end with the .md extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## formatStagingDatasourceTopic
+
+`dataAgents.formatStagingDatasourceTopic`
+
+Formats a staging topic file content (preview). Returns a formatted version of the specified topic file content. The formatted content includes proper YAML frontmatter (name, description) and structured markdown. If no frontmatter exists, name and description are auto-generated from the content. The original file is not modified — the caller must upload the returned content using the PUT endpoint to apply the formatting.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.formatStagingDatasourceTopic({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	fileName: 'company-policies.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fileName` | `string` | Yes | The topic file name (e.g., "company-policies.md"). Must end with the .md extension. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`dataAgents.get`
+
+Returns properties of the specified DataAgent.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The DataAgent properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  publishedDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`dataAgents.getDefinition`
+
+Returns the specified DataAgent public definition. When you get a DataAgent's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', dataAgentId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `format` | `string` | No | The format of the data agent public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFeedback
+
+`dataAgents.getFeedback`
+
+Gets the specified feedback record (preview, user sign-in only). Returns one feedback record for the specified Fabric data agent, including available AI context and chat history. The record can contain personal information, including comments, prompts, responses, and details about the person who submitted it. Use the `id` value from the Search Feedback (beta) results to identify the record. The API only returns feedback that the person who submitted it agreed to share with the creators of the Fabric data agent. Before returning the record, the API checks that it belongs to the Fabric data agent in the request. Missing or unavailable feedback, or feedback whose association with the data agent can't be verified, returns `404 EntityNotFound`. The API supports the `beta` query parameter. It must appear exactly once, set to `true`. Otherwise, the API returns a generic `404 Not Found` error. The API ignores query parameters that it doesn't recognize.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getFeedback({ workspaceId: '00000000-0000-0000-0000-000000000001', dataAgentId: '00000000-0000-0000-0000-000000000002', feedbackId: 'fb_2026-07-15:001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The Fabric data agent ID. |
+| `feedbackId` | `string` | Yes | The ID of the feedback record. Use the `id` value from the Search Feedback (beta) results, exactly as returned. The maximum length is 200 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The feedback record ID. This is an opaque provider identifier with a maximum length of 200 characters and is not a Fabric resource identifier. |
+| `comment` | `string \| null` | No | The free-text feedback comment. This can contain personal information. |
+| `app` | `string \| null` | No | The source application that submitted the feedback. |
+| `submittedDateTime` | `string \| null` | No | The time the feedback was submitted as an RFC 3339 timestamp. Fractional seconds can be included. The value is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `feedbackType` | `string \| null` | No | The provider-defined feedback type, such as `Smile` or `Frown`. This is not a closed set of values. |
+| `feedbackSubType` | `string \| null` | No | The provider-defined feedback subtype. |
+| `submitter` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `channel` | `string \| null` | No | The provider-defined feedback channel. |
+| `platform` | `string \| null` | No | The provider-defined feedback platform. |
+| `product` | `string \| null` | No | The provider-defined feedback product. |
+| `aiContext` | `object \| null` | No | The AI context associated with a feedback record, including the optional chat history. This object and each of its properties are optional and can contain sensitive content. |
+| `hasAttachments` | `boolean \| null` | No | Indicates whether an attachment bundle is available for the feedback record. |
+
+<AccordionGroup>
+<Accordion title="submitter full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aiContext full type">
+
+```text
+{
+  prompt?: string | null,
+  responseMessage?: string | null,
+  chatHistory?: {
+    user?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublishedDatasource
+
+`dataAgents.getPublishedDatasource`
+
+Returns metadata for a specific published datasource of the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getPublishedDatasource({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: '70f9282b-1b64-4f08-9e4e-2ab9f0e20e01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  itemReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  fabricItemType?: string | null
+} | {
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  lakehouseReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPublishedDatasourceFewshot
+
+`dataAgents.getPublishedDatasourceFewshot`
+
+Returns a specific published fewshot by ID (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getPublishedDatasourceFewshot({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	fewShotId: 'c3f5e2a1-9b8d-4f7e-a6b2-1d0c8e3f9a5b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fewShotId` | `string` | Yes | The fewshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The fewshot ID. |
+| `question` | `string \| null` | No | Natural language question. |
+| `query` | `string \| null` | No | The SQL/KQL query answer. |
+| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+
+<AccordionGroup>
+<Accordion title="validationStatus full type">
+
+```text
+{
+  value?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublishedSettings
+
+`dataAgents.getPublishedSettings`
+
+Returns the published settings for the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getPublishedSettings({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiInstructions` | `string \| null` | No | Custom AI system prompt for the DataAgent. |
+
+
+
+---
+
+## getStagingDatasource
+
+`dataAgents.getStagingDatasource`
+
+Returns metadata for a specific staging datasource of the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getStagingDatasource({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: '70f9282b-1b64-4f08-9e4e-2ab9f0e20e01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  itemReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  fabricItemType?: string | null
+} | {
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  lakehouseReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStagingDatasourceFewshot
+
+`dataAgents.getStagingDatasourceFewshot`
+
+Returns a specific staging fewshot by ID (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getStagingDatasourceFewshot({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	fewShotId: 'c3f5e2a1-9b8d-4f7e-a6b2-1d0c8e3f9a5b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fewShotId` | `string` | Yes | The fewshot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The fewshot ID. |
+| `question` | `string \| null` | No | Natural language question. |
+| `query` | `string \| null` | No | The SQL/KQL query answer. |
+| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+
+<AccordionGroup>
+<Accordion title="validationStatus full type">
+
+```text
+{
+  value?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStagingSettings
+
+`dataAgents.getStagingSettings`
+
+Returns the staging (draft) settings for the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.getStagingSettings({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiInstructions` | `string \| null` | No | Custom AI system prompt for the DataAgent. |
+
+
+
+---
+
+## list
+
+`dataAgents.list`
+
+Returns a list of DataAgents from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of data agents. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    publishedDescription?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedDatasourceElements
+
+`dataAgents.listPublishedDatasourceElements`
+
+Returns schema elements at a level of the schema tree for a published datasource (preview). Elements represent the schema tree of a datasource (schemas, tables, columns). Navigate level-by-level using the `rootId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listPublishedDatasourceElements({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `rootId` | `string` | No | The identifier of a parent element. Omit to get the root level. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of schema elements. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  isSelected?: boolean | null,
+  displayName?: string | null,
+  type?: string | null,
+  dataType?: string | null,
+  description?: string | null,
+  hasSubElements?: boolean | null,
+  state?: string | null,
+  indexState?: string | null,
+  lastSyncDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedDatasourceFewshots
+
+`dataAgents.listPublishedDatasourceFewshots`
+
+Returns a list of published fewshots for a datasource of the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listPublishedDatasourceFewshots({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of fewshots. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  question?: string | null,
+  query?: string | null,
+  validationStatus?: {
+    value?: string | null,
+    reason?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedDatasources
+
+`dataAgents.listPublishedDatasources`
+
+Returns a list of published datasources for the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listPublishedDatasources({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of datasources. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    instructions?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    description?: string | null,
+    itemReference?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    fabricItemType?: string | null
+  } | {
+    id?: string | null,
+    instructions?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    description?: string | null,
+    lakehouseReference?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedDatasourceTopics
+
+`dataAgents.listPublishedDatasourceTopics`
+
+Returns a list of published topics for a datasource of the specified DataAgent (preview). Returns a paginated list of topic file names for the specified datasource. To retrieve the content of a specific topic, use the download endpoint with the `fileName`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listPublishedDatasourceTopics({ workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf', dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715', datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of topics. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  fileName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStagingDatasourceElements
+
+`dataAgents.listStagingDatasourceElements`
+
+Returns schema elements at a level of the schema tree for a staging datasource (preview). Elements represent the schema tree of a datasource (schemas, tables, columns). Navigate level-by-level using the `rootId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listStagingDatasourceElements({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `rootId` | `string` | No | The identifier of a parent element. Omit to get the root level. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of schema elements. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  isSelected?: boolean | null,
+  displayName?: string | null,
+  type?: string | null,
+  dataType?: string | null,
+  description?: string | null,
+  hasSubElements?: boolean | null,
+  state?: string | null,
+  indexState?: string | null,
+  lastSyncDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStagingDatasourceFewshots
+
+`dataAgents.listStagingDatasourceFewshots`
+
+Returns a list of staging fewshots for a datasource of the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listStagingDatasourceFewshots({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of fewshots. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  question?: string | null,
+  query?: string | null,
+  validationStatus?: {
+    value?: string | null,
+    reason?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStagingDatasources
+
+`dataAgents.listStagingDatasources`
+
+Returns a list of staging datasources for the specified DataAgent (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listStagingDatasources({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of datasources. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    instructions?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    description?: string | null,
+    itemReference?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null,
+    fabricItemType?: string | null
+  } | {
+    id?: string | null,
+    instructions?: string | null,
+    type?: string & string | null,
+    displayName?: string | null,
+    description?: string | null,
+    lakehouseReference?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStagingDatasourceTopics
+
+`dataAgents.listStagingDatasourceTopics`
+
+Returns a list of staging topics for a datasource of the specified DataAgent (preview). Returns a paginated list of topic file names for the specified datasource. To retrieve the content of a specific topic, use the download endpoint with the `fileName`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.listStagingDatasourceTopics({ workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf', dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715', datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of topics. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  fileName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`dataAgents.publish`
+
+Publishes the staging configuration of the specified DataAgent (preview). Promotes the current staging state to the published environment, making it live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.publish({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', publishedDescription: 'Production release v2 with improved instructions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `publishedDescription` | `string` | No | A description shown when the agent appears in other experiences. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publishedDescription` | `string \| null` | No | The publish description. |
+
+
+
+---
+
+## resetStaging
+
+`dataAgents.resetStaging`
+
+Reverts the staging environment of the specified DataAgent to the published state (preview). Discards all unpublished changes in the staging environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.resetStaging({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## searchFeedback
+
+`dataAgents.searchFeedback`
+
+Searches feedback for the specified Fabric data agent (preview, user sign-in only). Returns a filtered, sorted, and paginated list of Microsoft One Customer Voice (OCV) feedback for the specified Fabric data agent. Feedback can contain personal information, including comments, prompts, responses, and details about the person who submitted it. The API only returns feedback that the person who submitted it agreed to share with the creators of the Fabric data agent. Results are filtered first, then sorted and divided into pages. For the first page, you can provide a request body to filter and sort the feedback, and use `pageSize` to choose the page size. To get the next page, send a POST request to the returned `continuationUri` without a request body or `pageSize`. The API reuses the original query and page size. The API supports the `beta`, `pageSize`, and `continuationToken` query parameters. The `beta` parameter must appear exactly once, set to `true`. Otherwise, the API returns a generic `404 Not Found` error. Repeated, empty, or whitespace-only `pageSize` or `continuationToken` values return `400 InvalidInput`. The API ignores query parameters that it doesn't recognize.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.searchFeedback({
+	workspaceId: '00000000-0000-0000-0000-000000000001',
+	dataAgentId: '00000000-0000-0000-0000-000000000002',
+	pageSize: 50,
+	search: 'incorrect result',
+	startSubmittedDateTime: '2026-07-01T00:00:00-04:00',
+	endSubmittedDateTime: '2026-08-01T00:00:00Z',
+	filter: {
+		channels: ['Fabric'],
+		products: ['DataAgent'],
+		platforms: ['Web'],
+		feedbackTypes: ['Frown'],
+	},
+	sortBy: 'SubmittedDateTime',
+	sortOrder: 'Descending',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The Fabric data agent ID. |
+| `pageSize` | `number` | No | The maximum number of feedback records to return for the initial request. The value must be an integer from 1 through 9,999. The default is 50 only when this parameter is omitted. Malformed, overflowing, repeated, or empty values return `InvalidInput`. Large values can increase latency and the risk of throttling. Omit this parameter when using a continuation token. |
+| `continuationToken` | `string` | No | A token returned by the preceding page to retrieve the next page of results. Use it exactly as returned, without interpreting or changing it. The token is valid for 24 hours and can be used only with the same tenant, signed-in user, workspace, Fabric data agent, and resolved MetaOS title identifier. Changing that title invalidates outstanding tokens; republishing with the same title does not itself invalidate them. When using the token, don't send a request body or page size. The API reuses the original query and page size. |
+| `search` | `string` | No | An optional free-text search term with a maximum length of 200 characters. Control characters, including newlines and tabs, return `InvalidInput`. The provider searches the feedback comment, feedback ID, submitter email, and submitter user ID. Matching, tokenization, and case behavior are provider-defined. |
+| `startSubmittedDateTime` | `string` | No | The inclusive lower bound for the feedback submission time. Provide an RFC 3339 timestamp with `Z` or a numeric UTC offset, for example, `2026-07-01T00:00:00-04:00`. |
+| `endSubmittedDateTime` | `string` | No | The inclusive upper bound for the feedback submission time. Provide an RFC 3339 timestamp with `Z` or a numeric UTC offset, for example, `2026-08-01T00:00:00Z`. |
+| `filter` | `object` | No | A typed allowlist of feedback filters. Values within a single property are combined with a logical OR, and different properties are combined with a logical AND. Unknown properties and control characters in filter values return `InvalidInput`. |
+| `sortBy` | `SubmittedDateTime` | No | The property used to sort feedback. Additional FeedbackSortBy types may be added over time. |
+| `sortOrder` | `Ascending \| Descending` | No | The sort order applied to feedback results. Additional FeedbackSortOrder types may be added over time. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  channels?: string[],
+  products?: string[],
+  platforms?: string[],
+  feedbackTypes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | The list of feedback summaries in the current page. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  comment?: string | null,
+  app?: string | null,
+  submittedDateTime?: string | null,
+  feedbackType?: string | null,
+  feedbackSubType?: string | null,
+  submitter?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  channel?: string | null,
+  platform?: string | null,
+  product?: string | null,
+  aiContext?: {
+    prompt?: string | null,
+    responseMessage?: string | null
+  } | null,
+  hasAttachments?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataAgents.update`
+
+Updates the properties of the specified DataAgent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'DataAgent\'s New name',
+	description: 'DataAgent\'s New description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `displayName` | `string` | No | The DataAgent display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The DataAgent description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | The DataAgent properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  publishedDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`dataAgents.updateDefinition`
+
+Overrides the definition for the specified DataAgent. Updating the DataAgent's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'DataAgentV1.json', payload: 'ew0KICAiZXhlY3V0YW..OWRmNDhhY2ZmZTgifQ==', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | DataAgent public definition object. Refer to this article for more details on the structure of the DataAgent definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStagingDatasource
+
+`dataAgents.updateStagingDatasource`
+
+Updates metadata for a specific staging datasource of the specified DataAgent (preview). Only provided fields are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.updateStagingDatasource({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: '70f9282b-1b64-4f08-9e4e-2ab9f0e20e01',
+	instructions: 'Use this for document retrieval queries.',
+	description: 'Sales data warehouse with order and customer information.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `instructions` | `string` | No | Custom AI instructions specific to this datasource. |
+| `description` | `string` | No | The description of the datasource. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  itemReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null,
+  fabricItemType?: string | null
+} | {
+  id?: string | null,
+  instructions?: string | null,
+  type?: string & string | null,
+  displayName?: string | null,
+  description?: string | null,
+  lakehouseReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStagingDatasourceElement
+
+`dataAgents.updateStagingDatasourceElement`
+
+Updates a specific schema element for a staging datasource (preview). Select/deselect an element or set a custom description. Only provided fields are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.updateStagingDatasourceElement({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	isSelected: true,
+	id: 'U2NoZW1hcy9kYm8vVGFibGVzL1RyaXA=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `id` | `string` | Yes | The element identifier. |
+| `isSelected` | `boolean` | No | Select or deselect the element. When deselected, the element configuration is preserved and restored when re-selected. |
+| `description` | `string` | No | Set a custom description for the element. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The element identifier. Use as rootId to drill deeper into the schema tree. |
+| `isSelected` | `boolean \| null` | No | Whether this element is selected for use by the DataAgent. |
+| `displayName` | `string \| null` | No | Human-readable name of the element. |
+| `type` | `string \| null` | No | The public type of a datasource schema element. Additional ElementType types may be added over time. |
+| `dataType` | `string \| null` | No | Data type for columns (e.g., int, string). Present only for column elements. |
+| `description` | `string \| null` | No | User-set description of the element. |
+| `hasSubElements` | `boolean \| null` | No | Whether this element has children to drill into. |
+| `state` | `string \| null` | No | Indicates the current availability of the element in the datasource schema. Additional ElementState types may be added over time. |
+| `indexState` | `string \| null` | No | Index state for lakehouse file directories. Additional IndexState types may be added over time. |
+| `lastSyncDateTime` | `string \| null` | No | The last time this element was synchronized from the datasource schema, as an ISO 8601 timestamp (e.g., 2025-06-15T10:30:00Z). |
+
+
+
+---
+
+## updateStagingDatasourceFewshot
+
+`dataAgents.updateStagingDatasourceFewshot`
+
+Updates a specific staging fewshot (preview). Only provided fields are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.updateStagingDatasourceFewshot({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	datasourceId: 'c1c6d12f-8d2a-4d5b-9ca1-8bb7b42d4a30',
+	fewShotId: 'c3f5e2a1-9b8d-4f7e-a6b2-1d0c8e3f9a5b',
+	query: 'SELECT COUNT(*) FROM dbo.Trip WHERE MONTH(start_date) = 1 AND YEAR(start_date) = 2024',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fewShotId` | `string` | Yes | The fewshot ID. |
+| `question` | `string` | No | Natural language question. |
+| `query` | `string` | No | The SQL/KQL query answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The fewshot ID. |
+| `question` | `string \| null` | No | Natural language question. |
+| `query` | `string \| null` | No | The SQL/KQL query answer. |
+| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+
+<AccordionGroup>
+<Accordion title="validationStatus full type">
+
+```text
+{
+  value?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStagingSettings
+
+`dataAgents.updateStagingSettings`
+
+Updates the staging settings for the specified DataAgent (preview). Only provided fields are updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.updateStagingSettings({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', dataAgentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', aiInstructions: 'Always respond in Spanish.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `aiInstructions` | `string` | No | Custom AI system prompt for the DataAgent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiInstructions` | `string \| null` | No | Custom AI system prompt for the DataAgent. |
+
+
+
+---
+
+## uploadStagingDatasourceTopic
+
+`dataAgents.uploadStagingDatasourceTopic`
+
+Uploads a staging topic file (preview). Creates or replaces a topic file in the staging area. The file content must be markdown format. If a file with the same name already exists, it is replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.uploadStagingDatasourceTopic({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-28571bfff4cf',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	datasourceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	fileName: 'company-policies.md',
+	content: '# Company Policies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `datasourceId` | `string` | Yes | The datasource ID. |
+| `fileName` | `string` | Yes | The topic file name (e.g., "company-policies.md"). Must end with the .md extension. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `content` | `string` | Yes | The text/markdown body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,2510 @@
+---
+title: "Microsoft Fabric API: Environments"
+sidebarTitle: "Environments"
+description: "Microsoft Fabric API reference for Environments: 29 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelPublish
+
+`environments.cancelPublish`
+
+Trigger an environment publish cancellation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.cancelPublish({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publishDetails` | `object \| null` | No | Details of publish operation. |
+
+<AccordionGroup>
+<Accordion title="publishDetails full type">
+
+```text
+{
+  state?: string | null,
+  targetVersion?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  componentPublishInfo?: {
+    sparkLibraries?: {
+      state?: string | null
+    } | null,
+    sparkSettings?: {
+      state?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Creates an environment in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Environment_1', description: 'An environment description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The environment display name. |
+| `description` | `string` | No | The environment description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the environment is created with the workspace as its folder. |
+| `definition` | `object` | No | Environment public definition object. Refer to this article for more details on the structure of the Environment definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    publishDetails?: {
+      state?: string | null,
+      targetVersion?: string | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      componentPublishInfo?: {
+        sparkLibraries?: {
+          state?: string | null
+        } | null,
+        sparkSettings?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomLivePoolSchedule
+
+`environments.createCustomLivePoolSchedule`
+
+Creates a custom live pool schedule for the specified environment. Creates a recurring schedule that warms the environment's custom Spark live pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.createCustomLivePoolSchedule({
+	workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444',
+	environmentId: 'bbbbbbbb-5555-6666-7777-888888888888',
+	enabled: true,
+	configuration: {
+		type: 'Cron',
+		startDateTime: '2026-10-01T00:00:00Z',
+		endDateTime: '2027-10-01T00:00:00Z',
+		localTimeZoneId: 'Central Standard Time',
+		interval: 1440,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval?: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[],
+  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence?: number,
+  occurrence?: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth?: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex?: First | Second | Third | Fourth | Fifth,
+    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes the specified environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', environmentId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCustomLivePoolSchedule
+
+`environments.deleteCustomLivePoolSchedule`
+
+Deletes the specified custom live pool schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.deleteCustomLivePoolSchedule({ workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444', environmentId: 'bbbbbbbb-5555-6666-7777-888888888888', scheduleId: 'dddddddd-1234-5678-9abc-def000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+| `scheduleId` | `string` | Yes | The environment schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteStagingCustomLibrary
+
+`environments.deleteStagingCustomLibrary`
+
+Delete a custom library from environment. It supports deleting one file at a time. The supported file formats are .jar, .py, .whl, and .tar.gz.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.deleteStagingCustomLibrary({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', libraryName: 'samplelibrary.jar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `libraryName` | `string` | Yes | The library name to be deleted. The library name needs to include its extension if it is a custom library, for example `samplefile.jar`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportPublishedExternalLibraries
+
+`environments.exportPublishedExternalLibraries`
+
+Export a set of external libraries published in the environment in `YML` format.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.exportPublishedExternalLibraries({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportStagingExternalLibraries
+
+`environments.exportStagingExternalLibraries`
+
+Export a set of external libraries saved in the environment in YML format.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.exportStagingExternalLibraries({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Returns properties of the specified environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | Environment properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  publishDetails?: {
+    state?: string | null,
+    targetVersion?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    componentPublishInfo?: {
+      sparkLibraries?: {
+        state?: string | null
+      } | null,
+      sparkSettings?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomLivePoolSchedule
+
+`environments.getCustomLivePoolSchedule`
+
+Gets the specified custom live pool schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getCustomLivePoolSchedule({ workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444', environmentId: 'bbbbbbbb-5555-6666-7777-888888888888', scheduleId: 'dddddddd-1234-5678-9abc-def000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+| `scheduleId` | `string` | Yes | The environment schedule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`environments.getDefinition`
+
+Returns the specified environment public definition. When you get a environment's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getDefinition({ workspaceId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765', environmentId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `format` | `string` | No | The format of the environment public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPoolActivation
+
+`environments.getPoolActivation`
+
+Gets properties of the specified pool activation. Returns detailed properties of a single pool activation, including Spark configuration and resource breakdown diagnostics.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getPoolActivation({ workspaceId: '11111111-2222-3333-4444-555555555555', environmentId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', activationId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `environmentId` | `string` | Yes | The environment identifier. |
+| `activationId` | `string` | Yes | The pool activation identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxClustersToHydrate` | `number \| null` | No | Maximum number of clusters to pre-hydrate during each activation cycle. Minimum: 1. The maximum allowed value is determined by the capacity size and is exposed on the instance pool settings as `InstancePool.maxClustersToHydrateLimit`. |
+| `clusterIdleTimeout` | `string \| null` | No | Idle-time threshold after which a hydrated cluster is released, using the ISO 8601 duration format. Minimum: PT20M. Maximum: PT24H. |
+| `customLivePoolLifespan` | `string \| null` | No | Maximum lifetime of a live pool activation, using the ISO 8601 duration format. The live pool job runs for this duration and then terminates. Minimum: PT30M. Maximum: PT24H. |
+| `poolName` | `string \| null` | No | The pool display name. |
+| `sparkConfiguration` | `object \| null` | No | The Spark configuration for a pool activation. |
+| `resourceStatusSummary` | `object \| null` | No | The summary of custom live pool activation resources grouped by user-facing lifecycle status. |
+
+<AccordionGroup>
+<Accordion title="sparkConfiguration full type">
+
+```text
+{
+  driverMemory?: string | null,
+  driverCores?: number | null,
+  executorMemory?: string | null,
+  executorCores?: number | null,
+  numExecutors?: number | null,
+  isDynamicAllocationEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceStatusSummary full type">
+
+```text
+{
+  starting?: number | null,
+  ready?: number | null,
+  acquired?: number | null,
+  stopping?: number | null,
+  deactivated?: number | null,
+  expired?: number | null,
+  cancelled?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublishedSparkCompute
+
+`environments.getPublishedSparkCompute`
+
+Get environment spark compute. When calling this API - callers must set the query parameter `beta` to the value `false`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getPublishedSparkCompute({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '707cfd07-cbf1-41da-aad7-dd157ddb8c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instancePool` | `object \| null` | No | The instance pool. |
+| `driverCores` | `number \| null` | No | Spark driver core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `driverMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `executorCores` | `number \| null` | No | Spark executor core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `executorMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `dynamicExecutorAllocation` | `object \| null` | No | Dynamic executor allocation proerties. |
+| `sparkProperties` | `object[] \| null` | No | Spark properties. |
+| `runtimeVersion` | `string \| null` | No | Runtime version, find the supported fabric runtimes. For example: 1.3 |
+| `customLivePoolSupport` | `string \| null` | No | Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. |
+| `customLivePoolSettings` | `object \| null` | No | Live pool hydration settings on the environment's spark compute. |
+
+<AccordionGroup>
+<Accordion title="instancePool full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  id?: string | null,
+  maxClustersToHydrateLimit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dynamicExecutorAllocation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minExecutors?: number | null,
+  maxExecutors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sparkProperties full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customLivePoolSettings full type">
+
+```text
+{
+  maxClustersToHydrate?: number | null,
+  clusterIdleTimeout?: string | null,
+  customLivePoolLifespan?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStagingPublishLog
+
+`environments.getStagingPublishLog`
+
+Get environment publish log. Downloads the driver stdout log as UTF-8 plain text for the latest environment publish run — whether it succeeded or failed. The log is only available when the latest publish operation executed a Spark job and that job has completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getStagingPublishLog({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', environmentId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStagingSparkCompute
+
+`environments.getStagingSparkCompute`
+
+Get environment staging spark compute. When calling this API - callers must set the query parameter `beta` to the value `false`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.getStagingSparkCompute({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '707cfd07-cbf1-41da-aad7-dd157ddb8c11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instancePool` | `object \| null` | No | The instance pool. |
+| `driverCores` | `number \| null` | No | Spark driver core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `driverMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `executorCores` | `number \| null` | No | Spark executor core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `executorMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `dynamicExecutorAllocation` | `object \| null` | No | Dynamic executor allocation proerties. |
+| `sparkProperties` | `object[] \| null` | No | Spark properties. |
+| `runtimeVersion` | `string \| null` | No | Runtime version, find the supported fabric runtimes. For example: 1.3 |
+| `customLivePoolSupport` | `string \| null` | No | Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. |
+| `customLivePoolSettings` | `object \| null` | No | Live pool hydration settings on the environment's spark compute. |
+
+<AccordionGroup>
+<Accordion title="instancePool full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  id?: string | null,
+  maxClustersToHydrateLimit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dynamicExecutorAllocation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minExecutors?: number | null,
+  maxExecutors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sparkProperties full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customLivePoolSettings full type">
+
+```text
+{
+  maxClustersToHydrate?: number | null,
+  clusterIdleTimeout?: string | null,
+  customLivePoolLifespan?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importStagingExternalLibraries
+
+`environments.importStagingExternalLibraries`
+
+Upload spark external libraries as an `environment.yml` file into environment. It overrides the list of existing external libraries in environment. This API allows file upload at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.importStagingExternalLibraries({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	file: { base64: 'ZGVwZW5kZW5jaWVzOgogIC0gbWF0cGxvdGxpYj09MC4xMC4xCiAgLSBzY2lweT09MC4wLjEKICAtIHBpcDoKICAgICAgLSBmdXp6eXd1enp5PT0wLjE4LjAKICAgICAgLSBudW1weT09MC4xLjI4Cg==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `file` | `string \| object \| custom` | Yes | The file to send. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Returns a list of environments from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of environments. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    publishDetails?: {
+      state?: string | null,
+      targetVersion?: string | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      componentPublishInfo?: {
+        sparkLibraries?: {
+          state?: string | null
+        } | null,
+        sparkSettings?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomLivePoolSchedules
+
+`environments.listCustomLivePoolSchedules`
+
+Lists custom live pool schedules for the specified environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.listCustomLivePoolSchedules({ workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444', environmentId: 'bbbbbbbb-5555-6666-7777-888888888888' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of custom live pool schedules for an environment. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPoolActivations
+
+`environments.listPoolActivations`
+
+Lists pool activations for the specified environment. Returns pool activation history for a custom live pool associated with the specified environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.listPoolActivations({ workspaceId: '11111111-2222-3333-4444-555555555555', environmentId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `environmentId` | `string` | Yes | The environment identifier. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `pageSize` | `number` | No | The requested number of items per page. The server may return fewer items. If unspecified or exceeds the server maximum, the server uses its configured default. |
+| `filter` | `string` | No | An expression that filters the collection. Supported filter: `state eq '<state>'`. Supported values for `<state>`: `NotStarted`, `InProgress`, `Succeeded`, `Failed`, `Cancelled`, `Unknown`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of pool activations. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  maxClustersToHydrate?: number | null,
+  clusterIdleTimeout?: string | null,
+  customLivePoolLifespan?: string | null,
+  jobInstanceId?: string | null,
+  name?: string | null,
+  capacityId?: string | null,
+  state?: string | null,
+  scheduledStartDateTime?: string | null,
+  startDateTime?: string | null,
+  scheduledEndDateTime?: string | null,
+  endDateTime?: string | null,
+  isRecurring?: boolean | null,
+  cancellationReason?: string | null,
+  jobType?: string | null,
+  runtimeVersion?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublishedLibraries
+
+`environments.listPublishedLibraries`
+
+Get environment published libraries. When calling this API - callers must set the query parameter `beta` to the value `false` (`preview` query parameter has been replaced by `beta`. For backward compatibility, `preview` is still supported and behaves the same as `beta`) This API supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.listPublishedLibraries({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `continuationToken` | `string` | No | Token to retrieve the next page of results, if available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `libraries` | `object[] \| null` | No | All custom and external libraries (.py, .whl, .jar, .tar.gz and external). |
+
+<AccordionGroup>
+<Accordion title="libraries full type">
+
+```text
+(
+  {
+    libraryType?: string & string | null,
+    name?: string | null
+  } | {
+    libraryType?: string & string | null,
+    name?: string | null,
+    version?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStagingLibraries
+
+`environments.listStagingLibraries`
+
+Get a list of libraries staged into environment. When calling this API - callers must set the query parameter `beta` to the value `false` This API supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.environments.listStagingLibraries({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `continuationToken` | `string` | No | Token to retrieve the next page of results, if available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `libraries` | `object[] \| null` | No | All custom and external libraries (.py, .whl, .jar, .tar.gz and external). |
+
+<AccordionGroup>
+<Accordion title="libraries full type">
+
+```text
+(
+  {
+    libraryType?: string & string | null,
+    name?: string | null
+  } | {
+    libraryType?: string & string | null,
+    name?: string | null,
+    version?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`environments.publish`
+
+Trigger an environment publish operation. When calling this API - callers must set the query parameter `beta` to the value `false` This API supports long running operations (LRO).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.publish({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  publishDetails?: {
+    state?: string | null,
+    targetVersion?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    componentPublishInfo?: {
+      sparkLibraries?: {
+        state?: string | null
+      } | null,
+      sparkSettings?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeStagingExternalLibrary
+
+`environments.removeStagingExternalLibrary`
+
+Delete a spark external library from an environment. This API allows one library deletion at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.removeStagingExternalLibrary({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	name: 'fuzzywuzzy',
+	version: '0.0.1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `name` | `string` | Yes | The name of library. |
+| `version` | `string` | Yes | The version of external library. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+
+## runOnDemandCustomLivePool
+
+`environments.runOnDemandCustomLivePool`
+
+Runs an on-demand custom live pool job instance. Provisions and warms the environment's custom Spark live pool from its currently published Spark settings and libraries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.runOnDemandCustomLivePool({ workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444', environmentId: 'bbbbbbbb-5555-6666-7777-888888888888' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`environments.update`
+
+Updates the properties of the specified environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	environmentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Environment_New_Name',
+	description: 'A new description for environment.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `displayName` | `string` | No | The environment display name. |
+| `description` | `string` | No | The environment description. Maximum length is 256 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The item ID. |
+| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
+| `displayName` | `string \| null` | No | The item display name. |
+| `description` | `string \| null` | No | The item description. |
+| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
+| `workspaceId` | `string \| null` | No | The workspace ID. |
+| `folderId` | `string \| null` | No | The folder ID. |
+| `tags` | `object[] \| null` | No | List of applied tags. |
+| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+| `properties` | `object \| null` | No | Environment properties. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultIdentity full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sensitivityLabel full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  publishDetails?: {
+    state?: string | null,
+    targetVersion?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    componentPublishInfo?: {
+      sparkLibraries?: {
+        state?: string | null
+      } | null,
+      sparkSettings?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomLivePoolSchedule
+
+`environments.updateCustomLivePoolSchedule`
+
+Updates the specified custom live pool schedule. Updates whether the schedule is enabled or changes its recurrence. Repeating the same request produces the same resulting state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.updateCustomLivePoolSchedule({
+	workspaceId: 'aaaaaaaa-1111-2222-3333-444444444444',
+	environmentId: 'bbbbbbbb-5555-6666-7777-888888888888',
+	scheduleId: 'dddddddd-1234-5678-9abc-def000000000',
+	enabled: false,
+	configuration: {
+		type: 'Cron',
+		startDateTime: '2026-10-01T00:00:00Z',
+		endDateTime: '2027-10-01T00:00:00Z',
+		localTimeZoneId: 'Central Standard Time',
+		interval: 720,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment item ID. |
+| `scheduleId` | `string` | Yes | The environment schedule ID. |
+| `enabled` | `boolean` | Yes | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `configuration` | `object` | Yes | Item schedule plan detail settings. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type: (Cron | Daily | Weekly | Monthly)& Cron,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  interval?: number
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Daily,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Weekly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  times?: string[],
+  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+} | {
+  type: (Cron | Daily | Weekly | Monthly)& Monthly,
+  startDateTime: string,
+  endDateTime: string,
+  localTimeZoneId: string,
+  recurrence?: number,
+  occurrence?: {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
+    dayOfMonth?: number
+  } | {
+    occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
+    weekIndex?: First | Second | Third | Fourth | Fifth,
+    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+  },
+  times?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID. |
+| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
+| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
+| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
+| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  interval?: number | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  times?: string[] | null,
+  weekdays?: string[] | null
+} | {
+  type?: string & string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  localTimeZoneId?: string | null,
+  recurrence?: number | null,
+  occurrence?: {
+    occurrenceType?: string & string | null,
+    dayOfMonth?: number | null
+  } | {
+    occurrenceType?: string & string | null,
+    weekIndex?: string | null,
+    weekday?: string | null
+  } | null,
+  times?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  userDetails?: {
+    userPrincipalName?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalDetails?: {
+    aadAppId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  groupDetails?: {
+    groupType?: string | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive) | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  type?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`environments.updateDefinition`
+
+Overrides the definition for the specified environment. Updating the environment's definition, does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.environments.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	environmentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		parts: [{ path: 'Libraries/CustomLibraries/samplelibrary.jar', payload: 'eyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: 'Libraries/CustomLibraries/samplepython.py', payload: 'FyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: 'Libraries/CustomLibraries/samplewheel-0.18.0-py2.py3-none-any.whl', payload: 'LyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: 'Libraries/CustomLibraries/sampleR.tar.gz', payload: 'ZyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: 'Libraries/PublicLibraries/environment.yml', payload: 'IyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: 'Setting/Sparkcompute.yml', payload: 'GyJuYmZvcm1hdCI6N..', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `updateMetadata` | `boolean` | No | When set to true and the .platform file is provided as part of the definition, the item's metadata is updated using the metadata in the .platform file |
+| `definition` | `object` | Yes | Environment public definition object. Refer to this article for more details on the structure of the Environment definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStagingSparkCompute
+
+`environments.updateStagingSparkCompute`
+
+Update environment staging spark compute. If you want to delete a spark property, set its value as null. When calling this API - callers must set the query parameter `beta` to the value `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.updateStagingSparkCompute({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	environmentId: '707cfd07-cbf1-41da-aad7-dd157ddb8c11',
+	instancePool: { name: 'MyWorkspacePool', type: 'Workspace' },
+	driverCores: 4,
+	driverMemory: '56g',
+	executorCores: 4,
+	executorMemory: '56g',
+	dynamicExecutorAllocation: { enabled: false, minExecutors: 1, maxExecutors: 1 },
+	sparkProperties: [{ key: 'spark.acls.enable', value: 'false' }, { key: 'spark.admin.acls', value: null }],
+	runtimeVersion: '1.2',
+	customLivePoolSupport: 'Enabled',
+	customLivePoolSettings: { maxClustersToHydrate: 4, clusterIdleTimeout: 'PT20M', customLivePoolLifespan: 'PT1H' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `instancePool` | `object` | No | The instance pool. |
+| `driverCores` | `number` | No | Spark driver core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `driverMemory` | `28g \| 56g \| 112g \| 224g \| 400g` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `executorCores` | `number` | No | Spark executor core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `executorMemory` | `28g \| 56g \| 112g \| 224g \| 400g` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `dynamicExecutorAllocation` | `object` | No | Dynamic executor allocation proerties. |
+| `sparkProperties` | `object[]` | No | Spark properties. |
+| `runtimeVersion` | `string` | No | Runtime version, find the supported fabric runtimes. For example: 1.3 |
+| `customLivePoolSupport` | `Enabled \| Disabled` | No | Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. |
+| `customLivePoolSettings` | `object` | No | Live pool hydration settings on the environment's spark compute. |
+
+<AccordionGroup>
+<Accordion title="instancePool full type">
+
+```text
+{
+  name?: string,
+  type?: Workspace | Capacity,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="dynamicExecutorAllocation full type">
+
+```text
+{
+  enabled: boolean,
+  minExecutors: number,
+  maxExecutors: number
+}
+```
+</Accordion>
+
+<Accordion title="sparkProperties full type">
+
+```text
+{
+  key?: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customLivePoolSettings full type">
+
+```text
+{
+  maxClustersToHydrate?: number,
+  clusterIdleTimeout?: string,
+  customLivePoolLifespan?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instancePool` | `object \| null` | No | The instance pool. |
+| `driverCores` | `number \| null` | No | Spark driver core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `driverMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `executorCores` | `number \| null` | No | Spark executor core. Must be one of the following values: 4, 8, 16, 32, 64. |
+| `executorMemory` | `string \| null` | No | Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. |
+| `dynamicExecutorAllocation` | `object \| null` | No | Dynamic executor allocation proerties. |
+| `sparkProperties` | `object[] \| null` | No | Spark properties. |
+| `runtimeVersion` | `string \| null` | No | Runtime version, find the supported fabric runtimes. For example: 1.3 |
+| `customLivePoolSupport` | `string \| null` | No | Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. |
+| `customLivePoolSettings` | `object \| null` | No | Live pool hydration settings on the environment's spark compute. |
+
+<AccordionGroup>
+<Accordion title="instancePool full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  id?: string | null,
+  maxClustersToHydrateLimit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dynamicExecutorAllocation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  minExecutors?: number | null,
+  maxExecutors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sparkProperties full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customLivePoolSettings full type">
+
+```text
+{
+  maxClustersToHydrate?: number | null,
+  clusterIdleTimeout?: string | null,
+  customLivePoolLifespan?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadStagingCustomLibrary
+
+`environments.uploadStagingCustomLibrary`
+
+Upload spark library into environment. This API allows one file upload at a time. The supported file formats are .jar, .py, .whl, and .tar.gz.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.environments.uploadStagingCustomLibrary({
+	workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48',
+	environmentId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87',
+	libraryName: 'samplelibrary.jar',
+	file: { base64: 'UEsDBAoAAAAAAAAAIQAAAAAAAAAAAAAAAAAJAAAATUVUQS1JTkYv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `environmentId` | `string` | Yes | The environment ID. |
+| `libraryName` | `string` | Yes | The library name to be uploaded. The library name needs to include its extension, for example `samplefile.jar`. |
+| `file` | `string \| object \| custom` | Yes | The file to send. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+
+
+
+---
+

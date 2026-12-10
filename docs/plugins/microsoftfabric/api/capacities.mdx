@@ -1,0 +1,157 @@
+---
+title: "Microsoft Fabric API: Capacities"
+sidebarTitle: "Capacities"
+description: "Microsoft Fabric API reference for Capacities: 4 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`capacities.get`
+
+Returns specified capacity information.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.get({ capacityId: '96f3f0ff-4fe2-4712-b61b-05a456ba9357' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The capacity ID. |
+| `displayName` | `string \| null` | No | The capacity display name. |
+| `sku` | `string \| null` | No | The capacity SKU. |
+| `region` | `string \| null` | No | The Azure region where the capacity was provisioned. |
+| `state` | `string \| null` | No | A Capacity state. Additional capacity states may be added over time. |
+| `azureResourceId` | `string \| null` | No | The fully qualified Azure Resource Manager identifier of the Microsoft.Fabric/capacities resource corresponding to this capacity. |
+
+
+
+---
+
+## getOverageConfiguration
+
+`capacities.getOverageConfiguration`
+
+Gets the overage configuration for the specified capacity (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.getOverageConfiguration({ capacityId: 'a35f02c0-ae64-4526-b1a8-52af7761426f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | The state of overage. Additional overage states may be added over time. |
+| `thresholdCapacityUnitHours` | `number \| null` | No | The capacity unit hours threshold for overage. Valid range is 0 to 240000. |
+
+
+
+---
+
+## list
+
+`capacities.list`
+
+Returns a list of capacities the principal can access (either administrator or a contributor).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.capacities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
+| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
+| `value` | `object[] \| null` | No | A list of capacities. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  sku?: string | null,
+  region?: string | null,
+  state?: string | null,
+  azureResourceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOverageConfiguration
+
+`capacities.updateOverageConfiguration`
+
+Updates the overage configuration for the specified capacity (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.capacities.updateOverageConfiguration({ capacityId: 'a35f02c0-ae64-4526-b1a8-52af7761426f', state: 'Enabled', thresholdCapacityUnitHours: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityId` | `string` | Yes | The capacity ID. |
+| `state` | `Disabled \| Enabled` | No | The state of overage. Additional overage states may be added over time. |
+| `thresholdCapacityUnitHours` | `number` | No | The capacity unit hours threshold for overage. Valid range is 0 to 240000. Setting to 0 automatically disables overage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | The state of overage. Additional overage states may be added over time. |
+| `thresholdCapacityUnitHours` | `number \| null` | No | The capacity unit hours threshold for overage. Valid range is 0 to 240000. |
+
+
+
+---
+
