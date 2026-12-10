@@ -1,0 +1,596 @@
+---
+title: "Samsara API: Hours Of Service"
+sidebarTitle: "Hours Of Service"
+description: "Samsara API reference for Hours Of Service: 8 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAuthenticationLogs
+
+`hoursOfService.listAuthenticationLogs`
+
+Get HOS signin and signout. Get the HOS (hours of service) signin and signout logs for the specified driver. The response includes 4 fields that are now deprecated. Note: If data is still being uploaded from the Samsara Driver App, it may not be completely reflected in the response from this endpoint. The best practice is to wait a couple of days before querying this endpoint to make sure that all data from the Samsara Driver App has been uploaded. Token scope: Read ELD Hours of Service (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listAuthenticationLogs({ driverId: 1, startMs: 1, endMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `number` | Yes | Driver ID to query. |
+| `startMs` | `number` | Yes | Beginning of the time range, specified in milliseconds UNIX time. |
+| `endMs` | `number` | Yes | End of the time range, specified in milliseconds UNIX time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authenticationLogs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authenticationLogs full type">
+
+```text
+{
+  actionType?: string | null,
+  address?: string | null,
+  addressName?: string | null,
+  city?: string | null,
+  happenedAtMs?: number | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClocks
+
+`hoursOfService.listClocks`
+
+Get HOS clocks. Get the current HOS status for all drivers. Note that this includes inactive as well as active drivers. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getFleetHosLogsSummary). Token scope: Read ELD Compliance Settings (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listClocks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs. Example: `driverIds=1234,5678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of HOS clocks for the specified drivers. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clocks?: {
+    break?: {
+      timeUntilBreakDurationMs?: number | null
+    } | null,
+    cycle?: {
+      cycleRemainingDurationMs?: number | null,
+      cycleStartedAtTime?: string | null,
+      cycleTomorrowDurationMs?: number | null
+    } | null,
+    drive?: {
+      driveRemainingDurationMs?: number | null
+    } | null,
+    shift?: {
+      shiftRemainingDurationMs?: number | null
+    } | null
+  } | null,
+  currentDutyStatus?: {
+    hosStatusType?: string | null
+  } | null,
+  currentVehicle?: {
+    ExternalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  driver?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  violations?: {
+    cycleViolationDurationMs?: number | null,
+    shiftDrivingViolationDurationMs?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDailyLogs
+
+`hoursOfService.listDailyLogs`
+
+Get all driver HOS daily logs. Get summarized daily Hours of Service charts for the specified drivers. The time range for a log is defined by the `driver`'s `eldDayStartHour`. This value is configurable per driver. The `startDate` and `endDate` parameters indicate the date range you'd like to retrieve daily logs for. A daily log will be returned if its `startTime` is on any of the days within in this date range (inclusive of `startDate` and `endDate`). Note: If data is still being uploaded from the Samsara Driver App, it may not be completely reflected in the response from this endpoint. The best practice is to wait a couple of days before querying this endpoint to make sure that all data from the Samsara Driver App has been uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listDailyLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `startDate` | `string` | No | A start date in YYYY-MM-DD. This is a date only without an associated time. Example: `2019-06-13`. This is a required field |
+| `endDate` | `string` | No | An end date in YYYY-MM-DD. This is a date only without an associated time. Must be greater than or equal to the start date. Example: `2019-07-21`. This is a required field |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `driverActivationStatus` | `active \| deactivated` | No | If value is `deactivated`, only drivers that are deactivated will appear in the response. This parameter will default to `active` if not provided (fetching only active drivers). Valid values: `active`, `deactivated` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `expand` | `vehicle` | No | Expands the specified value(s) in the response object. Expansion populates additional fields in an object, if supported. Unsupported fields are ignored. To expand multiple fields, input a comma-separated list. Valid value: `vehicle` Valid values: `vehicle` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of drivers and their HOS daily logs data. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  distanceTraveled?: {
+    driveDistanceMeters?: number | null,
+    personalConveyanceDistanceMeters?: number | null,
+    yardMoveDistanceMeters?: number | null
+  } | null,
+  driver?: {
+    eldSettings?: {
+      rulesets?: {
+        break?: string | null,
+        cycle?: string | null,
+        jurisdiction?: string | null,
+        restart?: string | null,
+        shift?: string | null
+      }[] | null
+    } | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null,
+    timezone?: string | null
+  } | null,
+  dutyStatusDurations?: {
+    activeDurationMs?: number | null,
+    driveDurationMs?: number | null,
+    offDutyDurationMs?: number | null,
+    onDutyDurationMs?: number | null,
+    personalConveyanceDurationMs?: number | null,
+    sleeperBerthDurationMs?: number | null,
+    waitingTimeDurationMs?: number | null,
+    yardMoveDurationMs?: number | null
+  } | null,
+  endTime?: string | null,
+  logMetaData?: {
+    adverseDrivingClaimed?: boolean | null,
+    bigDayClaimed?: boolean | null,
+    carrierFormattedAddress?: string | null,
+    carrierName?: string | null,
+    carrierUsDotNumber?: number | null,
+    certifiedAtTime?: string | null,
+    homeTerminalFormattedAddress?: string | null,
+    homeTerminalName?: string | null,
+    isCertified?: boolean | null,
+    isUsShortHaulActive?: boolean | null,
+    shippingDocs?: string | null,
+    trailerNames?: string[] | null,
+    vehicles?: {
+      assetType?: string | null,
+      externalIds?: Record<string, string> | null,
+      id?: string | null,
+      licensePlate?: string | null,
+      name?: string | null,
+      vehicleVin?: string | null
+    }[] | null
+  } | null,
+  pendingDutyStatusDurations?: {
+    activeDurationMs?: number | null,
+    driveDurationMs?: number | null,
+    offDutyDurationMs?: number | null,
+    onDutyDurationMs?: number | null,
+    personalConveyanceDurationMs?: number | null,
+    sleeperBerthDurationMs?: number | null,
+    waitingTimeDurationMs?: number | null,
+    yardMoveDurationMs?: number | null
+  } | null,
+  startTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEldEvents
+
+`hoursOfService.listEldEvents`
+
+Get driver HOS ELD events. Get all HOS ELD events in a time range, grouped by driver. Attributes will be populated depending on which ELD Event Type is being returned. Rate limit: 5 requests/sec. Token scope: Read ELD Compliance Settings (US) (Compliance). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listEldEvents({ startTime: 'Eld event startTime', endTime: 'Eld event endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `driverActivationStatus` | `active \| deactivated` | No | If value is `deactivated`, only drivers that are deactivated will appear in the response. This parameter will default to `active` if not provided (fetching only active drivers). Valid values: `active`, `deactivated` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 25 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of drivers and their ELD event objects data. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverActivationStatus?: string | null,
+  eldEvents?: {
+    accumulatedVehicleMeters?: number | null,
+    elapsedEngineHours?: number | null,
+    eldEventCode?: number | null,
+    eldEventRecordOrigin?: number | null,
+    eldEventRecordStatus?: number | null,
+    eldEventType?: number | null,
+    location?: {
+      city?: string | null,
+      eldLocation?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      state?: string | null
+    } | null,
+    malfunctionDiagnosticCode?: string | null,
+    remark?: {
+      comment?: string | null,
+      locationDescription?: string | null,
+      time?: string | null
+    } | null,
+    time?: string | null,
+    totalEngineHours?: number | null,
+    totalVehicleMeters?: number | null,
+    vehicle?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`hoursOfService.listLogs`
+
+Get HOS logs. Returns HOS logs between a given `startTime` and `endTime`. The logs can be further filtered using tags or by providing a list of driver IDs (including external IDs). The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getFleetHosLogs). Note: If data is still being uploaded from the Samsara Driver App, it may not be completely reflected in the response from this endpoint. The best practice is to wait a couple of days before querying this endpoint to make sure that all data from the Samsara Driver App has been uploaded. Rate limit: 5 requests/sec. Token scope: Read ELD Compliance Settings (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs. Example: `driverIds=1234,5678` |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of HOS logs for the specified drivers. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driver?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  hosLogs?: {
+    codrivers?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    hosStatusType?: string | null,
+    logEndTime?: string | null,
+    logRecordedLocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    logStartTime?: string | null,
+    remark?: string | null,
+    vehicle?: {
+      ExternalIds?: Record<string, string> | null,
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listViolations
+
+`hoursOfService.listViolations`
+
+Get all driver HOS violations. Get active Hours of Service violations for the specified drivers. The day object time range for a violation is defined by the `driver`'s `eldDayStartHour`. This value is configurable per driver. The `startTime` and `endTime` parameters indicate the datetime range you'd like to retrieve violations for.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hoursOfService.listViolations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `types` | `string[]` | No | A filter on violations data based on the violation type enum. Supported types: `NONE, californiaMealbreakMissed, cycleHoursOn, cycleOffHoursAfterOnDutyHours, dailyDrivingHours, dailyOffDutyDeferralAddToDay2Consecutive, dailyOffDutyDeferralNotPartMandatory, dailyOffDutyDeferralTwoDayDrivingLimit, dailyOffDutyDeferralTwoDayOffDuty, dailyOffDutyNonResetHours, dailyOffDutyTotalHours, dailyOnDutyHours, mandatory24HoursOffDuty, restbreakMissed, shiftDrivingHours, shiftHours, shiftOnDutyHours, unsubmittedLogs` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of violations data |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  violations?: {
+    day?: {
+      endTime?: string | null,
+      startTime?: string | null
+    } | null,
+    description?: string | null,
+    driver?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    durationMs?: number | null,
+    type?: string | null,
+    violationStartTime?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCurrentDutyStatus
+
+`hoursOfService.setCurrentDutyStatus`
+
+Set a duty status for a specific driver. Set an individual driver’s current duty status to 'On Duty' or 'Off Duty'. To ensure compliance with the ELD Mandate, only authenticated drivers can make direct duty status changes on their own logbook. Any system external to the Samsara Driver App using this endpoint to trigger duty status changes must ensure that such changes are only triggered directly by the driver in question and that the driver has been properly authenticated. This endpoint should not be used to algorithmically trigger duty status changes nor should it be used by personnel besides the driver to trigger duty status changes on the driver’s behalf. Carriers and their drivers are ultimately responsible for maintaining accurate logs and should confirm that their use of the endpoint is compliant with the ELD Mandate. Token scope: Write ELD Hours of Service (US) (Compliance).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hoursOfService.setCurrentDutyStatus({ driver_id: 511393, duty_status: 'ON_DUTY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driver_id` | `number` | Yes | ID of the driver for whom the duty status is being set. |
+| `duty_status` | `string` | Yes | Duty status to set the driver to. The only supported values are 'ON_DUTY' and 'OFF_DUTY'. |
+| `location` | `string` | No | Location to associate the duty status change with. |
+| `remark` | `string` | No | Remark to associate the duty status change with. |
+| `status_change_at_ms` | `number` | No | Timestamp that the duty status will begin at specified in milliseconds UNIX time. Defaults to the current time if left blank. This can only be set to up to 8 hours in the past. |
+| `vehicle_id` | `number` | No | Vehicle ID to associate the duty status change with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateShippingDocs
+
+`hoursOfService.updateShippingDocs`
+
+Update the shippingDocs field of an existing assignment. Rate limit: 5 requests/sec. Token scope: Write ELD Hours of Service (US) (Compliance).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hoursOfService.updateShippingDocs({ hosDate: 'Hours of service hosDate', driverID: 'Hours of service driverID', shippingDocs: 'ShippingID1, ShippingID2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosDate` | `string` | Yes | A start date in yyyy-mm-dd format. Required. |
+| `driverID` | `string` | Yes | ID of the driver for whom the duty status is being set. |
+| `shippingDocs` | `string` | Yes | ShippingDocs associated with the driver for the day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully updating the LogMetaData object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adverseDrivingClaimed?: boolean | null,
+  bigDayClaimed?: boolean | null,
+  carrierFormattedAddress?: string | null,
+  carrierName?: string | null,
+  carrierUsDotNumber?: number | null,
+  homeTerminalFormattedAddress?: string | null,
+  homeTerminalName?: string | null,
+  isCertified?: boolean | null,
+  isUsShortHaulActive?: boolean | null,
+  trailerNames?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,173 @@
+---
+title: "Samsara API: Driver Trailer Assignments"
+sidebarTitle: "Driver Trailer Assignments"
+description: "Samsara API reference for Driver Trailer Assignments: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`driverTrailerAssignments.create`
+
+Create a new driver-trailer assignment Rate limit: 5 requests/sec. Token scope: Write Assignments (Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.driverTrailerAssignments.create({ driverId: '494123', trailerId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `string` | Yes | ID of the driver. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. |
+| `startTime` | `string` | No | The start time in RFC 3339 format. The time needs to be current or within the past 7 days. Defaults to now if not provided |
+| `trailerId` | `string` | Yes | ID of the trailer. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the trailer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully submitting a Driver Trailer Assignment |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  driverId?: string | null,
+  id?: string | null,
+  startTime?: string | null,
+  trailerId?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`driverTrailerAssignments.get`
+
+Get currently active driver-trailer assignments for driver. Rate limit: 5 requests/sec. Token scope: Read Assignments (Assignments).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.driverTrailerAssignments.get({
+	driverIds: ['Driver trailer assignment driverId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | Yes | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of driver trailer assignment objects and their respective driver and trailer info. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  driver?: {
+    driverId?: string | null,
+    externalIds?: Record<string, string> | null
+  } | null,
+  endTime?: string | null,
+  id?: string | null,
+  startTime?: string | null,
+  trailer?: {
+    trailerId?: string | null
+  } | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`driverTrailerAssignments.update`
+
+Update an existing driver-trailer assignment. Rate limit: 5 requests/sec. Token scope: Write Assignments (Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.driverTrailerAssignments.update({ id: '495335', endTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara ID for the assignment. |
+| `endTime` | `string` | Yes | The end time in RFC 3339 format. The end time should not be in the future |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully updating a Driver Trailer Assignment |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  driverId?: string | null,
+  endTime?: string | null,
+  id?: string | null,
+  startTime?: string | null,
+  trailerId?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

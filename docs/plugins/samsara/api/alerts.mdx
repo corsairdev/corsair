@@ -1,0 +1,2857 @@
+---
+title: "Samsara API: Alerts"
+sidebarTitle: "Alerts"
+description: "Samsara API reference for Alerts: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createConfigurations
+
+`alerts.createConfigurations`
+
+Create alert configurations. Creates an alert configuration. Rate limit: 100 requests/min. Token scope: Write Alerts (Alerts). Needs approval: it can message or notify people (recipients).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.alerts.createConfigurations({
+	actions: [{ actionTypeId: 1 }],
+	isEnabled: true,
+	name: 'My Harsh Event Alert',
+	scope: { all: true },
+	triggers: [{ triggerTypeId: 1000 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | An array of actions. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `isEnabled` | `boolean` | Yes | Whether the alert is enabled or not. |
+| `name` | `string` | Yes | The custom name of the configuration. |
+| `operationalSettings` | `object` | No | Settings on when the alert should be operational. |
+| `scope` | `object` | Yes | What the triggers are scoped to. These are the objects this alert applies to. |
+| `triggers` | `object[]` | Yes | An array of triggers. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  actionParams?: {
+    driverAppNotification?: {
+      inAppNotificationOptions?: {
+        canDictateAlertTitle?: boolean,
+        canPlayAlertSound?: boolean,
+        customText?: string,
+        isEnabled: boolean
+      },
+      pushNotificationOptions?: {
+        isEnabled: boolean
+      }
+    },
+    recipients?: {
+      contactId?: string,
+      notificationTypes?: (push | sms | email)[],
+      roleId?: string,
+      type: user | contact | role,
+      userId?: string
+    }[],
+    webhooks?: {
+      payloadType?: legacy | enriched,
+      webhookIds: string[]
+    }
+  },
+  actionTypeId: number
+}[]
+```
+</Accordion>
+
+<Accordion title="operationalSettings full type">
+
+```text
+{
+  timeRangeType: activeBetween | inactiveBetween,
+  timeRanges: {
+    daysOfWeek: (FRIDAY | MONDAY | SATURDAY | SUNDAY | THURSDAY | TUESDAY | WEDNESDAY)[],
+    endTime: string,
+    startTime: string,
+    timezone: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  all: boolean,
+  assets?: {
+    assetId: string,
+    assetType: uncategorized | trailer | equipment | unpowered | vehicle
+  }[],
+  drivers?: {
+    driverId: string
+  }[],
+  tags?: {
+    id: string,
+    name: string,
+    parentTagId?: string
+  }[],
+  widgets?: {
+    widgetId: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  triggerParams?: {
+    ambientTemperature?: {
+      cargoIsFull?: boolean,
+      doorsAreClosed?: boolean,
+      minDurationMilliseconds: number,
+      operation: GREATER | INSIDE_RANGE | LESS | OUTSIDE_RANGE,
+      temperatureCelcius: number
+    },
+    cellSignalLoss?: {
+      minDurationMilliseconds: number
+    },
+    defLevel?: {
+      defLevelPercent: number,
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS
+    },
+    deviceMovement?: {
+      minDurationMilliseconds: number
+    },
+    documentSubmitted?: {
+      templateIds: string[]
+    },
+    dvirSubmittedDevice?: {
+      dvirMinDurationMilliseconds?: number,
+      dvirSubmissionTypes?: (SAFE_NO_DEFECTS | SAFE_WITH_DEFECTS | UNSAFE)[]
+    },
+    engineIdle?: {
+      minDurationMilliseconds: number
+    },
+    engineOff?: {
+      minDurationMilliseconds: number
+    },
+    engineOn?: {
+      minDurationMilliseconds: number
+    },
+    fuelLevel?: {
+      fuelLevelPercent: number,
+      minDurationMilliseconds: number,
+      operation: LESS
+    },
+    gatewayDisconnected?: {
+      minDurationMilliseconds: number
+    },
+    gatewayUnplugged?: {
+      minDurationMilliseconds: number
+    },
+    geofenceEntry?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    geofenceExit?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    gpsSignalLoss?: {
+      minDurationMilliseconds: number
+    },
+    harshEvent?: {
+      types: (haAccel | haBraking | haCameraMisaligned | haCrash | haDistractedDriving | haDistractedDrivingCalibration | haDrinkPolicy | haDriverObstructionPolicy | haDrowsinessDetection | haEvent | haFalsePositive | haFoodPolicy | haHighSpeedSuddenDisconnect | haImpact | haImproperEgress | haInvalid | haLaneDeparture | haMaskPolicy | haNearCollision | haOutwardObstructionPolicy | haPassengerPolicy | haPersonalProtectiveEquipment | haPhonePolicy | haPolicyDetector | haProximityWarning | haRearCollisionWarning | haRedLightViolation | haReversing | haRolledStopSign | haRollover | haRolloverProtectionBrakeControlActivated | haRolloverProtectionEngineControlActivated | haSeatbeltPolicy | haSharpTurn | haSignDetection | haSmokingPolicy | haSpeeding | haTailgating | haTileRollingRailroadCrossing | haTileRollingStopSign | haTrafficLightDetection | haUnsafeParking | haVehicleInBlindSpotWarning | haVulnerableRoadUserCollisionWarning | haYawControlBrakeControlActivated | haYawControlEngineControlActivated)[]
+    },
+    hosViolation?: {
+      maxUntilViolationMilliseconds: number,
+      violation: CaliforniaMealbreakMissed | CycleHoursOn | DailyDrivingHours | DailyOnDutyHours | Invalid | RestbreakMissed | ShiftDrivingHours | ShiftHours | ShiftOnDutyHours | UnsubmittedLogs
+    },
+    insideGeofence?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      },
+      minDurationMilliseconds: number
+    },
+    outOfRoute?: {
+      maxOffRouteMeters: number,
+      minDurationMilliseconds: number
+    },
+    outsideGeofence?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      },
+      minDurationMilliseconds: number
+    },
+    panicButton?: {
+      isFilteringOutPowerLoss: boolean
+    },
+    reading?: {
+      continuousThreshold?: {
+        operation: GREATER | INSIDE_RANGE | LESS | OUTSIDE_RANGE,
+        threshold: number,
+        unit?: ampere | bar | cad | celsius | chf | day | decimaldegrees | eur | fahrenheit | foot | gallon | gallonperkilogram | gallonsperhour | galpermi | gbp | gforce | gperliter | gperm | hertz | hour | imperialgallonperkilogram | impgallon | impgallonsperhour | impgalpermi | inch | kelvin | kgper100kmgaseousfuel | kgpergallon | kgperkm | kgperliter | kgpermi | kilogram | kilogramgaseousfuel | kilometer | kilopascal | kilowatthour | kmperhr | kmperl | kmperlgaseousfuel | lbpermi | liter | litergaseousfuel | literperkilogram | literpertonne | litersperhour | lper100km | lper100kmgaseousfuel | lperkm | lperm | meter | meterspersec | mile | milliknot | millisecond | millivolt | minute | mipergal | miperhr | miperimpgal | month | mpgusgalgaseousfuel | mpkggaseousfuel | mxn | percent | pound | poundsPerSquareInch | poundspergallon | poundsperliter | rpm | second | usd | usgallongaseousfuel | volt | voltAmpere | voltAmpereReactive | watt | watthour | week,
+        upperThreshold?: number
+      },
+      entityType: string,
+      enumThreshold?: {
+        number?: number,
+        symbol?: string
+      },
+      id: string,
+      minDurationMilliseconds: number
+    },
+    routeStopEstimatedArrival?: {
+      alertBeforeArrivalMilliseconds: number,
+      hasLiveShareLink?: boolean,
+      isAlertOnRouteStopOnly?: boolean,
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    safetyBehavior?: {
+      behaviorCount?: {
+        comparison: EQUAL_TO | GREATER_THAN | GREATER_THAN_OR_EQUAL_TO | LESS_THAN | LESS_THAN_OR_EQUAL_TO,
+        numBehaviors: number,
+        numDays: number
+      },
+      behaviors: (Acceleration | AggressiveDriving | BluetoothHeadset | Braking | ContextConstructionOrWorkZone | ContextSnowyOrIcy | ContextVulnerableRoadUser | ContextWet | Crash | CustomerCustomEvent1 | CustomerCustomEvent10 | CustomerCustomEvent2 | CustomerCustomEvent3 | CustomerCustomEvent4 | CustomerCustomEvent5 | CustomerCustomEvent6 | CustomerCustomEvent7 | CustomerCustomEvent8 | CustomerCustomEvent9 | DefensiveDriving | DidNotYield | Drinking | Drowsy | Eating | EatingDrinking | EdgeDistractedDriving | EdgeRailroadCrossingViolation | FollowingDistance | FollowingDistanceModerate | FollowingDistanceSevere | ForwardCollisionWarning | GenericDistraction | GenericTailgating | HarshImpact | HarshTurn | HeavySpeeding | HighSpeedSuddenDisconnect | HosViolation | Idling | ImproperEgress | Invalid | LaneDeparture | LateResponse | LeftTurn | LightSpeeding | MaxSpeed | MobileUsage | ModerateSpeeding | NearCollison | NearPedestrianCollision | NoSeatbelt | ObstructedCamera | OtherViolation | Passenger | PolicyViolationMask | ProtectiveEquipment | ProximityWarning | RanRedLight | Reversing | RollingStop | RolloverProtection | SamsaraCustomEvent1 | SamsaraCustomEvent10 | SamsaraCustomEvent2 | SamsaraCustomEvent3 | SamsaraCustomEvent4 | SamsaraCustomEvent5 | SamsaraCustomEvent6 | SamsaraCustomEvent7 | SamsaraCustomEvent8 | SamsaraCustomEvent9 | SevereSpeeding | Smoking | Speeding | UTurn | UnsafeManeuver | UnsafeParking | VehicleInBlindSpotWarning | VulnerableRoadUserCollisionWarning | YawControl)[],
+      drivers?: {
+        driverIds?: string[],
+        tagIds?: string[]
+      },
+      safetyScore?: {
+        comparison: EQUAL_TO | GREATER_THAN | GREATER_THAN_OR_EQUAL_TO | LESS_THAN | LESS_THAN_OR_EQUAL_TO,
+        score: number
+      },
+      severities?: (low | medium | high)[],
+      statuses?: (NEEDS_COACHING | NEEDS_RECOGNITION | NEEDS_REVIEW | RECOGNIZED | REVIEWED)[]
+    },
+    scheduledMaintenance?: {
+      dueInDays: number,
+      scheduleId: string
+    },
+    scheduledMaintenanceByEngineHours?: {
+      dueInHours: number,
+      scheduleId: string
+    },
+    scheduledMaintenanceOdometer?: {
+      dueInMeters: number,
+      scheduleId: string
+    },
+    speed?: {
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS,
+      speedKilometersPerHour: number
+    },
+    suddenFuelLevelDrop?: {
+      minFuelLevelChangeInPercents: number
+    },
+    suddenFuelLevelRise?: {
+      minFuelLevelChangeInPercents: number
+    },
+    tireFaultCode?: {
+      hasCautionaryTireFaultCodes?: boolean,
+      hasCriticalTireFaultCodes?: boolean,
+      manufacturer: MANUFACTURER_BENDIX | MANUFACTURER_CONTINENTAL | MANUFACTURER_DORAN | MANUFACTURER_HENDRICKSON | MANUFACTURER_INVALID | MANUFACTURER_PASSENGER_CAN | MANUFACTURER_PRESSURE_PRO | MANUFACTURER_SENSATA | MANUFACTURER_SYSGRATION | MANUFACTURER_UNIVERSAL_J1939 | MANUFACTURER_UNIVERSAL_R141,
+      specificTireFaultCodes?: (TIRE_ALERT_ACROSS_AXLE_FAULT | TIRE_ALERT_EXTREME_OVER_PRESSURE | TIRE_ALERT_EXTREME_UNDER_PRESSURE | TIRE_ALERT_FLAT_SPOT | TIRE_ALERT_IMBALANCE | TIRE_ALERT_INVALID | TIRE_ALERT_LEAK_DETECTED | TIRE_ALERT_OVER_PRESSURE | TIRE_ALERT_OVER_TEMPERATURE | TIRE_ALERT_SENSOR_DEFECT | TIRE_ALERT_SENSOR_LOOSE_OR_FLIPPED | TIRE_ALERT_SENSOR_LOW_BATTERY | TIRE_ALERT_SENSOR_MISSING | TIRE_ALERT_UNDER_PRESSURE)[]
+    },
+    trainingAssignmentNearDueDate?: {
+      assignmentGroups?: {
+        assignmentGroupType: CATEGORY | COURSE,
+        assignmentGroupUuid: string
+      }[],
+      conditionUnits: DAYS | WEEKS,
+      conditionValue: number,
+      timezone: string
+    },
+    unassignedDriving?: {
+      minDurationMilliseconds: number
+    },
+    vehicleBatteryVoltage?: {
+      batteryVolts: number,
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS
+    },
+    vehicleFaultCode?: {
+      hasAnyAmberWarningLampCodes?: boolean,
+      hasAnyFaultCodes?: boolean,
+      hasAnyMalfunctionIndicatorLampCodes?: boolean,
+      hasAnyProtectionLampCodes?: boolean,
+      hasAnyRedStopLampCodes?: boolean,
+      hasAnyTrailerAbsLampCodes?: boolean,
+      minDurationMilliseconds?: number,
+      specificFaultCodes?: {
+        faultCode: string,
+        type: INVALID_FAULT_CODE_TYPE | J1939_DTC | J1939_SPN | PASSENGER_DTC
+      }[]
+    }
+  },
+  triggerTypeId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The configuration of a alert. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    actionParams?: {
+      driverAppNotification?: {
+        inAppNotificationOptions?: {
+          canDictateAlertTitle?: boolean | null,
+          canPlayAlertSound?: boolean | null,
+          customText?: string | null,
+          isEnabled?: boolean | null
+        } | null,
+        pushNotificationOptions?: {
+          isEnabled?: boolean | null
+        } | null
+      } | null,
+      recipients?: {
+        contactId?: string | null,
+        notificationTypes?: string[] | null,
+        roleId?: string | null,
+        type?: string | null,
+        userId?: string | null
+      }[] | null,
+      webhooks?: {
+        payloadType?: string | null,
+        webhookIds?: string[] | null
+      } | null
+    } | null,
+    actionTypeId?: number | null
+  }[] | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  isEnabled?: boolean | null,
+  lastModifiedAtTime?: string | null,
+  name?: string | null,
+  operationalSettings?: {
+    timeRangeType?: string | null,
+    timeRanges?: {
+      daysOfWeek?: string[] | null,
+      endTime?: string | null,
+      startTime?: string | null,
+      timezone?: string | null
+    }[] | null
+  } | null,
+  scope?: {
+    all?: boolean | null,
+    assets?: {
+      assetId?: string | null,
+      assetType?: string | null
+    }[] | null,
+    drivers?: {
+      driverId?: string | null
+    }[] | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null,
+    widgets?: {
+      widgetId?: string | null
+    }[] | null
+  } | null,
+  triggers?: {
+    triggerParams?: {
+      ambientTemperature?: {
+        cargoIsFull?: boolean | null,
+        doorsAreClosed?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        temperatureCelcius?: number | null
+      } | null,
+      cellSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      defLevel?: {
+        defLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      deviceMovement?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      documentSubmitted?: {
+        templateIds?: string[] | null
+      } | null,
+      dvirSubmittedDevice?: {
+        dvirMinDurationMilliseconds?: number | null,
+        dvirSubmissionTypes?: string[] | null
+      } | null,
+      engineIdle?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOff?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOn?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      fuelLevel?: {
+        fuelLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      gatewayDisconnected?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      gatewayUnplugged?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      geofenceEntry?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      geofenceExit?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      gpsSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      harshEvent?: {
+        types?: string[] | null
+      } | null,
+      hosViolation?: {
+        maxUntilViolationMilliseconds?: number | null,
+        violation?: string | null
+      } | null,
+      insideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outOfRoute?: {
+        maxOffRouteMeters?: number | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outsideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      panicButton?: {
+        isFilteringOutPowerLoss?: boolean | null
+      } | null,
+      reading?: {
+        continuousThreshold?: {
+          operation?: string | null,
+          threshold?: number | null,
+          unit?: string | null,
+          upperThreshold?: number | null
+        } | null,
+        entityType?: string | null,
+        enumThreshold?: {
+          number?: number | null,
+          symbol?: string | null
+        } | null,
+        id?: string | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      routeStopEstimatedArrival?: {
+        alertBeforeArrivalMilliseconds?: number | null,
+        hasLiveShareLink?: boolean | null,
+        isAlertOnRouteStopOnly?: boolean | null,
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      safetyBehavior?: {
+        behaviorCount?: {
+          comparison?: string | null,
+          numBehaviors?: number | null,
+          numDays?: number | null
+        } | null,
+        behaviors?: string[] | null,
+        drivers?: {
+          driverIds?: string[] | null,
+          tagIds?: string[] | null
+        } | null,
+        safetyScore?: {
+          comparison?: string | null,
+          score?: number | null
+        } | null,
+        severities?: string[] | null,
+        statuses?: string[] | null
+      } | null,
+      scheduledMaintenance?: {
+        dueInDays?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceByEngineHours?: {
+        dueInHours?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceOdometer?: {
+        dueInMeters?: number | null,
+        scheduleId?: string | null
+      } | null,
+      speed?: {
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        speedKilometersPerHour?: number | null
+      } | null,
+      suddenFuelLevelDrop?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      suddenFuelLevelRise?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      tireFaultCode?: {
+        hasCautionaryTireFaultCodes?: boolean | null,
+        hasCriticalTireFaultCodes?: boolean | null,
+        manufacturer?: string | null,
+        specificTireFaultCodes?: string[] | null
+      } | null,
+      trainingAssignmentNearDueDate?: {
+        assignmentGroups?: {
+          assignmentGroupType?: string | null,
+          assignmentGroupUuid?: string | null
+        }[] | null,
+        conditionUnits?: string | null,
+        conditionValue?: number | null,
+        timezone?: string | null
+      } | null,
+      unassignedDriving?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      vehicleBatteryVoltage?: {
+        batteryVolts?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      vehicleFaultCode?: {
+        hasAnyAmberWarningLampCodes?: boolean | null,
+        hasAnyFaultCodes?: boolean | null,
+        hasAnyMalfunctionIndicatorLampCodes?: boolean | null,
+        hasAnyProtectionLampCodes?: boolean | null,
+        hasAnyRedStopLampCodes?: boolean | null,
+        hasAnyTrailerAbsLampCodes?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        specificFaultCodes?: {
+          faultCode?: string | null,
+          type?: string | null
+        }[] | null
+      } | null
+    } | null,
+    triggerTypeId?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteConfigurations
+
+`alerts.deleteConfigurations`
+
+Delete alert configurations. Delete an alert configuration. Rate limit: 100 requests/min. Token scope: Write Alerts (Alerts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.alerts.deleteConfigurations({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unqiue Samsara id of the alert configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## listConfigurations
+
+`alerts.listConfigurations`
+
+Get Alert Configurations. Get specified Alert Configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.alerts.listConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by the IDs. Returns all if no ids are provided. |
+| `status` | `all \| enabled \| disabled` | No | The status of the alert configuration. Valid values: `all`, `enabled`, `disabled` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of alert configurations. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    actionParams?: {
+      driverAppNotification?: {
+        inAppNotificationOptions?: {
+          canDictateAlertTitle?: boolean | null,
+          canPlayAlertSound?: boolean | null,
+          customText?: string | null,
+          isEnabled?: boolean | null
+        } | null,
+        pushNotificationOptions?: {
+          isEnabled?: boolean | null
+        } | null
+      } | null,
+      recipients?: {
+        contactId?: string | null,
+        notificationTypes?: string[] | null,
+        roleId?: string | null,
+        type?: string | null,
+        userId?: string | null
+      }[] | null,
+      webhooks?: {
+        payloadType?: string | null,
+        webhookIds?: string[] | null
+      } | null
+    } | null,
+    actionTypeId?: number | null
+  }[] | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  isEnabled?: boolean | null,
+  lastModifiedAtTime?: string | null,
+  name?: string | null,
+  operationalSettings?: {
+    timeRangeType?: string | null,
+    timeRanges?: {
+      daysOfWeek?: string[] | null,
+      endTime?: string | null,
+      startTime?: string | null,
+      timezone?: string | null
+    }[] | null
+  } | null,
+  scope?: {
+    all?: boolean | null,
+    assets?: {
+      assetId?: string | null,
+      assetType?: string | null
+    }[] | null,
+    drivers?: {
+      driverId?: string | null
+    }[] | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null,
+    widgets?: {
+      widgetId?: string | null
+    }[] | null
+  } | null,
+  triggers?: {
+    triggerParams?: {
+      ambientTemperature?: {
+        cargoIsFull?: boolean | null,
+        doorsAreClosed?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        temperatureCelcius?: number | null
+      } | null,
+      cellSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      defLevel?: {
+        defLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      deviceMovement?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      documentSubmitted?: {
+        templateIds?: string[] | null
+      } | null,
+      dvirSubmittedDevice?: {
+        dvirMinDurationMilliseconds?: number | null,
+        dvirSubmissionTypes?: string[] | null
+      } | null,
+      engineIdle?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOff?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOn?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      fuelLevel?: {
+        fuelLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      gatewayDisconnected?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      gatewayUnplugged?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      geofenceEntry?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      geofenceExit?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      gpsSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      harshEvent?: {
+        types?: string[] | null
+      } | null,
+      hosViolation?: {
+        maxUntilViolationMilliseconds?: number | null,
+        violation?: string | null
+      } | null,
+      insideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outOfRoute?: {
+        maxOffRouteMeters?: number | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outsideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      panicButton?: {
+        isFilteringOutPowerLoss?: boolean | null
+      } | null,
+      reading?: {
+        continuousThreshold?: {
+          operation?: string | null,
+          threshold?: number | null,
+          unit?: string | null,
+          upperThreshold?: number | null
+        } | null,
+        entityType?: string | null,
+        enumThreshold?: {
+          number?: number | null,
+          symbol?: string | null
+        } | null,
+        id?: string | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      routeStopEstimatedArrival?: {
+        alertBeforeArrivalMilliseconds?: number | null,
+        hasLiveShareLink?: boolean | null,
+        isAlertOnRouteStopOnly?: boolean | null,
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      safetyBehavior?: {
+        behaviorCount?: {
+          comparison?: string | null,
+          numBehaviors?: number | null,
+          numDays?: number | null
+        } | null,
+        behaviors?: string[] | null,
+        drivers?: {
+          driverIds?: string[] | null,
+          tagIds?: string[] | null
+        } | null,
+        safetyScore?: {
+          comparison?: string | null,
+          score?: number | null
+        } | null,
+        severities?: string[] | null,
+        statuses?: string[] | null
+      } | null,
+      scheduledMaintenance?: {
+        dueInDays?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceByEngineHours?: {
+        dueInHours?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceOdometer?: {
+        dueInMeters?: number | null,
+        scheduleId?: string | null
+      } | null,
+      speed?: {
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        speedKilometersPerHour?: number | null
+      } | null,
+      suddenFuelLevelDrop?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      suddenFuelLevelRise?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      tireFaultCode?: {
+        hasCautionaryTireFaultCodes?: boolean | null,
+        hasCriticalTireFaultCodes?: boolean | null,
+        manufacturer?: string | null,
+        specificTireFaultCodes?: string[] | null
+      } | null,
+      trainingAssignmentNearDueDate?: {
+        assignmentGroups?: {
+          assignmentGroupType?: string | null,
+          assignmentGroupUuid?: string | null
+        }[] | null,
+        conditionUnits?: string | null,
+        conditionValue?: number | null,
+        timezone?: string | null
+      } | null,
+      unassignedDriving?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      vehicleBatteryVoltage?: {
+        batteryVolts?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      vehicleFaultCode?: {
+        hasAnyAmberWarningLampCodes?: boolean | null,
+        hasAnyFaultCodes?: boolean | null,
+        hasAnyMalfunctionIndicatorLampCodes?: boolean | null,
+        hasAnyProtectionLampCodes?: boolean | null,
+        hasAnyRedStopLampCodes?: boolean | null,
+        hasAnyTrailerAbsLampCodes?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        specificFaultCodes?: {
+          faultCode?: string | null,
+          type?: string | null
+        }[] | null
+      } | null
+    } | null,
+    triggerTypeId?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIncidents
+
+`alerts.listIncidents`
+
+Get Alert Incidents for specific Alert Configurations over a specified period of time. Rate limit: 10 requests/sec. Token scope: Read Alerts (Alerts).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.alerts.listIncidents({
+	startTime: 'Alert startTime',
+	configurationIds: ['Alert configurationId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | Required RFC 3339 timestamp that indicates when to begin receiving data. This will be based on updatedAtTime. |
+| `configurationIds` | `string[]` | Yes | Required array of alert configuration ids to return incident data for. |
+| `endTime` | `string` | No | Optional RFC 3339 timestamp to stop receiving data. Defaults to now if not provided. This will be based on updatedAtTime. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of workflow incidents. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditions?: {
+    description?: string | null,
+    details?: {
+      ambientTemperature?: {
+        sensor?: {
+          id?: string | null,
+          name?: string | null,
+          pinnedDeviceId?: string | null,
+          product?: {
+            shortName?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cameraConnectorDisconected?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cameraStreamIssue?: {
+        cameraDevice?: {
+          id?: string | null,
+          name?: string | null,
+          sites?: {
+            id?: string | null,
+            name?: string | null,
+            tags?: {
+              id?: string | null,
+              name?: string | null,
+              parentTagId?: string | null
+            }[] | null
+          }[] | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cellSignalLoss?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      cloudBackupUploadIssue?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      dashcamDisconnected?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      dataInputValue?: {
+        machineInput?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | null,
+      deviceMovement?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      deviceMovementStopped?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      doorOpen?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      driverAppSignIn?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        pinnedVehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      driverAppSignOut?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      driverDocumentSubmitted?: {
+        document?: {
+          conditionalFieldSections?: {
+            conditionalFieldFirstIndex?: number | null,
+            conditionalFieldLastIndex?: number | null,
+            triggeringFieldIndex?: number | null,
+            triggeringFieldValue?: string | null
+          }[] | null,
+          createdAtTime?: string | null,
+          documentType?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          driver?: {
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          fields?: {
+            label?: string | null,
+            type?: string | null,
+            value?: {
+              barcodeValue?: {
+                barcodeType?: string | null,
+                barcodeValue?: string | null
+              }[] | null,
+              dateTimeValue?: {
+                dateTime?: string | null
+              } | null,
+              multipleChoiceValue?: {
+                selected?: boolean | null,
+                value?: string | null
+              }[] | null,
+              numberValue?: number | null,
+              photoValue?: {
+                id?: string | null,
+                url?: string | null
+              }[] | null,
+              scannedDocumentValue?: {
+                id?: string | null,
+                url?: string | null
+              }[] | null,
+              signatureValue?: {
+                id?: string | null,
+                name?: string | null,
+                signedAtTime?: string | null,
+                url?: string | null
+              } | null,
+              stringValue?: string | null
+            } | null
+          }[] | null,
+          id?: string | null,
+          name?: string | null,
+          notes?: string | null,
+          route?: {
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          routeStop?: {
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          state?: string | null,
+          updatedAtTime?: string | null,
+          vehicle?: {
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null
+        } | null
+      } | null,
+      driverMessageReceived?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      driverMessageSent?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      driverRecorded?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      dvirSubmittedDevice?: {
+        driver?: {
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null
+        } | null,
+        dvir?: {
+          authorSignature?: {
+            signatoryUser?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            signedAtTime?: string | null,
+            type?: string | null
+          } | null,
+          defects?: {
+            comment?: string | null,
+            createdAtTime?: string | null,
+            defectSeverity?: string | null,
+            defectType?: string | null,
+            defectTypeId?: string | null,
+            id?: string | null,
+            isResolved?: boolean | null,
+            mechanicNotes?: string | null,
+            mechanicNotesUpdatedAtTime?: string | null,
+            resolvedAtTime?: string | null,
+            resolvedBy?: {
+              id?: string | null,
+              name?: string | null,
+              type?: string | null
+            } | null,
+            trailer?: {
+              externalIds?: Record<string, string> | null,
+              id?: string | null,
+              name?: string | null
+            } | null,
+            vehicle?: {
+              assetType?: string | null,
+              externalIds?: Record<string, string> | null,
+              gateway?: {
+                model?: string | null,
+                serial?: string | null
+              } | null,
+              id?: string | null,
+              licensePlate?: string | null,
+              name?: string | null,
+              vin?: string | null
+            } | null
+          }[] | null,
+          endTime?: string | null,
+          formattedLocation?: string | null,
+          id?: string | null,
+          mechanicNotes?: string | null,
+          needsCorrection?: boolean | null,
+          odometerMeters?: number | null,
+          safetyStatus?: string | null,
+          secondSignature?: {
+            signatoryUser?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            signedAtTime?: string | null,
+            type?: string | null
+          } | null,
+          startTime?: string | null,
+          thirdSignature?: {
+            signatoryUser?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            signedAtTime?: string | null,
+            type?: string | null
+          } | null,
+          trailer?: {
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          type?: string | null
+        } | null,
+        vehicle?: {
+          assetType?: string | null,
+          externalIds?: Record<string, string> | null,
+          gateway?: {
+            model?: string | null,
+            serial?: string | null
+          } | null,
+          id?: string | null,
+          licensePlate?: string | null,
+          name?: string | null,
+          vin?: string | null
+        } | null
+      } | null,
+      engineIdle?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      engineOff?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      engineOn?: {
+        driver?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null,
+        trailer?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null,
+          trailerSerialNumber?: string | null
+        } | null,
+        vehicle?: {
+          attributes?: {
+            dateValues?: string[] | null,
+            id?: string | null,
+            name?: string | null,
+            numberValues?: number[] | null,
+            stringValues?: string[] | null
+          }[] | null,
+          externalIds?: Record<string, string> | null,
+          id?: string | null,
+          name?: string | null,
+          serial?: string | null,
+          staticAssignedDriver?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          tags?: {
+            id?: string | null,
+            name?: string | null,
+            parentTagId?: string | null
+          }[] | null
+        } | null
+      } | null,
+      formSubmitted?: {
+        form?: {
+          approvalDetails?: {
+            comment?: string | null
+          } | null,
+          asset?: {
+            entryType?: string | null,
+            externalIds?: Record<string, string> | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          assignedAtTime?: string | null,
+          assignedTo?: {
+            id?: string | null,
+            type?: string | null
+          } | null,
+          createdAtTime?: string | null,
+          dueAtTime?: string | null,
+          durationMs?: number | null,
+          externalIds?: Record<string, string> | null,
+          fields?: {
+            assetValue?: {
+              asset?: {
+                entryType?: string | null,
+                externalIds?: Record<string, string> | null,
+                id?: string | null,
+… 2,720 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfigurations
+
+`alerts.updateConfigurations`
+
+Update alert configurations. Updates an alert configuration. Rate limit: 100 requests/min. Token scope: Write Alerts (Alerts). Needs approval: it can message or notify people (recipients).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.alerts.updateConfigurations({ id: 'e1c5dffc-c7b7-47b0-a778-6a65de638abf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | No | An array of actions. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `id` | `string` | Yes | The unqiue Samsara id of the alert configuration. |
+| `isEnabled` | `boolean` | No | Whether the alert is enabled or not. |
+| `name` | `string` | No | The custom name of the configuration. |
+| `operationalSettings` | `object` | No | Settings on when the alert should be operational. |
+| `scope` | `object` | No | What the triggers are scoped to. These are the objects this alert applies to. |
+| `triggers` | `object[]` | No | An array of triggers. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  actionParams?: {
+    driverAppNotification?: {
+      inAppNotificationOptions?: {
+        canDictateAlertTitle?: boolean,
+        canPlayAlertSound?: boolean,
+        customText?: string,
+        isEnabled: boolean
+      },
+      pushNotificationOptions?: {
+        isEnabled: boolean
+      }
+    },
+    recipients?: {
+      contactId?: string,
+      notificationTypes?: (push | sms | email)[],
+      roleId?: string,
+      type: user | contact | role,
+      userId?: string
+    }[],
+    webhooks?: {
+      payloadType?: legacy | enriched,
+      webhookIds: string[]
+    }
+  },
+  actionTypeId: number
+}[]
+```
+</Accordion>
+
+<Accordion title="operationalSettings full type">
+
+```text
+{
+  timeRangeType: activeBetween | inactiveBetween,
+  timeRanges: {
+    daysOfWeek: (FRIDAY | MONDAY | SATURDAY | SUNDAY | THURSDAY | TUESDAY | WEDNESDAY)[],
+    endTime: string,
+    startTime: string,
+    timezone: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  all: boolean,
+  assets?: {
+    assetId: string,
+    assetType: uncategorized | trailer | equipment | unpowered | vehicle
+  }[],
+  drivers?: {
+    driverId: string
+  }[],
+  tags?: {
+    id: string,
+    name: string,
+    parentTagId?: string
+  }[],
+  widgets?: {
+    widgetId: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  triggerParams?: {
+    ambientTemperature?: {
+      cargoIsFull?: boolean,
+      doorsAreClosed?: boolean,
+      minDurationMilliseconds: number,
+      operation: GREATER | INSIDE_RANGE | LESS | OUTSIDE_RANGE,
+      temperatureCelcius: number
+    },
+    cellSignalLoss?: {
+      minDurationMilliseconds: number
+    },
+    defLevel?: {
+      defLevelPercent: number,
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS
+    },
+    deviceMovement?: {
+      minDurationMilliseconds: number
+    },
+    documentSubmitted?: {
+      templateIds: string[]
+    },
+    dvirSubmittedDevice?: {
+      dvirMinDurationMilliseconds?: number,
+      dvirSubmissionTypes?: (SAFE_NO_DEFECTS | SAFE_WITH_DEFECTS | UNSAFE)[]
+    },
+    engineIdle?: {
+      minDurationMilliseconds: number
+    },
+    engineOff?: {
+      minDurationMilliseconds: number
+    },
+    engineOn?: {
+      minDurationMilliseconds: number
+    },
+    fuelLevel?: {
+      fuelLevelPercent: number,
+      minDurationMilliseconds: number,
+      operation: LESS
+    },
+    gatewayDisconnected?: {
+      minDurationMilliseconds: number
+    },
+    gatewayUnplugged?: {
+      minDurationMilliseconds: number
+    },
+    geofenceEntry?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    geofenceExit?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    gpsSignalLoss?: {
+      minDurationMilliseconds: number
+    },
+    harshEvent?: {
+      types: (haAccel | haBraking | haCameraMisaligned | haCrash | haDistractedDriving | haDistractedDrivingCalibration | haDrinkPolicy | haDriverObstructionPolicy | haDrowsinessDetection | haEvent | haFalsePositive | haFoodPolicy | haHighSpeedSuddenDisconnect | haImpact | haImproperEgress | haInvalid | haLaneDeparture | haMaskPolicy | haNearCollision | haOutwardObstructionPolicy | haPassengerPolicy | haPersonalProtectiveEquipment | haPhonePolicy | haPolicyDetector | haProximityWarning | haRearCollisionWarning | haRedLightViolation | haReversing | haRolledStopSign | haRollover | haRolloverProtectionBrakeControlActivated | haRolloverProtectionEngineControlActivated | haSeatbeltPolicy | haSharpTurn | haSignDetection | haSmokingPolicy | haSpeeding | haTailgating | haTileRollingRailroadCrossing | haTileRollingStopSign | haTrafficLightDetection | haUnsafeParking | haVehicleInBlindSpotWarning | haVulnerableRoadUserCollisionWarning | haYawControlBrakeControlActivated | haYawControlEngineControlActivated)[]
+    },
+    hosViolation?: {
+      maxUntilViolationMilliseconds: number,
+      violation: CaliforniaMealbreakMissed | CycleHoursOn | DailyDrivingHours | DailyOnDutyHours | Invalid | RestbreakMissed | ShiftDrivingHours | ShiftHours | ShiftOnDutyHours | UnsubmittedLogs
+    },
+    insideGeofence?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      },
+      minDurationMilliseconds: number
+    },
+    outOfRoute?: {
+      maxOffRouteMeters: number,
+      minDurationMilliseconds: number
+    },
+    outsideGeofence?: {
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      },
+      minDurationMilliseconds: number
+    },
+    panicButton?: {
+      isFilteringOutPowerLoss: boolean
+    },
+    reading?: {
+      continuousThreshold?: {
+        operation: GREATER | INSIDE_RANGE | LESS | OUTSIDE_RANGE,
+        threshold: number,
+        unit?: ampere | bar | cad | celsius | chf | day | decimaldegrees | eur | fahrenheit | foot | gallon | gallonperkilogram | gallonsperhour | galpermi | gbp | gforce | gperliter | gperm | hertz | hour | imperialgallonperkilogram | impgallon | impgallonsperhour | impgalpermi | inch | kelvin | kgper100kmgaseousfuel | kgpergallon | kgperkm | kgperliter | kgpermi | kilogram | kilogramgaseousfuel | kilometer | kilopascal | kilowatthour | kmperhr | kmperl | kmperlgaseousfuel | lbpermi | liter | litergaseousfuel | literperkilogram | literpertonne | litersperhour | lper100km | lper100kmgaseousfuel | lperkm | lperm | meter | meterspersec | mile | milliknot | millisecond | millivolt | minute | mipergal | miperhr | miperimpgal | month | mpgusgalgaseousfuel | mpkggaseousfuel | mxn | percent | pound | poundsPerSquareInch | poundspergallon | poundsperliter | rpm | second | usd | usgallongaseousfuel | volt | voltAmpere | voltAmpereReactive | watt | watthour | week,
+        upperThreshold?: number
+      },
+      entityType: string,
+      enumThreshold?: {
+        number?: number,
+        symbol?: string
+      },
+      id: string,
+      minDurationMilliseconds: number
+    },
+    routeStopEstimatedArrival?: {
+      alertBeforeArrivalMilliseconds: number,
+      hasLiveShareLink?: boolean,
+      isAlertOnRouteStopOnly?: boolean,
+      location: {
+        addressIds?: string[],
+        addressTypes?: (agricultureSource | alertsOnly | authorizedZone | avoidanceZone | customerSite | industrialSite | inventory | knownGPSJammingZone | riskZone | shortHaul | unauthorizedZone | undefined | vendor | workforceSite | yard)[],
+        circle?: {
+          latitude?: number,
+          longitude?: number,
+          name: string,
+          radiusMeters: number
+        },
+        polygon?: {
+          name: string,
+          vertices?: {
+            latitude: number,
+            longitude: number
+          }[]
+        },
+        tagIds?: string[]
+      }
+    },
+    safetyBehavior?: {
+      behaviorCount?: {
+        comparison: EQUAL_TO | GREATER_THAN | GREATER_THAN_OR_EQUAL_TO | LESS_THAN | LESS_THAN_OR_EQUAL_TO,
+        numBehaviors: number,
+        numDays: number
+      },
+      behaviors: (Acceleration | AggressiveDriving | BluetoothHeadset | Braking | ContextConstructionOrWorkZone | ContextSnowyOrIcy | ContextVulnerableRoadUser | ContextWet | Crash | CustomerCustomEvent1 | CustomerCustomEvent10 | CustomerCustomEvent2 | CustomerCustomEvent3 | CustomerCustomEvent4 | CustomerCustomEvent5 | CustomerCustomEvent6 | CustomerCustomEvent7 | CustomerCustomEvent8 | CustomerCustomEvent9 | DefensiveDriving | DidNotYield | Drinking | Drowsy | Eating | EatingDrinking | EdgeDistractedDriving | EdgeRailroadCrossingViolation | FollowingDistance | FollowingDistanceModerate | FollowingDistanceSevere | ForwardCollisionWarning | GenericDistraction | GenericTailgating | HarshImpact | HarshTurn | HeavySpeeding | HighSpeedSuddenDisconnect | HosViolation | Idling | ImproperEgress | Invalid | LaneDeparture | LateResponse | LeftTurn | LightSpeeding | MaxSpeed | MobileUsage | ModerateSpeeding | NearCollison | NearPedestrianCollision | NoSeatbelt | ObstructedCamera | OtherViolation | Passenger | PolicyViolationMask | ProtectiveEquipment | ProximityWarning | RanRedLight | Reversing | RollingStop | RolloverProtection | SamsaraCustomEvent1 | SamsaraCustomEvent10 | SamsaraCustomEvent2 | SamsaraCustomEvent3 | SamsaraCustomEvent4 | SamsaraCustomEvent5 | SamsaraCustomEvent6 | SamsaraCustomEvent7 | SamsaraCustomEvent8 | SamsaraCustomEvent9 | SevereSpeeding | Smoking | Speeding | UTurn | UnsafeManeuver | UnsafeParking | VehicleInBlindSpotWarning | VulnerableRoadUserCollisionWarning | YawControl)[],
+      drivers?: {
+        driverIds?: string[],
+        tagIds?: string[]
+      },
+      safetyScore?: {
+        comparison: EQUAL_TO | GREATER_THAN | GREATER_THAN_OR_EQUAL_TO | LESS_THAN | LESS_THAN_OR_EQUAL_TO,
+        score: number
+      },
+      severities?: (low | medium | high)[],
+      statuses?: (NEEDS_COACHING | NEEDS_RECOGNITION | NEEDS_REVIEW | RECOGNIZED | REVIEWED)[]
+    },
+    scheduledMaintenance?: {
+      dueInDays: number,
+      scheduleId: string
+    },
+    scheduledMaintenanceByEngineHours?: {
+      dueInHours: number,
+      scheduleId: string
+    },
+    scheduledMaintenanceOdometer?: {
+      dueInMeters: number,
+      scheduleId: string
+    },
+    speed?: {
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS,
+      speedKilometersPerHour: number
+    },
+    suddenFuelLevelDrop?: {
+      minFuelLevelChangeInPercents: number
+    },
+    suddenFuelLevelRise?: {
+      minFuelLevelChangeInPercents: number
+    },
+    tireFaultCode?: {
+      hasCautionaryTireFaultCodes?: boolean,
+      hasCriticalTireFaultCodes?: boolean,
+      manufacturer: MANUFACTURER_BENDIX | MANUFACTURER_CONTINENTAL | MANUFACTURER_DORAN | MANUFACTURER_HENDRICKSON | MANUFACTURER_INVALID | MANUFACTURER_PASSENGER_CAN | MANUFACTURER_PRESSURE_PRO | MANUFACTURER_SENSATA | MANUFACTURER_SYSGRATION | MANUFACTURER_UNIVERSAL_J1939 | MANUFACTURER_UNIVERSAL_R141,
+      specificTireFaultCodes?: (TIRE_ALERT_ACROSS_AXLE_FAULT | TIRE_ALERT_EXTREME_OVER_PRESSURE | TIRE_ALERT_EXTREME_UNDER_PRESSURE | TIRE_ALERT_FLAT_SPOT | TIRE_ALERT_IMBALANCE | TIRE_ALERT_INVALID | TIRE_ALERT_LEAK_DETECTED | TIRE_ALERT_OVER_PRESSURE | TIRE_ALERT_OVER_TEMPERATURE | TIRE_ALERT_SENSOR_DEFECT | TIRE_ALERT_SENSOR_LOOSE_OR_FLIPPED | TIRE_ALERT_SENSOR_LOW_BATTERY | TIRE_ALERT_SENSOR_MISSING | TIRE_ALERT_UNDER_PRESSURE)[]
+    },
+    trainingAssignmentNearDueDate?: {
+      assignmentGroups?: {
+        assignmentGroupType: CATEGORY | COURSE,
+        assignmentGroupUuid: string
+      }[],
+      conditionUnits: DAYS | WEEKS,
+      conditionValue: number,
+      timezone: string
+    },
+    unassignedDriving?: {
+      minDurationMilliseconds: number
+    },
+    vehicleBatteryVoltage?: {
+      batteryVolts: number,
+      minDurationMilliseconds: number,
+      operation: GREATER | LESS
+    },
+    vehicleFaultCode?: {
+      hasAnyAmberWarningLampCodes?: boolean,
+      hasAnyFaultCodes?: boolean,
+      hasAnyMalfunctionIndicatorLampCodes?: boolean,
+      hasAnyProtectionLampCodes?: boolean,
+      hasAnyRedStopLampCodes?: boolean,
+      hasAnyTrailerAbsLampCodes?: boolean,
+      minDurationMilliseconds?: number,
+      specificFaultCodes?: {
+        faultCode: string,
+        type: INVALID_FAULT_CODE_TYPE | J1939_DTC | J1939_SPN | PASSENGER_DTC
+      }[]
+    }
+  },
+  triggerTypeId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The configuration of a alert. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actions?: {
+    actionParams?: {
+      driverAppNotification?: {
+        inAppNotificationOptions?: {
+          canDictateAlertTitle?: boolean | null,
+          canPlayAlertSound?: boolean | null,
+          customText?: string | null,
+          isEnabled?: boolean | null
+        } | null,
+        pushNotificationOptions?: {
+          isEnabled?: boolean | null
+        } | null
+      } | null,
+      recipients?: {
+        contactId?: string | null,
+        notificationTypes?: string[] | null,
+        roleId?: string | null,
+        type?: string | null,
+        userId?: string | null
+      }[] | null,
+      webhooks?: {
+        payloadType?: string | null,
+        webhookIds?: string[] | null
+      } | null
+    } | null,
+    actionTypeId?: number | null
+  }[] | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  isEnabled?: boolean | null,
+  lastModifiedAtTime?: string | null,
+  name?: string | null,
+  operationalSettings?: {
+    timeRangeType?: string | null,
+    timeRanges?: {
+      daysOfWeek?: string[] | null,
+      endTime?: string | null,
+      startTime?: string | null,
+      timezone?: string | null
+    }[] | null
+  } | null,
+  scope?: {
+    all?: boolean | null,
+    assets?: {
+      assetId?: string | null,
+      assetType?: string | null
+    }[] | null,
+    drivers?: {
+      driverId?: string | null
+    }[] | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null,
+    widgets?: {
+      widgetId?: string | null
+    }[] | null
+  } | null,
+  triggers?: {
+    triggerParams?: {
+      ambientTemperature?: {
+        cargoIsFull?: boolean | null,
+        doorsAreClosed?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        temperatureCelcius?: number | null
+      } | null,
+      cellSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      defLevel?: {
+        defLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      deviceMovement?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      documentSubmitted?: {
+        templateIds?: string[] | null
+      } | null,
+      dvirSubmittedDevice?: {
+        dvirMinDurationMilliseconds?: number | null,
+        dvirSubmissionTypes?: string[] | null
+      } | null,
+      engineIdle?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOff?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      engineOn?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      fuelLevel?: {
+        fuelLevelPercent?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      gatewayDisconnected?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      gatewayUnplugged?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      geofenceEntry?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      geofenceExit?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      gpsSignalLoss?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      harshEvent?: {
+        types?: string[] | null
+      } | null,
+      hosViolation?: {
+        maxUntilViolationMilliseconds?: number | null,
+        violation?: string | null
+      } | null,
+      insideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outOfRoute?: {
+        maxOffRouteMeters?: number | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      outsideGeofence?: {
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      panicButton?: {
+        isFilteringOutPowerLoss?: boolean | null
+      } | null,
+      reading?: {
+        continuousThreshold?: {
+          operation?: string | null,
+          threshold?: number | null,
+          unit?: string | null,
+          upperThreshold?: number | null
+        } | null,
+        entityType?: string | null,
+        enumThreshold?: {
+          number?: number | null,
+          symbol?: string | null
+        } | null,
+        id?: string | null,
+        minDurationMilliseconds?: number | null
+      } | null,
+      routeStopEstimatedArrival?: {
+        alertBeforeArrivalMilliseconds?: number | null,
+        hasLiveShareLink?: boolean | null,
+        isAlertOnRouteStopOnly?: boolean | null,
+        location?: {
+          addressIds?: string[] | null,
+          addressTypes?: string[] | null,
+          circle?: {
+            latitude?: number | null,
+            longitude?: number | null,
+            name?: string | null,
+            radiusMeters?: number | null
+          } | null,
+          polygon?: {
+            name?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | null,
+          tagIds?: string[] | null
+        } | null
+      } | null,
+      safetyBehavior?: {
+        behaviorCount?: {
+          comparison?: string | null,
+          numBehaviors?: number | null,
+          numDays?: number | null
+        } | null,
+        behaviors?: string[] | null,
+        drivers?: {
+          driverIds?: string[] | null,
+          tagIds?: string[] | null
+        } | null,
+        safetyScore?: {
+          comparison?: string | null,
+          score?: number | null
+        } | null,
+        severities?: string[] | null,
+        statuses?: string[] | null
+      } | null,
+      scheduledMaintenance?: {
+        dueInDays?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceByEngineHours?: {
+        dueInHours?: number | null,
+        scheduleId?: string | null
+      } | null,
+      scheduledMaintenanceOdometer?: {
+        dueInMeters?: number | null,
+        scheduleId?: string | null
+      } | null,
+      speed?: {
+        minDurationMilliseconds?: number | null,
+        operation?: string | null,
+        speedKilometersPerHour?: number | null
+      } | null,
+      suddenFuelLevelDrop?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      suddenFuelLevelRise?: {
+        minFuelLevelChangeInPercents?: number | null
+      } | null,
+      tireFaultCode?: {
+        hasCautionaryTireFaultCodes?: boolean | null,
+        hasCriticalTireFaultCodes?: boolean | null,
+        manufacturer?: string | null,
+        specificTireFaultCodes?: string[] | null
+      } | null,
+      trainingAssignmentNearDueDate?: {
+        assignmentGroups?: {
+          assignmentGroupType?: string | null,
+          assignmentGroupUuid?: string | null
+        }[] | null,
+        conditionUnits?: string | null,
+        conditionValue?: number | null,
+        timezone?: string | null
+      } | null,
+      unassignedDriving?: {
+        minDurationMilliseconds?: number | null
+      } | null,
+      vehicleBatteryVoltage?: {
+        batteryVolts?: number | null,
+        minDurationMilliseconds?: number | null,
+        operation?: string | null
+      } | null,
+      vehicleFaultCode?: {
+        hasAnyAmberWarningLampCodes?: boolean | null,
+        hasAnyFaultCodes?: boolean | null,
+        hasAnyMalfunctionIndicatorLampCodes?: boolean | null,
+        hasAnyProtectionLampCodes?: boolean | null,
+        hasAnyRedStopLampCodes?: boolean | null,
+        hasAnyTrailerAbsLampCodes?: boolean | null,
+        minDurationMilliseconds?: number | null,
+        specificFaultCodes?: {
+          faultCode?: string | null,
+          type?: string | null
+        }[] | null
+      } | null
+    } | null,
+    triggerTypeId?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,191 @@
+---
+title: "Samsara API: Media"
+sidebarTitle: "Media"
+description: "Samsara API reference for Media: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRetrieval
+
+`media.createRetrieval`
+
+This endpoint creates an asynchronous request to upload certain media from a device. The closest available media to the requested timestamp is returned. Images, videos(both high resolution and low resolution) and hyperlapses are supported.Currently, only unblurred media is supported. If a device is offline, the requested media will be uploaded once it comes back online. Quota limits are enforced for media retrievals made through the API. The Create a media retrieval request response includes information about the media retrieval quota remaining for the organization. The media retrieval quota for the organization is reset at the beginning of each month.The quota is expressed using seconds of High Resolution video. 10 still images are equivalent to a 1 second of High Resolution footage. Rate limit: 100 requests/min. Token scope: Write Media Retrieval (Safety & Cameras).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.media.createRetrieval({
+	endTime: '2019-06-13T19:08:55Z',
+	mediaType: 'videoHighRes',
+	startTime: '2019-06-13T19:08:25Z',
+	vehicleId: '1234',
+	cameraRoles: ['front', 'front', 'front', 'front'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameraRoles` | `(leftMirrorMount \| leftSide \| rightMirrorMount \| rightSide \| rearHigh \| rearBumper \| inCab \| front \| hopper \| other1 \| other2 \| other3 \| other4 \| leftBev \| rightBev \| rearBev \| frontBev \| otherBev \| bevNotUsed)[]` | No | Optional list of camera roles to resolve to analog inputs at request time. Requires an AHD4 auxcam device. Can be used alone or combined with inputs. |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. If endTime is the same as startTime, an image will be captured at startTime. Must be 1 second or more after startTime and no more than the maximum allowed duration per video retrieval type. Please refer to our KB articles for more information. (Examples: 2019-06-13T19:08:55Z, 2019-06-13T19:08:55.455Z, OR 2015-09-15T14:00:42-04:00). |
+| `inputs` | `(dashcamRoadFacing \| dashcamDriverFacing \| analog1 \| analog2 \| analog3 \| analog4)[]` | No | A list of desired camera inputs for which to capture media. Only media with valid inputs (e.g. device has that input stream and device was recording at the time) will be uploaded. At least one of inputs or cameraRoles must be provided. |
+| `mediaType` | `image \| videoHighRes \| videoLowRes \| hyperlapse` | Yes | The desired media type. If a video is requested, endTime must be after startTime. If an image is requested, endTime must be the same as startTime. Must be one of: image, videoHighRes, videoLowRes. Examples: image, videoHighRes, videoLowRes, hyperlapse. Valid values: `image`, `videoHighRes`, `videoLowRes`, `hyperlapse` |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `vehicleId` | `string` | Yes | Vehicle ID for which to initiate media capture. Examples: 1234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  quotaStatus?: string | null,
+  retrievalId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRetrieval
+
+`media.getRetrieval`
+
+Get details for a media retrieval request. This endpoint returns media information corresponding to a retrieval ID. Retrieval IDs are associated to prior media retrieval requests (https://developers.samsara.com/reference/postmediaretrieval). Urls provided by this endpoint expire in 8 hours. Rate limit: 5 requests/sec. Token scope: Read Media Retrieval (Safety & Cameras). Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.media.getRetrieval({ retrievalId: 'Media retrievalId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retrievalId` | `string` | Yes | Retrieval ID associated with this media capture request. Examples: 2308cec4-82e0-46f1-8b3c-a3592e5cc21e |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  media?: {
+    auxcamSerial?: string | null,
+    availableAtTime?: string | null,
+    cameraRole?: string | null,
+    endTime?: string | null,
+    input?: string | null,
+    mediaType?: string | null,
+    startTime?: string | null,
+    status?: string | null,
+    urlInfo?: {
+      url?: string | null,
+      urlExpiryTime?: string | null
+    } | null,
+    vehicleId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUploaded
+
+`media.listUploaded`
+
+List uploaded media by time range. This endpoint returns a list of all uploaded media (video and still images) matching query parameters, with a maximum query range of one day. Additional media can be retrieved with the Create a media retrieval request (https://developers.samsara.com/reference/postmediaretrieval) endpoint, and they will be included in the list after they are uploaded. Urls provided by this endpoint expire in 8 hours. Rate limit: 5 requests/sec. Token scope: Read Media Retrieval (Safety & Cameras). Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.media.listUploaded({ vehicleIds: 'Media vehicleIds', startTime: 'Media startTime', endTime: 'Media endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicleIds` | `string` | Yes | A filter on the data based on this comma-separated list of vehicle IDs and externalIds. You can specify up to 20 vehicles. Example: `vehicleIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `inputs` | `(dashcamRoadFacing \| dashcamDriverFacing \| analog1 \| analog2 \| analog3 \| analog4)[]` | No | An optional list of desired camera inputs for which to return captured media. If empty, media for all available inputs will be returned. |
+| `mediaTypes` | `(image \| videoHighRes)[]` | No | An optional list of desired media types for which to return captured media. If empty, media for all available media types will be returned. Possible options include: image, videoHighRes. |
+| `triggerReasons` | `(api \| panicButton \| periodicStill \| rfidEvent \| safetyEvent \| tripEndStill \| tripStartStill \| videoRetrieval)[]` | No | An optional list of desired trigger reasons for which to return captured media. If empty, media for all available trigger reasons will be returned. Possible options include: api, panicButton, periodicStill, rfidEvent, safetyEvent, tripEndStill, tripStartStill, videoRetrieval. videoRetrieval represents media captured for a dashboard video retrieval request. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. End time cannot be more than 24 hours after startTime. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `availableAfterTime` | `string` | No | An optional timestamp in RFC 3339 format that can act as a cursor to track which media has previously been retrieved; only media whose availableAtTime comes after this parameter will be returned. Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00 |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  media?: {
+    auxCamSerial?: string | null,
+    availableAtTime?: string | null,
+    cameraRole?: string | null,
+    endTime?: string | null,
+    input?: string | null,
+    mediaType?: string | null,
+    startTime?: string | null,
+    triggerReason?: string | null,
+    urlInfo?: {
+      url?: string | null,
+      urlExpiryTime?: string | null
+    } | null,
+    vehicleId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

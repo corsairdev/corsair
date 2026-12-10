@@ -1,0 +1,524 @@
+---
+title: "Samsara API: Hubs"
+sidebarTitle: "Hubs"
+description: "Samsara API reference for Hubs: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLocations
+
+`hubs.createLocations`
+
+Create locations in bulk. Note: This endpoint is deprecated. Use POST /places (https://developers.samsara.com/reference/postplace) instead. Access closes for new customers on November 1, 2026, and the endpoint will be removed on November 1, 2027. It will continue to function as documented until then. See the migration guide (https://developers.samsara.com/docs/migrating-from-the-hub-locations-api-to-the-places-api). Create new locations. Rate limit: 100 requests/min. Token scope: Write Routes (Driver Workflow).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hubs.createLocations({
+	data: [{
+		address: '123 Industrial Blvd, Los Angeles, CA 90210, US',
+		customerLocationId: 'LOC-123',
+		hubId: '550e8400-e29b-41d4-a716-446655440000',
+		isDepot: false,
+		name: 'Customer ABC Warehouse',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | An array of location objects to be created or updated |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address: string,
+  customerLocationId: string,
+  driverInstructions?: string,
+  hubId: string,
+  isDepot: boolean,
+  latitude?: number,
+  longitude?: number,
+  name: string,
+  plannerNotes?: string,
+  serviceTimeSeconds?: number,
+  serviceWindows?: {
+    daysOfWeek: string[],
+    endTime: string,
+    startTime: string
+  }[],
+  skillsRequired?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Created hub locations data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  createdAt?: string | null,
+  customerLocationId?: string | null,
+  driverInstructions?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  isDepot?: boolean | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  plannerNotes?: string | null,
+  serviceTimeSeconds?: number | null,
+  serviceWindows?: {
+    daysOfWeek?: string[] | null,
+    endTime?: string | null,
+    startTime?: string | null
+  }[] | null,
+  skillsRequired?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hubs.list`
+
+List all hubs for the organization. Retrieve all hubs (planners) in the organization. This endpoint supports pagination and filtering based on hub IDs and update times. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hubs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubIds` | `string` | No | A comma-separated list of hub IDs for filtering results. |
+| `startTime` | `string` | No | Returns hubs updated after the specified time in UTC |
+| `endTime` | `string` | No | Returns hubs updated before the specified time in UTC |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Hub data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  timeZone?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCapacities
+
+`hubs.listCapacities`
+
+List capacities for a specific hub. Retrieve capacity types for a specific hub. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hubs.listCapacities({ hubId: 'Hub hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier |
+| `capacityIds` | `string` | No | Comma-separated list of capacity IDs for filtering. |
+| `capacityNames` | `string` | No | Comma-separated list of capacity names for filtering. |
+| `startTime` | `string` | No | Time filter of when the capacity was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the capacity was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Hub capacities data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  unit?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomProperties
+
+`hubs.listCustomProperties`
+
+List custom properties for a specific hub. Retrieve custom properties for a specific hub. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hubs.listCustomProperties({ hubId: 'Hub hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier |
+| `customPropertyIds` | `string` | No | A comma-separated list of custom property IDs that can be used for filtering. |
+| `customPropertyNames` | `string` | No | A comma-separated list of custom property names that can be used for filtering. |
+| `startTime` | `string` | No | Time filter of when the custom property was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the custom property was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Hub custom properties data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  csvColumns?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`hubs.listLocations`
+
+List locations for a specific hub. Note: This endpoint is deprecated. Use GET /places (https://developers.samsara.com/reference/getplaces) instead. Access closes for new customers on November 1, 2026, and the endpoint will be removed on November 1, 2027. It will continue to function as documented until then. See the migration guide (https://developers.samsara.com/docs/migrating-from-the-hub-locations-api-to-the-places-api). Retrieve locations for a specific hub. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hubs.listLocations({ hubId: 'Hub hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier |
+| `locationIds` | `string` | No | A comma-separated list of location IDs that can be used for filtering |
+| `customerLocationIds` | `string` | No | A comma-separated list of customer provided location IDs that can be used for filtering |
+| `startTime` | `string` | No | Time filter of when the location was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the location was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Hub locations data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  createdAt?: string | null,
+  customerLocationId?: string | null,
+  driverInstructions?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  isDepot?: boolean | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  plannerNotes?: string | null,
+  serviceTimeSeconds?: number | null,
+  serviceWindows?: {
+    daysOfWeek?: string[] | null,
+    endTime?: string | null,
+    startTime?: string | null
+  }[] | null,
+  skillsRequired?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkills
+
+`hubs.listSkills`
+
+List skills for a specific hub. Retrieve skills for a specific hub. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.hubs.listSkills({ hubId: 'Hub hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier |
+| `skillIds` | `string` | No | A comma-separated list of skill IDs that can be used for filtering. |
+| `skillNames` | `string` | No | A comma-separated list of skill namess that can be used for filtering. |
+| `startTime` | `string` | No | Time filter of when the skill was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the skill was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Hub skills data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLocation
+
+`hubs.updateLocation`
+
+Update a location. Note: This endpoint is deprecated. Use PATCH /places (https://developers.samsara.com/reference/patchplace) instead. Access closes for new customers on November 1, 2026, and the endpoint will be removed on November 1, 2027. It will continue to function as documented until then. See the migration guide (https://developers.samsara.com/docs/migrating-from-the-hub-locations-api-to-the-places-api). Update existing location by ID. Rate limit: 100 requests/min. Token scope: Write Routes (Driver Workflow).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.hubs.updateLocation({
+	id: '637605',
+	data: { address: '123 Industrial Blvd, Los Angeles, CA 90210, US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique Samsara ID of the hub location to update |
+| `data` | `object` | Yes | Request body for updating a hub location |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string,
+  customerLocationId?: string,
+  driverInstructions?: string,
+  isDepot?: boolean,
+  latitude?: number,
+  longitude?: number,
+  name?: string,
+  plannerNotes?: string,
+  serviceTimeSeconds?: number,
+  serviceWindows?: {
+    daysOfWeek: string[],
+    endTime: string,
+    startTime: string
+  }[],
+  skillsRequired?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Updated hub location object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  createdAt?: string | null,
+  customerLocationId?: string | null,
+  driverInstructions?: string | null,
+  hubId?: string | null,
+  id?: string | null,
+  isDepot?: boolean | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  plannerNotes?: string | null,
+  serviceTimeSeconds?: number | null,
+  serviceWindows?: {
+    daysOfWeek?: string[] | null,
+    endTime?: string | null,
+    startTime?: string | null
+  }[] | null,
+  skillsRequired?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

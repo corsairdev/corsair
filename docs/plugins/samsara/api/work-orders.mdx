@@ -1,0 +1,1115 @@
+---
+title: "Samsara API: Work Orders"
+sidebarTitle: "Work Orders"
+description: "Samsara API reference for Work Orders: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workOrders.create`
+
+Creates a work order. Rate limit: 100 requests/min. Token scope: Write Work Orders (Work Orders). Needs approval: its action (order) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.workOrders.create({ assetId: '12443', archivedAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAtTime` | `string` | No | The historical time the work order was archived (closed or cancelled), in RFC 3339 format. Is automatically set when the status is Closed or Cancelled and this field is not provided. |
+| `assetId` | `string` | Yes | The ID of the asset. Either a Samsara ID or an external ID in `key:value` form, for example `vin:1HGCM82633A004352`. |
+| `assignedUserId` | `string` | No | The ID of the assigned mechanic. Mutually exclusive with assignedUserIds. |
+| `assignedUserIds` | `string[]` | No | Dashboard users assigned to the work order. Mutually exclusive with assignedUserId. The first ID is the primary assignee returned in assignedUserId. Send an empty array to create the work order with no assignee. A list with more than one ID is accepted only when multi-assignee is enabled for the organization. |
+| `attributes` | `object[]` | No | A list of custom fields (attributes) to assign to the work order. Each entry requires the attribute `id`. Use `stringValues` for text, single-select, and multi-select attributes, `numberValues` for number attributes, and `dateValues` (YYYY-MM-DD) for date attributes. For single-select and multi-select attributes, send the text of a defined option. The request is rejected if any attribute or value is invalid. Only available for organizations with work order custom fields enabled. |
+| `category` | `string` | No | The category of the work order |
+| `completedAtTime` | `string` | No | The historical time the work order was completed, in RFC 3339 format. Is automatically set when the status is Closed or Completed and this field is not provided. |
+| `createdByUserId` | `string` | No | ID of the dashboard user to attribute as the work order creator for display and creator notifications. Does not change who is recorded as the API actor in the activity log. Must be a user in the organization. When omitted, defaults to the API token owner. Accepted only when the organization has the create-created-by feature enabled. |
+| `description` | `string` | No | A description of what needs to be fixed. |
+| `discount` | `object` | No | How much a work order is discounted. Either money or basisPoints are specified. |
+| `dueAtTime` | `string` | No | The due date of the work order in RFC 3339 format. |
+| `engineHours` | `number` | No | The engine hours at the time of the work order. Will default to current asset reading if unset. |
+| `generalLedgerCode` | `string` | No | General ledger (GL) code of the work order. The code must be an active code in your organization's GL code catalog. Omit the field or send an empty string to set no code. This field requires the asset-maintenance-cost-coding feature to be on for your organization. Otherwise the request gets a 400. |
+| `invoiceNumber` | `string` | No | The invoice number for the work order. |
+| `items` | `object[]` | No | Items related to the work order. |
+| `odometerMeters` | `number` | No | The odometer reading at the time of the work order. Will default to current asset reading if unset. |
+| `placeExternalId` | `string` | No | External ID (`key:value`) of the Place where the work is performed. Resolved against the organization's external IDs for places; the resolved Place must be linked to a maintenance site. Mutually exclusive with `placeId`. |
+| `placeId` | `string` | No | ID of the Place where the work is performed. Must reference a Place returned by the Places API that is linked to a maintenance site in the organization. Mutually exclusive with `placeExternalId`. |
+| `poNumber` | `string` | No | The purchase order number for the work order. |
+| `priority` | `High \| Low \| Medium \| Urgent` | No | The priority of the work order Valid values: `High`, `Low`, `Medium`, `Urgent` |
+| `serviceTaskInstances` | `object[]` | No | Service Tasks for the work order. |
+| `shopId` | `string` | No | ID of the shop associated with the work order. Omit to create the work order without a shop. This is independent of the maintenance site (`placeId`). |
+| `startedAtTime` | `string` | No | The historical time work started on the work order, in RFC 3339 format. Is automatically set when the status is an in-progress status and this field is not provided. |
+| `status` | `Assigned \| Cancelled \| Closed \| Completed \| Estimate \| In Progress \| On Hold \| Open \| Pending Approval \| Pending Parts \| Planning` | No | The initial user-selectable status of the work order. Defaults to Open when not provided. Estimate workflow statuses are system-managed and cannot be set directly. Valid values: `Assigned`, `Cancelled`, `Closed`, `Completed`, `Estimate`, `In Progress`, `On Hold`, `Open`, `Pending Approval`, `Pending Parts`, `Planning` |
+| `tax` | `object` | No | How much tax is applied to a work order. Either money or basisPoints are specified. If not provided, the default tax rate will be used. |
+| `vendorUuid` | `string` | No | The vendor location UUID for the work order. Resolve the location via GET /fleet/maintenance/vendor-locations. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  basisPoints?: number,
+  money?: {
+    amount: string,
+    currency: usd
+  }
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: DVIR | FAULT | FORM | ISSUE | ITEM_TYPE_UNSPECIFIED | MAINTENANCE_PREDICTION_EVENT | SCHEDULED_MAINTENANCE
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceTaskInstances full type">
+
+```text
+{
+  generalLedgerCode?: string,
+  id?: string,
+  laborHourlyCost?: {
+    amount: string,
+    currency: usd
+  },
+  laborTimeMinutes?: number,
+  notes?: string,
+  parts?: {
+    costCentsOverride?: number,
+    generalLedgerCode?: string,
+    id?: string,
+    maintenanceSiteId?: string,
+    partId: string,
+    quantity?: number,
+    requestedQuantity?: number
+  }[],
+  partsCost?: {
+    amount: string,
+    currency: usd
+  },
+  procedures?: {
+    isCompleted: boolean,
+    name: string
+  }[],
+  serviceTaskId: string,
+  status: Unknown | Open | In Progress | On Hold | Completed
+}[]
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  basisPoints?: number,
+  money?: {
+    amount: string,
+    currency: usd
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A work order object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAtTime?: string | null,
+  assetId?: string | null,
+  assignedUserId?: string | null,
+  assignees?: {
+    userId?: string | null
+  }[] | null,
+  attachments?: {
+    id?: string | null,
+    processingStatus?: string | null,
+    url?: string | null,
+    urlExpiresAt?: string | null
+  }[] | null,
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  category?: string | null,
+  closingNotes?: string | null,
+  completedAtTime?: string | null,
+  createdAtTime?: string | null,
+  createdByUserId?: string | null,
+  description?: string | null,
+  discount?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  dueAtTime?: string | null,
+  engineHours?: number | null,
+  id?: string | null,
+  invoiceNumber?: string | null,
+  items?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  maintenanceSite?: {
+    name?: string | null,
+    placeExternalIds?: Record<string, string> | null,
+    placeId?: string | null
+  } | null,
+  odometerMeters?: number | null,
+  poNumber?: string | null,
+  priority?: string | null,
+  serviceTaskInstances?: {
+    assignees?: {
+      userId?: string | null
+    }[] | null,
+    generalLedger?: {
+      code?: string | null,
+      setAtTime?: string | null,
+      setByUserId?: string | null,
+      setSource?: string | null
+    } | null,
+    id?: string | null,
+    laborCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborHourlyCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborTimeMinutes?: number | null,
+    notes?: string | null,
+    parts?: {
+      cost?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null,
+      costCentsOverride?: number | null,
+      generalLedger?: {
+        code?: string | null,
+        setAtTime?: string | null,
+        setByUserId?: string | null,
+        setSource?: string | null
+      } | null,
+      id?: string | null,
+      maintenanceSiteId?: string | null,
+      partId?: string | null,
+      quantity?: number | null,
+      requestedQuantity?: number | null
+    }[] | null,
+    partsCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    serviceTaskId?: string | null,
+    status?: string | null,
+    subtasks?: {
+      form?: {
+        formSubmissionUuid?: string | null
+      } | null,
+      procedure?: {
+        isCompleted?: boolean | null,
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  shopId?: string | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  statusName?: string | null,
+  tax?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  totalCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  unallocatedLabor?: {
+    cost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    timeMinutes?: number | null
+  } | null,
+  updatedAtTime?: string | null,
+  vendorUuid?: string | null,
+  workOrderTemplateIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInvoiceScan
+
+`workOrders.createInvoiceScan`
+
+Process an invoice scan to create or update a work order with AI-extracted data. Accepts base64 encoded invoice files (PDF, JPEG, PNG) up to 10MB. Rate limit: 100 requests/min. Token scope: Write Work Orders (Work Orders). Needs approval: its action (invoice) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.workOrders.createInvoiceScan({
+	file: { base64Content: 'JVBERi0xLjQKJeLjz9MKMyAwIG9iago8P...', contentType: 'application/pdf' },
+	assetId: '281474993384538',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | No | Asset ID to create a new work order for the invoice. Provide either workOrderId OR assetId, but not both. If assetId is provided, a new work order will be created for that asset. If workOrderId is provided instead, the invoice will be attached to the existing work order. |
+| `file` | `object` | Yes | Invoice file object |
+| `workOrderId` | `string` | No | Work order ID to attach the invoice to an existing work order. Provide either workOrderId OR assetId, but not both. If workOrderId is provided, the invoice will be attached to the existing work order. If assetId is provided instead, a new work order will be created for that asset. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  base64Content: string,
+  contentType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Invoice scan response data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workOrderId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workOrders.delete`
+
+Deletes a work order. Rate limit: 100 requests/min. Token scope: Write Work Orders (Work Orders).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.workOrders.delete({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique id of the work order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workOrders.get`
+
+Gets work orders. Rate limit: 5 requests/sec. Token scope: Read Work Orders (Work Orders).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.workOrders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by the IDs. Up to 100 ids. Returns all if no ids are provided. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `includeExternalIds` | `boolean` | No | When true, populates `externalId` on each work order and `maintenanceSite.placeExternalIds` by resolving the linked Place's external ids. Defaults to false. Adds one batch lookup per response page. |
+| `includeAttributes` | `boolean` | No | Whether to include the work order's custom fields (attributes) in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Work Orders |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAtTime?: string | null,
+  assetId?: string | null,
+  assignedUserId?: string | null,
+  assignees?: {
+    userId?: string | null
+  }[] | null,
+  attachments?: {
+    id?: string | null,
+    processingStatus?: string | null,
+    url?: string | null,
+    urlExpiresAt?: string | null
+  }[] | null,
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  category?: string | null,
+  closingNotes?: string | null,
+  completedAtTime?: string | null,
+  createdAtTime?: string | null,
+  createdByUserId?: string | null,
+  description?: string | null,
+  discount?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  dueAtTime?: string | null,
+  engineHours?: number | null,
+  externalId?: string | null,
+  generalLedger?: {
+    code?: string | null,
+    setAtTime?: string | null,
+    setByUserId?: string | null,
+    setSource?: string | null
+  } | null,
+  id?: string | null,
+  invoiceNumber?: string | null,
+  items?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  maintenanceSite?: {
+    name?: string | null,
+    placeExternalIds?: Record<string, string> | null,
+    placeId?: string | null
+  } | null,
+  odometerMeters?: number | null,
+  poNumber?: string | null,
+  priority?: string | null,
+  serviceTaskInstances?: {
+    assignees?: {
+      userId?: string | null
+    }[] | null,
+    generalLedger?: {
+      code?: string | null,
+      setAtTime?: string | null,
+      setByUserId?: string | null,
+      setSource?: string | null
+    } | null,
+    id?: string | null,
+    laborCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborHourlyCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborTimeMinutes?: number | null,
+    notes?: string | null,
+    parts?: {
+      cost?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null,
+      costCentsOverride?: number | null,
+      generalLedger?: {
+        code?: string | null,
+        setAtTime?: string | null,
+        setByUserId?: string | null,
+        setSource?: string | null
+      } | null,
+      id?: string | null,
+      maintenanceSiteId?: string | null,
+      partId?: string | null,
+      quantity?: number | null,
+      requestedQuantity?: number | null
+    }[] | null,
+    partsCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    serviceTaskId?: string | null,
+    status?: string | null,
+    subtasks?: {
+      form?: {
+        formSubmissionUuid?: string | null
+      } | null,
+      procedure?: {
+        isCompleted?: boolean | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    timeEntries?: {
+      clockInAtTime?: string | null,
+      clockOutAtTime?: string | null,
+      driverId?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  shopId?: string | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  statusName?: string | null,
+  tax?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  totalCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  unallocatedLabor?: {
+    cost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    timeMinutes?: number | null
+  } | null,
+  updatedAtTime?: string | null,
+  vendorUuid?: string | null,
+  workOrderTemplateIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceTasks
+
+`workOrders.listServiceTasks`
+
+Gets service tasks. Rate limit: 5 requests/sec. Token scope: Read Work Orders (Work Orders).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.workOrders.listServiceTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by the IDs. If not provided, won't filter by id. |
+| `includeArchived` | `boolean` | No | Include archived service task definitions. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Service Task Definitions |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  estimatedLaborTimeMinutes?: number | null,
+  estimatedPartsCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  subcategory?: string | null,
+  vmrsCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stream
+
+`workOrders.stream`
+
+Stream work orders. Rate limit: 5 requests/sec. Token scope: Read Work Orders (Work Orders).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.workOrders.stream({ startTime: 'Work order startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `workOrderStatuses` | `(Assigned \| Awaiting estimate approval \| Awaiting estimates \| Cancelled \| Closed \| Completed \| Estimate \| Estimate approval denied \| Estimate approved \| Estimates ready \| In Progress \| Needs Vendor Selection \| On Hold \| Open \| Pending Approval \| Pending Parts \| Planning)[]` | No | Work Order status filter. |
+| `assetIds` | `string[]` | No | Work Order asset id filter. Up to 50 ids. |
+| `assignedUserIds` | `string[]` | No | Work Order assigned user id filter. Up to 50 ids. |
+| `shopIds` | `string[]` | No | Work Order shop id filter. Up to 50 ids. |
+| `includeExternalIds` | `boolean` | No | When true, populates `externalId` on each work order and `maintenanceSite.placeExternalIds` by resolving the linked Place's external ids. Defaults to false. Adds one batch lookup per response page. |
+| `includeAttributes` | `boolean` | No | Whether to include the work order's custom fields (attributes) in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Work Orders |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAtTime?: string | null,
+  assetId?: string | null,
+  assignedUserId?: string | null,
+  assignees?: {
+    userId?: string | null
+  }[] | null,
+  attachments?: {
+    id?: string | null,
+    processingStatus?: string | null,
+    url?: string | null,
+    urlExpiresAt?: string | null
+  }[] | null,
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  category?: string | null,
+  closingNotes?: string | null,
+  completedAtTime?: string | null,
+  createdAtTime?: string | null,
+  createdByUserId?: string | null,
+  description?: string | null,
+  discount?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  dueAtTime?: string | null,
+  engineHours?: number | null,
+  externalId?: string | null,
+  generalLedger?: {
+    code?: string | null,
+    setAtTime?: string | null,
+    setByUserId?: string | null,
+    setSource?: string | null
+  } | null,
+  id?: string | null,
+  invoiceNumber?: string | null,
+  items?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  maintenanceSite?: {
+    name?: string | null,
+    placeExternalIds?: Record<string, string> | null,
+    placeId?: string | null
+  } | null,
+  odometerMeters?: number | null,
+  poNumber?: string | null,
+  priority?: string | null,
+  serviceTaskInstances?: {
+    assignees?: {
+      userId?: string | null
+    }[] | null,
+    generalLedger?: {
+      code?: string | null,
+      setAtTime?: string | null,
+      setByUserId?: string | null,
+      setSource?: string | null
+    } | null,
+    id?: string | null,
+    laborCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborHourlyCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborTimeMinutes?: number | null,
+    notes?: string | null,
+    parts?: {
+      cost?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null,
+      costCentsOverride?: number | null,
+      generalLedger?: {
+        code?: string | null,
+        setAtTime?: string | null,
+        setByUserId?: string | null,
+        setSource?: string | null
+      } | null,
+      id?: string | null,
+      maintenanceSiteId?: string | null,
+      partId?: string | null,
+      quantity?: number | null,
+      requestedQuantity?: number | null
+    }[] | null,
+    partsCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    serviceTaskId?: string | null,
+    status?: string | null,
+    subtasks?: {
+      form?: {
+        formSubmissionUuid?: string | null
+      } | null,
+      procedure?: {
+        isCompleted?: boolean | null,
+        name?: string | null
+      } | null
+    }[] | null,
+    timeEntries?: {
+      clockInAtTime?: string | null,
+      clockOutAtTime?: string | null,
+      driverId?: string | null,
+      userId?: string | null
+    }[] | null
+  }[] | null,
+  shopId?: string | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  statusName?: string | null,
+  tax?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  totalCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  unallocatedLabor?: {
+    cost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    timeMinutes?: number | null
+  } | null,
+  updatedAtTime?: string | null,
+  vendorUuid?: string | null,
+  workOrderTemplateIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workOrders.update`
+
+Updates a work order. Rate limit: 100 requests/min. Token scope: Write Work Orders (Work Orders). Needs approval: its action (order) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.workOrders.update({ id: '5', archivedAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAtTime` | `string` | No | The historical time the work order was archived (closed or cancelled), in RFC 3339 format. Is automatically set when the status changes to Closed or Cancelled and this field is not provided. |
+| `assignedUserId` | `string` | No | The ID of the assigned mechanic. Mutually exclusive with assignedUserIds. |
+| `assignedUserIds` | `string[]` | No | Dashboard users assigned to the work order. Mutually exclusive with assignedUserId. Omit this field to keep the current assignments. Send an empty array to clear them. The first ID is the primary assignee returned in assignedUserId. A list with more than one ID is accepted only when multi-assignee is enabled for the organization. |
+| `attributes` | `object[]` | No | A list of custom fields (attributes) to assign to the work order. If provided, this replaces the work order's entire set of attribute associations with exactly this list; omit this field to leave existing attribute associations unchanged, or pass an empty array to clear them. Each entry requires the attribute `id`. Use `stringValues` for text, single-select, and multi-select attributes, `numberValues` for number attributes, and `dateValues` (YYYY-MM-DD) for date attributes. For single-select and multi-select attributes, send the text of a defined option. The request is rejected if any attribute or value is invalid. Only available for organizations with work order custom fields enabled. |
+| `category` | `string` | No | The category of the work order |
+| `closingNotes` | `string` | No | Notes on the work order. |
+| `completedAtTime` | `string` | No | The time the work order was completed in RFC 3339 format. Is automatically set when the status changes and this field is not provided. |
+| `description` | `string` | No | A description of what needs to be fixed. |
+| `discount` | `object` | No | How much a work order is discounted. Either money or basisPoints are specified. |
+| `dueAtTime` | `string` | No | The due date of the work order in RFC 3339 format. |
+| `engineHours` | `number` | No | The engine hours at the time of the work order. Will default to current asset reading if unset. |
+| `generalLedgerCode` | `string` | No | General ledger (GL) code of the work order. Omit the field to keep the current code. Send an empty string to clear the code. A code that you newly assign must be an active code in your organization's GL code catalog. Sending the code that the work order already has is always accepted, even if the code was retired later. This field requires the asset-maintenance-cost-coding feature to be on for your organization. Otherwise the request gets a 400. |
+| `id` | `string` | Yes | The unique id of the work order. |
+| `invoiceNumber` | `string` | No | The invoice number for the work order. |
+| `items` | `object[]` | No | Items related to the work order. |
+| `odometerMeters` | `number` | No | The odometer reading at the time of the work order. Will default to current asset reading if unset. |
+| `placeExternalId` | `string` | No | External ID (`key:value`) of the Place where the work is performed. Resolved against the organization's external IDs for places. Send an empty string to clear the maintenance site on the work order. Mutually exclusive with `placeId`. |
+| `placeId` | `string` | No | ID of the Place where the work is performed. Must reference a Place returned by the Places API that is linked to a maintenance site in the organization. Send an empty string to clear the maintenance site on the work order. Mutually exclusive with `placeExternalId`. |
+| `poNumber` | `string` | No | The purchase order number for the work order. |
+| `priority` | `High \| Low \| Medium \| Urgent` | No | The priority of the work order Valid values: `High`, `Low`, `Medium`, `Urgent` |
+| `serviceTaskInstances` | `object[]` | No | Service Tasks for the work order. |
+| `shopId` | `string` | No | ID of the shop associated with the work order. Omit this field to keep the shop already stored on the work order. Send an empty string to clear it. This is independent of the maintenance site (`placeId`). |
+| `startedAtTime` | `string` | No | The historical time work started on the work order, in RFC 3339 format. Is automatically set when the status changes to an in-progress status and this field is not provided. |
+| `status` | `Assigned \| Cancelled \| Closed \| Completed \| Estimate \| In Progress \| On Hold \| Open \| Pending Approval \| Pending Parts \| Planning` | No | The user-selectable status of the work order. Estimate workflow statuses are system-managed; use the estimate API for approval and award actions. Valid values: `Assigned`, `Cancelled`, `Closed`, `Completed`, `Estimate`, `In Progress`, `On Hold`, `Open`, `Pending Approval`, `Pending Parts`, `Planning` |
+| `tax` | `object` | No | How much tax is applied to a work order. Either money or basisPoints are specified. |
+| `vendorUuid` | `string` | No | The vendor location UUID for the work order. Resolve the location via GET /fleet/maintenance/vendor-locations. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  basisPoints?: number,
+  money?: {
+    amount: string,
+    currency: usd
+  }
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: DVIR | FAULT | FORM | ISSUE | ITEM_TYPE_UNSPECIFIED | MAINTENANCE_PREDICTION_EVENT | SCHEDULED_MAINTENANCE
+}[]
+```
+</Accordion>
+
+<Accordion title="serviceTaskInstances full type">
+
+```text
+{
+  generalLedgerCode?: string,
+  id?: string,
+  laborHourlyCost?: {
+    amount: string,
+    currency: usd
+  },
+  laborTimeMinutes?: number,
+  notes?: string,
+  parts?: {
+    costCentsOverride?: number,
+    generalLedgerCode?: string,
+    id?: string,
+    maintenanceSiteId?: string,
+    partId: string,
+    quantity?: number,
+    requestedQuantity?: number
+  }[],
+  partsCost?: {
+    amount: string,
+    currency: usd
+  },
+  procedures?: {
+    isCompleted: boolean,
+    name: string
+  }[],
+  serviceTaskId: string,
+  status: Unknown | Open | In Progress | On Hold | Completed
+}[]
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  basisPoints?: number,
+  money?: {
+    amount: string,
+    currency: usd
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A work order object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archivedAtTime?: string | null,
+  assetId?: string | null,
+  assignedUserId?: string | null,
+  assignees?: {
+    userId?: string | null
+  }[] | null,
+  attachments?: {
+    id?: string | null,
+    processingStatus?: string | null,
+    url?: string | null,
+    urlExpiresAt?: string | null
+  }[] | null,
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  category?: string | null,
+  closingNotes?: string | null,
+  completedAtTime?: string | null,
+  createdAtTime?: string | null,
+  createdByUserId?: string | null,
+  description?: string | null,
+  discount?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  dueAtTime?: string | null,
+  engineHours?: number | null,
+  id?: string | null,
+  invoiceNumber?: string | null,
+  items?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  maintenanceSite?: {
+    name?: string | null,
+    placeExternalIds?: Record<string, string> | null,
+    placeId?: string | null
+  } | null,
+  odometerMeters?: number | null,
+  poNumber?: string | null,
+  priority?: string | null,
+  serviceTaskInstances?: {
+    assignees?: {
+      userId?: string | null
+    }[] | null,
+    generalLedger?: {
+      code?: string | null,
+      setAtTime?: string | null,
+      setByUserId?: string | null,
+      setSource?: string | null
+    } | null,
+    id?: string | null,
+    laborCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborHourlyCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    laborTimeMinutes?: number | null,
+    notes?: string | null,
+    parts?: {
+      cost?: {
+        amount?: string | null,
+        currency?: string | null
+      } | null,
+      costCentsOverride?: number | null,
+      generalLedger?: {
+        code?: string | null,
+        setAtTime?: string | null,
+        setByUserId?: string | null,
+        setSource?: string | null
+      } | null,
+      id?: string | null,
+      maintenanceSiteId?: string | null,
+      partId?: string | null,
+      quantity?: number | null,
+      requestedQuantity?: number | null
+    }[] | null,
+    partsCost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    serviceTaskId?: string | null,
+    status?: string | null,
+    subtasks?: {
+      form?: {
+        formSubmissionUuid?: string | null
+      } | null,
+      procedure?: {
+        isCompleted?: boolean | null,
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  shopId?: string | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  statusName?: string | null,
+  tax?: {
+    basisPoints?: number | null,
+    money?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  totalCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  unallocatedLabor?: {
+    cost?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    timeMinutes?: number | null
+  } | null,
+  updatedAtTime?: string | null,
+  vendorUuid?: string | null,
+  workOrderTemplateIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

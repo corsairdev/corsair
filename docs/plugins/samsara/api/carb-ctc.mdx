@@ -1,0 +1,131 @@
+---
+title: "Samsara API: Carb Ctc"
+sidebarTitle: "Carb Ctc"
+description: "Samsara API reference for Carb Ctc: 2 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listVehicleHistory
+
+`carbCtc.listVehicleHistory`
+
+List CARB CTC vehicle collection history. Returns paginated collection history for a batch of vehicles enrolled in the CARB CTC program. Use vehicle IDs from the list enrolled vehicles endpoint. Optionally filter by time range. Results are ordered by happenedAtTime descending, with vehicle ID as a tiebreaker. Rate limit: 5 requests/sec. Token scope: Read CARB CTC Integration (CARB CTC Integration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.carbCtc.listVehicleHistory({ vehicleIds: 'Carb ctc vehicleIds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicleIds` | `string` | Yes | A comma-separated list of vehicle IDs to fetch history for. Up to 100 IDs can be provided. Example: `vehicleIds=1234,5678` |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of collection history entries. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enrollmentId?: string | null,
+  enrollmentVin?: string | null,
+  happenedAtTime?: string | null,
+  id?: string | null,
+  testResult?: string | null,
+  testResultDetails?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVehicles
+
+`carbCtc.listVehicles`
+
+List CARB CTC enrolled vehicles. Returns a paginated list of vehicles enrolled in the CARB CTC program with their latest compliance status. Results can be filtered by tag IDs and test status. Rate limit: 5 requests/sec. Token scope: Read CARB CTC Integration (CARB CTC Integration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.carbCtc.listVehicles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `testStatus` | `(notScheduled \| scheduled \| inProgress \| awaitingResult \| pass \| fail \| error \| unknown)[]` | No | Optional filter based on the test status. This parameter can be passed multiple times to filter by multiple statuses. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of enrolled vehicles. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enrollmentId?: string | null,
+  enrollmentVin?: string | null,
+  id?: string | null,
+  lastCollectionAtTime?: string | null,
+  nextCollectionAtTime?: string | null,
+  testStatus?: string | null,
+  testStatusDetails?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

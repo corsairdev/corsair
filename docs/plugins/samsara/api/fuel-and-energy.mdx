@@ -1,0 +1,687 @@
+---
+title: "Samsara API: Fuel And Energy"
+sidebarTitle: "Fuel And Energy"
+description: "Samsara API reference for Fuel And Energy: 8 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPreferredStation
+
+`fuelAndEnergy.createPreferredStation`
+
+Create a preferred fuel station for your organization. Rate limit: 100 requests/min. Token scope: Write Fuel Purchase (Fuel & Energy).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.createPreferredStation({
+	address: {
+		city: 'Green River',
+		country: 'US',
+		line1: '8901 US Hwy 374',
+		postalCode: '82935',
+	},
+	externalIds: { note: 'Fuel and energy note' },
+	name: 'Station #432',
+	latitude: 41.5168,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | Yes | Address of the preferred fuel station. |
+| `discounts` | `object[]` | No | Array of discount overrides per fuel type. Max 14 items. |
+| `externalIds` | `Record<string, string>` | Yes | Map of source-system key to customer-provided station ID. |
+| `latitude` | `number` | No | Latitude in WGS84 degrees. |
+| `longitude` | `number` | No | Longitude in WGS84 degrees. |
+| `name` | `string` | Yes | Display name of the station. |
+| `prices` | `object[]` | No | Array of per-fuel-type prices. Max 14 items. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city: string,
+  country: string,
+  line1: string,
+  postalCode: string,
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  discount?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  discountPercent?: string,
+  discountType: centsPerUnit | percentage | fixedPrice,
+  fuelType: gasoline | diesel | biodiesel | flexibleFuelE85 | ethanolE100 | renewableDiesel | m100 | cng | lng | lpg | rng | fcev | unknown,
+  volumeUnit?: liter | gallon | imperialGallon
+}[]
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  fuelType: gasoline | diesel | biodiesel | flexibleFuelE85 | ethanolE100 | renewableDiesel | m100 | cng | lng | lpg | rng | fcev | unknown,
+  grossPrice?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  netPrice?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  volumeUnit: liter | gallon | imperialGallon
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A preferred fuel station. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  discounts?: {
+    discount?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    discountPercent?: string | null,
+    discountType?: string | null,
+    fuelType?: string | null,
+    volumeUnit?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  prices?: {
+    fuelType?: string | null,
+    grossPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    netPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    volumeUnit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPurchase
+
+`fuelAndEnergy.createPurchase`
+
+Create a fuel purchase transaction. Rate limit: 100 requests/min. Token scope: Write Fuel Purchase (Fuel & Energy). Needs approval: its action (purchase) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.createPurchase({
+	fuelQuantityLiters: '676.8',
+	transactionLocation: '350 Rhode Island St, San Francisco, CA 94103',
+	transactionPrice: { amount: '640.2', currency: 'usd' },
+	transactionReference: '5454534',
+	transactionTime: '2022-07-13T14:20:50.52-07:00',
+	driverId: '1234',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount` | `object` | No | The amount of money discounted from the gross purchase price of the fuel transaction in the currency of the country where the transaction occurred. |
+| `driverId` | `string` | No | Samsara ID of the driver that purchased the fuel. |
+| `fuelGrade` | `Unknown \| Regular \| Premium` | No | The grade of the fuel purchased. Valid values: `Unknown`, `Regular`, `Premium` |
+| `fuelQuantityLiters` | `string` | Yes | The amount of fuel purchased in liters. |
+| `iftaFuelType` | `Unspecified \| A55 \| Biodiesel \| CompressedNaturalGas \| Diesel \| E85 \| Electricity \| Ethanol \| Gasohol \| Gasoline \| Hydrogen \| LiquifiedNaturalGas \| M85 \| Methanol \| Propane \| Other` | No | The type of fuel purchased supported by IFTA. Valid values: `Unspecified`, `A55`, `Biodiesel`, `CompressedNaturalGas`, `Diesel`, `E85`, `Electricity`, `Ethanol`, `Gasohol`, `Gasoline`, `Hydrogen`, `LiquifiedNaturalGas`, `M85`, `Methanol`, `Propane`, `Other` |
+| `merchantName` | `string` | No | Brand name of the fuel station the fuel was purchased at. For example: Shell, Bp, Exxon. |
+| `source` | `string` | No | The integration provider. For example: Customer, Shell Integration |
+| `transactionLocation` | `string` | Yes | The full street address for the location of the fuel transaction, as it might be recognized by Google Maps. Ideal entries should be in accordance with the format used by the national postal service of the country concerned (example: 1 De Haro St, San Francisco, CA 94107, United States). Alternatively, exact latitude/longitude can be provided (example: 40.748441, -73.985664). |
+| `transactionPrice` | `object` | Yes | The price of the fuel transaction in the currency of the country where the transaction occurred. |
+| `transactionReference` | `string` | Yes | The fuel transaction reference. This is the transaction identifier. For instance, this can be the Serial Number on the invoice. |
+| `transactionTime` | `string` | Yes | The time of the fuel transaction in RFC 3339 format. Timezone must be specified. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `vehicleId` | `string` | No | Samsara ID of the vehicle that purchased the fuel. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  amount: string,
+  currency: usd | gbp | cad | eur | chf | mxn
+}
+```
+</Accordion>
+
+<Accordion title="transactionPrice full type">
+
+```text
+{
+  amount: string,
+  currency: usd | gbp | cad | eur | chf | mxn
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully adding a Fuel Purchase transaction |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePreferredStation
+
+`fuelAndEnergy.deletePreferredStation`
+
+Delete a preferred fuel station for your organization. Rate limit: 100 requests/min. Token scope: Write Fuel Purchase (Fuel & Energy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.deletePreferredStation({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara ID of the preferred station to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## getPreferredStation
+
+`fuelAndEnergy.getPreferredStation`
+
+Get a preferred fuel station. Get a single preferred fuel station by ID. Rate limit: 100 requests/min. Token scope: Read Fuel Purchase (Fuel & Energy).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.getPreferredStation({ id: '415011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeExternalIds` | `boolean` | No | Whether to include external IDs in the response. |
+| `id` | `string` | Yes | Samsara-assigned station ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A preferred fuel station. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  discounts?: {
+    discount?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    discountPercent?: string | null,
+    discountType?: string | null,
+    fuelType?: string | null,
+    volumeUnit?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  prices?: {
+    fuelType?: string | null,
+    grossPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    netPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    volumeUnit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDriverReports
+
+`fuelAndEnergy.listDriverReports`
+
+Get fuel and energy efficiency driver reports for the requested time range. Rate limit: 5 requests/sec. Token scope: Read Fuel & Energy (Fuel & Energy).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.listDriverReports({ startDate: 'Fuel and energy startDate', endDate: 'Fuel and energy endDate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | A start date in RFC 3339 format. This parameter ignores everything (i.e. hour, minutes, seconds, nanoseconds, etc.) besides the date and timezone. If no time zone is passed in, then the UTC time zone will be used. This parameter is inclusive, so data on the date specified will be considered. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `endDate` | `string` | Yes | An end date in RFC 3339 format. This parameter ignores everything (i.e. hour, minutes, seconds, nanoseconds, etc.) besides the date and timezone. If no time zone is passed in, then the UTC time zone will be used. This parameter is inclusive, so data on the date specified will be considered. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Dictionary containing summarized driver report data. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverReports?: {
+    distanceTraveledMeters?: number | null,
+    driver?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    efficiencyMpge?: number | null,
+    energyUsedKwh?: number | null,
+    engineIdleTimeDurationMs?: number | null,
+    engineRunTimeDurationMs?: number | null,
+    estCarbonEmissionsKg?: number | null,
+    estFuelEnergyCost?: {
+      amount?: number | null,
+      currencyCode?: string | null
+    } | null,
+    fuelConsumedMl?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPreferredStations
+
+`fuelAndEnergy.listPreferredStations`
+
+List preferred fuel stations. List all preferred fuel stations for your organization. Rate limit: 100 requests/min. Token scope: Read Fuel Purchase (Fuel & Energy).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.listPreferredStations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `includeExternalIds` | `boolean` | No | Whether to include external IDs in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of preferred fuel stations. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  discounts?: {
+    discount?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    discountPercent?: string | null,
+    discountType?: string | null,
+    fuelType?: string | null,
+    volumeUnit?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  prices?: {
+    fuelType?: string | null,
+    grossPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    netPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    volumeUnit?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVehicleReports
+
+`fuelAndEnergy.listVehicleReports`
+
+Get fuel and energy efficiency vehicle reports for the requested time range. Rate limit: 25 requests/sec. Token scope: Read Fuel & Energy (Fuel & Energy).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.listVehicleReports({ startDate: 'Fuel and energy startDate', endDate: 'Fuel and energy endDate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | A start date in RFC 3339 format. This parameter ignores everything (i.e. hour, minutes, seconds, nanoseconds, etc.) besides the date and timezone. If no time zone is passed in, then the UTC time zone will be used. This parameter is inclusive, so data on the date specified will be considered. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `endDate` | `string` | Yes | An end date in RFC 3339 format. This parameter ignores everything (i.e. hour, minutes, seconds, nanoseconds, etc.) besides the date and timezone. If no time zone is passed in, then the UTC time zone will be used. This parameter is inclusive, so data on the date specified will be considered. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. For example, 2022-07-13T14:20:50.52-07:00 is a time in Pacific Daylight Time. |
+| `vehicleIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle IDs and externalIds. Example: `vehicleIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `energyType` | `fuel \| hybrid \| electric` | No | The type of energy used by the vehicle. Valid values: `fuel`, `hybrid`, `electric` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Dictionary containing summarized vehicle report data. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  vehicleReports?: {
+    distanceTraveledMeters?: number | null,
+    efficiencyMpge?: number | null,
+    energyUsedKwh?: number | null,
+    engineIdleTimeDurationMs?: number | null,
+    engineRunTimeDurationMs?: number | null,
+    estCarbonEmissionsKg?: number | null,
+    estFuelEnergyCost?: {
+      amount?: number | null,
+      currencyCode?: string | null
+    } | null,
+    fuelConsumedMl?: number | null,
+    vehicle?: {
+      energyType?: string | null,
+      externalIds?: Record<string, string> | null,
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePreferredStation
+
+`fuelAndEnergy.updatePreferredStation`
+
+Update a preferred fuel station for your organization. Rate limit: 100 requests/min. Token scope: Write Fuel Purchase (Fuel & Energy).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.fuelAndEnergy.updatePreferredStation({
+	id: '495335',
+	discounts: [{ discountType: 'centsPerUnit', fuelType: 'diesel' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara ID of the preferred station to update. |
+| `discounts` | `object[]` | No | Replaces all discount overrides. Pass empty array to remove all. Max 14 items. |
+| `prices` | `object[]` | No | Replaces all per-fuel-type prices. Pass empty array to remove all. Max 14 items. |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  discount?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  discountPercent?: string,
+  discountType: centsPerUnit | percentage | fixedPrice,
+  fuelType: gasoline | diesel | biodiesel | flexibleFuelE85 | ethanolE100 | renewableDiesel | m100 | cng | lng | lpg | rng | fcev | unknown,
+  volumeUnit?: liter | gallon | imperialGallon
+}[]
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  fuelType: gasoline | diesel | biodiesel | flexibleFuelE85 | ethanolE100 | renewableDiesel | m100 | cng | lng | lpg | rng | fcev | unknown,
+  grossPrice?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  netPrice?: {
+    amount: string,
+    currency: usd | gbp | cad | eur | chf | mxn
+  },
+  volumeUnit: liter | gallon | imperialGallon
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A preferred fuel station. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    line1?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  discounts?: {
+    discount?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    discountPercent?: string | null,
+    discountType?: string | null,
+    fuelType?: string | null,
+    volumeUnit?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  name?: string | null,
+  prices?: {
+    fuelType?: string | null,
+    grossPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    netPrice?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null,
+    volumeUnit?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

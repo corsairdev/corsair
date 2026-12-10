@@ -1,0 +1,454 @@
+---
+title: "Samsara API: Tags"
+sidebarTitle: "Tags"
+description: "Samsara API reference for Tags: 6 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a tag. Create a new tag for the organization. This may include up to 20,000 tagged entities. Token scope: Write Tags (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.tags.create({
+	name: 'California',
+	externalIds: { note: 'Tag note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `string[]` | No | The addresses that belong to this tag. |
+| `assets` | `string[]` | No | The trailers, unpowered, and powered assets that belong to this tag. |
+| `drivers` | `string[]` | No | The drivers that belong to this tag. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `machines` | `string[]` | No | The machines that belong to this tag. |
+| `name` | `string` | Yes | Name of this tag. |
+| `parentTagId` | `string` | No | If this tag is part a hierarchical tag tree, this is the ID of the parent tag, otherwise this will be omitted. |
+| `sensors` | `string[]` | No | The sensors that belong to this tag. |
+| `vehicles` | `string[]` | No | The vehicles that belong to this tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentTagId?: string | null,
+  addresses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  drivers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  externalIds?: {
+  } | null,
+  machines?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  parentTag?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sensors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  vehicles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag. Permanently deletes a tag. Token scope: Write Tags (Setup & Administration).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.tags.delete({ id: '716825' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Tag. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.name:ELD-exempt`. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tags.get`
+
+Retrieve a tag. Fetch a tag by id. Token scope: Read Tags (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tags.get({ id: '716825' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Tag. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.name:ELD-exempt`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentTagId?: string | null,
+  addresses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  drivers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  externalIds?: {
+  } | null,
+  machines?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  parentTag?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sensors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  vehicles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List all tags. Return all of the tags for an organization. Token scope: Read Tags (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentTagId?: string | null,
+  addresses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  drivers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  externalIds?: {
+  } | null,
+  machines?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  parentTag?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sensors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  vehicles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`tags.replace`
+
+Update a tag with a new name and new members. This API call would replace all old members of a tag with new members specified in the request body. Token scope: Write Tags (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.tags.replace({ id: '716825', name: 'California' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Tag. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.name:ELD-exempt`. |
+| `addresses` | `string[]` | No | The addresses that belong to this tag. |
+| `assets` | `string[]` | No | The trailers, unpowered, and powered assets that belong to this tag. |
+| `drivers` | `string[]` | No | The drivers that belong to this tag. |
+| `machines` | `string[]` | No | The machines that belong to this tag. |
+| `name` | `string` | No | Name of this tag. |
+| `parentTagId` | `string` | No | If this tag is part a hierarchical tag tree, this is the ID of the parent tag, otherwise this will be omitted. |
+| `sensors` | `string[]` | No | The sensors that belong to this tag. |
+| `vehicles` | `string[]` | No | The vehicles that belong to this tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentTagId?: string | null,
+  addresses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  drivers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  externalIds?: {
+  } | null,
+  machines?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  parentTag?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sensors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  vehicles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Update a tag. Update an existing tag. Note this implementation of patch uses the JSON merge patch (https://tools.ietf.org/html/rfc7396) proposed standard. This means that any fields included in the patch request will _overwrite_ fields which exist on the target resource. For arrays, this means any array included in the request will _replace_ the array that exists at the specified path, it will not _add_ to the existing array. Token scope: Write Tags (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.tags.update({
+	id: '716825',
+	externalIds: { note: 'Tag note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Tag. This can either be the Samsara-provided ID or an external ID. External IDs are customer-specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `crmId:abc123`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.name:ELD-exempt`. |
+| `addresses` | `string[]` | No | The addresses that belong to this tag. |
+| `assets` | `string[]` | No | The trailers, unpowered, and powered assets that belong to this tag. |
+| `drivers` | `string[]` | No | The drivers that belong to this tag. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `machines` | `string[]` | No | The machines that belong to this tag. |
+| `name` | `string` | No | Name of this tag. |
+| `parentTagId` | `string` | No | If this tag is part a hierarchical tag tree, this is the ID of the parent tag, otherwise this will be omitted. |
+| `sensors` | `string[]` | No | The sensors that belong to this tag. |
+| `vehicles` | `string[]` | No | The vehicles that belong to this tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentTagId?: string | null,
+  addresses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  drivers?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  externalIds?: {
+  } | null,
+  machines?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  parentTag?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sensors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  vehicles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

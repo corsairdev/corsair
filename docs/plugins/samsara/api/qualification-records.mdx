@@ -1,0 +1,979 @@
+---
+title: "Samsara API: Qualification Records"
+sidebarTitle: "Qualification Records"
+description: "Samsara API reference for Qualification Records: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`qualificationRecords.archive`
+
+Archive a qualification record. Archives an existing qualification record. Rate limit: 100 requests/min. Token scope: Write Qualification Records (Qualification Records). Samsara marks this endpoint beta. Needs approval: its action (archive) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.qualificationRecords.archive({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the qualification record to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`qualificationRecords.create`
+
+Create a qualification record. Creates a new qualification record. Rate limit: 100 requests/min. Token scope: Write Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.qualificationRecords.create({
+	issueDate: '2025-08-27T10:20:30Z',
+	owner: { entityType: 'worker', id: '281474' },
+	qualificationType: { id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7' },
+	expirationDate: '2026-08-27T10:20:30Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expirationDate` | `string` | No | Expiration date. UTC timestamp in RFC 3339 format. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `fields` | `object[]` | No | Other custom fields in a qualification record. |
+| `issueDate` | `string` | Yes | Issue/effective date. UTC timestamp in RFC 3339 format. |
+| `owner` | `object` | Yes | Owner of the qualification record. |
+| `qualificationType` | `object` | Yes | Qualification type reference. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  checkBoxesValue?: {
+    valueIds: string[]
+  },
+  dateTimeValue?: {
+    value: string
+  },
+  id: string,
+  mediaValue?: {
+    mediaList: {
+      base64Payload: string,
+      mediaType: string
+    }[]
+  },
+  multipleChoiceValue?: {
+    valueId: string
+  },
+  numberValue?: {
+    value: number
+  },
+  signatureValue?: {
+    media: {
+      base64Payload: string,
+      mediaType: string
+    }
+  },
+  tableValue?: {
+    rows: {
+      cells: {
+        barcodeValue?: {
+          barcodes: {
+            value: string
+          }[]
+        },
+        checkBoxesValue?: {
+          valueIds: string[]
+        },
+        dateTimeValue?: {
+          value: string
+        },
+        id: string,
+        multipleChoiceValue?: {
+          valueId: string
+        },
+        numberValue?: {
+          value: number
+        },
+        personValue?: {
+          person: {
+            polymorphicUserId: string
+          }
+        },
+        textValue?: {
+          value: string
+        },
+        type: number | text | multiple_choice | check_boxes | datetime | person | barcode
+      }[],
+      id: string
+    }[]
+  },
+  textValue?: {
+    value: string
+  },
+  type: number | text | multiple_choice | check_boxes | datetime | table | media | signature
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  entityType: worker | asset,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="qualificationType full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Qualification Record response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  expirationDate?: string | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    id?: string | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  issueDate?: string | null,
+  owner?: {
+    entityType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  qualificationType?: {
+    id?: string | null,
+    name?: string | null,
+    revisionId?: string | null
+  } | null,
+  recordStatus?: string | null,
+  updatedAtTime?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`qualificationRecords.delete`
+
+Delete a qualification record. Deletes an existing qualification record. Rate limit: 100 requests/min. Token scope: Write Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.qualificationRecords.delete({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the qualification record to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`qualificationRecords.get`
+
+Get a list of specified qualification records. Returns qualification records for the specified list of IDs. Rate limit: 5 requests/sec. Token scope: Read Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.qualificationRecords.get({
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | A comma-separated list containing up to 100 qualification record IDs to filter on. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a query parameter, use the following format: key:value. |
+| `includeExternalIds` | `boolean` | No | If true, externalIds for qualification record and for the owner entity are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of qualification records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  expirationDate?: string | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    id?: string | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  issueDate?: string | null,
+  owner?: {
+    entityType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  qualificationType?: {
+    id?: string | null,
+    name?: string | null,
+    revisionId?: string | null
+  } | null,
+  recordStatus?: string | null,
+  updatedAtTime?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStream
+
+`qualificationRecords.getStream`
+
+Get a stream of filtered qualification records. Returns all qualification records that have been created or modified for your organization based on the time parameters passed in. Results are paginated and are sorted by last modified date. If you include an endTime, the endpoint will return data up until that point (exclusive). If you don't include an endTime, the API will continue to poll with the pagination cursor that gets returned on every call. The hasNextPage response value will be true if there is no endTime specified and endCursor is nonempty. Rate limit: 5 requests/sec. Token scope: Read Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.qualificationRecords.getStream({ entityType: 'worker', startTime: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `worker \| asset` | Yes | String of entity type. Valid values: `worker`, `asset` |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. Examples: '2019-06-13T19:08:25Z' (basic UTC), '2019-06-13T19:08:25.455Z' (with milliseconds), '2015-09-15T14:00:12-04:00' (with timezone). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Optional and defaults to now if not provided. Millisecond precision and timezones are supported. Examples: '2019-06-13T19:08:25Z' (basic UTC), '2019-06-13T19:08:25.455Z' (with milliseconds), '2015-09-15T14:00:12-04:00' (with timezone). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `qualificationTypeIds` | `string[]` | No | Optional comma-separated list containing up to 100 qualification type IDs to filter on. |
+| `ownerIds` | `string[]` | No | Optional comma-separated list of unique Samsara IDs of workers (if "entityType" is "worker") or assets (if "entityType" is "asset") to filter on. Max value for this field is 100 objects. |
+| `includeDeleted` | `boolean` | No | If true, deleted qualification records are returned. |
+| `includeExternalIds` | `boolean` | No | If true, externalIds for qualification record and for the owner entity are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of qualification records. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  expirationDate?: string | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    id?: string | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  issueDate?: string | null,
+  owner?: {
+    entityType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  qualificationType?: {
+    id?: string | null,
+    name?: string | null,
+    revisionId?: string | null
+  } | null,
+  recordStatus?: string | null,
+  updatedAtTime?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`qualificationRecords.unarchive`
+
+Unarchive a qualification record. Unarchives an existing qualification record. Rate limit: 100 requests/min. Token scope: Write Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.qualificationRecords.unarchive({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the qualification record to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`qualificationRecords.update`
+
+Update a qualification record. Updates an existing qualification record. Rate limit: 100 requests/min. Token scope: Write Qualification Records (Qualification Records). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.qualificationRecords.update({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7', expirationDate: '2026-08-27T10:20:30Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expirationDate` | `string` | No | Expiration date. UTC timestamp in RFC 3339 format. Set to '1970-01-01T00:00:00Z' to clear existing expiration date. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `fields` | `object[]` | No | Other custom fields in a qualification record. Only set fields that needs to be updated. |
+| `id` | `string` | Yes | ID of the qualification record to update. |
+| `issueDate` | `string` | No | Issue/effective date. UTC timestamp in RFC 3339 format. |
+| `owner` | `object` | No | Owner of the qualification record. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  checkBoxesValue?: {
+    valueIds: string[]
+  },
+  dateTimeValue?: {
+    value: string
+  },
+  id: string,
+  mediaValue?: {
+    mediaList: {
+      base64Payload: string,
+      mediaType: string
+    }[]
+  },
+  multipleChoiceValue?: {
+    valueId: string
+  },
+  numberValue?: {
+    value: number
+  },
+  signatureValue?: {
+    media: {
+      base64Payload: string,
+      mediaType: string
+    }
+  },
+  tableValue?: {
+    rows: {
+      cells: {
+        barcodeValue?: {
+          barcodes: {
+            value: string
+          }[]
+        },
+        checkBoxesValue?: {
+          valueIds: string[]
+        },
+        dateTimeValue?: {
+          value: string
+        },
+        id: string,
+        multipleChoiceValue?: {
+          valueId: string
+        },
+        numberValue?: {
+          value: number
+        },
+        personValue?: {
+          person: {
+            polymorphicUserId: string
+          }
+        },
+        textValue?: {
+          value: string
+        },
+        type: number | text | multiple_choice | check_boxes | datetime | person | barcode
+      }[],
+      id: string
+    }[]
+  },
+  textValue?: {
+    value: string
+  },
+  type: number | text | multiple_choice | check_boxes | datetime | table | media | signature
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  entityType: worker | asset,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Qualification Record response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  expirationDate?: string | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    id?: string | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  issueDate?: string | null,
+  owner?: {
+    entityType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  qualificationType?: {
+    id?: string | null,
+    name?: string | null,
+    revisionId?: string | null
+  } | null,
+  recordStatus?: string | null,
+  updatedAtTime?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

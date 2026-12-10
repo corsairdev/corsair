@@ -1,0 +1,122 @@
+---
+title: "Samsara API: Devices"
+sidebarTitle: "Devices"
+description: "Samsara API reference for Devices: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`devices.get`
+
+List devices. Returns all installed cameras (CM3x, AIM4, AHD1), vehicle gateways (VGs), asset gateways (AGs), and asset tags (AT11–AT13) and their health information within an organization. Beta: This endpoint is in beta and is likely to change before being broadly available. Reach out to your Samsara Representative to have Devices API enabled for your organization. Rate limit: 5 requests/sec. Token scope: Read Devices (Devices). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.devices.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string[]` | No | Optional string of comma separated device models. Valid values: `CM31`, `CM32`, `CM33`, `CM34`, `VG34`, `VG34M`, `VG34EU`, `VG34FN`, `VG54NA`, `VG54EU`, `VG55NA`, `VG55EU`, `AG24`, `AG24EU`, `AG26`, `AG26EU`, `AG45`, `AG45EU`, `AG46`, `AG46EU`, `AG46P`, `AG46PEU`, `AG51`, `AG51EU`, `AG52`, `AG52EU`, `AG53`, `AG53EU`, `AT11`, `AT11X`, `AT12`, `AT12X`, `AT13`, `LM11`, `AIM4`, `AHD1` |
+| `healthStatuses` | `string[]` | No | Optional string of comma separated device health statuses. Valid values: `healthy`, `needsAttention`, `needsReplacement`, `dataPending`. |
+| `includeHealth` | `boolean` | No | Optional boolean to control whether device health information is returned in the response. Defaults to false. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 100 objects. |
+| `includeTags` | `boolean` | No | Optional boolean to control whether tags are returned in the response. Defaults to false. |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of device objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  health?: {
+    healthDetails?: {
+      bleAssetTagDetails?: {
+        batteryState?: string | null,
+        lastCheckInTime?: string | null
+      } | null,
+      cameraConnectorDetails?: {
+        gatewayLastConnectedTime?: string | null,
+        lastFiftyHoursUptimePercentage?: number | null,
+        vehicleGatewaySerial?: string | null
+      } | null,
+      cameraDetails?: {
+        gatewayLastConnectedTime?: string | null,
+        lastFiftyHoursUptimePercentage?: number | null,
+        vehicleGatewaySerial?: string | null
+      } | null,
+      gatewayDetails?: {
+        cellConnectivity?: {
+          operator?: string | null,
+          signalBar?: string | null
+        } | null,
+        gatewayBatteryState?: string | null,
+        gatewayBatteryTemp?: number | null,
+        gatewayBatteryVolts?: number | null,
+        lastCheckInTime?: string | null,
+        vehicleBatteryVolts?: number | null
+      } | null
+    } | null,
+    healthReasons?: {
+      healthReasonCode?: string | null,
+      startTime?: string | null
+    }[] | null,
+    healthStatus?: string | null,
+    primaryHealthReason?: string | null,
+    primaryHealthReasonStartTime?: string | null,
+    recommendedAction?: string | null
+  } | null,
+  lastConnectedTime?: string | null,
+  lastKnownLocation?: {
+    id?: number | null,
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  model?: string | null,
+  serial?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

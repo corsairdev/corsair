@@ -1,0 +1,810 @@
+---
+title: "Samsara API: Equipment"
+sidebarTitle: "Equipment"
+description: "Samsara API reference for Equipment: 10 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`equipment.get`
+
+Retrieve a unit of equipment. Retrieves the unit of equipment with the given Samsara ID. Token scope: Read Equipment (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.get({ id: '504759' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara ID of the Equipment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An equipment object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetSerial?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocationsFeed
+
+`equipment.getLocationsFeed`
+
+Follow feed of equipment locations. Follow a continuous feed of all equipment locations. Your first call to this endpoint will provide you with the most recent location for each unit of equipment and a `pagination` object that contains an `endCursor`. You can provide the `endCursor` to subsequent calls via the `after` parameter. The response will contain any equipment location updates since that `endCursor`. If `hasNextPage` is `false`, no updates are readily available yet. We'd suggest waiting a minimum of 5 seconds before requesting updates. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.getLocationsFeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Time-series of locations for the specified units of equipment. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  locations?: {
+    heading?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    speed?: number | null,
+    time?: string | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocationsHistory
+
+`equipment.getLocationsHistory`
+
+Get historical equipment locations. Returns historical equipment locations during the given time range. This can be optionally filtered by tags or specific equipment IDs. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.getLocationsHistory({ startTime: 'Equipment startTime', endTime: 'Equipment endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Time-series of locations for the specified units of equipment. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  locations?: {
+    heading?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    speed?: number | null,
+    time?: string | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatsFeed
+
+`equipment.getStatsFeed`
+
+Follow a feed of equipment stats. Follow a continuous feed of all equipment stats. Your first call to this endpoint will provide you with the most recent stats for each unit of equipment and a `pagination` object that contains an `endCursor`. You can provide the `endCursor` to subsequent calls via the `after` parameter. The response will contain any equipment stats updates since that `endCursor`. If `hasNextPage` is `false`, no updates are readily available yet. Each stat type has a different refresh rate, but in general we'd suggest waiting a minimum of 5 seconds before requesting updates. Rate limit: 150 requests/sec. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.getStatsFeed({
+	types: ['gatewayEngineStates'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+| `types` | `(gatewayEngineStates \| obdEngineStates \| fuelPercents \| engineRpm \| gatewayEngineSeconds \| obdEngineSeconds \| gatewayJ1939EngineSeconds \| gpsOdometerMeters \| gps \| engineTotalIdleTimeMinutes)[]` | Yes | The types of equipment stats you want to query. Currently, you may submit up to 4 types. - `engineRpm`: The revolutions per minute of the engine. - `fuelPercents`: The percent of fuel in the unit of equipment. - `obdEngineSeconds`: The number of seconds the engine has been running as reported directly from on-board diagnostics. This is supported with the following hardware configurations: AG24/AG26 + AOPEN/A9PIN/ACT9/ACT14. - `gatewayEngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the asset gateway has been receiving power with an offset provided manually through the Samsara cloud dashboard. This is supported with the following hardware configurations: - AG24/AG26/AG46P + APWR cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required) - AG52 + BPWR/BEQP cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required). - `gatewayJ1939EngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the AG26 device is receiving power via J1939/CAT cable and an offset provided manually through the Samsara cloud dashboard. - `obdEngineStates`: The state of the engine read from on-board diagnostics. Can be `Off`, `On`, or `Idle`. - `gatewayEngineStates`: An approximation of engine state based on readings the AG26 receives from the aux/digio cable. Can be `Off` or `On`. - `gpsOdometerMeters`: An approximation of odometer reading based on GPS calculations since the AG26 was activated, and a manual odometer offset provided in the Samsara cloud dashboard. Valid values: `Off`, `On`. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `engineTotalIdleTimeMinutes`: Total time in minutes that the engine has been idling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Time-series of stats for the specified units of equipment and stat types. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  engineRpm?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  engineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  engineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  engineTotalIdleTimeMinutes?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  fuelPercents?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gatewayEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gatewayEngineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  gatewayJ1939EngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gps?: {
+    address?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  }[] | null,
+  gpsOdometerMeters?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  obdEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  obdEngineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatsHistory
+
+`equipment.getStatsHistory`
+
+Get historical equipment stats. Returns historical equipment status during the given time range. This can be optionally filtered by tags or specific equipment IDs. Rate limit: 150 requests/sec. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.getStatsHistory({
+	startTime: 'Equipment startTime',
+	endTime: 'Equipment endTime',
+	types: ['gatewayEngineStates'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+| `types` | `(gatewayEngineStates \| obdEngineStates \| fuelPercents \| engineRpm \| gatewayEngineSeconds \| obdEngineSeconds \| gatewayJ1939EngineSeconds \| gpsOdometerMeters \| gps \| engineTotalIdleTimeMinutes)[]` | Yes | The types of equipment stats you want to query. Currently, you may submit up to 4 types. - `engineRpm`: The revolutions per minute of the engine. - `fuelPercents`: The percent of fuel in the unit of equipment. - `obdEngineSeconds`: The number of seconds the engine has been running as reported directly from on-board diagnostics. This is supported with the following hardware configurations: AG24/AG26 + AOPEN/A9PIN/ACT9/ACT14. - `gatewayEngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the asset gateway has been receiving power with an offset provided manually through the Samsara cloud dashboard. This is supported with the following hardware configurations: - AG24/AG26/AG46P + APWR cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required) - AG52 + BPWR/BEQP cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required). - `gatewayJ1939EngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the AG26 device is receiving power via J1939/CAT cable and an offset provided manually through the Samsara cloud dashboard. - `obdEngineStates`: The state of the engine read from on-board diagnostics. Can be `Off`, `On`, or `Idle`. - `gatewayEngineStates`: An approximation of engine state based on readings the AG26 receives from the aux/digio cable. Can be `Off` or `On`. - `gpsOdometerMeters`: An approximation of odometer reading based on GPS calculations since the AG26 was activated, and a manual odometer offset provided in the Samsara cloud dashboard. Valid values: `Off`, `On`. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `engineTotalIdleTimeMinutes`: Total time in minutes that the engine has been idling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Time-series of stats for the specified units of equipment and stat types. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  engineRpm?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  engineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  engineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  engineTotalIdleTimeMinutes?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  fuelPercents?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gatewayEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gatewayEngineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  gatewayJ1939EngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  gps?: {
+    address?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  }[] | null,
+  gpsOdometerMeters?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  obdEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  obdEngineStates?: {
+    time?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`equipment.list`
+
+List all equipment. Returns a list of all equipment in an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of equipment objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetSerial?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`equipment.listLocations`
+
+Get most recent locations for all equipment. Returns last known locations for all equipment. This can be optionally filtered by tags or specific equipment IDs. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.listLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of the most recent locations for the specified units of equipment. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location?: {
+    heading?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    speed?: number | null,
+    time?: string | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStats
+
+`equipment.listStats`
+
+Get most recent stats for all equipment. Returns the last known stats for all equipment. This can be optionally filtered by tags or specific equipment IDs. Rate limit: 150 requests/sec. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.equipment.listStats({
+	types: ['gatewayEngineStates'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `equipmentIds` | `string[]` | No | A filter on the data based on this comma-separated list of equipment IDs. Example: `equipmentIds=1234,5678` |
+| `types` | `(gatewayEngineStates \| obdEngineStates \| fuelPercents \| engineRpm \| gatewayEngineSeconds \| obdEngineSeconds \| gatewayJ1939EngineSeconds \| gpsOdometerMeters \| gps \| engineTotalIdleTimeMinutes)[]` | Yes | The types of equipment stats you want to query. Currently, you may submit up to 4 types. - `engineRpm`: The revolutions per minute of the engine. - `fuelPercents`: The percent of fuel in the unit of equipment. - `obdEngineSeconds`: The number of seconds the engine has been running as reported directly from on-board diagnostics. This is supported with the following hardware configurations: AG24/AG26 + AOPEN/A9PIN/ACT9/ACT14. - `gatewayEngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the asset gateway has been receiving power with an offset provided manually through the Samsara cloud dashboard. This is supported with the following hardware configurations: - AG24/AG26/AG46P + APWR cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required) - AG52 + BPWR/BEQP cable ([Auxiliary engine configuration](https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs#UUID-d514abff-d10a-efaf-35d9-e10fa6c4888d) required). - `gatewayJ1939EngineSeconds`: An approximation of the number of seconds the engine has been running since it was new, based on the amount of time the AG26 device is receiving power via J1939/CAT cable and an offset provided manually through the Samsara cloud dashboard. - `obdEngineStates`: The state of the engine read from on-board diagnostics. Can be `Off`, `On`, or `Idle`. - `gatewayEngineStates`: An approximation of engine state based on readings the AG26 receives from the aux/digio cable. Can be `Off` or `On`. - `gpsOdometerMeters`: An approximation of odometer reading based on GPS calculations since the AG26 was activated, and a manual odometer offset provided in the Samsara cloud dashboard. Valid values: `Off`, `On`. - `gps`: GPS data including lat/long, heading, speed, address book entry (if exists), and a reverse geocoded address. - `engineTotalIdleTimeMinutes`: Total time in minutes that the engine has been idling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of the most recent stats for the specified units of equipment and stat types. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  engineRpm?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  engineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  engineState?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  engineTotalIdleTimeMinutes?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  fuelPercent?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  gatewayEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  gatewayEngineState?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  gps?: {
+    address?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  } | null,
+  gpsOdometerMeters?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  obdEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  obdEngineState?: {
+    time?: string | null,
+    value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDigitalOutput
+
+`equipment.setDigitalOutput`
+
+Set an equipment digital output state. Set the state of a digital output on the gateway connected to a piece of powered equipment. The command is delivered to the device synchronously; a success response indicates the device acknowledged and applied the requested state. This requires an AG53 gateway connected to powered equipment via the CBL-AG-BEQP cable. Rate limit: 100 requests/min. Token scope: Write Equipment Output Control (Closed Beta). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.equipment.setDigitalOutput({
+	id: 504759,
+	pinId: 1,
+	state: true,
+	durationSeconds: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Samsara ID of the gateway whose digital output is being controlled. This must be an AG53 connected to powered equipment via the CBL-AG-BEQP cable. |
+| `durationSeconds` | `number` | No | How long, in seconds, to hold the requested state before the device automatically reverts. Provide `0` (the default) to hold the state indefinitely. The maximum is 604800 seconds (7 days). |
+| `pinId` | `number` | Yes | The digital output pin to control. Only pin `1` is currently supported. |
+| `state` | `boolean` | Yes | The desired output state. Provide `true` to energize the output, or `false` to de-energize it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The digital output state that was successfully applied to the device. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  durationSeconds?: number | null,
+  id?: number | null,
+  pinId?: number | null,
+  state?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`equipment.update`
+
+Update an equipment. Note this implementation of patch uses the JSON merge patch (https://tools.ietf.org/html/rfc7396) proposed standard. This means that any fields included in the patch request will _overwrite_ fields which exist on the target resource. For arrays, this means any array included in the request will _replace_ the array that exists at the specified path, it will not _add_ to the existing array Rate limit: 100 requests/min. Token scope: Write Equipment (Equipment). Samsara marks this endpoint beta. Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.equipment.update({ id: '504759', engineHours: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique Samsara ID of the Equipment. This is automatically generated when the Equipment object is created. It cannot be changed. |
+| `attributes` | `object[]` | No | List of attributes associated with the entity |
+| `engineHours` | `number` | No | When you provide a manual engine hours override, Samsara will begin updating a equipment's engine hours used since this override was set. |
+| `equipmentSerialNumber` | `string` | No | The serial number of the equipment. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `name` | `string` | No | The human-readable name of the Equipment. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. By default, this name is the serial number of the Samsara Asset Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the Equipment. Empty by default. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `odometerMeters` | `number` | No | When you provide a manual odometer override, Samsara will begin updating a equipment's odometer using GPS distance traveled since this override was set. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this equipment. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The equipment object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  equipmentSerialNumber?: string | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

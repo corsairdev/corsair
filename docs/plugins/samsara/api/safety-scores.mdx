@@ -1,0 +1,271 @@
+---
+title: "Samsara API: Safety Scores"
+sidebarTitle: "Safety Scores"
+description: "Samsara API reference for Safety Scores: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDriver
+
+`safetyScores.getDriver`
+
+Get driver scores. Get safety scores and overall risk factors for drivers. Rate limit: 100 requests/min. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safetyScores.getDriver({ endTime: 'Safety score endTime', startTime: 'Safety score startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `string` | Yes | End time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end before this timestamp. |
+| `startTime` | `string` | Yes | Start time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end after this timestamp. Can be up to 1 year before endTime. |
+| `driverIds` | `string[]` | No | Comma separated list of driver IDs to filter by. Include up to 100 IDs. Defaults to all drivers. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of driver risk factors. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  behaviors?: {
+    behaviorType?: string | null,
+    count?: number | null,
+    scoreImpact?: number | null
+  }[] | null,
+  driveDistanceMeters?: number | null,
+  driveTimeMilliseconds?: number | null,
+  driverId?: string | null,
+  driverScore?: number | null,
+  speeding?: {
+    durationMilliseconds?: number | null,
+    scoreImpact?: number | null,
+    speedingType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`safetyScores.getTag`
+
+Get tag scores. Get safety scores and overall risk factors for tags. Rate limit: 100 requests/min. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safetyScores.getTag({ endTime: 'Safety score endTime', startTime: 'Safety score startTime', scoreType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `string` | Yes | End time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end before this timestamp. |
+| `startTime` | `string` | Yes | Start time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end after this timestamp. Can be up to 1 year before endTime. |
+| `scoreType` | `driver \| vehicle` | Yes | Whether to calculate tag score with either all drivers or all vehicles in the tag. Deactivated drivers and unassigned trips are not included when calculating scores for drivers. Valid values: `driver`, `vehicle` |
+| `tagIds` | `string[]` | No | Comma separated list of tag IDs to filter by. Include up to 100 IDs. Defaults to all tags. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of tag risk factors. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  behaviors?: {
+    behaviorType?: string | null,
+    count?: number | null,
+    scoreImpact?: number | null
+  }[] | null,
+  driveDistanceMeters?: number | null,
+  driveTimeMilliseconds?: number | null,
+  speeding?: {
+    durationMilliseconds?: number | null,
+    scoreImpact?: number | null,
+    speedingType?: string | null
+  }[] | null,
+  tagId?: string | null,
+  tagScore?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTagGroup
+
+`safetyScores.getTagGroup`
+
+Get tags combined score. Get a combined safety score and risk factors for a set of tags. Rate limit: 100 requests/min. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safetyScores.getTagGroup({ endTime: 'Safety score endTime', startTime: 'Safety score startTime', scoreType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `string` | Yes | End time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end before this timestamp. |
+| `startTime` | `string` | Yes | Start time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end after this timestamp. Can be up to 1 year before endTime. |
+| `scoreType` | `driver \| vehicle` | Yes | Whether to calculate tag score with either all drivers or all vehicles in the tag. Deactivated drivers and unassigned trips are not included when calculating scores for drivers. Valid values: `driver`, `vehicle` |
+| `tagIds` | `string[]` | No | Comma separated list of tag IDs to filter by. Include up to 100 IDs. Defaults to all tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Safety score details for tag group. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  behaviors?: {
+    behaviorType?: string | null,
+    count?: number | null,
+    scoreImpact?: number | null
+  }[] | null,
+  combinedScore?: number | null,
+  driveDistanceMeters?: number | null,
+  driveTimeMilliseconds?: number | null,
+  speeding?: {
+    durationMilliseconds?: number | null,
+    scoreImpact?: number | null,
+    speedingType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVehicle
+
+`safetyScores.getVehicle`
+
+Get vehicle scores. Get safety scores and overall risk factors for vehicles. Rate limit: 100 requests/min. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safetyScores.getVehicle({ endTime: 'Safety score endTime', startTime: 'Safety score startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `string` | Yes | End time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end before this timestamp. |
+| `startTime` | `string` | Yes | Start time in RFC 3339 format. Millisecond precision and timezones are supported. Includes trips that end after this timestamp. Can be up to 1 year before endTime. |
+| `vehicleIds` | `string[]` | No | Comma separated list of vehicle IDs to filter by. Include up to 100 IDs. Defaults to all vehicles. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of vehicle risk factors. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  behaviors?: {
+    behaviorType?: string | null,
+    count?: number | null,
+    scoreImpact?: number | null
+  }[] | null,
+  driveDistanceMeters?: number | null,
+  driveTimeMilliseconds?: number | null,
+  speeding?: {
+    durationMilliseconds?: number | null,
+    scoreImpact?: number | null,
+    speedingType?: string | null
+  }[] | null,
+  vehicleId?: string | null,
+  vehicleScore?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

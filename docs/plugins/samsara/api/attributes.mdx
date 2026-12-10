@@ -1,0 +1,346 @@
+---
+title: "Samsara API: Attributes"
+sidebarTitle: "Attributes"
+description: "Samsara API reference for Attributes: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attributes.create`
+
+Create an attribute. Creates a new attribute in the organization. Token scope: Write Attributes (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.attributes.create({ attributeType: 'single-select', entityType: 'asset', name: 'License Certifications' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeType` | `single-select \| multi-select \| text \| freeform-multi-select \| number \| date` | Yes | Denotes the data type of the attribute's values. Valid values: `single-select`, `multi-select`, `text`, `freeform-multi-select`, `number`, `date`. |
+| `entities` | `object[]` | No | Entities that will be applied to this attribute |
+| `entityType` | `driver \| asset \| workOrder` | Yes | Denotes the type of entity, driver, asset, or workOrder. `workOrder` requires work order attributes to be enabled for the organization. Work order attributes are created without `entities`; set attribute values on work orders through the work orders API. |
+| `name` | `string` | Yes | Name |
+| `numberValues` | `number[]` | No | Number values that can be associated with this attribute |
+| `stringValues` | `string[]` | No | String values that can be associated with this attribute |
+| `unit` | `NO_UNIT \| METER \| POUND \| TON \| KILOGRAM \| INCH \| FOOT \| GALLON \| LITER \| BARREL \| POUND_PER_SQUARE_INCH \| BAR \| KILOPASCAL \| FAHRENHEIT \| CELSIUS \| USD \| CAD \| EUR \| GBP \| MXN \| HOUR \| MINUTE \| DAY \| MILE_PER_HOUR \| KILOMETER_PER_HOUR \| HORSEPOWER \| KILOWATT \| BTU_PER_HOUR \| KILOWATT_HOUR \| BTU \| HERTZ \| REVOLUTION_PER_MINUTE \| DECIBEL` | No | Unit of the attribute (only for Number attributes). |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  dateValues?: string[],
+  entityId?: string,
+  externalIds?: Record<string, string>,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributeType?: string | null,
+  entityType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  numberValues?: number[] | null,
+  stringValues?: string[] | null,
+  unit?: string | null,
+  values?: {
+    id?: string | null,
+    stringValue?: string | null
+  }[] | null,
+  entities?: {
+    dateValues?: string[] | null,
+    entityId?: number | null,
+    externalIds?: {
+    } | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null,
+    values?: {
+      id?: string | null,
+      stringValue?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attributes.delete`
+
+Deleting an attribute. Delete an attribute by id, including all of its applications. Token scope: Write Attributes (Setup & Administration).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.attributes.delete({ id: '331654', entityType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara-provided UUID of the attribute. |
+| `entityType` | `driver \| asset \| workOrder` | Yes | Denotes the type of entity, driver, asset, or workOrder. `workOrder` requires work order attributes to be enabled for the organization. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`attributes.get`
+
+Retrieve an attribute. Fetch an attribute by id, including all of its applications. Token scope: Read Attributes (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.attributes.get({ id: '331654', entityType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara-provided UUID of the attribute. |
+| `entityType` | `driver \| asset \| workOrder` | Yes | Denotes the type of entity, driver, asset, or workOrder. `workOrder` requires work order attributes to be enabled for the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributeType?: string | null,
+  entityType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  numberValues?: number[] | null,
+  stringValues?: string[] | null,
+  unit?: string | null,
+  values?: {
+    id?: string | null,
+    stringValue?: string | null
+  }[] | null,
+  entities?: {
+    dateValues?: string[] | null,
+    entityId?: number | null,
+    externalIds?: {
+    } | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null,
+    values?: {
+      id?: string | null,
+      stringValue?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEntityType
+
+`attributes.getByEntityType`
+
+List all attributes by entity type. Fetch all attributes in an organization associated with drivers, assets, or work orders. Token scope: Read Attributes (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.attributes.getByEntityType({ entityType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `driver \| asset \| workOrder` | Yes | Denotes the type of entity, driver, asset, or workOrder. `workOrder` requires work order attributes to be enabled for the organization. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributeType?: string | null,
+  entityType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  numberValues?: number[] | null,
+  stringValues?: string[] | null,
+  unit?: string | null,
+  values?: {
+    id?: string | null,
+    stringValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attributes.update`
+
+Update an attribute. Updates an attribute in the organization. Token scope: Write Attributes (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.attributes.update({ id: '331654', entityType: 'asset', attributeType: 'single-select' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara-provided UUID of the attribute. |
+| `attributeType` | `single-select \| multi-select \| text \| freeform-multi-select \| number \| date` | No | Denotes the data type of the attribute's values. Valid values: `single-select`, `multi-select`, `text`, `freeform-multi-select`, `number`, `date`. |
+| `entities` | `object[]` | No | Entities that will be applied to this attribute |
+| `entityType` | `driver \| asset` | Yes | Denotes the type of entity, driver or asset. |
+| `name` | `string` | No | Name |
+| `numberValues` | `number[]` | No | Number values that can be associated with this attribute |
+| `stringValues` | `string[]` | No | String values that can be associated with this attribute |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  dateValues?: string[],
+  entityId?: string,
+  externalIds?: Record<string, string>,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributeType?: string | null,
+  entityType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  numberValues?: number[] | null,
+  stringValues?: string[] | null,
+  unit?: string | null,
+  values?: {
+    id?: string | null,
+    stringValue?: string | null
+  }[] | null,
+  entities?: {
+    dateValues?: string[] | null,
+    entityId?: number | null,
+    externalIds?: {
+    } | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null,
+    values?: {
+      id?: string | null,
+      stringValue?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

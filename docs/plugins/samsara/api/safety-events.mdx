@@ -1,0 +1,77 @@
+---
+title: "Samsara API: Safety Events"
+sidebarTitle: "Safety Events"
+description: "Samsara API reference for Safety Events: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateV2Batch
+
+`safetyEvents.updateV2Batch`
+
+Update Safety Events. Asynchronously update eventState, context labels, and/or behavior labels for one or more Safety Events. Returns 202 Accepted immediately. State changes propagate asynchronously; use GET /safety-events to confirm updated state. If any safetyEventIds are not found, the entire request fails with 404 before any mutations are executed. If an organization requires drivers to watch an event before it is coached, setting eventState to 'coached' for an event the driver has not yet watched leaves that event's state unchanged and returns status 409 with a message in that event's entry in responses; the request still returns 202 Accepted and the other Safety Events are updated. Context label and behavior label changes in the same request are still applied to an event whose entry is 409. Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.safetyEvents.updateV2Batch({
+	safetyEventIds: ['bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590', 'bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590', 'bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590'],
+	behaviorLabelsToAdd: ['EdgeRailroadCrossingViolation', 'LateResponse'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `behaviorLabelsToAdd` | `(Acceleration \| AggressiveDriving \| BluetoothHeadset \| Braking \| ContextConstructionOrWorkZone \| ContextSnowyOrIcy \| ContextVulnerableRoadUser \| ContextWet \| Crash \| DefensiveDriving \| DidNotYield \| Drinking \| Drowsy \| Eating \| EatingDrinking \| EdgeDistractedDriving \| EdgeRailroadCrossingViolation \| FollowingDistance \| FollowingDistanceModerate \| FollowingDistanceSevere \| ForwardCollisionWarning \| GenericDistraction \| GenericTailgating \| HarshImpact \| HarshTurn \| HeavySpeeding \| HighSpeedSuddenDisconnect \| HosViolation \| Idling \| ImproperEgress \| Invalid \| LaneDeparture \| LateResponse \| LeftTurn \| LightSpeeding \| MaxSpeed \| MobileUsage \| ModerateSpeeding \| NearCollison \| NearPedestrianCollision \| NoSeatbelt \| ObstructedCamera \| OperationalEvent \| OtherViolation \| Passenger \| PolicyViolationMask \| ProtectiveEquipment \| ProximityWarning \| RanRedLight \| RearCollisionWarning \| Reversing \| RollingStop \| RolloverProtection \| SevereSpeeding \| Smoking \| Speeding \| UTurn \| UnsafeManeuver \| UnsafeParking \| VehicleInBlindSpotWarning \| VulnerableRoadUserCollisionWarning \| YawControl)[]` | No | Behavior labels to add to the Safety Events. |
+| `behaviorLabelsToRemove` | `(Acceleration \| AggressiveDriving \| BluetoothHeadset \| Braking \| ContextConstructionOrWorkZone \| ContextSnowyOrIcy \| ContextVulnerableRoadUser \| ContextWet \| Crash \| DefensiveDriving \| DidNotYield \| Drinking \| Drowsy \| Eating \| EatingDrinking \| EdgeDistractedDriving \| EdgeRailroadCrossingViolation \| FollowingDistance \| FollowingDistanceModerate \| FollowingDistanceSevere \| ForwardCollisionWarning \| GenericDistraction \| GenericTailgating \| HarshImpact \| HarshTurn \| HeavySpeeding \| HighSpeedSuddenDisconnect \| HosViolation \| Idling \| ImproperEgress \| Invalid \| LaneDeparture \| LateResponse \| LeftTurn \| LightSpeeding \| MaxSpeed \| MobileUsage \| ModerateSpeeding \| NearCollison \| NearPedestrianCollision \| NoSeatbelt \| ObstructedCamera \| OperationalEvent \| OtherViolation \| Passenger \| PolicyViolationMask \| ProtectiveEquipment \| ProximityWarning \| RanRedLight \| RearCollisionWarning \| Reversing \| RollingStop \| RolloverProtection \| SevereSpeeding \| Smoking \| Speeding \| UTurn \| UnsafeManeuver \| UnsafeParking \| VehicleInBlindSpotWarning \| VulnerableRoadUserCollisionWarning \| YawControl)[]` | No | Behavior labels to remove from the Safety Events. |
+| `contextLabelsToAdd` | `(Congested \| Construction \| Coupling/Uncoupling \| Cyclist/Motorcyclist \| Defensive \| Facing Away From Vehicle \| Fog \| Improper Seat Belt \| Items in Hand \| Lead Car \| Light Traffic \| Moderate Traffic \| Moderately Drowsy \| Mounted Phone \| No Boots \| No Coveralls \| No Face Shield \| No Gloves \| No Hard Hat \| No Hi-Vis Vest \| No Safety Glasses \| Parking Lot \| Passenger Mobile Usage \| Passenger Sleeping \| Passengers \| Pedestrians \| Raining \| Sensitive Media \| Slightly Drowsy \| Snowing \| Snowy Road \| Speed Sign Verified \| Trailer Car \| Very Drowsy \| Wet Road \| Wildlife)[]` | No | Context labels to add to the Safety Events. |
+| `contextLabelsToRemove` | `(Congested \| Construction \| Coupling/Uncoupling \| Cyclist/Motorcyclist \| Defensive \| Facing Away From Vehicle \| Fog \| Improper Seat Belt \| Items in Hand \| Lead Car \| Light Traffic \| Moderate Traffic \| Moderately Drowsy \| Mounted Phone \| No Boots \| No Coveralls \| No Face Shield \| No Gloves \| No Hard Hat \| No Hi-Vis Vest \| No Safety Glasses \| Parking Lot \| Passenger Mobile Usage \| Passenger Sleeping \| Passengers \| Pedestrians \| Raining \| Sensitive Media \| Slightly Drowsy \| Snowing \| Snowy Road \| Speed Sign Verified \| Trailer Car \| Very Drowsy \| Wet Road \| Wildlife)[]` | No | Context labels to remove from the Safety Events. |
+| `dismissalReason` | `object` | No | Dismissal reason. Required when eventState is `dismissed`. Must not be provided for other states. |
+| `eventState` | `needsReview \| reviewed \| needsCoaching \| coached \| dismissed \| needsRecognition \| recognized` | No | The new state to apply to all specified Safety Events. Valid values: `needsReview`, `reviewed`, `needsCoaching`, `coached`, `dismissed`, `needsRecognition`, `recognized` |
+| `safetyEventIds` | `string[]` | Yes | IDs of the Safety Events to update. Maximum 200. |
+
+<AccordionGroup>
+<Accordion title="dismissalReason full type">
+
+```text
+{
+  code: incorrect | minorEvent | other,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Server-generated UUID for client-side correlation and logging. Not stored or queryable on the backend. |
+| `responses` | `object[] \| null` | No | One entry per requested safetyEventId, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  data?: {
+    safetyEventId?: string | null
+  } | null,
+  message?: string | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

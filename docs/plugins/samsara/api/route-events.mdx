@@ -1,0 +1,90 @@
+---
+title: "Samsara API: Route Events"
+sidebarTitle: "Route Events"
+description: "Samsara API reference for Route Events: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStream
+
+`routeEvents.getStream`
+
+Get route events stream. Subscribes to a feed of immutable, append-only updates for routes. The initial request to this feed endpoint returns a cursor, which can be used in subsequent requests to fetch events on all routes that occurred after the last retrieved event. An initial request (with empty after and startTime parameters) will return events from the past 24 hours. Rate limit: 5 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.routeEvents.getStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to 24 hours ago if not provided. Millisecond precision and timezones are supported. (Examples: 2025-07-01T19:08:25Z, 2025-07-01T19:08:25.455Z, OR 2025-07-01T14:00:12-04:00). Cannot be more than 7 days in the past. |
+| `limit` | `number` | No | The limit for how many events will be in the response. Default and max for this value is 200 events. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of route event objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventDetails?: {
+    stopEtaUpdated?: {
+      etaMs?: string | null,
+      etaUpdatedAtMs?: string | null
+    } | null,
+    stopTaskCompleted?: {
+      taskId?: string | null,
+      taskType?: string | null
+    } | null,
+    stopTaskSkipped?: {
+      taskId?: string | null,
+      taskType?: string | null
+    } | null
+  } | null,
+  eventTime?: string | null,
+  eventType?: string | null,
+  happenedAtTime?: string | null,
+  id?: string | null,
+  route?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  stop?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

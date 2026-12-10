@@ -1,0 +1,1441 @@
+---
+title: "Samsara API: Forms"
+sidebarTitle: "Forms"
+description: "Samsara API reference for Forms: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSubmission
+
+`forms.createSubmission`
+
+Create a form submission. Creates a form submission and assigns it to an individual worker. This endpoint can be used to create an empty or partially complete form submission and assign it to a worker. Rate limit: 100 requests/min. Token scope: Write Form Submissions (Forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.forms.createSubmission({
+	formTemplate: { id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7' },
+	status: 'notStarted',
+	dueAtTime: '2019-06-13T19:08:25Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedTo` | `object` | No | Form submission assignee update object |
+| `dueAtTime` | `string` | No | Due date of the form submission. UTC timestamp in RFC 3339 format. |
+| `fields` | `object[]` | No | List of field inputs in a form submission. |
+| `formTemplate` | `object` | Yes | Form template request object. |
+| `isRequired` | `boolean` | No | Indicates whether the worker is required to complete this form or not at a specific route stop. Defaults to `true` if the form is assigned to a user or driver. When true, the worker cannot depart the route stop until this form submission is `submitted`. |
+| `routeStopId` | `string` | No | ID of the route stop the form submission is assigned to. Must be a unique Samsara ID. |
+| `status` | `notStarted` | Yes | Status of the form submission. Valid values: `notStarted` |
+| `title` | `string` | No | Title of the form submission. |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  type: driver | user
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  assetValue?: {
+    asset: {
+      id: string
+    }
+  },
+  barcodeValue?: {
+    barcodes: {
+      value: string
+    }[]
+  },
+  checkBoxesValue?: {
+    valueIds: string[]
+  },
+  dateTimeValue?: {
+    value: string
+  },
+  geofenceValue?: {
+    geofence: {
+      id: string
+    }
+  },
+  id: string,
+  mediaValue?: {
+    mediaList: {
+      base64Payload: string,
+      mediaType: string
+    }[]
+  },
+  multipleChoiceValue?: {
+    valueId: string
+  },
+  numberValue?: {
+    value: number
+  },
+  personValue?: {
+    person: {
+      polymorphicUserId: string
+    }
+  },
+  tableValue?: {
+    rows: {
+      cells: {
+        barcodeValue?: {
+          barcodes: {
+            value: string
+          }[]
+        },
+        checkBoxesValue?: {
+          valueIds: string[]
+        },
+        dateTimeValue?: {
+          value: string
+        },
+        id: string,
+        multipleChoiceValue?: {
+          valueId: string
+        },
+        numberValue?: {
+          value: number
+        },
+        personValue?: {
+          person: {
+            polymorphicUserId: string
+          }
+        },
+        textValue?: {
+          value: string
+        },
+        type: number | text | multiple_choice | check_boxes | datetime | person | barcode
+      }[],
+      id: string
+    }[]
+  },
+  textValue?: {
+    value: string
+  },
+  type: number | text | multiple_choice | check_boxes | datetime | asset | person | table | geofence | barcode | media
+}[]
+```
+</Accordion>
+
+<Accordion title="formTemplate full type">
+
+```text
+{
+  id: string,
+  revisionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Form Submission response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvalDetails?: {
+    comment?: string | null
+  } | null,
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assignedAtTime?: string | null,
+  assignedTo?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMs?: number | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    assetValue?: {
+      asset?: {
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    barcodeValue?: {
+      barcodes?: {
+        value?: string | null
+      }[] | null
+    } | null,
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    geofenceValue?: {
+      geofence?: {
+        address?: string | null,
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    issue?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null
+    } | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    mediaValue?: {
+      mediaList?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      }[] | null
+    } | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    note?: string | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    personValue?: {
+      person?: {
+        entryType?: string | null,
+        name?: string | null,
+        polymorphicUserId?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  formTemplate?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  geofence?: {
+    address?: string | null,
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  routeId?: string | null,
+  routeStopId?: string | null,
+  score?: {
+    maxPoints?: number | null,
+    scorePercent?: number | null,
+    scorePoints?: number | null
+  } | null,
+  status?: string | null,
+  submittedAtTime?: string | null,
+  submittedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubmissionsPdfExports
+
+`forms.createSubmissionsPdfExports`
+
+Create a PDF export for an existing form submission. Creates a PDF export for an existing form submission. Rate limit: 100 requests/min. Token scope: Write Form Submissions (Forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.forms.createSubmissionsPdfExports({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the form submission to create a PDF export from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Form Submission PDF export response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | null,
+  errorMessage?: string | null,
+  expiresAtTime?: string | null,
+  id?: string | null,
+  jobStatus?: string | null,
+  pdfId?: string | null,
+  pdfUrl?: string | null,
+  pdfUrlExpiresAtTime?: string | null,
+  requestedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubmissionsStream
+
+`forms.getSubmissionsStream`
+
+Get a stream of filtered form submissions. Returns all form submissions data that has been created or modified for your organization based on the time parameters passed in. Results are paginated and are sorted by last modified date. If you include an endTime, the endpoint will return data up until that point (exclusive). If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. Rate limit: 5 requests/sec. Token scope: Read Form Submissions (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.forms.getSubmissionsStream({ startTime: 'Form startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. Value is compared against `updatedAtTime`. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. Value is compared against `updatedAtTime`. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `formTemplateIds` | `string[]` | No | A comma-separated list containing up to 50 template IDs to filter data to. |
+| `userIds` | `string[]` | No | A comma-separated list containing up to 50 user IDs to filter data to. |
+| `driverIds` | `string[]` | No | A comma-separated list containing up to 50 user IDs to filter data to. |
+| `include` | `string[]` | No | A comma-separated list of strings indicating whether to return additional information. Valid values: `externalIds` |
+| `assignedToRouteStopIds` | `string[]` | No | A comma-separated list containing up to 50 route stop IDs to filter data to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of form submissions. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvalDetails?: {
+    comment?: string | null
+  } | null,
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assignedAtTime?: string | null,
+  assignedTo?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMs?: number | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    assetValue?: {
+      asset?: {
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    barcodeValue?: {
+      barcodes?: {
+        value?: string | null
+      }[] | null
+    } | null,
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    geofenceValue?: {
+      geofence?: {
+        address?: string | null,
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    issue?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null
+    } | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    mediaValue?: {
+      mediaList?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      }[] | null
+    } | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    note?: string | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    personValue?: {
+      person?: {
+        entryType?: string | null,
+        name?: string | null,
+        polymorphicUserId?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  formTemplate?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  geofence?: {
+    address?: string | null,
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  routeId?: string | null,
+  routeStopId?: string | null,
+  score?: {
+    maxPoints?: number | null,
+    scorePercent?: number | null,
+    scorePoints?: number | null
+  } | null,
+  status?: string | null,
+  submittedAtTime?: string | null,
+  submittedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissions
+
+`forms.listSubmissions`
+
+Get a list of specified form submissions. Returns all form submissions data for the specified list of IDs. Rate limit: 5 requests/sec. Token scope: Read Form Submissions (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.forms.listSubmissions({
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | A comma-separated list containing up to 100 form submission IDs to filter on. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the form submission. |
+| `include` | `string[]` | No | A comma-separated list of strings indicating whether to return additional information. Valid values: `externalIds` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of form submissions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvalDetails?: {
+    comment?: string | null
+  } | null,
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assignedAtTime?: string | null,
+  assignedTo?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMs?: number | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    assetValue?: {
+      asset?: {
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    barcodeValue?: {
+      barcodes?: {
+        value?: string | null
+      }[] | null
+    } | null,
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    geofenceValue?: {
+      geofence?: {
+        address?: string | null,
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    issue?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null
+    } | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    mediaValue?: {
+      mediaList?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      }[] | null
+    } | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    note?: string | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    personValue?: {
+      person?: {
+        entryType?: string | null,
+        name?: string | null,
+        polymorphicUserId?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  formTemplate?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  geofence?: {
+    address?: string | null,
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  routeId?: string | null,
+  routeStopId?: string | null,
+  score?: {
+    maxPoints?: number | null,
+    scorePercent?: number | null,
+    scorePoints?: number | null
+  } | null,
+  status?: string | null,
+  submittedAtTime?: string | null,
+  submittedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissionsPdfExports
+
+`forms.listSubmissionsPdfExports`
+
+Return a PDF export that has already been generated for a form submission. Returns a PDF export that has already been generated for a form submission. Rate limit: 100 requests/min. Token scope: Read Form Submissions (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.forms.listSubmissionsPdfExports({ pdfId: 'Form pdfId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdfId` | `string` | Yes | ID of the form submission PDF export. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Form Submission PDF export response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | null,
+  errorMessage?: string | null,
+  expiresAtTime?: string | null,
+  id?: string | null,
+  jobStatus?: string | null,
+  pdfId?: string | null,
+  pdfUrl?: string | null,
+  pdfUrlExpiresAtTime?: string | null,
+  requestedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`forms.listTemplates`
+
+Get a list of form templates. Returns a list of the organization's form templates for the specified list of IDs. If no IDs are provided, all form templates for the organization will be returned. Rate limit: 5 requests/sec. Token scope: Read Form Submissions (Forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.forms.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | A comma-separated list containing up to 100 template IDs to filter on. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of form templates. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvalConfig?: {
+    singleApprovalConfig?: {
+      allowManualApproverSelection?: boolean | null,
+      requirements?: {
+        roleIds?: string[] | null
+      } | null
+    } | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null,
+  fields?: {
+    allowManualEntry?: boolean | null,
+    allowedAssetTypes?: string[] | null,
+    allowedDateTimeValueType?: string | null,
+    autofillFromId?: string | null,
+    columns?: {
+      allowManualEntry?: boolean | null,
+      allowedDateTimeValueType?: string | null,
+      filterByRoleIds?: string[] | null,
+      id?: string | null,
+      includeDrivers?: boolean | null,
+      includeUsers?: boolean | null,
+      label?: string | null,
+      numDecimalPlaces?: number | null,
+      options?: {
+        id?: string | null,
+        ignoreQuestionFromScoreIfSelected?: boolean | null,
+        label?: string | null,
+        optionScoreWeight?: number | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    conditionalActions?: {
+      actions?: {
+        fieldId?: string | null,
+        sectionId?: string | null,
+        type?: string | null
+      }[] | null,
+      condition?: {
+        selectedOptionIds?: string[] | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    filterByRoleIds?: string[] | null,
+    id?: string | null,
+    includeDrivers?: boolean | null,
+    includeUsers?: boolean | null,
+    isAutofillSource?: boolean | null,
+    isRequired?: boolean | null,
+    label?: string | null,
+    numDecimalPlaces?: number | null,
+    options?: {
+      id?: string | null,
+      ignoreQuestionFromScoreIfSelected?: boolean | null,
+      label?: string | null,
+      optionScoreWeight?: number | null
+    }[] | null,
+    questionWeight?: number | null,
+    type?: string | null
+  }[] | null,
+  formCategory?: string | null,
+  id?: string | null,
+  revisionId?: string | null,
+  sections?: {
+    fieldIndexFirstInclusive?: number | null,
+    fieldIndexLastInclusive?: number | null,
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  title?: string | null,
+  updatedAtTime?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubmission
+
+`forms.updateSubmission`
+
+Update a single form submission. Updates an instance of a form submission. Rate limit: 100 requests/min. Token scope: Write Form Submissions (Forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.forms.updateSubmission({ id: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7', dueAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalDetails` | `object` | No | The details of a form approval. Only valid for forms that require approvals. |
+| `assignedTo` | `object` | No | Form submission assignee update object |
+| `dueAtTime` | `string` | No | Due date of the form submission. UTC timestamp in RFC 3339 format. |
+| `fields` | `object[]` | No | List of field inputs to update in a form submission. |
+| `id` | `string` | Yes | ID of the form submission. |
+| `isRequired` | `boolean` | No | Indicates whether the worker is required to complete this form or not at a specific route stop. Defaults to `true` if the form is assigned to a user or driver. When true, the worker cannot depart the route stop until this form submission is `submitted`. |
+| `routeStopId` | `string` | No | ID of the route stop the form submission is assigned to. Must be a unique Samsara ID. |
+| `status` | `notStarted \| archived \| inProgress \| changesRequested \| approved \| denied` | No | Status of the form submission. Valid values: `notStarted`, `archived`, `inProgress`, `changesRequested`, `approved`, `denied` |
+| `title` | `string` | No | Title of the form submission. |
+
+<AccordionGroup>
+<Accordion title="approvalDetails full type">
+
+```text
+{
+  comment?: string
+}
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  type: driver | user
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  assetValue?: {
+    asset: {
+      id: string
+    }
+  },
+  barcodeValue?: {
+    barcodes: {
+      value: string
+    }[]
+  },
+  checkBoxesValue?: {
+    valueIds: string[]
+  },
+  dateTimeValue?: {
+    value: string
+  },
+  geofenceValue?: {
+    geofence: {
+      id: string
+    }
+  },
+  id: string,
+  mediaValue?: {
+    mediaList: {
+      base64Payload: string,
+      mediaType: string
+    }[]
+  },
+  multipleChoiceValue?: {
+    valueId: string
+  },
+  numberValue?: {
+    value: number
+  },
+  personValue?: {
+    person: {
+      polymorphicUserId: string
+    }
+  },
+  tableValue?: {
+    rows: {
+      cells: {
+        barcodeValue?: {
+          barcodes: {
+            value: string
+          }[]
+        },
+        checkBoxesValue?: {
+          valueIds: string[]
+        },
+        dateTimeValue?: {
+          value: string
+        },
+        id: string,
+        multipleChoiceValue?: {
+          valueId: string
+        },
+        numberValue?: {
+          value: number
+        },
+        personValue?: {
+          person: {
+            polymorphicUserId: string
+          }
+        },
+        textValue?: {
+          value: string
+        },
+        type: number | text | multiple_choice | check_boxes | datetime | person | barcode
+      }[],
+      id: string
+    }[]
+  },
+  textValue?: {
+    value: string
+  },
+  type: number | text | multiple_choice | check_boxes | datetime | asset | person | table | geofence | barcode | media
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Form Submission response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approvalDetails?: {
+    comment?: string | null
+  } | null,
+  asset?: {
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  assignedAtTime?: string | null,
+  assignedTo?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMs?: number | null,
+  externalIds?: Record<string, string> | null,
+  fields?: {
+    assetValue?: {
+      asset?: {
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    barcodeValue?: {
+      barcodes?: {
+        value?: string | null
+      }[] | null
+    } | null,
+    checkBoxesValue?: {
+      value?: string[] | null,
+      valueIds?: string[] | null
+    } | null,
+    dateTimeValue?: {
+      dateValue?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null,
+    geofenceValue?: {
+      geofence?: {
+        address?: string | null,
+        entryType?: string | null,
+        externalIds?: Record<string, string> | null,
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    issue?: {
+      externalIds?: Record<string, string> | null,
+      id?: string | null
+    } | null,
+    label?: string | null,
+    mediaList?: {
+      id?: string | null,
+      processingStatus?: string | null,
+      url?: string | null,
+      urlExpiresAt?: string | null
+    }[] | null,
+    mediaValue?: {
+      mediaList?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      }[] | null
+    } | null,
+    multipleChoiceValue?: {
+      value?: string | null,
+      valueId?: string | null
+    } | null,
+    note?: string | null,
+    numberValue?: {
+      value?: number | null
+    } | null,
+    personValue?: {
+      person?: {
+        entryType?: string | null,
+        name?: string | null,
+        polymorphicUserId?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    signatureValue?: {
+      media?: {
+        id?: string | null,
+        processingStatus?: string | null,
+        url?: string | null,
+        urlExpiresAt?: string | null
+      } | null
+    } | null,
+    tableValue?: {
+      columns?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null,
+      rows?: {
+        cells?: {
+          barcodeValue?: {
+            barcodes?: {
+              value?: string | null
+            }[] | null
+          } | null,
+          checkBoxesValue?: {
+            value?: string[] | null,
+            valueIds?: string[] | null
+          } | null,
+          dateTimeValue?: {
+            dateValue?: string | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          id?: string | null,
+          mediaValue?: {
+            mediaList?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            }[] | null
+          } | null,
+          multipleChoiceValue?: {
+            value?: string | null,
+            valueId?: string | null
+          } | null,
+          numberValue?: {
+            value?: number | null
+          } | null,
+          personValue?: {
+            person?: {
+              entryType?: string | null,
+              name?: string | null,
+              polymorphicUserId?: {
+                id?: string | null,
+                type?: string | null
+              } | null
+            } | null
+          } | null,
+          signatureValue?: {
+            media?: {
+              id?: string | null,
+              processingStatus?: string | null,
+              url?: string | null,
+              urlExpiresAt?: string | null
+            } | null
+          } | null,
+          textValue?: {
+            value?: string | null
+          } | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    textValue?: {
+      value?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  formTemplate?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  geofence?: {
+    address?: string | null,
+    entryType?: string | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  location?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  routeId?: string | null,
+  routeStopId?: string | null,
+  score?: {
+    maxPoints?: number | null,
+    scorePercent?: number | null,
+    scorePoints?: number | null
+  } | null,
+  status?: string | null,
+  submittedAtTime?: string | null,
+  submittedBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

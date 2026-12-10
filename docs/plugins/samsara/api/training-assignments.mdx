@@ -1,0 +1,247 @@
+---
+title: "Samsara API: Training Assignments"
+sidebarTitle: "Training Assignments"
+description: "Samsara API reference for Training Assignments: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trainingAssignments.create`
+
+Create training assignments. Existing assignments will remain unchanged. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. Rate limit: 10 requests/sec. Token scope: Write Training Assignments (Training Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.trainingAssignments.create({
+	courseId: 'Trainingassignment courseId',
+	dueAtTime: 'Trainingassignment dueAtTime',
+	learnerIds: ['Trainingassignment learnerId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `string` | Yes | String for the course ID. |
+| `dueAtTime` | `string` | Yes | Due date of the training assignment in RFC 3339 format. Millisecond precision and timezones are supported. |
+| `learnerIds` | `string[]` | Yes | String of comma separated learner IDs using the format `driver-<id>` or `user-<id>`. Training assignments for the specified course ID and learner(s) will be created. Max value for this value is 100 objects. Example: `learnerIds=driver-281474,user-46282156`. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of created training assignments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  course?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  createdById?: string | null,
+  dueAtTime?: string | null,
+  id?: string | null,
+  isExistingAssignment?: boolean | null,
+  learner?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trainingAssignments.delete`
+
+Delete training assignments. This endpoint supports batch deletion operations. The response does not indicate which specific deletions, if any, have failed. On a successful deletion or partial failure, a ‘204 No Content’ status is returned. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. Rate limit: 10 requests/sec. Token scope: Write Training Assignments (Training Assignments).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.trainingAssignments.delete({
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | String of comma separated assignments IDs. Max value for this value is 100 objects. Example: `ids=a4db8702-79d5-4396-a717-e301d52ecc11,c6490f6a-d84e-49b5-b0ad-b6baae304075` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## getStream
+
+`trainingAssignments.getStream`
+
+Get a stream of filtered training assignments. Returns all training assignments data that has been created or modified for your organization based on the time parameters passed in. Results are paginated and are sorted by last modified date. If you include an endTime, the endpoint will return data up until that point (exclusive). If you don't include an endTime, the API will continue to poll with the pagination cursor that gets returned on every call. The hasNextPage response value will be true if there is no endTime specified and endCursor is nonempty. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. Rate limit: 5 requests/sec. Token scope: Read Training Assignments (Training Assignments).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trainingAssignments.getStream({ startTime: 'Trainingassignment startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `learnerIds` | `string[]` | No | Optional string of comma separated learner IDs. Learner IDs use the format `driver-<id>` or `user-<id>`. If learner ID is present, training assignments for the specified learner(s) will be returned. Max value for this value is 100 objects. Example: `learnerIds=driver-281474,user-46282156`. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. |
+| `courseIds` | `string[]` | No | Optional string of comma separated course IDs. If course ID is present, training assignments for the specified course ID(s) will be returned. Max value for this value is 100 objects. Defaults to returning all courses. Example: `courseIds=a4db8702-79d5-4396-a717-e301d52ecc11,c6490f6a-d84e-49b5-b0ad-b6baae304075` |
+| `status` | `string[]` | No | Optional string of comma separated values. If status is present, training assignments for the specified status(s) will be returned. Valid values: "notStarted", "inProgress", "completed". Defaults to returning all courses. |
+| `isOverdue` | `boolean` | No | Optional boolean value. If present, training assignments for the specified overdue status will be returned. Valid values: true, false. Defaults to returning all assignments. |
+| `categoryIds` | `string[]` | No | Optional string of comma separated category IDs. If category ID is present, training assignments for the specified category ID(s) will be returned. Max value for this value is 100 objects. Example: `categoryIds=a4db8702-79d5-4396-a717-e301d52ecc11,c6490f6a-d84e-49b5-b0ad-b6baae304075` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of training assignments. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | null,
+  course?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  createdById?: string | null,
+  deletedAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMinutes?: number | null,
+  id?: string | null,
+  isCompletedLate?: boolean | null,
+  isOverdue?: boolean | null,
+  learner?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  scorePercent?: number | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  updatedAtTime?: string | null,
+  updatedById?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trainingAssignments.update`
+
+Update training assignments. Non-driver user learners are available only for organizations with non-driver training enabled. Contact your Samsara representative to request access. Rate limit: 10 requests/sec. Token scope: Write Training Assignments (Training Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.trainingAssignments.update({
+	ids: ['495335'],
+	dueAtTime: 'Trainingassignment dueAtTime',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | String of comma separated assignments IDs. Max value for this value is 100 objects. Example: `ids=a4db8702-79d5-4396-a717-e301d52ecc11,c6490f6a-d84e-49b5-b0ad-b6baae304075` |
+| `dueAtTime` | `string` | Yes | Due date of the training assignment in RFC 3339 format. Millisecond precision and timezones are supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of updated training assignments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | null,
+  course?: {
+    id?: string | null,
+    revisionId?: string | null
+  } | null,
+  createdAtTime?: string | null,
+  createdById?: string | null,
+  deletedAtTime?: string | null,
+  dueAtTime?: string | null,
+  durationMinutes?: number | null,
+  id?: string | null,
+  isCompletedLate?: boolean | null,
+  isOverdue?: boolean | null,
+  learner?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  scorePercent?: number | null,
+  startedAtTime?: string | null,
+  status?: string | null,
+  updatedAtTime?: string | null,
+  updatedById?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

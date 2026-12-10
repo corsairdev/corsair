@@ -1,0 +1,121 @@
+---
+title: "Samsara API: Trailer Assignments"
+sidebarTitle: "Trailer Assignments"
+description: "Samsara API reference for Trailer Assignments: 2 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAll
+
+`trailerAssignments.getAll`
+
+List trailer assignments for all trailers. Fetch trailer assignment data for all trailers in your organization. Rate limit: 25 requests/sec. Token scope: Read Assignments (Assignments).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailerAssignments.getAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startMs` | `number` | No | Timestamp in Unix epoch miliseconds representing the start of the period to fetch. Omitting both startMs and endMs only returns current assignments. |
+| `endMs` | `number` | No | Timestamp in Unix epoch miliseconds representing the end of the period to fetch. Omitting endMs sets endMs as the current time |
+| `limit` | `number` | No | Pagination parameter indicating the number of results to return in this request. Used in conjunction with either 'startingAfter' or 'endingBefore'. |
+| `startingAfter` | `string` | No | Pagination parameter indicating the cursor position to continue returning results after. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'endingBefore' parameter. |
+| `endingBefore` | `string` | No | Pagination parameter indicating the cursor position to return results before. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'startingAfter' parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `trailers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPrevPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trailers full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  trailerAssignments?: {
+    driverId?: number | null,
+    endMs?: number | null,
+    startMs?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFleet
+
+`trailerAssignments.getFleet`
+
+List trailer assignments for a given trailer. Fetch trailer assignment data for a single trailer. Rate limit: 25 requests/sec. Token scope: Read Assignments (Assignments).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailerAssignments.getFleet({ trailerId: 888146 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trailerId` | `number` | Yes | ID of trailer. Must contain only digits 0-9. |
+| `startMs` | `number` | No | Timestamp in Unix epoch milliseconds representing the start of the period to fetch. Omitting both startMs and endMs only returns current assignments. |
+| `endMs` | `number` | No | Timestamp in Unix epoch milliseconds representing the end of the period to fetch. Omitting endMs sets endMs as the current time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the trailer |
+| `name` | `string \| null` | No | Assignment trailer name (given when creating trailer via the trailer portal) |
+| `trailerAssignments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trailerAssignments full type">
+
+```text
+{
+  driverId?: number | null,
+  endMs?: number | null,
+  startMs?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

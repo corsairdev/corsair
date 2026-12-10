@@ -1,0 +1,297 @@
+---
+title: "Samsara API: Live Sharing Links"
+sidebarTitle: "Live Sharing Links"
+description: "Samsara API reference for Live Sharing Links: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`liveSharingLinks.create`
+
+Create Live Sharing Link. Rate limit: 100 requests/min. Token scope: Write Live Sharing Links (Driver Workflow). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.liveSharingLinks.create({ name: 'Example Live Sharing Link name', type: 'assetsLocation', description: 'Sample description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetsLocationLinkConfig` | `object` | No | Configuration details specific to the 'By Asset' Live Sharing Link. |
+| `assetsNearLocationLinkConfig` | `object` | No | Configuration details specific to the 'By Location' Live Sharing Link. |
+| `assetsOnRouteLinkConfig` | `object` | No | Configuration details specific to the 'By Recurring Route' Live Sharing Link. |
+| `description` | `string` | No | Description for the Live Sharing Link (not applicable for 'assetsOnRoute' type). |
+| `expiresAtTime` | `string` | No | Date that this link expires in RFC 3339 format. Can't be set in the past. If not provided then link will never expire. |
+| `name` | `string` | Yes | Name of the Live Sharing Link. |
+| `type` | `assetsLocation \| assetsNearLocation \| assetsOnRoute` | Yes | Type of the Live Sharing Link. This field specifies which one of '&lt;type&gt;LinkConfig' objects will be used to configure the sharing link. Valid values: `assetsLocation`, `assetsNearLocation`, `assetsOnRoute` |
+
+<AccordionGroup>
+<Accordion title="assetsLocationLinkConfig full type">
+
+```text
+{
+  assetId?: string,
+  location?: {
+    formattedAddress: string,
+    latitude: number,
+    longitude: number,
+    name: string
+  },
+  tagIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="assetsNearLocationLinkConfig full type">
+
+```text
+{
+  addressId: string
+}
+```
+</Accordion>
+
+<Accordion title="assetsOnRouteLinkConfig full type">
+
+```text
+{
+  recurringRouteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Live Sharing Link object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetsLocationLinkConfig?: {
+    assetId?: string | null,
+    location?: {
+      formattedAddress?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      name?: string | null
+    } | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null
+  } | null,
+  assetsNearLocationLinkConfig?: {
+    addressId?: string | null
+  } | null,
+  assetsOnRouteLinkConfig?: {
+    recurringRouteId?: string | null
+  } | null,
+  description?: string | null,
+  expiresAtTime?: string | null,
+  id?: string | null,
+  liveSharingUrl?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`liveSharingLinks.delete`
+
+Delete non-expired Live Sharing Link. Delete Live Sharing Link. Rate limit: 100 requests/min. Token scope: Write Live Sharing Links (Driver Workflow).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.liveSharingLinks.delete({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Live Sharing Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`liveSharingLinks.get`
+
+Get Live Sharing Links. Returns all non-expired Live Sharing Links. Rate limit: 5 requests/sec. Token scope: Read Live Sharing Links (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.liveSharingLinks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | A filter on the data based on this comma-separated list of Live Share Link IDs |
+| `type` | `all \| assetsLocation \| assetsNearLocation \| assetsOnRoute` | No | A filter on the data based on the Live Sharing Link type. Valid values: `all`, `assetsLocation`, `assetsNearLocation`, `assetsOnRoute` |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 100 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetsLocationLinkConfig?: {
+    assetId?: string | null,
+    location?: {
+      formattedAddress?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      name?: string | null
+    } | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null
+  } | null,
+  assetsNearLocationLinkConfig?: {
+    addressId?: string | null
+  } | null,
+  assetsOnRouteLinkConfig?: {
+    recurringRouteId?: string | null
+  } | null,
+  description?: string | null,
+  expiresAtTime?: string | null,
+  id?: string | null,
+  liveSharingUrl?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`liveSharingLinks.update`
+
+Update non-expired Live Sharing Link. Update Live Sharing Link. Rate limit: 100 requests/min. Token scope: Write Live Sharing Links (Driver Workflow). Needs approval: its action (sharing) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.liveSharingLinks.update({ id: '495335', name: 'Example Live Sharing Link name', description: 'Sample description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Live Sharing Link. |
+| `description` | `string` | No | Description for the Live Sharing Link (not applicable for 'assetsOnRoute' type). |
+| `expiresAtTime` | `string` | No | Date that this link expires in RFC 3339 format. Can't be set in the past. If not provided then link will never expire. |
+| `name` | `string` | Yes | Name of the Live Sharing Link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Live Sharing Link object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetsLocationLinkConfig?: {
+    assetId?: string | null,
+    location?: {
+      formattedAddress?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      name?: string | null
+    } | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      parentTagId?: string | null
+    }[] | null
+  } | null,
+  assetsNearLocationLinkConfig?: {
+    addressId?: string | null
+  } | null,
+  assetsOnRouteLinkConfig?: {
+    recurringRouteId?: string | null
+  } | null,
+  description?: string | null,
+  expiresAtTime?: string | null,
+  id?: string | null,
+  liveSharingUrl?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

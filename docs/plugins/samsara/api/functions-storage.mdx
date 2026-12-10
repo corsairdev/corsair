@@ -1,0 +1,249 @@
+---
+title: "Samsara API: Functions Storage"
+sidebarTitle: "Functions Storage"
+description: "Samsara API reference for Functions Storage: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFile
+
+`functionsStorage.createFile`
+
+Create a Functions storage file. Create a new file in Functions storage. Returns a presigned upload URL. Returns an error if the file already exists. Rate limit: 100 requests/min. Token scope: Write Functions Storage (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functionsStorage.createFile({ name: 'my-script.js' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the file to create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A presigned upload URL for creating a new file in Functions storage. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  uploadPut?: {
+    expiresAtTime?: string | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFile
+
+`functionsStorage.deleteFile`
+
+Delete a Functions storage file. Delete a file from Functions storage by name. Rate limit: 100 requests/min. Token scope: Write Functions Storage (Functions). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functionsStorage.deleteFile({ name: 'File A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## getFile
+
+`functionsStorage.getFile`
+
+Get a Functions storage file. Get a file from Functions storage by name. Returns file metadata and a presigned download URL. Rate limit: 100 requests/min. Token scope: Read Functions Storage (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functionsStorage.getFile({ name: 'File A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A file in Functions storage with a presigned download URL. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  downloadGet?: {
+    expiresAtTime?: string | null,
+    url?: string | null
+  } | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`functionsStorage.listFiles`
+
+List Functions storage files. List files in Functions storage for the organization. Returns file metadata and optionally includes presigned download or upload URLs. Rate limit: 100 requests/min. Token scope: Read Functions Storage (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functionsStorage.listFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The maximum number of files to return per page. |
+| `includeDownloadUrls` | `boolean` | No | If true, include presigned download URLs for each file. |
+| `includeUploadUrls` | `boolean` | No | If true, include presigned upload URLs for each file. Requires write permission. |
+| `prefix` | `string` | No | Only list files and immediate subfolders under this path prefix, for example `logs/`. |
+| `groupByFolder` | `boolean` | No | When true, roll immediate subfolders up into the `folders` field and return only files directly under the prefix in `data`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of files in Functions storage. |
+| `folders` | `object[] \| null` | No | Immediate subfolders under the prefix. Populated only when `groupByFolder` is true. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modifiedAtTime?: string | null,
+  name?: string | null,
+  sizeBytes?: number | null,
+  urls?: {
+    expiresAtTime?: string | null,
+    url?: string | null,
+    urlType?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFile
+
+`functionsStorage.updateFile`
+
+Update a Functions storage file. Get a presigned upload URL for overwriting an existing file in Functions storage. Returns an error if the file does not exist. Rate limit: 100 requests/min. Token scope: Write Functions Storage (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functionsStorage.updateFile({ name: 'File A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A presigned upload URL for overwriting an existing file in Functions storage. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  uploadPut?: {
+    expiresAtTime?: string | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

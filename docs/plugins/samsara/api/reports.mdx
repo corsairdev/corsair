@@ -1,0 +1,325 @@
+---
+title: "Samsara API: Reports"
+sidebarTitle: "Reports"
+description: "Samsara API reference for Reports: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRun
+
+`reports.createRun`
+
+Create a custom report run. Triggers a new custom report run based on the provided configuration. Rate limit: 50 requests/hour. Token scope: Write Custom Reports (Custom Reports). Samsara marks this endpoint beta. Needs approval: its action (run) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.reports.createRun({
+	reportConfig: { datasetId: 'AssetReadings' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportConfig` | `object` | Yes | Contains report config for a given report run. |
+
+<AccordionGroup>
+<Accordion title="reportConfig full type">
+
+```text
+{
+  columns?: {
+    fieldName: string
+  }[],
+  datasetId?: string,
+  filters?: {
+    primaryTimeRange?: {
+      endTime: string,
+      startTime: string
+    }
+  },
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Base custom report run response object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  id?: string | null,
+  status?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRunData
+
+`reports.getRunData`
+
+Get custom report run data. Get data for the given custom report run. Rate limit: 5 requests/sec. Token scope: Read Custom Reports (Custom Reports). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.reports.getRunData({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the report run. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of rows to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns?: {
+    dataType?: string | null,
+    name?: string | null,
+    unit?: string | null
+  }[] | null,
+  rows?: any[][] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigs
+
+`reports.listConfigs`
+
+Get custom report configs. Get report configs created in the organization. Rate limit: 5 requests/sec. Token scope: Read Custom Reports (Custom Reports). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.reports.listConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of configs to return |
+| `ids` | `string[]` | No | The list of report config IDs to retrieve. Include up to 10 report config IDs. If not provided, all configs will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of report configuration objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns?: {
+    dataType?: string | null,
+    name?: string | null,
+    unit?: string | null
+  }[] | null,
+  datasetId?: string | null,
+  filters?: {
+    primaryTimeRange?: {
+      endTime?: string | null,
+      startTime?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatasets
+
+`reports.listDatasets`
+
+Get custom report datasets. Get datasets for custom reports. Rate limit: 5 requests/sec. Token scope: Read Custom Reports (Custom Reports). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.reports.listDatasets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | The list of dataset IDs to retrieve the datasets for. Include up to 10 dataset IDs. If not provided, all datasets will be returned. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of datasets to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of datasets. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  displayName?: string | null,
+  fields?: {
+    dataType?: string | null,
+    displayName?: string | null,
+    name?: string | null,
+    unit?: string | null
+  }[] | null,
+  hasTimeRangeFilter?: boolean | null,
+  id?: string | null,
+  timeRangeLimitDays?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`reports.listRuns`
+
+Get custom report runs created by the user. Rate limit: 5 requests/sec. Token scope: Read Custom Reports (Custom Reports). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.reports.listRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportConfigIds` | `string[]` | No | The list of report config IDs to retrieve the report runs for. Include up to 10 report config IDs. If not provided, runs for all configs will be returned. |
+| `ids` | `string[]` | No | The list of report run IDs to retrieve the report runs for. Include up to 10 report run IDs. If not provided, all report runs will be returned. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of runs to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of report run objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  id?: string | null,
+  status?: string | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,624 @@
+---
+title: "Samsara API: Ridership"
+sidebarTitle: "Ridership"
+description: "Samsara API reference for Ridership: 10 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPassenger
+
+`ridership.createPassenger`
+
+Create a ridership passenger. Create a new ridership passenger. The response includes the passenger's external IDs. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta. Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.ridership.createPassenger({ firstName: 'John', lastName: 'Doe', classification: 'grade5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classification` | `unknown \| pk1 \| pk2 \| pk3 \| pk4 \| k \| grade1 \| grade2 \| grade3 \| grade4 \| grade5 \| grade6 \| grade7 \| grade8 \| grade9 \| grade10 \| grade11 \| grade12` | No | Passenger grade level: `pk1`–`pk4` are pre-kindergarten categories, `k` is kindergarten, and `grade1`–`grade12` are grades 1–12. Use `unknown` when the grade level is not known. Valid values: `unknown`, `pk1`, `pk2`, `pk3`, `pk4`, `k`, `grade1`, `grade2`, `grade3`, `grade4`, `grade5`, `grade6`, `grade7`, `grade8`, `grade9`, `grade10`, `grade11`, `grade12` |
+| `externalIds` | `Record<string, string>` | No | Customer-defined IDs that link this passenger to another system, such as &#123;"student": "STU-001"&#125;. |
+| `firstName` | `string` | Yes | Passenger's first name. Maximum 100 characters. |
+| `identifiers` | `object[]` | No | Identifiers used to recognize the passenger, such as RFID card values. Maximum 10. |
+| `lastName` | `string` | Yes | Passenger's last name. Maximum 100 characters. |
+| `specialInstructions` | `object` | No | Special handling flags for the passenger. Omitted flags default to false. |
+| `tagIds` | `string[]` | No | Up to 10 Samsara tag IDs to assign to the passenger; external IDs are not supported here. Omit or send `[]` to create a passenger without tags. If your API token is restricted to certain tags, every tag must be within its scope. |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  status: active | inactive | unknown,
+  type: rfid | unknown,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="specialInstructions full type">
+
+```text
+{
+  isGuardianRequired?: boolean,
+  isSpecialEducation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A passenger and their ridership details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  classification?: string | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  firstName?: string | null,
+  id?: string | null,
+  identifiers?: {
+    id?: string | null,
+    status?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  isActive?: boolean | null,
+  lastName?: string | null,
+  specialInstructions?: {
+    isGuardianRequired?: boolean | null,
+    isSpecialEducation?: boolean | null
+  } | null,
+  tagIds?: string[] | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRouteSetup
+
+`ridership.createRouteSetup`
+
+Create a ridership route setup. Create passenger assignments for an existing Routing API route. If the route already has a setup, use the update endpoint instead. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.ridership.createRouteSetup({
+	passengers: [{ passengerId: 'a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d' }],
+	routeId: '123456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passengers` | `object[]` | Yes | Passenger assignments for the route, with each passenger listed once. |
+| `routeId` | `string` | Yes | The Samsara route ID returned by the Routing API, or an external ID in `key:value` format. For example, `extRoute:WB-12`. |
+
+<AccordionGroup>
+<Accordion title="passengers full type">
+
+```text
+{
+  dropOffStopId?: string,
+  passengerId: string,
+  pickUpStopId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A ridership route setup representing planned passenger assignments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  passengers?: {
+    dropOffStopId?: string | null,
+    passengerId?: string | null,
+    pickUpStopId?: string | null
+  }[] | null,
+  routeId?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePassenger
+
+`ridership.deletePassenger`
+
+Delete a ridership passenger. Delete a passenger by Samsara UUID or external ID, such as `student:STU-001`. The passenger is no longer returned by get or list requests, and their external IDs are removed. Deleting a passenger that does not exist or has already been deleted returns not found. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.ridership.deletePassenger({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara UUID of the passenger, or an external ID in `key:value` format, such as `student:STU-001`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRouteSetup
+
+`ridership.deleteRouteSetup`
+
+Delete a ridership route setup. Remove the route's passenger setup and assignments. The route and passenger records are kept. Deleting a setup that does not exist returns not found. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.ridership.deleteRouteSetup({ routeId: 'Route setup routeId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeId` | `string` | Yes | The Samsara route ID returned by the Routing API, or an external ID in `key:value` format. For example, `extRoute:WB-12`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## getPassenger
+
+`ridership.getPassenger`
+
+Get a ridership passenger. Get a passenger by Samsara UUID or external ID, such as `student:STU-001`. External IDs are omitted from the response unless `includeExternalIds=true`. Rate limit: 10 requests/sec. Token scope: Read Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ridership.getPassenger({ id: '630099' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+| `id` | `string` | Yes | Samsara UUID of the passenger, or an external ID in `key:value` format, such as `student:STU-001`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A passenger and their ridership details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  classification?: string | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  firstName?: string | null,
+  id?: string | null,
+  identifiers?: {
+    id?: string | null,
+    status?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  isActive?: boolean | null,
+  lastName?: string | null,
+  specialInstructions?: {
+    isGuardianRequired?: boolean | null,
+    isSpecialEducation?: boolean | null
+  } | null,
+  tagIds?: string[] | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRouteSetup
+
+`ridership.getRouteSetup`
+
+Get a ridership route setup. Get the passenger assignments for a route by Samsara route ID or external ID, such as `extRoute:WB-12`. Rate limit: 10 requests/sec. Token scope: Read Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ridership.getRouteSetup({ routeId: '184934' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeId` | `string` | Yes | The Samsara route ID returned by the Routing API, or an external ID in `key:value` format. For example, `extRoute:WB-12`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A ridership route setup representing planned passenger assignments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  passengers?: {
+    dropOffStopId?: string | null,
+    passengerId?: string | null,
+    pickUpStopId?: string | null
+  }[] | null,
+  routeId?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPassengers
+
+`ridership.listPassengers`
+
+List ridership passengers. List passengers assigned to a tag. External IDs are omitted from the response unless `includeExternalIds=true`. Results are paginated. A page may contain fewer results than requested. While `pagination.hasNextPage` is true, pass `pagination.endCursor` as `after` to retrieve the next page. Rate limit: 5 requests/sec. Token scope: Read Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ridership.listPassengers({ tagId: 'Passenger tagId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | Samsara ID of the tag to filter passengers by, such as `5678`. External IDs are not supported here. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of ridership passengers |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  classification?: string | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  firstName?: string | null,
+  id?: string | null,
+  identifiers?: {
+    id?: string | null,
+    status?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  isActive?: boolean | null,
+  lastName?: string | null,
+  specialInstructions?: {
+    isGuardianRequired?: boolean | null,
+    isSpecialEducation?: boolean | null
+  } | null,
+  tagIds?: string[] | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRouteSetups
+
+`ridership.listRouteSetups`
+
+List ridership route setups. List route setups associated with the specified ridership account. Results are paginated. A page may contain fewer results than requested. While `pagination.hasNextPage` is true, pass `pagination.endCursor` as `after` to retrieve the next page. Rate limit: 5 requests/sec. Token scope: Read Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ridership.listRouteSetups({ accountId: 'Route setup accountId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | The Samsara UUID of the ridership account to list route setups for. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of ridership route setups |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  passengers?: {
+    dropOffStopId?: string | null,
+    passengerId?: string | null,
+    pickUpStopId?: string | null
+  }[] | null,
+  routeId?: string | null,
+  updatedAtTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePassenger
+
+`ridership.updatePassenger`
+
+Update a ridership passenger. Update a passenger by Samsara UUID or external ID, such as `student:STU-001`. The response includes the passenger's external IDs. Both first and last name are required. Include the values you want to keep: - Omitted classification, special instructions, identifiers, and external IDs are cleared. - Omitted tags are kept. Send `tagIds: []` to remove them. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta. Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.ridership.updatePassenger({
+	id: '495335',
+	firstName: 'John',
+	lastName: 'Doe',
+	classification: 'grade5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Samsara UUID of the passenger, or an external ID in `key:value` format, such as `student:STU-001`. |
+| `classification` | `unknown \| pk1 \| pk2 \| pk3 \| pk4 \| k \| grade1 \| grade2 \| grade3 \| grade4 \| grade5 \| grade6 \| grade7 \| grade8 \| grade9 \| grade10 \| grade11 \| grade12` | No | Passenger grade level: `pk1`–`pk4` are pre-kindergarten categories, `k` is kindergarten, and `grade1`–`grade12` are grades 1–12. Use `unknown` when the grade level is not known. Valid values: `unknown`, `pk1`, `pk2`, `pk3`, `pk4`, `k`, `grade1`, `grade2`, `grade3`, `grade4`, `grade5`, `grade6`, `grade7`, `grade8`, `grade9`, `grade10`, `grade11`, `grade12` |
+| `externalIds` | `Record<string, string>` | No | Customer-defined IDs that link this passenger to another system, such as &#123;"student": "STU-001"&#125;. |
+| `firstName` | `string` | Yes | Passenger's first name. Maximum 100 characters. |
+| `identifiers` | `object[]` | No | Identifiers used to recognize the passenger, such as RFID card values. Maximum 10. |
+| `lastName` | `string` | Yes | Passenger's last name. Maximum 100 characters. |
+| `specialInstructions` | `object` | No | Special handling flags for the passenger. Omitted flags default to false. |
+| `tagIds` | `string[]` | No | Replaces the passenger's tags with up to 10 Samsara tag IDs; external IDs are not supported here. Omit to keep existing tags, or send `[]` to remove all tags. If your API token is restricted to certain tags, tags outside its scope are kept and can't be added. |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  status: active | inactive | unknown,
+  type: rfid | unknown,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="specialInstructions full type">
+
+```text
+{
+  isGuardianRequired?: boolean,
+  isSpecialEducation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A passenger and their ridership details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  classification?: string | null,
+  createdAtTime?: string | null,
+  externalIds?: Record<string, string> | null,
+  firstName?: string | null,
+  id?: string | null,
+  identifiers?: {
+    id?: string | null,
+    status?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  isActive?: boolean | null,
+  lastName?: string | null,
+  specialInstructions?: {
+    isGuardianRequired?: boolean | null,
+    isSpecialEducation?: boolean | null
+  } | null,
+  tagIds?: string[] | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRouteSetup
+
+`ridership.updateRouteSetup`
+
+Update a ridership route setup. Add or update passenger assignments for an existing Routing API route. Creates a setup if none exists. Passengers omitted from the request keep their assignments; an empty passenger list leaves existing assignments unchanged. Rate limit: 100 requests/min. Token scope: Write Ridership (Ridership). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.ridership.updateRouteSetup({
+	routeId: 'Route setup routeId',
+	passengers: [{ passengerId: 'a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routeId` | `string` | Yes | The Samsara route ID returned by the Routing API, or an external ID in `key:value` format. For example, `extRoute:WB-12`. |
+| `passengers` | `object[]` | Yes | Passenger assignments for the route, with each passenger listed once. |
+
+<AccordionGroup>
+<Accordion title="passengers full type">
+
+```text
+{
+  dropOffStopId?: string,
+  passengerId: string,
+  pickUpStopId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A ridership route setup representing planned passenger assignments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | null,
+  passengers?: {
+    dropOffStopId?: string | null,
+    passengerId?: string | null,
+    pickUpStopId?: string | null
+  }[] | null,
+  routeId?: string | null,
+  updatedAtTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

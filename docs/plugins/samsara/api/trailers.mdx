@@ -1,0 +1,2727 @@
+---
+title: "Samsara API: Trailers"
+sidebarTitle: "Trailers"
+description: "Samsara API reference for Trailers: 8 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trailers.create`
+
+Creates a new trailer asset. Rate limit: 100 requests/min. Token scope: Write Trailers (Trailers). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.trailers.create({ name: 'Trailer-123', enabledForMobile: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | A list of attributes to assign to the trailer. |
+| `enabledForMobile` | `boolean` | No | Indicates if the trailer is visible on the Samsara mobile apps. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `licensePlate` | `string` | No | The license plate of the Trailer. **By default**: empty. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `name` | `string` | Yes | The human-readable name of the Trailer. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. By default, this name is the serial number of the Samsara Asset Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the Trailer. Empty by default. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this trailer. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `trailerSerialNumber` | `string` | No | The serial number of the trailer. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  enabledForMobile?: boolean | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  licensePlate?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null,
+  trailerSerialNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trailers.delete`
+
+Delete a trailer with the given ID. Rate limit: 100 requests/min. Token scope: Write Trailers (Trailers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.trailers.delete({ id: '93379' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the trailer to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`trailers.get`
+
+Retrieve a trailer with given ID. Rate limit: 5 requests/sec. Token scope: Read Trailers (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailers.get({ id: '93379' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the trailer. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: "key:value". For example, "maintenanceId:250020". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  enabledForMobile?: boolean | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  licensePlate?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null,
+  trailerSerialNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatsFeed
+
+`trailers.getStatsFeed`
+
+Get trailer stats feed. Follow a feed of trailer stats. The first call to this endpoint will provide the most recent stats for each trailer and an `endCursor`. Providing the `endCursor` value to the `after` query parameter will fetch all updates since the previous API call. If `hasNextPage` is false, no new data is immediately available. Please wait a minimum of 5 seconds before making a subsequent request. Each page includes every trailer in the current device page, even when a requested stat type has no datapoints. For example, a trailer without recent GPS data is returned with an empty `gps` array rather than being omitted from the response. An empty stat array typically indicates the gateway has not reported that stat recently due to an unhealthy or low-battery gateway, or because the trailer has been inactive. Rate limit: 25 requests/sec.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailers.getStatsFeed({ types: 'Trailer types' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `string` | Yes | The stat types you want this endpoint to return information on. You may list **up to 3** types using comma-separated format. For example: `types=gps,reeferAmbientAirTemperatureMilliC,gpsOdometerMeters`. * `gps`: GPS data including lat/long, heading, speed, and a reverse geocode address. * `gpsOdometerMeters`: Odometer reading provided by GPS calculations. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the PATCH /fleet/trailers/&#123;id&#125; endpoint or through the [cloud dashboard](https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading). Odometer readings wthat are manually set will update as GPS trip data is gathered. * `reeferAmbientAirTemperatureMilliC`: The ambient air temperature reading of the reefer in millidegree Celsius. * `reeferObdEngineSeconds`: The cumulative number of seconds the reefer has run according to onboard diagnostics. Only supported on reefer solutions. * `reeferSupplyAirTemperatureMilliCZone1`: The supply or discharge air temperature zone 1 in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone2`: The supply or discharge air temperature zone 2 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone3`: The supply or discharge air temperature zone 3 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferFuelPercent`: The fuel level of the reefer unit in percentage points (e.g. `99`, `50`, etc). Only supported on reefer solutions. * `carrierReeferState`: The overall state of the reefer (`Off`, `On`). Only supported on multizone Carrier reefer solutions. * `reeferStateZone1`: The state of the reefer in zone 1. For single zone reefers, this applies tot he single zone. Only supported on multizone reefer solutions. * `reeferStateZone2`: The state of the reefer in zone 2. Only supported on multizone reefer solutions. * `reeferStateZone3`: The state of the reefer in zone 3. Only supported on multizone reefer solutions. * `reeferRunMode`: The operational mode of the reefer (`Start/Stop`, `Continuous`) * `reeferAlarms`: Any alarms that are present on the reefer. Only supported on reefer solutions. * `reeferReturnAirTemperatureMilliCZone1`: The return air temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone2`: The return air temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone3`: The return air temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone1`: The set point temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone2`: The set point temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone3`: The set point temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferDoorStateZone1`: The door status in zone 1 of the reefer. For single zone reefers, this applies to the single zone. * `reeferDoorStateZone2`: The door status in zone 2 of the reefer. Only supported on multizone reefer solutions. * `reeferDoorStateZone3`: The door status in zone 3 of the reefer. Only supported on multizone reefer solutions. |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `trailerIds` | `string` | No | A filter on the data based on this comma-separated list of trailer IDs and externalIds. Example: `trailerIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `decorations` | `string` | No | Decorations add to the primary stats listed in the `types` parameter. For example, if you wish to know the trailer's location whenever the odometer updates, you may set `types=gpsOdometerMeters&decorations=gps`. You may list **up to 2** types using comma-separated format. If multiple stats are listed in the types parameter, the decorations will be added to each type. For example: `types=reeferStateZone1,reeferAmbientAirTemperatureMilliC,gpsOdometerMeters&decorations=gps` will list GPS decorations for each reeferStateZone1 reading, each reeferAmbientAirTemperatureMilliC reding, and gpsOdometerMeters reading. Note that decorations may significantly increase the response payload size. * `gps`: GPS data including lat/long, heading, speed, and a reverse geocode address. * `gpsOdometerMeters`: Odometer reading provided by GPS calculations. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the PATCH /fleet/trailers/&#123;id&#125; endpoint or through the [cloud dashboard](https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading). Odometer readings wthat are manually set will update as GPS trip data is gathered. * `reeferAmbientAirTemperatureMilliC`: The ambient air temperature reading of the reefer in millidegree Celsius. * `reeferObdEngineSeconds`: The cumulative number of seconds the reefer has run according to onboard diagnostics. Only supported on reefer solutions. * `reeferSupplyAirTemperatureMilliCZone1`: The supply or discharge air temperature zone 1 in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone2`: The supply or discharge air temperature zone 2 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone3`: The supply or discharge air temperature zone 3 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferFuelPercent`: The fuel level of the reefer unit in percentage points (e.g. `99`, `50`, etc). Only supported on reefer solutions. * `carrierReeferState`: The overall state of the reefer (`Off`, `On`). Only supported on multizone Carrier reefer solutions. * `reeferStateZone1`: The state of the reefer in zone 1. For single zone reefers, this applies tot he single zone. Only supported on multizone reefer solutions. * `reeferStateZone2`: The state of the reefer in zone 2. Only supported on multizone reefer solutions. * `reeferStateZone3`: The state of the reefer in zone 3. Only supported on multizone reefer solutions. * `reeferRunMode`: The operational mode of the reefer (`Start/Stop`, `Continuous`) * `reeferAlarms`: Any alarms that are present on the reefer. Only supported on reefer solutions. * `reeferReturnAirTemperatureMilliCZone1`: The return air temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone2`: The return air temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone3`: The return air temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone1`: The set point temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone2`: The set point temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone3`: The set point temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferDoorStateZone1`: The door status in zone 1 of the reefer. For single zone reefers, this applies to the single zone. * `reeferDoorStateZone2`: The door status in zone 2 of the reefer. Only supported on multizone reefer solutions. * `reeferDoorStateZone3`: The door status in zone 3 of the reefer. Only supported on multizone reefer solutions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of trailers and their stats |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  carrierReeferState?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  gps?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  }[] | null,
+  gpsOdometerMeters?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  reeferAlarms?: {
+    alarms?: {
+      alarmCode?: string | null,
+      description?: string | null,
+      operatorAction?: string | null,
+      severity?: number | null
+    }[] | null,
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null
+  }[] | null,
+  reeferAmbientAirTemperatureMilliC?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  reeferDoorStateZone1?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferDoorStateZone2?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferDoorStateZone3?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferFuelPercent?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  reeferObdEngineSeconds?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+… 1,567 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatsHistory
+
+`trailers.getStatsHistory`
+
+Get trailer stats history. Returns trailer stats during the given time range for all trailers. This can be optionally filtered by tags or specific trailer IDs. Rate limit: 10 requests/sec. Token scope: Read Trailer Statistics (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailers.getStatsHistory({ startTime: 'Trailer startTime', endTime: 'Trailer endTime', types: 'Trailer types' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `types` | `string` | Yes | The stat types you want this endpoint to return information on. You may list **up to 3** types using comma-separated format. For example: `types=gps,reeferAmbientAirTemperatureMilliC,gpsOdometerMeters`. * `gps`: GPS data including lat/long, heading, speed, and a reverse geocode address. * `gpsOdometerMeters`: Odometer reading provided by GPS calculations. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the PATCH /fleet/trailers/&#123;id&#125; endpoint or through the [cloud dashboard](https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading). Odometer readings wthat are manually set will update as GPS trip data is gathered. * `reeferAmbientAirTemperatureMilliC`: The ambient air temperature reading of the reefer in millidegree Celsius. * `reeferObdEngineSeconds`: The cumulative number of seconds the reefer has run according to onboard diagnostics. Only supported on reefer solutions. * `reeferSupplyAirTemperatureMilliCZone1`: The supply or discharge air temperature zone 1 in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone2`: The supply or discharge air temperature zone 2 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone3`: The supply or discharge air temperature zone 3 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferFuelPercent`: The fuel level of the reefer unit in percentage points (e.g. `99`, `50`, etc). Only supported on reefer solutions. * `carrierReeferState`: The overall state of the reefer (`Off`, `On`). Only supported on multizone Carrier reefer solutions. * `reeferStateZone1`: The state of the reefer in zone 1. For single zone reefers, this applies tot he single zone. Only supported on multizone reefer solutions. * `reeferStateZone2`: The state of the reefer in zone 2. Only supported on multizone reefer solutions. * `reeferStateZone3`: The state of the reefer in zone 3. Only supported on multizone reefer solutions. * `reeferRunMode`: The operational mode of the reefer (`Start/Stop`, `Continuous`) * `reeferAlarms`: Any alarms that are present on the reefer. Only supported on reefer solutions. * `reeferReturnAirTemperatureMilliCZone1`: The return air temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone2`: The return air temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone3`: The return air temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone1`: The set point temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone2`: The set point temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone3`: The set point temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferDoorStateZone1`: The door status in zone 1 of the reefer. For single zone reefers, this applies to the single zone. * `reeferDoorStateZone2`: The door status in zone 2 of the reefer. Only supported on multizone reefer solutions. * `reeferDoorStateZone3`: The door status in zone 3 of the reefer. Only supported on multizone reefer solutions. |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `trailerIds` | `string` | No | A filter on the data based on this comma-separated list of trailer IDs and externalIds. Example: `trailerIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `decorations` | `string` | No | Decorations add to the primary stats listed in the `types` parameter. For example, if you wish to know the trailer's location whenever the odometer updates, you may set `types=gpsOdometerMeters&decorations=gps`. You may list **up to 2** types using comma-separated format. If multiple stats are listed in the types parameter, the decorations will be added to each type. For example: `types=reeferStateZone1,reeferAmbientAirTemperatureMilliC,gpsOdometerMeters&decorations=gps` will list GPS decorations for each reeferStateZone1 reading, each reeferAmbientAirTemperatureMilliC reding, and gpsOdometerMeters reading. Note that decorations may significantly increase the response payload size. * `gps`: GPS data including lat/long, heading, speed, and a reverse geocode address. * `gpsOdometerMeters`: Odometer reading provided by GPS calculations. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the PATCH /fleet/trailers/&#123;id&#125; endpoint or through the [cloud dashboard](https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading). Odometer readings wthat are manually set will update as GPS trip data is gathered. * `reeferAmbientAirTemperatureMilliC`: The ambient air temperature reading of the reefer in millidegree Celsius. * `reeferObdEngineSeconds`: The cumulative number of seconds the reefer has run according to onboard diagnostics. Only supported on reefer solutions. * `reeferSupplyAirTemperatureMilliCZone1`: The supply or discharge air temperature zone 1 in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone2`: The supply or discharge air temperature zone 2 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone3`: The supply or discharge air temperature zone 3 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferFuelPercent`: The fuel level of the reefer unit in percentage points (e.g. `99`, `50`, etc). Only supported on reefer solutions. * `carrierReeferState`: The overall state of the reefer (`Off`, `On`). Only supported on multizone Carrier reefer solutions. * `reeferStateZone1`: The state of the reefer in zone 1. For single zone reefers, this applies tot he single zone. Only supported on multizone reefer solutions. * `reeferStateZone2`: The state of the reefer in zone 2. Only supported on multizone reefer solutions. * `reeferStateZone3`: The state of the reefer in zone 3. Only supported on multizone reefer solutions. * `reeferRunMode`: The operational mode of the reefer (`Start/Stop`, `Continuous`) * `reeferAlarms`: Any alarms that are present on the reefer. Only supported on reefer solutions. * `reeferReturnAirTemperatureMilliCZone1`: The return air temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone2`: The return air temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone3`: The return air temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone1`: The set point temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone2`: The set point temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone3`: The set point temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferDoorStateZone1`: The door status in zone 1 of the reefer. For single zone reefers, this applies to the single zone. * `reeferDoorStateZone2`: The door status in zone 2 of the reefer. Only supported on multizone reefer solutions. * `reeferDoorStateZone3`: The door status in zone 3 of the reefer. Only supported on multizone reefer solutions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of trailers and their stats |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  carrierReeferState?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  externalIds?: Record<string, string> | null,
+  gps?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  }[] | null,
+  gpsOdometerMeters?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  reeferAlarms?: {
+    alarms?: {
+      alarmCode?: string | null,
+      description?: string | null,
+      operatorAction?: string | null,
+      severity?: number | null
+    }[] | null,
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null
+  }[] | null,
+  reeferAmbientAirTemperatureMilliC?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  reeferDoorStateZone1?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferDoorStateZone2?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferDoorStateZone3?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: string | null
+  }[] | null,
+  reeferFuelPercent?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferAlarms?: {
+        alarms?: {
+          alarmCode?: string | null,
+          description?: string | null,
+          operatorAction?: string | null,
+          severity?: number | null
+        }[] | null,
+        time?: string | null
+      } | null,
+      reeferAmbientAirTemperatureMilliC?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferDoorStateZone1?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone2?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferDoorStateZone3?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferFuelPercent?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferObdEngineSeconds?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferReturnAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferRunMode?: {
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSetPointTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferStateZone1?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone2?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferStateZone3?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone1?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone2?: {
+        time?: string | null,
+        value?: number | null
+      } | null,
+      reeferSupplyAirTemperatureMilliCZone3?: {
+        time?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    time?: string | null,
+    value?: number | null
+  }[] | null,
+  reeferObdEngineSeconds?: {
+    decorations?: {
+      carrierReeferState?: {
+        substateValue?: string | null,
+        time?: string | null,
+        value?: string | null
+      } | null,
+      gps?: {
+        headingDegrees?: number | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        reverseGeo?: {
+          formattedLocation?: string | null
+        } | null,
+        speedMilesPerHour?: number | null,
+        time?: string | null
+      } | null,
+      gpsOdometerMeters?: {
+        time?: string | null,
+… 1,567 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatsSnapshot
+
+`trailers.getStatsSnapshot`
+
+Get trailer stats. Returns the last known stats of all trailers at the given `time`. If no `time` is specified, the current time is used. Rate limit: 25 requests/sec. Token scope: Read Trailer Statistics (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailers.getStatsSnapshot({ types: 'Trailer types' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `string` | Yes | The stat types you want this endpoint to return information on. You may list **up to 3** types using comma-separated format. For example: `types=gps,reeferAmbientAirTemperatureMilliC,gpsOdometerMeters`. * `gps`: GPS data including lat/long, heading, speed, and a reverse geocode address. * `gpsOdometerMeters`: Odometer reading provided by GPS calculations. You must provide a manual odometer reading before this value is updated. Manual odometer readings can be provided via the PATCH /fleet/trailers/&#123;id&#125; endpoint or through the [cloud dashboard](https://kb.samsara.com/hc/en-us/articles/115005273667-Editing-Odometer-Reading). Odometer readings wthat are manually set will update as GPS trip data is gathered. * `reeferAmbientAirTemperatureMilliC`: The ambient air temperature reading of the reefer in millidegree Celsius. * `reeferObdEngineSeconds`: The cumulative number of seconds the reefer has run according to onboard diagnostics. Only supported on reefer solutions. * `reeferSupplyAirTemperatureMilliCZone1`: The supply or discharge air temperature zone 1 in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone2`: The supply or discharge air temperature zone 2 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSupplyAirTemperatureMilliCZone3`: The supply or discharge air temperature zone 3 in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferFuelPercent`: The fuel level of the reefer unit in percentage points (e.g. `99`, `50`, etc). Only supported on reefer solutions. * `carrierReeferState`: The overall state of the reefer (`Off`, `On`). Only supported on multizone Carrier reefer solutions. * `reeferStateZone1`: The state of the reefer in zone 1. For single zone reefers, this applies tot he single zone. Only supported on multizone reefer solutions. * `reeferStateZone2`: The state of the reefer in zone 2. Only supported on multizone reefer solutions. * `reeferStateZone3`: The state of the reefer in zone 3. Only supported on multizone reefer solutions. * `reeferRunMode`: The operational mode of the reefer (`Start/Stop`, `Continuous`) * `reeferAlarms`: Any alarms that are present on the reefer. Only supported on reefer solutions. * `reeferReturnAirTemperatureMilliCZone1`: The return air temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone2`: The return air temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferReturnAirTemperatureMilliCZone3`: The return air temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone1`: The set point temperature in zone 1 of the reefer in millidegrees Celsius. For single zone reefers, this applies to the single zone. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone2`: The set point temperature in zone 2 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferSetPointTemperatureMilliCZone3`: The set point temperature in zone 3 of the reefer in millidegrees Celsius. Only supported on multizone reefer solutions. * `reeferDoorStateZone1`: The door status in zone 1 of the reefer. For single zone reefers, this applies to the single zone. * `reeferDoorStateZone2`: The door status in zone 2 of the reefer. Only supported on multizone reefer solutions. * `reeferDoorStateZone3`: The door status in zone 3 of the reefer. Only supported on multizone reefer solutions. |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `trailerIds` | `string` | No | A filter on the data based on this comma-separated list of trailer IDs and externalIds. Example: `trailerIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `time` | `string` | No | A filter on the data that returns the last known data points with timestamps less than or equal to this value. Defaults to now if not provided. Must be a string in RFC 3339 Format. Millisecond precision and timezones are supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of trailers and their stats |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  carrierReeferState?: {
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  } | null,
+  externalIds?: Record<string, string> | null,
+  gps?: {
+    headingDegrees?: number | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    reverseGeo?: {
+      formattedLocation?: string | null
+    } | null,
+    speedMilesPerHour?: number | null,
+    time?: string | null
+  } | null,
+  gpsOdometerMeters?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  reeferAlarms?: {
+    alarms?: {
+      alarmCode?: string | null,
+      description?: string | null,
+      operatorAction?: string | null,
+      severity?: number | null
+    }[] | null,
+    time?: string | null
+  } | null,
+  reeferAmbientAirTemperatureMilliC?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferDoorStateZone1?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferDoorStateZone2?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferDoorStateZone3?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferFuelPercent?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferObdEngineSeconds?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferReturnAirTemperatureMilliCZone1?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferReturnAirTemperatureMilliCZone2?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferReturnAirTemperatureMilliCZone3?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferRunMode?: {
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferSetPointTemperatureMilliCZone1?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferSetPointTemperatureMilliCZone2?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferSetPointTemperatureMilliCZone3?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferStateZone1?: {
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferStateZone2?: {
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferStateZone3?: {
+    substateValue?: string | null,
+    time?: string | null,
+    value?: string | null
+  } | null,
+  reeferSupplyAirTemperatureMilliCZone1?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferSupplyAirTemperatureMilliCZone2?: {
+    time?: string | null,
+    value?: number | null
+  } | null,
+  reeferSupplyAirTemperatureMilliCZone3?: {
+    time?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trailers.list`
+
+List all trailers. Rate limit: 5 requests/sec. Token scope: Read Trailers (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.trailers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of trailer objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabledForMobile?: boolean | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  licensePlate?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null,
+  trailerSerialNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trailers.update`
+
+Update a trailer. Note this implementation of patch uses the JSON merge patch (https://tools.ietf.org/html/rfc7396) proposed standard. This means that any fields included in the patch request will _overwrite_ fields which exist on the target resource. For arrays, this means any array included in the request will _replace_ the array that exists at the specified path, it will not _add_ to the existing array Rate limit: 100 requests/min. Token scope: Write Trailers (Trailers). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.trailers.update({ id: '93379', enabledForMobile: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the trailer. Can be either unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the trailer. |
+| `attributes` | `object[]` | No | A list of attributes to assign to the trailer. |
+| `enabledForMobile` | `boolean` | No | Indicates if the trailer is visible on the Samsara mobile apps. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `licensePlate` | `string` | No | The license plate of the Trailer. **By default**: empty. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `name` | `string` | No | The human-readable name of the Trailer. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. By default, this name is the serial number of the Samsara Asset Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the Trailer. Empty by default. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `odometerMeters` | `number` | No | When you provide a manual odometer override, Samsara will begin updating a trailer's odometer using GPS distance traveled since this override was set. Only applies to trailers installed with Samsara gateways. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this trailer. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `trailerSerialNumber` | `string` | No | The serial number of the trailer. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: string[] | null,
+    id?: string | null,
+    name?: string | null,
+    numberValues?: number[] | null,
+    stringValues?: string[] | null
+  }[] | null,
+  enabledForMobile?: boolean | null,
+  externalIds?: Record<string, string> | null,
+  id?: string | null,
+  installedGateway?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  licensePlate?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    parentTagId?: string | null
+  }[] | null,
+  trailerSerialNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

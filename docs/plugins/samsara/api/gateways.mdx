@@ -1,0 +1,246 @@
+---
+title: "Samsara API: Gateways"
+sidebarTitle: "Gateways"
+description: "Samsara API reference for Gateways: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gateways.create`
+
+Activate a new gateway. To activate a device and associate it with your organization, enter its serial number. Each device's serial number can also be found on its label or packaging, or from your order confirmation email. A Not Found error could mean that the serial was not found or it has already been activated Rate limit: 100 requests/min. Token scope: Write Gateways (Setup & Administration).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.gateways.create({ serial: 'GFRV-43N-VGX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string` | Yes | Gateway serial number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accessoryDevices?: {
+    model?: string | null,
+    serial?: string | null
+  }[] | null,
+  asset?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  connectionStatus?: {
+    healthStatus?: string | null,
+    lastConnected?: string | null
+  } | null,
+  dataUsageLast30Days?: {
+    cellularDataUsageBytes?: number | null,
+    hotspotUsageBytes?: number | null
+  } | null,
+  model?: string | null,
+  serial?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`gateways.delete`
+
+Deactivate a gateway Rate limit: 100 requests/min. Token scope: Write Gateways (Setup & Administration).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.gateways.delete({ id: 'GFRV-43N-VGX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Gateway serial number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`gateways.get`
+
+List all gateways Rate limit: 5 requests/sec. Token scope: Read Gateways (Setup & Administration).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.gateways.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string[]` | No | Filter by a comma separated list of gateway models. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Activated gateways |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accessoryDevices?: {
+    model?: string | null,
+    serial?: string | null
+  }[] | null,
+  asset?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  connectionStatus?: {
+    healthStatus?: string | null,
+    lastConnected?: string | null
+  } | null,
+  dataUsageLast30Days?: {
+    cellularDataUsageBytes?: number | null,
+    hotspotUsageBytes?: number | null
+  } | null,
+  model?: string | null,
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pair
+
+`gateways.pair`
+
+Pair gateways to devices. Reassign one or more gateways to different devices in a single call. Mirrors the dashboard's "Pair Gateway" flow and accepts up to 50 gateway-device pairs per request. Works for any device type: vehicles, assets, equipment, trailers, industrial machines, and asset tags. By default, devices that the reassigned gateways were previously linked to remain in their current group. Pass `removeOrphanDevices: true` to move those orphaned devices to the unassigned group and clear their tags. The endpoint is currently in Beta and gated behind a feature configuration; contact your Samsara representative to enable access. Rate limit: 100 requests/min. Token scope: Write Gateways (Setup & Administration). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.gateways.pair({
+	pairs: [{ deviceSerial: 'GFRV-43N-VGX', gatewaySerial: 'GFRV-43N-VGX' }],
+	removeOrphanDevices: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairs` | `object[]` | Yes | Gateway-device pairs to apply. |
+| `removeOrphanDevices` | `boolean` | No | When true, devices that the reassigned gateways were previously linked to are moved to the unassigned group and have their tags cleared as a side-effect of the pairing. The previousDevice fields in the response describe each orphaned device as it existed immediately before the pairing was applied, so they remain stable regardless of this flag. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="pairs full type">
+
+```text
+{
+  deviceSerial: string,
+  gatewaySerial: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The outcome for each gateway pair, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device?: {
+    id?: string | null,
+    name?: string | null,
+    serial?: string | null,
+    type?: string | null
+  } | null,
+  displacedGateway?: {
+    id?: string | null,
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  gateway?: {
+    id?: string | null,
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  previousDevice?: {
+    id?: string | null,
+    name?: string | null,
+    serial?: string | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,105 @@
+---
+title: "Samsara API: Idling"
+sidebarTitle: "Idling"
+description: "Samsara API reference for Idling: 1 `samsara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listEvents
+
+`idling.listEvents`
+
+Get idling events for the requested time duration. Note: The data from this endpoint comes from the new Advanced Idling Report, which provides additional data fields for each idling event such as air temperature, geofence, PTO state and minimum idle time. This endpoint includes data from January 1, 2024. If you require additional historical data, you can access it via the vehicle idling reports API (https://developers.samsara.com/reference/getvehicleidlingreports). Rate limit: 5 requests/sec. Token scope: Read Idling (Fuel & Energy).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.idling.listEvents({ startTime: 'Idling startTime', endTime: 'Idling endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | The start of the time range for filtering idling events in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-11T19:00:00Z, 2015-09-12T14:00:00-04:00). Returns events that begin at or after this timestamp. |
+| `endTime` | `string` | Yes | The end of the time range for filtering idling events in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:00:00Z, 2015-09-15T14:00:00-04:00). Returns events that begin before this timestamp. |
+| `assetIds` | `string[]` | No | A filter on the data based on this comma-separated list of asset IDs. Asset IDs only include vehicle IDs at this time. |
+| `operatorIds` | `string[]` | No | A filter on the data based on this comma-separated list of operator IDs. Operator IDs only include driver IDs at this time. |
+| `ptoState` | `active \| inactive` | No | A filter on the data on this PTO (Power Take-Off) state. If no specific state is provided, data including any state will be included. Valid values: `active`, `inactive` |
+| `minAirTemperatureMillicelsius` | `number` | No | A filter on the data based on the minimum value of air temperature in millicelsius. The acceptable range for this value is between -20,000 and 50,000 millicelsius. |
+| `maxAirTemperatureMillicelsius` | `number` | No | A filter on the data based on the maximum value of air temperature in millicelsius. The acceptable range for this value is between -20,000 and 50,000 millicelsius. |
+| `excludeEventsWithUnknownAirTemperature` | `boolean` | No | A filter on the data based on unknown air temperature value. |
+| `minDurationMilliseconds` | `number` | No | A filter on the data based on the minimum value of Idling duration in milliseconds. The acceptable range for this value is between 2 minutes and 24 hours. |
+| `maxDurationMilliseconds` | `number` | No | A filter on the data based on the maximum value of Idling duration in milliseconds. The acceptable range for this value is between 2 minutes and 24 hours. |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Tag IDs only include vehicle IDs at this time. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs. Parent tag IDs only include vehicle IDs at this time. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of idling event objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    addressTypes?: string[] | null,
+    externalIds?: Record<string, string> | null,
+    id?: string | null
+  } | null,
+  airTemperatureMillicelsius?: number | null,
+  asset?: {
+    externalIds?: Record<string, string> | null,
+    id?: number | null
+  } | null,
+  durationMilliseconds?: number | null,
+  eventUuid?: string | null,
+  fuelConsumedMilliliters?: number | null,
+  fuelCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  gaseousFuelConsumedGrams?: number | null,
+  gaseousFuelCost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  operator?: {
+    externalIds?: Record<string, string> | null,
+    id?: number | null
+  } | null,
+  ptoState?: string | null,
+  startTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

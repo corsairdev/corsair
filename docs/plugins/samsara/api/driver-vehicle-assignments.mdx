@@ -1,0 +1,250 @@
+---
+title: "Samsara API: Driver Vehicle Assignments"
+sidebarTitle: "Driver Vehicle Assignments"
+description: "Samsara API reference for Driver Vehicle Assignments: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`driverVehicleAssignments.create`
+
+Create a new driver-vehicle assignment. Assign vehicle drive-time to a driver via API. For a step-by-step instruction on how to leverage this endpoint, see this guide (https://developers.samsara.com/docs/creating-driver-vehicle-assignments) Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.driverVehicleAssignments.create({ driverId: '494123', vehicleId: '281474978683353', assignedAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedAtTime` | `string` | No | The time at which the assignment was made in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverId` | `string` | Yes | ID of the driver. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. |
+| `endTime` | `string` | No | The end time in RFC 3339 format. Defaults to max-time (meaning it's an ongoing assignment) if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `isPassenger` | `boolean` | No | Is this driver a passenger? Defaults to false if not provided |
+| `metadata` | `object` | No | Metadata about this driver assignment |
+| `startTime` | `string` | No | The start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `vehicleId` | `string` | Yes | ID of the vehicle. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  sourceName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully submitting a Driver Assignment |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`driverVehicleAssignments.delete`
+
+Delete API generated driver-vehicle assignments. Delete driver assignments that were created using the `POST fleet/driver-vehicle-assignments` endpoint. Identify the assignments either with vehicleId and an optional time range, or with metadata.sourceName alone. Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.driverVehicleAssignments.delete({ assignedAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedAtTime` | `string` | No | Assigned at time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `isPassenger` | `boolean` | No | Indicates if assigned driver is passenger |
+| `metadata` | `object` | No | Metadata identifying the driver assignments to delete |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `vehicleId` | `string` | No | ID of the vehicle. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  sourceName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`driverVehicleAssignments.get`
+
+Get all driver-vehicle assignments for the requested drivers or vehicles in the requested time range. To fetch driver-vehicle assignments out of the vehicle trips' time ranges, assignmentType needs to be specified. Note: this endpoint replaces past endpoints to fetch assignments by driver or by vehicle. Visit this migration guide (https://developers.samsara.com/docs/migrating-from-driver-vehicle-assignment-or-vehicle-driver-assignment-endpoints) for more information. Rate limit: 5 requests/sec. Token scope: Read Assignments (Assignments).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.driverVehicleAssignments.get({ filterBy: 'drivers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterBy` | `drivers \| vehicles` | Yes | Option to filter by drivers or vehicles. Valid values: `drivers`, `vehicles` |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverIds` | `string[]` | No | A filter on the data based on this comma-separated list of driver IDs and externalIds. Example: `driverIds=1234,5678,payroll:4841` |
+| `vehicleIds` | `string[]` | No | ID of the vehicle. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: "key:value". For example, "maintenanceId:250020". |
+| `sourceName` | `string` | No | Filters assignments by the exact metadata source name supplied when the assignment was created. Requires filterBy=drivers. When set, driver and vehicle ID, tag, and assignment type filters are not supported. `startTime` and `endTime` are optional here: if omitted, matching assignments are returned regardless of when they occurred, rather than being limited to the recent window used by the other filters. |
+| `driverTagIds` | `string` | No | A filter on the data based on this comma-separated list of driver tag IDs. Example: `tagIds=1234,5678` |
+| `vehicleTagIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle tag IDs. Example: `tagIds=1234,5678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `assignmentType` | `HOS \| idCard \| static \| faceId \| tachograph \| safetyManual \| RFID \| trailer \| external \| qrCode \| driverApp \| voiceSignIn \| smartAssign` | No | Specifies which assignment type to filter by. Valid values: `HOS`, `idCard`, `static`, `faceId`, `tachograph`, `safetyManual`, `RFID`, `trailer`, `external`, `qrCode`, `driverApp`, `voiceSignIn`, `smartAssign` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of driver assignment objects and their respective vehcile and driver info. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignedAtTime?: string | null,
+  assignmentType?: string | null,
+  driver?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  endTime?: string | null,
+  isPassenger?: boolean | null,
+  metadata?: {
+    sourceName?: string | null
+  } | null,
+  startTime?: string | null,
+  vehicle?: {
+    externalIds?: Record<string, string> | null,
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`driverVehicleAssignments.update`
+
+Update API generated driver-vehicle assignments. Update driver assignments that were created using the `POST fleet/driver-vehicle-assignments`. Identify the assignment either with vehicleId, driverId, and startTime, or with metadata.sourceName alone. Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.driverVehicleAssignments.update({ assignedAtTime: '2019-06-13T19:08:25Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedAtTime` | `string` | No | The time at which the assignment was made in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `driverId` | `string` | No | ID of the driver. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. |
+| `endTime` | `string` | No | The end time in RFC 3339 format. To make this an ongoing assignment (ie. an assignment with no end time), provide an endTime value of 'null'. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `isPassenger` | `boolean` | No | Is this driver a passenger? |
+| `metadata` | `object` | No | Metadata about this driver assignment |
+| `startTime` | `string` | No | The start time in RFC 3339 format that identifies the assignment to update. Required together with vehicleId and driverId, unless metadata.sourceName is provided instead. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `vehicleId` | `string` | No | ID of the vehicle. This can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  sourceName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response after successfully updating a Driver Assignment |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
