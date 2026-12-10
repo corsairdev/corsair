@@ -672,9 +672,9 @@ export const rebrandlyEndpointMeta = {
 		description: 'Get links created via this app.',
 	},
 	'apps.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a mobile app used for deep links: `name`, `type` and `namespace` are required; the scheme, path and fallback change how its links open the app.',
+			'Update a mobile app used for deep links: `name`, `type` and `namespace` are required; the scheme, path and fallback change how its links open the app. Changes where mobile visitors of every link the app is attached to go (its scheme, path and fallback).',
 	},
 	'customAttributes.count': {
 		riskLevel: 'read',
@@ -759,7 +759,7 @@ export const rebrandlyEndpointMeta = {
 	'linkRotator.replaceAll': {
 		riskLevel: 'destructive',
 		description:
-			'Replace all rotator rules for the link with a new set. Blocked by: Link deleted (status=3); Revoked workspace. Replaces every rotator rule of the link, which changes where its visitors go.',
+			'Replace all rotator rules for the link with a new set. Blocked by: Link deleted (status=3); Revoked workspace. Replaces every rotator rule of the link with `rules`: a rule left out is removed (read them first with linkRotator.list), which changes where its visitors go.',
 	},
 	'linkRotator.update': {
 		riskLevel: 'destructive',
@@ -803,14 +803,14 @@ export const rebrandlyEndpointMeta = {
 			'Add a tag to a link for categorization. Feature: `links.tags`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.',
 	},
 	'links.attachApp': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Attach an app to a link. Requires: `links.apps` feature flag.',
+			"Attach an app to a link. Requires: `links.apps` feature flag. Opens the app (its deep link) for the live link's mobile visitors instead of the destination.",
 	},
 	'links.attachScript': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Attach a script/pixel to a link for tracking purposes. Feature: `links.scripts`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.',
+			'Attach a script/pixel to a link for tracking purposes. Feature: `links.scripts`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. Fires the script (a tracking pixel) for every visitor of the live link.',
 	},
 	'links.bulkCreate': {
 		riskLevel: 'write',
@@ -1044,8 +1044,9 @@ export const rebrandlyEndpointMeta = {
 		description: 'List links that use a specific script.',
 	},
 	'scripts.update': {
-		riskLevel: 'write',
-		description: 'Update script properties. Feature: `links.scripts`.',
+		riskLevel: 'destructive',
+		description:
+			'Update script properties. Feature: `links.scripts`. Changes the code that fires for every visitor of each link the script is attached to.',
 	},
 	'search.count': {
 		riskLevel: 'read',

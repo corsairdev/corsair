@@ -2,7 +2,7 @@
 // (developers.rebrandly.com, OpenAPI 7.0.2) and its error pages: URLs,
 // bodies, field examples and the documented error bodies, copied from the docs.
 import { ApiError } from 'corsair/http';
-import { bindRebrandlyOAuthToken } from './client';
+import { bindRebrandlyOAuthToken, withoutRequestData } from './client';
 import { createRebrandlyOperation } from './endpoints';
 import { rebrandlyEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
@@ -432,6 +432,30 @@ describe('Rebrandly rate limits (10 a second, 20,000 an hour)', () => {
 		expect(sent).toHaveLength(1);
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 	});
+
+	it('stops when the waits of one call would add up past a minute (Y64)', async () => {
+		jest.useFakeTimers({ now: Date.UTC(2026, 11, 10, 6, 0, 0) });
+		try {
+			const start = Math.ceil(Date.now() / 1000);
+			const limited = { code: 'TooManyRequests', message: 'Too many requests' };
+			// Each reset is 35 seconds away when it arrives: the first wait is
+			// allowed, the second would take the call to 70 seconds.
+			respond(
+				[429, limited, { 'X-rate-limit-reset': String(start + 35) }],
+				[429, limited, { 'X-rate-limit-reset': String(start + 70) }],
+				[200, [LINK]],
+			);
+			const pending = failure(
+				createRebrandlyOperation('links.list')(context(), {}),
+			);
+			await jest.advanceTimersByTimeAsync(35_000);
+			const error = await pending;
+			expect(error.status).toBe(429);
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
 });
 
 describe('Rebrandly inputs (Y36, Y47, Y49)', () => {
@@ -484,6 +508,84 @@ describe('Rebrandly inputs (Y36, Y47, Y49)', () => {
 		);
 		expect(error.message).not.toContain('spring-banner');
 	});
+
+	it('keeps every word of the reason a sent value collides with, and drops only the key (Y79)', async () => {
+		respond([
+			403,
+			{
+				property: 'slashtag',
+				message: `slashtag is taken by spring-banners on this domain (key ${KEY})`,
+				code: 'AlreadyExists',
+			},
+		]);
+		const error = await failure(
+			createRebrandlyOperation('links.create')(context(), {
+				destination: 'https://contoso.com',
+				// A field name, a word under 3 characters, and a word that only
+				// sits inside another one in the reason.
+				slashtag: 'slashtag',
+				title: 'is',
+				description: 'banner',
+			}),
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: slashtag: slashtag is taken by spring-banners on this domain (key [REDACTED]) [AlreadyExists]',
+		);
+	});
+
+	it('keeps a short value sent under `country_code`: `code` alone is not a secret name (Y78)', async () => {
+		respond([
+			403,
+			{
+				property: 'filters',
+				message: 'No clicks from US or PL in last_30_days',
+				code: 'OutOfRange',
+			},
+		]);
+		const error = await failure(
+			createRebrandlyOperation('analytics.query')(context(), {
+				metrics: ['clicks'],
+				dimension: 'country_code',
+				period: 'last_30_days',
+				filters: { country_code: ['US', 'PL'] },
+			}),
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: filters: No clicks from US or PL in last_30_days [OutOfRange]',
+		);
+	});
+
+	it('scrubs values sent under secret names, even a vendor word, and keeps `page_number` and `country_code` ones (Y78)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/links',
+					query: { page_number: 2 },
+					body: { otp_code: 'ab', webhook_secret: 'desc', country_code: 'PL' },
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/links',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: {
+						property: 'orderDir',
+						message: 'Page 2 cannot sort desc with otp_code ab in PL',
+						code: 'OutOfRange',
+					},
+				},
+				'Forbidden',
+			),
+			KEY,
+			undefined,
+			[],
+			['asc', 'desc'],
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: orderDir: Page 2 cannot sort [REDACTED] with otp_code [REDACTED] in PL [OutOfRange]',
+		);
+	});
 });
 
 describe('Rebrandly app keys and risk levels', () => {
@@ -533,6 +635,12 @@ describe('Rebrandly app keys and risk levels', () => {
 		expect(rebrandlyEndpointMeta['links.create'].riskLevel).toBe('write');
 	});
 
+	it('says the rotator replace removes the rules left out (Y73)', () => {
+		expect(rebrandlyEndpointMeta['linkRotator.replaceAll'].description).toMatch(
+			/Replaces every rotator rule of the link with `rules`: a rule left out is removed/,
+		);
+	});
+
 	it('rates every write that changes where a live link or domain sends visitors at one level (X46)', () => {
 		for (const id of [
 			'links.update',
@@ -546,6 +654,11 @@ describe('Rebrandly app keys and risk levels', () => {
 			'accountDomains.disableHomepage',
 			'accountDomains.setFallback',
 			'accountDomains.disableFallback',
+			// A deep-link app or a tracking script changes what every visitor gets too.
+			'links.attachApp',
+			'apps.update',
+			'links.attachScript',
+			'scripts.update',
 		] as const) {
 			expect([id, rebrandlyEndpointMeta[id].riskLevel]).toEqual([
 				id,

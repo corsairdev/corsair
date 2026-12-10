@@ -513,8 +513,8 @@ const operationsById = new Map(
 const plainValueCache = new Map<string, readonly string[]>();
 
 /**
- * The values a caller picks from a list the spec fixes (enum members) and the
- * `true`/`false` a form body spells out: the vendor's own words, never user
+ * The values a caller picks from a list the spec fixes (enum members), the
+ * request's field names and the `true`/`false` a form body spells out: the vendor's own words, never user
  * data. The client leaves them in error text, so a reason that names the
  * allowed values survives the scrub.
  */
@@ -536,6 +536,11 @@ export function rebrandlyPlainValues(id: string): readonly string[] {
 				}
 			}
 			if (typeof schema.const === 'string') values.add(schema.const);
+			// A field's name is the vendor's word too ("slashtag is taken"), so a
+			// sent value that matches one leaves the reason whole (Y79).
+			if (isRecord(schema.properties)) {
+				for (const name of Object.keys(schema.properties)) values.add(name);
+			}
 			for (const [key, inner] of Object.entries(schema)) {
 				if (key === 'example' || key === 'examples' || key === 'default') {
 					continue;

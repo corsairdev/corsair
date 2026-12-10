@@ -195,6 +195,8 @@ export async function makeRebrandlyRequest(
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 	};
+	// Y64: every wait of one call, added up, stays within REBRANDLY_MAX_RETRY_WAIT_MS.
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -205,7 +207,8 @@ export async function makeRebrandlyRequest(
 				error instanceof ApiError
 					? rebrandlyRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (wait !== undefined && waited + wait <= REBRANDLY_MAX_RETRY_WAIT_MS) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -246,12 +249,16 @@ export function withoutRequestData(
 	plain: readonly string[] = [],
 ): ApiError {
 	const vendorWords = new Set(plain);
+	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
+		// Map keys the caller chose: a vendor word among them stays (Y79).
 		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request).filter((item) => !vendorWords.has(item.text)),
+			.filter((text) => text.length >= 1 && !vendorWords.has(text))
+			.map((text) => ({ text, wholeWord: true })),
+		...sentStrings(error.request).filter(
+			(item) => credentials.has(item.text) || !vendorWords.has(item.text),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = rebrandlyErrorMessage(
@@ -472,23 +479,159 @@ export function rebrandlyErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, down to one
- * character (a last name `Q`), so they can't take out letters or digits
- * inside other words.
+ * Secret strings shorter than this, and every other sent string at any
+ * length, are matched as whole words only, down to one character (a last
+ * name `Q`), so they can't take out letters or digits inside other words
+ * (`domain` inside `subdomains`, Y79). A longer secret is matched anywhere.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * A field name split into lower-case words: `api_key`, `apiKey` and
+ * `X-Api-Key` all give `api`, `key`.
+ */
+function nameWords(key: string): string[] {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((word) => word !== '');
+}
+
+/** Words that make a field name a secret wherever they stand (`password`, `access_token`, `otp`). */
+const SECRET_WORDS = new Set([
+	'password',
+	'passwd',
+	'pass',
+	'passcode',
+	'passphrase',
+	'secret',
+	'token',
+	'credential',
+	'credentials',
+	'otp',
+	'pin',
+	'signature',
+	'cvv',
+	'cvc',
+	'ssn',
+]);
+
+/** Run-together names that end in a secret word (`apikey`, `accesstoken`, `clientsecret`). */
+const SECRET_COMPOUND =
+	/^(?:api|access|auth|refresh|bearer|session|client|private|signing|webhook|app|secret)(?:key|token|secret)$/;
+
+/**
+ * `key`, `code` and `number` are secret only after one of these words
+ * (`api_key`, `otp_code`, `card_number`); `keyword`, `country_code` and
+ * `page_number` are ordinary fields (Y78).
+ */
+const SECRET_AFTER = new Map<string, Set<string>>([
+	[
+		'key',
+		new Set([
+			'api',
+			'access',
+			'secret',
+			'private',
+			'client',
+			'signing',
+			'webhook',
+			'auth',
+			'license',
+			'encryption',
+			'session',
+		]),
+	],
+	[
+		'code',
+		new Set([
+			'otp',
+			'auth',
+			'authorization',
+			'verification',
+			'security',
+			'access',
+			'confirmation',
+			'recovery',
+			'backup',
+			'mfa',
+			'totp',
+			'sms',
+		]),
+	],
+	[
+		'number',
+		new Set([
+			'card',
+			'account',
+			'routing',
+			'tax',
+			'passport',
+			'ssn',
+			'iban',
+			'license',
+			'security',
+			'social',
+			'vat',
+		]),
+	],
+]);
+
+/** True for a field name whose value is a credential (Y27, Y78). */
+function isSecretName(key: string): boolean {
+	const words = nameWords(key);
+	return words.some(
+		(word, index) =>
+			SECRET_WORDS.has(word) ||
+			SECRET_COMPOUND.test(word) ||
+			(SECRET_AFTER.get(word)?.has(words[index - 1] ?? '') ?? false),
+	);
+}
+
+/** Words of a field that holds a person's contact details. */
+const PERSONAL_WORDS = new Set([
+	'phone',
+	'phones',
+	'mobile',
+	'email',
+	'emails',
+	'address',
+	'addresses',
+]);
+
+/** Whole names of the fields that hold a message's recipients or sender. */
+const PERSONAL_NAMES = new Set([
+	'to',
+	'from',
+	'cc',
+	'bcc',
+	'reply_to',
+	'replyTo',
+]);
+
+/**
+ * Short values and numbers under these keys (a secret, a phone number, an
+ * email) are scrubbed at any size.
+ */
+function isScrubbedName(key: string): boolean {
+	return (
+		isSecretName(key) ||
+		PERSONAL_NAMES.has(key) ||
+		nameWords(key).some((word) => PERSONAL_WORDS.has(word))
+	);
+}
+
+/** Keys that name an id (`id`, `contact_id`, `contactId`, `listIds`): short values there are still scrubbed. */
+const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
 
 type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Any of them can be user data (a note, a name); under 3 characters only ids
+ * and secrets count (Y49), and short ones are matched as whole words, so they
+ * can't take out letters or digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -502,8 +645,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			// Under 3 characters, only an id or a secret is scrubbed: a short free
+			// value ('in', 'US') would erase the same word from the reason (Y49).
+			if ((value.length >= 3 || secret) && !found.has(value)) {
+				found.set(value, !secret || value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
@@ -523,7 +668,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || isScrubbedName(key) || ID_KEY.test(key),
+					sentBody,
+				);
 			}
 		}
 	};
@@ -707,4 +857,32 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
+}
+
+/**
+ * Strings this call sent under a credential key. They are scrubbed from an
+ * error even when the same text is also an enum member or a field name.
+ */
+function credentialStrings(request: ApiError['request']): Set<string> {
+	const found = new Set<string>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, credential: boolean) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (credential) found.add(value);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, credential);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, credential || isSecretName(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	return found;
 }

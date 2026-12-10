@@ -64,7 +64,7 @@ pnpm add @corsair-dev/rebrandly
 | `apps.get` | `rebrandly.api.apps.get` | `read` | Get one mobile app set up for deep links in the workspace: its namespace, URL scheme, platform, store link, deep link path and fallback. |
 | `apps.list` | `rebrandly.api.apps.list` | `read` | List all OAuth/mobile apps in the workspace. Feature Required: `links.apps`. |
 | `apps.listLinks` | `rebrandly.api.apps.listLinks` | `read` | Get links created via this app. |
-| `apps.update` | `rebrandly.api.apps.update` | `write` | Update a mobile app used for deep links: `name`, `type` and `namespace` are required; the scheme, path and fallback change how its links open the app. |
+| `apps.update` | `rebrandly.api.apps.update` | `destructive` | Update a mobile app used for deep links: `name`, `type` and `namespace` are required; the scheme, path and fallback change how its links open the app. Changes where mobile visitors of every link the app is attached to go (its scheme, path and fallback). |
 | `customAttributes.count` | `rebrandly.api.customAttributes.count` | `read` | Count Custom Attributes. |
 | `customAttributes.create` | `rebrandly.api.customAttributes.create` | `write` | Create Custom Attribute. |
 | `customAttributes.delete` | `rebrandly.api.customAttributes.delete` | `destructive` | Delete Custom Attribute. |
@@ -83,7 +83,7 @@ pnpm add @corsair-dev/rebrandly
 | `linkRotator.deleteAll` | `rebrandly.api.linkRotator.deleteAll` | `destructive` | Delete all rotator rules for the link. Blocked by: Link deleted (status=3); Revoked workspace. Removes every rotator rule of the link. |
 | `linkRotator.get` | `rebrandly.api.linkRotator.get` | `read` | Get details of a specific rotator rule. |
 | `linkRotator.list` | `rebrandly.api.linkRotator.list` | `read` | List all rotator rules for a link. Rotator rules distribute traffic. across multiple destinations based on weight or round-robin. Blocked by: Link deleted (status=3). Link Type: Rotator links only. |
-| `linkRotator.replaceAll` | `rebrandly.api.linkRotator.replaceAll` | `destructive` | Replace all rotator rules for the link with a new set. Blocked by: Link deleted (status=3); Revoked workspace. Replaces every rotator rule of the link, which changes where its visitors go. |
+| `linkRotator.replaceAll` | `rebrandly.api.linkRotator.replaceAll` | `destructive` | Replace all rotator rules for the link with a new set. Blocked by: Link deleted (status=3); Revoked workspace. Replaces every rotator rule of the link with `rules`: a rule left out is removed (read them first with linkRotator.list), which changes where its visitors go. |
 | `linkRotator.update` | `rebrandly.api.linkRotator.update` | `destructive` | Update a single rotator rule. Blocked by: Link deleted (status=3); Revoked workspace. Changes where a share of the live link's visitors go. |
 | `linkRules.count` | `rebrandly.api.linkRules.count` | `read` | Get the total number of routing rules for a link. Blocked by: Link deleted (status=3). |
 | `linkRules.create` | `rebrandly.api.linkRules.create` | `destructive` | Add a routing rule to a link for conditional redirects. Feature: `links.rules`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Sends the live link's visitors that match the rule to the rule's destination. |
@@ -92,8 +92,8 @@ pnpm add @corsair-dev/rebrandly
 | `linkRules.list` | `rebrandly.api.linkRules.list` | `read` | List all routing rules for a link. Rules determine conditional redirects. based on device type, location, time, or platform. Blocked by: Link deleted (status=3). |
 | `linkRules.update` | `rebrandly.api.linkRules.update` | `destructive` | Update an existing routing rule on a link. Requires: Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Changes where the live link's visitors that match the rule go. |
 | `links.addTag` | `rebrandly.api.links.addTag` | `write` | Add a tag to a link for categorization. Feature: `links.tags`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. |
-| `links.attachApp` | `rebrandly.api.links.attachApp` | `write` | Attach an app to a link. Requires: `links.apps` feature flag. |
-| `links.attachScript` | `rebrandly.api.links.attachScript` | `write` | Attach a script/pixel to a link for tracking purposes. Feature: `links.scripts`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. |
+| `links.attachApp` | `rebrandly.api.links.attachApp` | `destructive` | Attach an app to a link. Requires: `links.apps` feature flag. Opens the app (its deep link) for the live link's mobile visitors instead of the destination. |
+| `links.attachScript` | `rebrandly.api.links.attachScript` | `destructive` | Attach a script/pixel to a link for tracking purposes. Feature: `links.scripts`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. Fires the script (a tracking pixel) for every visitor of the live link. |
 | `links.bulkCreate` | `rebrandly.api.links.bulkCreate` | `write` | Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable). |
 | `links.bulkUpsert` | `rebrandly.api.links.bulkUpsert` | `destructive` | Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go. |
 | `links.count` | `rebrandly.api.links.count` | `read` | Get total count of links with optional filtering. |
@@ -143,7 +143,7 @@ pnpm add @corsair-dev/rebrandly
 | `scripts.get` | `rebrandly.api.scripts.get` | `read` | Get details of a specific script by ID. |
 | `scripts.list` | `rebrandly.api.scripts.list` | `read` | List all tracking scripts/pixels in the workspace. |
 | `scripts.listLinks` | `rebrandly.api.scripts.listLinks` | `read` | List links that use a specific script. |
-| `scripts.update` | `rebrandly.api.scripts.update` | `write` | Update script properties. Feature: `links.scripts`. |
+| `scripts.update` | `rebrandly.api.scripts.update` | `destructive` | Update script properties. Feature: `links.scripts`. Changes the code that fires for every visitor of each link the script is attached to. |
 | `search.count` | `rebrandly.api.search.count` | `read` | Get the count of links and domains matching a search term in the workspace. |
 | `search.query` | `rebrandly.api.search.query` | `read` | Search links and domains in the workspace. |
 | `tags.count` | `rebrandly.api.tags.count` | `read` | Get total count of tags in the workspace. |
