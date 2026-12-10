@@ -3,8 +3,6 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
-const MAX_RETRY_WAIT_MS = 60_000;
-
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
 ): Promise<string | undefined> {
@@ -30,7 +28,7 @@ function providerError(
 ) {
 	const record = asErrorRecord(body);
 	const error = asErrorRecord(record.error);
-	const scrub = redactProviderText(key, sent);
+	const scrub = redactProviderText(key, sent, 'clearout.io');
 	const strings = (value: unknown) =>
 		Array.isArray(value)
 			? value.filter((entry): entry is string => typeof entry === 'string')
@@ -131,7 +129,7 @@ function readServiceError(data: unknown) {
 		: undefined;
 }
 
-const MAX_EXPORT_BYTES = 16 * 1024 * 1024;
+const MAX_EXPORT_BYTES = 25 * 1024 * 1024;
 
 async function downloadExport(value: unknown) {
 	const url = typeof value === 'string' ? URL.parse(value) : null;
@@ -141,10 +139,6 @@ async function downloadExport(value: unknown) {
 	const file = await downloadPublicFile(url.href, {
 		maxBytes: MAX_EXPORT_BYTES,
 		timeoutMs: 60_000,
-	}).catch(() => {
-		throw new Error(
-			'Clearout could not download the export within the 16 MiB file limit',
-		);
 	});
 	return toFileOutput(file.bytes, file.contentType, {
 		filename: file.filename,
@@ -177,6 +171,7 @@ export async function sendClearout(
 	}
 	const timeout =
 		typeof request.input.timeout === 'number' ? request.input.timeout : 130_000;
+	let retryWaitRemaining = 60_000;
 	for (let attempt = 0; ; attempt++) {
 		const response = await fetch(url, {
 			method: request.method,
@@ -199,8 +194,9 @@ export async function sendClearout(
 		const retryAfter =
 			retryAfterMs(response.headers.get('Retry-After')) ?? resetWait;
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
-		if (response.status === 429 && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
+		if (response.status === 429 && attempt < 3 && wait <= retryWaitRemaining) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -264,7 +260,7 @@ export async function sendClearout(
 							: {}),
 				},
 			},
-			`Clearout HTTP ${status}${reason ? `: ${reason}` : ''}`,
+			`Clearout HTTP ${status}${reason ? `: ${reason}` : ''}${code !== undefined ? ` (code ${code})` : ''}${billing ? `, requires ${billing.required_credits} credits` : ''}`,
 			{ retryAfter },
 		);
 	}

@@ -379,7 +379,9 @@ function schemaFromOpenApi(
 					strict && required.includes(name)
 						? propertySchema
 						: strict
-							? propertySchema.optional()
+							? isRecord(property) && property.default !== undefined
+								? propertySchema.prefault(property.default)
+								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
 			// Closed request objects catch misspelled parameters before the request.

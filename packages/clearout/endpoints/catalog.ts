@@ -198,9 +198,9 @@ export const clearoutEndpointMeta = {
 		description: 'Remove your bulk finder contact list',
 	},
 	'finderLists.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download a completed contact export as a file up to 16 MiB. Corsair uses the private URL without exposing it.',
+			'Download a completed contact export as a file up to 25 MiB. Corsair uses the private URL without exposing it.',
 	},
 	'finderLists.getStatus': {
 		riskLevel: 'read',
@@ -243,9 +243,9 @@ export const clearoutEndpointMeta = {
 		description: 'Bulk verify result removal',
 	},
 	'verificationLists.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download the completed verification export as a file up to 16 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
+			'Download the completed verification export as a file up to 25 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
 	},
 	'verificationLists.getStatus': {
 		riskLevel: 'read',

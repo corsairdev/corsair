@@ -65,7 +65,7 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 			byteLength: 3,
 		});
 		expect(downloadPublicFile).toHaveBeenCalledWith(url, {
-			maxBytes: 16777216,
+			maxBytes: 26214400,
 			timeoutMs: 60000,
 		});
 	} else {

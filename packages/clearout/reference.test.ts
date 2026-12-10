@@ -137,7 +137,7 @@ it('keeps the error code and honors the documented reset header', async () => {
 					message: 'API rate limit reached. Retry after 91 seconds.',
 				},
 			},
-			{ email: 'test@clearout.io' },
+			{ email: 'test@clearout.io', timeout: 130000 },
 			{ status: 429, headers: { 'x-ratelimit-reset': '91' } },
 		),
 	);
@@ -148,6 +148,7 @@ it('keeps the error code and honors the documented reset header', async () => {
 	expect(err).toMatchObject({
 		status: 429,
 		retryAfter: 91000,
+		message: expect.stringContaining('code 1030'),
 		body: {
 			code: 1030,
 			message: 'API rate limit reached. Retry after 91 seconds.',
@@ -203,7 +204,15 @@ it.each([
 				);
 				expect(options?.body).toBeInstanceOf(FormData);
 				const form = options?.body as FormData;
-				expect([...form.keys()]).toEqual(['file']);
+				expect(form.get('ignore_duplicate_file')).toBe('false');
+				expect(form.get('optimize')).toBe(
+					url.includes('email_verify') ? 'highest_accuracy' : null,
+				);
+				expect([...form.keys()]).toEqual(
+					url.includes('email_verify')
+						? ['file', 'optimize', 'ignore_duplicate_file']
+						: ['file', 'ignore_duplicate_file'],
+				);
 				const file = form.get('file');
 				expect(file).toBeInstanceOf(File);
 				expect(file).toMatchObject({ name: filename, type: 'text/csv' });
@@ -277,8 +286,9 @@ it.each([
 			contentType: 'text/csv',
 			text: 'a,b',
 		});
+		expect(result).not.toHaveProperty('url');
 		expect(downloadPublicFile).toHaveBeenCalledWith(data.url, {
-			maxBytes: 16777216,
+			maxBytes: 26214400,
 			timeoutMs: 60000,
 		});
 	},
@@ -321,7 +331,7 @@ it.each([true, undefined])(
 						additional_info: { queue_id: queueId, resource_value: 'Jane Doe' },
 					},
 				},
-				body,
+				{ ...body, queue: queue ?? true, timeout: 30000 },
 				{ status: 524 },
 			),
 		);
@@ -450,6 +460,7 @@ it('keeps the documented 401 reason and the 402 required credit count', async ()
 		api.finderLists.start({ csv: 'Name,Domain\nExample Contact,example.com' }),
 	).rejects.toMatchObject({
 		status: 402,
+		message: expect.stringContaining('requires 20 credits'),
 		body: { additional_info: { required_credits: 20 } },
 	});
 });
@@ -495,4 +506,65 @@ it('strips signed query parameters from URLs embedded in other results', async (
 	await expect(api.account.getCredits({})).resolves.toMatchObject({
 		data: { url: 'https://example.test/results.csv' },
 	});
+});
+
+it('keeps CSV headers and vendor support in a bulk validation error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						message:
+							'Name and Domain columns are required; contact support@clearout.io about Example Contact.',
+					},
+				},
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.finderLists.start({ csv: 'Name,Domain\nExample Contact,example.com' }),
+	).rejects.toMatchObject({
+		message:
+			'Clearout HTTP 400: Name and Domain columns are required; contact support@clearout.io about [REDACTED].',
+	});
+});
+
+it('keeps the declared threshold values in a vendor validation error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						message: 'gibberish_threshold must be one of [off, medium, high]',
+					},
+				},
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.names.validate({
+			name: 'Example Contact',
+			settings: { gibberish_threshold: 'medium' },
+		}),
+	).rejects.toMatchObject({
+		message:
+			'Clearout HTTP 400: gibberish_threshold must be one of [off, medium, high]',
+	});
+});
+
+it('preserves the storage failure without exposing the signed result URL', async () => {
+	const url = 'https://downloads.example.com/export.csv?X-Amz-Signature=fake';
+	jest
+		.mocked(downloadPublicFile)
+		.mockRejectedValueOnce(
+			new Error('Download from downloads.example.com failed (403)'),
+		);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ status: 'success', data: { url } }));
+	await expect(
+		api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+	).rejects.toThrow(/^Download from downloads\.example\.com failed \(403\)$/);
 });

@@ -262,7 +262,7 @@ await corsair.clearout.api.domains.lookupMx({ domain: 'gmail.com', timeout: 9000
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | Find MX records for domain |
-| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds. Defaults to 90000. |
 
 
 
@@ -309,7 +309,7 @@ await corsair.clearout.api.domains.lookupWhois({ domain: 'gmail.com', timeout: 9
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | Find Whois record for domain |
-| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 110000 milliseconds. Defaults to 90000. |
 
 
 
@@ -359,8 +359,8 @@ await corsair.clearout.api.emailFinder.find({
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Name of the person (eg:- Mr. Tony Stark or Robert Downey Jr.) |
 | `domain` | `string` | Yes | Domain or Company name (eg:- marvel.com or Marvel Entertainment Company) |
-| `timeout` | `number` | No | Request wait time (in milliseconds) |
-| `queue` | `boolean` | No | Flag to indicate whether email discovery can be performed in background even after the request timed out, this will help to retrieve result later using queue id or downloaded from Clearout App -&gt; My Activities. Setting 'false' will stop the email discovery immediately when timeout occured |
+| `timeout` | `number` | No | Request wait time (in milliseconds). Defaults to 30000. |
+| `queue` | `boolean` | No | Flag to indicate whether email discovery can be performed in background even after the request timed out, this will help to retrieve result later using queue id or downloaded from Clearout App -&gt; My Activities. Setting 'false' will stop the email discovery immediately when timeout occured. Defaults to true. |
 
 
 
@@ -775,7 +775,7 @@ await corsair.clearout.api.emailVerifier.verify({ email: 'valid@example.com' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | Yes | — |
-| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 180,000 milliseconds |
+| `timeout` | `number` | No | Request wait time (in milliseconds), Maximum allowed wait time should not exceed 180,000 milliseconds. Defaults to 130000. |
 
 
 
@@ -897,7 +897,7 @@ await corsair.clearout.api.finderLists.delete({ list_id: '5d076c8e3b53f9b0f3cf6a
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
-| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied |
+| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied. Defaults to false. |
 
 
 
@@ -932,9 +932,9 @@ await corsair.clearout.api.finderLists.delete({ list_id: '5d076c8e3b53f9b0f3cf6a
 
 `finderLists.download`
 
-Download a completed contact export as a file up to 16 MiB. Corsair uses the private URL without exposing it.
+Download a completed contact export as a file up to 25 MiB. Corsair uses the private URL without exposing it.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.clearout.api.finderLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
@@ -1126,7 +1126,7 @@ await corsair.clearout.api.finderLists.start({ csv: 'Name,Domain\nExample Contac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload |
+| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload. Defaults to false. |
 | `csv` | `string` | Yes | UTF-8 CSV text with one header row and at most 100 contact rows. |
 
 
@@ -1296,14 +1296,14 @@ await corsair.clearout.api.names.validate({ name: 'Example Contact' });
 |------|------|----------|-------------|
 | `name` | `string` | Yes | The full name or name string to validate. |
 | `settings` | `object` | No | Optional validation settings. |
-| `timeout` | `number` | No | Request timeout in milliseconds |
+| `timeout` | `number` | No | Request timeout in milliseconds. Defaults to 8000. |
 
 <AccordionGroup>
 <Accordion title="settings full type">
 
 ```text
 {
-  gibberish_threshold?: string
+  gibberish_threshold: off | medium | high
 }
 ```
 </Accordion>
@@ -1409,7 +1409,7 @@ await corsair.clearout.api.verificationLists.delete({ list_id: '5d076c8e3b53f9b0
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_id` | `string` | Yes | Pass the value of bulk list_id property from response object |
-| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied |
+| `ignore_result` | `boolean` | No | Set this value to true when download request is in progress, otherwise list removal will be denied. Defaults to false. |
 
 
 
@@ -1444,9 +1444,9 @@ await corsair.clearout.api.verificationLists.delete({ list_id: '5d076c8e3b53f9b0
 
 `verificationLists.download`
 
-Download the completed verification export as a file up to 16 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.
+Download the completed verification export as a file up to 25 MiB. Corsair uses the private URL without exposing it. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.clearout.api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' });
@@ -1550,7 +1550,7 @@ await corsair.clearout.api.verificationLists.list({ limit: 10 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `limit` | `number` | No | Number of records to fetch (max 100) |
+| `limit` | `number` | No | Number of records to fetch (max 100). Defaults to 10. |
 | `start_after` | `string \| null` | No | Cursor for pagination. - Pass null for first request - Use `page_info.last_cursor` from previous response |
 | `filter` | `object` | No | Filters to refine the email verifier list results. If `filter` is omitted, lists created in the last 30 days (`ps_last_30_days_including_today`) are returned. |
 
@@ -1632,7 +1632,7 @@ await corsair.clearout.api.verificationLists.start({ csv: 'Email\nvalid@example.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `optimize` | `highest_accuracy \| fastest_turnaround` | No | Choose highest_accuracy or fastest_turnaround. Clearout defaults to highest_accuracy. |
-| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload |
+| `ignore_duplicate_file` | `boolean` | No | Whether to allow file with the same name and size that match with your recent upload. Defaults to false. |
 | `csv` | `string` | Yes | UTF-8 CSV text with one header row and at most 100 contact rows. |
 
 

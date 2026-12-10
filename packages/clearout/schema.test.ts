@@ -69,13 +69,14 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks paid bulk uploads, removals, and exports destructive', () => {
+	it('marks paid bulk uploads and removals destructive and downloads read', () => {
 		for (const group of ['finderLists', 'verificationLists'] as const) {
-			for (const action of ['start', 'delete', 'cancel', 'download'] as const) {
+			for (const action of ['start', 'delete', 'cancel'] as const) {
 				expect(clearoutEndpointMeta[`${group}.${action}`].riskLevel).toBe(
 					'destructive',
 				);
 			}
+			expect(clearoutEndpointMeta[`${group}.download`].riskLevel).toBe('read');
 		}
 	});
 

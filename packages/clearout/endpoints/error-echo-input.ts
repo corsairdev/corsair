@@ -6,23 +6,42 @@ function record(value: unknown): Record<string, unknown> {
 		: {};
 }
 
+function expand(schema: unknown, depth = 0): Record<string, unknown>[] {
+	if (depth > 12) return [];
+	const node = record(schema);
+	const reference = node.$ref;
+	if (typeof reference === 'string')
+		return expand(clearoutDefinitions[reference], depth + 1);
+	const variants = [node.oneOf, node.anyOf, node.allOf].flatMap((items) =>
+		Array.isArray(items) ? items : [],
+	);
+	return [node, ...variants.flatMap((item) => expand(item, depth + 1))];
+}
+
+export function inputFieldsAt(
+	schema: unknown,
+	path: readonly PropertyKey[],
+): string[] {
+	let nodes = expand(schema);
+	for (const part of path) {
+		nodes = nodes.flatMap((node) =>
+			expand(
+				typeof part === 'number'
+					? node.items
+					: record(node.properties)[String(part)],
+			),
+		);
+	}
+	return [
+		...new Set(nodes.flatMap((node) => Object.keys(record(node.properties)))),
+	];
+}
+
 /** Use the request schema to keep protocol values out of the echo scrub. */
 export function errorEchoInput(
 	input: Record<string, unknown>,
 	schema: unknown,
 ): Record<string, unknown> {
-	function expand(schema: unknown, depth = 0): Record<string, unknown>[] {
-		if (depth > 12) return [];
-		const node = record(schema);
-		const reference = node.$ref;
-		if (typeof reference === 'string')
-			return expand(clearoutDefinitions[reference], depth + 1);
-		const variants = [node.oneOf, node.anyOf, node.allOf].flatMap((items) =>
-			Array.isArray(items) ? items : [],
-		);
-		return [node, ...variants.flatMap((item) => expand(item, depth + 1))];
-	}
-
 	function visit(value: unknown, schemas: unknown[], depth = 0): unknown {
 		if (depth > 256 || typeof value === 'boolean') return undefined;
 		const nodes = schemas.flatMap((node) => expand(node));
