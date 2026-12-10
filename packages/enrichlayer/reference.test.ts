@@ -479,3 +479,33 @@ it('rejects whitespace-only company URLs before making a request', async () => {
 	await expect(api.companies.get({ url: '   ' })).rejects.toThrow('url:');
 	expect(fetchMock).not.toHaveBeenCalled();
 });
+
+it.each([
+	['an identifier', () => api.companies.resolveId({ id: ' ' } as never)],
+	[
+		'a person name',
+		() =>
+			api.people.search({
+				country: 'US',
+				page_size: '1',
+				first_name: ' ',
+			} as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json(
+				{
+					description: 'Invalid value: "" (empty) - add a value, then retry.',
+				},
+				{ status: 400 },
+			),
+		);
+		await expect(call()).rejects.toMatchObject({
+			message:
+				'Enrich Layer HTTP 400: Invalid value: "" (empty) - add a value, then retry.',
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
