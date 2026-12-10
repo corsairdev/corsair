@@ -39,14 +39,16 @@ pnpm add @corsair-dev/vlmrun
 | `feedback.submit` | `vlmrun.api.feedback.submit` | `write` | Submit feedback for a request, execution, or chat by its ID. |
 | `files.createUploadUrl` | `vlmrun.api.files.createUploadUrl` | `destructive` | Generate a presigned URL for file upload. |
 | `files.delete` | `vlmrun.api.files.delete` | `destructive` | Delete a file by ID. Only available for Pro and Enterprise users. |
-| `files.findByHash` | `vlmrun.api.files.findByHash` | `read` | Look up file metadata by its hash. |
-| `files.get` | `vlmrun.api.files.get` | `read` | Get file metadata by ID with public URL generation disabled. |
+| `files.download` | `vlmrun.api.files.download` | `read` | Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB. |
+| `files.findByHash` | `vlmrun.api.files.findByHash` | `read` | Look up file metadata by its hash. Use its file ID with files.download to retrieve bytes. |
+| `files.get` | `vlmrun.api.files.get` | `read` | Get file metadata by ID. Use files.download to retrieve its bytes. |
 | `files.list` | `vlmrun.api.files.list` | `read` | List the account’s uploaded files using skip and limit. The response omits signed links. |
 | `files.upload` | `vlmrun.api.files.upload` | `destructive` | Upload a file. The request uses your VLM Run organization key. |
 | `files.verifyUpload` | `vlmrun.api.files.verifyUpload` | `read` | Verify an upload and read the file metadata. The response omits the signed link. |
 | `gatewayChat.create` | `vlmrun.api.gatewayChat.create` | `destructive` | Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap. |
 | `gatewayCompletions.get` | `vlmrun.api.gatewayCompletions.get` | `read` | Read usage and cost details for a completion served by the Gateway. |
-| `gatewayFiles.get` | `vlmrun.api.gatewayFiles.get` | `read` | Get metadata for a Gateway file by ID. The response omits the signed link. |
+| `gatewayFiles.download` | `vlmrun.api.gatewayFiles.download` | `read` | Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB. |
+| `gatewayFiles.get` | `vlmrun.api.gatewayFiles.get` | `read` | Get metadata for a Gateway file by ID. Use gatewayFiles.download to retrieve its bytes. |
 | `gatewayFiles.upload` | `vlmrun.api.gatewayFiles.upload` | `destructive` | Upload a file to use as a model input in a new Gateway request. |
 | `gatewayModels.get` | `vlmrun.api.gatewayModels.get` | `read` | Retrieve capabilities and configuration for a Gateway model ID. |
 | `gatewayModels.list` | `vlmrun.api.gatewayModels.list` | `read` | List the model IDs and capabilities available on the VLM Run Gateway. |

@@ -1,7 +1,7 @@
 ---
 title: "VLM Run API: Files"
 sidebarTitle: "Files"
-description: "VLM Run API reference for Files: 7 `vlmrun.api.*` operations with input and output types."
+description: "VLM Run API reference for Files: 8 `vlmrun.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -81,11 +81,47 @@ await corsair.vlmrun.api.files.delete({ file_id: 'file_abc123' });
 
 ---
 
+## download
+
+`files.download`
+
+Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.files.download({ file_id: 'file_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## findByHash
 
 `files.findByHash`
 
-Look up file metadata by its hash.
+Look up file metadata by its hash. Use its file ID with files.download to retrieve bytes.
 
 **Risk:** `read`
 
@@ -120,7 +156,7 @@ await corsair.vlmrun.api.files.findByHash({ file_hash: 'd41d8cd98f00b204e9800998
 
 `files.get`
 
-Get file metadata by ID with public URL generation disabled.
+Get file metadata by ID. Use files.download to retrieve its bytes.
 
 **Risk:** `read`
 

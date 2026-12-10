@@ -2,6 +2,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import { verifyHmacSignatureWithPrefix } from 'corsair/http';
@@ -42,6 +43,15 @@ function verified(request: WebhookRequest, key: string | undefined) {
 
 function match<E extends Event>(event: E, request: RawWebhookRequest) {
 	return schema(event).safeParse(readBodyRecord(request)).success;
+}
+
+export function matchVlmRunTenant(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const id = request.query?.corsair_webhook_id;
+	return typeof id === 'string' && id.length > 0
+		? { linkType: 'webhook_route_id', externalId: id }
+		: null;
 }
 
 export function matchVlmRunWebhook(request: RawWebhookRequest) {

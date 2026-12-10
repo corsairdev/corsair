@@ -1,6 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import {
+	downloadPublicFile,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import type { VlmRunRequest } from '../client';
 import { makeVlmRunRequest, VLMRUN_UPLOAD_MAX_BYTES } from '../client';
 import type { VlmRunContext } from '../index';
@@ -25,6 +29,8 @@ export type VlmRunOperationEndpoint<Id extends VlmRunOperationId> =
 		VlmRunOperationInputs[Id],
 		VlmRunOperationOutputs[Id]
 	>;
+
+const MAX_FILE_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 
 type Issue = {
 	path: readonly PropertyKey[];
@@ -328,7 +334,9 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> =
-			id === 'files.get' ? { generate_public_url: false } : {};
+			id === 'files.get' || id === 'files.download'
+				? { generate_public_url: id === 'files.download' }
+				: {};
 		const headers: Record<string, string> = {};
 		for (const field of fields) {
 			if (field.in === 'body') continue;
@@ -376,7 +384,34 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		}
 
 		let response: unknown;
-		if (operation.response === 'file') {
+		if (id === 'files.download' || id === 'gatewayFiles.download') {
+			const metadata = await makeVlmRunRequest(ctx, request);
+			const field = id === 'files.download' ? 'public_url' : 'url';
+			const url =
+				metadata && typeof metadata === 'object'
+					? (metadata as Record<string, unknown>)[field]
+					: undefined;
+			if (typeof url !== 'string' || !url.startsWith('https://')) {
+				throw new Error(
+					'VLM Run did not return a signed HTTPS URL for this file',
+				);
+			}
+			const file = await downloadPublicFile(url, {
+				maxBytes: MAX_FILE_DOWNLOAD_BYTES,
+			}).catch((error: unknown) => {
+				const message =
+					error instanceof Error
+						? error.message
+						: 'Could not download the file';
+				throw new Error(
+					message.replace(/https?:\/\/[^\s"'<>]+/g, '[REDACTED]'),
+				);
+			});
+			response = toFileOutput(file.bytes, file.contentType, {
+				filename: file.filename,
+				maxBytes: MAX_FILE_DOWNLOAD_BYTES,
+			});
+		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeVlmRunRequest(ctx, request);
 			if (!isBinaryResponse(binary)) throw new Error('VlmRun returned no file');

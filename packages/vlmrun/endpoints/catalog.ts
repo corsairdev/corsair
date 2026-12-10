@@ -62,6 +62,7 @@ export const vlmrunEndpointsNested = {
 		createUploadUrl: op('files.createUploadUrl'),
 		delete: op('files.delete'),
 		findByHash: op('files.findByHash'),
+		download: op('files.download'),
 		get: op('files.get'),
 		list: op('files.list'),
 		upload: op('files.upload'),
@@ -74,6 +75,7 @@ export const vlmrunEndpointsNested = {
 		get: op('gatewayCompletions.get'),
 	},
 	gatewayFiles: {
+		download: op('gatewayFiles.download'),
 		get: op('gatewayFiles.get'),
 		upload: op('gatewayFiles.upload'),
 	},
@@ -143,12 +145,14 @@ export const vlmrunEndpointSchemas = {
 	'files.createUploadUrl': vlmrunSchemaEntry('files.createUploadUrl'),
 	'files.delete': vlmrunSchemaEntry('files.delete'),
 	'files.findByHash': vlmrunSchemaEntry('files.findByHash'),
+	'files.download': vlmrunSchemaEntry('files.download'),
 	'files.get': vlmrunSchemaEntry('files.get'),
 	'files.list': vlmrunSchemaEntry('files.list'),
 	'files.upload': vlmrunSchemaEntry('files.upload'),
 	'files.verifyUpload': vlmrunSchemaEntry('files.verifyUpload'),
 	'gatewayChat.create': vlmrunSchemaEntry('gatewayChat.create'),
 	'gatewayCompletions.get': vlmrunSchemaEntry('gatewayCompletions.get'),
+	'gatewayFiles.download': vlmrunSchemaEntry('gatewayFiles.download'),
 	'gatewayFiles.get': vlmrunSchemaEntry('gatewayFiles.get'),
 	'gatewayFiles.upload': vlmrunSchemaEntry('gatewayFiles.upload'),
 	'gatewayModels.get': vlmrunSchemaEntry('gatewayModels.get'),
@@ -300,11 +304,18 @@ export const vlmrunEndpointMeta = {
 	},
 	'files.findByHash': {
 		riskLevel: 'read',
-		description: 'Look up file metadata by its hash.',
+		description:
+			'Look up file metadata by its hash. Use its file ID with files.download to retrieve bytes.',
+	},
+	'files.download': {
+		riskLevel: 'read',
+		description:
+			'Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB.',
 	},
 	'files.get': {
 		riskLevel: 'read',
-		description: 'Get file metadata by ID with public URL generation disabled.',
+		description:
+			'Get file metadata by ID. Use files.download to retrieve its bytes.',
 	},
 	'files.list': {
 		riskLevel: 'read',
@@ -331,10 +342,15 @@ export const vlmrunEndpointMeta = {
 		description:
 			'Read usage and cost details for a completion served by the Gateway.',
 	},
+	'gatewayFiles.download': {
+		riskLevel: 'read',
+		description:
+			'Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB.',
+	},
 	'gatewayFiles.get': {
 		riskLevel: 'read',
 		description:
-			'Get metadata for a Gateway file by ID. The response omits the signed link.',
+			'Get metadata for a Gateway file by ID. Use gatewayFiles.download to retrieve its bytes.',
 	},
 	'gatewayFiles.upload': {
 		riskLevel: 'destructive',

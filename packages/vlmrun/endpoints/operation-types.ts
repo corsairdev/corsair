@@ -43,12 +43,14 @@ export const VLMRUN_OPERATION_IDS = [
 	'files.createUploadUrl',
 	'files.delete',
 	'files.findByHash',
+	'files.download',
 	'files.get',
 	'files.list',
 	'files.upload',
 	'files.verifyUpload',
 	'gatewayChat.create',
 	'gatewayCompletions.get',
+	'gatewayFiles.download',
 	'gatewayFiles.get',
 	'gatewayFiles.upload',
 	'gatewayModels.get',
@@ -1502,6 +1504,7 @@ export type VlmRunOperationInputs = {
 	'files.findByHash': {
 		file_hash: string;
 	};
+	'files.download': { file_id: string };
 	'files.get': {
 		file_id: string;
 	};
@@ -1574,6 +1577,7 @@ export type VlmRunOperationInputs = {
 	'gatewayCompletions.get': {
 		completion_id: string;
 	};
+	'gatewayFiles.download': { file_id: string };
 	'gatewayFiles.get': {
 		file_id: string;
 	};
@@ -1804,12 +1808,14 @@ export type VlmRunOperationOutputs = {
 	'files.createUploadUrl': VlmRunPresignedUrlResponse;
 	'files.delete': VlmRunStoreFileResponse;
 	'files.findByHash': Omit<VlmRunStoreFileResponse, 'public_url'>;
+	'files.download': FileOutput;
 	'files.get': Omit<VlmRunStoreFileResponse, 'public_url'>;
 	'files.list': Array<Omit<VlmRunStoreFileResponse, 'public_url'>>;
 	'files.upload': VlmRunStoreFileResponse;
 	'files.verifyUpload': Omit<VlmRunStoreFileResponse, 'public_url'>;
 	'gatewayChat.create': VlmRunGatewayChatCompletionResponse;
 	'gatewayCompletions.get': VlmRunGatewayCompletionInfo;
+	'gatewayFiles.download': FileOutput;
 	'gatewayFiles.get': Omit<VlmRunGatewayFileObject, 'url'>;
 	'gatewayFiles.upload': VlmRunGatewayFileObject;
 	'gatewayModels.get': VlmRunGatewayModelDetail;

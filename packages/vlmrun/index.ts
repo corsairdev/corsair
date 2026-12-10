@@ -24,6 +24,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { VlmRunSchema } from './schema';
 import {
+	matchVlmRunTenant,
 	matchVlmRunWebhook,
 	protectVlmRunHooks,
 	vlmrunWebhookSchemas,
@@ -48,7 +49,7 @@ export type VlmRunPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const vlmrunAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_route_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type VlmRunContext = CorsairPluginContext<
@@ -119,6 +120,7 @@ export function vlmrun<const T extends VlmRunPluginOptions>(
 		endpointMeta: vlmrunEndpointMeta,
 		endpointSchemas: vlmrunEndpointSchemas,
 		pluginWebhookMatcher: matchVlmRunWebhook,
+		pluginTenantWebhookMatcher: matchVlmRunTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

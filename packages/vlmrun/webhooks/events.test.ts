@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
-import { processWebhook } from 'corsair';
+import { processWebhook, setupCorsair } from 'corsair';
 import { createCorsair } from 'corsair/core';
-import type { VlmRunKeyBuilderContext, VlmRunPluginOptions } from '../index';
+import { createTestDatabase } from 'corsair/tests';
 import { vlmrun } from '../index';
 
 const secret = 'vlmrun-signing-test';
@@ -67,47 +67,40 @@ it('uses the named tenant signing secret instead of the default option', async (
 	).toBe('named-tenant-test-secret');
 });
 
-it('resolves a different signing secret for each named tenant', async () => {
-	const plugin = vlmrun<VlmRunPluginOptions>({ webhookSecret: secret });
-	const instance = createCorsair({
-		multiTenancy: true,
-		plugins: [
-			{
-				...plugin,
-				keyBuilder: (
-					ctx: VlmRunKeyBuilderContext,
-					source: 'endpoint' | 'webhook',
-				) =>
-					plugin.keyBuilder!(
-						{
-							...ctx,
-							keys: {
-								...ctx.keys!,
-								get_webhook_signature: async () => `named-${ctx.tenantId}`,
-							},
-						},
-						source,
-					),
-			},
-		],
-	});
-	const body = JSON.stringify(completions[0]);
-	const headers = (tenant: string) => ({
-		'X-VLMRun-Signature': `sha256=${createHmac('sha256', `named-${tenant}`).update(body).digest('hex')}`,
-	});
-	expect(
-		await processWebhook(instance, headers('a'), body, { tenantId: 'a' }),
-	).toMatchObject({
-		response: { success: true },
-	});
-	expect(
-		await processWebhook(instance, headers('b'), body, { tenantId: 'b' }),
-	).toMatchObject({
-		response: { success: true },
-	});
-	expect(
-		await processWebhook(instance, headers('a'), body, { tenantId: 'b' }),
-	).toMatchObject({
-		response: { success: false, statusCode: 401 },
-	});
+it('routes signed deliveries to two accounts using their stored keys', async () => {
+	const database = createTestDatabase();
+	try {
+		const instance = createCorsair({
+			plugins: [vlmrun()],
+			database: database.db,
+			kek: 'webhook-integration-test-kek-with-32-bytes',
+			multiTenancy: true,
+		});
+		for (const tenant of ['a', 'b']) {
+			await setupCorsair(instance, { tenantId: tenant, silent: true });
+			const keys = instance.withTenant(tenant).vlmrun.keys;
+			await keys.set_webhook_route_id(`route-${tenant}`);
+			await keys.set_webhook_signature(`named-${tenant}`);
+		}
+
+		const body = JSON.stringify(completions[0]);
+		const headers = (tenant: string) => ({
+			'X-VLMRun-Signature': `sha256=${createHmac('sha256', `named-${tenant}`).update(body).digest('hex')}`,
+		});
+		const deliver = (route: string, tenant: string) =>
+			processWebhook(instance, headers(tenant), body, {
+				corsair_webhook_id: `route-${route}`,
+			});
+		for (const delivery of [() => deliver('a', 'a'), () => deliver('b', 'b')]) {
+			expect(await delivery()).toMatchObject({
+				plugin: 'vlmrun',
+				response: { success: true },
+			});
+		}
+		expect(await deliver('b', 'a')).toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+	} finally {
+		database.cleanup();
+	}
 });

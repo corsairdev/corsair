@@ -37,7 +37,9 @@ describe('vlmrun plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: { account: ['webhook_route_id'] },
+		});
 	});
 
 	it('prefers the key from options', async () => {
