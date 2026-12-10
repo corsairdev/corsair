@@ -572,7 +572,7 @@ describe('request objects the reference writes in prose (review 5 #2, #4, #5)', 
 describe('webhook subscription URLs name the tenant (review 5 #6)', () => {
 	const create = createSalesloftOperation('webhookSubscriptions.create');
 	const input = {
-		callback_url: 'https://api.corsair.dev/webhooks',
+		callback_url: 'https://mycompany.com/api/person_called_handler',
 		event_type: 'person_created',
 	} as const;
 
@@ -581,7 +581,8 @@ describe('webhook subscription URLs name the tenant (review 5 #6)', () => {
 		await create(context({ tenantId: 'acme' }), input);
 		expect(sentBody()).toEqual({
 			...input,
-			callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+			callback_url:
+				'https://mycompany.com/api/person_called_handler?tenantId=acme',
 			callback_token: WEBHOOK_SECRET,
 		});
 	});
@@ -591,13 +592,15 @@ describe('webhook subscription URLs name the tenant (review 5 #6)', () => {
 		await create(context(), input);
 		await create(context({ tenantId: 'acme' }), {
 			...input,
-			callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+			callback_url:
+				'https://mycompany.com/api/person_called_handler?tenantId=acme',
 		});
 		expect([sentBody(0), sentBody(1)]).toEqual([
 			{ ...input, callback_token: WEBHOOK_SECRET },
 			{
 				...input,
-				callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+				callback_url:
+					'https://mycompany.com/api/person_called_handler?tenantId=acme',
 				callback_token: WEBHOOK_SECRET,
 			},
 		]);
@@ -609,7 +612,8 @@ describe('webhook subscription URLs name the tenant (review 5 #6)', () => {
 			await expect(
 				create(context({ tenantId }), {
 					...input,
-					callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+					callback_url:
+						'https://mycompany.com/api/person_called_handler?tenantId=acme',
 				}),
 			).rejects.toThrow('callback_url names tenant "acme"');
 		}

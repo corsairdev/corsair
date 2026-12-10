@@ -283,7 +283,8 @@ describe('what the rebuilt error keeps of the request', () => {
 					method: 'POST',
 					url: '/webhook_subscriptions',
 					body: {
-						callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+						callback_url:
+							'https://mycompany.com/api/person_called_handler?tenantId=acme',
 						event_type: 'person_created',
 						callback_token: 'wh5',
 					},
