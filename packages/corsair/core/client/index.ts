@@ -308,6 +308,9 @@ function createAccountIdResolver(
 	account?: { ref?: string; kek: string },
 ): () => Promise<string> {
 	let cachedAccountId: string | null = null;
+	// The full identity a bound name first resolved to; a short name or label
+	// can fit another login after a reconnect, so later calls check this.
+	let boundRef: string | undefined;
 
 	return async () => {
 		if (!database) {
@@ -328,7 +331,7 @@ function createAccountIdResolver(
 			if (
 				live &&
 				account?.ref &&
-				(await answersTo(live, account.ref, account.kek))
+				(await answersTo(live, boundRef ?? account.ref, account.kek))
 			) {
 				return cachedAccountId;
 			}
@@ -338,16 +341,19 @@ function createAccountIdResolver(
 			throw new Error('Selecting an account requires a kek');
 		}
 
-		const { accountId } = await resolveIntegrationAccountIds({
+		const { accountId, accountRef } = await resolveIntegrationAccountIds({
 			database,
 			integrationName,
 			tenantId,
 			ensureProvisioned,
-			account,
+			account: account?.ref
+				? { ...account, ref: boundRef ?? account.ref }
+				: account,
 		});
 
 		// An unbound scope re-resolves each call so a later second account is seen.
 		if (account && !account.ref) return accountId;
+		if (account?.ref && !boundRef) boundRef = accountRef ?? account.ref;
 		cachedAccountId = accountId;
 		return cachedAccountId;
 	};

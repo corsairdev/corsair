@@ -321,6 +321,9 @@ export function createAccountKeyManager<T extends AuthTypes>(
 
 	// Once a ref resolves its row id is pinned; the row is still re-read each call.
 	let pinnedAccountId: string | undefined;
+	// The full identity the scope's name first resolved to. A short name or a
+	// label can fit another login after a reconnect, so later calls check this.
+	let pinnedRef: string | undefined;
 
 	const getIntegration = async () => {
 		if (cachedIntegration) return cachedIntegration;
@@ -380,20 +383,25 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						.executeTakeFirst();
 					if (
 						!account ||
-						(scope.ref && !(await answersTo(account, scope.ref, kek)))
+						(scope.ref &&
+							!(await answersTo(account, pinnedRef ?? scope.ref, kek)))
 					) {
 						account = undefined;
 						pinnedAccountId = undefined;
 					}
 				}
 				if (!account) {
+					// Once bound, by the identity it bound to: never a replacement that only shares the name.
 					account = await resolveAccount({
 						db: database.db,
 						kek,
 						...where,
-						ref: scope.ref,
+						ref: pinnedRef ?? scope.ref,
 					});
-					if (account && scope.ref) pinnedAccountId = account.id;
+					if (account && scope.ref) {
+						pinnedAccountId = account.id;
+						pinnedRef ??= (account as { ref?: string }).ref ?? scope.ref;
+					}
 				}
 			}
 
