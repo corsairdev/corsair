@@ -472,7 +472,12 @@ function buildInputSchema(operation: AviatoOperationDefinition): z.ZodType {
 					.array(item, { error: 'Aviato DSL sort must be an array' })
 					.optional(),
 			},
-			{ error: 'Aviato DSL must be an object' },
+			{
+				error: (issue) =>
+					issue.code === 'invalid_type'
+						? 'Aviato DSL must be an object'
+						: undefined,
+			},
 		)
 		.superRefine((dsl, ctx) => {
 			if (!validateFilterGroups(dsl.filters)) {

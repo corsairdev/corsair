@@ -1,6 +1,7 @@
 module.exports = {
 	preset: 'ts-jest',
 	testEnvironment: 'node',
+	setupFilesAfterEnv: ['<rootDir>/jest-offline.cjs'],
 	roots: ['<rootDir>'],
 	testMatch: [
 		'**/*.test.ts',

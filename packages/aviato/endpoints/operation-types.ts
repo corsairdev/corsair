@@ -2211,8 +2211,45 @@ export type AviatoOperationInputs = {
 		require?: Array<string>;
 	};
 	'people.getAdEmailHashes': {
-		/** Comma-separated platforms to return hashes for, or `all` (the default). Values: `google`, `meta`, `linkedin`, `x`, `reddit`, `microsoft`, `vibe`, `tiktok`, `snapchat`, `pinterest`, `amazon`, `nextdoor`, `criteo`, `taboola`, `liveramp`, `yahoo`, `spotify`, `viant`, `mntn`, `zeta`, `adobe`,… */
-		platforms?: string;
+		/** Ad platforms to include. Omit to request all platforms. */
+		platforms?: Array<
+			| 'all'
+			| 'google'
+			| 'meta'
+			| 'linkedin'
+			| 'x'
+			| 'reddit'
+			| 'microsoft'
+			| 'vibe'
+			| 'tiktok'
+			| 'snapchat'
+			| 'pinterest'
+			| 'amazon'
+			| 'nextdoor'
+			| 'criteo'
+			| 'taboola'
+			| 'liveramp'
+			| 'yahoo'
+			| 'spotify'
+			| 'viant'
+			| 'mntn'
+			| 'zeta'
+			| 'adobe'
+			| 'roku'
+			| 'quora'
+			| 'adroll'
+			| 'stackadapt'
+			| 'uid2'
+			| 'facebook'
+			| 'instagram'
+			| 'twitter'
+			| 'bing'
+			| 'liveintent'
+			| 'rollworks'
+			| 'nextroll'
+			| 'ttd'
+			| 'thetradedesk'
+		>;
 		id?: string;
 		linkedinID?: string;
 		/** LinkedIn entity ID */

@@ -198,7 +198,7 @@ it(
 	process.env.CI ? 10_000 : 5_000,
 );
 
-it('preserves the HTTP error without forwarding free-form provider data', async () => {
+it('keeps vendor error reasons while masking the key and echo', async () => {
 	fetchMock.mockImplementationOnce(
 		wire(
 			'GET',
@@ -216,7 +216,10 @@ it('preserves the HTTP error without forwarding free-form provider data', async 
 		.catch((failure: unknown) => failure);
 	expect(error).toMatchObject({
 		status: 400,
-		body: { message: 'Invalid request' },
+		body: {
+			message:
+				'website [REDACTED] was rejected for [REDACTED], account owner Jane Doe',
+		},
 	});
 });
 
@@ -235,4 +238,62 @@ it('prefers the scoped tenant key and uses the factory key only for the default 
 			'endpoint',
 		),
 	).rejects.toThrow();
+});
+
+it('keeps enum values in a provider validation reason and joins platforms with commas', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/person/ad-email-hashes?platforms=google%2Cmeta&id=personID',
+			{ message: 'google, meta and reddit are allowed for personID' },
+			undefined,
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.people.getAdEmailHashes({
+			id: 'personID',
+			platforms: ['google', 'meta'],
+		}),
+	).rejects.toThrow('google, meta and reddit are allowed for [REDACTED]');
+});
+
+it('omits credentials from an export link', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/exports/exportID/download-url?chunk=chunk&expiry=10',
+			'https://download.example.com/export.csv?X-Amz-Signature=fake-signature',
+		),
+	);
+	await expect(
+		api.exports.getChunkLink({
+			exportID: 'exportID',
+			chunk: 'chunk',
+			expiry: 10,
+		}),
+	).resolves.toBe('https://download.example.com/export.csv');
+});
+
+it('retries the documented 503 for search admission', async () => {
+	const path = '/person/simple/search?page=1&perPage=1';
+	const data = responseExample('people.searchSimple');
+	fetchMock
+		.mockImplementationOnce(
+			wire(
+				'GET',
+				path,
+				{
+					message:
+						'Search admission or invocation is temporarily unavailable. Retry later.',
+				},
+				undefined,
+				{ status: 503, headers: { 'Retry-After': '0' } },
+			),
+		)
+		.mockImplementationOnce(wire('GET', path, data));
+	await expect(
+		api.people.searchSimple({ page: 1, perPage: 1 }),
+	).resolves.toEqual(data);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });

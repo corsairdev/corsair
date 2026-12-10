@@ -12,7 +12,7 @@ Part of the [Aviato API reference](/plugins/aviato/api), which lists every opera
 
 `people.enrich`
 
-Get enriched details on a person. Preview is free. A lookup that fails the require test returns 404 without charging a credit.
+Get enriched details on a person. Aviato charges for full lookups that return data and does not publish a unit rate. Preview is free. A lookup that fails the require test returns 404 without charging a credit.
 
 **Risk:** `read`
 
@@ -897,7 +897,7 @@ await corsair.aviato.api.people.enrichBulk({
 
 Get a person's personal email addresses hashed for ad-platform audience matching (customer lists, matched audiences, conversion APIs). Returns the same emails as `/person/email-hash`. Each platform expects emails normalized in its own way before hashing, and a hash of a differently normalized address can never match, so this endpoint normalizes each email the way each requested platform specifies and returns the hashes in the encoding that platform expects, ready to upload as-is. Hashes that come out identical after normalization are returned once. One charge per lookup that returns at least one hash, however many platforms are requested.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.aviato.api.people.getAdEmailHashes({ id: 'personID' });
@@ -907,7 +907,7 @@ await corsair.aviato.api.people.getAdEmailHashes({ id: 'personID' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `platforms` | `string` | No | Comma-separated platforms to return hashes for, or `all` (the default). Values: `google`, `meta`, `linkedin`, `x`, `reddit`, `microsoft`, `vibe`, `tiktok`, `snapchat`, `pinterest`, `amazon`, `nextdoor`, `criteo`, `taboola`, `liveramp`, `yahoo`, `spotify`, `viant`, `mntn`, `zeta`, `adobe`, `roku`, `quora`, `adroll`, `stackadapt`, `uid2`. Aliases: `facebook` and `instagram` for `meta`, `twitter` for `x`, `bing` for `microsoft`, `liveintent` for `zeta`, `rollworks` and `nextroll` for `adroll`, `ttd` and `thetradedesk` for `uid2`. |
+| `platforms` | `(all \| google \| meta \| linkedin \| x \| reddit \| microsoft \| vibe \| tiktok \| snapchat \| pinterest \| amazon \| nextdoor \| criteo \| taboola \| liveramp \| yahoo \| spotify \| viant \| mntn \| zeta \| adobe \| roku \| quora \| adroll \| stackadapt \| uid2 \| facebook \| instagram \| twitter \| bing \| liveintent \| rollworks \| nextroll \| ttd \| thetradedesk)[]` | No | Ad platforms to include. Omit to request all platforms. |
 | `id` | `string` | No | — |
 | `linkedinID` | `string` | No | — |
 | `linkedinEntityId` | `string` | No | LinkedIn entity ID |
@@ -971,7 +971,7 @@ await corsair.aviato.api.people.getAdEmailHashes({ id: 'personID' });
 
 `people.getContactInfo`
 
-Pull a person's contact info.
+Pull a person's contact info. Aviato charges only for lookups that return data. The unit rate is unpublished.
 
 **Risk:** `read`
 
@@ -1090,7 +1090,7 @@ await corsair.aviato.api.people.getContactInfoBulk({
 
 `people.getEmail`
 
-Get a person's email addresses.
+Get a person's email addresses. Aviato charges only for lookups that return data. The unit rate is unpublished.
 
 **Risk:** `read`
 
@@ -1145,7 +1145,7 @@ await corsair.aviato.api.people.getEmail({ id: 'personID' });
 
 Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.aviato.api.people.getEmailHash({ id: 'personID' });
@@ -1182,7 +1182,7 @@ await corsair.aviato.api.people.getEmailHash({ id: 'personID' });
 
 `people.getPhone`
 
-Get a person's phone numbers.
+Get a person's phone numbers. Aviato charges only for lookups that return data. The unit rate is unpublished.
 
 **Risk:** `read`
 
@@ -1942,7 +1942,7 @@ await corsair.aviato.api.people.listVestings({ id: 'personID', page: 1, perPage:
 
 `people.search`
 
-Search for people using the Aviato DSL. See the [DSL documentation](https://docs.data.aviato.co/aviato-dsl/aviato-dsl-v-1). There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000.
+Search for people using the Aviato DSL. See the [DSL documentation](https://docs.data.aviato.co/aviato-dsl/aviato-dsl-v-1). There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000. Searches can consume credits. Aviato does not publish a unit rate.
 
 **Risk:** `read`
 

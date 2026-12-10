@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { aviato } from './index';
 
-const testKey = process.env.AVIATO_API_KEY;
+const testKey =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.AVIATO_API_KEY
+		: undefined;
 if (!testKey)
 	process.stderr.write('Skipping Aviato live test: AVIATO_API_KEY is unset\n');
 (testKey ? it : it.skip)('reads the live team credit balance', async () => {

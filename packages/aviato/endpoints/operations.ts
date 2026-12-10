@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { sendAviato } from '../client';
 import type { AviatoContext } from '../index';
+import { errorEchoInput } from './error-echo-input';
 import {
 	aviatoInputFields,
 	aviatoOperationFor,
@@ -48,6 +49,41 @@ function hasLookup(values: Record<string, unknown>): boolean {
 	);
 }
 
+type InputIssue = {
+	code: string;
+	path: readonly PropertyKey[];
+	message: string;
+	keys?: readonly string[];
+};
+
+function describeInputIssues(
+	id: string,
+	issues: readonly InputIssue[],
+): string {
+	return issues
+		.slice(0, 3)
+		.map((issue) => {
+			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+							issue.path.length === 0
+								? `; this operation takes ${
+										aviatoInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message.length > 400
+						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+						: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
 export function createAviatoOperation<Id extends AviatoOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -59,14 +95,8 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 		const operation = aviatoOperationFor(id);
 		const parsed = getAviatoInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
-			const issue = parsed.error.issues[0];
-			const field = maskedIssuePath(id, issue?.path ?? [], 'input');
-			const dslMessage =
-				issue?.path[0] === 'dsl' && issue.code === 'custom'
-					? `: ${issue.message}`
-					: '';
 			throw new Error(
-				`Invalid Aviato input for ${id}${field ? ` at ${field}` : ''}${dslMessage}`,
+				`Invalid Aviato input for ${id}: ${describeInputIssues(id, parsed.error.issues)}`,
 			);
 		}
 		const values = parsed.data;
@@ -99,12 +129,18 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 					`{${field.wire}}`,
 					encodeURIComponent(String(value)),
 				);
+			if (field.name === 'platforms' && Array.isArray(value)) {
+				query.append(field.wire, value.join(','));
+				continue;
+			}
 			if (field.in === 'query') {
 				for (const item of Array.isArray(value) ? value : [value])
 					query.append(field.wire, String(item));
 			}
 			if (field.in === 'body') body[field.wire] = value;
 		}
+		if (id === 'people.getAdEmailHashes' && !query.has('platforms'))
+			query.append('platforms', 'all');
 		const output = await sendAviato(
 			ctx.key,
 			operation.method,
@@ -113,6 +149,7 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 			query,
 			operation.request === 'json' ? body : undefined,
 			searchIds.has(id),
+			errorEchoInput(values, operation.input),
 		);
 		const result = getAviatoOutputSchema(id).safeParse(output);
 		if (!result.success) {
