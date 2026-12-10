@@ -64,7 +64,10 @@ export function errorEchoInput(
 		if (typeof value !== 'object' || value === null) return value;
 		return Object.fromEntries(
 			Object.entries(value).map(([field, item]) => [
-				field,
+				field === 'name' &&
+				nodes.includes(record(sumbleDefinitions.PersonInput))
+					? 'full_name'
+					: field,
 				visit(
 					item,
 					nodes.map(

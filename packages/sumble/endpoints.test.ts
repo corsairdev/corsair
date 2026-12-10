@@ -761,3 +761,12 @@ it('preserves the nested contact-list-full reason and type', async () => {
 		'A list can hold at most 10,000 contacts (contact_list_full)',
 	);
 });
+
+it('redacts a short match name from a person enrichment error', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ detail: 'Could not resolve Li.' }, { status: 400 }),
+	);
+	await expect(
+		api.people.enrich({ people: [{ name: 'Li', company_name: 'Example' }] }),
+	).rejects.toThrow('Could not resolve [REDACTED].');
+});
