@@ -364,6 +364,27 @@ describe('error scrub (Y49, Y81, Y91)', () => {
 		);
 	});
 
+	it('keeps the database name in the documented read-mode error', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(202, {
+				errors: [
+					{
+						code: 'Neo.ClientError.Statement.AccessMode',
+						message:
+							'Writing in read access mode not allowed. Attempted write to internal graph 0 (neo4j)',
+					},
+				],
+			}),
+		);
+		const error = await createNeo4jOperation('query.read')(ctx(QUERY), {
+			database: 'neo4j',
+			statement: 'MATCH (n) RETURN n',
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'Neo4j 400: Writing in read access mode not allowed. Attempted write to internal graph 0 (neo4j) (Neo.ClientError.Statement.AccessMode)',
+		);
+	});
+
 	// Y91: indexOf('') never moves on; an empty value must not reach the scrub.
 	it('returns with an empty value under a secret-named field', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

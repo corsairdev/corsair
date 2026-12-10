@@ -96,7 +96,9 @@ export function credentialSecrets(credential: Neo4jCredential): string[] {
 		case 'query':
 			return [
 				credential.password,
-				credential.username,
+				// `neo4j` is the default user and the default database's name: Neo4j's
+				// own word, so the scrub leaves it in "internal graph 0 (neo4j)".
+				...(credential.username === 'neo4j' ? [] : [credential.username]),
 				Buffer.from(`${credential.username}:${credential.password}`).toString(
 					'base64',
 				),
