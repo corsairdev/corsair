@@ -184,7 +184,7 @@ it('sends a nullable transcription upload field as a file part', async () => {
 	const audio = {
 		base64: 'YQ==',
 		filename: 'sample.wav',
-		mimeType: 'audio/wav',
+		contentType: 'audio/wav',
 	};
 	const result = await api().transcriptions.create({
 		model: 'nvidia/parakeet-tdt-0.6b-v3',
@@ -199,6 +199,7 @@ it('sends a nullable transcription upload field as a file part', async () => {
 	const file = form.get('file');
 	expect(file).toBeInstanceOf(Blob);
 	expect((file as File).name).toBe('sample.wav');
+	expect((file as File).type).toBe('audio/wav');
 	expect(await (file as Blob).text()).toBe('a');
 });
 
@@ -404,19 +405,17 @@ it('lists artifacts from an execution with the documented pagination query', asy
 });
 
 it('redacts a gateway JSON Schema label and preserves its field path', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					error: {
-						message:
-							"Invalid schema customerLedger: missing 'customerLedger_total' in required",
-					},
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message:
+						"Invalid schema customerLedger: missing 'customerLedger_total' in required",
 				},
-				{ status: 422 },
-			),
-		);
+			},
+			{ status: 422 },
+		),
+	);
 	const client = createCorsair({
 		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
 	}).vlmrun.api;
