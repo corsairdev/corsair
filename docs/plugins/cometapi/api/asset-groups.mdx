@@ -1,0 +1,261 @@
+---
+title: "CometAPI API: Asset Groups"
+sidebarTitle: "Asset Groups"
+description: "CometAPI API reference for Asset Groups: 5 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assetGroups.create`
+
+Create a character asset group. Virtual groups become active immediately. Real-person groups begin in pending status and require liveness verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assetGroups.create({ name: 'my-character', type: 'virtual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group name. |
+| `type` | `virtual \| real` | Yes | Character type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  group_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  liveness?: {
+    platform_wrapper_url?: string | null,
+    activated?: boolean | null,
+    hint?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assetGroups.get`
+
+Read a group that belongs to the authenticated account. Pending real-person groups include a signed verification URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assetGroups.get({ id: 'ag_01jpx7vwk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CometAPI group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  group_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  liveness?: {
+    platform_wrapper_url?: string | null,
+    activated?: boolean | null,
+    hint?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVerification
+
+`assetGroups.getVerification`
+
+Read the verification status using the expires and signature values from the signed verification URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assetGroups.getVerification({ id: 'ag_01jpx7vwk8', expires: 1796832000, signature: 'asset-verification-signature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CometAPI group ID. |
+| `expires` | `number` | Yes | Unix timestamp from the signed verification URL. |
+| `signature` | `string` | Yes | Signature from the signed verification URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  activated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assetGroups.list`
+
+List groups that belong to the authenticated account. Filter by group type or status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assetGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `virtual \| real` | No | Filter by group type. |
+| `status` | `pending \| active \| expired` | No | Filter by group status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object[] \| object \| null` | No | Array of matching records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  group_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  liveness?: {
+    platform_wrapper_url?: string | null,
+    activated?: boolean | null,
+    hint?: string | null
+  } | null
+}[] | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startVerification
+
+`assetGroups.startVerification`
+
+Activate a verification session for a pending real-person group. Use the expires and signature values from the signed verification URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assetGroups.startVerification({ id: 'group_example', expires: 1893456000, signature: 'asset-verification-signature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CometAPI group ID. |
+| `expires` | `number` | Yes | Unix timestamp from the signed verification URL. |
+| `signature` | `string` | Yes | Signature from the signed verification URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_ref?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,312 @@
+---
+title: "Gusto API: Compensations"
+sidebarTitle: "Compensations"
+description: "Gusto API reference for Compensations: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`compensations.create`
+
+Compensations contain information on how much is paid out for a job. Jobs may have many compensations, but only one that is active. The current compensation is the one with the most recent `effective_date`. Prerequisites Before calling this endpoint: 1. A job must exist for the employee Webhooks - `employee_job_compensation.created`: Fires when a compensation is successfully created. Gusto scope: compensations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.compensations.create({
+	job_id: '6f1e2d3c-4b5a-4968-8776-655443322110',
+	rate: '70000.00',
+	payment_unit: 'Year',
+	flsa_status: 'Nonexempt',
+	effective_date: '2023-01-01',
+	title: 'Software Engineer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The UUID of the job |
+| `rate` | `string` | No | The dollar amount paid per payment unit. |
+| `payment_unit` | `Hour \| Week \| Month \| Year \| Paycheck` | No | The unit accompanying the compensation rate. If the employee is an owner, rate should be 'Paycheck'. |
+| `flsa_status` | `Exempt \| Salaried Nonexempt \| Nonexempt \| Owner \| Commission Only Exempt \| Commission Only Nonexempt` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `effective_date` | `string` | No | The effective date for this compensation. |
+| `title` | `string` | No | The job title for this compensation. |
+| `adjust_for_minimum_wage` | `boolean` | No | Whether the compensation should be adjusted to minimum wage during payroll calculation. |
+| `minimum_wages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="minimum_wages full type">
+
+```text
+{
+  uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the compensation in Gusto. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | The UUID of the job to which the compensation belongs. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the compensation belongs. |
+| `rate` | `string \| null` | No | The dollar amount paid per payment unit. |
+| `payment_unit` | `string \| null` | No | The unit accompanying the compensation rate. If the employee is an owner, rate should be 'Paycheck'. |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `title` | `string \| null` | No | The job title for this compensation. |
+| `effective_date` | `string \| null` | No | The effective date for this compensation. For the first compensation, this defaults to the job's hire date. |
+| `adjust_for_minimum_wage` | `boolean \| null` | No | Indicates if the compensation could be adjusted to minimum wage during payroll calculation. |
+| `minimum_wages` | `object[] \| null` | No | The minimum wages associated with the compensation. |
+
+<AccordionGroup>
+<Accordion title="minimum_wages full type">
+
+```text
+{
+  uuid?: string | null,
+  wage?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`compensations.delete`
+
+Compensations contain information on how much is paid out for a job. Jobs may have many compensations, but only one that is active. The current compensation is the one with the most recent `effective_date`. This endpoint deletes a compensation for a job that hasn't been processed on payroll. Webhooks - `employee_job_compensation.destroyed`: Fires when a compensation is successfully deleted. Gusto scope: compensations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.compensations.delete({ compensation_id: 'ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compensation_id` | `string` | Yes | The UUID of the compensation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`compensations.get`
+
+Compensations contain information on how much is paid out for a job. Jobs may have many compensations, but only one that is active. The current compensation is the one with the most recent `effective_date`. Gusto scope: compensations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.compensations.get({ compensation_id: 'ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compensation_id` | `string` | Yes | The UUID of the compensation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the compensation in Gusto. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | The UUID of the job to which the compensation belongs. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the compensation belongs. |
+| `rate` | `string \| null` | No | The dollar amount paid per payment unit. |
+| `payment_unit` | `string \| null` | No | The unit accompanying the compensation rate. If the employee is an owner, rate should be 'Paycheck'. |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `title` | `string \| null` | No | The job title for this compensation. |
+| `effective_date` | `string \| null` | No | The effective date for this compensation. For the first compensation, this defaults to the job's hire date. |
+| `adjust_for_minimum_wage` | `boolean \| null` | No | Indicates if the compensation could be adjusted to minimum wage during payroll calculation. |
+| `minimum_wages` | `object[] \| null` | No | The minimum wages associated with the compensation. |
+
+<AccordionGroup>
+<Accordion title="minimum_wages full type">
+
+```text
+{
+  uuid?: string | null,
+  wage?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`compensations.list`
+
+Compensations contain information on how much is paid out for a job. Jobs may have many compensations, but only one that is active. The current compensation is the one with the most recent `effective_date`. *Note: Currently the API does not support creating multiple compensations per job - creating a compensation with the same job_uuid as another will fail with a relevant error.* Use `flsa_status` to determine if an employee is eligible for overtime By default the API returns only the current compensation - use the `include` parameter to return all compensations. Gusto scope: compensations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.compensations.list({ job_id: '6f1e2d3c-4b5a-4968-8776-655443322110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The UUID of the job |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `include` | `all_compensations` | No | Available options: - all_compensations: Include all effective dated compensations for each job instead of only the current compensation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  job_uuid?: string | null,
+  employee_uuid?: string | null,
+  rate?: string | null,
+  payment_unit?: string | null,
+  flsa_status?: string | null,
+  title?: string | null,
+  effective_date?: string | null,
+  adjust_for_minimum_wage?: boolean | null,
+  minimum_wages?: {
+    uuid?: string | null,
+    wage?: string | null,
+    effective_date?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`compensations.update`
+
+Compensations contain information on how much is paid out for a job. Jobs may have many compensations, but only one that is active. The current compensation is the one with the most recent `effective_date`. A compensation that has been processed on payroll can't be updated; create a new compensation to change pay going forward, or update the job to change its title. Webhooks - `employee_job_compensation.updated`: Fires when a compensation is successfully updated. Gusto scope: compensations:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.compensations.update({
+	compensation_id: 'ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21',
+	version: '56d00c178bc7393b2a206ed6a86afcb4',
+	rate: '70000.00',
+	payment_unit: 'Year',
+	effective_date: '2023-01-01',
+	title: 'Software Engineer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compensation_id` | `string` | Yes | The UUID of the compensation |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `rate` | `string` | No | The dollar amount paid per payment unit. |
+| `payment_unit` | `Hour \| Week \| Month \| Year \| Paycheck` | No | The unit accompanying the compensation rate. If the employee is an owner, rate should be 'Paycheck'. |
+| `flsa_status` | `Exempt \| Salaried Nonexempt \| Nonexempt \| Owner \| Commission Only Exempt \| Commission Only Nonexempt` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `effective_date` | `string` | No | The effective date for this compensation. |
+| `title` | `string` | No | The job title for this compensation. |
+| `adjust_for_minimum_wage` | `boolean` | No | Whether the compensation should be adjusted to minimum wage during payroll calculation. |
+| `minimum_wages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="minimum_wages full type">
+
+```text
+{
+  uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the compensation in Gusto. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | The UUID of the job to which the compensation belongs. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the compensation belongs. |
+| `rate` | `string \| null` | No | The dollar amount paid per payment unit. |
+| `payment_unit` | `string \| null` | No | The unit accompanying the compensation rate. If the employee is an owner, rate should be 'Paycheck'. |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `title` | `string \| null` | No | The job title for this compensation. |
+| `effective_date` | `string \| null` | No | The effective date for this compensation. For the first compensation, this defaults to the job's hire date. |
+| `adjust_for_minimum_wage` | `boolean \| null` | No | Indicates if the compensation could be adjusted to minimum wage during payroll calculation. |
+| `minimum_wages` | `object[] \| null` | No | The minimum wages associated with the compensation. |
+
+<AccordionGroup>
+<Accordion title="minimum_wages full type">
+
+```text
+{
+  uuid?: string | null,
+  wage?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

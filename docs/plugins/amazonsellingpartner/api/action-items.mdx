@@ -1,0 +1,344 @@
+---
+title: "Amazon Selling Partner API: Action Items"
+sidebarTitle: "Action Items"
+description: "Amazon Selling Partner API reference for Action Items: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dismissActionItem
+
+`actionItems.dismissActionItem`
+
+Dismiss the specified action item. An optional reason can be provided. Body: reason.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.actionItems.dismissActionItem({
+	actionItemId: 'mejD2Swh3BmB2P8xdLSdqY88kszafsu2JibYR1d9x62RnwjB5',
+	reason: {
+		reasonTypes: ['NOT_INTERESTED'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionItemId` | `string` | Yes | The unique identifier of the action item. |
+| `reason` | `object` | No | The reason for dismissing the action item. |
+
+<AccordionGroup>
+<Accordion title="reason full type">
+
+```text
+{
+  reasonTypes: (NOT_APPLICABLE | NOT_INTERESTED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionItemId` | `string \| null` | No | The identifier of the dismissed action item. |
+| `status` | `string[] \| null` | No | The action item's status after dismissal; contains `DISMISSED`. |
+
+
+
+---
+
+## getActionItem
+
+`actionItems.getActionItem`
+
+Retrieve a single action item by ID with full detail. Query: locale, includedData.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.actionItems.getActionItem({ actionItemId: 'mejD2Swh3BmB2P8xdLSdqY88kszafsu2JibYR1d9x62RnwjB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionItemId` | `string` | Yes | The unique identifier of the action item. |
+| `locale` | `string` | No | The BCP 47 locale for localized content. Defaults to `en-US`. |
+| `includedData` | `(impacts \| resolutions \| references)[]` | No | A list of optional datasets to include in the response. When omitted, only core action item fields are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionItem` | `object \| null` | No | A specific actionable item surfaced to a selling partner. Can be a recommendation (an opportunity to pursue), an issue (a problem to fix), or a task (a mid-execution prompt requiring seller action). |
+
+<AccordionGroup>
+<Accordion title="actionItem full type">
+
+```text
+{
+  actionItemId?: string | null,
+  type?: {
+    classifications?: string[] | null,
+    definition?: {
+      typeDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null
+  } | null,
+  description?: {
+    text?: string | null,
+    locale?: string | null
+  } | null,
+  status?: string[] | null,
+  impacts?: {
+    classifications?: string[] | null,
+    definition?: {
+      impactDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    estimates?: {
+      type?: string | null,
+      value?: number | null,
+      minimum?: number | null,
+      maximum?: number | null,
+      currencyCode?: string | null,
+      definition?: {
+        estimateDefinitionId?: string | null,
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  resolutions?: {
+    type?: string | null,
+    definition?: {
+      resolutionDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    url?: string | null,
+    actionPlans?: {
+      actionPlanTemplateId?: string | null,
+      actionPlanId?: string | null,
+      url?: string | null,
+      description?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  references?: {
+    catalogs?: {
+      catalogId?: string | null,
+      marketplaceIds?: string[] | null
+    }[] | null,
+    actionPlans?: {
+      actionPlanTemplateId?: string | null,
+      actionPlanId?: string | null,
+      url?: string | null,
+      description?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    }[] | null
+  } | null,
+  lastUpdatedDate?: string | null,
+  dueDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActionItems
+
+`actionItems.listActionItems`
+
+Retrieve a paginated, filterable list of action items for the selling partner. When you specify multiple filters, only action items that match all of them are returned. When you specify multiple values for one filter, action items that match any of those values are returned. Query: statuses, classifications, typeDefinitionIds, marketplaceIds, updatedAfter, updatedBefore, includedData, sortBy, sortOrder, pageSize, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.actionItems.listActionItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `(PENDING_SELLING_PARTNER \| AUTOMATABLE \| DISMISSABLE \| SNOOZABLE \| DISMISSED \| SNOOZED \| OVERDUE \| ACTIONED \| RESOLVED)[]` | No | Filter by status (OR match). |
+| `classifications` | `(ISSUE \| RECOMMENDATION \| TASK)[]` | No | Filter by classification (OR match). |
+| `typeDefinitionIds` | `string[]` | No | Filter by action item type definition IDs. Multiple values allowed. |
+| `marketplaceIds` | `string[]` | No | Filter by marketplace IDs. |
+| `updatedAfter` | `string` | No | Retrieve items last updated at or after this time. When used with `updatedBefore`, this value must be earlier than `updatedBefore`. |
+| `updatedBefore` | `string` | No | Retrieve items last updated at or before this time. When used with `updatedAfter`, this value must be later than `updatedAfter`. |
+| `includedData` | `(impacts \| resolutions \| references \| refinements)[]` | No | A list of optional datasets to include in the response. When omitted, only core action item fields are returned. |
+| `sortBy` | `lastUpdatedDate \| recommended` | No | How to sort results. Defaults to recommended. |
+| `sortOrder` | `ASC \| DESC` | No | The sort order. Defaults to `DESC`. |
+| `pageSize` | `number` | No | Number of results per page. |
+| `pageToken` | `string` | No | A token to retrieve a specific page of results. Pass the nextToken or previousToken value from a previous response. |
+| `locale` | `string` | No | The BCP 47 locale for localized content. Defaults to `en-US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionItems` | `object[] \| null` | No | The action items matching the query, as full `ActionItem` objects. |
+| `pagination` | `object \| null` | No | Pagination details for the response. |
+| `refinements` | `object \| null` | No | Facet counts for progressive filtering across the full filtered result set. Only returned when `includedData` contains `refinements`. |
+
+<AccordionGroup>
+<Accordion title="actionItems full type">
+
+```text
+{
+  actionItemId?: string | null,
+  type?: {
+    classifications?: string[] | null,
+    definition?: {
+      typeDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null
+  } | null,
+  description?: {
+    text?: string | null,
+    locale?: string | null
+  } | null,
+  status?: string[] | null,
+  impacts?: {
+    classifications?: string[] | null,
+    definition?: {
+      impactDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    estimates?: {
+      type?: string | null,
+      value?: number | null,
+      minimum?: number | null,
+      maximum?: number | null,
+      currencyCode?: string | null,
+      definition?: {
+        estimateDefinitionId?: string | null,
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  resolutions?: {
+    type?: string | null,
+    definition?: {
+      resolutionDefinitionId?: string | null,
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    url?: string | null,
+    actionPlans?: {
+      actionPlanTemplateId?: string | null,
+      actionPlanId?: string | null,
+      url?: string | null,
+      description?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  references?: {
+    catalogs?: {
+      catalogId?: string | null,
+      marketplaceIds?: string[] | null
+    }[] | null,
+    actionPlans?: {
+      actionPlanTemplateId?: string | null,
+      actionPlanId?: string | null,
+      url?: string | null,
+      description?: {
+        text?: string | null,
+        locale?: string | null
+      } | null
+    }[] | null
+  } | null,
+  lastUpdatedDate?: string | null,
+  dueDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refinements full type">
+
+```text
+Record<string, {
+  displayName?: string | null,
+  count?: number | null,
+  value?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
