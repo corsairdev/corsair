@@ -1003,6 +1003,34 @@ describe('review 5', () => {
 		);
 	});
 
+	it('scrubs a VAT registration code at any size, found by its description (Y100)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/account/billing/data',
+					body: { regCode: 'EU', country: 'us', city: 'Redmond' },
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/account/billing/data',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: {
+						property: 'regCode',
+						message: 'EU is not a valid registration code in us',
+						code: 'InvalidFormat',
+					},
+				},
+				'Forbidden',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: regCode: [REDACTED] is not a valid registration code in us [InvalidFormat]',
+		);
+	});
+
 	it("keeps Rebrandly's support address and a plain number sent in the reason (Y97, Y98)", async () => {
 		respond([
 			403,

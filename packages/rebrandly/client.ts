@@ -642,6 +642,9 @@ const PERSONAL_NAMES = new Set([
 	'bcc',
 	'reply_to',
 	'replyTo',
+	// The billing data's `regCode`: "Tax registration code (VAT number,
+	// etc.)" (Y100: a personal identifier by its description, not its name).
+	'regCode',
 ]);
 
 /**
