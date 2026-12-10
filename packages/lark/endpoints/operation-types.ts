@@ -236,11 +236,9 @@ export const LARK_OPERATION_IDS = [
 	'exportTasks.get',
 	'externalApprovals.checkInstances',
 	'externalApprovals.create',
-	'externalApprovals.listTasks',
 	'externalApprovals.syncInstance',
 	'feedCards.update',
 	'fileSubscriptions.create',
-	'fileSubscriptions.get',
 	'fileSubscriptions.update',
 	'fileVersions.create',
 	'fileVersions.delete',
@@ -13149,20 +13147,6 @@ export type LarkOperationInputs = {
 		/** Fill in the process managers id according to the user_id_type */
 		managers?: Array<string>;
 	};
-	'externalApprovals.listTasks': {
-		/** Page size */
-		page_size?: number;
-		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
-		page_token?: string;
-		/** Approval definition codes, which are used to specify that only the data under these definitions will be obtained. */
-		approval_codes?: Array<string>;
-		/** Approval instance IDs, which are used to specify that only the data under these instances will be obtained. Up to 20 IDs are supported. */
-		instance_ids?: Array<string>;
-		/** Approver's user_ids, which are used to specify that only the data of these users will be obtained. */
-		user_ids?: Array<string>;
-		/** Approval task status, which is used to specify that data under this status will be obtained. For status values Values: `PENDING`: Approving; `APPROVED`: The approval process is over and the result is agreement; `REJECTED`: The approval process ends with a rejection; `TRANSFERRED`: Task transfer;… */
-		status?: "PENDING" | "APPROVED" | "REJECTED" | "TRANSFERRED" | "DONE";
-	};
 	'externalApprovals.syncInstance': {
 		/** Approval definition code, which creates the value returned by the approval definition to indicate which process the instance belongs to. This field affects the title of the instance in the list, which is taken from the name field of the corresponding definition. */
 		approval_code: string;
@@ -13336,18 +13320,6 @@ export type LarkOperationInputs = {
 		subscription_id?: string;
 		/** subscription type - `comment_update`: subscribe comment */
 		subscription_type: string;
-		/** Whether to subscribe */
-		is_subcribe?: boolean;
-		/** file type - `doc`: doc - `docx`: docx - `wiki`: wiki */
-		file_type: string;
-	};
-	'fileSubscriptions.get': {
-		/** file token */
-		file_token: string;
-		/** Subscription ID */
-		subscription_id: string;
-		/** subscription type - `comment_update`: subscribe comment */
-		subscription_type?: string;
 		/** Whether to subscribe */
 		is_subcribe?: boolean;
 		/** file type - `doc`: doc - `docx`: docx - `wiki`: wiki */
@@ -62732,34 +62704,6 @@ export type LarkOperationOutputs = {
 		/** Approval definition code, a unique identifier for approval generation, used when synchronizing three-way approval instances */
 		approval_code?: string | null;
 	};
-	'externalApprovals.listTasks': {
-		/** Return data */
-		data?: Array<{
-			/** Approval instance ID */
-			instance_id?: string | null;
-			/** Approval's approval_code */
-			approval_id?: string | null;
-			/** Approval ID */
-			approval_code?: string | null;
-			/** Current status of an approval instance. Values: `PENDING`: Approving; `APPROVED`: The approval process is over and the result is agreement; `REJECTED`: The approval process ends with a rejection; `CANCELED`: Approval sponsor withdraws; `DELETED`: Approval removed; `HIDDEN`: Status hide (do not… */
-			status?: string | null;
-			/** Last update time of an approval instance (in milliseconds) */
-			update_time?: string | null;
-			/** Approval tasks under an approval instance */
-			tasks?: Array<{
-				/** Approval task ID */
-				id?: string | null;
-				/** Approval task status. For status values Values: `PENDING`: Approving; `APPROVED`: The approval process is over and the result is agreement; `REJECTED`: The approval process ends with a rejection; `TRANSFERRED`: Task transfer; `DONE`: The task passes but the approver does not operate; the… */
-				status?: string | null;
-				/** Last update time of an approval task (in ms) */
-				update_time?: string | null;
-			}> | null;
-		}> | null;
-		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
-		page_token?: string | null;
-		/** Whether the response body has more parameters */
-		has_more?: boolean | null;
-	};
 	'externalApprovals.syncInstance': {
 		/** { "Code": 0, "Msg": "success", "Data": { } } */
 		data?: {
@@ -62928,19 +62872,6 @@ export type LarkOperationOutputs = {
 	};
 	'fileSubscriptions.create': {
 		/** subscription */
-		subscription?: {
-			/** subsription id */
-			subscription_id?: string | null;
-			/** subscription type - `comment_update`: subscribe comment */
-			subscription_type?: string | null;
-			/** Whether to subscribe */
-			is_subcribe?: boolean | null;
-			/** file type - `doc`: doc - `docx`: docx - `wiki`: wiki */
-			file_type?: string | null;
-		} | null;
-	};
-	'fileSubscriptions.get': {
-		/** Document Subscription Information */
 		subscription?: {
 			/** subsription id */
 			subscription_id?: string | null;

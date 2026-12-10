@@ -1,7 +1,7 @@
 ---
 title: "Lark API: External Approvals"
 sidebarTitle: "External Approvals"
-description: "Lark API reference for External Approvals: 4 `lark.api.*` operations with input and output types."
+description: "Lark API reference for External Approvals: 3 `lark.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -183,68 +183,6 @@ await corsair.lark.api.externalApprovals.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `approval_code` | `string \| null` | No | Approval definition code, a unique identifier for approval generation, used when synchronizing three-way approval instances |
-
-
-
----
-
-## listTasks
-
-`externalApprovals.listTasks`
-
-Status of third-party approval tasks. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`.
-
-**Risk:** `read`
-
-```ts
-await corsair.lark.api.externalApprovals.listTasks({
-	approval_codes: ['B7B65FFE-C2GC-452F-9F0F-9AA8352363D6'],
-	instance_ids: ['oa_159160304'],
-	user_ids: ['112321'],
-	status: 'PENDING',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page_size` | `number` | No | Page size |
-| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
-| `approval_codes` | `string[]` | No | Approval definition codes, which are used to specify that only the data under these definitions will be obtained. |
-| `instance_ids` | `string[]` | No | Approval instance IDs, which are used to specify that only the data under these instances will be obtained. Up to 20 IDs are supported. |
-| `user_ids` | `string[]` | No | Approver's user_ids, which are used to specify that only the data of these users will be obtained. |
-| `status` | `PENDING \| APPROVED \| REJECTED \| TRANSFERRED \| DONE` | No | Approval task status, which is used to specify that data under this status will be obtained. For status values Values: `PENDING`: Approving; `APPROVED`: The approval process is over and the result is agreement; `REJECTED`: The approval process ends with a rejection; `TRANSFERRED`: Task transfer; `DONE`: The task passes but the approver does not operate; the approver cannot see the task, if you want to see it, you can cc the person. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[] \| null` | No | Return data |
-| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
-| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  instance_id?: string | null,
-  approval_id?: string | null,
-  approval_code?: string | null,
-  status?: string | null,
-  update_time?: string | null,
-  tasks?: {
-    id?: string | null,
-    status?: string | null,
-    update_time?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 

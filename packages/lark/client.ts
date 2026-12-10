@@ -679,12 +679,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a cell value of 7500); in the
-		// query (page sizes) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only as an identifier or a secret (`user_id`,
+		// `verification_code`); coordinates, amounts and page sizes are not, so
+		// Lark's reason keeps "40,000" whole instead of "[REDACTED],000" (Y98).
+		if (typeof value === 'number' && (secret || idField)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -784,12 +782,27 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
+ * Lark's own help and support addresses: its open-platform and product
+ * pages (`https://open.larksuite.com/document/...`, `www.feishu.cn`) and a
+ * support mailbox. They are protected before the scrub, so a caller who sent
+ * `https://open.larksuite.com/` (a card link, as the docs examples do) can't
+ * turn a help link into "[REDACTED]document/..." (Y97). Tenant pages
+ * (`acme.larksuite.com/docx/...`) and calendar ids are not protected.
+ */
+const VENDOR_ADDRESS =
+	/https?:\/\/(?:open|www)\.(?:larksuite\.com|feishu\.cn)(?:\/[^\s"'<>)\]]*)?|(?<![\w.+-])(?:support|help|feedback)@(?:larksuite\.com|feishu\.cn|bytedance\.com)(?![\w.-])/g;
+
+/**
  * Marks every sent string and every UNSENT match on the text as it came
  * back, then replaces each run of overlapping marks once, with the label of
- * its outermost mark.
+ * its outermost mark. Marks inside Lark's own addresses are dropped first.
  */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
+	const vendorAddresses = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
@@ -819,9 +832,14 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter(
+			(mark) =>
+				!vendorAddresses.some(
+					(range) => mark.start >= range.start && mark.end <= range.end,
+				),
+		)
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;

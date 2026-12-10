@@ -12,7 +12,7 @@ import {
 import { LARK_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = larkOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 440;
+const OPERATION_COUNT = 438;
 
 describe('lark-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -124,7 +124,7 @@ describe('schemas', () => {
 				Boolean(resolved.properties)
 			);
 		});
-		expect(objects).toHaveLength(433);
+		expect(objects).toHaveLength(431);
 		const failed = objects
 			.filter(
 				(operation) =>
@@ -142,7 +142,7 @@ describe('schemas', () => {
 			examples: Record<string, unknown>;
 		};
 		const examples = Object.entries(documented.examples);
-		expect(examples).toHaveLength(388);
+		expect(examples).toHaveLength(386);
 		const failed = examples
 			.filter(([id, data]) => !getLarkOutputSchema(id).safeParse(data).success)
 			.map(([id]) => id);
@@ -426,6 +426,16 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		);
 		// Every listed name still occurs, so the list stays honest.
 		expect(Object.keys(SAFE).filter((name) => !found.has(name))).toEqual([]);
+	});
+});
+
+describe('every documented request part can be sent (Y99)', () => {
+	it('has no GET route with a request body, which fetch cannot send', () => {
+		expect(
+			larkOperations
+				.filter((o) => o.method === 'GET' && o.request !== 'none')
+				.map((o) => o.id),
+		).toEqual([]);
 	});
 });
 

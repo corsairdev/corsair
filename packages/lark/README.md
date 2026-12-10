@@ -1,6 +1,6 @@
 # @corsair-dev/lark
 
-Work with Lark messages, chats, docs, drive files, sheets, bases, wiki, calendars, contacts, approvals and tasks (440 operations).
+Work with Lark messages, chats, docs, drive files, sheets, bases, wiki, calendars, contacts, approvals and tasks (438 operations).
 
 ## Install
 
@@ -233,7 +233,6 @@ pnpm add @corsair-dev/lark
 | `exportTasks.get` | `lark.api.exportTasks.get` | `read` | get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute. |
 | `externalApprovals.checkInstances` | `lark.api.externalApprovals.checkInstances` | `read` | Verify instances. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`. |
 | `externalApprovals.create` | `lark.api.externalApprovals.create` | `destructive` | Create a third-party approval definition. Lark sends approvers' decisions to the `action_callback_url` you set. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`. |
-| `externalApprovals.listTasks` | `lark.api.externalApprovals.listTasks` | `read` | Status of third-party approval tasks. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`. |
 | `externalApprovals.syncInstance` | `lark.api.externalApprovals.syncInstance` | `destructive` | Sync instances. Approvers see and act on the synced request in Lark. By default (`update_mode` `REPLACE`) it replaces the instance: tasks and CC entries not sent this time are deleted from the Approval Center; `UPDATE` only adds and updates. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:external_instance`. |
 | `feedCards.update` | `lark.api.feedCards.update` | `destructive` | Instant reminder. It pins or unpins the chat in the users' message list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:datasync.feed_card.time_sensitive:write`. Rate limit: 1000 per minute & 50 per second. |
 | `files.copy` | `lark.api.files.copy` | `write` | Copy File. Copy a file to a different folder in the user's Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". Scopes (any one): `drive:drive`. |
@@ -253,7 +252,6 @@ pnpm add @corsair-dev/lark
 | `files.uploadPart` | `lark.api.files.uploadPart` | `write` | Multipart Upload Files (Upload). Uploads blocks of a specified file. Scopes (any one): `drive:drive`, `drive:file`. |
 | `files.uploadPrepare` | `lark.api.files.uploadPrepare` | `write` | Multipart Upload Files (Prepare). Sends an initialization request to obtain an upload transaction ID and a split policy. The current policy is to split a file into 4 MB fixed-length blocks. Scopes (any one): `drive:drive`, `drive:file`. |
 | `fileSubscriptions.create` | `lark.api.fileSubscriptions.create` | `destructive` | Create Subscription. Lark sends the document's comment events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`. |
-| `fileSubscriptions.get` | `lark.api.fileSubscriptions.get` | `read` | Get subscription status. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`. |
 | `fileSubscriptions.update` | `lark.api.fileSubscriptions.update` | `destructive` | update subscription status. Lark sends the document's comment events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`. |
 | `fileVersions.create` | `lark.api.fileVersions.create` | `write` | Create document version. Scopes (any one): `drive:drive:version`. Rate limit: 1000 per minute & 50 per second. |
 | `fileVersions.delete` | `lark.api.fileVersions.delete` | `destructive` | Delete document version. Scopes (any one): `drive:drive:version`. Rate limit: 1000 per minute & 50 per second. |

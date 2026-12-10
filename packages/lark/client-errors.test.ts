@@ -442,6 +442,64 @@ describe('scrub keeps Lark words (Y49, Y66, Y78, Y79)', () => {
 		}
 	});
 
+	it("keeps Lark's help link and support address when the docs example sent Lark's domain (Y97)", () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					...SEND,
+					body: {
+						receive_id: 'oc_234jsi43d3ssi993d43545f',
+						msg_type: 'post',
+						content:
+							'{"zh_cn":{"title":"Docs","content":[[{"tag":"a","text":"Open","href":"https://open.larksuite.com/"}]]}}',
+					},
+				},
+				{
+					code: 230001,
+					msg: 'Invalid href https://open.larksuite.com/ in oc_234jsi43d3ssi993d43545f; ask support@larksuite.com',
+					error: {
+						helps: [
+							{
+								url: 'https://open.larksuite.com/document/server-docs/im-v1/message/create',
+								description: 'message create',
+							},
+						],
+					},
+				},
+			),
+			KEY,
+			BASE,
+		);
+		expect(error.message).toBe(
+			'Lark 400: Invalid href https://open.larksuite.com/ in [REDACTED]; ask support@larksuite.com (code 230001). help: https://open.larksuite.com/document/server-docs/im-v1/message/create',
+		);
+	});
+
+	it('keeps coordinates and amounts, scrubbing a number sent as an id (Y98)', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/open-apis/calendar/v4/calendars/{calendar_id}/events',
+					body: {
+						location: { latitude: 40.7128, longitude: -74.006 },
+						budget: 40000,
+						attendee_id: 7,
+					},
+				},
+				{
+					code: 190002,
+					msg: 'latitude 40.7128, longitude -74.006 and budget 40,000 are fine; attendee 7 not found',
+				},
+			),
+			KEY,
+			BASE,
+		);
+		expect(error.message).toBe(
+			'Lark 400: latitude 40.7128, longitude -74.006 and budget 40,000 are fine; attendee [REDACTED] not found (code 190002)',
+		);
+	});
+
 	it('scrubs a number under a secret field at any size, and only there', () => {
 		const error = withoutRequestData(
 			failed(

@@ -321,7 +321,6 @@ export const larkEndpointsNested = {
 	externalApprovals: {
 		checkInstances: op('externalApprovals.checkInstances'),
 		create: op('externalApprovals.create'),
-		listTasks: op('externalApprovals.listTasks'),
 		syncInstance: op('externalApprovals.syncInstance'),
 	},
 	feedCards: {
@@ -329,7 +328,6 @@ export const larkEndpointsNested = {
 	},
 	fileSubscriptions: {
 		create: op('fileSubscriptions.create'),
-		get: op('fileSubscriptions.get'),
 		update: op('fileSubscriptions.update'),
 	},
 	fileVersions: {
@@ -873,13 +871,11 @@ export const larkEndpointSchemas = {
 		'externalApprovals.checkInstances',
 	),
 	'externalApprovals.create': larkSchemaEntry('externalApprovals.create'),
-	'externalApprovals.listTasks': larkSchemaEntry('externalApprovals.listTasks'),
 	'externalApprovals.syncInstance': larkSchemaEntry(
 		'externalApprovals.syncInstance',
 	),
 	'feedCards.update': larkSchemaEntry('feedCards.update'),
 	'fileSubscriptions.create': larkSchemaEntry('fileSubscriptions.create'),
-	'fileSubscriptions.get': larkSchemaEntry('fileSubscriptions.get'),
 	'fileSubscriptions.update': larkSchemaEntry('fileSubscriptions.update'),
 	'fileVersions.create': larkSchemaEntry('fileVersions.create'),
 	'fileVersions.delete': larkSchemaEntry('fileVersions.delete'),
@@ -2252,11 +2248,6 @@ export const larkEndpointMeta = {
 		description:
 			"Create a third-party approval definition. Lark sends approvers' decisions to the `action_callback_url` you set. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`.",
 	},
-	'externalApprovals.listTasks': {
-		riskLevel: 'read',
-		description:
-			'Status of third-party approval tasks. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`.',
-	},
 	'externalApprovals.syncInstance': {
 		riskLevel: 'destructive',
 		description:
@@ -2271,11 +2262,6 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			"Create Subscription. Lark sends the document's comment events to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`.",
-	},
-	'fileSubscriptions.get': {
-		riskLevel: 'read',
-		description:
-			'Get subscription status. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `drive:drive`, `drive:drive:readonly`.',
 	},
 	'fileSubscriptions.update': {
 		riskLevel: 'destructive',
