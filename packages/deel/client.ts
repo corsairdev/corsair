@@ -485,23 +485,172 @@ export function deelErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, down to one
- * character (a last name `Q`), so they can't take out letters or digits
- * inside other words.
+ * Strings shorter than this are matched as whole words only, so they can't
+ * take out letters or digits inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * A sent string shorter than this is left in the error unless it is a path
+ * value or sits under an identifier or secret field: `US`, `is` and `a` are
+ * words in the reason too (Y49).
+ */
+const SHORT_TEXT_BELOW = 3;
+
+/** Name segments that mark a secret or contact field wherever they appear. */
+const SECRET_SEGMENTS = new Set([
+	'password',
+	'passwd',
+	'passcode',
+	'passphrase',
+	'secret',
+	'secrets',
+	'credential',
+	'credentials',
+	'otp',
+	'pin',
+	'ssn',
+	'phone',
+	'mobile',
+	'email',
+	'signature',
+	'apikey',
+]);
+/** `key`, `token`, `code` and `number` count only after one of these (`api_key`, `otp_code`). */
+const SECRET_OWNERS = new Map<string, ReadonlySet<string>>([
+	[
+		'key',
+		new Set([
+			'api',
+			'access',
+			'private',
+			'secret',
+			'signing',
+			'session',
+			'client',
+			'license',
+			'encryption',
+			'webhook',
+			'auth',
+		]),
+	],
+	[
+		'token',
+		new Set([
+			'api',
+			'access',
+			'refresh',
+			'id',
+			'auth',
+			'bearer',
+			'session',
+			'client',
+			'reset',
+			'invite',
+			'invitation',
+			'verification',
+			'webhook',
+			'device',
+		]),
+	],
+	[
+		'code',
+		new Set([
+			'otp',
+			'verification',
+			'auth',
+			'authorization',
+			'security',
+			'access',
+			'mfa',
+			'recovery',
+			'sms',
+			'reset',
+			'confirmation',
+			'one',
+			'pin',
+			'pass',
+		]),
+	],
+	[
+		'number',
+		new Set([
+			'account',
+			'routing',
+			'card',
+			'phone',
+			'mobile',
+			'cell',
+			'fax',
+			'tax',
+			'ssn',
+			'passport',
+			'license',
+			'licence',
+			'social',
+			'identification',
+			'national',
+			'id',
+			'document',
+			'bank',
+			'iban',
+		]),
+	],
+]);
+/** Identifier fields: their values are scrubbed at any length. */
+const IDENTIFIER_SEGMENTS = new Set(['id', 'ids', 'uuid', 'uuids']);
+
+function nameSegments(name: string): string[] {
+	return name
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+}
+
+/**
+ * Whether a field name holds a secret or contact value, by whole name
+ * segments (Y78): `api_key`, `access_token`, `otp_code`, `routing_number`,
+ * `phone_number` and a bare `key` or `token` do; `max_tokens`, `page_number`,
+ * `country_code`, `keyword` and `category_key` don't.
+ */
+export function isSecretFieldName(name: string): boolean {
+	const segments = nameSegments(name);
+	if (segments.some((segment) => SECRET_SEGMENTS.has(segment))) return true;
+	const last = segments[segments.length - 1];
+	if (last === undefined) return false;
+	const owners = SECRET_OWNERS.get(last);
+	if (!owners) return false;
+	if (segments.length === 1) return last === 'key' || last === 'token';
+	return owners.has(segments[segments.length - 2] ?? '');
+}
+
+function isIdentifierFieldName(name: string): boolean {
+	const segments = nameSegments(name);
+	return IDENTIFIER_SEGMENTS.has(segments[segments.length - 1] ?? '');
+}
+
+/** Deel's own domains: its support address in a reason stays readable (Y49). */
+export const DEEL_SUPPORT_DOMAINS: readonly string[] = [
+	'deel.com',
+	'letsdeel.com',
+];
+
+function isSupportAddress(email: string): boolean {
+	const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
+	return DEEL_SUPPORT_DOMAINS.some(
+		(own) => domain === own || domain.endsWith(`.${own}`),
+	);
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Any of them can be user data (a note, a name); strings under three
+ * characters count only in path values and identifier or secret fields, and
+ * short ones are matched as whole words, so they can't take out letters or
+ * digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -515,7 +664,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			if ((secret || value.length >= SHORT_TEXT_BELOW) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			// A list sent as one joined query value (`a,b`): an error can quote
@@ -523,7 +672,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!sentBody && value.includes(',')) {
 				for (const item of value.split(',')) {
 					const part = item.trim();
-					if (part.length >= 1 && !found.has(part)) {
+					if ((secret || part.length >= SHORT_TEXT_BELOW) && !found.has(part)) {
 						found.set(part, part.length < WHOLE_WORD_BELOW);
 					}
 				}
@@ -546,9 +695,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string')
-					visit(entry, depth + 1, secret, sentBody);
+			value.forEach((entry, name) => {
+				const own =
+					secret || isSecretFieldName(name) || isIdentifierFieldName(name);
+				if (typeof entry === 'string') visit(entry, depth + 1, own, sentBody);
 				else if (typeof File !== 'undefined' && entry instanceof File) {
 					visit(entry.name, depth + 1, secret, sentBody);
 				}
@@ -558,7 +708,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || isSecretFieldName(key) || isIdentifierFieldName(key),
+					sentBody,
+				);
 			}
 		}
 	};
@@ -611,6 +766,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
+			if (pattern === EMAIL && isSupportAddress(match[0])) continue;
 			const at = match.index ?? 0;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
