@@ -337,3 +337,22 @@ it.each([
 		api.exports.downloadChunk({ exportID: 'exportID', chunk: 'chunk' }),
 	).rejects.toThrow(reason);
 });
+
+it('preserves an invalid storage redirect reason without retaining its signed URL', async () => {
+	const url =
+		'https://downloads.example.com/export.csv?X-Amz-Signature=synthetic';
+	const invalid = Object.assign(new TypeError('Invalid URL'), {
+		code: 'ERR_INVALID_URL',
+		base: url,
+	});
+	jest.mocked(downloadPublicFile).mockRejectedValueOnce(invalid);
+	fetchMock.mockResolvedValueOnce(Response.json(url));
+	const error = await api.exports
+		.downloadChunk({ exportID: 'exportID', chunk: 'chunk' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		message: 'Aviato storage returned an invalid redirect URL.',
+	});
+	expect(error).not.toHaveProperty('base');
+	expect(error).not.toHaveProperty('cause');
+});

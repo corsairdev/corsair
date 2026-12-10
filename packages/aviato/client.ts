@@ -47,6 +47,19 @@ async function downloadExport(value: unknown) {
 	const file = await downloadPublicFile(url.href, {
 		maxBytes: MAX_EXPORT_BYTES,
 		timeoutMs: 60_000,
+	}).catch((error: unknown) => {
+		// Parser errors may carry the signed URL in their own properties.
+		if (
+			error instanceof TypeError &&
+			'code' in error &&
+			error.code === 'ERR_INVALID_URL'
+		)
+			throw new Error('Aviato storage returned an invalid redirect URL.');
+		const reason =
+			error instanceof Error
+				? error.message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
+				: 'Aviato could not retrieve the export.';
+		throw new Error(reason);
 	});
 	return toFileOutput(file.bytes, file.contentType, {
 		filename: file.filename,
