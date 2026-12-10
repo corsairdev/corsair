@@ -1,0 +1,2033 @@
+---
+title: "Keap API: Discounts"
+sidebarTitle: "Discounts"
+description: "Keap API reference for Discounts: 35 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCategory
+
+`discounts.createCategory`
+
+Creates a Category Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createCategory({
+	apply_to_commissions: false,
+	discount_percent: 15,
+	name: 'Plans 15% off',
+	product_category_ids: ['10', '11', '12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | Yes | Whether to apply this discount to commission calculations |
+| `discount_percent` | `number` | Yes | Percentage discount to apply. Must be greater than or equal to 0. |
+| `product_category_ids` | `string[]` | Yes | List of product category IDs this discount applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this category discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_percent` | `number \| null` | No | Percentage discount to apply (0-100) |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_categories` | `string[] \| null` | No | List of product category IDs this discount applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCategoryCriteria
+
+`discounts.createCategoryCriteria`
+
+Creates a Category Discount Criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createCategoryCriteria({ discount_id: '6', type: 'PROMO_CODE', code: 'SPRING25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `type` | `DATE_RANGE \| PROMO_CODE` | No | Type of criteria: DATE_RANGE or PROMO_CODE |
+| `code` | `string` | No | Promotional code for PROMO_CODE criteria |
+| `range_start_time` | `string` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string \| null` | No | Promotional code for PROMO_CODE criteria |
+| `criteria_id` | `string \| null` | No | Unique identifier for this criteria |
+| `range_start_time` | `string \| null` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string \| null` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string \| null` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number \| null` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number \| null` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string \| null` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number \| null` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number \| null` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `string \| null` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+---
+
+## createFreeTrial
+
+`discounts.createFreeTrial`
+
+Creates a Subscription Free Trial Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createFreeTrial({ name: '30-day free trial', subscription_plan_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `hide_price` | `boolean` | No | Whether to hide the price during the trial period |
+| `subscription_plan_id` | `string` | Yes | ID of the subscription plan this trial applies to |
+| `free_trial_days` | `number` | No | Number of free trial days. Must be a positive number. Defaults to 0. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE | PRODUCT | SUBSCRIPTION_PLAN | ORDER_TOTAL,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this free trial discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `hide_price` | `boolean \| null` | No | Whether to hide the price during the trial period |
+| `subscription_plan_id` | `string \| null` | No | ID of the subscription plan this trial applies to |
+| `free_trial_days` | `number \| null` | No | Number of days for the free trial period |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFreeTrialCriteria
+
+`discounts.createFreeTrialCriteria`
+
+Creates a Subscription Free Trial Discount Criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createFreeTrialCriteria({ discount_id: '6', type: 'PROMO_CODE', code: 'SPRING25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `type` | `DATE_RANGE \| PROMO_CODE \| PRODUCT \| SUBSCRIPTION_PLAN \| ORDER_TOTAL` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string` | No | Promotional code for PROMO_CODE criteria |
+| `range_start_time` | `string` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `LESS_THAN \| GREATER_THAN` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string \| null` | No | Promotional code for PROMO_CODE criteria |
+| `criteria_id` | `string \| null` | No | Unique identifier for this criteria |
+| `range_start_time` | `string \| null` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string \| null` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string \| null` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number \| null` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number \| null` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string \| null` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number \| null` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number \| null` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `string \| null` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+---
+
+## createOrderTotal
+
+`discounts.createOrderTotal`
+
+Creates an Order Total Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createOrderTotal({ discount_type: 'AMOUNT', discount_value: 50, name: '$50 off large orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | No | Whether to apply this discount to commission calculations |
+| `discount_type` | `AMOUNT \| PERCENT` | Yes | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | Yes | Value of the discount (amount or percentage depending on discount_type) |
+| `discount_strategy` | `GROSS \| NET` | No | Strategy for applying discount: GROSS (before tax) or NET (after tax) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE | PRODUCT | SUBSCRIPTION_PLAN | ORDER_TOTAL,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this order total discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+| `discount_strategy` | `string \| null` | No | Strategy for applying discount: GROSS (before tax) or NET (after tax) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrderTotalCriteria
+
+`discounts.createOrderTotalCriteria`
+
+Creates an Order Total Discount Criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createOrderTotalCriteria({
+	discount_id: '6',
+	type: 'ORDER_TOTAL',
+	total_amount: 100,
+	operator: 'GREATER_THAN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `type` | `DATE_RANGE \| PROMO_CODE \| PRODUCT \| SUBSCRIPTION_PLAN \| ORDER_TOTAL` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string` | No | Promotional code for PROMO_CODE criteria |
+| `range_start_time` | `string` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `LESS_THAN \| GREATER_THAN` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string \| null` | No | Promotional code for PROMO_CODE criteria |
+| `criteria_id` | `string \| null` | No | Unique identifier for this criteria |
+| `range_start_time` | `string \| null` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string \| null` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string \| null` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number \| null` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number \| null` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string \| null` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number \| null` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number \| null` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `string \| null` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+---
+
+## createProduct
+
+`discounts.createProduct`
+
+Creates a Product Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createProduct({
+	discount_type: 'PERCENT',
+	discount_value: 20,
+	name: 'Starter plan 20% off',
+	product_id: '12',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | No | Whether to apply this discount to commission calculations |
+| `product_id` | `string` | Yes | ID of the product this discount applies to |
+| `discount_type` | `AMOUNT \| PERCENT` | Yes | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | Yes | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE | PRODUCT | SUBSCRIPTION_PLAN | ORDER_TOTAL,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this product discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_id` | `string \| null` | No | ID of the product this discount applies to |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProductCriteria
+
+`discounts.createProductCriteria`
+
+Creates a Product Discount Criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createProductCriteria({
+	discount_id: '6',
+	type: 'PRODUCT',
+	product_id: '12',
+	product_quantity_min: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `type` | `DATE_RANGE \| PROMO_CODE \| PRODUCT \| SUBSCRIPTION_PLAN \| ORDER_TOTAL` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string` | No | Promotional code for PROMO_CODE criteria |
+| `range_start_time` | `string` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `LESS_THAN \| GREATER_THAN` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string \| null` | No | Promotional code for PROMO_CODE criteria |
+| `criteria_id` | `string \| null` | No | Unique identifier for this criteria |
+| `range_start_time` | `string \| null` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string \| null` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string \| null` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number \| null` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number \| null` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string \| null` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number \| null` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number \| null` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `string \| null` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+---
+
+## createShipping
+
+`discounts.createShipping`
+
+Creates a Shipping Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createShipping({ discount_type: 'PERCENT', discount_value: 100, name: 'Free shipping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `discount_type` | `AMOUNT \| PERCENT` | Yes | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | Yes | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE | PRODUCT | SUBSCRIPTION_PLAN | ORDER_TOTAL,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this shipping discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShippingCriteria
+
+`discounts.createShippingCriteria`
+
+Creates a Shipping Discount Criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.createShippingCriteria({ discount_id: '6', type: 'PROMO_CODE', code: 'SPRING25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `type` | `DATE_RANGE \| PROMO_CODE \| PRODUCT \| SUBSCRIPTION_PLAN \| ORDER_TOTAL` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string` | No | Promotional code for PROMO_CODE criteria |
+| `range_start_time` | `string` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `LESS_THAN \| GREATER_THAN` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Type of criteria: DATE_RANGE, PROMO_CODE, PRODUCT, SUBSCRIPTION_PLAN, or ORDER_TOTAL |
+| `code` | `string \| null` | No | Promotional code for PROMO_CODE criteria |
+| `criteria_id` | `string \| null` | No | Unique identifier for this criteria |
+| `range_start_time` | `string \| null` | No | Start date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `range_end_time` | `string \| null` | No | End date/time for DATE_RANGE criteria (ISO-8601 format) |
+| `product_id` | `string \| null` | No | Product ID for PRODUCT criteria |
+| `product_quantity_min` | `number \| null` | No | Minimum product quantity for PRODUCT criteria |
+| `product_quantity_max` | `number \| null` | No | Maximum product quantity for PRODUCT criteria |
+| `plan_id` | `string \| null` | No | Subscription plan ID for SUBSCRIPTION_PLAN criteria |
+| `subscription_quantity` | `number \| null` | No | Subscription quantity for SUBSCRIPTION_PLAN criteria |
+| `total_amount` | `number \| null` | No | Total amount threshold for ORDER_TOTAL criteria |
+| `operator` | `string \| null` | No | Comparison operator for ORDER_TOTAL criteria: LESS_THAN or GREATER_THAN |
+
+
+
+---
+
+## deleteCategory
+
+`discounts.deleteCategory`
+
+Deletes a specified Category Discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteCategory({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCategoryCriteria
+
+`discounts.deleteCategoryCriteria`
+
+Deletes a specified Category Discount Criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteCategoryCriteria({ discount_id: '6', criteria_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `criteria_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFreeTrial
+
+`discounts.deleteFreeTrial`
+
+Deletes a specified Subscription Free Trial Discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteFreeTrial({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFreeTrialCriteria
+
+`discounts.deleteFreeTrialCriteria`
+
+Deletes a specified Subscription Free Trial Discount Criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteFreeTrialCriteria({ discount_id: '6', criteria_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `criteria_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteOrderTotal
+
+`discounts.deleteOrderTotal`
+
+Deletes a specified Order Total Discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteOrderTotal({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteOrderTotalCriteria
+
+`discounts.deleteOrderTotalCriteria`
+
+Deletes a specified Order Total Discount Criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteOrderTotalCriteria({ discount_id: '6', criteria_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `criteria_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteProduct
+
+`discounts.deleteProduct`
+
+Deletes a specified Product Discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteProduct({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteProductCriteria
+
+`discounts.deleteProductCriteria`
+
+Deletes a specified Product Discount Criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteProductCriteria({ discount_id: '6', criteria_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `criteria_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteShipping
+
+`discounts.deleteShipping`
+
+Deletes a specified Shipping Discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteShipping({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteShippingCriteria
+
+`discounts.deleteShippingCriteria`
+
+Deletes a specified Shipping Discount Criteria.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.discounts.deleteShippingCriteria({ discount_id: '6', criteria_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `criteria_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCategory
+
+`discounts.getCategory`
+
+Retrieves a single Category Discount.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.getCategory({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this category discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_percent` | `number \| null` | No | Percentage discount to apply (0-100) |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_categories` | `string[] \| null` | No | List of product category IDs this discount applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFreeTrial
+
+`discounts.getFreeTrial`
+
+Retrieves a Subscription Free Trial Discount.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.getFreeTrial({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this free trial discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `hide_price` | `boolean \| null` | No | Whether to hide the price during the trial period |
+| `subscription_plan_id` | `string \| null` | No | ID of the subscription plan this trial applies to |
+| `free_trial_days` | `number \| null` | No | Number of days for the free trial period |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderTotal
+
+`discounts.getOrderTotal`
+
+Retrieves an Order Total Discount.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.getOrderTotal({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this order total discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+| `discount_strategy` | `string \| null` | No | Strategy for applying discount: GROSS (before tax) or NET (after tax) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`discounts.getProduct`
+
+Retrieves a Product Discount.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.getProduct({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this product discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_id` | `string \| null` | No | ID of the product this discount applies to |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipping
+
+`discounts.getShipping`
+
+Retrieves a Shipping Discount.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.getShipping({ discount_id: '6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this shipping discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`discounts.listCategories`
+
+Retrieves a list of Category Discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, the allowed field is: - (String) `id` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (List[String]) `ids` - (String) `name` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `product_category_id` You will need to apply the `==` operator to check the equality of the filter with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=product_category_id%3D%3D4` - `filter=ids%3D%3D1,10,4,24` - `filter=id%3E5` For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `description==foo*` finds anything in `description` that begins with `foo` |
+| `order_by` | `id \| id asc \| id desc \| name \| name asc \| name desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `name` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  criteria?: {
+    type?: string | null,
+    code?: string | null,
+    criteria_id?: string | null,
+    range_start_time?: string | null,
+    range_end_time?: string | null
+  }[] | null,
+  discount_percent?: number | null,
+  apply_to_commissions?: boolean | null,
+  product_categories?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFreeTrials
+
+`discounts.listFreeTrials`
+
+Retrieves a list of Subscription Free Trial Discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.listFreeTrials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Integer) `free_trial_days` - (Boolean) `hide_price` - (String) `subscription_plan_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=free_trial_days%3D%3D14` - `filter=hide_price%3D%3DTrue` - `filter=subscription_plan_id%3D%3DmySubscriptionPlanId` - `filter=free_trial_days%3D%3D14%3Bhide_price%3D%3DFalse` The plugin refuses a term on any other field. |
+| `order_by` | `free_trial_days \| free_trial_days asc \| free_trial_days desc \| hide_price \| hide_price asc \| hide_price desc \| id \| id asc \| id desc \| name \| name asc \| name desc \| subscription_plan_id \| subscription_plan_id asc \| subscription_plan_id desc` | No | Attribute and direction to order items. One of the following fields: - `free_trial_days` - `hide_price` - `id` - `name` - `subscription_plan_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  criteria?: {
+    type?: string | null,
+    code?: string | null,
+    criteria_id?: string | null,
+    range_start_time?: string | null,
+    range_end_time?: string | null,
+    product_id?: string | null,
+    product_quantity_min?: number | null,
+    product_quantity_max?: number | null,
+    plan_id?: string | null,
+    subscription_quantity?: number | null,
+    total_amount?: number | null,
+    operator?: string | null
+  }[] | null,
+  hide_price?: boolean | null,
+  subscription_plan_id?: string | null,
+  free_trial_days?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrderTotals
+
+`discounts.listOrderTotals`
+
+Retrieves a list of Order Total Discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.listOrderTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Boolean) `apply_to_commissions` - (DiscountStrategy) `discount_strategy`: GROSS or NET - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=apply_to_commissions%3D%3Dtrue` - `filter=discount_strategy%3D%3DGROSS` - `filter=discount_type%3D%3DAMOUNT` - `filter=discount_value%3D%3D10.0` - `filter=discount_type%3D%3DAMOUNT%3Bdiscount_strategy%3D%3DNET` The plugin refuses a term on any other field. |
+| `order_by` | `apply_to_commissions \| apply_to_commissions asc \| apply_to_commissions desc \| discount_strategy \| discount_strategy asc \| discount_strategy desc \| discount_type \| discount_type asc \| discount_type desc \| discount_value \| discount_value asc \| discount_value desc \| id \| id asc \| id desc \| name \| name asc \| name desc` | No | Attribute and direction to order items. One of the following fields: - `apply_to_commissions` - `discount_strategy` - `discount_type` - `discount_value` - `id` - `name` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  criteria?: {
+    type?: string | null,
+    code?: string | null,
+    criteria_id?: string | null,
+    range_start_time?: string | null,
+    range_end_time?: string | null,
+    product_id?: string | null,
+    product_quantity_min?: number | null,
+    product_quantity_max?: number | null,
+    plan_id?: string | null,
+    subscription_quantity?: number | null,
+    total_amount?: number | null,
+    operator?: string | null
+  }[] | null,
+  apply_to_commissions?: boolean | null,
+  discount_type?: string | null,
+  discount_value?: number | null,
+  discount_strategy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`discounts.listProducts`
+
+Retrieves a list of Product Discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Boolean) `apply_to_commissions` - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` - (String) `product_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=apply_to_commissions%3D%3Dtrue` - `filter=discount_type%3D%3DAMOUNT` - `filter=discount_value%3D%3D10.0` - `filter=product_id%3D%3D2` - `filter=discount_type%3D%3DAMOUNT%3Bdiscount_value%3D%3D10.0` The plugin refuses a term on any other field. |
+| `order_by` | `apply_to_commissions \| apply_to_commissions asc \| apply_to_commissions desc \| discount_type \| discount_type asc \| discount_type desc \| discount_value \| discount_value asc \| discount_value desc \| id \| id asc \| id desc \| name \| name asc \| name desc \| product_id \| product_id asc \| product_id desc` | No | Attribute and direction to order items. One of the following fields: - `apply_to_commissions` - `discount_type` - `discount_value` - `id` - `name` - `product_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  criteria?: {
+    type?: string | null,
+    code?: string | null,
+    criteria_id?: string | null,
+    range_start_time?: string | null,
+    range_end_time?: string | null,
+    product_id?: string | null,
+    product_quantity_min?: number | null,
+    product_quantity_max?: number | null,
+    plan_id?: string | null,
+    subscription_quantity?: number | null,
+    total_amount?: number | null,
+    operator?: string | null
+  }[] | null,
+  apply_to_commissions?: boolean | null,
+  product_id?: string | null,
+  discount_type?: string | null,
+  discount_value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipping
+
+`discounts.listShipping`
+
+Retrieves a list of Shipping Discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.discounts.listShipping({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=discount_type%3D%3DAMOUNT` - `filter=discount_value%3D%3D4.5` - `filter=discount_type%3D%3DAMOUNT%3Bdiscount_value%3D%3D4.5` The plugin refuses a term on any other field. |
+| `order_by` | `discount_type \| discount_type asc \| discount_type desc \| discount_value \| discount_value asc \| discount_value desc \| id \| id asc \| id desc \| name \| name asc \| name desc` | No | Attribute and direction to order items. One of the following fields: - `discount_type` - `discount_value` - `id` - `name` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounts` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  criteria?: {
+    type?: string | null,
+    code?: string | null,
+    criteria_id?: string | null,
+    range_start_time?: string | null,
+    range_end_time?: string | null,
+    product_id?: string | null,
+    product_quantity_min?: number | null,
+    product_quantity_max?: number | null,
+    plan_id?: string | null,
+    subscription_quantity?: number | null,
+    total_amount?: number | null,
+    operator?: string | null
+  }[] | null,
+  discount_type?: string | null,
+  discount_value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`discounts.updateCategory`
+
+Updates a Category Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.updateCategory({
+	discount_id: '6',
+	update_mask: ['discount_percent'],
+	discount_percent: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| discount_percent \| apply_to_commissions \| criteria \| product_category_ids)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | No | Whether to apply this discount to commission calculations |
+| `discount_percent` | `number` | No | Percentage discount to apply. Must be greater than or equal to 0. |
+| `product_category_ids` | `string[]` | No | List of product category IDs this discount applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE,
+  code?: string,
+  range_start_time?: string,
+  range_end_time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this category discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_percent` | `number \| null` | No | Percentage discount to apply (0-100) |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_categories` | `string[] \| null` | No | List of product category IDs this discount applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFreeTrial
+
+`discounts.updateFreeTrial`
+
+Updates a Subscription Free Trial Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.updateFreeTrial({
+	discount_id: '6',
+	update_mask: ['free_trial_days'],
+	free_trial_days: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| free_trial_days \| hide_price \| subscription_plan_id \| criteria)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `free_trial_days` | `number` | No | Number of free trial days |
+| `hide_price` | `boolean` | No | Whether to hide the price during the trial period |
+| `subscription_plan_id` | `string` | No | ID of the subscription plan this trial applies to |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE_RANGE | PROMO_CODE | PRODUCT | SUBSCRIPTION_PLAN | ORDER_TOTAL,
+  code?: string,
+  criteria_id: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this free trial discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `hide_price` | `boolean \| null` | No | Whether to hide the price during the trial period |
+| `subscription_plan_id` | `string \| null` | No | ID of the subscription plan this trial applies to |
+| `free_trial_days` | `number \| null` | No | Number of days for the free trial period |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrderTotal
+
+`discounts.updateOrderTotal`
+
+Updates an Order Total Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.updateOrderTotal({
+	discount_id: '6',
+	update_mask: ['discount_value'],
+	discount_value: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| apply_to_commissions \| discount_type \| discount_value \| discount_strategy \| criteria)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | No | Whether to apply this discount to commission calculations |
+| `discount_type` | `AMOUNT \| PERCENT` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | No | Value of the discount (amount or percentage depending on discount_type) |
+| `discount_strategy` | `GROSS \| NET` | No | Strategy for applying discount: GROSS (before tax) or NET (after tax) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  code?: string,
+  criteria_id: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this order total discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+| `discount_strategy` | `string \| null` | No | Strategy for applying discount: GROSS (before tax) or NET (after tax) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProduct
+
+`discounts.updateProduct`
+
+Updates a Product Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.updateProduct({
+	discount_id: '6',
+	update_mask: ['discount_value'],
+	discount_value: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| apply_to_commissions \| discount_type \| discount_value \| product_id \| criteria)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean` | No | Whether to apply this discount to commission calculations |
+| `product_id` | `string` | No | ID of the product this discount applies to |
+| `discount_type` | `AMOUNT \| PERCENT` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  code?: string,
+  criteria_id: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this product discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `apply_to_commissions` | `boolean \| null` | No | Whether to apply this discount to commission calculations |
+| `product_id` | `string \| null` | No | ID of the product this discount applies to |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShipping
+
+`discounts.updateShipping`
+
+Updates a Shipping Discount.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.discounts.updateShipping({
+	discount_id: '6',
+	update_mask: ['discount_value'],
+	discount_value: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `string` | Yes | — |
+| `update_mask` | `(name \| description \| discount_type \| discount_value \| criteria)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Name of the discount |
+| `description` | `string` | No | Description of the discount |
+| `criteria` | `object[]` | No | List of criteria that must be met for this discount to apply |
+| `discount_type` | `AMOUNT \| PERCENT` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  code?: string,
+  criteria_id: string,
+  range_start_time?: string,
+  range_end_time?: string,
+  product_id?: string,
+  product_quantity_min?: number,
+  product_quantity_max?: number,
+  plan_id?: string,
+  subscription_quantity?: number,
+  total_amount?: number,
+  operator?: LESS_THAN | GREATER_THAN
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this shipping discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `description` | `string \| null` | No | Description of the discount |
+| `criteria` | `object[] \| null` | No | List of criteria that must be met for this discount to apply |
+| `discount_type` | `string \| null` | No | Type of discount: AMOUNT (fixed amount) or PERCENT (percentage) |
+| `discount_value` | `number \| null` | No | Value of the discount (amount or percentage depending on discount_type) |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  criteria_id?: string | null,
+  range_start_time?: string | null,
+  range_end_time?: string | null,
+  product_id?: string | null,
+  product_quantity_min?: number | null,
+  product_quantity_max?: number | null,
+  plan_id?: string | null,
+  subscription_quantity?: number | null,
+  total_amount?: number | null,
+  operator?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
