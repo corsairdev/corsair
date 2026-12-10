@@ -1,4 +1,4 @@
-// The package jest setup (jest.setup.ts) rejects every fetch a test did not queue (BATCH-Y Y43).
+// The package jest setup (jest-setup.ts) rejects every fetch a test did not queue (BATCH-Y Y43).
 import { OUTREACH_API_BASE } from './client';
 
 it('rejects a fetch the test did not queue instead of reaching Outreach', async () => {
