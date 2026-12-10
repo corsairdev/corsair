@@ -10,7 +10,7 @@ This plugin uses the Garmin Connect Personal API, which gives a Garmin user prog
 
 The key is never sent to the data routes: the plugin trades it for a 24-hour bearer token at the token endpoint, caches it per account, mints a new one an hour before it expires, and once more if a call answers 401. A key that expired or was deleted comes back as a token exchange error with Garmin's reason. Accounts in China use `personal.connectapi.garmin.cn`: set `region: 'china'` for the default tenant, or store `region` on the account.
 
-Every operation reads. Date ranges have Garmin's limits (steps and stress up to 28 days, hydration, sleep and Body Battery up to 31, weight up to 364, daily summaries up to a year). `hrv.get` and `hrv.listDaily` answer `{ noData: true }` when Garmin has no data (HTTP 204). `activities.download` returns the activity's original file (a zip) as a file output. The data is the user's own health data, including women's health data and activity GPS.
+Every operation reads. Date ranges have Garmin's limits (steps and stress up to 28 days, hydration, sleep and Body Battery up to 31, weight up to 364, daily summaries up to a year). When Garmin has nothing for the day or range (HTTP 204, or 200 with an empty body, routine for a wearable), every operation answers `{ noData: true, status }` instead of failing, as Garmin's own client returns `None`. Dates are `YYYY-MM-DD`, and the day or range each route reads is required. `activities.download` returns the activity's original file (a zip) as a file output. The data is the user's own health data, including women's health data and activity GPS. Other Garmin users' names and photos on likes and comments, sensor serial numbers and expiring image links are left out.
 
 **What you get:**
 

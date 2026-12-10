@@ -118,7 +118,7 @@ export const garminEndpointMeta = {
 	'activities.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity.',
+			'Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.',
 	},
 	'activities.listWorkouts': {
 		riskLevel: 'read',
@@ -127,7 +127,7 @@ export const garminEndpointMeta = {
 	'activities.search': {
 		riskLevel: 'read',
 		description:
-			'Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (up to 99 a page by default).',
+			"Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
 	},
 	'activityTypes.list': {
 		riskLevel: 'read',
@@ -165,12 +165,12 @@ export const garminEndpointMeta = {
 	'hrv.get': {
 		riskLevel: 'read',
 		description:
-			'Get HRV data for a specific date. Answers `{ noData: true }` when Garmin has no HRV data for the date (HTTP 204).',
+			'Get HRV data for a specific date. Answers `{ noData: true, reason }` when Garmin has no HRV data for the date (HTTP 204).',
 	},
 	'hrv.listDaily': {
 		riskLevel: 'read',
 		description:
-			'Get HRV daily summaries for a date range. Answers `{ noData: true }` when Garmin has no HRV data for the range (HTTP 204).',
+			'Get HRV daily summaries for a date range. Answers `{ noData: true, reason }` when Garmin has no HRV data for the range (HTTP 204).',
 	},
 	'hydration.listDaily': {
 		riskLevel: 'read',

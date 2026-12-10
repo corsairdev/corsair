@@ -13,9 +13,9 @@ pnpm add @corsair-dev/garmin
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `activities.download` | `garmin.api.activities.download` | `read` | Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`; a file too large to return inline has `contentOmitted` set. |
-| `activities.get` | `garmin.api.activities.get` | `read` | Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. |
+| `activities.get` | `garmin.api.activities.get` | `read` | Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out. |
 | `activities.listWorkouts` | `garmin.api.activities.listWorkouts` | `read` | Retrieves workouts performed during an activity. |
-| `activities.search` | `garmin.api.activities.search` | `read` | Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (up to 99 a page by default). |
+| `activities.search` | `garmin.api.activities.search` | `read` | Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity. |
 | `activityTypes.list` | `garmin.api.activityTypes.list` | `read` | Returns every activity type Garmin Connect supports, in a simplified form, sorted alphabetically by parent key, then by activity type key. |
 | `bodyBattery.listDaily` | `garmin.api.bodyBattery.listDaily` | `read` | Returns daily Body Battery reports for a date range, up to a maximum of 31 days. |
 | `dailySummaries.get` | `garmin.api.dailySummaries.get` | `read` | Get user summary data for a specific date. User summary data includes steps, calories, stress, Body Battery, and other wellness metrics for the given date. |
@@ -23,8 +23,8 @@ pnpm add @corsair-dev/garmin
 | `fitnessAge.get` | `garmin.api.fitnessAge.get` | `read` | Returns the lastest Fitness Age information as of the target calendar date. |
 | `heartRate.getDaily` | `garmin.api.heartRate.getDaily` | `read` | Returns daily heart rate data for a given date. |
 | `heartRateZones.get` | `garmin.api.heartRateZones.get` | `read` | Retrieve the user's heart rate zone configuration. |
-| `hrv.get` | `garmin.api.hrv.get` | `read` | Get HRV data for a specific date. Answers `{ noData: true }` when Garmin has no HRV data for the date (HTTP 204). |
-| `hrv.listDaily` | `garmin.api.hrv.listDaily` | `read` | Get HRV daily summaries for a date range. Answers `{ noData: true }` when Garmin has no HRV data for the range (HTTP 204). |
+| `hrv.get` | `garmin.api.hrv.get` | `read` | Get HRV data for a specific date. Answers `{ noData: true, reason }` when Garmin has no HRV data for the date (HTTP 204). |
+| `hrv.listDaily` | `garmin.api.hrv.listDaily` | `read` | Get HRV daily summaries for a date range. Answers `{ noData: true, reason }` when Garmin has no HRV data for the range (HTTP 204). |
 | `hydration.listDaily` | `garmin.api.hydration.listDaily` | `read` | Get daily hydration data for a date range, up to a maximum of 31 days. |
 | `menstrualCycle.getDay` | `garmin.api.menstrualCycle.getDay` | `read` | Returns detailed menstrual cycle information for a single calendar day, combining the user's logged daily data (symptoms, flow, mood, etc.), the cycle summary for that day, and (for pregnancy tracking) weekly weight goal ranges. Women's health data the user logged in Garmin Connect. |
 | `menstrualCycle.getSummary` | `garmin.api.menstrualCycle.getSummary` | `read` | Returns a summary of the user's menstrual cycle. Women's health data the user logged in Garmin Connect. |

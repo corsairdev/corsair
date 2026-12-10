@@ -48,7 +48,7 @@ await corsair.garmin.api.activities.download({ activityId: 123456789 });
 
 `activities.get`
 
-Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity.
+Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.
 
 **Risk:** `read`
 
@@ -802,7 +802,7 @@ await corsair.garmin.api.activities.listWorkouts({ activityId: 123456789 });
 
 `activities.search`
 
-Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (up to 99 a page by default).
+Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.
 
 **Risk:** `read`
 
@@ -816,8 +816,8 @@ await corsair.garmin.api.activities.search({ start: 0, limit: 20, startDate: '20
 |------|------|----------|-------------|
 | `start` | `number` | No | Zero-based offset of the first activity to return. Defaults to 0. |
 | `limit` | `number` | No | Maximum number of activities to return. Defaults to 99. |
-| `favorite` | `number` | No | Filter by favorite status: 1 returns favorites, 0 returns non-favorites, and -1 applies no favorite filter. Defaults to -1. |
-| `sortOrder` | `string` | No | Sort direction: asc for ascending or desc for descending, case-insensitive. Defaults to desc. |
+| `favorite` | `1 \| 0 \| -1` | No | `1` returns favorites, `0` non-favorites, `-1` applies no favorite filter. Defaults to -1. |
+| `sortOrder` | `asc \| desc` | No | Sort direction: `asc` or `desc`. Defaults to `desc`. |
 | `excludeChildren` | `boolean` | No | Whether to exclude child activities that have a parent activity, such as individual legs of a multisport activity. Defaults to true. |
 | `sortBy` | `string` | No | Activity field to sort by, such as name, distance, or duration. Defaults to startLocal, the activity's local start date and time. |
 | `search` | `string` | No | Text to search for in activity names and descriptions. |

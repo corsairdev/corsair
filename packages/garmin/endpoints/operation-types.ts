@@ -45,6 +45,11 @@ export const GARMIN_OPERATION_IDS = [
 	'wellnessActivities.list',
 ] as const;
 
+/**
+ * An empty 2xx answer (Y105: a day with no data), or the documented 204 with its reason.
+ */
+export type GarminNoData = { noData: true; status?: number; reason?: string };
+
 export type GarminOperationId = (typeof GARMIN_OPERATION_IDS)[number];
 
 /** Privacy settings controlling who can access the activity */
@@ -3436,10 +3441,10 @@ export type GarminOperationInputs = {
 		start?: number;
 		/** Maximum number of activities to return. Defaults to 99. */
 		limit?: number;
-		/** Filter by favorite status: 1 returns favorites, 0 returns non-favorites, and -1 applies no favorite filter. Defaults to -1. */
-		favorite?: number;
-		/** Sort direction: asc for ascending or desc for descending, case-insensitive. Defaults to desc. */
-		sortOrder?: string;
+		/** `1` returns favorites, `0` non-favorites, `-1` applies no favorite filter. Defaults to -1. */
+		favorite?: 1 | 0 | -1;
+		/** Sort direction: `asc` or `desc`. Defaults to `desc`. */
+		sortOrder?: 'asc' | 'desc';
 		/** Whether to exclude child activities that have a parent activity, such as individual legs of a multisport activity. Defaults to true. */
 		excludeChildren?: boolean;
 		/** Activity field to sort by, such as name, distance, or duration. Defaults to startLocal, the activity's local start date and time. */
@@ -3558,11 +3563,11 @@ export type GarminOperationInputs = {
 		includeAnalysis?: boolean;
 	};
 	'sleep.getDaily': {
-		date?: string;
+		date: string;
 	};
 	'sleep.listDailySummaries': {
-		startDate?: string;
-		endDate?: string;
+		startDate: string;
+		endDate: string;
 	};
 	'userSettings.get': Record<string, never>;
 	'hydration.listDaily': {
@@ -3578,11 +3583,11 @@ export type GarminOperationInputs = {
 		endDate: string;
 	};
 	'dailySummaries.get': {
-		calendarDate?: string;
+		calendarDate: string;
 	};
 	'dailySummaries.list': {
-		startDate?: string;
-		endDate?: string;
+		startDate: string;
+		endDate: string;
 	};
 	'weight.listEntries': {
 		/** The start date (user's local calendar) of the range, inclusive. Format yyyy-MM-dd. */
@@ -3599,8 +3604,8 @@ export type GarminOperationInputs = {
 		includeAll?: boolean;
 	};
 	'bodyBattery.listDaily': {
-		startDate?: string;
-		endDate?: string;
+		startDate: string;
+		endDate: string;
 		/** Number of time intervals each day is divided into; the response includes the lowest and highest Body Battery readings from each interval. */
 		chunks?: number;
 	};
@@ -3608,7 +3613,7 @@ export type GarminOperationInputs = {
 		calendarDate: string;
 	};
 	'heartRate.getDaily': {
-		date?: string;
+		date: string;
 	};
 	'wellnessActivities.list': {
 		fromDate: string;
@@ -3617,32 +3622,40 @@ export type GarminOperationInputs = {
 };
 
 export type GarminOperationOutputs = {
-	'activityTypes.list': Array<GarminSimpleActivityTypeDTO>;
-	'activities.get': GarminActivitySummaryDTO;
-	'activities.listWorkouts': Array<GarminActivityWorkoutDTO>;
-	'activities.search': Array<GarminSummarizedActivityDTO>;
-	'heartRateZones.get': Array<GarminHeartRateZonesDTO>;
+	'activityTypes.list': Array<GarminSimpleActivityTypeDTO> | GarminNoData;
+	'activities.get': GarminActivitySummaryDTO | GarminNoData;
+	'activities.listWorkouts': Array<GarminActivityWorkoutDTO> | GarminNoData;
+	'activities.search': Array<GarminSummarizedActivityDTO> | GarminNoData;
+	'heartRateZones.get': Array<GarminHeartRateZonesDTO> | GarminNoData;
 	'activities.download': FileOutput;
-	'fitnessAge.get': Array<GarminFitnessAgeDTO>;
-	'weightGoals.list': GarminUserGoalsRangeDTO;
-	'hrv.get': GarminHrvChartDTO | { noData: true; reason?: string };
-	'hrv.listDaily': GarminHrvDailySummaryDTO | { noData: true; reason?: string };
-	'vo2Max.listDaily': Array<GarminMaxMetDTO>;
-	'nutrition.getDailyLog': GarminDailyNutritionSummaryDTO;
-	'menstrualCycle.getSummary': GarminMenstrualCycleSummaryDTO;
-	'menstrualCycle.getDay': GarminDetailedMenstrualCycleDayDTO;
-	'sleep.getDaily': GarminDailySleepDTO;
-	'sleep.listDailySummaries': Array<GarminDailySleepDTO>;
-	'userSettings.get': GarminUserSettingsDTO;
-	'hydration.listDaily': Array<GarminUserDailyHydrationDTO>;
-	'steps.listDaily': Array<GarminStepsDailyStatDTO>;
-	'stress.listDaily': Array<GarminMultiValueWellnessChartItemDTO>;
-	'dailySummaries.get': GarminUserDailySummaryDto;
-	'dailySummaries.list': GarminApiDocumentListUserDailySummaryV2DTO;
-	'weight.listEntries': Array<GarminDateWeightDTO>;
-	'weight.listSummaries': GarminWeightRangeDTO;
-	'bodyBattery.listDaily': Array<GarminBodyBatteryDailyReportDTO>;
-	'spo2.getDaily': GarminDailySpO2AndAcclimationDTO;
-	'heartRate.getDaily': GarminDailyHeartRateDTO;
-	'wellnessActivities.list': Array<GarminWellnessActivitySummaryDTO>;
+	'fitnessAge.get': Array<GarminFitnessAgeDTO> | GarminNoData;
+	'weightGoals.list': GarminUserGoalsRangeDTO | GarminNoData;
+	'hrv.get': GarminHrvChartDTO | GarminNoData;
+	'hrv.listDaily': GarminHrvDailySummaryDTO | GarminNoData;
+	'vo2Max.listDaily': Array<GarminMaxMetDTO> | GarminNoData;
+	'nutrition.getDailyLog': GarminDailyNutritionSummaryDTO | GarminNoData;
+	'menstrualCycle.getSummary': GarminMenstrualCycleSummaryDTO | GarminNoData;
+	'menstrualCycle.getDay': GarminDetailedMenstrualCycleDayDTO | GarminNoData;
+	'sleep.getDaily': GarminDailySleepDTO | GarminNoData;
+	'sleep.listDailySummaries': Array<GarminDailySleepDTO> | GarminNoData;
+	'userSettings.get': GarminUserSettingsDTO | GarminNoData;
+	'hydration.listDaily': Array<GarminUserDailyHydrationDTO> | GarminNoData;
+	'steps.listDaily': Array<GarminStepsDailyStatDTO> | GarminNoData;
+	'stress.listDaily':
+		| Array<GarminMultiValueWellnessChartItemDTO>
+		| GarminNoData;
+	'dailySummaries.get': GarminUserDailySummaryDto | GarminNoData;
+	'dailySummaries.list':
+		| GarminApiDocumentListUserDailySummaryV2DTO
+		| GarminNoData;
+	'weight.listEntries': Array<GarminDateWeightDTO> | GarminNoData;
+	'weight.listSummaries': GarminWeightRangeDTO | GarminNoData;
+	'bodyBattery.listDaily':
+		| Array<GarminBodyBatteryDailyReportDTO>
+		| GarminNoData;
+	'spo2.getDaily': GarminDailySpO2AndAcclimationDTO | GarminNoData;
+	'heartRate.getDaily': GarminDailyHeartRateDTO | GarminNoData;
+	'wellnessActivities.list':
+		| Array<GarminWellnessActivitySummaryDTO>
+		| GarminNoData;
 };

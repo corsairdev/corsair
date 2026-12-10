@@ -307,7 +307,7 @@ describe('errors and inputs', () => {
 			},
 		);
 		const error = (await createGarminOperation('activities.search')(context(), {
-			sortOrder: '',
+			search: '',
 			startDate: '2026-08-01',
 		}).catch((caught) => caught)) as ApiError;
 		expect(error.message).toBe(
@@ -343,5 +343,134 @@ describe('plugin', () => {
 				'endpoint',
 			),
 		).rejects.toThrow();
+	});
+});
+
+describe('review 6', () => {
+	it('answers an empty 204 or 200 as no data, on any route (Y105)', async () => {
+		reply({ text: jwt(24 * 3600) }, { status: 204 }, { status: 200 });
+		await expect(
+			createGarminOperation('sleep.getDaily')(context(), {
+				date: '2026-08-24',
+			}),
+		).resolves.toEqual({ noData: true, status: 204 });
+		await expect(
+			createGarminOperation('dailySummaries.get')(context(), {
+				calendarDate: '2026-08-24',
+			}),
+		).resolves.toEqual({ noData: true, status: 200 });
+	});
+
+	it('drops expiring image links, sensor serials and other people, and masks a signed video link', async () => {
+		const signed =
+			'https://s3.amazonaws.com/garmin-connect-prod/images/run.jpg?X-Amz-Signature=abc123&X-Amz-Expires=3600';
+		reply(
+			{ text: jwt(24 * 3600) },
+			{
+				body: {
+					activityId: 123456789,
+					activityName: 'Morning Run',
+					metadataDTO: {
+						activityImages: [
+							{
+								imageId: 'img1',
+								url: signed,
+								smallUrl: signed,
+								mediumUrl: signed,
+								expirationTimestamp: 1796875030000,
+							},
+							{
+								imageId: 'img2',
+								url: 'https://connect.garmin.com/static/forever.jpg',
+								expirationTimestamp: null,
+							},
+						],
+						sensors: [{ manufacturer: 'GARMIN', serialNumber: 3392840123 }],
+						videoUrl:
+							'https://cdn.garmin.com/v/run.mp4?Signature=xyz&Key-Pair-Id=K1&quality=hd',
+					},
+					activityLikeFullNames: ['Jane Doe'],
+					comments: [
+						{
+							body: 'Nice run!',
+							authorFullName: 'Jane Doe',
+							authorImageUrl: 'https://x/p.jpg',
+						},
+					],
+				},
+			},
+		);
+		const result = (await createGarminOperation('activities.get')(context(), {
+			activityId: 123456789,
+		})) as Record<string, unknown>;
+		const text = JSON.stringify(result);
+		expect(text).not.toContain('X-Amz-Signature=abc123');
+		expect(text).not.toContain('Jane Doe');
+		expect(text).not.toContain('3392840123');
+		expect(text).toContain('"expirationTimestamp":1796875030000');
+		expect(text).toContain('https://connect.garmin.com/static/forever.jpg');
+		expect(text).toContain('Signature=***');
+		expect(text).toContain('quality=hd');
+		expect(text).toContain('Nice run!');
+	});
+
+	it("keeps Garmin's own activity keys and the dates in the reason (Y49, Y79)", async () => {
+		reply(
+			{ text: jwt(24 * 3600) },
+			{
+				status: 400,
+				body: {
+					error:
+						'activityType running is not valid with activitySubType trail_running for 2026-08-01',
+					status: 400,
+				},
+			},
+		);
+		const error = (await createGarminOperation('activities.search')(context(), {
+			activityType: 'running',
+			activitySubType: 'trail_running',
+			startDate: '2026-08-01',
+			search: 'running club',
+		}).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Garmin 400: activityType running is not valid with activitySubType trail_running for 2026-08-01',
+		);
+	});
+
+	it('keeps a download whose file name has a stray %', async () => {
+		reply({ text: jwt(24 * 3600) });
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response(Uint8Array.from([0x50, 0x4b, 0x03, 0x04]), {
+					status: 200,
+					headers: {
+						'content-type': 'application/x-zip-compressed',
+						'content-disposition': 'attachment; filename="run 100%.zip"',
+					},
+				}),
+		);
+		const file = await createGarminOperation('activities.download')(context(), {
+			activityId: 123456789,
+		});
+		expect(file).toMatchObject({ filename: 'run 100%.zip', byteLength: 4 });
+	});
+
+	it('requires the day or range and its YYYY-MM-DD format, and the sort direction enum (Y12, Y17, Y103)', async () => {
+		await expect(
+			createGarminOperation('sleep.getDaily')(context(), {} as never),
+		).rejects.toThrow(/date: /);
+		await expect(
+			createGarminOperation('steps.listDaily')(context(), {
+				startDate: 'yesterday',
+				endDate: '2026-08-24',
+			}),
+		).rejects.toThrow('startDate: Invalid date: expected YYYY-MM-DD');
+		await expect(
+			createGarminOperation('activities.search')(context(), {
+				sortOrder: 'newest',
+			} as never),
+		).rejects.toThrow(
+			/sortOrder: Invalid option: expected one of "asc"\|"desc"/,
+		);
 	});
 });
