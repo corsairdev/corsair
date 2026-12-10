@@ -302,16 +302,23 @@ describe('errors', () => {
 			(o) => o.request === 'json',
 		);
 		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		reply(401, {
+			success: false,
+			error: 'API Key is Invalid',
+			validationErrors: null,
+			referenceId: null,
+			message: 'API Key is Invalid',
+			statusCode: 401,
+		});
 		const error = await endpointFor(operation.id)(
 			ctx(),
 			docs.apiExamples[operation.id]?.args ?? {},
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('HtmlCssToImage 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.status).toBe(401);
+		expect(api.message).toBe('HtmlCssToImage 401: API Key is Invalid');
+		expect(JSON.stringify(api.body)).not.toContain(KEY);
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});

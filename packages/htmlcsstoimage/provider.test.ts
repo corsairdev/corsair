@@ -352,3 +352,76 @@ it('downloads a recording by the documented unauthenticated media URL', async ()
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).has('authorization'),
 	).toBe(false);
 });
+
+it('uses distinct literal routes for image lookup, render and storage', async () => {
+	const id = '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id, url: `https://hcti.io/v1/image/${id}` }),
+		)
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([137, 80, 78, 71]), {
+				headers: { 'content-type': 'image/png' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{ stored: true },
+				{ headers: { 'x-renders-consumed': '1' } },
+			),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	const client = api();
+	expect(await client.images.get({ id })).not.toHaveProperty('url');
+	await expect(client.images.render({ id })).resolves.toHaveProperty(
+		'contentType',
+		'image/png',
+	);
+	await expect(client.images.store({ id })).resolves.toHaveProperty(
+		'creditsConsumed',
+		1,
+	);
+	await expect(client.recordings.delete({ id })).resolves.toHaveProperty(
+		'success',
+		true,
+	);
+	expect(fetch.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+		[`https://hcti.io/v1/images/${id}`, 'GET'],
+		[`https://hcti.io/v1/image/${id}`, 'GET'],
+		[`https://hcti.io/v1/store/${id}`, 'PUT'],
+		[`https://hcti.io/v1/recordings/${id}`, 'DELETE'],
+	]);
+});
+
+it('uses the documented Basic pair and retries proxy reads on the management throttle', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: 'Too Many Requests',
+					message:
+						'Rate limit exceeded. The proxy:read operation group allows 100 requests per minute per organization. If you need a higher limit, contact us at support@htmlcsstoimage.com.',
+					statusCode: 429,
+				},
+				{ status: 429, headers: { 'Retry-After': '0' } },
+			),
+		)
+		.mockResolvedValueOnce(Response.json({ items: [], next_page_token: '' }));
+	const client = createCorsair({
+		plugins: [htmlcsstoimage({ key: 'mock-api-id:mock-api-key' })],
+	}).htmlcsstoimage.api;
+	await expect(client.proxies.list({})).resolves.toMatchObject({
+		next_page_token: '',
+	});
+	expect(
+		fetch.mock.calls.map(([url, init]) => [
+			url,
+			new Headers(init?.headers).get('Authorization'),
+		]),
+	).toEqual([
+		['https://hcti.io/v1/proxies', `Basic ${key}`],
+		['https://hcti.io/v1/proxies', `Basic ${key}`],
+	]);
+});

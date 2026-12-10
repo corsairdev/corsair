@@ -33,6 +33,14 @@ function scrub(
 				.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
 				.toLowerCase();
 			if (secrets.has(name) || remove(name, path, child)) return [];
+			if (
+				name === 'value' &&
+				path.at(-1) === 'parameters' &&
+				'secret' in input &&
+				input.secret === true
+			) {
+				return [[key, null]];
+			}
 			return [[key, scrub(child, remove, [...path, name])]];
 		}),
 	);

@@ -444,7 +444,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'webhooks.get': {
 		riskLevel: 'read',
 		description:
-			'Secret parameter values and the signing secret are never returned.',
+			'Get the event subscriptions, enabled state and delivery parameters of a webhook.',
 	},
 	'webhooks.getEvent': {
 		riskLevel: 'read',
