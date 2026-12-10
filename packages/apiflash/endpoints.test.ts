@@ -52,9 +52,13 @@ it('requests extracted text and returns the cache links supplied by ApiFlash', a
 		extracted_text:
 			'https://api.apiflash.com/v1/urltoimage/cache/5df1bf439b1a4ca5b3e715fc.txt',
 	};
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(result));
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			url: `${result.url}?access_key=${key}`,
+			extracted_text: `${result.extracted_text}?%41CCESS%5FKEY=${key}%2Da%2B`,
+			extracted_html: `<a href="${result.url}?ACCESS_KEY=${key}&amp;format=png">Link</a>`,
+		}),
+	);
 	expect(
 		await api().screenshots.capture({
 			url: 'https://example.com',
@@ -62,7 +66,10 @@ it('requests extracted text and returns the cache links supplied by ApiFlash', a
 			response_type: 'json',
 			extract_text: true,
 		}),
-	).toEqual(result);
+	).toEqual({
+		...result,
+		extracted_html: `<a href="${result.url}?format=png">Link</a>`,
+	});
 	expect(fetch.mock.calls[0]?.[1]?.body).toBe(
 		'access_key=apiflash-test-credential&url=https%3A%2F%2Fexample.com&format=png&response_type=json&extract_text=true',
 	);
@@ -70,7 +77,7 @@ it('requests extracted text and returns the cache links supplied by ApiFlash', a
 
 it('downloads extracted text using the vendor cache URL', async () => {
 	const url =
-		'https://api.apiflash.com/v1/urltoimage/cache/5df1bf439b1a4ca5b3e715fc.txt?token=mock-cache-token';
+		'https://api.apiflash.com/v1/urltoimage/cache/5df1bf439b1a4ca5b3e715fc.txt';
 	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response('Example Domain', {
 			headers: { 'content-type': 'text/plain' },
@@ -81,7 +88,7 @@ it('downloads extracted text using the vendor cache URL', async () => {
 		text: 'Example Domain',
 	});
 	expect(fetch).toHaveBeenCalledWith(
-		url,
+		`${url}?access_key=${key}`,
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
@@ -117,14 +124,17 @@ it('does not retry a throttled capture', async () => {
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
-			new Response('Too many requests for this screenshot', { status: 429 }),
+			new Response('<p>Too many API calls have been made.</p>', {
+				status: 429,
+				headers: { 'content-type': 'text/html' },
+			}),
 		);
 	const error = await api()
 		.screenshots.capture({ url: 'https://example.com' })
 		.catch((value: unknown) => value);
 	expect(error).toMatchObject({
 		status: 429,
-		message: 'Too many requests for this screenshot',
+		message: 'Too many API calls have been made.',
 	});
 	expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
 	expect(fetch).toHaveBeenCalledTimes(1);
@@ -153,4 +163,52 @@ it('only uses the effective viewport for the full-page WebP size check', async (
 		api().screenshots.capture({ ...input, full_page: true, width: 9_000 }),
 	).rejects.toThrow('The scaled WebP viewport cannot exceed');
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the valid format names and strips the URL from parameter errors', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				format: ['format must be one of jpeg, png, webp'],
+				url: ['https://example.com has an invalid URL parameter'],
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().screenshots.capture({
+			url: 'https://example.com',
+			format: 'webp',
+			response_type: 'json',
+		}),
+	).rejects.toThrow(
+		'format must be one of jpeg, png, webp; url: [REDACTED] has an invalid URL parameter',
+	);
+});
+
+it('keeps the vendor HTML authentication error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('<p>The provided access key cannot be found.</p>', {
+			status: 401,
+			headers: { 'content-type': 'text/html' },
+		}),
+	);
+	await expect(api().quota.get({})).rejects.toThrow(
+		'The provided access key cannot be found.',
+	);
+});
+
+it('retries a quota request once after a burst limit', async () => {
+	const quota = { limit: 10000, remaining: 5400, reset: 1584549777 };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('<p>Too many API calls have been made.</p>', {
+				status: 429,
+				headers: { 'retry-after': '0', 'content-type': 'text/html' },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json(quota));
+	await expect(api().quota.get({})).resolves.toEqual(quota);
+	expect(fetch).toHaveBeenCalledTimes(2);
 });

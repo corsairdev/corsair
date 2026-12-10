@@ -25,7 +25,7 @@ const endpointMeta = {
 	'screenshots.capture': {
 		riskLevel: 'destructive',
 		description:
-			'Capture a website screenshot. A new capture spends one screenshot from the billing quota. The default response is binary. Set response_type to json for shareable cache links.',
+			'Capture a website screenshot. ApiFlash loads the target URL with the supplied scripts, headers and cookies, publishes a cache object, and spends one screenshot from the billing quota. Set response_type to json to get cache references for screenshots.download. Captures are attempted once.',
 	},
 	'screenshots.download': {
 		riskLevel: 'read',

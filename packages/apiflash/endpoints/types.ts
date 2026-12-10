@@ -74,7 +74,7 @@ export const screenshotInput = z
 		}
 	});
 
-export const links = z.looseObject({
+export const links = z.object({
 	url: z.string().nullish(),
 	extracted_html: z.string().nullish(),
 	extracted_text: z.string().nullish(),

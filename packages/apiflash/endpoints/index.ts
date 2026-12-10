@@ -1,6 +1,6 @@
 import type { BinaryResponse } from 'corsair/http';
 import { toFileOutput } from 'corsair/http';
-import { apiFlashRequest } from '../client';
+import { apiFlashRequest, stripAccessKeys } from '../client';
 import type { ApiFlashContext } from '../index';
 import type { ApiFlashEndpointInputs } from './types';
 import { apiFlashEndpointSchemas, links } from './types';
@@ -26,14 +26,32 @@ async function capture(
 		body: form.toString(),
 		mediaType: 'application/x-www-form-urlencoded',
 	};
-	const values = [...form.values()];
+	const values = [
+		args.url,
+		args.js,
+		args.css,
+		args.cookies,
+		args.headers,
+		args.element,
+	].filter((value): value is string => typeof value === 'string');
 	if (args.response_type === 'json') {
 		const result = await apiFlashRequest<unknown>(
 			ctx.key,
 			{ ...request, requireJsonResponse: true },
 			values,
 		);
-		return links.parse(result);
+		const parsed = links.parse(result);
+		return {
+			url: parsed.url == null ? parsed.url : stripAccessKeys(parsed.url),
+			extracted_html:
+				parsed.extracted_html == null
+					? parsed.extracted_html
+					: stripAccessKeys(parsed.extracted_html),
+			extracted_text:
+				parsed.extracted_text == null
+					? parsed.extracted_text
+					: stripAccessKeys(parsed.extracted_text),
+		};
 	}
 	const result = await apiFlashRequest<BinaryResponse>(
 		ctx.key,
@@ -51,8 +69,12 @@ async function download(
 ) {
 	const { url } = downloadSchema.input.parse(input);
 	const link = new URL(url);
-	const query = Object.fromEntries(link.searchParams);
-	if ('access_key' in query || !link.search) query.access_key = ctx.key;
+	const query = Object.fromEntries(
+		[...link.searchParams].filter(
+			([name]) => name.toLowerCase() !== 'access_key',
+		),
+	);
+	query.access_key = ctx.key;
 	const result = await apiFlashRequest<BinaryResponse>(
 		ctx.key,
 		{

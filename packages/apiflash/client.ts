@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
@@ -14,6 +15,33 @@ export async function storedApiKey(
 			return undefined;
 		throw error;
 	}
+}
+
+// Match normal, HTML-escaped, and percent-encoded query separators and key names.
+const encoded = (hex: string) => `%(?:25)*${hex}`;
+const firstSeparator = `(?:\\?|${encoded('3f')})`;
+const nextSeparator = `(?:&amp;|&|${encoded('26')})`;
+const accessKeyName = [...'access_key']
+	.map(
+		(character) =>
+			`(?:${character}|${encoded(character.charCodeAt(0).toString(16))}|${encoded(character.toUpperCase().charCodeAt(0).toString(16))})`,
+	)
+	.join('');
+const accessKeyParameter = new RegExp(
+	`(${firstSeparator}|${nextSeparator})${accessKeyName}(?:=|${encoded('3d')})` +
+		`(?:(?!${nextSeparator}|["'<>&#\\s]|${encoded('22')}|${encoded('27')}|${encoded('23')}).)*(${nextSeparator})?`,
+	'gi',
+);
+
+export function stripAccessKeys(value: string): string {
+	let previous: string;
+	do {
+		previous = value;
+		value = value.replace(accessKeyParameter, (_match, separator, next) =>
+			next ? separator : '',
+		);
+	} while (value !== previous);
+	return value;
 }
 
 function redact(message: string, secrets: readonly string[]): string {
@@ -34,9 +62,12 @@ function redact(message: string, secrets: readonly string[]): string {
 			value.length < 4 ? `(?<![\\w])${escaped}(?![\\w])` : escaped;
 		message = message.replace(new RegExp(pattern, 'g'), '[REDACTED]');
 	}
-	return message
+	return stripAccessKeys(message)
 		.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[REDACTED]')
-		.replace(/\+?\d[\d .()-]{7,}\d/g, '[REDACTED]');
+		.replace(
+			/\+\d[\d ().-]{5,18}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/g,
+			'[REDACTED]',
+		);
 }
 
 function providerReason(body: unknown, fallback: string) {
@@ -63,8 +94,8 @@ export async function apiFlashRequest<T>(
 	values: readonly string[] = [],
 ): Promise<T> {
 	if (!key) throw new AuthMissingError('apiflash', 'api_key');
-	try {
-		return await request<T>(
+	const send = () =>
+		request<T>(
 			{
 				BASE: apiFlashBase,
 				VERSION: '1',
@@ -80,14 +111,24 @@ export async function apiFlashRequest<T>(
 					maxRetries: 0,
 					initialRetryDelay: 1000,
 					backoffMultiplier: 2,
-					headerNames: {
-						retryAfter: 'Retry-After',
-						limit: 'X-Quota-Limit',
-						remaining: 'X-Quota-Remaining',
-					},
+					headerNames: { retryAfter: 'Retry-After' },
 				},
 			},
 		);
+	try {
+		return await send().catch(async (error: unknown) => {
+			if (
+				options.method !== 'GET' ||
+				!(error instanceof ApiError) ||
+				error.status !== 429
+			) {
+				throw error;
+			}
+			const wait = error.retryAfter ?? 1;
+			if (!Number.isFinite(wait) || wait < 0 || wait > 60) throw error;
+			await delay(wait * 1_000);
+			return send();
+		});
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
 		const secrets = [key, ...values];
@@ -121,7 +162,9 @@ export async function apiFlashRequest<T>(
 						: {}),
 				},
 			},
-			reason,
+			[reason, type && `(${type})`, requestId && `request ID ${requestId}`]
+				.filter(Boolean)
+				.join(' '),
 			{
 				retryAfter: error.retryAfter,
 				rateLimitRemaining: error.rateLimitRemaining,
