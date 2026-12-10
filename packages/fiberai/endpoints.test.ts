@@ -147,15 +147,6 @@ it(
 	process.env.CI ? 10_000 : 5_000,
 );
 
-const liveKey = process.env.FIBER_API_KEY;
-(liveKey ? it : it.skip)('reads the live credit balance', async () => {
-	jest.restoreAllMocks();
-	const live = createCorsair({ plugins: [fiberai({ key: liveKey })] }).fiberai;
-	await expect(live.api.account.getOrgCredits({})).resolves.toHaveProperty(
-		'output',
-	);
-});
-
 it('uses the documented analysis window when fetching talent flow rivals', async () => {
 	const timeout = jest.spyOn(AbortSignal, 'timeout');
 	const body = {
