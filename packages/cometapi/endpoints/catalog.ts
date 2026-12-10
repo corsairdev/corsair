@@ -373,7 +373,7 @@ export const cometapiEndpointMeta = {
 	'flux.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate an image using Flux. Set async to false to wait up to five minutes for the result. Otherwise poll flux.get using the returned ID. A timed-out generation may still be charged. Check usage.get.',
+			'Generate an image using Flux. Set async to false to wait for the result with a five-minute timeout per request attempt. Otherwise poll flux.get using the returned ID. A timed-out generation may still be charged. Check usage.get.',
 	},
 	'flux.get': {
 		riskLevel: 'destructive',

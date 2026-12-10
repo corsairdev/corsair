@@ -660,7 +660,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					Object.hasOwn(recordOf(node.properties) ?? {}, key),
 				)
 			) {
-				visitSchema(recordOf(recordOf(inner)?.schema) ?? inner, depth + 1);
+				const envelope = key === 'json_schema' ? recordOf(inner) : undefined;
+				const document = recordOf(envelope?.schema);
+				if (envelope && document) {
+					const { schema: _schema, name, ...fields } = envelope;
+					if (typeof name === 'string') add(name, secret, true);
+					visit(fields, [], depth + 1, secret);
+				}
+				visitSchema(document ?? inner, depth + 1);
 				continue;
 			}
 			if (depth === 0 && key === 'model' && !secret) continue;
@@ -722,7 +729,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							`(?<![A-Za-z0-9_])${escapeRegExp(item.text)}(?![A-Za-z0-9_])`,
 							'g',
 						),
 						REDACTED,
