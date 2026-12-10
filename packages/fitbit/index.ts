@@ -90,6 +90,13 @@ export type FitbitPluginOptions = {
 	 * tenants use the integration's `webhook_secret`.
 	 */
 	webhookSecret?: string;
+	/**
+	 * The default tenant's Google Health `healthUserId` (identity.get), for an
+	 * app that stores no accounts: notifications about any other user are not
+	 * handed to the default tenant (Y104). Other tenants store
+	 * `health_user_id` at sign-in.
+	 */
+	healthUserId?: string;
 	hooks?: InternalFitbitPlugin['hooks'];
 	webhookHooks?: InternalFitbitPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -163,14 +170,17 @@ export type ExternalFitbitPlugin<T extends FitbitPluginOptions> =
  * After sign-in, the account's Google Health user id (`GET
  * /v4/users/me/identity`, `healthUserId`): webhook notifications name it
  * (https://developers.google.com/health/notifications#user-id-mapping).
- * The token response carries no user id, so this asks the API once.
+ * The token response carries no user id, so this asks the API. A 429 or 5xx
+ * is retried once after a second (Y104); if it still fails, the error says
+ * so (core logs it), and that user's notifications are kept by no tenant
+ * until `keys.set_health_user_id` stores the id.
  */
 export async function resolveFitbitTenantLink(
 	tokens: TokenResponse,
 ): Promise<WebhookTenantMatch | null> {
 	const accessToken = tokens.access_token;
 	if (!accessToken) return null;
-	try {
+	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(`${FITBIT_API_BASE}/v4/users/me/identity`, {
 			headers: {
 				Accept: 'application/json',
@@ -178,12 +188,22 @@ export async function resolveFitbitTenantLink(
 			},
 			signal: AbortSignal.timeout(10_000),
 		});
-		if (!response.ok) return null;
-		const body = (await response.json()) as { healthUserId?: unknown };
-		const id = toExternalId(body.healthUserId);
-		return id ? { linkType: 'health_user_id', externalId: id } : null;
-	} catch {
-		return null;
+		if (response.ok) {
+			const body = (await response.json()) as { healthUserId?: unknown };
+			const id = toExternalId(body.healthUserId);
+			if (!id) {
+				throw new Error(
+					'Google Health identity answered without a healthUserId; notifications for this user are kept by no tenant until keys.set_health_user_id stores it',
+				);
+			}
+			return { linkType: 'health_user_id', externalId: id };
+		}
+		if (!(response.status === 429 || response.status >= 500) || attempt >= 2) {
+			throw new Error(
+				`Google Health identity lookup failed (HTTP ${response.status}); notifications for this user are kept by no tenant until keys.set_health_user_id stores their healthUserId`,
+			);
+		}
+		await new Promise((done) => setTimeout(done, 1_000));
 	}
 }
 

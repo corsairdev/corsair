@@ -158,7 +158,11 @@ describe('signature', () => {
 
 describe('processWebhook', () => {
 	const corsair = () =>
-		createCorsair({ plugins: [fitbit({ webhookSecret: SECRET })] });
+		createCorsair({
+			plugins: [
+				fitbit({ webhookSecret: SECRET, healthUserId: 'health-user-id' }),
+			],
+		});
 
 	it('accepts a signed notification batch with the secret', async () => {
 		const body = batch('health-user-id');
@@ -180,7 +184,7 @@ describe('processWebhook', () => {
 			{
 				key: SECRET,
 				options: {},
-				keys: { get_health_user_id: async () => null },
+				keys: { get_health_user_id: async () => 'health-user-id' },
 			} as never,
 			{
 				headers: headers(body),

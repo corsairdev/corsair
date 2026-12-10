@@ -415,27 +415,28 @@ const notifications: CorsairWebhook<
 
 /**
  * Only the notifications about this tenant's own Google Health user (X30,
- * X55, Y96). Google sends one app-wide batch of up to 99 notifications that
- * can name several users; the tenant's `health_user_id` (stored at sign-in,
- * or with `keys.set_health_user_id`) picks its own. Without a stored id, a
- * batch that names one user is kept (core routed it here: no other tenant
- * stored that user), and a batch naming several is dropped whole, so it never
- * hands one tenant, or the default tenant, another tenant's data.
+ * X55, Y96, Y104). Google sends one app-wide batch of up to 99 notifications
+ * that can name several users; the tenant's `health_user_id` (stored at
+ * sign-in, or with `keys.set_health_user_id`), or the default tenant's
+ * `healthUserId` option, picks its own. Without either, nothing is kept: a
+ * batch that reached the default tenant never hands it another tenant's data.
  */
 async function ownNotifications(
 	ctx: FitbitContext,
 	items: z.output<typeof FitbitNotificationBatchSchema>,
 ): Promise<z.output<typeof FitbitNotificationBatchSchema>> {
 	let own: string | undefined;
-	try {
-		own = await tryGetStoredKey(() => ctx.keys.get_health_user_id());
-	} catch {
-		// No key store (an app without a database) or no account for this tenant.
-		own = undefined;
+	if ((ctx.tenantId ?? 'default') === 'default' && ctx.options.healthUserId) {
+		own = ctx.options.healthUserId;
+	} else {
+		try {
+			own = await tryGetStoredKey(() => ctx.keys.get_health_user_id());
+		} catch {
+			// No key store (an app without a database) or no account for this tenant.
+			own = undefined;
+		}
 	}
-	if (own) return items.filter((item) => item.data.healthUserId === own);
-	const users = new Set(items.map((item) => item.data.healthUserId));
-	return users.size === 1 ? items : [];
+	return own ? items.filter((item) => item.data.healthUserId === own) : [];
 }
 
 const verification: CorsairWebhook<

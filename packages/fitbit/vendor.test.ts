@@ -646,3 +646,43 @@ describe('landed writes (Y90)', () => {
 		expect(result).toEqual({ success: true, status: 200 });
 	});
 });
+
+describe('identity lookup at sign-in (Y104)', () => {
+	it('retries once after a 429, and fails loudly when it still fails', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		try {
+			const sent = reply(
+				{
+					status: 429,
+					body: {
+						error: {
+							code: 429,
+							message: 'Too many requests',
+							status: 'RESOURCE_EXHAUSTED',
+						},
+					},
+				},
+				{ body: { healthUserId: '111111256096816351' } },
+			);
+			const link = resolveFitbitTenantLink({
+				access_token: 'fresh-token',
+			} as never);
+			await jest.advanceTimersByTimeAsync(1_000);
+			await expect(link).resolves.toEqual({
+				linkType: 'health_user_id',
+				externalId: '111111256096816351',
+			});
+			expect(sent).toHaveLength(2);
+			reply({ status: 503, body: {} }, { status: 503, body: {} });
+			const failed = resolveFitbitTenantLink({
+				access_token: 'fresh-token',
+			} as never).catch((caught) => caught);
+			await jest.advanceTimersByTimeAsync(1_000);
+			expect(((await failed) as Error).message).toContain(
+				'Google Health identity lookup failed (HTTP 503)',
+			);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+});
