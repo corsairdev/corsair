@@ -101,62 +101,62 @@ export const pdfvectorEndpointMeta = {
 	'bankStatements.ask': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a bank statement and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse a bank statement and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.',
 	},
 	'bankStatements.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a bank statement and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse a bank statement and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.',
 	},
 	'bankStatements.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Extract text and structured data from a bank statement. PDF Vector charges up to 10 credits per page at the highest model tier.',
+			'Extract text and structured data from a bank statement. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the bank statement using exactly one of url or base64.',
 	},
 	'documents.ask': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier.',
+			'Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
 	},
 	'documents.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier.',
+			'Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
 	},
 	'documents.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier.',
+			'Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
 	},
 	'identity.ask': {
 		riskLevel: 'destructive',
 		description:
-			'Parse an identity document and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse an identity document and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.',
 	},
 	'identity.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Parse an identity document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse an identity document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.',
 	},
 	'identity.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Extract text and structured data from an identity document. PDF Vector charges up to 10 credits per page at the highest model tier.',
+			'Extract text and structured data from an identity document. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the identity document using exactly one of url or base64.',
 	},
 	'invoices.ask': {
 		riskLevel: 'destructive',
 		description:
-			'Parse an invoice and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse an invoice and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.',
 	},
 	'invoices.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Parse an invoice and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.',
+			'Parse an invoice and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.',
 	},
 	'invoices.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Extract text and structured data from an invoice. PDF Vector charges up to 10 credits per page at the highest model tier.',
+			'Extract text and structured data from an invoice. PDF Vector charges up to 10 credits per page at the highest model tier. Supply the invoice using exactly one of url or base64.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof pdfvectorEndpointsNested
