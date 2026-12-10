@@ -1,0 +1,420 @@
+---
+title: "Avalara API: Gl Accounts"
+sidebarTitle: "Gl Accounts"
+description: "Avalara API reference for Gl Accounts: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpload
+
+`glAccounts.bulkUpload`
+
+Allows a bulk upload of GL accounts for the specified company. Use the companyid path parameter to identify the company for which the GL accounts should be uploaded.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.glAccounts.bulkUpload({
+	companyid: 1,
+	glAccounts: [{
+		entityUseCode: 'B',
+		effectiveDate: '1900-01-01',
+		endDate: '9998-12-31',
+		defaultItem: { identifier: 0, displayName: 'CHIP1041' },
+		glAccountCode: 'GLAccount_1',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this GL account object |
+| `glAccounts` | `object[]` | No | List of GL accounts |
+
+<AccordionGroup>
+<Accordion title="glAccounts full type">
+
+```text
+{
+  entityUseCode?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  defaultItem?: {
+    identifier?: number,
+    displayName?: string,
+    location?: string
+  },
+  glAccountCode: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of processed objects |
+| `failed` | `object[] \| null` | No | A dictionary of the object and a respective list of errors |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  rowIndex?: number | null,
+  glAccountCode?: string | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`glAccounts.create`
+
+Creates one or more new GL account objects attached to this company. A GL account is a general ledger account that can be passed to transactions at the line level to apply the multiple rules of the transactions, including exemptions, allocations, etc. to a specific general ledger.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.glAccounts.create({
+	companyid: 1,
+	entityUseCode: 'G',
+	effectiveDate: '2026-12-10',
+	endDate: '2026-12-10',
+	defaultItem: { identifier: 0 },
+	glAccountCode: 'GLAccount1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this GL Account object |
+| `entityUseCode` | `string` | No | The entity use code |
+| `effectiveDate` | `string` | No | The "effective from" date |
+| `endDate` | `string` | No | The end date |
+| `defaultItem` | `object` | No | TaxProfile Service Object Reference Model |
+| `glAccountCode` | `string` | Yes | The GL account code |
+
+<AccordionGroup>
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number,
+  displayName?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glAccountId` | `number \| null` | No | The GL account ID |
+| `companyId` | `number \| null` | No | The company ID to which this GL account belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The entity use code |
+| `effectiveDate` | `string \| null` | No | The "effective from" date |
+| `endDate` | `string \| null` | No | The end date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `glAccountCode` | `string \| null` | No | The GL account code |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`glAccounts.delete`
+
+Deletes the GL account associated with the specified `glaccountid` and `companyid`
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.glAccounts.delete({ companyid: 1, glaccountid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this GL account object |
+| `glaccountid` | `number` | Yes | The primary key of this GL account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Title |
+| `status` | `string \| null` | No | Status |
+| `detail` | `string \| null` | No | Detail |
+
+
+
+---
+
+## get
+
+`glAccounts.get`
+
+Retrieve details of a single GL account identified by its `glaccountid` and `companyid`
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.glAccounts.get({ companyid: 1, glaccountid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this GL account object |
+| `glaccountid` | `number` | Yes | The primary key of this GL account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glAccountId` | `number \| null` | No | The GL account ID |
+| `companyId` | `number \| null` | No | The company ID to which this GL account belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The entity use code |
+| `effectiveDate` | `string \| null` | No | The "effective from" date |
+| `endDate` | `string \| null` | No | The end date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `glAccountCode` | `string \| null` | No | The GL account code |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`glAccounts.list`
+
+Retrieves a list of GL accounts attached to this company. You can apply filters to retrieve specific records.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.glAccounts.list({ companyid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns these GL accounts |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* companyId, meta, defaultItem |
+| `include` | `string` | No | A comma separated list of objects to fetch underneath this company. Any object with a URL path underneath this company can be fetched by specifying its name. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  glAccountId?: number | null,
+  companyId?: number | null,
+  meta?: {
+    createdUser?: string | null,
+    createdDate?: string | null,
+    modifiedUser?: string | null,
+    modifiedDate?: string | null
+  } | null,
+  entityUseCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  defaultItem?: {
+    identifier?: number | null,
+    displayName?: string | null,
+    location?: string | null
+  } | null,
+  glAccountCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`glAccounts.update`
+
+Updates a single GL account owned by the company. Use the glaccountid path parameter to identify the GL account to update.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.glAccounts.update({
+	companyid: 1,
+	glaccountid: 1,
+	entityUseCode: 'G',
+	effectiveDate: '2026-12-10',
+	endDate: '2026-12-10',
+	defaultItem: { identifier: 0 },
+	glAccountCode: 'GLAccount1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this GL Account object |
+| `glaccountid` | `number` | Yes | The primary key of this GL Account |
+| `entityUseCode` | `string` | No | The entity use code |
+| `effectiveDate` | `string` | No | The "effective from" date |
+| `endDate` | `string` | No | The end date |
+| `defaultItem` | `object` | No | TaxProfile Service Object Reference Model |
+| `glAccountCode` | `string` | Yes | The GL account code |
+
+<AccordionGroup>
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number,
+  displayName?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glAccountId` | `number \| null` | No | The GL account ID |
+| `companyId` | `number \| null` | No | The company ID to which this GL account belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The entity use code |
+| `effectiveDate` | `string \| null` | No | The "effective from" date |
+| `endDate` | `string \| null` | No | The end date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `glAccountCode` | `string \| null` | No | The GL account code |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

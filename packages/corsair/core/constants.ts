@@ -83,9 +83,11 @@ export const BaseProviders = [
 	'assemblyai',
 	'asticaai',
 	'asyncinterview',
+	'attentive',
 	'attio',
 	'auth0',
 	'autom',
+	'avalara',
 	'aviationstack',
 	'aviato',
 	'avoma',
@@ -284,6 +286,7 @@ export const BaseProviders = [
 	'datagma',
 	'datarobot',
 	'daytona',
+	'dbtcloud',
 	'deel',
 	'deepgram',
 	'deepl',
@@ -875,9 +878,11 @@ export const BaseProviders = [
 	'route4me',
 	'rudderstacktransform',
 	'runpod',
+	'sageintacct',
 	'salesflare',
 	'salesforce',
 	'salesloft',
+	'samsara',
 	'sanity',
 	'saperly',
 	'sapsuccessfactors',
@@ -1231,9 +1236,11 @@ export const ProviderDisplayNames = {
 	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
+	attentive: 'Attentive',
 	attio: 'Attio',
 	auth0: 'Auth0',
 	autom: 'Autom',
+	avalara: 'Avalara',
 	aviationstack: 'Aviationstack',
 	aviato: 'Aviato',
 	avoma: 'Avoma',
@@ -1432,6 +1439,7 @@ export const ProviderDisplayNames = {
 	datagma: 'Datagma',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	dbtcloud: 'dbt Cloud',
 	deel: 'Deel',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
@@ -2023,9 +2031,11 @@ export const ProviderDisplayNames = {
 	route4me: 'Route4Me',
 	rudderstacktransform: 'RudderStack Transformations',
 	runpod: 'RunPod',
+	sageintacct: 'Sage Intacct',
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
 	salesloft: 'Salesloft',
+	samsara: 'Samsara',
 	sanity: 'Sanity',
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
@@ -2386,9 +2396,11 @@ export type AllProviders =
 	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
+	| 'attentive'
 	| 'attio'
 	| 'auth0'
 	| 'autom'
+	| 'avalara'
 	| 'aviationstack'
 	| 'aviato'
 	| 'avoma'
@@ -2587,6 +2599,7 @@ export type AllProviders =
 	| 'datagma'
 	| 'datarobot'
 	| 'daytona'
+	| 'dbtcloud'
 	| 'deel'
 	| 'deepgram'
 	| 'deepl'
@@ -3178,9 +3191,11 @@ export type AllProviders =
 	| 'route4me'
 	| 'rudderstacktransform'
 	| 'runpod'
+	| 'sageintacct'
 	| 'salesflare'
 	| 'salesforce'
 	| 'salesloft'
+	| 'samsara'
 	| 'sanity'
 	| 'saperly'
 	| 'sapsuccessfactors'
