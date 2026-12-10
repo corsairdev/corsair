@@ -464,3 +464,23 @@ it('preserves the full error when a two-letter proxy country appears in it', asy
 		`Skyvern 422: ${message} (proxy_unavailable)`,
 	);
 });
+
+it('sends Idempotency-Key as a header when creating an agent', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			workflow_permanent_id: 'wpid_123',
+			workflow_definition: { parameters: [], blocks: [] },
+		}),
+	);
+	await api().agents.create({
+		yaml_definition:
+			'title: Invoice Processing\nworkflow_definition:\n  parameters: []\n  blocks: []',
+		idempotency_key: 'example-invoice-processing-key',
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe('https://api.skyvern.com/v1/agents');
+	const init = fetch.mock.calls[0]?.[1];
+	expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
+		'example-invoice-processing-key',
+	);
+	expect(String(init?.body)).not.toContain('idempotency_key');
+});
