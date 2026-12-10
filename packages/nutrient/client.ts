@@ -531,15 +531,19 @@ export function nutrientErrorMessage(
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
 	const errorFields = recordOf(fields.error) ?? {};
+	const errorDetails = recordOf(fields.errorDetails) ?? {};
 	const code = textOf(
 		fields.errorCode ??
 			fields.error_code ??
+			errorDetails.code ??
 			errorFields.reason ??
 			fields.reason,
 	)?.slice(0, 80);
 	const diagnostics = [
 		code && code !== reason && `(${code})`,
-		textOf(fields.failingPaths),
+		textOf(fields.failingPaths) ??
+			textOf(errorDetails.failingPaths) ??
+			textOf(errorFields.failingPaths),
 	]
 		.filter(Boolean)
 		.join(' ')
@@ -747,16 +751,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 
 	const root = [{ properties: wireFields }];
-	if (operation?.bodyField && inputFields[operation.bodyField]) {
-		visit(
-			request.body,
-			schemaVariants(inputFields[operation.bodyField]),
-			0,
-			false,
-		);
-	} else {
-		visit(request.body, root, 0, false);
-	}
+	visit(request.body, root, 0, false);
 	visit(request.formData, root, 0, false);
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);

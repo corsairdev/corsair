@@ -426,3 +426,57 @@ it('accepts bare populate-template models and masks their echoed values', async 
 		}),
 	).rejects.toThrow('Invalid field value [REDACTED]');
 });
+
+it('keeps the parse validation code and JSON path from errorDetails', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 400,
+				requestId: 'req_err_001',
+				errorMessage: 'The request is malformed',
+				errorDetails: {
+					source: 'request',
+					code: 'invalid_request',
+					failingPaths: [
+						{
+							path: '$.mode',
+							details:
+								"invalid mode: 'vlm'. Expected: text, structure, understand, agentic, auto",
+						},
+					],
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().extraction.startParse({ file, instructions: { mode: 'text' } }),
+	).rejects.toThrow(
+		"Nutrient 400: The request is malformed (invalid_request) $.mode: invalid mode: 'vlm'. Expected: text, structure, understand, agentic, auto",
+	);
+});
+
+it('keeps translation validation paths nested in error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					status: 400,
+					details: 'The request is malformed',
+					failingPaths: [
+						{
+							path: '$.targetLanguage',
+							details: 'Unsupported target language',
+						},
+					],
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().translations.start({ file, data: { targetLanguage: 'fr' } }),
+	).rejects.toThrow(
+		'Nutrient 400: The request is malformed $.targetLanguage: Unsupported target language',
+	);
+});

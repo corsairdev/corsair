@@ -153,7 +153,7 @@ describe('every operation', () => {
 			);
 			expect(calls[0]?.method).toBe(operation.method);
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			if (operation.request === 'json' && !operation.bodyField) {
+			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
@@ -167,10 +167,6 @@ describe('every operation', () => {
 						expect(body).not.toHaveProperty(name);
 					}
 				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);

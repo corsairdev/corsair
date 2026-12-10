@@ -5,8 +5,7 @@ import type {
 	NutrientOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`account.getRequestUsage.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type NutrientEndpointInputs = NutrientOperationInputs;
 export type NutrientEndpointOutputs = NutrientOperationOutputs;

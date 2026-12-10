@@ -97,8 +97,9 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		for (const operation of nutrientOperations) {
-			if (operation.request !== 'none') continue;
+		for (const operation of nutrientOperations.filter(
+			(item) => item.request === 'none',
+		)) {
 			const schema = getNutrientInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
 				expect(schema.safeParse({}).success).toBe(false);
@@ -112,8 +113,9 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
-		for (const operation of nutrientOperations) {
-			if (operation.response !== 'json') continue;
+		for (const operation of nutrientOperations.filter(
+			(item) => item.response === 'json',
+		)) {
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'

@@ -693,7 +693,7 @@ export type NutrientInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
+	/** A query list sent as one joined value. */
 	join?: string;
 };
 
@@ -731,14 +731,6 @@ export function nutrientInputFields(id: string): readonly NutrientInputField[] {
 	fieldCache.set(id, fields);
 	return fields;
 }
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
 
 export const MASKED_KEY = '<key>';
 
