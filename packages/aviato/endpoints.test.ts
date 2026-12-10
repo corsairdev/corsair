@@ -451,3 +451,28 @@ it.each([
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('masks a caller subdomain of the Aviato domain but keeps its docs host', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/company/enrich?website=customer.aviato.co',
+			{
+				message:
+					'website customer.aviato.co was not found; see https://docs.aviato.co/errors',
+			},
+			undefined,
+			{ status: 400 },
+		),
+	);
+	const error = await api.companies
+		.enrich({ website: 'customer.aviato.co' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		body: {
+			message:
+				'website [REDACTED] was not found; see https://docs.aviato.co/errors',
+		},
+	});
+});
