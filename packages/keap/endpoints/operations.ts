@@ -355,15 +355,20 @@ export function createKeapOperation<Id extends KeapOperationId>(
 		let response: unknown;
 		if (operation.response === 'text') {
 			request.responseType = 'binary';
+			// webforms.getHtml answers the form's markup as text/html (its documented type); on
+			// any other text route an HTML page is a proxy or login page.
+			const html = id === 'webforms.getHtml';
 			request.headers = {
-				Accept: 'text/plain, text/markdown, */*',
+				Accept: html ? 'text/html, */*' : 'text/plain, text/markdown, */*',
 				...headers,
 			};
 			const binary = await makeKeapRequest(ctx, request);
 			if (!isBinaryResponse(binary)) throw new Error('Keap returned no body');
-			// A text route answers text; an HTML page is a proxy or login page.
 			const type = (binary.contentType ?? '').toLowerCase();
-			if (!type.startsWith('text/') || type.startsWith('text/html')) {
+			if (
+				!type.startsWith('text/') ||
+				(type.startsWith('text/html') && !html)
+			) {
 				throw new Error(
 					`Keap ${id} answered with ${type || 'no content type'}, not text`,
 				);

@@ -19,7 +19,7 @@ const ROUTE = 'https://hooks.acme.example/corsair/webhooks';
 const LANDED_NOTE = (id: string) =>
 	`Keap accepted ${id} with a 2xx, but its answer is not in the documented shape. It is returned as it came under \`answer\`; do not send the write again.`;
 
-type Sent = { url: URL; method: string; body: unknown };
+type Sent = { url: URL; method: string; body: unknown; accept: string | null };
 let sent: Sent[] = [];
 
 function context(tenantId = 'default'): KeapContext {
@@ -48,6 +48,7 @@ function respondAll(...replies: Reply[]) {
 			url: new URL(String(input)),
 			method: String(init?.method ?? 'GET'),
 			body: init?.body,
+			accept: new Headers(init?.headers).get('accept'),
 		});
 		const [status, body, contentType = 'application/json'] = replies[
 			Math.min(index++, replies.length - 1)
@@ -585,5 +586,22 @@ describe('populated answers (Y13, Y74, review 6 #8)', () => {
 				: [`${operation.id}: changed by the parse`];
 		});
 		expect(failed).toEqual([]);
+	});
+});
+
+describe('webforms.getHtml answers HTML (CodeRabbit on #3321)', () => {
+	it("returns the form's markup, asked for as text/html", async () => {
+		const markup = '<html><body><form id="inf_form_1"></form></body></html>';
+		respondAll([200, markup, 'text/html; charset=utf-8']);
+		await expect(
+			createKeapOperation('webforms.getHtml')(context(), {
+				webform_id: 'abc123',
+			}),
+		).resolves.toEqual({
+			text: markup,
+			contentType: 'text/html; charset=utf-8',
+		});
+		expect(sent[0]?.accept).toBe('text/html, */*');
+		expect(sent[0]?.url.pathname).toBe('/crm/rest/v2/webforms/abc123:data');
 	});
 });

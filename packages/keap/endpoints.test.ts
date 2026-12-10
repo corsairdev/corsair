@@ -370,10 +370,10 @@ describe('errors', () => {
 		expect(clean.message).toBe('Keap 400: [email] rejected: [REDACTED]');
 	});
 
-	it('refuses an HTML page on a text route', async () => {
+	it('refuses a non-text answer on a text route', async () => {
 		const operation = keapOperations.find((o) => o.response === 'text');
 		assert.ok(operation);
-		reply(200, '<html>login</html>', 'text/html');
+		reply(200, '{"error":"login"}', 'application/json');
 		await expect(
 			endpointFor(operation.id)(
 				ctx(),
