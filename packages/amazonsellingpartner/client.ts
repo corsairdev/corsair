@@ -374,6 +374,47 @@ export function encodeAmazonSellingPartnerPathValue(value: string): string {
 	return encodeURIComponent(value);
 }
 
+/**
+ * Routes whose path value is itself an API path, sent with its slashes: the
+ * uploads route's `{resource}` names what the upload is for
+ * (`aplus/2020-11-01/contentDocuments`), and Amazon documents the whole path
+ * as `/uploads/2020-11-01/uploadDestinations/aplus/2020-11-01/contentDocuments`.
+ * Amazon's SDK does the same: selling-partner-api-sdk
+ * java/.../uploads/v2020_11_01/UploadsApi.java (createUploadDestinationForResource)
+ * inserts `resource` unescaped, while every other value goes through
+ * escapeString (Y119).
+ */
+const LITERAL_SLASH_VALUES: Readonly<Record<string, string>> = {
+	'/uploads/2020-11-01/uploadDestinations/{resource}': 'resource',
+};
+
+/**
+ * A path value sent with its slashes: one leading `/` dropped (Amazon's
+ * Messaging example starts with one), each segment encoded, and an empty, `.`
+ * or `..` segment refused, so the value can't climb out of the route.
+ */
+export function encodeAmazonSellingPartnerResourcePath(value: string): string {
+	return value
+		.replace(/^\//, '')
+		.split('/')
+		.map(encodeAmazonSellingPartnerPathValue)
+		.join('/');
+}
+
+/** The route with its slash-keeping value (if any) filled in. */
+function withLiteralSlashes(
+	path: string,
+	parameters: Record<string, string> = {},
+): string {
+	const name = LITERAL_SLASH_VALUES[path];
+	const value = name === undefined ? undefined : parameters[name];
+	if (name === undefined || value === undefined) return path;
+	return path.replace(
+		`{${name}}`,
+		encodeAmazonSellingPartnerResourcePath(value),
+	);
+}
+
 export type AmazonSellingPartnerHttpMethod =
 	| 'GET'
 	| 'POST'
@@ -418,8 +459,10 @@ export function concretePath(
 	path: string,
 	parameters: Record<string, string> = {},
 ): string {
-	return path.replace(/\{([^}]+)\}/g, (_, name: string) =>
-		encodeAmazonSellingPartnerPathValue(parameters[name] ?? ''),
+	return withLiteralSlashes(path, parameters).replace(
+		/\{([^}]+)\}/g,
+		(_, name: string) =>
+			encodeAmazonSellingPartnerPathValue(parameters[name] ?? ''),
 	);
 }
 
@@ -559,7 +602,9 @@ export async function makeAmazonSellingPartnerRequest(
 	}
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
-		url: options.path,
+		// The uploads route's `{resource}` is filled here with its slashes; the
+		// value stays in `path` so an error that quotes it is still scrubbed (Y119).
+		url: withLiteralSlashes(options.path, options.pathParameters),
 		path: options.pathParameters,
 		query: options.query,
 		headers: options.headers,
@@ -700,8 +745,36 @@ export const AMAZON_SP_LINK_ROUTES: ReadonlySet<string> = new Set([
 // `unknown` because the answer is untrusted provider JSON walked as it is.
 export function withoutLinkSecrets(route: string, answer: unknown): unknown {
 	const dropped = AMAZON_SP_DROPPED_FIELDS[route];
-	const kept = dropped ? withoutFields(answer, dropped) : answer;
+	const lastFour = AMAZON_SP_LAST_FOUR[route];
+	let kept = dropped ? withoutFields(answer, dropped) : answer;
+	if (lastFour) kept = withLastFour(kept, lastFour);
 	return AMAZON_SP_LINK_ROUTES.has(route) ? kept : withoutSignedLinks(kept);
+}
+
+/**
+ * Personal identifiers an answer names only so the seller can recognise them
+ * (Y100): a sole proprietor's company tax id can be their national id number,
+ * so `sellers.getAccount` returns its last four characters. Buyer VAT numbers
+ * on orders and invoices stay whole: invoicing needs them.
+ */
+const AMAZON_SP_LAST_FOUR: Readonly<Record<string, readonly string[]>> = {
+	'GET /sellers/v1/account': ['companyTaxIdentificationNumber'],
+};
+
+/** The value as `****` and its last four characters (all stars when it is that short). */
+// `unknown` because the answer is untrusted provider JSON walked as it is.
+function withLastFour(value: unknown, names: readonly string[]): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => withLastFour(item, names));
+	if (typeof value !== 'object' || value === null) return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, inner]) => [
+			key,
+			names.includes(key) && typeof inner === 'string'
+				? `****${inner.length > 4 ? inner.slice(-4) : ''}`
+				: withLastFour(inner, names),
+		]),
+	);
 }
 
 /** Query parameters that sign or key a link: S3 and CloudFront signatures, access keys and tokens. */
@@ -872,6 +945,31 @@ export const AMAZON_SP_DOWNLOADS: Readonly<
 		missing:
 			'no delivery photo for that package: Amazon has one only after delivery, and only for some carriers',
 		tooLarge: 'open it in Seller Central',
+	},
+	'invoices.downloadGovernmentInvoiceDocument': {
+		kind: 'file',
+		find: (answer) => {
+			const url = fieldOf(
+				fieldOf(answer, 'invoiceDocument'),
+				'invoiceDocumentUrl',
+			);
+			return typeof url === 'string' ? { url } : undefined;
+		},
+		missing:
+			'Amazon answered the government invoice without its link: check invoices.getGovernmentInvoiceStatus first',
+		tooLarge: 'download it in Seller Central',
+	},
+	'invoices.downloadInvoicesDocument': {
+		kind: 'file',
+		find: (answer) => {
+			const url = fieldOf(
+				fieldOf(answer, 'invoicesDocument'),
+				'invoicesDocumentUrl',
+			);
+			return typeof url === 'string' ? { url } : undefined;
+		},
+		missing: 'Amazon answered the invoices document without its link',
+		tooLarge: 'export a shorter date range',
 	},
 	'productTypeDefinitions.getSchema': {
 		kind: 'schema',
@@ -1543,6 +1641,47 @@ const IDENTIFIER_WORDS: ReadonlySet<string> = new Set([
 	'names',
 ]);
 
+/**
+ * A list sent in the query goes out joined (`includedData=BUYER,RECIPIENT`):
+ * its items are sent values of their own, so an enum item stays in Amazon's
+ * reason (Y81). A joined value with anything else in it also goes whole, so a
+ * free-text value with a comma is still scrubbed as one.
+ */
+// `unknown` because query values are validated scalars, lists or maps.
+function joinedItems(query: unknown): unknown {
+	if (typeof query !== 'object' || query === null) return query;
+	return Object.fromEntries(
+		Object.entries(query).map(([key, value]) => {
+			if (typeof value !== 'string' || !value.includes(',')) {
+				return [key, value];
+			}
+			const items = value.split(',').map((item) => item.trim());
+			return [
+				key,
+				items.every((item) => vocabulary().has(item))
+					? items
+					: [value, ...items],
+			];
+		}),
+	);
+}
+
+/**
+ * Place codes inside an address: ordinary values, not secrets, so the short
+ * ones (`US`, `WA`) stay in Amazon's reason ("cannot ship to US") under the
+ * three-character floor (Y49). Names, address lines, phones, emails and postal
+ * codes stay secret.
+ */
+const PLACE_CODE_FIELDS: ReadonlySet<string> = new Set([
+	'city',
+	'country',
+	'countryCode',
+	'county',
+	'district',
+	'stateOrProvinceCode',
+	'stateOrRegion',
+]);
+
 /** An id, SKU, code or name field, by its last word (`external_id`, `sellerSku`; not `paid`). */
 function isIdentifierKey(key: string): boolean {
 	const words = nameWords(key);
@@ -1585,6 +1724,46 @@ function vocabulary(): ReadonlySet<string> {
 	return words;
 }
 
+/** Query parameter names that carry a credential in a URL (Y101, Y115). */
+const QUERY_CREDENTIALS: ReadonlySet<string> = new Set([
+	'secret',
+	'token',
+	'key',
+	'sig',
+	'signature',
+	'code',
+	'password',
+	'access_token',
+	'api_key',
+	'apikey',
+	'auth',
+]);
+
+/**
+ * The values of a URL's credential query parameters, raw and percent-encoded
+ * (Y115): a webhook URL ending `?secret=abc` gives `abc`.
+ */
+function queryCredentials(value: string): string[] {
+	const at = value.indexOf('?');
+	if (at === -1 || !value.includes('=')) return [];
+	let params: URLSearchParams;
+	try {
+		params = new URLSearchParams(value.slice(at + 1).split('#')[0]);
+	} catch {
+		return [];
+	}
+	const out: string[] = [];
+	for (const [name, inner] of params) {
+		const lower = name.toLowerCase();
+		if (!QUERY_CREDENTIALS.has(lower) && !isSecretKey(name)) continue;
+		if (inner.length < 3 || !/[\p{L}\p{N}]/u.test(inner)) continue;
+		out.push(inner);
+		const encoded = encodeURIComponent(inner);
+		if (encoded !== inner) out.push(encoded);
+	}
+	return out;
+}
+
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
@@ -1600,7 +1779,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
-				value.length > 0 &&
+				// A value with no letter or digit (' ', '-', '""') matches all over a message (Y106).
+				/[\p{L}\p{N}]/u.test(value) &&
 				// A number written as text counts like a number (Y98).
 				(secret || !/^[-+]?\d+(?:[.,]\d+)?$/.test(value)) &&
 				(value.length >= SHORT_BELOW || secret) &&
@@ -1608,6 +1788,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				!vocabulary().has(value)
 			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			// A credential in a URL's query (`?secret=`, `&token=`) is a sent value of
+			// its own, so an echo that reorders or re-encodes the URL loses it (Y115).
+			for (const credential of queryCredentials(value)) {
+				if (!found.has(credential)) found.set(credential, false);
 			}
 			return;
 		}
@@ -1628,13 +1813,15 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(
 					inner,
 					depth + 1,
-					secret || isSecretKey(key) || isIdentifierKey(key),
+					PLACE_CODE_FIELDS.has(key)
+						? false
+						: secret || isSecretKey(key) || isIdentifierKey(key),
 				);
 			}
 		}
 	};
 	visit(request.body, 0, false);
-	visit(request.query, 0, false);
+	visit(joinedItems(request.query), 0, false);
 	visit(request.path, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -1678,7 +1865,7 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * value matches inside one (Y97).
  */
 const VENDOR_ADDRESS: RegExp | undefined =
-	/(?<![A-Za-z0-9._%+-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:developer\-docs\.amazon\.com|sellercentral\.amazon\.com)(?![A-Za-z0-9-])/gi;
+	/(?<![A-Za-z0-9._%+-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:developer\-docs\.amazon\.com|sellercentral\.amazon\.com)(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
 
 /**
  * Marks every sent string and every UNSENT match on the text as it came
@@ -1699,8 +1886,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// indexOf('') finds the same place forever, so an empty value would never end the loop (Y91).
-		if (!item.text) continue;
+		// indexOf('') finds the same place forever (Y91), and a value with no letter or
+		// digit (' ', '-') matches all over the message (Y106): neither is scrubbed.
+		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -1727,13 +1915,28 @@ function scrubText(text: string, sent: SentString[]): string {
 				end: (match.index ?? 0) + match[0].length,
 			}))
 		: [];
+	// A vendor address protects only its own span (Y117): a mark that overlaps
+	// one is cut around it, and the rest of the sent value is still redacted.
+	const cut = marks.flatMap((mark) => {
+		let pieces = [mark];
+		for (const p of vendorAddresses) {
+			pieces = pieces.flatMap((piece) =>
+				piece.start < p.end && p.start < piece.end
+					? [
+							{ ...piece, end: p.start },
+							{ ...piece, start: p.end },
+						].filter((part) =>
+							/[\p{L}\p{N}]/u.test(text.slice(part.start, part.end)),
+						)
+					: [piece],
+			);
+		}
+		return pieces;
+	});
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks
-		.filter(
-			(mark) =>
-				!vendorAddresses.some((p) => mark.start < p.end && p.start < mark.end),
-		)
-		.sort((a, b) => a.start - b.start || b.end - a.end);
+	const [first, ...rest] = cut.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;

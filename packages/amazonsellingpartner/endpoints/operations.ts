@@ -37,7 +37,35 @@ type Issue = {
 	message: string;
 	code?: string;
 	keys?: readonly string[];
+	// zod's invalid_union: each branch's issues, with paths inside the union.
+	errors?: readonly (readonly Issue[])[];
 };
+
+/**
+ * A union's reason is the reason of the branch the value came closest to
+ * (Y102): a string that isn't an email says so, instead of "Invalid input"
+ * because it isn't null either. Type mismatches at a branch's root are the
+ * branches the value was never meant for.
+ */
+function closestIssues(issue: Issue): readonly Issue[] {
+	if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+	const near = issue.errors.filter(
+		(branch) =>
+			branch.length > 0 &&
+			!branch.every(
+				(inner) => inner.code === 'invalid_type' && inner.path.length === 0,
+			),
+	);
+	const best = near.reduce<readonly Issue[] | undefined>(
+		(closest, branch) =>
+			!closest || branch.length < closest.length ? branch : closest,
+		undefined,
+	);
+	if (!best) return [issue];
+	return best.flatMap((inner) =>
+		closestIssues({ ...inner, path: [...issue.path, ...inner.path] }),
+	);
+}
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
@@ -52,6 +80,7 @@ export function describeIssues(
 	limit: number,
 ): string {
 	return issues
+		.flatMap(closestIssues)
 		.slice(0, limit)
 		.map((issue) => {
 			const where =
@@ -93,9 +122,7 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 		return JSON.parse(text);
 	} catch {
 		// The body itself stays out of the message: it can hold user data.
-		throw new Error(
-			`Amazon SP-API ${id} answered with a body that is not JSON`,
-		);
+		throw new Error(`Amazon SP-API ${id} answered without a valid JSON body`);
 	}
 }
 
@@ -197,14 +224,12 @@ export function createAmazonSellingPartnerOperation<
 			headers,
 			// A restricted report type's document takes a Restricted Data Token.
 			...(select.restricted === true ? { restricted: true } : {}),
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			// Every JSON or bodiless route is read as bytes and decoded below: an
+			// empty body is a success there, JSON is parsed and masked, and
+			// anything else is refused on a read (Y105, Y110).
+			...(operation.response === 'json' || operation.response === 'empty'
 				? { responseType: 'binary' as const }
-				: operation.response === 'json' && operation.method === 'GET'
-					? { requireJsonResponse: true }
-					: {}),
+				: {}),
 		};
 		const download = AMAZON_SP_DOWNLOADS[id];
 		if (download) Object.assign(query, download.query);
@@ -256,39 +281,33 @@ export function createAmazonSellingPartnerOperation<
 							),
 						};
 		} else {
-			// A JSON read requires a JSON body (requireJsonResponse): core throws
-			// on anything else, a proxy's text or HTML page included. A write's
-			// text answer comes back as it came (Y90).
-			let result = await makeAmazonSellingPartnerRequest(ctx, request).catch(
-				(error: unknown) => {
-					if (
-						error instanceof Error &&
-						error.message === 'Expected a valid JSON response'
-					) {
-						throw new Error(
-							`Amazon SP-API ${id} answered without a valid JSON body`,
-						);
-					}
-					throw error;
-				},
-			);
-			if (operation.emptyOk) {
-				try {
-					result = decodeMaybeEmpty(id, result);
-				} catch (error) {
-					if (!landed) throw error;
-				}
+			// Read as bytes: an empty 2xx is a success on reads and writes alike (Y105),
+			// and the masks run on the decoded body before it is parsed or handed
+			// back (Y110). A read's body that isn't JSON (a proxy's text or HTML
+			// page) is refused; a write that landed hands its text back (Y90).
+			const raw = await makeAmazonSellingPartnerRequest(ctx, request);
+			// `unknown` because the body is untrusted until the output schema parses it.
+			let result: unknown;
+			try {
+				result = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				result = isBinaryResponse(raw)
+					? new TextDecoder().decode(raw.bytes).slice(0, 2000)
+					: raw;
 			}
-			if (result === undefined) {
-				if (!landed) {
-					throw new Error(
-						`Amazon SP-API ${id} answered without a valid JSON body`,
-					);
-				}
-				result = EMPTY;
+			if (result === EMPTY) {
+				await logEventFromContext(
+					ctx,
+					'amazonsellingpartner.operation',
+					{ operationId: id, emptyAnswer: true },
+					'completed',
+				);
+				response = { success: true };
+				return response as AmazonSellingPartnerOperationOutputs[Id];
 			}
-			bodyOnly = operation.emptyOk === true && result !== EMPTY;
-			response = result === EMPTY ? { success: true } : result;
+			bodyOnly = operation.emptyOk === true;
+			response = result;
 			// A download fetches the file its link names; any other answer loses its link secrets.
 			response = download
 				? await amazonSellingPartnerDownload(id, response, select)

@@ -1678,3 +1678,382 @@ describe('credentials', () => {
 		expect(sent).toHaveLength(0);
 	});
 });
+
+describe('review 6', () => {
+	const UPLOAD = {
+		marketplaceIds: ['ATVPDKIKX0DER'],
+		contentMD5: '1B2M2Y8AsgTpgAmY7PhCfg==',
+	};
+	const PREVIEW = {
+		marketplaceId: 'ATVPDKIKX0DER',
+		address: {
+			name: 'Northwind Outdoor',
+			addressLine1: '2201 Westlake Ave',
+			city: 'Seattle',
+			stateOrRegion: 'WA',
+			postalCode: '98109',
+			countryCode: 'US',
+		},
+		items: [
+			{
+				sellerSku: 'NW-TENT-2P-GRN',
+				quantity: 1,
+				sellerFulfillmentOrderItemId: 'NW-MCF-ITEM-1',
+			},
+		],
+	};
+	// `unknown` because the call fails with core's ApiError or a plain Error.
+	const failure = async (id: string, input: unknown): Promise<string> => {
+		const error = await call(id, input).catch((caught: unknown) => caught);
+		if (!(error instanceof Error)) throw new Error(`${id} did not fail`);
+		return error.message;
+	};
+	const reason = (message: string) =>
+		respond([400, { errors: [{ code: 'InvalidInput', message }] }]);
+
+	it("sends an upload destination's resource with its slashes, as Amazon documents it and its SDK sends it (Y119)", async () => {
+		respond([
+			201,
+			{
+				payload: {
+					uploadDestinationId: 'sc/aplus-upload-7c1e',
+					url: 'https://aplus-media.s3.amazonaws.com/',
+					headers: {},
+				},
+			},
+		]);
+		await call('uploads.createUploadDestinationForResource', {
+			...UPLOAD,
+			resource: 'aplus/2020-11-01/contentDocuments',
+		});
+		expect(sent[0]?.url).toBe(
+			`${NA}/uploads/2020-11-01/uploadDestinations/aplus/2020-11-01/contentDocuments?marketplaceIds=ATVPDKIKX0DER&contentMD5=1B2M2Y8AsgTpgAmY7PhCfg%3D%3D`,
+		);
+		// Amazon's Messaging example starts with a slash: one is dropped.
+		await call('uploads.createUploadDestinationForResource', {
+			...UPLOAD,
+			resource: '/messaging/v1/orders/902-3159896-1390916/messages/invoice',
+		});
+		expect(new URL(sent[1]?.url ?? '').pathname).toBe(
+			'/uploads/2020-11-01/uploadDestinations/messaging/v1/orders/902-3159896-1390916/messages/invoice',
+		);
+		// No segment can climb out of the route, and nothing is sent.
+		for (const resource of [
+			'../orders',
+			'aplus//contentDocuments',
+			'aplus/./x',
+		]) {
+			expect(
+				await failure('uploads.createUploadDestinationForResource', {
+					...UPLOAD,
+					resource,
+				}),
+			).toBe('Invalid Amazon SP-API path value');
+		}
+		expect(sent).toHaveLength(2);
+	});
+
+	it("keeps the enum items of a joined list in Amazon's reason (Y81)", async () => {
+		reason('includedData BUYER,RECIPIENT is not allowed for this app');
+		expect(
+			await failure('orders.searchOrders', {
+				marketplaceIds: ['ATVPDKIKX0DER'],
+				createdAfter: '2026-12-01T00:00:00Z',
+				includedData: ['BUYER', 'RECIPIENT'],
+			}),
+		).toBe(
+			'Amazon SP-API 400: includedData BUYER,RECIPIENT is not allowed for this app (InvalidInput)',
+		);
+	});
+
+	it("keeps an address's country and state codes in Amazon's reason and scrubs the rest (Y49)", async () => {
+		reason(
+			'Amazon cannot ship to US from this location. Seattle, WA is outside the delivery area of 2201 Westlake Ave.',
+		);
+		expect(
+			await failure('fulfillmentOutbound.getFulfillmentPreview', PREVIEW),
+		).toBe(
+			'Amazon SP-API 400: Amazon cannot ship to US from this location. [REDACTED], WA is outside the delivery area of [REDACTED]. (InvalidInput)',
+		);
+	});
+
+	it("returns the seller's company tax id as its last four characters (Y100)", async () => {
+		respond([200, examples['sellers.getAccount']]);
+		const account = await call('sellers.getAccount', {});
+		expect(account).toMatchObject({
+			payload: {
+				business: {
+					name: 'BestSeller Inc.',
+					companyTaxIdentificationNumber: '****4321',
+				},
+			},
+		});
+		expect(JSON.stringify(account)).not.toContain('987654321');
+	});
+
+	it('downloads an invoices export and a government invoice on the server; their 30-second links never come back (Y54, Y56)', async () => {
+		const zipLink =
+			'https://tax-invoices-na.s3.amazonaws.com/export-18c598f5.zip?X-Amz-Expires=30&X-Amz-Signature=5d1f';
+		files(
+			{
+				invoicesDocument: {
+					invoicesDocumentId: '18c598f5-75db-4c1a-bd3e-4c64b36781c5',
+					invoicesDocumentUrl: zipLink,
+				},
+			},
+			{ [zipLink]: ['application/zip', new Uint8Array([0x50, 0x4b, 3, 4])] },
+		);
+		const zip = await call('invoices.downloadInvoicesDocument', {
+			invoicesDocumentId: '18c598f5-75db-4c1a-bd3e-4c64b36781c5',
+		});
+		expect(zip).toEqual({
+			contentType: 'application/zip',
+			size: 4,
+			contentBase64: 'UEsDBA==',
+		});
+		expect(sent[0]?.url).toBe(
+			`${NA}/tax/invoices/2024-06-19/documents/18c598f5-75db-4c1a-bd3e-4c64b36781c5`,
+		);
+		expect(sent[1]?.url).toBe(zipLink);
+
+		jest.restoreAllMocks();
+		sent = [];
+		const pdfLink =
+			'https://gov-invoices-na.s3.amazonaws.com/nw-inv-0042.pdf?X-Amz-Expires=30&X-Amz-Signature=9a7c';
+		files(
+			{ invoiceDocument: { invoiceDocumentUrl: pdfLink } },
+			{
+				[pdfLink]: [
+					'application/pdf',
+					new Uint8Array([0x25, 0x50, 0x44, 0x46]),
+				],
+			},
+		);
+		const pdf = await call('invoices.downloadGovernmentInvoiceDocument', {
+			marketplaceId: 'ATVPDKIKX0DER',
+			transactionType: 'INBOUND_SHIPMENT',
+			shipmentId: 'nw-inv-0042',
+			invoiceType: 'REMITTANCE',
+		});
+		expect(pdf).toEqual({
+			contentType: 'application/pdf',
+			size: 4,
+			contentBase64: 'JVBERg==',
+		});
+		expect(sent[1]?.url).toBe(pdfLink);
+	});
+
+	it('refuses a GZIP document that inflates past the limit, a link that is not https and a schema that is not an object (Y86)', async () => {
+		const link =
+			'https://tortuga-prod-na.s3-external-1.amazonaws.com/report.gz?X-Amz-Signature=1';
+		documents(
+			{
+				reportDocumentId: 'amzn1.spdoc.1.7',
+				url: link,
+				compressionAlgorithm: 'GZIP',
+			},
+			{
+				[link]: () =>
+					new Response(
+						gzipSync(new Uint8Array(AMAZON_SP_DOWNLOAD_LIMIT_BYTES + 1)),
+						{
+							status: 200,
+						},
+					),
+			},
+		);
+		expect(
+			await failure('reports.downloadReportDocument', {
+				reportDocumentId: 'amzn1.spdoc.1.7',
+			}),
+		).toBe(
+			`Amazon SP-API reports.downloadReportDocument: the file is over ${AMAZON_SP_DOWNLOAD_LIMIT_BYTES / 1024 / 1024} MB, core's download limit; request the report for a shorter date range`,
+		);
+
+		jest.restoreAllMocks();
+		documents(
+			{
+				reportDocumentId: 'amzn1.spdoc.1.8',
+				url: 'http://tortuga-prod-na.s3.amazonaws.com/report.txt',
+			},
+			{},
+		);
+		expect(
+			await failure('reports.downloadReportDocument', {
+				reportDocumentId: 'amzn1.spdoc.1.8',
+			}),
+		).toBe(
+			'Amazon SP-API reports.downloadReportDocument: the file link is not https',
+		);
+
+		jest.restoreAllMocks();
+		const schemaLink = 'https://schema.amazon.com/TENT.json?X-Amz-Signature=2';
+		documents(
+			{
+				schema: { link: { resource: schemaLink, verb: 'GET' }, checksum: 'c1' },
+			},
+			{
+				[schemaLink]: () =>
+					new Response('[1, 2]', {
+						status: 200,
+						headers: { 'content-type': 'application/json' },
+					}),
+			},
+		);
+		expect(
+			await failure('productTypeDefinitions.getSchema', {
+				productType: 'TENT',
+				marketplaceIds: ['ATVPDKIKX0DER'],
+			}),
+		).toBe(
+			'Amazon SP-API productTypeDefinitions.getSchema: the schema document is not a JSON object',
+		);
+	});
+
+	it("refuses inputs that break the spec's format before sending (Y103)", async () => {
+		respond([200, {}]);
+		expect(
+			await failure('orders.searchOrders', {
+				marketplaceIds: ['ATVPDKIKX0DER'],
+				createdAfter: 'yesterday',
+			}),
+		).toBe(
+			'Invalid input for amazonsellingpartner orders.searchOrders: createdAfter: Invalid date-time: expected ISO 8601, like 2026-12-10T09:30:00Z',
+		);
+		expect(sent).toEqual([]);
+	});
+
+	it('returns { success: true } for an empty 2xx on a read and a write (Y105)', async () => {
+		respond([200, undefined], [202, undefined]);
+		await expect(call('sellers.getAccount', {})).resolves.toEqual({
+			success: true,
+		});
+		await expect(
+			call('feeds.createFeed', {
+				feedType: 'POST_PRODUCT_DATA',
+				marketplaceIds: ['ATVPDKIKX0DER'],
+				inputFeedDocumentId: '3d4e42b5-1d6e-44e8-a89c-2abfca0625bb',
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('masks a landed write whose answer has an unexpected shape like any answer (Y110)', async () => {
+		respond([
+			200,
+			{
+				sku: 'NW-TENT-2P-GRN',
+				status: 'ACCEPTED',
+				submissionId: 7,
+				issues: [],
+				preview:
+					'https://m.media-amazon.com/images/I/tent.jpg?X-Amz-Credential=AKIAIOSFODNN7&X-Amz-Signature=abc123',
+			},
+		]);
+		const answer = await call('listingsItems.patchListingsItem', {
+			sellerId: 'A2EUQ1WTGCTBG2',
+			sku: 'NW-TENT-2P-GRN',
+			marketplaceIds: ['ATVPDKIKX0DER'],
+			productType: 'TENT',
+			patches: [{ op: 'add', path: '/attributes/purchasable_offer' }],
+		});
+		// `submissionId` is text in Amazon's schema: the answer doesn't parse, and
+		// the write landed, so it comes back as it came, its link unsigned.
+		expect(answer).toEqual({
+			sku: 'NW-TENT-2P-GRN',
+			status: 'ACCEPTED',
+			submissionId: 7,
+			issues: [],
+			preview: 'https://m.media-amazon.com/images/I/tent.jpg',
+		});
+	});
+
+	it('keeps the message whole when a sent identifier or name is only a space (Y106)', async () => {
+		reason(
+			"Invalid sellerFulfillmentOrderItemId ' ' - send the item's own id.",
+		);
+		expect(
+			await failure('fulfillmentOutbound.getFulfillmentPreview', {
+				...PREVIEW,
+				items: [{ ...PREVIEW.items[0], sellerFulfillmentOrderItemId: ' ' }],
+			}),
+		).toBe(
+			"Amazon SP-API 400: Invalid sellerFulfillmentOrderItemId ' ' - send the item's own id. (InvalidInput)",
+		);
+		reason("Address name ' ' is blank - send the recipient's name.");
+		expect(
+			await failure('fulfillmentOutbound.getFulfillmentPreview', {
+				...PREVIEW,
+				address: { ...PREVIEW.address, name: ' ' },
+			}),
+		).toBe(
+			"Amazon SP-API 400: Address name ' ' is blank - send the recipient's name. (InvalidInput)",
+		);
+	});
+
+	it("scrubs a link's token query value on its own, reordered or encoded (Y115)", async () => {
+		const token = 'q9Xv2L/mT7+rWc4=';
+		const encoded = encodeURIComponent(token);
+		reason(
+			`displayableOrderComment holds a link: https://track.northwind.co/p?order=NW-1043&token=${token} (sent token=${encoded})`,
+		);
+		const message = await failure(
+			'fulfillmentOutbound.createFulfillmentOrder',
+			{
+				marketplaceId: 'ATVPDKIKX0DER',
+				sellerFulfillmentOrderId: 'NW-MCF-20261208-003',
+				displayableOrderId: 'NW-1043',
+				displayableOrderDate: '2026-12-08T15:04:05Z',
+				displayableOrderComment: `Track it at https://track.northwind.co/p?token=${encoded}&order=NW-1043`,
+				shippingSpeedCategory: 'Standard',
+				destinationAddress: PREVIEW.address,
+				items: [],
+			},
+		);
+		expect(message).not.toContain('q9Xv2L');
+		expect(message).toBe(
+			'Amazon SP-API 400: displayableOrderComment holds a link: https://track.northwind.co/p?order=[REDACTED]&token=[REDACTED] (sent token=[REDACTED]) (InvalidInput)',
+		);
+	});
+
+	it('rates an op destructive when one of its request values cancels or deletes (Y118)', () => {
+		const levelOf = (id: string) =>
+			amazonsellingpartnerEndpointMeta[
+				id as keyof typeof amazonsellingpartnerEndpointMeta
+			].riskLevel;
+		for (const id of [
+			'externalFulfillmentShipments.updatePackage', // status: CANCELLED
+			'listingsItems.patchListingsItem', // patches[].op: delete
+			'messaging.updateAutomationConfiguration', // automationStatus: DEACTIVATED
+			'orders.updateVerificationStatus', // status: Cancelled
+			'supplySources.updateSupplySourceStatus', // status: Inactive
+			'vendorShipments.submitShipments', // transactionType: Cancel
+		]) {
+			expect([id, levelOf(id)]).toEqual([id, 'destructive']);
+		}
+		// `requests[].method` names the batched GET; these batches only read prices.
+		expect(levelOf('productPricing.getItemOffersBatch')).toBe('read');
+	});
+
+	it("keeps only Amazon's own host out of a sent value that holds one (Y117)", async () => {
+		reason(
+			'Comment Ask sellercentral.amazon.com support is not allowed; sellercentral.amazon.com.evil.net is not a host; see sellercentral.amazon.com',
+		);
+		expect(
+			await failure('fulfillmentOutbound.createFulfillmentOrder', {
+				marketplaceId: 'ATVPDKIKX0DER',
+				sellerFulfillmentOrderId: 'NW-MCF-20261208-004',
+				displayableOrderId: 'NW-1044',
+				displayableOrderDate: '2026-12-08T15:04:05Z',
+				displayableOrderComment: 'Ask sellercentral.amazon.com support',
+				shippingSpeedCategory: 'Standard',
+				destinationAddress: {
+					...PREVIEW.address,
+					addressLine2: 'sellercentral.amazon.com.evil.net',
+				},
+				items: [],
+			}),
+		).toBe(
+			'Amazon SP-API 400: Comment [REDACTED]sellercentral.amazon.com[REDACTED] is not allowed; [REDACTED] is not a host; see sellercentral.amazon.com (InvalidInput)',
+		);
+	});
+});

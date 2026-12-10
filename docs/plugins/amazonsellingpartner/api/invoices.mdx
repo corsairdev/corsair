@@ -1,7 +1,7 @@
 ---
 title: "Amazon Selling Partner API: Invoices"
 sidebarTitle: "Invoices"
-description: "Amazon Selling Partner API reference for Invoices: 10 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Invoices: 12 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -140,11 +140,88 @@ await corsair.amazonsellingpartner.api.invoices.createInvoicesExport({
 
 ---
 
+## downloadGovernmentInvoiceDocument
+
+`invoices.downloadGovernmentInvoiceDocument`
+
+Reads a shipment's government (fiscal) invoice and downloads it through its link, which expires after 30 seconds and is never returned, and returns its bytes, base64-encoded, with its media type. Request the invoice first with invoices.createGovernmentInvoice and wait until invoices.getGovernmentInvoiceStatus reports it. Files over 25 MB are refused. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.downloadGovernmentInvoiceDocument({
+	marketplaceId: 'ATVPDKIKX0DER',
+	transactionType: 'INBOUND_SHIPMENT',
+	shipmentId: 'nw-inv-0042',
+	invoiceType: 'REMITTANCE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace of the invoice. |
+| `transactionType` | `string` | Yes | The marketplace-specific classification of the transaction type that originated the invoice. Check `transactionType` options using the `getInvoicesAttributes` operation. |
+| `shipmentId` | `string` | Yes | The unique shipment identifier for which to get an invoice. |
+| `invoiceType` | `string` | Yes | The marketplace-specific classification of the invoice type. Check `invoiceType` options using the `getInvoicesAttributes` operation. |
+| `inboundPlanId` | `string` | No | The unique inbound plan identifier in which the shipment is contained and for which the invoice will be created. |
+| `fileFormat` | `string` | No | The file format of the invoice. The default is XML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileName` | `string \| null` | No | The file name Amazon gives the file, when it gives one. |
+| `contentType` | `string \| null` | No | The file's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The file size in bytes. |
+| `contentBase64` | `string \| null` | No | The file's bytes, base64-encoded. |
+
+
+
+---
+
+## downloadInvoicesDocument
+
+`invoices.downloadInvoicesDocument`
+
+Reads an invoices export document (invoicesDocumentId from invoices.getInvoicesExport once its status is DONE) and downloads the ZIP through its link, which expires after 30 seconds and is never returned, and returns its bytes, base64-encoded, with its media type. Files over 25 MB are refused: export a shorter date range. Query: warehouseCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.invoices.downloadInvoicesDocument({ invoicesDocumentId: '18c598f5-75db-4c1a-bd3e-4c64b36781c5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoicesDocumentId` | `string` | Yes | The export document identifier. |
+| `warehouseCode` | `string` | No | The Warehouse code included in the invoice issued on behalf of the vendor. Check the warehouse code under your WarehouseSettings in VendorCentral. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileName` | `string \| null` | No | The file name Amazon gives the file, when it gives one. |
+| `contentType` | `string \| null` | No | The file's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The file size in bytes. |
+| `contentBase64` | `string \| null` | No | The file's bytes, base64-encoded. |
+
+
+
+---
+
 ## getGovernmentInvoiceDocument
 
 `invoices.getGovernmentInvoiceDocument`
 
-Retrieve the URL of an invoice document. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat. The answer holds a presigned link to the document that works for whoever has it until it expires.
+Retrieve the URL of an invoice document. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat. The link expires after 30 seconds. invoices.downloadGovernmentInvoiceDocument downloads the file server side and returns its bytes. The answer holds a presigned link to the document that works for whoever has it until it expires.
 
 **Risk:** `destructive`
 
@@ -428,7 +505,7 @@ await corsair.amazonsellingpartner.api.invoices.getInvoicesAttributes({ marketpl
 
 `invoices.getInvoicesDocument`
 
-Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding `createInvoicesExport` request. Query: warehouseCode. The answer holds a presigned link to the document that works for whoever has it until it expires.
+Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding `createInvoicesExport` request. Query: warehouseCode. The link expires after 30 seconds. invoices.downloadInvoicesDocument downloads the ZIP server side and returns its bytes. The answer holds a presigned link to the document that works for whoever has it until it expires.
 
 **Risk:** `destructive`
 

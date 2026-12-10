@@ -307,6 +307,10 @@ export const amazonsellingpartnerEndpointsNested = {
 	invoices: {
 		createGovernmentInvoice: op('invoices.createGovernmentInvoice'),
 		createInvoicesExport: op('invoices.createInvoicesExport'),
+		downloadGovernmentInvoiceDocument: op(
+			'invoices.downloadGovernmentInvoiceDocument',
+		),
+		downloadInvoicesDocument: op('invoices.downloadInvoicesDocument'),
 		getGovernmentInvoiceDocument: op('invoices.getGovernmentInvoiceDocument'),
 		getGovernmentInvoiceStatus: op('invoices.getGovernmentInvoiceStatus'),
 		getInvoice: op('invoices.getInvoice'),
@@ -1147,6 +1151,12 @@ export const amazonsellingpartnerEndpointSchemas = {
 	),
 	'invoices.createInvoicesExport': amazonsellingpartnerSchemaEntry(
 		'invoices.createInvoicesExport',
+	),
+	'invoices.downloadGovernmentInvoiceDocument': amazonsellingpartnerSchemaEntry(
+		'invoices.downloadGovernmentInvoiceDocument',
+	),
+	'invoices.downloadInvoicesDocument': amazonsellingpartnerSchemaEntry(
+		'invoices.downloadInvoicesDocument',
 	),
 	'invoices.getGovernmentInvoiceDocument': amazonsellingpartnerSchemaEntry(
 		'invoices.getGovernmentInvoiceDocument',
@@ -2073,9 +2083,9 @@ export const amazonsellingpartnerEndpointMeta = {
 			"Get a list of shipping options for a package in a shipment given the shipment's marketplace and channel. If the marketplace and channel have a pre-determined shipping option, then this operation returns an empty response. Query: packageId (required).",
 	},
 	'externalFulfillmentShipments.updatePackage': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates the details about the packages that will be used to fulfill the specified shipment. Body: id (required), dimensions (required), weight (required), hazmatLabels, packageLineItems (required), status, packageHandlingRequirements, trackingDetails.',
+			'Updates the details about the packages that will be used to fulfill the specified shipment. Body: id (required), dimensions (required), weight (required), hazmatLabels, packageLineItems (required), status, packageHandlingRequirements, trackingDetails. Its `status` takes CANCELLED, which cancels the package for the shipment.',
 	},
 	'externalFulfillmentShipments.updatePackageStatus': {
 		riskLevel: 'destructive',
@@ -2110,7 +2120,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'fbaInventory.getInventorySummaries': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of inventory summaries. The summaries returned depend on the presence or absence of the startDateTime, sellerSkus and sellerSku parameters: - All inventory summaries with available details are returned when the startDateTime, sellerSkus and sellerSku parameters are omitted. - When startDateTime is provided, the operation returns inventory summaries that have had changes after the date and time specified. The sellerSkus and sellerSku parameters are ignored. Important: To avoid errors, use both startDateTime and nextToken to get the next page of inventory summaries that have changed after the date and time specified. - When the sellerSkus parameter is provided, the operation returns inventory summaries for only the specified sellerSkus. The sellerSku parameter is ignored. - When the sellerSku parameter is provided, the operation returns inventory summaries for only the specified sellerSku. Note: The parameters associated with this operation may contain special characters that must be encoded to successfully call the API. Usage Plan: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation, when available. Query: details, granularityType (required), granularityId (required), startDateTime, sellerSkus, sellerSku, nextToken, marketplaceIds (required). Amazon allows getInventorySummaries 2 calls a second (burst 2).',
+			'Returns a list of inventory summaries. The summaries returned depend on the presence or absence of the startDateTime, sellerSkus and sellerSku parameters: - All inventory summaries with available details are returned when the startDateTime, sellerSkus and sellerSku parameters are omitted. - When startDateTime is provided, the operation returns inventory summaries that have had changes after the date and time specified. The sellerSkus and sellerSku parameters are ignored. Important: To avoid errors, use both startDateTime and nextToken to get the next page of inventory summaries that have changed after the date and time specified. - When the sellerSkus parameter is provided, the operation returns inventory summaries for only the specified sellerSkus. The sellerSku parameter is ignored. - When the sellerSku parameter is provided, the operation returns inventory summaries for only the specified sellerSku. Note: The parameters associated with this operation may contain special characters that must be encoded to successfully call the API. Query: details, granularityType (required), granularityId (required), startDateTime, sellerSkus, sellerSku, nextToken, marketplaceIds (required). Amazon allows getInventorySummaries 2 calls a second (burst 2).',
 	},
 	'feeds.cancelFeed': {
 		riskLevel: 'destructive',
@@ -2579,10 +2589,20 @@ export const amazonsellingpartnerEndpointMeta = {
 		description:
 			'Creates an invoice export request. Body: dateEnd, dateStart, externalInvoiceId, fileFormat, invoiceType, marketplaceId (required), series, statuses, transactionIdentifier, transactionType, and more.',
 	},
+	'invoices.downloadGovernmentInvoiceDocument': {
+		riskLevel: 'read',
+		description:
+			"Reads a shipment's government (fiscal) invoice and downloads it through its link, which expires after 30 seconds and is never returned, and returns its bytes, base64-encoded, with its media type. Request the invoice first with invoices.createGovernmentInvoice and wait until invoices.getGovernmentInvoiceStatus reports it. Files over 25 MB are refused. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat.",
+	},
+	'invoices.downloadInvoicesDocument': {
+		riskLevel: 'read',
+		description:
+			'Reads an invoices export document (invoicesDocumentId from invoices.getInvoicesExport once its status is DONE) and downloads the ZIP through its link, which expires after 30 seconds and is never returned, and returns its bytes, base64-encoded, with its media type. Files over 25 MB are refused: export a shorter date range. Query: warehouseCode.',
+	},
 	'invoices.getGovernmentInvoiceDocument': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve the URL of an invoice document. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat. The answer holds a presigned link to the document that works for whoever has it until it expires.',
+			'Retrieve the URL of an invoice document. Query: marketplaceId (required), transactionType (required), invoiceType (required), inboundPlanId, fileFormat. The link expires after 30 seconds. invoices.downloadGovernmentInvoiceDocument downloads the file server side and returns its bytes. The answer holds a presigned link to the document that works for whoever has it until it expires.',
 	},
 	'invoices.getGovernmentInvoiceStatus': {
 		riskLevel: 'read',
@@ -2607,7 +2627,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'invoices.getInvoicesDocument': {
 		riskLevel: 'destructive',
 		description:
-			"Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding `createInvoicesExport` request. Query: warehouseCode. The answer holds a presigned link to the document that works for whoever has it until it expires.",
+			"Returns the invoice document's ID and URL. Use the URL to download the ZIP file, which contains the invoices from the corresponding `createInvoicesExport` request. Query: warehouseCode. The link expires after 30 seconds. invoices.downloadInvoicesDocument downloads the ZIP server side and returns its bytes. The answer holds a presigned link to the document that works for whoever has it until it expires.",
 	},
 	'invoices.getInvoicesExport': {
 		riskLevel: 'read',
@@ -2897,7 +2917,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'productTypeDefinitions.getDefinitionsProductType': {
 		riskLevel: 'read',
 		description:
-			"Retrieve an Amazon product type definition. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. The schema link's signing parameters are removed; productTypeDefinitions.getSchema returns the schema itself. Amazon allows getDefinitionsProductType 5 calls a second (burst 10).",
+			"Retrieve an Amazon product type definition. Query: sellerId, marketplaceIds (required), productTypeVersion, requirements, requirementsEnforced, locale, parentageLevel. The schema link's signing parameters are removed; productTypeDefinitions.getSchema returns the schema itself. Amazon allows getDefinitionsProductType 5 calls a second (burst 10).",
 	},
 	'productTypeDefinitions.getSchema': {
 		riskLevel: 'read',
@@ -2907,7 +2927,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'productTypeDefinitions.searchDefinitionsProductTypes': {
 		riskLevel: 'read',
 		description:
-			'Search for and return a list of Amazon product types that have definitions available. Usage Plans: The x-amzn-RateLimit-Limit response header returns the usage plan rate limits that were applied to the requested operation. Query: keywords, marketplaceIds (required), itemName, locale, searchLocale. Amazon allows searchDefinitionsProductTypes 5 calls a second (burst 10).',
+			'Search for and return a list of Amazon product types that have definitions available. Query: keywords, marketplaceIds (required), itemName, locale, searchLocale. Amazon allows searchDefinitionsProductTypes 5 calls a second (burst 10).',
 	},
 	'promotions.getPromotion': {
 		riskLevel: 'read',

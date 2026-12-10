@@ -12,7 +12,7 @@ import {
 import { AMAZONSELLINGPARTNER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = amazonsellingpartnerOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 358;
+const OPERATION_COUNT = 360;
 
 describe('amazonsellingpartner-manifest.json', () => {
 	it('matches the manifest schema', () => {

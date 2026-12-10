@@ -37,6 +37,76 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 	return z.union([first, second, ...rest]);
 }
 
+const UUID_TEXT =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/;
+// ISO 8601: seconds, fractions and the offset are optional, and an offset may
+// be hours only (`-07`, as some vendors' examples write it).
+const DATE_TIME_TEXT =
+	/^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}(?::?\d{2})?)?$/;
+const EMAIL_TEXT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A calendar date that exists (no 2026-02-30). */
+function isRealDate(text: string): boolean {
+	const date = new Date(`${text}T00:00:00Z`);
+	return (
+		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text
+	);
+}
+
+/** An ISO 8601 date-time on a real date and clock. */
+function isDateTime(text: string): boolean {
+	const parts = DATE_TIME_TEXT.exec(text);
+	return (
+		parts !== null &&
+		isRealDate(parts[1] ?? '') &&
+		Number(parts[2]) < 24 &&
+		Number(parts[3]) < 60 &&
+		Number(parts[4] ?? 0) < 61
+	);
+}
+
+/** An absolute URL with a scheme. */
+function isAbsoluteUrl(text: string): boolean {
+	try {
+		return /^[a-z][a-z0-9+.-]*:$/i.test(new URL(text).protocol);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * The spec's string formats, checked on inputs (Y103): a date of "yesterday"
+ * or an id that isn't a UUID is refused before anything is sent. A `date`
+ * also takes a full date-time, which some specs document for date fields.
+ * Answers are not checked against them: the vendor's own values pass as they
+ * come.
+ */
+const STRING_FORMATS: Record<
+	string,
+	{ test: (text: string) => boolean; message: string }
+> = {
+	uuid: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	uuid4: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	date: {
+		test: (text) =>
+			DATE_TEXT.test(text) ? isRealDate(text) : isDateTime(text),
+		message: 'Invalid date: expected YYYY-MM-DD',
+	},
+	'date-time': {
+		test: isDateTime,
+		message: 'Invalid date-time: expected ISO 8601, like 2026-12-10T09:30:00Z',
+	},
+	email: {
+		test: (text) => EMAIL_TEXT.test(text),
+		message: 'Invalid email address',
+	},
+	uri: {
+		test: isAbsoluteUrl,
+		message: 'Invalid URL: expected an absolute URL',
+	},
+};
+
 /**
  * The spec's `pattern` as a RegExp (a hex hash, a handle).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
@@ -453,6 +523,12 @@ export function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		const format = strict ? STRING_FORMATS[String(value.format)] : undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(format.test, {
+				message: format.message,
+			});
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.

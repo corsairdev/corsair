@@ -363,7 +363,7 @@ describe('responses', () => {
 
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = amazonsellingpartnerOperations.find(
-			(o) => o.method === 'GET' && o.response === 'json' && o.emptyOk,
+			(o) => o.method === 'GET' && o.response === 'json',
 		);
 		assert.ok(operation);
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -372,7 +372,7 @@ describe('responses', () => {
 				ctx(),
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
-		).rejects.toThrow(/not JSON/);
+		).rejects.toThrow(/answered without a valid JSON body/);
 	});
 
 	it('refuses an object route that answers a list', async () => {
