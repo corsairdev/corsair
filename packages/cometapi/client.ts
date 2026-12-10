@@ -288,7 +288,13 @@ function withoutEmailAddresses(text: string): string {
 			start < at
 				? CONTACT_EMAIL_DOMAIN.exec(text.slice(at + 1, at + 256))
 				: null;
-		if (domain) {
+		if (
+			domain &&
+			!(
+				domain[0].toLowerCase() === 'cometapi.com' &&
+				/^(support|help|contact)$/i.test(text.slice(start, at))
+			)
+		) {
 			out += `${text.slice(done, start)}${REDACTED}`;
 			done = at + 1 + domain[0].length;
 			at = text.indexOf('@', done);
@@ -506,6 +512,8 @@ function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 		[
 			'model',
 			'models',
+			'model_id',
+			'modelId',
 			'field',
 			'field_name',
 			'operator',

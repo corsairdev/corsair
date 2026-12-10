@@ -534,3 +534,21 @@ it('preserves the token limit and model identifier in the complete error', async
 		`CometApi 400: ${message} (invalid_request_error)`,
 	);
 });
+
+it('preserves the selected FLUX model in the complete provider error', async () => {
+	const message = 'model flux-2-pro is not available for this token';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { message, code: 'model_not_found' },
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().flux.generate({ model: 'flux-2-pro', prompt: 'Draw a timber cabin' }),
+	).rejects.toHaveProperty(
+		'message',
+		`CometApi 400: ${message} (model_not_found)`,
+	);
+});

@@ -1444,7 +1444,7 @@ export type CometApiOperationInputs = {
 		size?: string;
 		response_format?: 'url' | 'b64_json' | string;
 		/** The encoded image type for GPT image model results: `png` (default), `jpeg`, or `webp`. `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare` also support animated `gif` output. See the OpenAI image generation guide for current GPT image output controls. */
-		output_format?: string;
+		output_format?: 'png' | 'jpeg' | 'webp' | 'gif';
 		/** Number of animation frames when `output_format` is `gif` on `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, from 2 to 16. Defaults to 9 when omitted. GIF output does not support `stream`, `partial_images`, or `output_compression`. */
 		frame_count?: number;
 		/** Delay per frame in milliseconds when `output_format` is `gif`, from 20 to 2000 (rounded to 10 ms). Defaults to 200 when omitted. */
@@ -1503,7 +1503,7 @@ export type CometApiOperationInputs = {
 		/** Voice preset ID. Determines the speaker voice used for synthesis. See the Kling documentation for available voice IDs and their supported languages. */
 		voice_id: string;
 		/** Language of the selected voice. Must match the language supported by the chosen `voice_id`. Values: `zh` (Chinese) or `en` (English). */
-		voice_language: string;
+		voice_language: 'zh' | 'en';
 		/** Speech rate multiplier. Range 0.8–2.0 (one decimal place). Values outside this range are clamped automatically. */
 		voice_speed?: number;
 	};
@@ -1762,7 +1762,7 @@ export type CometApiOperationInputs = {
 			/** Exactly two image URLs or base64 image strings for two-person interaction effects. Each image must meet Kling pixel requirements. */
 			images?: Array<string>;
 			/** Effect video length in seconds. Use `5` or `10` when the selected scene supports both. */
-			duration?: string;
+			duration?: '5' | '10';
 		};
 		/** Webhook URL for task status notifications. The server sends a callback when the task status changes. */
 		callback_url?: string;

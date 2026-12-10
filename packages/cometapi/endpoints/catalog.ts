@@ -503,7 +503,7 @@ export const cometapiEndpointMeta = {
 	'klingVideos.clearSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Clear active element selections in Kling multimodal video editing via CometAPI POST /kling/v1/videos/multi-elements/clear-selection for clean edits. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Clear all active selections in a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.controlMotion': {
 		riskLevel: 'destructive',
@@ -513,7 +513,7 @@ export const cometapiEndpointMeta = {
 	'klingVideos.deleteSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Use Kling Delete Video Selection API to remove selected elements from a multi-elements video edit via CometAPI, supporting multimodal video workflows. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Remove the specified selection from a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.editElements': {
 		riskLevel: 'destructive',
@@ -538,17 +538,17 @@ export const cometapiEndpointMeta = {
 	'klingVideos.generateFromText': {
 		riskLevel: 'destructive',
 		description:
-			'Generate videos from text prompts with Kling via CometAPI POST /kling/v1/videos/text2video, then track task status and retrieve results by task ID. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Generate a Kling video from a text prompt and return a task ID for polling. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.generateOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /kling/v1/videos/omni-video to create Kling O1 video tasks and track status with the Omni query route. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Start a Kling Omni video task and return its task ID for polling. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.getOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI GET /kling/v1/videos/omni-video/{task_id} to get Kling Omni video task status and results by task_id. The result may contain provider download URLs.',
+			'Get a Kling Omni video task and its results by task ID. The result may contain provider download URLs.',
 	},
 	'klingVideos.identifyFace': {
 		riskLevel: 'destructive',
@@ -563,7 +563,7 @@ export const cometapiEndpointMeta = {
 	'klingVideos.previewSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Use the Preview Selected Video Area endpoint to render a fast preview for chosen regions in Kling multimodal video edits via CometAPI. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Preview the selected areas in a Kling video editing session. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.recognizeImage': {
 		riskLevel: 'destructive',
@@ -697,6 +697,7 @@ export const cometapiEndpointMeta = {
 	},
 	'videos.get': {
 		riskLevel: 'destructive',
-		description: 'Get the status of a video task from the shared videos API.',
+		description:
+			'Get the status of a video task from the shared videos API. The result may contain a temporary video URL.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof cometapiEndpointsNested>;
