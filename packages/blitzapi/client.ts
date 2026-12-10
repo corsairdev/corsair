@@ -48,7 +48,7 @@ export async function sendBlitzApi(
 	query: URLSearchParams,
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
-	read: boolean,
+	retryable: boolean,
 ): Promise<unknown> {
 	if (route !== PUBLIC_ROUTE && !key)
 		throw new AuthMissingError('blitzapi', 'api_key');
@@ -71,14 +71,23 @@ export async function sendBlitzApi(
 				signal: AbortSignal.timeout(60_000),
 			});
 		} catch {
+			const free = [
+				'/v2/account/key-info',
+				'/changelog',
+				'/v2/feedback',
+				'/v2/utils/current-date',
+			].includes(route);
 			throw new Error(
-				'BlitzAPI request failed before receiving a response. The provider may have counted the request against the record quota.',
+				'BlitzAPI request failed before receiving a response.' +
+					(free
+						? ''
+						: ' The provider may have counted the request against the record quota.'),
 			);
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
 		const retry = [429, 500, 502, 503, 504].includes(response.status);
-		if (read && retry && attempt < 3 && wait <= retryWaitRemaining) {
+		if (retryable && retry && attempt < 3 && wait <= retryWaitRemaining) {
 			await response.body?.cancel().catch(() => undefined);
 			retryWaitRemaining -= wait;
 			await delay(wait);

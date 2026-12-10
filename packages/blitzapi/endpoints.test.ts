@@ -399,3 +399,41 @@ it('adds validation details beyond the top-level summary', async () => {
 		},
 	});
 });
+
+it('keeps the vendor support address when the submitted company matches the support domain', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Write to support@blitz-api.ai about blitz-api.ai.' },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		blitzapiEndpointsNested.people.match(context, {
+			first_name: 'Antoine',
+			last_name: 'Blitz',
+			company_domain: 'blitz-api.ai',
+		}),
+	).rejects.toThrow(
+		'BlitzAPI HTTP 400: Write to support@blitz-api.ai about [REDACTED].',
+	);
+});
+
+it('reports possible quota usage only for metered network failures', async () => {
+	fetchMock.mockRejectedValueOnce(new Error('Network connection closed'));
+	await expect(
+		blitzapiEndpointsNested.account.getKeyInfo(context, {}),
+	).rejects.toMatchObject({
+		message: 'BlitzAPI request failed before receiving a response.',
+	});
+	fetchMock.mockRejectedValueOnce(new Error('Network connection closed'));
+	await expect(
+		blitzapiEndpointsNested.people.match(context, {
+			first_name: 'Antoine',
+			last_name: 'Blitz',
+			company_domain: 'blitz-api.ai',
+		}),
+	).rejects.toMatchObject({
+		message:
+			'BlitzAPI request failed before receiving a response. The provider may have counted the request against the record quota.',
+	});
+});
