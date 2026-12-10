@@ -1,0 +1,556 @@
+---
+title: "Amazon Selling Partner API: Vendor Df Payments"
+sidebarTitle: "Vendor Df Payments"
+description: "Amazon Selling Partner API reference for Vendor Df Payments: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submitInvoice
+
+`vendorDfPayments.submitInvoice`
+
+Submits one or more invoices for a vendor's direct fulfillment orders. Body: invoices. Bills Amazon for direct fulfillment orders: submitted invoices enter Amazon's payment run. Amazon allows submitInvoice 10 calls a second (burst 10).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfPayments.submitInvoice({
+	invoices: [{
+		invoiceNumber: '0092590411',
+		invoiceDate: '2020-03-13T11:16:24Z',
+		remitToParty: {
+			partyId: 'YourVendorCode',
+			address: {
+				name: 'vendor name',
+				addressLine1: 'vendor address 1',
+				addressLine2: 'vendor address 2',
+				addressLine3: 'vendor address 3',
+				city: 'DECity',
+				county: 'Schwabing',
+				district: 'München',
+				stateOrRegion: 'Bayern',
+				postalCode: 'DEPostCode',
+				countryCode: 'DE',
+			},
+			taxRegistrationDetails: [{ taxRegistrationType: 'VAT', taxRegistrationNumber: 'DE123456789' }],
+		},
+		shipFromParty: { partyId: 'ABCD' },
+		billToParty: {
+			partyId: '5450534005838',
+			address: {
+				name: 'Amazon EU SARL',
+				addressLine1: 'Marcel-Breuer-Str. 12',
+				city: 'München',
+				county: 'Schwabing',
+				district: 'München',
+				stateOrRegion: 'Bayern',
+				postalCode: '80807',
+				countryCode: 'DE',
+			},
+			taxRegistrationDetails: [{
+				taxRegistrationType: 'VAT',
+				taxRegistrationNumber: 'DE814584193',
+				taxRegistrationAddress: {
+					name: 'Amazon EU SARL',
+					addressLine1: 'Marcel-Breuer-Str. 12',
+					city: 'München',
+					stateOrRegion: 'Bayern',
+					postalCode: '80807',
+					countryCode: 'DE',
+				},
+				taxRegistrationMessage: 'txmessage',
+			}],
+		},
+		shipToCountryCode: 'DE',
+		paymentTermsCode: 'Basic',
+		invoiceTotal: { currencyCode: 'EUR', amount: '1428.00' },
+		taxTotals: [{
+			taxType: 'CGST',
+			taxRate: '0.19',
+			taxAmount: { currencyCode: 'EUR', amount: '228.00' },
+			taxableAmount: { currencyCode: 'EUR', amount: '1200.00' },
+		}],
+		items: [{
+			itemSequenceNumber: '1',
+			buyerProductIdentifier: 'B00IVLAABC',
+			invoicedQuantity: { amount: 1, unitOfMeasure: 'Each' },
+			netCost: { currencyCode: 'EUR', amount: '1200.00' },
+			purchaseOrderNumber: 'D3rC3KTxG',
+			vendorOrderNumber: '0092590411',
+			hsnCode: '76.06.92.99.00',
+			taxDetails: [{
+				taxType: 'CGST',
+				taxRate: '0.19',
+				taxAmount: { currencyCode: 'EUR', amount: '228.00' },
+				taxableAmount: { currencyCode: 'EUR', amount: '1200.00' },
+			}],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | No | An array of invoice details to be submitted. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoiceNumber: string,
+  invoiceDate: string,
+  taxPointDate?: string,
+  deliveryDate?: string,
+  referenceNumber?: string,
+  remitToParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  shipFromParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  billToParty?: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  billFromParty?: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  vatGroupParty?: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  taxRepresentativeParty?: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  shipToParty?: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city: string,
+      county?: string,
+      district?: string,
+      stateOrRegion: string,
+      postalCode: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST | LocalTaxNumber,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city: string,
+        county?: string,
+        district?: string,
+        stateOrRegion: string,
+        postalCode: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessage?: string
+    }[],
+    additionalPartyIdentifications?: {
+      identificationType: FR_SIREN | DE_WIDNR,
+      identificationNumber: string
+    }[]
+  },
+  shipToCountryCode?: string,
+  paymentTermsCode?: string,
+  invoiceTotal: {
+    currencyCode: string,
+    amount: string
+  },
+  invoiceBaseAmount?: {
+    currencyCode: string,
+    amount: string
+  },
+  exchangeRate?: string,
+  taxTotals?: {
+    taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+    taxRate?: string,
+    taxAmount: {
+      currencyCode: string,
+      amount: string
+    },
+    taxableAmount?: {
+      currencyCode: string,
+      amount: string
+    }
+  }[],
+  additionalDetails?: {
+    type: SUR | OCR | TaxExemptReason | LegalTerms | RegulatoryNote,
+    detail: string,
+    languageCode?: string
+  }[],
+  chargeDetails?: {
+    type: GIFTWRAP | FULFILLMENT | MARKETINGINSERT | PACKAGING | LOADING | FREIGHTOUT | TAX_COLLECTED_AT_SOURCE,
+    chargeAmount: {
+      currencyCode: string,
+      amount: string
+    },
+    taxDetails?: {
+      taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+      taxRate?: string,
+      taxAmount: {
+        currencyCode: string,
+        amount: string
+      },
+      taxableAmount?: {
+        currencyCode: string,
+        amount: string
+      }
+    }[]
+  }[],
+  allowanceDetails?: {
+    type: Discount | DiscountIncentive | Defective | Promotional | UnsaleableMerchandise | Special,
+    description?: string,
+    allowanceAmount: {
+      currencyCode: string,
+      amount: string
+    },
+    taxDetails?: {
+      taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+      taxRate?: string,
+      taxAmount: {
+        currencyCode: string,
+        amount: string
+      },
+      taxableAmount?: {
+        currencyCode: string,
+        amount: string
+      }
+    }[]
+  }[],
+  items: {
+    itemSequenceNumber: string,
+    buyerProductIdentifier?: string,
+    vendorProductIdentifier?: string,
+    itemDescription?: string,
+    invoicedQuantity: {
+      amount: number,
+      unitOfMeasure: string
+    },
+    netCost: {
+      currencyCode: string,
+      amount: string
+    },
+    purchaseOrderNumber: string,
+    vendorOrderNumber?: string,
+    hsnCode?: string,
+    taxDetails?: {
+      taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+      taxRate?: string,
+      taxAmount: {
+        currencyCode: string,
+        amount: string
+      },
+      taxableAmount?: {
+        currencyCode: string,
+        amount: string
+      }
+    }[],
+    additionalDetails?: {
+      type: SUR | OCR | TaxExemptReason | LegalTerms | RegulatoryNote,
+      detail: string,
+      languageCode?: string
+    }[],
+    chargeDetails?: {
+      type: GIFTWRAP | FULFILLMENT | MARKETINGINSERT | PACKAGING | LOADING | FREIGHTOUT | TAX_COLLECTED_AT_SOURCE,
+      chargeAmount: {
+        currencyCode: string,
+        amount: string
+      },
+      taxDetails?: {
+        taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+        taxRate?: string,
+        taxAmount: {
+          currencyCode: string,
+          amount: string
+        },
+        taxableAmount?: {
+          currencyCode: string,
+          amount: string
+        }
+      }[]
+    }[],
+    allowanceDetails?: {
+      type: Discount | DiscountIncentive | Defective | Promotional | UnsaleableMerchandise | Special,
+      description?: string,
+      allowanceAmount: {
+        currencyCode: string,
+        amount: string
+      },
+      taxDetails?: {
+        taxType: CGST | SGST | CESS | UTGST | IGST | MwSt. | PST | TVA | VAT | GST | ST | Consumption | MutuallyDefined | DomesticVAT,
+        taxRate?: string,
+        taxAmount: {
+          currencyCode: string,
+          amount: string
+        },
+        taxableAmount?: {
+          currencyCode: string,
+          amount: string
+        }
+      }[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The response payload for the submitInvoice operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  transactionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

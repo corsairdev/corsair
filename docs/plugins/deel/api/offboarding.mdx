@@ -1,0 +1,292 @@
+---
+title: "Deel API: Offboarding"
+sidebarTitle: "Offboarding"
+description: "Deel API reference for Offboarding: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`offboarding.get`
+
+Retrieves the termination overview of one offboarding when you already have its tracker token from `offboarding.list`. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.offboarding.get({ id: 'eyJjb250cmFjdE9pZCI6Im03cTJ2OGQiLCJoaXJpbmdUeXBlIjoiZW9yIn0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Base64url-encoded JSON token identifying the offboarding tracker. Decodes to `{"contractOid":"<oid>","hiringType":"<type>"}`. Obtain from the `unique_id` field in the offboarding tracker list (GET /rest/offboarding/tracker) — never construct manually. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    data?: {
+      id?: string | number | null
+    } | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  contract?: {
+    id?: string | null,
+    eor?: {
+      probation_period?: {
+        status?: string | null,
+        period_end_at?: string | null,
+        period_in_days?: number | null | null
+      } | null
+    } | null | null,
+    oid?: string | null,
+    name?: string | null,
+    timezone?: string | null | null,
+    contract_type?: string | null
+  } | null,
+  progress?: {
+    status?: string | null,
+    reference_date?: string | null | null,
+    reference_date_type?: string | null,
+    reference_date_timezone?: string | null | null
+  } | null,
+  hiring_type?: string | null,
+  termination?: {
+    id?: string | null | null,
+    end_date?: string | null | null,
+    ending_type?: string | null,
+    initiated_at?: string | null | null,
+    initiated_by?: {
+      name?: string | null,
+      profile_type?: string | null | null
+    } | null | null,
+    public_message?: string | null | null,
+    termination_impact?: {
+      title?: string | null,
+      description?: string | null | null
+    } | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null,
+  hris_profile?: {
+    oid?: string | null,
+    name?: string | null | null,
+    work_email?: string | null | null
+  } | null | null,
+  app_experience?: {
+    is_minimal_requirements?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForProfile
+
+`offboarding.getForProfile`
+
+Returns the termination details for a contract looked up by its HRIS profile identifier. Use this when the offboarding tracker id is not known. If you already have the tracker id, use `offboarding.get` instead. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.offboarding.getForProfile({ oid: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Unique hris profile oid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    data?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  contract?: {
+    id?: string | null,
+    eor?: {
+      probation_period?: {
+        status?: string | null,
+        period_end_at?: string | null,
+        period_in_days?: number | null | null
+      } | null
+    } | null | null,
+    oid?: string | null,
+    name?: string | null,
+    timezone?: string | null | null,
+    contract_type?: string | null
+  } | null,
+  progress?: {
+    status?: string | null,
+    reference_date?: string | null,
+    reference_date_type?: string | null,
+    reference_date_timezone?: string | null | null
+  } | null,
+  hiring_type?: string | null,
+  termination?: {
+    id?: string | null | null,
+    end_date?: string | null | null,
+    ending_type?: string | null,
+    initiated_at?: string | null | null,
+    initiated_by?: {
+      name?: string | null,
+      profile_type?: string | null
+    } | null | null,
+    public_message?: string | null | null,
+    termination_impact?: {
+      title?: string | null,
+      description?: string | null | null
+    } | null | null,
+    eligible_for_rehire?: string | null | null,
+    eligible_for_rehire_reason?: string | null | null
+  } | null,
+  hris_profile?: {
+    oid?: string | null,
+    name?: string | null | null,
+    work_email?: string | null | null
+  } | null,
+  app_experience?: {
+    is_minimal_requirements?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offboarding.list`
+
+Returns a list of contracts currently in the offboarding process. By default, results are scoped to a 45-day date range; set `ignore_date_range` to `true` to retrieve all terminations regardless of date. Deel scopes: contracts:read, people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.offboarding.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search term to filter contracts by name or other attributes |
+| `hiring_types` | `(contractor \| eor \| peo \| hris_direct_employee \| direct_employee \| person_without_contract)[]` | No | Filter by hiring type. |
+| `progress_statuses` | `(IN_REVIEW \| DOCUMENT_PROCESSING \| EMPLOYEE_OFFBOARDING \| FINAL_PAYMENT_AND_REFUND \| COMPLETED \| AWAITING_CLIENT_SIGNATURE \| AWAITING_CONTRACTOR_SIGNATURE \| TERMINATION_LETTER_REJECTED \| CONTRACT_ENDING \| CONTRACT_ENDED \| OFFBOARDING \| INACTIVE \| AWAITING_TERMINATION_DETAILS)[]` | No | Filter by offboarding progress status. |
+| `limit` | `number` | No | Number of results to return per page (maximum 100; values above this are silently clamped to 100) |
+| `sort_by` | `progressStatusWeight` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `pagination` | `object` | No | — |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous response's `page.cursor`. Pass it back verbatim to fetch the next page; omit it for the first page. |
+| `include_overview` | `boolean` | No | Include an overview of the contract |
+| `ignore_date_range` | `boolean` | No | Ignore the default 45-day date range and retrieve all terminations |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  contractId?: string,
+  effectiveDate?: string,
+  referenceDate?: string,
+  progressStatusWeight?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of offboarding items. |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  contract?: {
+    id?: string | null
+  } | null,
+  progress?: {
+    status?: string | null,
+    reference_date?: string | null | null,
+    reference_date_type?: string | null,
+    reference_date_timezone?: string | null | null
+  } | null,
+  unique_id?: string | null,
+  hiring_type?: string | null,
+  hris_profile?: {
+    oid?: string | null | null
+  } | null,
+  app_experience?: {
+    is_minimal_requirements?: boolean | null
+  } | null,
+  termination_id?: string | null | null,
+  offboarding_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

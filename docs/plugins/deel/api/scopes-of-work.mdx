@@ -1,0 +1,59 @@
+---
+title: "Deel API: Scopes Of Work"
+sidebarTitle: "Scopes Of Work"
+description: "Deel API reference for Scopes Of Work: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`scopesOfWork.list`
+
+Lists the Scope of Work templates available to the authenticated organization, so you can pick an existing template to reuse when creating an independent contractor contract with `contracts.create`. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.scopesOfWork.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return per page. Must be between 1 and 100. Defaults to 20. |
+| `cursor` | `string` | No | Opaque pagination cursor. Pass the value of next_cursor from a previous response to retrieve the next page. Omit to start from the first page. An invalid or tampered cursor returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of Scope of Work templates. |
+| `has_more` | `boolean \| null` | No | Whether additional pages exist after this one. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor to pass as `cursor` in the next request to retrieve the following page. Null when `has_more` is false. |
+| `total_count` | `number \| null` | No | Total number of Scope of Work templates in the organization (stable across pages). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,299 @@
+---
+title: "GetResponse API: Custom Reports"
+sidebarTitle: "Custom Reports"
+description: "GetResponse API reference for Custom Reports: 4 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customReports.create`
+
+The endpoint allows scheduling a custom report of a specific type for a given time period. Depending on the report type, you can also narrow down the data using appropriate filters. Important: The reports you can generate depend on your pricing plan. More information about using the endpoint, along with examples, can be found in the Case Study section of the API documentation.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customReports.create({
+	name: 'My new custom report',
+	type: 'subscription_rejections',
+	scheduling: { frequency: 'one_time', startDate: '2024-01-01', endDate: '2024-01-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The custom report name |
+| `type` | `subscription_rejections \| message_stats \| unsubscribe_contacts_lists_report \| standard_subscriber_activity_report \| bounces \| account_summary_report \| user_activity \| list_summary_report \| isp_message_stats_report \| webinar_participants_report \| import_error_report \| message_clicks_report \| unconfirmed_contacts_stats_report \| transactional_email_bounce_report \| message_activity_report` | Yes | The custom report type |
+| `scheduling` | `object` | Yes | Parameters responsible for defining the reporting period |
+| `filters` | `object` | No | With type `message_activity_report`. Filters used to narrow down the report data |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency: one_time,
+  startDate: string,
+  endDate: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  activityType: (click | open | send)[],
+  messageId: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string \| null` | No | The custom report ID |
+| `name` | `string \| null` | No | The custom report name |
+| `href` | `string \| null` | No | The direct hyperlink to a resource |
+| `type` | `string \| null` | No | The custom report type |
+| `scheduling` | `object \| null` | No | Parameters responsible for defining the reporting period |
+| `files` | `object[] \| null` | No | Files that have been generated for the given report |
+| `createdAt` | `string \| null` | No | Custom report creation date |
+| `generatedAt` | `string \| null` | No | Custom report generation date |
+| `filters` | `object \| null` | No | With type `subscription_rejections`, `message_stats`, `unsubscribe_contacts_lists_report`, `standard_subscriber_activity_report`, `bounces`, `account_summary_report`, `user_activity`, `list_summary_report`, `isp_message_stats_report`, `webinar_participants_report`, `import_error_report`, `message_clicks_report`, `unconfirmed_contacts_stats_report`, `transactional_email_bounce_report`, `message_activity_report`. |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency?: string | null,
+  oneTime?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | {
+  } | null | null,
+  recurring?: {
+  } | null | {
+    dayOfMonth?: number | null | null,
+    dayOfWeek?: string | null | null,
+    hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  customReportFileId?: string | null,
+  downloadUrl?: string | null,
+  status?: string | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | {
+  activityType?: string[] | null,
+  messageId?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadFile
+
+`customReports.downloadFile`
+
+Reads the custom report (GET /custom-reports/&#123;customReportId&#125;) and downloads one of its files from the short-lived `downloadUrl` it carries, so the link never reaches the caller. Leave `customReportFileId` out for the newest ready file. GetResponse reports are CSV files.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.downloadFile({ customReportId: 'cRi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string` | Yes | The custom report ID. |
+| `customReportFileId` | `string` | No | The report file ID (`files[].customReportFileId` in customReports.get). Leave it out for the newest ready file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`customReports.get`
+
+The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation. Each file's `downloadUrl` (valid for 5 minutes) comes back with its key parameters `[REDACTED]`; customReports.downloadFile fetches the file itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.get({ customReportId: 'r7Kd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string` | Yes | The custom report ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string \| null` | No | The custom report ID |
+| `name` | `string \| null` | No | The custom report name |
+| `href` | `string \| null` | No | The direct hyperlink to a resource |
+| `type` | `string \| null` | No | The custom report type |
+| `scheduling` | `object \| null` | No | Parameters responsible for defining the reporting period |
+| `files` | `object[] \| null` | No | Files that have been generated for the given report |
+| `createdAt` | `string \| null` | No | Custom report creation date |
+| `generatedAt` | `string \| null` | No | Custom report generation date |
+| `filters` | `object \| null` | No | With type `subscription_rejections`, `message_stats`, `unsubscribe_contacts_lists_report`, `standard_subscriber_activity_report`, `bounces`, `account_summary_report`, `user_activity`, `list_summary_report`, `isp_message_stats_report`, `webinar_participants_report`, `import_error_report`, `message_clicks_report`, `unconfirmed_contacts_stats_report`, `transactional_email_bounce_report`, `message_activity_report`. |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency?: string | null,
+  oneTime?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | {
+  } | null | null,
+  recurring?: {
+  } | null | {
+    dayOfMonth?: number | null | null,
+    dayOfWeek?: string | null | null,
+    hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  customReportFileId?: string | null,
+  downloadUrl?: string | null,
+  status?: string | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | {
+  activityType?: string[] | null,
+  messageId?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customReports.list`
+
+Get a list of custom reports. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[frequency]`, `sort[generatedAt]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search custom reports by name |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[frequency]` | `ASC \| DESC` | No | — |
+| `sort[generatedAt]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  customReportId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  frequency?: string | null,
+  createdAt?: string | null,
+  generatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

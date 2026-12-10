@@ -1,0 +1,1528 @@
+---
+title: "BILL API: Vendors"
+sidebarTitle: "Vendors"
+description: "BILL API reference for Vendors: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`vendors.archive`
+
+Archive an existing vendor. You can restore an archived vendor with `POST /v3/vendors/{vendorId}/restore`. There is no change when you archive an archived vendor.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.vendors.archive({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor is archived |
+| `name` | `string \| null` | No | Vendor name |
+| `shortName` | `string \| null` | No | Vendor short name |
+| `accountNumber` | `string \| null` | No | User account number set by the vendor. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `string \| null` | No | Vendor account type |
+| `email` | `string \| null` | No | Vendor email address |
+| `phone` | `string \| null` | No | Vendor phone number. This field is overridden when you connect with a vendor in the BILL network. |
+| `address` | `object \| null` | No | Vendor address information. This information is overridden when you connect with a vendor in the BILL network. |
+| `paymentInformation` | `object \| null` | No | Vendor payment information |
+| `additionalInfo` | `object \| null` | No | Vendor additional information |
+| `rppsId` | `string \| null` | No | BILL-generated ID of the verified national vendor (if the vendor is a verified national vendor) |
+| `bankAccountStatus` | `string \| null` | No | Vendor bank account status. |
+| `recurringPayments` | `boolean \| null` | No | Set as `true` if the vendor has recurring payments enabled |
+| `billCurrency` | `string \| null` | No | Bill currency |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `balance` | `object \| null` | No | Vendor account balance information. When bills are created for the vendor, this information is updated. |
+| `autoPay` | `object \| null` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. |
+| `networkStatus` | `string \| null` | No | Network connection status. This field appears in the response only when a network connection status is available for the vendor. |
+| `paymentNetworkId` | `string \| null` | No | Vendor Payment Network ID (PNI). Each vendor with a BILL account is assigned a unique PNI. |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this vendor. This field appears in the response only for vendors matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string | null,
+  email?: string | null,
+  lastPaymentDate?: string | null,
+  payByType?: string | null,
+  payBySubType?: string | null,
+  transferMethod?: string | null,
+  virtualCard?: {
+    status?: string | null,
+    remitEmail?: string | null,
+    enrollDate?: string | null,
+    declineDate?: string | null,
+    alternatePayByType?: string | null
+  } | null,
+  bankAccount?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    ownerType?: string | null,
+    regulatoryFields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    paymentCurrency?: string | null,
+    bankInfo?: {
+      swiftBIC?: string | null,
+      branchName?: string | null,
+      countryISO?: string | null,
+      nationalBankCode?: string | null,
+      institutionName?: string | null,
+      primaryKey?: string | null,
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        stateOrProvince?: string | null,
+        zipOrPostalCode?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    status?: string | null
+  } | null,
+  paymentPurpose?: {
+    text?: string | null,
+    code?: {
+      name?: string | null,
+      value?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string | null,
+  taxIdType?: string | null,
+  track1099?: boolean | null,
+  leadTimeInDays?: number | null,
+  combinePayments?: boolean | null,
+  paymentTermId?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean | null,
+  bankAccountId?: string | null,
+  createdBy?: string | null,
+  maxAmount?: number | null,
+  daysBeforeDueDate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`vendors.create`
+
+Create a new vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` **Note**: A vendor can be enrolled to accept virtual card payments even without being connected in the BILL network. BILL Help Center "Virtual card FAQ": https://help.bill.com/direct/s/article/360021237411.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendors.create({
+	name: 'Happy Music Supplies',
+	accountType: 'BUSINESS',
+	email: 'info@happymusicsupplies.org',
+	phone: '9876543210',
+	address: {
+		line1: '123 Main Street',
+		city: 'San Jose',
+		stateOrProvince: 'CA',
+		zipOrPostalCode: '95002',
+		country: 'US',
+	},
+	paymentInformation: {
+		payeeName: 'Happy Music Supplies',
+		bankAccount: { nameOnAccount: 'Bill Vendorson', accountNumber: '111222333', routingNumber: '074000010' },
+	},
+	billCurrency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Vendor name |
+| `shortName` | `string` | No | Vendor short name |
+| `accountNumber` | `string` | No | User account number set by the vendor. Set this field as the billing statement account number for vendor services such as utility or credit card bills. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `NONE \| BUSINESS \| PERSON` | No | Vendor account type |
+| `email` | `string` | No | Vendor email address |
+| `phone` | `string` | No | Vendor phone number |
+| `address` | `object` | Yes | Vendor address information |
+| `paymentInformation` | `object` | No | Vendor payment information |
+| `additionalInfo` | `object` | No | Vendor additional information |
+| `billCurrency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD` | No | Bill currency. Three-letter abbreviation in the ISO 4217 format. The `billCurrency` value is the currency in which vendor bills are presented. The value is also the currency used in the invoices you receive from the vendor. **Note**: When the vendor bill currency is not `USD` (For example, `EUR`), the payment `processDate` for this vendor must be the next US business day. See &lt;a href="https://help.bill.com/hc/en-us/articles/360007172671"&gt;Country information for international payments&lt;/a&gt; in the BILL Help Center for the list of countries that accept international payments with BILL. |
+| `autoPay` | `object` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. **Note**: Enabling vendor `autoPay` requires an MFA-trusted API session. See [MFA setup](https://developer.bill.com/reference/setup) for information about the BILL MFA process. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  stateOrProvince?: string,
+  zipOrPostalCode: string,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName: string,
+  email?: string,
+  bankAccount?: {
+    nameOnAccount?: string,
+    accountNumber: string,
+    routingNumber?: string,
+    type?: CHECKING | SAVINGS,
+    ownerType?: BUSINESS | PERSONAL,
+    regulatoryFields?: {
+      name?: string,
+      value?: string
+    }[],
+    paymentCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+  },
+  paymentPurpose?: {
+    text?: string,
+    code?: {
+      name: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string,
+  taxIdType?: EIN | SSN,
+  track1099?: boolean,
+  leadTimeInDays?: number,
+  combinePayments?: boolean,
+  paymentTermId?: string,
+  companyName?: string
+}
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean,
+  bankAccountId?: string,
+  createdBy?: string,
+  maxAmount?: number,
+  daysBeforeDueDate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor is archived |
+| `name` | `string \| null` | No | Vendor name |
+| `shortName` | `string \| null` | No | Vendor short name |
+| `accountNumber` | `string \| null` | No | User account number set by the vendor. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `string \| null` | No | Vendor account type |
+| `email` | `string \| null` | No | Vendor email address |
+| `phone` | `string \| null` | No | Vendor phone number. This field is overridden when you connect with a vendor in the BILL network. |
+| `address` | `object \| null` | No | Vendor address information. This information is overridden when you connect with a vendor in the BILL network. |
+| `paymentInformation` | `object \| null` | No | Vendor payment information |
+| `additionalInfo` | `object \| null` | No | Vendor additional information |
+| `rppsId` | `string \| null` | No | BILL-generated ID of the verified national vendor (if the vendor is a verified national vendor) |
+| `bankAccountStatus` | `string \| null` | No | Vendor bank account status. |
+| `recurringPayments` | `boolean \| null` | No | Set as `true` if the vendor has recurring payments enabled |
+| `billCurrency` | `string \| null` | No | Bill currency |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `balance` | `object \| null` | No | Vendor account balance information. When bills are created for the vendor, this information is updated. |
+| `autoPay` | `object \| null` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. |
+| `networkStatus` | `string \| null` | No | Network connection status. This field appears in the response only when a network connection status is available for the vendor. |
+| `paymentNetworkId` | `string \| null` | No | Vendor Payment Network ID (PNI). Each vendor with a BILL account is assigned a unique PNI. |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this vendor. This field appears in the response only for vendors matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string | null,
+  email?: string | null,
+  lastPaymentDate?: string | null,
+  payByType?: string | null,
+  payBySubType?: string | null,
+  transferMethod?: string | null,
+  virtualCard?: {
+    status?: string | null,
+    remitEmail?: string | null,
+    enrollDate?: string | null,
+    declineDate?: string | null,
+    alternatePayByType?: string | null
+  } | null,
+  bankAccount?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    ownerType?: string | null,
+    regulatoryFields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    paymentCurrency?: string | null,
+    bankInfo?: {
+      swiftBIC?: string | null,
+      branchName?: string | null,
+      countryISO?: string | null,
+      nationalBankCode?: string | null,
+      institutionName?: string | null,
+      primaryKey?: string | null,
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        stateOrProvince?: string | null,
+        zipOrPostalCode?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    status?: string | null
+  } | null,
+  paymentPurpose?: {
+    text?: string | null,
+    code?: {
+      name?: string | null,
+      value?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string | null,
+  taxIdType?: string | null,
+  track1099?: boolean | null,
+  leadTimeInDays?: number | null,
+  combinePayments?: boolean | null,
+  paymentTermId?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean | null,
+  bankAccountId?: string | null,
+  createdBy?: string | null,
+  maxAmount?: number | null,
+  daysBeforeDueDate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`vendors.createMany`
+
+Create multiple vendors with one API request. You can create up to 20 vendors with one `POST /v3/vendors/bulk` request. In your bulk vendor creation request, all your vendors must be successfully created for a successful response. If any vendor creation is not successful, the entire request fails and none of the vendors in the request are created. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendors.createMany({
+	items: [{
+		name: 'Happy Music Supplies',
+		accountType: 'BUSINESS',
+		email: 'info@happymusicsupplies.org',
+		phone: '9876543210',
+		address: {
+			line1: '123 Main Street',
+			city: 'San Jose',
+			stateOrProvince: 'CA',
+			zipOrPostalCode: '95002',
+			country: 'US',
+		},
+		paymentInformation: {
+			payeeName: 'Happy Music Supplies',
+			bankAccount: { nameOnAccount: 'Bill Vendorson', accountNumber: '111222333', routingNumber: '074000010' },
+		},
+		billCurrency: 'USD',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  shortName?: string,
+  accountNumber?: string,
+  accountType?: NONE | BUSINESS | PERSON,
+  email?: string,
+  phone?: string,
+  address: {
+    line1: string,
+    line2?: string,
+    city: string,
+    stateOrProvince?: string,
+    zipOrPostalCode: string,
+    country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+  },
+  paymentInformation?: {
+    payeeName: string,
+    email?: string,
+    bankAccount?: {
+      nameOnAccount?: string,
+      accountNumber: string,
+      routingNumber?: string,
+      type?: CHECKING | SAVINGS,
+      ownerType?: BUSINESS | PERSONAL,
+      regulatoryFields?: {
+        name?: string,
+        value?: string
+      }[],
+      paymentCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD
+    },
+    paymentPurpose?: {
+      text?: string,
+      code?: {
+        name: string
+      }
+    }
+  },
+  additionalInfo?: {
+    taxId?: string,
+    taxIdType?: EIN | SSN,
+    track1099?: boolean,
+    leadTimeInDays?: number,
+    combinePayments?: boolean,
+    paymentTermId?: string,
+    companyName?: string
+  },
+  billCurrency?: AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD,
+  autoPay?: {
+    enabled?: boolean,
+    bankAccountId?: string,
+    createdBy?: string,
+    maxAmount?: number,
+    daysBeforeDueDate?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendors` | `object[] \| null` | No | List of vendors |
+
+<AccordionGroup>
+<Accordion title="vendors full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  shortName?: string | null,
+  accountNumber?: string | null,
+  accountType?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string | null,
+    countryName?: string | null
+  } | null,
+  paymentInformation?: {
+    payeeName?: string | null,
+    email?: string | null,
+    lastPaymentDate?: string | null,
+    payByType?: string | null,
+    payBySubType?: string | null,
+    transferMethod?: string | null,
+    virtualCard?: {
+      status?: string | null,
+      remitEmail?: string | null,
+      enrollDate?: string | null,
+      declineDate?: string | null,
+      alternatePayByType?: string | null
+    } | null,
+    bankAccount?: {
+      nameOnAccount?: string | null,
+      accountNumber?: string | null,
+      routingNumber?: string | null,
+      type?: string | null,
+      ownerType?: string | null,
+      regulatoryFields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      paymentCurrency?: string | null,
+      bankInfo?: {
+        swiftBIC?: string | null,
+        branchName?: string | null,
+        countryISO?: string | null,
+        nationalBankCode?: string | null,
+        institutionName?: string | null,
+        primaryKey?: string | null,
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          stateOrProvince?: string | null,
+          zipOrPostalCode?: string | null,
+          country?: string | null
+        } | null
+      } | null,
+      status?: string | null
+    } | null,
+    paymentPurpose?: {
+      text?: string | null,
+      code?: {
+        name?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  } | null,
+  additionalInfo?: {
+    taxId?: string | null,
+    taxIdType?: string | null,
+    track1099?: boolean | null,
+    leadTimeInDays?: number | null,
+    combinePayments?: boolean | null,
+    paymentTermId?: string | null,
+    companyName?: string | null
+  } | null,
+  rppsId?: string | null,
+  bankAccountStatus?: string | null,
+  recurringPayments?: boolean | null,
+  billCurrency?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  balance?: {
+    amount?: number | null,
+    lastUpdatedDate?: string | null
+  } | null,
+  autoPay?: {
+    enabled?: boolean | null,
+    bankAccountId?: string | null,
+    createdBy?: string | null,
+    maxAmount?: number | null,
+    daysBeforeDueDate?: number | null
+  } | null,
+  networkStatus?: string | null,
+  paymentNetworkId?: string | null,
+  relevanceScore?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`vendors.get`
+
+Get details about an existing vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendors.get({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor is archived |
+| `name` | `string \| null` | No | Vendor name |
+| `shortName` | `string \| null` | No | Vendor short name |
+| `accountNumber` | `string \| null` | No | User account number set by the vendor. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `string \| null` | No | Vendor account type |
+| `email` | `string \| null` | No | Vendor email address |
+| `phone` | `string \| null` | No | Vendor phone number. This field is overridden when you connect with a vendor in the BILL network. |
+| `address` | `object \| null` | No | Vendor address information. This information is overridden when you connect with a vendor in the BILL network. |
+| `paymentInformation` | `object \| null` | No | Vendor payment information |
+| `additionalInfo` | `object \| null` | No | Vendor additional information |
+| `rppsId` | `string \| null` | No | BILL-generated ID of the verified national vendor (if the vendor is a verified national vendor) |
+| `bankAccountStatus` | `string \| null` | No | Vendor bank account status. |
+| `recurringPayments` | `boolean \| null` | No | Set as `true` if the vendor has recurring payments enabled |
+| `billCurrency` | `string \| null` | No | Bill currency |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `balance` | `object \| null` | No | Vendor account balance information. When bills are created for the vendor, this information is updated. |
+| `autoPay` | `object \| null` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. |
+| `networkStatus` | `string \| null` | No | Network connection status. This field appears in the response only when a network connection status is available for the vendor. |
+| `paymentNetworkId` | `string \| null` | No | Vendor Payment Network ID (PNI). Each vendor with a BILL account is assigned a unique PNI. |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this vendor. This field appears in the response only for vendors matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string | null,
+  email?: string | null,
+  lastPaymentDate?: string | null,
+  payByType?: string | null,
+  payBySubType?: string | null,
+  transferMethod?: string | null,
+  virtualCard?: {
+    status?: string | null,
+    remitEmail?: string | null,
+    enrollDate?: string | null,
+    declineDate?: string | null,
+    alternatePayByType?: string | null
+  } | null,
+  bankAccount?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    ownerType?: string | null,
+    regulatoryFields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    paymentCurrency?: string | null,
+    bankInfo?: {
+      swiftBIC?: string | null,
+      branchName?: string | null,
+      countryISO?: string | null,
+      nationalBankCode?: string | null,
+      institutionName?: string | null,
+      primaryKey?: string | null,
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        stateOrProvince?: string | null,
+        zipOrPostalCode?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    status?: string | null
+  } | null,
+  paymentPurpose?: {
+    text?: string | null,
+    code?: {
+      name?: string | null,
+      value?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string | null,
+  taxIdType?: string | null,
+  track1099?: boolean | null,
+  leadTimeInDays?: number | null,
+  combinePayments?: boolean | null,
+  paymentTermId?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean | null,
+  bankAccountId?: string | null,
+  createdBy?: string | null,
+  maxAmount?: number | null,
+  daysBeforeDueDate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuditTrail
+
+`vendors.getAuditTrail`
+
+Get audit trail details about changes made to a vendor object. The audit trail lists records for each create and edit operation. BILL guide "Get audit trail details": https://developer.bill.com/docs/getting-audit-trail-details.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendors.getAuditTrail({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `includeArchived` | `boolean \| null` | No | Set as `true` to include all archived audit trail records in the response |
+| `start` | `number \| null` | No | Index of the first result |
+| `max` | `number \| null` | No | Maximum number of results |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source?: string | null,
+  type?: string | null,
+  createdTime?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  field?: {
+    name?: string | null,
+    value?: {
+      previous?: string | null,
+      current?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfiguration
+
+`vendors.getConfiguration`
+
+Get international payments (not USD) configuration after vendor creation. This configuration is required for compliance with international payment rules of a vendor country and vendor bank account. In the response, the required `paymentPurpose` and `regulatoryFields` information is retrieved for the vendor. **Note**: If you are adding `paymentPurpose` and `regulatoryFields` information during international vendor creation, use `GET /v3/vendors/configuration/international-payments` to get the required configuration before vendor creation. See Create an international vendor for more information on how to set `paymentPurpose` and `regulatoryFields`.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendors.getConfiguration({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `internationalPayments` | `object \| null` | No | International payments configuration response. |
+
+<AccordionGroup>
+<Accordion title="internationalPayments full type">
+
+```text
+{
+  paymentPurpose?: {
+    required?: boolean | null,
+    type?: string | null,
+    codes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  validations?: {
+    fields?: {
+      name?: string | null,
+      description?: string | null,
+      regularExpression?: string | null,
+      required?: boolean | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInternationalPaymentsConfig
+
+`vendors.getInternationalPaymentsConfig`
+
+Get international payments (not USD) configuration that is required for compliance with international payment rules of a vendor country and vendor bank account. This information is based on vendor country, bill currency, and vendor account type. Use this endpoint for getting information before creating an international vendor. In the response, the required `paymentPurpose` and `regulatoryFields` information is retrieved for the vendor. **Note**: If you are adding `paymentPurpose` and `regulatoryFields` information after creating an international vendor, use `GET /v3/vendors/{vendorId}/configuration` to get the required configuration for your created vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendors.getInternationalPaymentsConfig({ country: 'AD', billCurrency: 'AED', accountType: 'NONE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BM \| BN \| BO \| BR \| BS \| BT \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CV \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IN \| IO \| IQ \| IS \| IT \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MG \| MH \| MK \| ML \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| ST \| SV \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | Yes | Vendor country name |
+| `billCurrency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD` | Yes | Bill currency. Three-letter abbreviation. See &lt;a href="https://help.bill.com/hc/en-us/articles/360007172671"&gt;Country information for international payments&lt;/a&gt; in the BILL Help Center for more information. |
+| `accountType` | `NONE \| BUSINESS \| PERSON` | Yes | Vendor account type (`BUSINESS` or `PERSON`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentPurpose` | `object \| null` | No | Payment purpose information |
+| `validations` | `object \| null` | No | International bank account regulatory fields information |
+
+<AccordionGroup>
+<Accordion title="paymentPurpose full type">
+
+```text
+{
+  required?: boolean | null,
+  type?: string | null,
+  codes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="validations full type">
+
+```text
+{
+  fields?: {
+    name?: string | null,
+    description?: string | null,
+    regularExpression?: string | null,
+    required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendors.list`
+
+Get a list of vendor objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. The `fz` operator performs a fuzzy match and is supported only on `name`, for example `filters=name:fz:acme corp`. It returns vendors whose names approximately match the search term, ordered by the other `sort` criteria. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of vendors matching the list request filters, across all pages of results. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  shortName?: string | null,
+  accountNumber?: string | null,
+  accountType?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string | null,
+    countryName?: string | null
+  } | null,
+  paymentInformation?: {
+    payeeName?: string | null,
+    email?: string | null,
+    lastPaymentDate?: string | null,
+    payByType?: string | null,
+    payBySubType?: string | null,
+    transferMethod?: string | null,
+    virtualCard?: {
+      status?: string | null,
+      remitEmail?: string | null,
+      enrollDate?: string | null,
+      declineDate?: string | null,
+      alternatePayByType?: string | null
+    } | null,
+    bankAccount?: {
+      nameOnAccount?: string | null,
+      accountNumber?: string | null,
+      routingNumber?: string | null,
+      type?: string | null,
+      ownerType?: string | null,
+      regulatoryFields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      paymentCurrency?: string | null,
+      bankInfo?: {
+        swiftBIC?: string | null,
+        branchName?: string | null,
+        countryISO?: string | null,
+        nationalBankCode?: string | null,
+        institutionName?: string | null,
+        primaryKey?: string | null,
+        address?: {
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          stateOrProvince?: string | null,
+          zipOrPostalCode?: string | null,
+          country?: string | null
+        } | null
+      } | null,
+      status?: string | null
+    } | null,
+    paymentPurpose?: {
+      text?: string | null,
+      code?: {
+        name?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  } | null,
+  additionalInfo?: {
+    taxId?: string | null,
+    taxIdType?: string | null,
+    track1099?: boolean | null,
+    leadTimeInDays?: number | null,
+    combinePayments?: boolean | null,
+    paymentTermId?: string | null,
+    companyName?: string | null
+  } | null,
+  rppsId?: string | null,
+  bankAccountStatus?: string | null,
+  recurringPayments?: boolean | null,
+  billCurrency?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  balance?: {
+    amount?: number | null,
+    lastUpdatedDate?: string | null
+  } | null,
+  autoPay?: {
+    enabled?: boolean | null,
+    bankAccountId?: string | null,
+    createdBy?: string | null,
+    maxAmount?: number | null,
+    daysBeforeDueDate?: number | null
+  } | null,
+  networkStatus?: string | null,
+  paymentNetworkId?: string | null,
+  relevanceScore?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`vendors.restore`
+
+Restore an archived vendor. You can perform any valid BILL operation on restored vendors. There is no change when you restore a restored vendor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendors.restore({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor is archived |
+| `name` | `string \| null` | No | Vendor name |
+| `shortName` | `string \| null` | No | Vendor short name |
+| `accountNumber` | `string \| null` | No | User account number set by the vendor. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `string \| null` | No | Vendor account type |
+| `email` | `string \| null` | No | Vendor email address |
+| `phone` | `string \| null` | No | Vendor phone number. This field is overridden when you connect with a vendor in the BILL network. |
+| `address` | `object \| null` | No | Vendor address information. This information is overridden when you connect with a vendor in the BILL network. |
+| `paymentInformation` | `object \| null` | No | Vendor payment information |
+| `additionalInfo` | `object \| null` | No | Vendor additional information |
+| `rppsId` | `string \| null` | No | BILL-generated ID of the verified national vendor (if the vendor is a verified national vendor) |
+| `bankAccountStatus` | `string \| null` | No | Vendor bank account status. |
+| `recurringPayments` | `boolean \| null` | No | Set as `true` if the vendor has recurring payments enabled |
+| `billCurrency` | `string \| null` | No | Bill currency |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `balance` | `object \| null` | No | Vendor account balance information. When bills are created for the vendor, this information is updated. |
+| `autoPay` | `object \| null` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. |
+| `networkStatus` | `string \| null` | No | Network connection status. This field appears in the response only when a network connection status is available for the vendor. |
+| `paymentNetworkId` | `string \| null` | No | Vendor Payment Network ID (PNI). Each vendor with a BILL account is assigned a unique PNI. |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this vendor. This field appears in the response only for vendors matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string | null,
+  email?: string | null,
+  lastPaymentDate?: string | null,
+  payByType?: string | null,
+  payBySubType?: string | null,
+  transferMethod?: string | null,
+  virtualCard?: {
+    status?: string | null,
+    remitEmail?: string | null,
+    enrollDate?: string | null,
+    declineDate?: string | null,
+    alternatePayByType?: string | null
+  } | null,
+  bankAccount?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    ownerType?: string | null,
+    regulatoryFields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    paymentCurrency?: string | null,
+    bankInfo?: {
+      swiftBIC?: string | null,
+      branchName?: string | null,
+      countryISO?: string | null,
+      nationalBankCode?: string | null,
+      institutionName?: string | null,
+      primaryKey?: string | null,
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        stateOrProvince?: string | null,
+        zipOrPostalCode?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    status?: string | null
+  } | null,
+  paymentPurpose?: {
+    text?: string | null,
+    code?: {
+      name?: string | null,
+      value?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string | null,
+  taxIdType?: string | null,
+  track1099?: boolean | null,
+  leadTimeInDays?: number | null,
+  combinePayments?: boolean | null,
+  paymentTermId?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean | null,
+  bankAccountId?: string | null,
+  createdBy?: string | null,
+  maxAmount?: number | null,
+  daysBeforeDueDate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vendors.update`
+
+Update details about an existing vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`). * **Canada (CA)**: 2-character province code (for example, `AB`, `BC`, `ON`). * **Australia (AU)**: 2 or 3-character state code (for example, `WA`, `NT`, `ACT`, `NSW`, `QLD`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendors.update({ vendorId: '00901ZTKAMYJXLRP3gd4', name: 'Happy Music Supplies', accountType: 'PERSON' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `name` | `string` | No | Vendor name |
+| `shortName` | `string` | No | Vendor short name |
+| `accountNumber` | `string` | No | User account number set by the vendor. Set this field as the billing statement account number for vendor services such as utility or credit card bills. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `NONE \| BUSINESS \| PERSON` | No | Vendor account type |
+| `email` | `string` | No | Vendor email address |
+| `phone` | `string` | No | Vendor phone number |
+| `address` | `object` | No | Vendor address information |
+| `paymentInformation` | `object` | No | Vendor payment information |
+| `additionalInfo` | `object` | No | Vendor additional information |
+| `billCurrency` | `AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD` | No | Bill currency. Three-letter abbreviation in the ISO 4217 format. The `billCurrency` value is the currency in the bills you create for the vendor. The value is also the currency in the invoices you receive from the vendor. **Note**: You can update this field only if the vendor has no bills or payments. See &lt;a href="https://help.bill.com/hc/en-us/articles/360007172671"&gt;Country information for international payments&lt;/a&gt; in the BILL Help Center for more information. |
+| `autoPay` | `object` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. **Note**: Enabling vendor `autoPay` requires an MFA-trusted API session. See [MFA setup](https://developer.bill.com/reference/setup) for information about the BILL MFA process. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  stateOrProvince?: string,
+  zipOrPostalCode?: string,
+  country?: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+}
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string,
+  email?: string,
+  paymentPurpose?: {
+    text?: string,
+    code?: {
+      name: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string,
+  taxIdType?: EIN | SSN,
+  track1099?: boolean,
+  leadTimeInDays?: number,
+  combinePayments?: boolean,
+  paymentTermId?: string,
+  companyName?: string
+}
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean,
+  bankAccountId?: string,
+  createdBy?: string,
+  maxAmount?: number,
+  daysBeforeDueDate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor is archived |
+| `name` | `string \| null` | No | Vendor name |
+| `shortName` | `string \| null` | No | Vendor short name |
+| `accountNumber` | `string \| null` | No | User account number set by the vendor. When you pay the vendor, this value appears on the check memo or electronic payment record. |
+| `accountType` | `string \| null` | No | Vendor account type |
+| `email` | `string \| null` | No | Vendor email address |
+| `phone` | `string \| null` | No | Vendor phone number. This field is overridden when you connect with a vendor in the BILL network. |
+| `address` | `object \| null` | No | Vendor address information. This information is overridden when you connect with a vendor in the BILL network. |
+| `paymentInformation` | `object \| null` | No | Vendor payment information |
+| `additionalInfo` | `object \| null` | No | Vendor additional information |
+| `rppsId` | `string \| null` | No | BILL-generated ID of the verified national vendor (if the vendor is a verified national vendor) |
+| `bankAccountStatus` | `string \| null` | No | Vendor bank account status. |
+| `recurringPayments` | `boolean \| null` | No | Set as `true` if the vendor has recurring payments enabled |
+| `billCurrency` | `string \| null` | No | Bill currency |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `balance` | `object \| null` | No | Vendor account balance information. When bills are created for the vendor, this information is updated. |
+| `autoPay` | `object \| null` | No | Vendor auto-pay information. When you enable vendor auto-pay, BILL automatically pays the vendor when a bill is created for the vendor. |
+| `networkStatus` | `string \| null` | No | Network connection status. This field appears in the response only when a network connection status is available for the vendor. |
+| `paymentNetworkId` | `string \| null` | No | Vendor Payment Network ID (PNI). Each vendor with a BILL account is assigned a unique PNI. |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this vendor. This field appears in the response only for vendors matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string | null,
+  countryName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  payeeName?: string | null,
+  email?: string | null,
+  lastPaymentDate?: string | null,
+  payByType?: string | null,
+  payBySubType?: string | null,
+  transferMethod?: string | null,
+  virtualCard?: {
+    status?: string | null,
+    remitEmail?: string | null,
+    enrollDate?: string | null,
+    declineDate?: string | null,
+    alternatePayByType?: string | null
+  } | null,
+  bankAccount?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    ownerType?: string | null,
+    regulatoryFields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    paymentCurrency?: string | null,
+    bankInfo?: {
+      swiftBIC?: string | null,
+      branchName?: string | null,
+      countryISO?: string | null,
+      nationalBankCode?: string | null,
+      institutionName?: string | null,
+      primaryKey?: string | null,
+      address?: {
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        stateOrProvince?: string | null,
+        zipOrPostalCode?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    status?: string | null
+  } | null,
+  paymentPurpose?: {
+    text?: string | null,
+    code?: {
+      name?: string | null,
+      value?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  taxId?: string | null,
+  taxIdType?: string | null,
+  track1099?: boolean | null,
+  leadTimeInDays?: number | null,
+  combinePayments?: boolean | null,
+  paymentTermId?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null,
+  lastUpdatedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPay full type">
+
+```text
+{
+  enabled?: boolean | null,
+  bankAccountId?: string | null,
+  createdBy?: string | null,
+  maxAmount?: number | null,
+  daysBeforeDueDate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

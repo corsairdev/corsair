@@ -1,0 +1,125 @@
+---
+title: "Keap webhooks"
+sidebarTitle: "Webhooks"
+description: "Keap incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Keap plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/keap/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `appointment`
+  - [`add`](/plugins/keap/webhooks/appointment#add) (`appointment.add`)
+  - [`delete`](/plugins/keap/webhooks/appointment#delete) (`appointment.delete`)
+  - [`edit`](/plugins/keap/webhooks/appointment#edit) (`appointment.edit`)
+- `company`
+  - [`add`](/plugins/keap/webhooks/company#add) (`company.add`)
+  - [`delete`](/plugins/keap/webhooks/company#delete) (`company.delete`)
+  - [`edit`](/plugins/keap/webhooks/company#edit) (`company.edit`)
+- `contact`
+  - [`add`](/plugins/keap/webhooks/contact#add) (`contact.add`)
+  - [`delete`](/plugins/keap/webhooks/contact#delete) (`contact.delete`)
+  - [`edit`](/plugins/keap/webhooks/contact#edit) (`contact.edit`)
+  - [`redact`](/plugins/keap/webhooks/contact#redact) (`contact.redact`)
+- `contactGroup`
+  - [`add`](/plugins/keap/webhooks/contact-group#add) (`contactGroup.add`)
+  - [`applied`](/plugins/keap/webhooks/contact-group#applied) (`contactGroup.applied`)
+  - [`delete`](/plugins/keap/webhooks/contact-group#delete) (`contactGroup.delete`)
+  - [`edit`](/plugins/keap/webhooks/contact-group#edit) (`contactGroup.edit`)
+  - [`removed`](/plugins/keap/webhooks/contact-group#removed) (`contactGroup.removed`)
+- [`hookCheck`](/plugins/keap/webhooks/hook-check#hook-check) (`hookCheck`)
+- `invoice`
+  - [`add`](/plugins/keap/webhooks/invoice#add) (`invoice.add`)
+  - [`delete`](/plugins/keap/webhooks/invoice#delete) (`invoice.delete`)
+  - [`edit`](/plugins/keap/webhooks/invoice#edit) (`invoice.edit`)
+- `invoicePayment`
+  - [`add`](/plugins/keap/webhooks/invoice-payment#add) (`invoicePayment.add`)
+  - [`delete`](/plugins/keap/webhooks/invoice-payment#delete) (`invoicePayment.delete`)
+  - [`edit`](/plugins/keap/webhooks/invoice-payment#edit) (`invoicePayment.edit`)
+- `leadsource`
+  - [`add`](/plugins/keap/webhooks/leadsource#add) (`leadsource.add`)
+  - [`delete`](/plugins/keap/webhooks/leadsource#delete) (`leadsource.delete`)
+  - [`edit`](/plugins/keap/webhooks/leadsource#edit) (`leadsource.edit`)
+- `note`
+  - [`add`](/plugins/keap/webhooks/note#add) (`note.add`)
+  - [`delete`](/plugins/keap/webhooks/note#delete) (`note.delete`)
+  - [`edit`](/plugins/keap/webhooks/note#edit) (`note.edit`)
+- `opportunity`
+  - [`add`](/plugins/keap/webhooks/opportunity#add) (`opportunity.add`)
+  - [`delete`](/plugins/keap/webhooks/opportunity#delete) (`opportunity.delete`)
+  - [`edit`](/plugins/keap/webhooks/opportunity#edit) (`opportunity.edit`)
+  - [`stageMove`](/plugins/keap/webhooks/opportunity#stage-move) (`opportunity.stageMove`)
+- `order`
+  - [`add`](/plugins/keap/webhooks/order#add) (`order.add`)
+  - [`delete`](/plugins/keap/webhooks/order#delete) (`order.delete`)
+  - [`edit`](/plugins/keap/webhooks/order#edit) (`order.edit`)
+- `product`
+  - [`add`](/plugins/keap/webhooks/product#add) (`product.add`)
+  - [`delete`](/plugins/keap/webhooks/product#delete) (`product.delete`)
+  - [`edit`](/plugins/keap/webhooks/product#edit) (`product.edit`)
+- `subscription`
+  - [`add`](/plugins/keap/webhooks/subscription#add) (`subscription.add`)
+  - [`delete`](/plugins/keap/webhooks/subscription#delete) (`subscription.delete`)
+  - [`edit`](/plugins/keap/webhooks/subscription#edit) (`subscription.edit`)
+- `task`
+  - [`add`](/plugins/keap/webhooks/task#add) (`task.add`)
+  - [`delete`](/plugins/keap/webhooks/task#delete) (`task.delete`)
+  - [`edit`](/plugins/keap/webhooks/task#edit) (`task.edit`)
+- `user`
+  - [`activate`](/plugins/keap/webhooks/user#activate) (`user.activate`)
+  - [`add`](/plugins/keap/webhooks/user#add) (`user.add`)
+  - [`edit`](/plugins/keap/webhooks/user#edit) (`user.edit`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Keap has 47 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Appointment | 3 | [Appointment](/plugins/keap/webhooks/appointment) |
+| Company | 3 | [Company](/plugins/keap/webhooks/company) |
+| Contact | 4 | [Contact](/plugins/keap/webhooks/contact) |
+| Contact Group | 5 | [Contact Group](/plugins/keap/webhooks/contact-group) |
+| Hook Check | 1 | [Hook Check](/plugins/keap/webhooks/hook-check) |
+| Invoice | 3 | [Invoice](/plugins/keap/webhooks/invoice) |
+| Invoice Payment | 3 | [Invoice Payment](/plugins/keap/webhooks/invoice-payment) |
+| Leadsource | 3 | [Leadsource](/plugins/keap/webhooks/leadsource) |
+| Note | 3 | [Note](/plugins/keap/webhooks/note) |
+| Opportunity | 4 | [Opportunity](/plugins/keap/webhooks/opportunity) |
+| Order | 3 | [Order](/plugins/keap/webhooks/order) |
+| Product | 3 | [Product](/plugins/keap/webhooks/product) |
+| Subscription | 3 | [Subscription](/plugins/keap/webhooks/subscription) |
+| Task | 3 | [Task](/plugins/keap/webhooks/task) |
+| User | 3 | [User](/plugins/keap/webhooks/user) |

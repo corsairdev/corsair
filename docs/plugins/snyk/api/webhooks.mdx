@@ -1,0 +1,179 @@
+---
+title: "Snyk API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Snyk API reference for Webhooks: 5 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Snyk sends a `ping` event to the newly configured webhook so you can check you're able to receive the transports. Needs approval: Sends this organization's project events to the URL you give, signed with the account's stored webhook secret. The plugin fills `secret` from the webhook secret stored on the account (webhook_signature), so the secret never passes through the agent; every webhook of the account shares it. Only deliveries for the organization stored as the account's `org_id` are routed to it; a webhook on another organization needs its own account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.webhooks.create({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', url: 'https://my.app.com/webhook-handler/snyk123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the webhooks belong to. |
+| `url` | `string` | No | Webhooks can only be configured for URLs using the `https` protocol. `http` is not allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook from an organization. Snyk stops sending it events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.webhooks.delete({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', webhookId: '463c1ee5-31bc-428c-b451-b79a3270db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the webhooks belong to. |
+| `webhookId` | `string` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook of an organization: its id and URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.webhooks.get({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', webhookId: '463c1ee5-31bc-428c-b451-b79a3270db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the webhooks belong to. |
+| `webhookId` | `string` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the organization's webhooks: each one's id and URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.webhooks.list({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the webhooks belong to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ping
+
+`webhooks.ping`
+
+Send a ping event to a webhook, to check that its URL receives Snyk deliveries.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.webhooks.ping({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', webhookId: '463c1ee5-31bc-428c-b451-b79a3270db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID the webhooks belong to. |
+| `webhookId` | `string` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
