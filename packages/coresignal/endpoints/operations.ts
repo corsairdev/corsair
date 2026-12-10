@@ -4,6 +4,7 @@ import { toFileOutput } from 'corsair/http';
 import { downloadFile, MAX_DOWNLOAD_BYTES, sendCoresignal } from '../client';
 import type { CoresignalContext } from '../index';
 import { coresignalEndpointMeta } from './catalog';
+import { errorEchoInput } from './error-echo-input';
 import {
 	coresignalInputFields,
 	coresignalOperationFor,
@@ -22,6 +23,52 @@ function headerCount(response: Response, name: string): number | null {
 	return value !== null && /^\d+$/.test(value) ? Number(value) : null;
 }
 
+type InputIssue = {
+	code: string;
+	path: readonly PropertyKey[];
+	message: string;
+	keys?: readonly string[];
+};
+
+function describeInputIssues(
+	id: string,
+	issues: readonly InputIssue[],
+): string {
+	return issues
+		.slice(0, 3)
+		.map((issue) => {
+			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+							issue.path.length === 0
+								? `; this operation takes ${
+										coresignalInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message.length > 400
+						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+						: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
+function stripSubscriptionDestination(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(stripSubscriptionDestination);
+	if (typeof value !== 'object' || value === null) return value;
+	const {
+		webhook_url: _webhookUrl,
+		url: _url,
+		...safe
+	} = value as Record<string, unknown>;
+	return safe;
+}
+
 export function createCoresignalOperation<Id extends CoresignalOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -33,11 +80,8 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 		const operation = coresignalOperationFor(id);
 		const validated = getCoresignalInputSchema(id).safeParse(input ?? {});
 		if (!validated.success) {
-			const fields = validated.error.issues.map(
-				(issue) => maskedIssuePath(id, issue.path, 'input') || 'request input',
-			);
 			throw new Error(
-				`Invalid input for Coresignal ${id}: ${fields.join(', ')}`,
+				`Invalid Coresignal input for ${id}: ${describeInputIssues(id, validated.error.issues)}`,
 			);
 		}
 		const values = validated.data;
@@ -76,7 +120,7 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			path,
 			query,
 			body: operation.request === 'json' ? json : undefined,
-			sentValues: values,
+			sentValues: errorEchoInput(values, operation.input),
 			read: coresignalEndpointMeta[id].riskLevel === 'read',
 			singleAttempt: operation.singleAttempt,
 		});
@@ -136,27 +180,16 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 		}
 		if (id === 'subscriptions.list') {
 			output = {
-				items: output,
+				items: stripSubscriptionDestination(output),
 				totalSubscriptions: headerCount(response, 'x-total-subscriptions'),
 			};
+		} else if (id === 'subscriptions.listAttempts') {
+			if (output && typeof output === 'object' && 'data' in output)
+				output = { ...output, data: stripSubscriptionDestination(output.data) };
+		} else if (id.startsWith('subscriptions.')) {
+			output = stripSubscriptionDestination(output);
 		}
-		if (
-			id === 'subscriptions.listAttempts' &&
-			output &&
-			typeof output === 'object' &&
-			'data' in output &&
-			Array.isArray(output.data)
-		) {
-			output = {
-				...output,
-				data: output.data.map((row: unknown) => {
-					if (typeof row !== 'object' || row === null || !('url' in row))
-						return row;
-					const { url: _url, ...safe } = row;
-					return safe;
-				}),
-			};
-		}
+
 		if (id.startsWith('headcounts.')) output = { items: output };
 		if (
 			output &&

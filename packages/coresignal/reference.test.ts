@@ -173,7 +173,7 @@ it('does not retry a rate limit that asks the client to wait an hour', async () 
 				'GET',
 				'https://api.coresignal.com/cdapi/v2/company_multi_source/collect/3771705',
 				Response.json(
-					{ detail: 'Too many requests' },
+					{ message: 'Too many requests', request_id: 'request-rate-limit' },
 					{ status: 429, headers: { 'Retry-After': '3600' } },
 				),
 			),
@@ -353,7 +353,10 @@ it(
 				mockWire(
 					'POST',
 					'https://api.coresignal.com/asapi/v1/reasoning',
-					Response.json({ detail: 'Too many requests' }, { status: 429 }),
+					Response.json(
+						{ message: 'Too many requests', request_id: 'request-rate-limit' },
+						{ status: 429 },
+					),
 					body,
 				),
 			);
@@ -528,5 +531,108 @@ it('returns attempt details without the private destination URL', async () => {
 		);
 	await expect(
 		api.subscriptions.listAttempts({ successful: false }),
-	).resolves.toMatchObject({ data: [row] });
+	).resolves.toEqual({ data: [row], next_cursor: null, has_more: false });
+});
+
+it('surfaces the Coresignal gateway message and request ID', async () => {
+	const body = { message: 'Unauthorized', request_id: 'request-auth' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body, { status: 401 }));
+	await expect(api.subscriptions.list({})).rejects.toMatchObject({
+		status: 401,
+		message: 'Coresignal HTTP 401: Unauthorized',
+		body,
+	});
+});
+
+it('denies a second fetch when only one response was queued', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
+	await expect(fetch('https://example.test')).resolves.toHaveProperty(
+		'status',
+		200,
+	);
+	await expect(fetch('https://example.test')).rejects.toThrow(
+		'Unmocked vendor fetch',
+	);
+});
+
+it('strips webhook destinations from every subscription response shape', async () => {
+	const subscription_id = 'c8e295c0-2f85-473d-8bef-350526e6b30a';
+	const body = { id: subscription_id, status: 'active' };
+	const vendor = {
+		...body,
+		webhook_url: 'https://hooks.example.test/private',
+		url: 'https://example.test/secret',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(vendor))
+		.mockResolvedValueOnce(Response.json([vendor]))
+		.mockResolvedValueOnce(Response.json(vendor))
+		.mockResolvedValueOnce(Response.json(vendor));
+	await expect(api.subscriptions.get({ subscription_id })).resolves.toEqual(
+		body,
+	);
+	await expect(api.subscriptions.list({})).resolves.toEqual({
+		items: [body],
+		totalSubscriptions: null,
+	});
+	await expect(api.subscriptions.renew({ subscription_id })).resolves.toEqual(
+		body,
+	);
+	await expect(
+		api.subscriptions.update({ subscription_id, add: [123] }),
+	).resolves.toEqual(body);
+});
+
+it.each([429, 503])(
+	'retries HTTP %i with Retry-After on a read',
+	async (status) => {
+		const body = { id: 3771705 };
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Try again', request_id: 'request-retry' },
+					{
+						status,
+						headers: { 'Retry-After': status === 429 ? '1' : '0' },
+					},
+				),
+			)
+			.mockResolvedValueOnce(Response.json(body));
+		await expect(api.companies.get({ company_id: 3771705 })).resolves.toEqual(
+			body,
+		);
+		expect(mock).toHaveBeenCalledTimes(2);
+	},
+	10_000,
+);
+
+it('does not retry HTTP 503 for a billed job start', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Unavailable', request_id: 'request-capped' },
+			{
+				status: 503,
+				headers: { 'Retry-After': '0' },
+			},
+		),
+	);
+	await expect(api.jobs.startByIds({ ids: [123] })).rejects.toMatchObject({
+		status: 503,
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('rejects an unknown JSON field with the allowed keys and without echoing the caller key', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.subscriptions.update({
+			subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
+			bogus: true,
+		} as never),
+	).rejects.toThrow('this operation takes subscription_id, add, remove');
+	expect(mock).not.toHaveBeenCalled();
 });

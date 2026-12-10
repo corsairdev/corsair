@@ -9,7 +9,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`agenticSearch.search`, `agenticSearch.search`).
+// (`agenticSearch.search`, `headcounts.get`).
 
 export type CoresignalEndpointInputs = CoresignalOperationInputs;
 export type CoresignalEndpointOutputs = CoresignalOperationOutputs;

@@ -73,8 +73,7 @@ describe('coresignal-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -97,9 +96,8 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
+	it('requires path parameters and refuses unknown keys, including JSON requests', () => {
 		for (const operation of coresignalOperations) {
-			if (operation.request !== 'none') continue;
 			const schema = getCoresignalInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
 				expect(schema.safeParse({}).success).toBe(false);
@@ -112,15 +110,18 @@ describe('schemas', () => {
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of coresignalOperations) {
-			if (operation.response !== 'json') continue;
+		const operations = coresignalOperations.filter((operation) => {
+			if (operation.response !== 'json') return false;
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (coresignalDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
+			return resolved.type === 'object' && Boolean(resolved.properties);
+		});
+		expect(operations.length).toBeGreaterThan(0);
+		const failed: string[] = [];
+		for (const operation of operations) {
 			const parsed = getCoresignalOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});

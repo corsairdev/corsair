@@ -46,16 +46,24 @@ function providerDetail(
 	key: string,
 	sent: Record<string, unknown>,
 ) {
-	const { detail } = asErrorRecord(data);
+	const { detail, message: gatewayMessage, request_id } = asErrorRecord(data);
 	const scrub = redactProviderText(key, sent);
-	if (typeof detail === 'string')
-		return { message: scrub(detail), detail: scrub(detail) };
-	if (!Array.isArray(detail)) return { message: undefined, detail: undefined };
+	const metadata =
+		typeof request_id === 'string' ? { request_id: scrub(request_id) } : {};
+	if (typeof detail === 'string') {
+		const message = scrub(detail);
+		return { message, body: { ...metadata, detail: message } };
+	}
+	if (!Array.isArray(detail)) {
+		const message =
+			typeof gatewayMessage === 'string' ? scrub(gatewayMessage) : undefined;
+		return { message, body: { ...metadata, ...(message ? { message } : {}) } };
+	}
 	const issues = detail.map(asErrorRecord).map(({ loc, msg, type }) => ({
 		loc: Array.isArray(loc)
 			? loc.flatMap<string | number>((part: unknown) =>
 					typeof part === 'string'
-						? [scrub(part)]
+						? [part]
 						: typeof part === 'number'
 							? [part]
 							: [],
@@ -70,7 +78,7 @@ function providerDetail(
 		)
 		.filter(Boolean)
 		.join('; ');
-	return { message, detail: issues };
+	return { message, body: { ...metadata, detail: issues } };
 }
 
 /** Uses fetch because search responses carry both records and paging headers. */
@@ -126,7 +134,7 @@ export async function sendCoresignal(
 		}
 
 		const errorBody: unknown = await response.json().catch(() => undefined);
-		const { message, detail } = providerDetail(
+		const { message, body: safeBody } = providerDetail(
 			errorBody,
 			key,
 			options.sentValues,
@@ -138,7 +146,7 @@ export async function sendCoresignal(
 				ok: false,
 				status: response.status,
 				statusText: '',
-				body: detail !== undefined ? { detail } : undefined,
+				body: Object.keys(safeBody).length ? safeBody : undefined,
 			},
 			`Coresignal HTTP ${response.status}${message ? `: ${message}` : ''}`,
 			{ retryAfter },

@@ -16,11 +16,94 @@
     "status": 200,
     "gzip": false,
     "response": {
-      "entity": "employee",
       "query": {
         "query": {
-          "match_all": {}
-        }
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "is_deleted": 0
+                }
+              },
+              {
+                "term": {
+                  "is_parent": 1
+                }
+              }
+            ],
+            "must": [
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "bool": {
+                      "filter": [
+                        {
+                          "term": {
+                            "experience.active_experience": 1
+                          }
+                        },
+                        {
+                          "terms": {
+                            "experience.management_level.exact": [
+                              "Head",
+                              "C-Level",
+                              "Director"
+                            ]
+                          }
+                        }
+                      ],
+                      "must": [
+                        {
+                          "bool": {
+                            "must": [
+                              {
+                                "match": {
+                                  "experience.company_categories_and_keywords": {
+                                    "query": "fintech",
+                                    "operator": "and"
+                                  }
+                                }
+                              },
+                              {
+                                "terms": {
+                                  "experience.company_industry.exact": [
+                                    "Financial Services",
+                                    "Banking",
+                                    "Blockchain Services",
+                                    "Software Development",
+                                    "Technology, Information and Internet"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "bool": {
+                      "filter": [
+                        {
+                          "terms": {
+                            "experience.company_hq_country_iso2": ["US"]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "sort": ["_score"]
       }
     }
   },
@@ -44,8 +127,125 @@
       "entity": "employee",
       "query": {
         "query": {
-          "match_all": {}
-        }
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "is_deleted": 0
+                }
+              },
+              {
+                "term": {
+                  "is_parent": 1
+                }
+              }
+            ],
+            "must": [
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "bool": {
+                      "filter": [
+                        {
+                          "term": {
+                            "experience.active_experience": 1
+                          }
+                        }
+                      ],
+                      "must": [
+                        {
+                          "bool": {
+                            "must": [
+                              {
+                                "match": {
+                                  "experience.company_categories_and_keywords": {
+                                    "query": "fintech",
+                                    "operator": "and"
+                                  }
+                                }
+                              },
+                              {
+                                "terms": {
+                                  "experience.company_industry.exact": [
+                                    "Financial Services",
+                                    "Banking",
+                                    "Blockchain Services",
+                                    "Software Development",
+                                    "Technology, Information and Internet"
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "bool": {
+                            "should": [
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Head of Engineering"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "CTO"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Chief Technology Officer"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Head De Engenharia"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Head Of Engineers"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Chief Tech Officer"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "首席技术官"
+                                }
+                              }
+                            ],
+                            "minimum_should_match": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "bool": {
+                      "filter": [
+                        {
+                          "terms": {
+                            "experience.company_hq_country_iso2": ["US"]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "sort": ["_score"]
       }
     }
   },
@@ -66,12 +266,92 @@
     "status": 200,
     "gzip": false,
     "response": {
-      "entity": "employee",
+      "reason": "I interpreted 'fintech companies' as companies in the Financial Services industry headquartered, and 'heads of engineering or CTOs' as current roles including Head of Engineering, CTO, Chief Technology Officer, and VP Engineering titles. I searched for employees currently in those engineering leadership roles at fintech companies who also have at least one experience record at a US-based company (any time in their career), sorted by follower count to surface the most prominent profiles.",
       "query": {
+        "sort": ["followers_count"],
         "query": {
-          "match_all": {}
+          "bool": {
+            "must": [
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "bool": {
+                      "must": [
+                        {
+                          "bool": {
+                            "should": [
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Head of Engineering"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "CTO"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "Chief Technology Officer"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "VP Engineering"
+                                }
+                              },
+                              {
+                                "match_phrase": {
+                                  "experience.position_title": "VP of Engineering"
+                                }
+                              }
+                            ],
+                            "minimum_should_match": 1
+                          }
+                        },
+                        {
+                          "match_phrase": {
+                            "experience.company_industry": "Financial Services"
+                          }
+                        },
+                        {
+                          "term": {
+                            "experience.active_experience": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "nested": {
+                  "path": "experience",
+                  "query": {
+                    "terms": {
+                      "experience.company_hq_country_iso2": ["US"]
+                    }
+                  }
+                }
+              }
+            ],
+            "filter": [
+              {
+                "term": {
+                  "is_deleted": 0
+                }
+              },
+              {
+                "term": {
+                  "is_parent": 1
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "threshold": 0.97
     }
   },
   {
@@ -488,9 +768,9 @@
   {
     "id": "employees.getBySlug",
     "args": {
-      "shorthand_name": "john-smith"
+      "shorthand_name": "john-doe"
     },
-    "url": "https://api.coresignal.com/cdapi/v2/employee_multi_source/collect/john-smith",
+    "url": "https://api.coresignal.com/cdapi/v2/employee_multi_source/collect/john-doe",
     "method": "GET",
     "body": null,
     "status": 200,
@@ -504,7 +784,7 @@
     "args": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -514,7 +794,7 @@
     "body": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -552,7 +832,7 @@
     "args": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -562,7 +842,7 @@
     "body": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -592,7 +872,7 @@
     "args": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -602,7 +882,7 @@
     "body": {
       "query": {
         "query_string": {
-          "query": "John Smith",
+          "query": "John Doe",
           "default_field": "full_name"
         }
       }
@@ -639,7 +919,7 @@
       "es_dsl_query": {
         "query": {
           "query_string": {
-            "query": "John Smith",
+            "query": "John Doe",
             "default_field": "full_name"
           }
         }
@@ -652,7 +932,7 @@
       "es_dsl_query": {
         "query": {
           "query_string": {
-            "query": "John Smith",
+            "query": "John Doe",
             "default_field": "full_name"
           }
         }
@@ -677,10 +957,55 @@
     "gzip": false,
     "response": [
       {
-        "company_id": 297062,
-        "created": "2025-03-01",
-        "headcount": 2300,
-        "follower_count": 36000
+        "created": "2023-12-19 08:42:33",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 119730,
+        "follower_count": 229985793
+      },
+      {
+        "created": "2023-11-21 09:54:07",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.about-example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 86538,
+        "follower_count": 1711354
+      },
+      {
+        "created": "2023-10-08 18:22:51",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 10350,
+        "follower_count": 12866
       }
     ]
   },
@@ -696,10 +1021,55 @@
     "gzip": false,
     "response": [
       {
-        "company_id": 297062,
-        "created": "2025-03-01",
-        "headcount": 2300,
-        "follower_count": 36000
+        "created": "2023-12-19 08:42:33",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 119730,
+        "follower_count": 229985793
+      },
+      {
+        "created": "2023-11-21 09:54:07",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.about-example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 86538,
+        "follower_count": 1711354
+      },
+      {
+        "created": "2023-10-08 18:22:51",
+        "company_id": 8579547,
+        "source_id": 1586,
+        "professional_network_url": "https://www.professional_network.com/company/example-company",
+        "shorthand_name": "example-company",
+        "canonical_shorthand_name": "example-company",
+        "name": "Amazon",
+        "website": "https://www.example-company.com/",
+        "size": "10,001+ employees",
+        "industry": "Software Development",
+        "type": "Private Company",
+        "location": "San Francisco, CA",
+        "country": "United States",
+        "headcount": 10350,
+        "follower_count": 12866
       }
     ]
   },

@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Coresignal's OpenAPI spec:
+// Coresignal CDAPI OpenAPI and public Agentic Search, Live Profile, Contact Enrichment, Headcount and Subscription references:
 // one entry per operation in coresignal-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -251,7 +251,7 @@ export const coresignalEndpointMeta = {
 	'employeePosts.get': {
 		riskLevel: 'read',
 		description:
-			'Collect a employee post record by Coresignal ID. A full record costs 1 credit.',
+			'Collect an employee post record by Coresignal ID. A full record costs 1 credit.',
 	},
 	'employeePosts.search': {
 		riskLevel: 'read',
@@ -276,12 +276,12 @@ export const coresignalEndpointMeta = {
 	'employees.get': {
 		riskLevel: 'read',
 		description:
-			'Collect a employee record by Coresignal ID. A full record costs 20 credits.',
+			'Collect an employee record by Coresignal ID. A full record costs 20 credits.',
 	},
 	'employees.getBySlug': {
 		riskLevel: 'read',
 		description:
-			'Collect a employee record by profile shorthand name. A full record costs 20 credits.',
+			'Collect an employee record by profile shorthand name. A full record costs 20 credits.',
 	},
 	'employees.preview': {
 		riskLevel: 'read',
@@ -351,12 +351,12 @@ export const coresignalEndpointMeta = {
 	'jobs.startByIds': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credit apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'jobs.startByQuery': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credit apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'subscriptions.delete': {
 		riskLevel: 'destructive',
@@ -377,7 +377,7 @@ export const coresignalEndpointMeta = {
 	'subscriptions.listAttempts': {
 		riskLevel: 'read',
 		description:
-			'List recent delivery attempts for an existing webhook subscription. Use next_cursor to continue. target callback URLs are removed.',
+			'List recent delivery attempts for an existing webhook subscription. Use next_cursor to continue. Destination URLs are removed.',
 	},
 	'subscriptions.renew': {
 		riskLevel: 'destructive',

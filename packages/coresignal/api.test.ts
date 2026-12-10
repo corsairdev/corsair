@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { coresignal } from './index';
 
-const key = process.env.CORESIGNAL_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.CORESIGNAL_API_KEY
+		: undefined;
 
 if (!key)
 	process.stderr.write(

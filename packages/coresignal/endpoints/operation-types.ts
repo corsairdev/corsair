@@ -1,5 +1,5 @@
-// Generated from Coresignal's OpenAPI spec (https://api.coresignal.com/cdapi/openapi.json,
-// fetched 2026-12-09); coresignal-manifest.json is the same contract as JSON.
+// CDAPI operation types with Agentic Search, Live Profile, Contact Enrichment,
+// Headcount and Subscription routes from the public docs.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Keep the manifest and these types aligned.
@@ -982,8 +982,6 @@ export type CoresignalOperationOutputs = {
 		allow_clarification?: boolean | null;
 		data?: Array<{
 			id?: number | null;
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
 		}> | null;
 		session_id?: string | null;
 		clarification?: Record<string, CoresignalJsonValue> | null;
@@ -997,8 +995,6 @@ export type CoresignalOperationOutputs = {
 		allow_clarification?: boolean | null;
 		data?: Array<{
 			id?: number | null;
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
 		}> | null;
 		session_id?: string | null;
 		clarification?: Record<string, CoresignalJsonValue> | null;
@@ -1012,8 +1008,6 @@ export type CoresignalOperationOutputs = {
 		allow_clarification?: boolean | null;
 		data?: Array<{
 			id?: number | null;
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
 		}> | null;
 		session_id?: string | null;
 		clarification?: Record<string, CoresignalJsonValue> | null;
@@ -1040,19 +1034,13 @@ export type CoresignalOperationOutputs = {
 		creditsCharged?: number | null;
 	};
 	'companies.preview': {
-		items?: Array<{
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
-		}> | null;
+		items?: Array<{}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
 	};
 	'companies.previewByFilters': {
-		items?: Array<{
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
-		}> | null;
+		items?: Array<{}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -1151,19 +1139,13 @@ export type CoresignalOperationOutputs = {
 		creditsCharged?: number | null;
 	};
 	'employees.preview': {
-		items?: Array<{
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
-		}> | null;
+		items?: Array<{}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
 	};
 	'employees.previewByFilters': {
-		items?: Array<{
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
-		}> | null;
+		items?: Array<{}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -1225,10 +1207,7 @@ export type CoresignalOperationOutputs = {
 		creditsCharged?: number | null;
 	};
 	'jobs.preview': {
-		items?: Array<{
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
-		}> | null;
+		items?: Array<{}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -1312,8 +1291,6 @@ export type CoresignalOperationOutputs = {
 			http_status?: number | null;
 			successful?: boolean | null;
 			duration_ms?: number | null;
-			creditsRemaining?: number | null;
-			creditsCharged?: number | null;
 		}> | null;
 		next_cursor?: string | null;
 		sent_to?: string | null;
