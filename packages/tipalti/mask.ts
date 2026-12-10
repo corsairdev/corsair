@@ -24,12 +24,20 @@ const MASKED = new Set([
 	'bankGiroNumber',
 	'intermediaryBankAccountNumber',
 	'accountIdentifier',
+	// Y100: a VAT number identifies the payee like a tax ID.
+	'payeeVatNumber',
 ]);
+
+/** Personal values masked whole wherever they appear (Y100). */
+const PERSONAL = new Set(['dateOfBirth']);
 
 /** Dropped wherever they appear. */
 const DROPPED = new Set(['paymentMethodToken']);
 
 const MAX_DEPTH = 12;
+
+/** What a value nested deeper than MAX_DEPTH becomes: left out, never unmasked. */
+export const TIPALTI_TOO_DEEP = '[left out: nested too deep to mask]';
 
 export function maskValue(value: string): string {
 	const trimmed = value.trim();
@@ -40,9 +48,8 @@ export function maskValue(value: string): string {
 /** A copy of `value` with bank numbers masked and payment method tokens dropped. */
 // `unknown` because answers and events are untrusted JSON, masked before the schema parses them.
 export function maskTipaltiBankDetails(value: unknown, depth = 0): unknown {
-	if (depth > MAX_DEPTH || value === null || typeof value !== 'object') {
-		return value;
-	}
+	if (value === null || typeof value !== 'object') return value;
+	if (depth > MAX_DEPTH) return TIPALTI_TOO_DEEP;
 	if (Array.isArray(value)) {
 		return value.map((item) => maskTipaltiBankDetails(item, depth + 1));
 	}
@@ -50,6 +57,10 @@ export function maskTipaltiBankDetails(value: unknown, depth = 0): unknown {
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
 		if (DROPPED.has(key)) continue;
+		if (PERSONAL.has(key) && typeof inner === 'string') {
+			result[key] = '****';
+			continue;
+		}
 		if (MASKED.has(key) && typeof inner === 'string') {
 			result[key] = maskValue(inner);
 			continue;

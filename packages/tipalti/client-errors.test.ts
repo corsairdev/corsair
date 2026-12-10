@@ -5,6 +5,8 @@ import {
 	tipaltiRetryWaitMs,
 	withoutRequestData,
 } from './client';
+import { plainSentValues } from './endpoints/openapi-schema';
+import { LINKS_TOO_DEEP, withoutAnyLinkCredentials } from './links';
 
 function failed(
 	request: ConstructorParameters<typeof ApiError>[0],
@@ -197,5 +199,95 @@ describe('path values (Y81)', () => {
 		expect(error.message).toContain(
 			'No tax region CA in US for record [REDACTED].',
 		);
+	});
+});
+
+describe("numbers and the vendor's own words (Y97, Y98)", () => {
+	it('keeps amounts and quantities, and drops a number sent as an id', () => {
+		const message =
+			'Quantity is expected to be between 0 and 1000; record 48213 not found.';
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v1/payees',
+					body: { quantity: 1000, amount: 40000, lat: 47.6, recordId: 48213 },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://api-p.tipalti.com',
+		);
+		expect(error.message).toContain('between 0 and 1000');
+		expect(error.message).toContain('record [REDACTED] not found');
+	});
+
+	it("keeps the vendor's support address when a sent value is part of it", () => {
+		const vendor = 'tipalti';
+		const message = `Contact support@${vendor}.com; note ${vendor} was refused.`;
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v1/payees',
+					body: { note: vendor },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://api-p.tipalti.com',
+		);
+		expect(error.message).toContain(
+			`Contact support@${vendor}.com; note [REDACTED] was refused.`,
+		);
+	});
+
+	it('keeps an ISO currency or country code the caller sent', () => {
+		const sent = plainSentValues(
+			{
+				type: 'object',
+				properties: {
+					currencyCode: { type: 'string' },
+					country: { type: 'string' },
+					note: { type: 'string' },
+				},
+			},
+			{ currencyCode: 'USD', country: 'CAN', note: 'ABC' },
+		);
+		expect(sent).toEqual(expect.arrayContaining(['USD', 'CAN']));
+		expect(sent).not.toContain('ABC');
+	});
+});
+
+describe('selector values and deep links (Y101)', () => {
+	const schema = {
+		type: 'object',
+		properties: {
+			include: { type: 'string' },
+			customerName: { type: 'string' },
+		},
+	};
+
+	it('keeps field names sent under a selector key, and scrubs free text there', () => {
+		expect(plainSentValues(schema, { include: 'Lines,Details' })).toEqual([
+			'Lines,Details',
+		]);
+		expect(plainSentValues(schema, { include: 'Dana Rivera' })).toEqual([]);
+	});
+
+	it('scrubs a selector value that also went out in another field', () => {
+		expect(
+			plainSentValues(schema, { include: 'Rivera', customerName: 'Rivera' }),
+		).toEqual([]);
+	});
+
+	it('leaves out a value nested past the link check, never passing it through', () => {
+		let nested: unknown = {
+			link: 'https://files.example.org/a.pdf?X-Amz-Signature=abc123',
+		};
+		for (let level = 0; level < 40; level++) nested = { inner: nested };
+		const checked = JSON.stringify(withoutAnyLinkCredentials(nested));
+		expect(checked).not.toContain('X-Amz-Signature');
+		expect(checked).toContain(LINKS_TOO_DEEP);
 	});
 });

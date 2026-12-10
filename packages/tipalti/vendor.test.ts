@@ -4,6 +4,7 @@
 import { createTipaltiOperation } from './endpoints';
 import { tipaltiEndpointMeta } from './endpoints/catalog';
 import type { TipaltiContext } from './index';
+import { maskTipaltiBankDetails, TIPALTI_TOO_DEEP } from './mask';
 
 const ACCESS_TOKEN = 'at-5e8c1a7d3b9f2e64c0a1';
 const API = 'https://api-p.tipalti.com/api/v1';
@@ -222,6 +223,49 @@ describe('masking (rule 15, Y44)', () => {
 		}
 		// Bank identifiers stay: they name the bank, not the account.
 		expect(text).toContain('BOFAUS3N');
+	});
+});
+
+describe('personal ids (Y100)', () => {
+	it("masks the payee's date of birth whole", async () => {
+		respond([
+			[
+				200,
+				{
+					id: PAYEE_ID,
+					refCode: 'PAYEE-1042',
+					contactInformation: {
+						firstName: 'Dana',
+						lastName: 'Rivera',
+						countryOfBirthCode: 'US',
+						dateOfBirth: '1984-07-19',
+					},
+				},
+			],
+		]);
+		const result = await createTipaltiOperation('payees.get')(context(), {
+			id: PAYEE_ID,
+		});
+		const text = JSON.stringify(result);
+		expect(text).toContain('"dateOfBirth":"****"');
+		expect(text).not.toContain('1984');
+		expect(text).toContain('Dana');
+	});
+
+	it("masks the payee's VAT number on an invoice to the last 4", () => {
+		const masked = maskTipaltiBankDetails({
+			id: 'inv_1',
+			payeeVatNumber: 'DE123456789',
+		});
+		expect(masked).toEqual({ id: 'inv_1', payeeVatNumber: '****6789' });
+	});
+
+	it('leaves out a value nested past the depth limit instead of passing it through', () => {
+		let nested: Record<string, unknown> = { accountNumber: '123456789' };
+		for (let level = 0; level < 20; level++) nested = { inner: nested };
+		const text = JSON.stringify(maskTipaltiBankDetails(nested));
+		expect(text).not.toContain('123456789');
+		expect(text).toContain(TIPALTI_TOO_DEEP);
 	});
 });
 

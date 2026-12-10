@@ -142,16 +142,36 @@ describe('tipaltiSignatureValid', () => {
 		);
 	});
 
-	it('reads several stored secrets', () => {
-		expect(parseTipaltiSecrets(`${SECRET} ${PREVIOUS}`)).toEqual([
-			SECRET,
-			PREVIOUS,
-		]);
-		expect(parseTipaltiSecrets(`${SECRET},${PREVIOUS}`)).toEqual([
-			SECRET,
-			PREVIOUS,
-		]);
+	it('reads the stored secret whole (Y90)', () => {
+		expect(parseTipaltiSecrets(` ${SECRET} `)).toEqual([SECRET]);
+		expect(parseTipaltiSecrets('whsec a,b')).toEqual(['whsec a,b']);
 		expect(parseTipaltiSecrets(null)).toEqual([]);
+		expect(parseTipaltiSecrets('  ')).toEqual([]);
+	});
+
+	it('verifies with a secret that holds a space and a comma, never with a piece of it', () => {
+		const whole = 'whsec a,b';
+		const t = Math.floor(Date.now() / 1000);
+		const v1 = createHmac('sha256', whole)
+			.update(`${t}-${PAYMENT_COMPLETED}`)
+			.digest('hex');
+		const header = `t=${t},v1=${v1}`;
+		const secrets = parseTipaltiSecrets(whole);
+		expect(tipaltiSignatureValid(PAYMENT_COMPLETED, header, secrets)).toBe(
+			true,
+		);
+		for (const piece of ['whsec', 'a', 'b']) {
+			const forged = createHmac('sha256', piece)
+				.update(`${t}-${PAYMENT_COMPLETED}`)
+				.digest('hex');
+			expect(
+				tipaltiSignatureValid(
+					PAYMENT_COMPLETED,
+					`t=${t},v1=${forged}`,
+					secrets,
+				),
+			).toBe(false);
+		}
 	});
 });
 
@@ -229,10 +249,11 @@ describe('events through processWebhook', () => {
 		});
 	});
 
-	it('accepts an event signed with the previous secret when both are stored', async () => {
+	it('accepts a rotation, where Tipalti signs with the new and the previous secret', async () => {
+		// Only the new secret is stored; the header carries a v1 for each secret.
 		const result = await processWebhook(
-			corsair(`${SECRET} ${PREVIOUS}`),
-			signed(PAYMENT_COMPLETED, [PREVIOUS]),
+			corsair(SECRET),
+			signed(PAYMENT_COMPLETED, [PREVIOUS, SECRET]),
 			PAYMENT_COMPLETED,
 		);
 		expect(result.response).toMatchObject({ success: true });
@@ -251,6 +272,15 @@ describe('events through processWebhook', () => {
 			PAYMENT_COMPLETED,
 		);
 		expect(old.response).toMatchObject({ success: false, statusCode: 401 });
+	});
+
+	it('answers 500 before a secret is stored, so Tipalti retries (Y96)', async () => {
+		const result = await processWebhook(
+			corsair(''),
+			signed(PAYMENT_COMPLETED),
+			PAYMENT_COMPLETED,
+		);
+		expect(result.response).toMatchObject({ success: false, statusCode: 500 });
 	});
 
 	it('routes a Hub retry that carries no signature header, with the plugin named', async () => {

@@ -494,6 +494,9 @@ export function isSecretKey(key: string): boolean {
 /** Keys whose values are ids (`id`, `vendorId`, `ids`, `vendor_id`): short ones are scrubbed too. */
 const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
 
+/** Y98: keys whose number values identify something (`accountNumber`, `invoiceNo`). */
+const NUMBERED_KEY = /(?:Number|number|No|_no)$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -512,6 +515,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		secret: boolean,
 		sentBody = false,
 		identifier = false,
+		numbered = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
@@ -528,12 +532,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// Y98: a number is scrubbed only when it was sent as an identifier or under
+		// a secret-looking key; amounts, quantities and coordinates are the
+		// vendor's words too ("between 0 and 1000").
+		if (typeof value === 'number' && (secret || identifier || numbered)) {
 			const text = String(value);
 			if ((text.length >= 3 || identifier || secret) && !found.has(text)) {
 				found.set(text, true);
@@ -542,7 +544,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (Array.isArray(value)) {
 			for (const item of value) {
-				visit(item, depth + 1, secret, sentBody, identifier);
+				visit(item, depth + 1, secret, sentBody, identifier, numbered);
 			}
 			return;
 		}
@@ -554,6 +556,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					secret || isSecretKey(key),
 					sentBody,
 					identifier || IDENTIFIER_KEY.test(key),
+					numbered || NUMBERED_KEY.test(key),
 				);
 			}
 		}
@@ -578,6 +581,39 @@ function escapeRegExp(text: string): string {
  */
 const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** Y97: the vendor's domain, whose addresses and hosts stay whole in its messages. */
+const VENDOR_DOMAIN = 'tipalti.com';
+
+/**
+ * Where the vendor's own addresses and hosts (`support@tipalti.com`,
+ * `developer.tipalti.com`) sit in `text`: each place the domain ends a
+ * word, back over the host and the address's local part (254 characters at
+ * most, so a long text is still read once).
+ */
+function vendorRanges(text: string): { start: number; end: number }[] {
+	const lower = text.toLowerCase();
+	const ranges: { start: number; end: number }[] = [];
+	for (
+		let at = lower.indexOf(VENDOR_DOMAIN);
+		at !== -1;
+		at = lower.indexOf(VENDOR_DOMAIN, at + VENDOR_DOMAIN.length)
+	) {
+		const end = at + VENDOR_DOMAIN.length;
+		if (/[A-Za-z0-9-]/.test(text[end] ?? '')) continue;
+		if (at > 0 && /[A-Za-z0-9-]/.test(text[at - 1] ?? '')) continue;
+		let start = at;
+		while (
+			start > 0 &&
+			at - start < 254 &&
+			/[A-Za-z0-9.@_%+-]/.test(text[start - 1] ?? '')
+		) {
+			start--;
+		}
+		ranges.push({ start, end });
+	}
+	return ranges;
+}
 
 /** The vendor's own addresses (support@, help@...), kept in its error text (Y49). */
 const VENDOR_ADDRESS = /@(?:[A-Za-z0-9-]+\.)*tipalti\.com$/i;
@@ -620,6 +656,10 @@ function scrubText(text: string, sent: SentString[]): string {
 			});
 		}
 	}
+	// Y97: a sent value inside the vendor's own address or host leaves it whole.
+	const vendor = vendorRanges(text);
+	const outsideVendor = (start: number, end: number) =>
+		vendor.every((range) => end <= range.start || start >= range.end);
 	for (const item of sent) {
 		// Y91: indexOf('') never moves past its start, and an empty whole-word
 		// pattern matches at every word boundary.
@@ -631,6 +671,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (!outsideVendor(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;
@@ -640,6 +681,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			at !== -1;
 			at = text.indexOf(item.text, at + item.text.length)
 		) {
+			if (!outsideVendor(at, at + item.text.length)) continue;
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}

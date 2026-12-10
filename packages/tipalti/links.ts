@@ -35,13 +35,16 @@ export function withoutLinkCredentials(value: string): string {
 	return url.toString();
 }
 
+/** What a value nested deeper than MAX_DEPTH becomes: left out, never unchecked. */
+export const LINKS_TOO_DEEP = '[left out: nested too deep to check for links]';
+
 /** A copy of `value` with every link's credentials removed. */
 // `unknown` because answers are untrusted JSON until the output schema parses them.
 export function withoutAnyLinkCredentials(value: unknown, depth = 0): unknown {
 	if (typeof value === 'string') return withoutLinkCredentials(value);
-	if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) {
-		return value;
-	}
+	if (typeof value !== 'object' || value === null) return value;
+	// Y101: past MAX_DEPTH nothing is checked, so the value is left out.
+	if (depth > MAX_DEPTH) return LINKS_TOO_DEEP;
 	if (Array.isArray(value)) {
 		return value.map((item) => withoutAnyLinkCredentials(item, depth + 1));
 	}

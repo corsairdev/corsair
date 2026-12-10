@@ -81,11 +81,16 @@ function header(
 	return typeof value === 'string' ? value.trim() : undefined;
 }
 
-/** The secrets stored on the account: one, or several separated by spaces or commas. */
+/**
+ * The secret stored on the account, used whole (Y90): a space or a comma in
+ * it is part of the secret, never a separator. Tipalti signs with both the
+ * new and the previous secret during a rotation, so one secret is enough.
+ */
 export function parseTipaltiSecrets(
 	stored: string | null | undefined,
 ): string[] {
-	return (stored ?? '').split(/[\s,]+/).filter(Boolean);
+	const secret = (stored ?? '').trim();
+	return secret ? [secret] : [];
 }
 
 /**

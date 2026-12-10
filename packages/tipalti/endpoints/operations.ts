@@ -84,6 +84,27 @@ export function queryValue(value: unknown): unknown {
 }
 
 /**
+ * Y90: a write Tipalti answered with a 2xx has landed. When its answer is not
+ * the documented shape (no body, a body where none is documented, an HTML
+ * page, other fields), it comes back as it came, masked, with a note: never as
+ * an error, which would invite the agent to send the write again. Core hands
+ * back a success without its exact code, so the status is `2xx`.
+ */
+function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever Tipalti sent.
+	answer: unknown,
+): unknown {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `Tipalti answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
+	};
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
@@ -142,16 +163,24 @@ export function createTipaltiOperation<Id extends TipaltiOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// Y90: a write answered with a 2xx has landed (landedWrite).
+		const write = operation.method !== 'GET';
+		let unexpected: string | undefined;
 		const result = await makeTipaltiRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
 		// proxy or login page, never a Tipalti answer.
 		if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-			throw new Error(`Tipalti ${id} answered with an HTML page, not JSON`);
+			if (!write) {
+				throw new Error(`Tipalti ${id} answered with an HTML page, not JSON`);
+			}
+			unexpected = 'an HTML page, not JSON';
+		} else if (result === undefined) {
+			if (!write) {
+				throw new Error(`Tipalti ${id} answered without a valid JSON body`);
+			}
+			unexpected = 'no JSON body';
 		}
-		if (result === undefined) {
-			throw new Error(`Tipalti ${id} answered without a valid JSON body`);
-		}
-		response = result;
+		response = result === undefined ? null : result;
 
 		// Bank, routing and IBAN numbers are masked and payment method tokens
 		// dropped, the same on every op and event (mask.ts).
@@ -164,6 +193,23 @@ export function createTipaltiOperation<Id extends TipaltiOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getTipaltiOutputSchema(id).safeParse(response);
+		if (write && (unexpected !== undefined || !parsedOutput.success)) {
+			await logEventFromContext(
+				ctx,
+				'tipalti.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// The write landed: its answer comes back as it came (Y90).
+			return landedWrite(
+				id,
+				unexpected ??
+					(parsedOutput.success
+						? 'not the documented shape'
+						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+				response,
+			) as TipaltiOperationOutputs[Id];
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Tipalti ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
