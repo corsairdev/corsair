@@ -99,6 +99,12 @@ export type RingCentralRequest = {
 	 * from error bodies like the values sent.
 	 */
 	sensitive?: string[];
+	/**
+	 * Values the input only takes from a documented list (enums): never
+	 * scrubbed from an error, since RingCentral's reason names the value it
+	 * refused. Phone numbers are still dropped.
+	 */
+	documented?: ReadonlySet<string>;
 };
 
 function configFor(base: string, key: string) {
@@ -211,7 +217,13 @@ export async function makeRingCentralRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(
+					error,
+					ctx.key,
+					base,
+					options.sensitive,
+					options.documented,
+				);
 			}
 			throw error;
 		}
@@ -228,7 +240,8 @@ const MAX_ERROR_DEPTH = 6;
  * is rebuilt without it (and without request headers, which carry the API
  * key), keeping the status and rate-limit fields the error handlers and
  * core's retries read. Strings the call sent are also scrubbed from the error
- * body, in case RingCentral quotes them back.
+ * body, in case RingCentral quotes them back, except values the input only
+ * takes from a documented list (`documented`), which are not user data.
  *
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides RingCentral's reason. The message is rebuilt from the error body.
@@ -238,13 +251,19 @@ export function withoutRequestData(
 	key?: string,
 	base: string = RINGCENTRAL_API_BASE,
 	sensitive: readonly string[] = [],
+	documented: ReadonlySet<string> = new Set(),
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...[
+			...sensitive
+				.filter((text) => text.length >= 1)
+				.map((text) => ({
+					text,
+					wholeWord: text.length < WHOLE_WORD_BELOW,
+				})),
+			...sentStrings(error.request),
+		].filter((entry) => !documented.has(entry.text)),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = ringcentralErrorMessage(

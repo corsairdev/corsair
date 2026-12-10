@@ -10,6 +10,7 @@ import {
 } from '../client';
 import type { RingCentralContext } from '../index';
 import type { RingCentralOperationDefinition } from './manifest';
+import { ringcentralDefinitions } from './manifest';
 import {
 	getRingCentralInputSchema,
 	getRingCentralOutputSchema,
@@ -40,7 +41,7 @@ type Issue = {
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
- * value sent. Map keys (metadata keys) are masked, and so is every unknown key
+ * value sent (zod 4 never quotes the received value). Map keys (metadata keys) are masked, and so is every unknown key
  * the caller sent; the message lists the fields the operation takes instead.
  */
 export function describeIssues(
@@ -67,7 +68,8 @@ export function describeIssues(
 									}`
 								: ''
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message ||
+						(issue.code ?? 'invalid value').replaceAll('_', ' ');
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -276,6 +278,49 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+const documentedValueCache = new Map<string, ReadonlySet<string>>();
+
+/**
+ * The values an operation's input only takes from a documented list (its
+ * enums and constants: `SMS`, `Inbound`, `ReadMessages`). They are not user
+ * data, so an error that quotes one back keeps it (RingCentral's reason names
+ * the value it refused); everything else the call sent is scrubbed.
+ */
+export function ringcentralDocumentedValues(id: string): ReadonlySet<string> {
+	const cached = documentedValueCache.get(id);
+	if (cached) return cached;
+	const found = new Set<string>();
+	const seen = new Set<string>();
+	// `unknown` because the manifest's JSON Schema nodes are free-form.
+	const visit = (node: unknown, depth: number) => {
+		if (depth > 64 || !node || typeof node !== 'object') return;
+		if (Array.isArray(node)) {
+			for (const item of node) visit(item, depth + 1);
+			return;
+		}
+		const record = node as Record<string, unknown>;
+		if (typeof record.$ref === 'string') {
+			if (seen.has(record.$ref)) return;
+			seen.add(record.$ref);
+			visit(ringcentralDefinitions[record.$ref], depth + 1);
+		}
+		if (Array.isArray(record.enum)) {
+			for (const value of record.enum) {
+				if (typeof value === 'string') found.add(value);
+			}
+		}
+		if (typeof record.const === 'string') found.add(record.const);
+		for (const [key, value] of Object.entries(record)) {
+			if (key !== 'enum' && key !== 'example' && key !== 'default') {
+				visit(value, depth + 1);
+			}
+		}
+	};
+	visit(ringcentralOperationFor(id).input, 0);
+	documentedValueCache.set(id, found);
+	return found;
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -327,6 +372,7 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			pathParameters,
 			query,
 			headers,
+			documented: ringcentralDocumentedValues(id),
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.

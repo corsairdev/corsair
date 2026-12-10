@@ -8297,6 +8297,8 @@ export type RingCentralMeeting = {
 	participants?: Array<RingCentralParticipant> | null;
 	/** Recording information */
 	recordings?: Array<RingCentralRecording> | null;
+	/** Link to the meeting chat on the media host (`https://media.ringcentral.com/rcvideo/v1/chats/...`); it needs the access token, like other media links. */
+	chatUrl?: string | null;
 };
 
 /** Meetings page */
@@ -9623,6 +9625,8 @@ export type RingCentralRecording = {
 	shortSummary?: string | null;
 	/** During meeting AI team analyze code and after meeting finished generates key words used in meeting */
 	keywords?: Array<string> | null;
+	/** Link to the recording file on the media host (`https://media.ringcentral.com/rcvideo/v1/recordings/...`); it needs the access token, like other media links. */
+	url?: string | null;
 };
 
 export type RingCentralRecordingAdminExtendedItemModel =

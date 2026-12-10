@@ -3445,22 +3445,22 @@ export const ringcentralEndpointMeta = {
 	'videoMeetings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Video Meeting. Returns a user meeting by ID. Recording links and the chat link are left out of the answer. App permission: Video. Rate limit group: Light.',
+			'Get Video Meeting. Returns a user meeting by ID. Recording and chat links (`recordings[].url`, `chatUrl`) are media-host links that need the access token. App permission: Video. Rate limit group: Light.',
 	},
 	'videoMeetings.list': {
 		riskLevel: 'read',
 		description:
-			'List Video Meetings. Returns the list of user meetings. Recording links and the chat link are left out of the answer. App permission: Video. Rate limit group: Light.',
+			'List Video Meetings. Returns the list of user meetings. Recording and chat links (`recordings[].url`, `chatUrl`) are media-host links that need the access token. App permission: Video. Rate limit group: Light.',
 	},
 	'videoRecordings.list': {
 		riskLevel: 'read',
 		description:
-			'List User Recordings. Returns the video meeting recordings of an extension: ids, names, hosts, times and durations. The links that open the files (`url`, `mediaLink`) are left out. App permission: Video. Rate limit group: Light.',
+			"List User Recordings. Returns the video meeting recordings of an extension: ids, names, hosts, times and durations. The encrypted links that open the files without signing in (`url`, `mediaLink`) are left out; `videoMeetings.get` gives each recording's media-host link, which needs the access token. App permission: Video. Rate limit group: Light.",
 	},
 	'videoRecordings.listCompany': {
 		riskLevel: 'read',
 		description:
-			'List Account Recordings. Returns every video meeting recording in the account: ids, names, hosts, times and durations. The links that open the files (`url`, `mediaLink`) are left out. App permission: Video. Rate limit group: Light.',
+			"List Account Recordings. Returns every video meeting recording in the account: ids, names, hosts, times and durations. The encrypted links that open the files without signing in (`url`, `mediaLink`) are left out; `videoMeetings.get` gives each recording's media-host link, which needs the access token. App permission: Video. Rate limit group: Light.",
 	},
 	'webinarHistory.getInvitee': {
 		riskLevel: 'read',

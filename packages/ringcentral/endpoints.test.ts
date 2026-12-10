@@ -253,6 +253,32 @@ describe('requests', () => {
 		);
 		expect(calls).toHaveLength(0);
 	});
+
+	it("keeps zod's reason for a bad field, never the value", async () => {
+		const error = (await endpointFor('sms.send')(ctx(), {
+			accountId: '~',
+			extensionId: '~',
+			from: { phoneNumber: '+16505550100' },
+			to: [{ phoneNumber: '+14155550123' }],
+			text: 4155550199,
+		}).catch((e: unknown) => e)) as Error;
+		expect(error.message).toBe(
+			'Invalid input for ringcentral sms.send: text: Invalid input: expected string, received number',
+		);
+		expect(error.message).not.toContain('4155550199');
+	});
+
+	it('fails closed when a call was not mocked (no request reaches RingCentral)', async () => {
+		await expect(
+			endpointFor('sms.send')(ctx(), {
+				accountId: '~',
+				extensionId: '~',
+				from: { phoneNumber: '+16505550100' },
+				to: [{ phoneNumber: '+14155550123' }],
+				text: 'Your appointment is confirmed for 3 PM.',
+			}),
+		).rejects.toThrow(/unmocked fetch/);
+	});
 });
 
 describe('responses', () => {
@@ -318,6 +344,32 @@ describe('errors', () => {
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 		expect(JSON.stringify(api.request)).not.toContain('context data 1');
+	});
+
+	it('keeps a documented value RingCentral quotes back (CMN-406), not free text', async () => {
+		// "Duplicate value for parameter ${parameterName}: ${parameterValue} found in request"
+		// (Errors guide). `SMS` is one of messageType's documented values, not user data.
+		reply(400, {
+			errorCode: 'CMN-406',
+			message:
+				'Duplicate value for parameter messageType: SMS found in request',
+			errors: [
+				{
+					errorCode: 'CMN-406',
+					message:
+						'Duplicate value for parameter messageType: SMS found in request',
+					parameterName: 'messageType',
+				},
+			],
+		});
+		const error = (await endpointFor('messages.list')(ctx(), {
+			accountId: '~',
+			extensionId: '~',
+			messageType: ['SMS', 'SMS'],
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 400: CMN-406 Duplicate value for parameter messageType: SMS found in request',
+		);
 	});
 
 	it('names the missing resource of a 404 (EDI-029) without the id sent', async () => {

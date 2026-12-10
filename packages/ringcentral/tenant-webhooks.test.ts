@@ -108,9 +108,63 @@ it("refuses one tenant's delivery sent to the other tenant's URL", async () => {
 		).resolves.toMatchObject({
 			response: { success: false, statusCode: 401 },
 		});
-		// Without ?tenantId= it runs as the default tenant, which has no token.
+		// Without ?tenantId= and with no account storing this ownerId, it runs as
+		// the default tenant, which has no token.
 		await expect(
 			processWebhook(corsair, headers(TOKENS.harbor), SMS),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+// Hub-style routing without ?tenantId=: each account stores the extension its
+// credential belongs to (owner_id, which RingCentral returns with every token),
+// and the plugin's tenant matcher reads `ownerId` from the delivery. The real
+// keyBuilder then checks the token of the tenant that link picked.
+const OWNERS = { harbor: '256440016', northside: '318702245' } as const;
+
+function smsFor(ownerId: string) {
+	const event = JSON.parse(SMS) as {
+		event: string;
+		ownerId: string;
+		body: { ownerId: string };
+	};
+	event.event = `/restapi/v1.0/account/37439510/extension/${ownerId}/message-store/instant?type=SMS`;
+	event.ownerId = ownerId;
+	event.body.ownerId = ownerId;
+	return JSON.stringify(event);
+}
+
+it('routes a delivery by its ownerId to the tenant that stores it, with no ?tenantId=', async () => {
+	const { corsair, testDb } = await twoTenants();
+	try {
+		for (const [tenantId, ownerId] of Object.entries(OWNERS)) {
+			await corsair.withTenant(tenantId).ringcentral.keys.set_owner_id(ownerId);
+		}
+		for (const [tenantId, ownerId] of Object.entries(OWNERS)) {
+			await expect(
+				processWebhook(
+					corsair,
+					headers(TOKENS[tenantId as keyof typeof TOKENS]),
+					smsFor(ownerId),
+				),
+			).resolves.toMatchObject({
+				plugin: 'ringcentral',
+				action: 'messages.instant',
+				response: { success: true },
+			});
+		}
+		// Harbor's delivery checked with northside's token: the link picked harbor.
+		await expect(
+			processWebhook(corsair, headers(TOKENS.northside), smsFor(OWNERS.harbor)),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		await expect(
+			processWebhook(corsair, headers(TOKENS.harbor), smsFor(OWNERS.northside)),
 		).resolves.toMatchObject({
 			response: { success: false, statusCode: 401 },
 		});
