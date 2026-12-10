@@ -332,6 +332,7 @@ export const BaseProviders = [
 	'endorsal',
 	'enginemailer',
 	'enigma',
+	'enrichlayer',
 	'eodhd',
 	'epicgames',
 	'esignatures',
@@ -1431,6 +1432,7 @@ export const ProviderDisplayNames = {
 	endorsal: 'Endorsal',
 	enginemailer: 'Enginemailer',
 	enigma: 'Enigma',
+	enrichlayer: 'Enrich Layer',
 	eodhd: 'EODHD',
 	epicgames: 'Epic Games',
 	esignatures: 'eSignatures',
@@ -2537,6 +2539,7 @@ export type AllProviders =
 	| 'endorsal'
 	| 'enginemailer'
 	| 'enigma'
+	| 'enrichlayer'
 	| 'eodhd'
 	| 'epicgames'
 	| 'esignatures'
