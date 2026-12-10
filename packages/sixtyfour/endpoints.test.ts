@@ -627,7 +627,29 @@ it('preserves the declared monitor column and native support address', async () 
 			rows: [{ domain: 'sixtyfour.ai' }],
 		}),
 	).rejects.toThrow(
-		'Sixtyfour HTTP 400: Key column domain is missing. Ask support@sixtyfour.ai about [REDACTED].',
+		// The bare host is Sixtyfour's own (Y97 addendum).
+		'Sixtyfour HTTP 400: Key column domain is missing. Ask support@sixtyfour.ai about sixtyfour.ai.',
+	);
+});
+
+it('keeps a Sixtyfour docs URL but masks the rest of an overlapping row value', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail:
+					'Row Private Client sixtyfour.ai is invalid; see https://docs.sixtyfour.ai/monitors.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.monitors.addMonitorRows({
+			monitor_id: 'monitor_test',
+			key_columns: ['domain'],
+			rows: [{ domain: 'Private Client sixtyfour.ai' }],
+		}),
+	).rejects.toThrow(
+		'Sixtyfour HTTP 400: Row [REDACTED] sixtyfour.ai is invalid; see https://docs.sixtyfour.ai/monitors.',
 	);
 });
 
@@ -692,4 +714,68 @@ it('gives the webhook test receiver time to finish', async () => {
 		url: 'https://example.test/hook',
 	});
 	expect(timeout).toHaveBeenCalledWith(130_000);
+});
+
+it.each([
+	['an identifier', () => api.jobs.getJob({ job_id: ' ' } as never)],
+	[
+		'a phone number',
+		() =>
+			api.contacts.reverseLookup({
+				phone: ' ',
+				custom_id: 'lead-7',
+			} as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json(
+				{ detail: 'Invalid value: "" (empty) - add a value, then retry.' },
+				{ status: 400 },
+			),
+		);
+		await expect(call()).rejects.toThrow(
+			'Sixtyfour HTTP 400: Invalid value: "" (empty) - add a value, then retry.',
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it.each([
+	['an HTML page', '<html><body>Started</body></html>'],
+	['an empty body', ''],
+])(
+	'returns a landed paid start that answered with %s',
+	async (_label, body) => {
+		fetchMock.mockResolvedValueOnce(new Response(body, { status: 202 }));
+		await expect(
+			api.jobs.cancelJob({ job_id: 'job_123' } as never),
+		).resolves.toEqual({ status: 202, raw: body });
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('returns a landed write of another shape with its status', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ job_id: 123, status: 'paused' }, { status: 201 }),
+	);
+	await expect(
+		api.jobs.cancelJob({ job_id: 'job_123' } as never),
+	).resolves.toEqual({
+		status: 201,
+		raw: { job_id: 123, status: 'paused' },
+	});
+});
+
+it('gives a test-event timeout its own recovery text', async () => {
+	fetchMock.mockRejectedValueOnce(new DOMException('Timeout', 'TimeoutError'));
+	await expect(
+		api.webhooks.sendTestEvent({
+			type: 'job.succeeded',
+			url: 'https://receiver.example.com/hooks',
+		}),
+	).rejects.toThrow(
+		'The test event may still have been delivered: check your endpoint before sending another.',
+	);
 });

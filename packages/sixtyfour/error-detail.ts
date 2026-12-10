@@ -8,21 +8,96 @@ function encodings(value: string) {
 	];
 }
 
-function csvDataRows(csv: string): string {
-	let quoted = false;
-	for (let index = 0; index < csv.length; index++) {
-		const char = csv[index];
-		if (char === '"') quoted = !quoted;
-		if (!quoted && (char === '\n' || char === '\r'))
-			return csv.slice(index + 1);
-	}
-	return '';
-}
-
 const personName = /^(?:first|last|full)_?name$/i;
 const identifier =
 	/(?:^ids?$|_ids?$|Ids?$|IDs?$|^uuid$|^(?:phone|contact)(?:_?number)?$|^number$|(?:^|_)(?:secret|password|api_?key|(?:access_|refresh_)?token)$|(?:Secret|Password|ApiKey|Token)$)/;
 const emailAddress = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/gi;
+
+const phoneNumber =
+	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
+/** A sent value with no letter or digit (`' '`, `-`, `""`) would match all over a message (Y106). */
+const letterOrDigit = /[\p{L}\p{N}]/u;
+/** The vendor's role mailboxes; other addresses at its domain are people's data. */
+const vendorMailbox =
+	/^(?:support|help|hello|hey|contact|team|info|sales|billing|privacy|security|api)$/i;
+
+type Span = [number, number];
+
+/**
+ * The vendor's own mailboxes and hosts in a message (`support@vendor.com`,
+ * `vendor.com`, `docs.vendor.com`), each with both edges anchored, so
+ * `bob@notvendor.com` and `vendor.com.evil.net` are not the vendor's.
+ * Scanned without a regex over the host so a long message stays linear.
+ */
+function vendorSpans(text: string, domain: string): Span[] {
+	const spans: Span[] = [];
+	const literal = new RegExp(
+		domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+		'gi',
+	);
+	for (const match of text.matchAll(literal)) {
+		const at = match.index ?? 0;
+		const end = at + match[0].length;
+		const after = text.charAt(end);
+		if (
+			/[\w-]/.test(after) ||
+			(after === '.' && /[A-Za-z0-9]/.test(text.charAt(end + 1)))
+		)
+			continue;
+		let start = at;
+		while (text.charAt(start - 1) === '.') {
+			let label = start - 1;
+			while (label > 0 && /[A-Za-z0-9-]/.test(text.charAt(label - 1))) label--;
+			if (label === start - 1) break;
+			start = label;
+		}
+		const before = text.charAt(start - 1);
+		if (before === '@') {
+			let local = start - 1;
+			while (local > 0 && /[\w.%+-]/.test(text.charAt(local - 1))) local--;
+			if (start === at && vendorMailbox.test(text.slice(local, start - 1)))
+				spans.push([local, end]);
+			continue;
+		}
+		if (!/[\w.%+-]/.test(before)) spans.push([start, end]);
+	}
+	return spans;
+}
+
+/**
+ * Each hit becomes [REDACTED] except the parts inside a kept span: a caller
+ * value that contains the vendor's address loses everything but that address.
+ */
+function redactSpans(text: string, hits: Span[], kept: Span[]): string {
+	const merged: Span[] = [];
+	for (const [start, end] of hits.sort((a, b) => a[0] - b[0])) {
+		const last = merged.at(-1);
+		if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+		else merged.push([start, end]);
+	}
+	let out = '';
+	let done = 0;
+	for (const [start, end] of merged) {
+		const pieces: Span[] = [];
+		let from = start;
+		for (const [keepStart, keepEnd] of kept) {
+			if (keepEnd <= from || keepStart >= end) continue;
+			if (keepStart > from) pieces.push([from, keepStart]);
+			from = Math.max(from, keepEnd);
+		}
+		if (from < end) pieces.push([from, end]);
+		for (let [pieceStart, pieceEnd] of pieces) {
+			while (pieceStart < pieceEnd && /\s/.test(text.charAt(pieceStart)))
+				pieceStart++;
+			while (pieceEnd > pieceStart && /\s/.test(text.charAt(pieceEnd - 1)))
+				pieceEnd--;
+			if (!letterOrDigit.test(text.slice(pieceStart, pieceEnd))) continue;
+			out += `${text.slice(done, pieceStart)}[REDACTED]`;
+			done = pieceEnd;
+		}
+	}
+	return out + text.slice(done);
+}
 
 /** Scrub only credentials, sent identifiers and free text from provider errors. */
 export function redactProviderText(
@@ -32,11 +107,13 @@ export function redactProviderText(
 ) {
 	const values = new Set<string>();
 	function add(value: string) {
-		if (value) for (const encoding of encodings(value)) values.add(encoding);
+		if (letterOrDigit.test(value))
+			for (const encoding of encodings(value)) values.add(encoding);
 	}
 	function visit(value: unknown, field: string, depth = 0) {
 		if (depth > 256) return;
 		if (typeof value === 'string') {
+			if (!letterOrDigit.test(value)) return;
 			if (
 				(value.length < 3 || /^\d{1,4}$/.test(value)) &&
 				!identifier.test(field) &&
@@ -46,13 +123,6 @@ export function redactProviderText(
 			add(value);
 			if (personName.test(field))
 				for (const word of value.match(/[\p{L}\p{N}]{2,}/gu) ?? []) add(word);
-			if (field === 'csv')
-				for (const cell of csvDataRows(value).split(/[\r\n,;|]+/))
-					visit(
-						cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"'),
-						'',
-						depth + 1,
-					);
 		} else if (typeof value === 'number' && identifier.test(field)) {
 			add(String(value));
 		} else if (Array.isArray(value)) {
@@ -96,30 +166,26 @@ export function redactProviderText(
 			);
 		return text;
 	}
-	function scrub(input: string) {
-		let text = scrubKey(input);
-		for (const value of large) text = text.replaceAll(value, '[REDACTED]');
-		for (const pattern of patterns) text = text.replace(pattern, '[REDACTED]');
-		return text
-			.replace(emailAddress, '[REDACTED]')
-			.replace(
-				/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g,
-				'[REDACTED]',
-			);
-	}
 	return (input: string) => {
-		if (!supportDomain) return scrub(input);
-		const parts: string[] = [];
-		let offset = 0;
-		for (const match of input.matchAll(emailAddress)) {
-			const email = match[0];
-			if (!email.toLowerCase().endsWith(`@${supportDomain.toLowerCase()}`))
-				continue;
-			parts.push(scrub(input.slice(offset, match.index)), scrubKey(email));
-			offset = match.index + email.length;
-		}
-		parts.push(scrub(input.slice(offset)));
-		return parts.join('');
+		const text = scrubKey(input);
+		const hits: Span[] = [];
+		for (const value of large)
+			for (
+				let at = text.indexOf(value);
+				at !== -1;
+				at = text.indexOf(value, at + value.length)
+			)
+				hits.push([at, at + value.length]);
+		for (const pattern of [...patterns, emailAddress, phoneNumber])
+			for (const match of text.matchAll(pattern))
+				hits.push([match.index ?? 0, (match.index ?? 0) + match[0].length]);
+		// The vendor's own address and hosts survive a caller value that matches
+		// them, but only their exact span (Y97/Y117).
+		return redactSpans(
+			text,
+			hits,
+			supportDomain ? vendorSpans(text, supportDomain) : [],
+		);
 	};
 }
 

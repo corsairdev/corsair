@@ -65,7 +65,12 @@ export function errorEchoInput(
 		depth = 0,
 		field = '',
 	): unknown {
-		if (depth > 256 || typeof value === 'boolean' || value === '')
+		if (
+			depth > 256 ||
+			typeof value === 'boolean' ||
+			// No letter or digit (`''`, `' '`, `-`): nothing a message could leak (Y106).
+			(typeof value === 'string' && !/[\p{L}\p{N}]/u.test(value))
+		)
 			return undefined;
 		if (/^(?:json_?schema|output_?schema|schema|struct)$/i.test(field))
 			return schemaAnnotations(value);

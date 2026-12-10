@@ -2227,7 +2227,7 @@ export type SixtyfourOperationInputs = {
 		idempotencyKey?: string | null;
 		/** When to run the first check. Existing Atlas investigations default to next_tick; new Atlas queries default to now. now starts it immediately when active; next_tick waits for the schedule. Sentinel checks all rows, including supplied values. Other research tiers initially enrich missing watched… */
 		first_check?: 'now' | 'next_tick';
-		/** Existing Atlas preparation from monitors.prepareAtlas. */
+		/** Saved preparation from monitors.prepareAtlas. Use without rows or a file. */
 		atlas_preparation_id?: string | null;
 		/** `research` re-researches each row and reports fields that changed. `linkedin` watches LinkedIn profile fields without research. Default: research. */
 		type?: 'research' | 'linkedin';

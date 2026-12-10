@@ -166,7 +166,17 @@ type Request = {
 	filename?: string;
 	currentReport?: boolean;
 	retryOnServerError: boolean;
+	/** Receives the HTTP status of the answer, so a landed write can report it. */
+	onStatus?: (status: number) => void;
 };
+
+/** A write Sixtyfour accepted with a 2xx whose body is not JSON (Y90). */
+export class LandedAnswer {
+	constructor(
+		readonly status: number,
+		readonly raw: string,
+	) {}
+}
 
 function downloadFromMetadata(key: string, metadata: Record<string, unknown>) {
 	const size = metadata.bytes ?? metadata.file_size;
@@ -246,15 +256,18 @@ export async function sendSixtyfour(
 		}).catch((error: unknown) => {
 			if (signal.aborted || asErrorRecord(error).name === 'TimeoutError') {
 				const recovery =
-					method === 'POST'
-						? ' The request may have been processed. Check the job status or reuse the same idempotency key before retrying.'
-						: '';
+					route === '/v1/webhooks/test-events'
+						? ' The test event may still have been delivered: check your endpoint before sending another.'
+						: method === 'POST'
+							? ' The request may have been processed. Check the job status or reuse the same idempotency key before retrying.'
+							: '';
 				throw new Error(
 					`Sixtyfour request timed out after ${timeoutMs / 1000} seconds.${recovery}`,
 				);
 			}
 			throw new Error('Sixtyfour request failed before receiving a response');
 		});
+		request.onStatus?.(response.status);
 		if (request.currentReport && response.status === 202) {
 			const retry = retryAfterMs(response.headers.get('Retry-After'));
 			await response.body?.cancel().catch(() => undefined);
@@ -277,10 +290,19 @@ export async function sendSixtyfour(
 		if (response.status === 204) return { success: true };
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		const text = await response.text().catch(() => '');
 		let data: unknown;
 		try {
-			data = await response.json();
+			data = JSON.parse(text);
 		} catch {
+			// A write Sixtyfour accepted has landed: report it instead of an
+			// error that invites a second, billed start. Links are masked as the
+			// parsed answers' download links are (Y90/Y110).
+			if (response.ok && method !== 'GET' && !signal.aborted)
+				return new LandedAnswer(
+					response.status,
+					text.slice(0, 2000).replace(/\bhttps?:\/\/\S+/gi, '[REDACTED]'),
+				);
 			if (response.ok)
 				throw new Error(
 					signal.aborted

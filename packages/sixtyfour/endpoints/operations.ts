@@ -2,7 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
-import { sendSixtyfour } from '../client';
+import { LandedAnswer, sendSixtyfour } from '../client';
 import { asErrorRecord } from '../error-detail';
 import type { SixtyfourContext } from '../index';
 import { errorEchoInput, inputFieldsAt } from './error-echo-input';
@@ -213,6 +213,7 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			multipart.append('file', file.file, file.filename);
 			body = multipart;
 		} else if (operation.request === 'json') body = json;
+		let status = 200;
 		const output = await sendSixtyfour(ctx.key, {
 			method: operation.method,
 			route: operation.path,
@@ -232,9 +233,27 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			fileFromMetadata: id === 'files.download',
 			currentReport: id === 'atlas.getCurrentReportPdf',
 			retryOnServerError: operation.retryOnServerError ?? false,
+			onStatus: (answered) => {
+				status = answered;
+			},
 		});
+		// A write Sixtyfour answered with a 2xx has landed (paid starts have
+		// begun): an answer of another shape comes back as `{ status, raw }`,
+		// already masked, instead of an error that invites a second, billed
+		// start (Y90/Y110).
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		if (output instanceof LandedAnswer)
+			return {
+				status: output.status,
+				raw: output.raw,
+			} as unknown as SixtyfourOperationOutputs[Id];
 		const result = getSixtyfourOutputSchema(id).safeParse(output);
 		if (!result.success) {
+			if (operation.method !== 'GET')
+				return {
+					status,
+					raw: output,
+				} as unknown as SixtyfourOperationOutputs[Id];
 			const field = maskedIssuePath(
 				id,
 				result.error.issues[0]?.path ?? [],
