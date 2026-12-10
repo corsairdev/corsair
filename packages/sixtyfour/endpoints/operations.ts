@@ -47,7 +47,12 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			const value = values[field.name];
 			if (value === undefined) continue;
 			if (field.in === 'header') {
-				if (typeof value !== 'string' || !/^[\x20-\x7e]+$/.test(value))
+				if (
+					typeof value !== 'string' ||
+					!value.trim() ||
+					value !== value.trim() ||
+					!/^[\x20-\x7e]+$/.test(value)
+				)
 					throw new Error('Invalid Sixtyfour idempotency key');
 				header.set(field.wire, value);
 			}

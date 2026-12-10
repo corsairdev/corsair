@@ -26,6 +26,7 @@ import { SixtyfourSchema } from './schema';
 import {
 	matchSixtyfourTenantWebhook,
 	matchSixtyfourWebhook,
+	protectSixtyfourWebhookHooks,
 	sixtyfourWebhookSchemas,
 	sixtyfourWebhooksNested,
 } from './webhooks';
@@ -114,7 +115,7 @@ export function sixtyfour<const T extends SixtyfourPluginOptions>(
 		hooks: options.hooks,
 		endpoints: sixtyfourEndpointsNested,
 		webhooks: sixtyfourWebhooksNested,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectSixtyfourWebhookHooks(options.webhookHooks),
 		webhookSchemas: sixtyfourWebhookSchemas,
 		authConfig: sixtyfourAuthConfig,
 		endpointMeta: sixtyfourEndpointMeta,

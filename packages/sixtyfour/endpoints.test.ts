@@ -203,3 +203,27 @@ const liveKey = process.env.SIXTYFOUR_API_KEY;
 		'credits',
 	);
 });
+
+it('rejects a whitespace-only idempotency key before submitting a paid lookup', async () => {
+	await expect(
+		api.contacts.find({
+			person: { name: 'Alex Morgan', company: 'Acme' },
+			find: ['work_email'],
+			idempotencyKey: ' ',
+		}),
+	).rejects.toThrow(/idempotency/i);
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('redacts a large upload echoed by the server without changing the error type', async () => {
+	const base64 = Buffer.alloc(65_536, 251).toString('base64');
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ detail: `File rejected: ${base64}` }, { status: 400 }),
+	);
+	await expect(
+		api.files.createFile({ file: { base64, filename: 'companies.csv' } }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Sixtyfour HTTP 400: File rejected: [REDACTED]',
+	});
+});

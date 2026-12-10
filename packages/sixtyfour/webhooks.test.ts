@@ -130,3 +130,31 @@ it('routes an organization delivery and rejects a valid signature from the wrong
 		processWebhook(corsair, headers(raw, secondary), raw, { tenantId: 'us' }),
 	).resolves.toMatchObject({ response: { success: true } });
 });
+
+it('does not call before or after hooks until the signature is verified', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			sixtyfour({
+				webhookSecret: secret,
+				webhookHooks: { jobs: { succeeded: { before, after } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(sampleJob);
+	await expect(
+		processWebhook(corsair, headers(raw, secondary), raw),
+	).resolves.toMatchObject({ response: { statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, headers(raw), raw),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).toHaveBeenCalledTimes(1);
+});

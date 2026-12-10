@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
@@ -8,7 +9,7 @@ import type {
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import { sanitizeResponse } from '../client';
-import type { SixtyfourContext } from '../index';
+import type { InternalSixtyfourPlugin, SixtyfourContext } from '../index';
 
 export function verifySixtyfourSignature(
 	request: WebhookRequest,
@@ -172,4 +173,42 @@ export function matchSixtyfourWebhook(request: RawWebhookRequest) {
 			Object.values(group).some((webhook) => webhook.match(request)),
 		)
 	);
+}
+
+type Hooks = InternalSixtyfourPlugin['webhookHooks'];
+type Before = (
+	ctx: SixtyfourContext,
+	request: WebhookRequest,
+) =>
+	| BeforeHookResult<SixtyfourContext, WebhookRequest>
+	| Promise<BeforeHookResult<SixtyfourContext, WebhookRequest>>;
+
+function guardHook<T extends { before?: Before }>(hook: T | undefined) {
+	const before = hook?.before;
+	if (!before) return hook;
+	return {
+		...hook,
+		before(ctx: SixtyfourContext, request: WebhookRequest) {
+			if (request.hubVerified || verifySixtyfourSignature(request, ctx.key))
+				return before(ctx, request);
+			return { ctx, args: request, continue: true as const };
+		},
+	};
+}
+
+export function protectSixtyfourWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks) return hooks;
+	return {
+		jobs: {
+			succeeded: guardHook(hooks.jobs?.succeeded),
+			failed: guardHook(hooks.jobs?.failed),
+			canceled: guardHook(hooks.jobs?.canceled),
+		},
+		workflows: { completed: guardHook(hooks.workflows?.completed) },
+		monitors: {
+			fieldChanged: guardHook(hooks.monitors?.fieldChanged),
+			executionCompleted: guardHook(hooks.monitors?.executionCompleted),
+			runCompleted: guardHook(hooks.monitors?.runCompleted),
+		},
+	};
 }

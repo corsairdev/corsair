@@ -150,7 +150,8 @@ export async function sendSixtyfour(
 		headers.set('Content-Type', 'application/json');
 		body = JSON.stringify(request.body);
 	}
-	const retrySafely = request.read || headers.has('Idempotency-Key');
+	const retrySafely =
+		request.read || Boolean(headers.get('Idempotency-Key')?.trim());
 
 	for (let attempt = 0; ; attempt++) {
 		const signal = AbortSignal.timeout(90_000);
