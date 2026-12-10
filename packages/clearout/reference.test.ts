@@ -278,32 +278,42 @@ it('returns a safe origin error instead of serializing an invalid customer value
 	expect(error).not.toHaveProperty('input');
 });
 
-it('retains only the queue identifier on a queued timeout', async () => {
-	const queueId = 'qid_5d076c8e3b53f9b0f3cf6abb';
-	const body = { name: 'Jane Doe', domain: 'example.test', queue: true };
-	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
-		wire(
-			'POST',
-			'https://api.clearout.io/v2/email_finder/instant',
-			{
-				status: 'error',
-				error: {
-					message: 'A Timeout Occurred',
-					additional_info: { queue_id: queueId, resource_value: 'Jane Doe' },
+it.each([true, undefined])(
+	'retains only the queue identifier with queue=%s',
+	async (queue) => {
+		const queueId = 'qid_5d076c8e3b53f9b0f3cf6abb';
+		const body = {
+			name: 'Jane Doe',
+			domain: 'example.test',
+			...(queue === undefined ? {} : { queue }),
+		};
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+			wire(
+				'POST',
+				'https://api.clearout.io/v2/email_finder/instant',
+				{
+					status: 'error',
+					error: {
+						message: 'A Timeout Occurred',
+						additional_info: { queue_id: queueId, resource_value: 'Jane Doe' },
+					},
 				},
-			},
-			body,
-			{ status: 524 },
-		),
-	);
-	await expect(api.emailFinder.find(body)).rejects.toMatchObject({
-		status: 524,
-		body: {
+				body,
+				{ status: 524 },
+			),
+		);
+		const error = await api.emailFinder
+			.find(body)
+			.catch((failure: unknown) => failure);
+		expect(error).toMatchObject({ status: 524 });
+		expect(error).toHaveProperty('body.message', 'A Timeout Occurred');
+		expect(error).toHaveProperty('body.additional_info');
+		expect((error as ApiError).body).toEqual({
 			message: 'A Timeout Occurred',
 			additional_info: { queue_id: queueId },
-		},
-	});
-});
+		});
+	},
+);
 
 it('counts a quoted newline as part of one contact record and sends the original bytes', async () => {
 	const csv = [

@@ -152,7 +152,7 @@ export async function sendClearout(
 		const queued =
 			status === 524 &&
 			request.path === '/v2/email_finder/instant' &&
-			request.input.queue === true &&
+			request.input.queue !== false &&
 			typeof queueId === 'string' &&
 			queueId.length <= 256 &&
 			/^[A-Za-z0-9_-]+$/.test(queueId) &&
