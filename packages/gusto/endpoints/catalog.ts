@@ -394,13 +394,15 @@ export const gustoEndpointMeta = {
 			'Returns a list of the custom fields of the company. Useful when you need to know the schema of custom fields for an entire company. Gusto scope: companies:read.',
 	},
 	'companies.update': {
-		riskLevel: 'write',
-		description: 'Update a company. Gusto scope: companies:write.',
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Update a company. `contractor_only` can only change from true to false: false starts onboarding the company for W-2 employees and can't be undone, so the call needs approval. Gusto scope: companies:write.",
 	},
 	'companyBenefits.create': {
 		riskLevel: 'write',
 		description:
-			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only create company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.',
+			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only create company benefits for benefit types that are permitted for the application. The benefit applies to no one until employees are enrolled with employeeBenefits.create, which needs approval. Gusto scope: company_benefits:write.',
 	},
 	'companyBenefits.delete': {
 		riskLevel: 'destructive',
@@ -434,9 +436,9 @@ export const gustoEndpointMeta = {
 			"Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. Returns an array of all employee benefits enrolled for this company benefit. Benefits containing PHI are only visible to applications with the `employee_benefits:read:phi` scope. Gusto scope: employee_benefits:read.",
 	},
 	'companyBenefits.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.',
+			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` stops the benefit for every enrolled employee, and the employer-tax and W-2 settings change how it is taxed, so the call needs approval. Gusto scope: company_benefits:write.',
 	},
 	'companyBenefits.updateContributionExclusions': {
 		riskLevel: 'destructive',
@@ -487,7 +489,7 @@ export const gustoEndpointMeta = {
 	'contractors.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an individual or business contractor. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:manage.',
+			'Create an individual or business contractor. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call needs approval. Gusto scope: contractors:manage.',
 	},
 	'contractors.get': {
 		riskLevel: 'read',
@@ -501,7 +503,7 @@ export const gustoEndpointMeta = {
 	'contractors.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:write.",
+			"Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call needs approval. Gusto scope: contractors:write.",
 	},
 	'departments.addPeople': {
 		riskLevel: 'write',
@@ -540,7 +542,7 @@ export const gustoEndpointMeta = {
 	'earningTypes.create': {
 		riskLevel: 'write',
 		description:
-			'Create a custom earning type. If an inactive earning type exists with the same name, this will reactivate it instead of creating a new one. Gusto scope: payrolls:write.',
+			'Create a custom earning type. If an inactive earning type exists with the same name, this will reactivate it instead of creating a new one. A new earning type changes no pay until a payroll uses it. Gusto scope: payrolls:write.',
 	},
 	'earningTypes.deactivate': {
 		riskLevel: 'destructive',
@@ -552,8 +554,9 @@ export const gustoEndpointMeta = {
 			'A payroll item in Gusto is associated to an earning type to name the type of earning described by the payroll item. Default Earning Type Certain earning types are special because they have tax considerations. Those earning types are mostly the same for every company depending on its legal structure (LLC, Corporation, etc.) Custom Earning Type Custom earning types are all the other earning types added specifically for a company. Gusto scope: payrolls:read.',
 	},
 	'earningTypes.update': {
-		riskLevel: 'write',
-		description: 'Update an earning type. Gusto scope: payrolls:write.',
+		riskLevel: 'destructive',
+		description:
+			'Update an earning type. `included_in_overtime_pay` changes overtime pay in every payroll that uses this earning type, so the call needs approval. Gusto scope: payrolls:write.',
 	},
 	'employeeBenefits.create': {
 		riskLevel: 'destructive',
@@ -605,7 +608,7 @@ export const gustoEndpointMeta = {
 	'employees.list': {
 		riskLevel: 'read',
 		description:
-			'Get all of the employees, onboarding, active and terminated, for a given company. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Gusto scope: employees:read.',
+			'Get all of the employees, onboarding, active and terminated, for a given company. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Child-support case, order and remittance numbers are left out of this list, also where a garnishment description quotes them; employees.get returns them. Gusto scope: employees:read.',
 	},
 	'employees.listCustomFields': {
 		riskLevel: 'read',
@@ -620,7 +623,7 @@ export const gustoEndpointMeta = {
 	'employees.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: employees:write.',
+			"Update an employee. `email` is the person's Gusto sign-in email, and `ssn` and `date_of_birth` go on tax filings, so the call needs approval. Gusto scope: employees:write.",
 	},
 	'garnishments.create': {
 		riskLevel: 'destructive',
@@ -640,7 +643,7 @@ export const gustoEndpointMeta = {
 	'garnishments.list': {
 		riskLevel: 'read',
 		description:
-			'Garnishments, or employee deductions, are fixed amounts or percentages deducted from an employee’s pay. They can be deducted a specific number of times or on a recurring basis. Garnishments can also have maximum deductions on a yearly or per-pay-period bases. Common uses for garnishments are court-ordered payments for child support or back taxes. Some companies provide loans to their employees that are repaid via garnishments. Gusto scope: garnishments:read.',
+			'Garnishments, or employee deductions, are fixed amounts or percentages deducted from an employee’s pay. They can be deducted a specific number of times or on a recurring basis. Garnishments can also have maximum deductions on a yearly or per-pay-period bases. Common uses for garnishments are court-ordered payments for child support or back taxes. Some companies provide loans to their employees that are repaid via garnishments. Child-support case, order and remittance numbers are left out of this list, also where a garnishment description quotes them; garnishments.get returns them. Gusto scope: garnishments:read.',
 	},
 	'garnishments.update': {
 		riskLevel: 'destructive',
@@ -648,9 +651,9 @@ export const gustoEndpointMeta = {
 			'Garnishments, or employee deductions, are fixed amounts or percentages deducted from an employee’s pay. They can be deducted a specific number of times or on a recurring basis. Garnishments can also have maximum deductions on a yearly or per-pay-period bases. Common uses for garnishments are court-ordered payments for child support or back taxes. Some companies provide loans to their employees that are repaid via garnishments. Gusto scope: garnishments:write.',
 	},
 	'homeAddresses.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. Gusto scope: employees:write.',
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` also withholds for the work state. Gusto scope: employees:write.",
 	},
 	'homeAddresses.delete': {
 		riskLevel: 'destructive',
@@ -669,14 +672,14 @@ export const gustoEndpointMeta = {
 			'The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. Gusto scope: employees:read.',
 	},
 	'homeAddresses.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. Gusto scope: employees:write.',
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` also withholds for the work state. Gusto scope: employees:write.",
 	},
 	'locations.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. Gusto scope: companies:write.',
+			"Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call needs approval. Gusto scope: companies:write.",
 	},
 	'locations.get': {
 		riskLevel: 'read',
@@ -693,8 +696,9 @@ export const gustoEndpointMeta = {
 			'Get minimum wages for a location. Gusto scope: companies:read.',
 	},
 	'locations.update': {
-		riskLevel: 'write',
-		description: 'Update a location. Gusto scope: companies:write.',
+		riskLevel: 'destructive',
+		description:
+			"Update a location. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call needs approval. Gusto scope: companies:write.",
 	},
 	'notifications.list': {
 		riskLevel: 'read',
@@ -757,9 +761,9 @@ export const gustoEndpointMeta = {
 			'Returns a list of reasons that prevent the company from running payrolls. See the Payroll Blockers guide for a complete list of reasons. The list is empty if there are no payroll blockers. Gusto scope: payrolls:read.',
 	},
 	'payrolls.prepare': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Prepares an unprocessed payroll for update, including: adding eligible employees to off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, and `Adhoc`), and updating `check_date`, `payroll_deadline`, and `payroll_status_meta` dates and times. Use this endpoint before calling PUT /v1/companies/{company_id}/payrolls/{payroll_id}. Notes * Nullifies `calculated_at` and `totals` if the payroll was previously calculated * Returns the `version` parameter required for updating the payroll * `employees:read` scope is required to include employee compensations data in the response. * Results are paginated, with a maximum page size of 100 employee compensations. Gusto scope: payrolls:write employees:read.',
+			'Prepares an unprocessed payroll for update, including: adding eligible employees to off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, and `Adhoc`), and updating `check_date`, `payroll_deadline`, and `payroll_status_meta` dates and times. Use this endpoint before calling PUT /v1/companies/{company_id}/payrolls/{payroll_id}. Notes * Nullifies `calculated_at` and `totals` if the payroll was previously calculated * Returns the `version` parameter required for updating the payroll * `employees:read` scope is required to include employee compensations data in the response. * Results are paginated, with a maximum page size of 100 employee compensations. Preparing discards the totals of a calculated payroll, can move its check date and deadline, and adds eligible employees, so the call needs approval. Gusto scope: payrolls:write employees:read.',
 	},
 	'payrolls.update': {
 		riskLevel: 'destructive',
@@ -888,9 +892,9 @@ export const gustoEndpointMeta = {
 			'Terminations are created whenever an employee is scheduled to leave the company. The only things required are an effective date (their last day of work) and whether they should receive their wages in a one-off termination payroll or with the rest of the company. Note that some states require employees to receive their final wages within 24 hours (unless they consent otherwise,) in which case running a one-off payroll may be the only option. Gusto scope: employments:write.',
 	},
 	'timeOffPolicies.addEmployees': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add employees to a time off policy. Employees are required to have at least one job to be added to a time off policy. Accepts starting balances for non-unlimited policies. Gusto scope: time_off_policies:write.',
+			"Add employees to a time off policy. Employees are required to have at least one job to be added to a time off policy. Accepts starting balances for non-unlimited policies. `balance` sets each employee's starting balance, and paid time off has a cash value, so the call needs approval. Gusto scope: time_off_policies:write.",
 	},
 	'timeOffPolicies.get': {
 		riskLevel: 'read',
@@ -907,9 +911,9 @@ export const gustoEndpointMeta = {
 			'Get all time off requests, past and present, for a company. In order to reduce the number of time off requests returned in a single response, or to retrieve time off requests from a time period of interest, you may use the `start_date` and `end_date` parameters. You may provide both or either parameters to scope the returned data. For example: `?start_date=2019-01-01` Returns all time off requests where the request start date is equal to or after January 1, 2019. `?end_date=2019-01-01` Returns all time off requests where the request end date is equal to or before January 1, 2019. Gusto scope: time_off_requests:read.',
 	},
 	'timeSheetBatches.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. Gusto scope: time_sheet:write.',
+			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. A batch can also mark time sheets approved or rejected. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which needs approval. Gusto scope: time_sheet:write.',
 	},
 	'timeSheetBatches.get': {
 		riskLevel: 'read',
@@ -919,7 +923,7 @@ export const gustoEndpointMeta = {
 	'timeSheets.create': {
 		riskLevel: 'write',
 		description:
-			'Create a time sheet for a company. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Gusto scope: time_sheet:write.',
+			'Create a time sheet for a company. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which needs approval. Gusto scope: time_sheet:write.',
 	},
 	'timeSheets.delete': {
 		riskLevel: 'destructive',
@@ -940,7 +944,7 @@ export const gustoEndpointMeta = {
 	'timeSheets.update': {
 		riskLevel: 'write',
 		description:
-			'Update a time sheet. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Gusto scope: time_sheet:write.',
+			'Update a time sheet. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which needs approval. Gusto scope: time_sheet:write.',
 	},
 	'tokenInfo.get': {
 		riskLevel: 'read',
@@ -948,9 +952,9 @@ export const gustoEndpointMeta = {
 			"Returns scope and resource information associated with the current access token. Use this endpoint to verify the following for the current access token: * Resource (company, employee, contractor, or application) and resource owner * Access level. `resource.uuid` is the connected company's UUID, which most other operations take as `company_id` or `company_uuid`.",
 	},
 	'workAddresses.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'The work address of an employee describes when an employee began working at an associated company location. Gusto scope: employees:manage.',
+			"The work address of an employee describes when an employee began working at an associated company location. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. Gusto scope: employees:manage.",
 	},
 	'workAddresses.delete': {
 		riskLevel: 'destructive',
@@ -969,9 +973,9 @@ export const gustoEndpointMeta = {
 			"Returns a list of an employee's work addresses. Each address includes its effective date and a boolean signifying if it is the currently active work address. Gusto scope: employees:read.",
 	},
 	'workAddresses.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'The work address of an employee is used for payroll tax purposes. Gusto scope: employees:manage.',
+			"The work address of an employee is used for payroll tax purposes. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. Gusto scope: employees:manage.",
 	},
 	'ytdBenefitAmounts.create': {
 		riskLevel: 'destructive',

@@ -104,7 +104,7 @@ await corsair.gusto.api.employees.create({ company_id: '42b5333b-ee39-493a-bf7e-
   payment_unit?: string | null | null,
   current_compensation_uuid?: string | null | null,
   two_percent_shareholder?: boolean | null,
-  state_wc_covered?: boolean | string | null | null,
+  state_wc_covered?: boolean | null | null,
   state_wc_class_code?: string | null | null,
   treasury_tipped_occupation_codes?: {
     code?: string | null | null,
@@ -199,7 +199,7 @@ await corsair.gusto.api.employees.create({ company_id: '42b5333b-ee39-493a-bf7e-
   amount?: string | null,
   description?: string | null,
   court_ordered?: boolean | null,
-  times?: number | string | null | null,
+  times?: number | null | null,
   recurring?: boolean | null,
   annual_maximum?: string | null | null,
   total_amount?: string | null | null,
@@ -213,7 +213,7 @@ await corsair.gusto.api.employees.create({ company_id: '42b5333b-ee39-493a-bf7e-
     case_number?: string | null | null,
     order_number?: string | null | null,
     remittance_number?: string | null | null
-  } | string | null | null
+  } | null | null
 }[] | null
 ```
 </Accordion>
@@ -228,7 +228,7 @@ await corsair.gusto.api.employees.create({ company_id: '42b5333b-ee39-493a-bf7e-
   type?: string | null,
   description?: string | null | null,
   value?: string | null,
-  selection_options?: string[] | string | null | null
+  selection_options?: string[] | null | null
 }[] | null
 ```
 </Accordion>
@@ -371,7 +371,7 @@ await corsair.gusto.api.employees.get({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e
   payment_unit?: string | null | null,
   current_compensation_uuid?: string | null | null,
   two_percent_shareholder?: boolean | null,
-  state_wc_covered?: boolean | string | null | null,
+  state_wc_covered?: boolean | null | null,
   state_wc_class_code?: string | null | null,
   treasury_tipped_occupation_codes?: {
     code?: string | null | null,
@@ -466,7 +466,7 @@ await corsair.gusto.api.employees.get({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e
   amount?: string | null,
   description?: string | null,
   court_ordered?: boolean | null,
-  times?: number | string | null | null,
+  times?: number | null | null,
   recurring?: boolean | null,
   annual_maximum?: string | null | null,
   total_amount?: string | null | null,
@@ -480,7 +480,7 @@ await corsair.gusto.api.employees.get({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e
     case_number?: string | null | null,
     order_number?: string | null | null,
     remittance_number?: string | null | null
-  } | string | null | null
+  } | null | null
 }[] | null
 ```
 </Accordion>
@@ -495,7 +495,7 @@ await corsair.gusto.api.employees.get({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e
   type?: string | null,
   description?: string | null | null,
   value?: string | null,
-  selection_options?: string[] | string | null | null
+  selection_options?: string[] | null | null
 }[] | null
 ```
 </Accordion>
@@ -594,7 +594,7 @@ await corsair.gusto.api.employees.getEmploymentHistory({ employee_id: '1a2b3c4d-
 
 `employees.list`
 
-Get all of the employees, onboarding, active and terminated, for a given company. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Gusto scope: employees:read.
+Get all of the employees, onboarding, active and terminated, for a given company. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Child-support case, order and remittance numbers are left out of this list, also where a garnishment description quotes them; employees.get returns them. Gusto scope: employees:read.
 
 **Risk:** `read`
 
@@ -622,10 +622,18 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -658,7 +666,7 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
     payment_unit?: string | null | null,
     current_compensation_uuid?: string | null | null,
     two_percent_shareholder?: boolean | null,
-    state_wc_covered?: boolean | string | null | null,
+    state_wc_covered?: boolean | null | null,
     state_wc_class_code?: string | null | null,
     treasury_tipped_occupation_codes?: {
       code?: string | null | null,
@@ -735,7 +743,7 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
     amount?: string | null,
     description?: string | null,
     court_ordered?: boolean | null,
-    times?: number | string | null | null,
+    times?: number | null | null,
     recurring?: boolean | null,
     annual_maximum?: string | null | null,
     total_amount?: string | null | null,
@@ -749,7 +757,7 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
       case_number?: string | null | null,
       order_number?: string | null | null,
       remittance_number?: string | null | null
-    } | string | null | null
+    } | null | null
   }[] | null,
   custom_fields?: {
     id?: string | null,
@@ -758,7 +766,7 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
     type?: string | null,
     description?: string | null | null,
     value?: string | null,
-    selection_options?: string[] | string | null | null
+    selection_options?: string[] | null | null
   }[] | null,
   date_of_birth?: string | null | null,
   has_ssn?: boolean | null,
@@ -810,6 +818,7 @@ await corsair.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
 </AccordionGroup>
 
 
+
 ---
 
 ## listCustomFields
@@ -838,21 +847,27 @@ await corsair.gusto.api.employees.listCustomFields({ employee_id: '1a2b3c4d-5e6f
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `custom_fields` | `object[] \| null` | No | — |
+| `data` | `object` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="custom_fields full type">
+<Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
-  company_custom_field_id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  description?: string | null | null,
-  value?: string | null,
-  selection_options?: string[] | string | null | null
-}[] | null
+  custom_fields?: {
+    id?: string | null,
+    company_custom_field_id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null | null,
+    value?: string | null,
+    selection_options?: string[] | null | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -909,7 +924,7 @@ await corsair.gusto.api.employees.listTimeOffActivities({ employee_uuid: '1a2b3c
 
 `employees.update`
 
-Update an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: employees:write.
+Update an employee. `email` is the person's Gusto sign-in email, and `ssn` and `date_of_birth` go on tax filings, so the call needs approval. Gusto scope: employees:write.
 
 **Risk:** `destructive`
 
@@ -1009,7 +1024,7 @@ await corsair.gusto.api.employees.update({
   payment_unit?: string | null | null,
   current_compensation_uuid?: string | null | null,
   two_percent_shareholder?: boolean | null,
-  state_wc_covered?: boolean | string | null | null,
+  state_wc_covered?: boolean | null | null,
   state_wc_class_code?: string | null | null,
   treasury_tipped_occupation_codes?: {
     code?: string | null | null,
@@ -1104,7 +1119,7 @@ await corsair.gusto.api.employees.update({
   amount?: string | null,
   description?: string | null,
   court_ordered?: boolean | null,
-  times?: number | string | null | null,
+  times?: number | null | null,
   recurring?: boolean | null,
   annual_maximum?: string | null | null,
   total_amount?: string | null | null,
@@ -1118,7 +1133,7 @@ await corsair.gusto.api.employees.update({
     case_number?: string | null | null,
     order_number?: string | null | null,
     remittance_number?: string | null | null
-  } | string | null | null
+  } | null | null
 }[] | null
 ```
 </Accordion>
@@ -1133,7 +1148,7 @@ await corsair.gusto.api.employees.update({
   type?: string | null,
   description?: string | null | null,
   value?: string | null,
-  selection_options?: string[] | string | null | null
+  selection_options?: string[] | null | null
 }[] | null
 ```
 </Accordion>

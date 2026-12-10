@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gustoOperations } from './endpoints/manifest';
-import { getGustoOutputSchema } from './endpoints/openapi-schema';
+import {
+	getGustoResponseBodySchema,
+	gustoEmptyAsNull,
+} from './endpoints/openapi-schema';
 
 // Every 2xx JSON response example the spec documents (https://docs.gusto.com/app-integrations/llms.txt (API reference pages, version 2026-12-01)), copied from the spec by the
 // generator's spec_examples step, never from the manifest (BATCH-Y Y13).
@@ -28,7 +31,9 @@ describe('documented response examples', () => {
 	it('parses every documented 2xx example with the output schema', () => {
 		const failed = entries
 			.map(({ id, status, body }) => {
-				const result = getGustoOutputSchema(id).safeParse(body);
+				const result = getGustoResponseBodySchema(id).safeParse(
+					gustoEmptyAsNull(getGustoResponseBodySchema(id), body),
+				);
 				return result.success
 					? null
 					: `${id} (${status}): ${result.error.issues

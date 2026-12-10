@@ -39,14 +39,14 @@ await corsair.gusto.api.paySchedules.get({ company_id: '42b5333b-ee39-493a-bf7e-
 | `anchor_pay_date` | `string \| null` | No | The first date that employees on this pay schedule are paid with Gusto (ISO 8601 YYYY-MM-DD). |
 | `anchor_end_of_pay_period` | `string \| null` | No | The last date of the first pay period. This can be the same date as the anchor pay date (ISO 8601 YYYY-MM-DD). |
 | `first_pay_period_pay_day` | `number \| null \| null` | No | The first pay day of the month (1-31) for Monthly and Twice per month schedules; null for other frequencies. For flexible schedules, this is independent of first_pay_period_end_day. A pay day may fall in the following month. |
-| `second_pay_period_pay_day` | `number \| string \| null \| null` | No | The second pay day of the month (1-31) for Twice per month schedules; null for other frequencies. For flexible schedules, this is independent of second_pay_period_end_day. A value of 31 means the last day of the month; a pay day may fall in the following month. |
-| `first_pay_period_end_day` | `number \| string \| null \| null` | No | The last day (1-31) of the first pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. |
-| `second_pay_period_end_day` | `number \| string \| null \| null` | No | The last day (1-31) of the second pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. A value of 31 means the last day of the month. |
+| `second_pay_period_pay_day` | `number \| null \| null` | No | The second pay day of the month (1-31) for Twice per month schedules; null for other frequencies. For flexible schedules, this is independent of second_pay_period_end_day. A value of 31 means the last day of the month; a pay day may fall in the following month. |
+| `first_pay_period_end_day` | `number \| null \| null` | No | The last day (1-31) of the first pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. |
+| `second_pay_period_end_day` | `number \| null \| null` | No | The last day (1-31) of the second pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. A value of 31 means the last day of the month. |
 | `name` | `string \| null \| null` | No | This field will be hourly when the pay schedule is for hourly employees, salaried when the pay schedule is for salaried employees, the department name if pay schedule is by department, and null when the pay schedule is for all employees. |
 | `custom_name` | `string \| null` | No | A custom name for a pay schedule; defaults to the pay frequency description when none was set by the partner. When the partner never set a custom name (or cleared it), this field contains the auto-generated description derived from frequency and pay days (e.g. "every 1st and 15th of the month", "every Friday"). When the partner set a custom name on create or update, this field contains that value. |
 | `auto_payroll` | `boolean \| null` | No | With automatic payroll enabled, payroll runs automatically one day before payroll deadlines. When false, payroll does not run automatically. Returned for API version 2025-11-15 and later; for earlier versions the response uses auto_pilot instead. |
 | `active` | `boolean \| null` | No | Whether this pay schedule is associated with any employees. A pay schedule is inactive when it's unassigned. |
-| `auto_payroll_enablement_blockers` | `object[] \| string \| null` | No | List of blockers preventing automatic payroll from being enabled. If automatic payroll is already enabled, this field is null. |
+| `auto_payroll_enablement_blockers` | `object[] \| null` | No | List of blockers preventing automatic payroll from being enabled. If automatic payroll is already enabled, this field is null. |
 | `workweek_start_day` | `string \| null \| null` | No | The day of the week that this pay schedule's workweeks start on, used for regular rate of pay overtime calculations. Null when no workweek start day has been configured (e.g. legacy pay schedules). |
 
 <AccordionGroup>
@@ -57,7 +57,7 @@ await corsair.gusto.api.paySchedules.get({ company_id: '42b5333b-ee39-493a-bf7e-
   key?: string | null,
   metadata?: {
   } | null
-}[] | string | null | null
+}[] | null | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -88,10 +88,18 @@ await corsair.gusto.api.paySchedules.list({ company_id: '42b5333b-ee39-493a-bf7e
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -101,9 +109,9 @@ await corsair.gusto.api.paySchedules.list({ company_id: '42b5333b-ee39-493a-bf7e
   anchor_pay_date?: string | null,
   anchor_end_of_pay_period?: string | null,
   first_pay_period_pay_day?: number | null | null,
-  second_pay_period_pay_day?: number | string | null | null,
-  first_pay_period_end_day?: number | string | null | null,
-  second_pay_period_end_day?: number | string | null | null,
+  second_pay_period_pay_day?: number | null | null,
+  first_pay_period_end_day?: number | null | null,
+  second_pay_period_end_day?: number | null | null,
   name?: string | null | null,
   custom_name?: string | null,
   auto_payroll?: boolean | null,
@@ -113,6 +121,7 @@ await corsair.gusto.api.paySchedules.list({ company_id: '42b5333b-ee39-493a-bf7e
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

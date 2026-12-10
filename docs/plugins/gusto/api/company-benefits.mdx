@@ -12,7 +12,7 @@ Part of the [Gusto API reference](/plugins/gusto/api), which lists every operati
 
 `companyBenefits.create`
 
-Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only create company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only create company benefits for benefit types that are permitted for the application. The benefit applies to no one until employees are enrolled with employeeBenefits.create, which needs approval. Gusto scope: company_benefits:write.
 
 **Risk:** `write`
 
@@ -341,10 +341,18 @@ await corsair.gusto.api.companyBenefits.listEmployeeBenefits({ company_benefit_i
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -384,15 +392,16 @@ await corsair.gusto.api.companyBenefits.listEmployeeBenefits({ company_benefit_i
 </AccordionGroup>
 
 
+
 ---
 
 ## update
 
 `companyBenefits.update`
 
-Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` stops the benefit for every enrolled employee, and the employer-tax and W-2 settings change how it is taxed, so the call needs approval. Gusto scope: company_benefits:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.gusto.api.companyBenefits.update({

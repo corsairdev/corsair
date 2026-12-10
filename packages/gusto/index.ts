@@ -15,9 +15,8 @@ import type { GustoEnvironment } from './auth';
 import {
 	createGustoTenantLinkResolver,
 	gustoAuthUrl,
+	gustoEnvironmentOf,
 	gustoTokenUrl,
-	parseGustoEnvironment,
-	resolveGustoEnvironment,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
@@ -49,9 +48,9 @@ export type GustoPluginOptions = {
 	key?: string;
 	/**
 	 * `demo` for an app built in Gusto's demo environment (api.gusto-demo.com),
-	 * else production (api.gusto.com). Sets the sign-in and token URLs and, for
-	 * the default tenant, the API host; every other tenant uses the
-	 * `environment` stored on the integration.
+	 * else production (api.gusto.com). A Gusto app's credentials work in one
+	 * environment only, so this applies to every tenant: the sign-in link, the
+	 * code exchange, refreshes and API calls all use it.
 	 */
 	environment?: GustoEnvironment;
 	/**
@@ -77,14 +76,15 @@ export type GustoPluginOptions = {
 };
 
 /**
- * OAuth 2 with your own Gusto app (`oauth_2`). The app's environment and its
- * webhook signing key belong to the app, so they sit on the integration next
- * to the client id and secret. Each account stores the company it connected
- * (`company_uuid`): webhook events route by it.
+ * OAuth 2 with your own Gusto app (`oauth_2`). The app's webhook signing key
+ * belongs to the app, so it sits on the integration next to the client id and
+ * secret; the app's environment is the plugin's `environment` option. Each
+ * account stores the company it connected (`company_uuid`): webhook events
+ * route by it.
  */
 export const gustoAuthConfig = {
 	oauth_2: {
-		integration: ['environment', 'webhook_secret'] as const,
+		integration: ['webhook_secret'] as const,
 		account: ['company_uuid'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -146,9 +146,8 @@ export function gusto<const T extends GustoPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
-	// The sign-in link belongs to the app the plugin is set up with.
-	const appEnvironment =
-		parseGustoEnvironment(options.environment) ?? 'production';
+	// One environment for the app and every tenant (sign-in, exchange, refresh, API).
+	const appEnvironment = gustoEnvironmentOf(options);
 	return {
 		id: 'gusto',
 		schema: GustoSchema,
@@ -215,18 +214,19 @@ export function gusto<const T extends GustoPluginOptions>(
 			if (isDefaultTenant && options.key) return options.key;
 			if (!ctx.keys) throw new AuthMissingError('gusto', 'oauth_2');
 			// Access tokens last 2 hours and each refresh token works once; core
-			// refreshes against the tenant's environment and stores the new pair.
-			// Gusto's token endpoint takes a JSON body.
-			const environment = await resolveGustoEnvironment({
-				tenantId: ctx.tenantId,
-				options,
-				keys: ctx.keys,
-			});
+			// refreshes against the app's environment and stores the new pair.
+			// Gusto's token endpoint takes a JSON body, and its refresh request
+			// documents `redirect_uri` next to the client id and secret
+			// (docs.gusto.com/app-integrations/docs/oauth2#refreshing-tokens).
+			const credentials = await ctx.keys.get_integration_credentials();
 			return getOAuthAccessToken(ctx, {
 				plugin: 'gusto',
-				tokenUrl: gustoTokenUrl(environment),
+				tokenUrl: gustoTokenUrl(appEnvironment),
 				tokenAuthMethod: 'body',
 				bodyFormat: 'json',
+				extraParams: credentials.redirect_url
+					? { redirect_uri: credentials.redirect_url }
+					: undefined,
 			});
 		},
 	} satisfies InternalGustoPlugin;
@@ -237,8 +237,8 @@ export {
 	GUSTO_HOSTS,
 	gustoApiBase,
 	gustoAuthUrl,
+	gustoEnvironmentOf,
 	gustoTokenUrl,
-	resolveGustoEnvironment,
 } from './auth';
 export {
 	createGustoOperation,

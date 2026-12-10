@@ -76,7 +76,7 @@ describe('gusto plugin', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
 			oauth_2: {
-				integration: ['environment', 'webhook_secret'],
+				integration: ['webhook_secret'],
 				account: ['company_uuid'],
 			},
 		});
@@ -126,9 +126,9 @@ describe('gusto plugin', () => {
 		).resolves.toBe('acme-access');
 	});
 
-	it("refreshes against the tenant's environment with a JSON body and saves the new pair", async () => {
-		const plugin = gusto();
-		const { keys, saved } = oauthKeys({ environment: 'demo' });
+	it("refreshes against the app's environment with a JSON body and saves the new pair", async () => {
+		const plugin = gusto({ environment: 'demo' });
+		const { keys, saved } = oauthKeys({});
 		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(
 				JSON.stringify({

@@ -156,19 +156,25 @@ await corsair.gusto.api.companies.listCustomFields({ company_id: '42b5333b-ee39-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `custom_fields` | `object[] \| null` | No | — |
+| `data` | `object` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="custom_fields full type">
+<Accordion title="data full type">
 
 ```text
 {
-  uuid?: string | null,
-  name?: string | null,
-  type?: string | null,
-  description?: string | null | null,
-  selection_options?: string[] | string | null | null
-}[] | null
+  custom_fields?: {
+    uuid?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null | null,
+    selection_options?: string[] | null | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -181,12 +187,12 @@ await corsair.gusto.api.companies.listCustomFields({ company_id: '42b5333b-ee39-
 
 `companies.update`
 
-Update a company. Gusto scope: companies:write.
+Update a company. `contractor_only` can only change from true to false: false starts onboarding the company for W-2 employees and can't be undone, so the call needs approval. Gusto scope: companies:write.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.gusto.api.companies.update({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', contractor_only: true });
+await corsair.gusto.api.companies.update({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', contractor_only: false });
 ```
 
 **Input**

@@ -41,47 +41,19 @@ export function gustoTokenUrl(environment: GustoEnvironment): string {
 	return `${GUSTO_HOSTS[environment]}/oauth/token`;
 }
 
-/** What the environment lookup reads from a key builder or endpoint context. */
-export type GustoEnvironmentContext = {
-	tenantId?: string;
-	options?: { environment?: GustoEnvironment | string };
-	keys?: unknown;
-};
-
 /**
- * The tenant's environment: the plugin's `environment` option for the default
- * tenant, else the `environment` stored on the integration (next to the app's
- * client id and secret, since the app belongs to one environment), else
- * production.
+ * The environment of every tenant: the plugin's `environment` option, else
+ * production. It belongs to the Gusto app (its client id, secret and webhook
+ * token work in one environment only), so the sign-in link, the code
+ * exchange, the company lookup after sign-in, refreshes and API calls all
+ * read this one value, and no tenant has its own. Core builds the sign-in link
+ * from the plugin's `oauthConfig` before any account exists, so the option is
+ * the one source all of them can read.
  */
-export async function resolveGustoEnvironment(
-	ctx: GustoEnvironmentContext,
-): Promise<GustoEnvironment> {
-	if ((ctx.tenantId ?? 'default') === 'default') {
-		const local = parseGustoEnvironment(ctx.options?.environment);
-		if (local) return local;
-	}
-	const keys = ctx.keys as
-		| {
-				get_integration_credentials?: () => Promise<
-					Record<string, string | null | undefined>
-				>;
-		  }
-		| undefined;
-	if (typeof keys?.get_integration_credentials === 'function') {
-		let stored: string | null | undefined;
-		try {
-			stored = (await keys.get_integration_credentials()).environment;
-		} catch (error) {
-			// An account with no DEK yet has nothing stored.
-			if (!(error instanceof Error && /no dek found/i.test(error.message))) {
-				throw error;
-			}
-		}
-		const parsed = parseGustoEnvironment(stored);
-		if (parsed) return parsed;
-	}
-	return 'production';
+export function gustoEnvironmentOf(options?: {
+	environment?: GustoEnvironment | string;
+}): GustoEnvironment {
+	return parseGustoEnvironment(options?.environment) ?? 'production';
 }
 
 /**

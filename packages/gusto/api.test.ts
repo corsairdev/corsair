@@ -38,7 +38,7 @@ function context(): GustoContext {
 			company_id: companyId,
 			per: 5,
 		});
-		expect(Array.isArray(employees)).toBe(true);
+		expect(Array.isArray(employees.data)).toBe(true);
 		const departments = await createGustoOperation('departments.list')(
 			context(),
 			{ company_uuid: companyId },

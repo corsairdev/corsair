@@ -6,11 +6,15 @@ description: "Read and manage Gusto companies, employees, contractors, payrolls,
 
 Use **Gusto** through Corsair: one client, typed API calls, and incoming webhooks.
 
+This plugin uses Gusto's App Integrations API, not Gusto Embedded. Gusto's own comparison marks running or processing a payroll, paying a contractor, paystub and tax form PDFs, onboarding, managing time off policies and terminating or rehiring as Embedded features, so this plugin can't run payroll or move money; it reads payroll data and updates payrolls a person then runs in Gusto.
+
 Gusto's API is for approved partner apps: create an app in the [Gusto Developer Portal](https://dev.gusto.com), build against the demo environment (`api.gusto-demo.com`), and ask Gusto for production access (a pre-approval form, then QA). Gusto assigns the app's scopes during that review; the sign-in link does not ask for scopes. Connect a company with OAuth 2 (`oauth_2`): store the app's `client_id` and `client_secret` on the integration, and each tenant signs in with a Gusto admin of the company it connects. Access tokens last 2 hours and each refresh token works once; core refreshes them.
 
-Set `environment: 'demo'` for an app built in the demo environment. The option covers the default tenant only; for other tenants store `environment` (`demo` or `production`) on the integration next to the client id. Every request is pinned to API version `2026-12-01` with the `X-Gusto-API-Version` header.
+Set `environment: 'demo'` for an app built in the demo environment. A Gusto app's credentials work in one environment only, so the option applies to every tenant: sign-in, the token exchange, refreshes and API calls all use it. Every request is pinned to API version `2026-12-01` with the `X-Gusto-API-Version` header.
 
-Most operations take the company as `company_id` or `company_uuid`: `tokenInfo.get` returns it as `resource.uuid`. Lists that page take `page` and `per` (25 a page unless set); read the next page until one comes back short. Payroll, pay rate, garnishment, reimbursement, benefit deduction, termination and rehire changes need approval. `companies.get` drops the company's full EIN from its answer.
+Most operations take the company as `company_id` or `company_uuid`: `tokenInfo.get` returns it as `resource.uuid`. Operations that page take `page` and `per` (25 a page unless set) and return `{ data, page, per_page, total_count, total_pages }`: `data` is Gusto's answer and the rest come from its `X-Page`, `X-Per-Page`, `X-Total-Count` and `X-Total-Pages` headers (null when Gusto sends none). Payroll changes (preparing one too), pay rates, garnishments, reimbursements, benefits, time off balances, tax addresses, company settings, terminations and rehires need approval.
+
+Personal data: full tax ids never reach the agent (`companies.get` drops the company's EIN and the deprecated employee `ssn` is dropped everywhere); masked values (`hidden_ssn`, `masked_ein`) and dates of birth stay as Gusto returns them. `employees.list` and `garnishments.list` leave out child-support case, order and remittance numbers; the single-record reads return them. Gusto sends `""` for some empty values: fields that aren't text read it as null.
 
 Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`.
 
@@ -107,7 +111,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.gusto.api.employees.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', page: 1, per: 25 });
+await tenant.gusto.api.employees.list({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', page: 1, per: 25 });
 ```
 
 
@@ -115,7 +119,7 @@ await tenant.gusto.api.employees.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e9
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.gusto.api.departments.create({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', title: 'Stage Hands' });
+await tenant.gusto.api.departments.create({ company_uuid: '42b5333b-ee39-493a-bf7e-f41f2bd67848', title: 'Stage Hands' });
 ```
 
 

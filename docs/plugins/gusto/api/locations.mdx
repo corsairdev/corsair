@@ -12,9 +12,9 @@ Part of the [Gusto API reference](/plugins/gusto/api), which lists every operati
 
 `locations.create`
 
-Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. Gusto scope: companies:write.
+Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call needs approval. Gusto scope: companies:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.gusto.api.locations.create({
@@ -166,10 +166,18 @@ await corsair.gusto.api.locations.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -198,6 +206,7 @@ await corsair.gusto.api.locations.list({ company_id: '42b5333b-ee39-493a-bf7e-f4
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -248,9 +257,9 @@ await corsair.gusto.api.locations.listMinimumWages({ location_uuid: '6a119be7-b4
 
 `locations.update`
 
-Update a location. Gusto scope: companies:write.
+Update a location. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call needs approval. Gusto scope: companies:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.gusto.api.locations.update({

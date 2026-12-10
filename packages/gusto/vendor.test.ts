@@ -2,13 +2,13 @@
 // (docs.gusto.com/app-integrations, API version 2026-12-01): methods, URLs,
 // bodies and example payloads copied from the docs.
 import { ApiError } from 'corsair/http';
-import { resolveGustoEnvironment } from './auth';
+import { gustoEnvironmentOf } from './auth';
 import { createGustoOperation } from './endpoints';
 import { gustoEndpointMeta } from './endpoints/catalog';
 import type { GustoContext } from './index';
 
 const KEY = 'gusto-test-token-5c1e9a';
-const COMPANY = 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2';
+const COMPANY = '42b5333b-ee39-493a-bf7e-f41f2bd67848';
 
 type Sent = { url: string; method: string; headers: Headers; body: unknown };
 let sent: Sent[] = [];
@@ -143,7 +143,16 @@ describe('Gusto App Integrations API, literal docs examples', () => {
 
 	it('pages employees with page and per (the docs: ?page=2&per=5)', async () => {
 		respond(
-			[200, [EMPLOYEE], { 'x-page': '2', 'x-total-pages': '3' }],
+			[
+				200,
+				[EMPLOYEE],
+				{
+					'x-page': '2',
+					'x-per-page': '5',
+					'x-total-count': '11',
+					'x-total-pages': '3',
+				},
+			],
 			[200, [], { 'x-page': '3', 'x-total-pages': '3' }],
 		);
 		const employees = createGustoOperation('employees.list');
@@ -161,9 +170,21 @@ describe('Gusto App Integrations API, literal docs examples', () => {
 			`https://api.gusto.com/v1/companies/${COMPANY}/employees?page=2&per=5`,
 			`https://api.gusto.com/v1/companies/${COMPANY}/employees?page=3&per=5`,
 		]);
-		expect(second).toHaveLength(1);
-		expect(second[0]?.jobs?.[0]?.rate).toBe('80000.00');
-		expect(third).toEqual([]);
+		expect(second.data).toHaveLength(1);
+		expect(second.data[0]?.jobs?.[0]?.rate).toBe('80000.00');
+		expect(second).toMatchObject({
+			page: 2,
+			per_page: 5,
+			total_count: 11,
+			total_pages: 3,
+		});
+		expect(third).toEqual({
+			data: [],
+			page: 3,
+			per_page: null,
+			total_count: null,
+			total_pages: 3,
+		});
 	});
 
 	it('creates a department with its exact body (docs example_created)', async () => {
@@ -281,6 +302,7 @@ describe('Gusto App Integrations API, literal docs examples', () => {
 	it('sends payroll updates only after approval (destructive)', () => {
 		for (const id of [
 			'payrolls.update',
+			'payrolls.prepare',
 			'compensations.create',
 			'compensations.update',
 			'garnishments.create',
@@ -305,33 +327,19 @@ describe('Gusto environments', () => {
 		expect(sent[0]?.url).toBe('https://api.gusto-demo.com/v1/token_info');
 	});
 
-	it("a named tenant's stored environment beats the factory option", async () => {
-		const keys = {
-			get_integration_credentials: async () => ({ environment: 'demo' }),
-		};
+	it('a named tenant uses the same environment as the app', async () => {
 		respond([200, { scope: 'public', resource: null, resource_owner: null }]);
 		await createGustoOperation('tokenInfo.get')(
-			context({
-				tenantId: 'acme',
-				options: { environment: 'production' },
-				keys,
-			}),
+			context({ tenantId: 'acme', options: { environment: 'demo' } }),
 			{},
 		);
 		expect(sent[0]?.url).toBe('https://api.gusto-demo.com/v1/token_info');
-		// Without a stored value a named tenant gets production, never the option.
-		await expect(
-			resolveGustoEnvironment({
-				tenantId: 'acme',
-				options: { environment: 'demo' },
-				keys: { get_integration_credentials: async () => ({}) },
-			}),
-		).resolves.toBe('production');
+		expect(gustoEnvironmentOf({})).toBe('production');
 	});
 
-	it('refuses an environment that is neither demo nor production', async () => {
-		await expect(
-			resolveGustoEnvironment({ options: { environment: 'staging' } }),
-		).rejects.toThrow('Gusto environment must be "production" or "demo"');
+	it('refuses an environment that is neither demo nor production', () => {
+		expect(() => gustoEnvironmentOf({ environment: 'staging' })).toThrow(
+			'Gusto environment must be "production" or "demo"',
+		);
 	});
 });

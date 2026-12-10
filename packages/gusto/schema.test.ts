@@ -8,6 +8,7 @@ import {
 import {
 	getGustoInputSchema,
 	getGustoOutputSchema,
+	getGustoResponseBodySchema,
 } from './endpoints/openapi-schema';
 import { GUSTO_OPERATION_IDS } from './endpoints/operation-types';
 
@@ -132,7 +133,7 @@ describe('schemas', () => {
 		expect(objects.length).toBeGreaterThan(0);
 		const failed = objects
 			.filter((o) => {
-				const parsed = getGustoOutputSchema(o.id).safeParse({
+				const parsed = getGustoResponseBodySchema(o.id).safeParse({
 					__added_later__: { nested: true },
 				});
 				return (

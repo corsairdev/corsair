@@ -12,7 +12,7 @@ Part of the [Gusto API reference](/plugins/gusto/api), which lists every operati
 
 `contractors.create`
 
-Create an individual or business contractor. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:manage.
+Create an individual or business contractor. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call needs approval. Gusto scope: contractors:manage.
 
 **Risk:** `destructive`
 
@@ -83,10 +83,10 @@ await corsair.gusto.api.contractors.create({
 | `department` | `string \| null \| null` | No | The contractor's department in the company. |
 | `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
 | `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
-| `upcoming_employment` | `object \| string \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
 | `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
 | `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
-| `member_portal_invitation_status` | `object \| string \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
 | `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
 
 <AccordionGroup>
@@ -110,7 +110,7 @@ await corsair.gusto.api.contractors.create({
 {
   start_date?: string | null,
   setup_status?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 
@@ -122,7 +122,7 @@ await corsair.gusto.api.contractors.create({
   token_expired?: boolean | null | null,
   welcome_email_sent_at?: string | null | null,
   last_password_resent_at?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -183,10 +183,10 @@ await corsair.gusto.api.contractors.get({ contractor_uuid: '72ae4617-daa9-4ed7-8
 | `department` | `string \| null \| null` | No | The contractor's department in the company. |
 | `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
 | `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
-| `upcoming_employment` | `object \| string \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
 | `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
 | `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
-| `member_portal_invitation_status` | `object \| string \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
 | `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
 | `company_name` | `string \| null` | No | The name of the company the contractor is associated with. Only included when the include param has the company_name value set. |
 
@@ -211,7 +211,7 @@ await corsair.gusto.api.contractors.get({ contractor_uuid: '72ae4617-daa9-4ed7-8
 {
   start_date?: string | null,
   setup_status?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 
@@ -223,7 +223,7 @@ await corsair.gusto.api.contractors.get({ contractor_uuid: '72ae4617-daa9-4ed7-8
   token_expired?: boolean | null | null,
   welcome_email_sent_at?: string | null | null,
   last_password_resent_at?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -261,10 +261,18 @@ await corsair.gusto.api.contractors.list({ company_uuid: '42b5333b-ee39-493a-bf7
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -305,7 +313,7 @@ await corsair.gusto.api.contractors.list({ company_uuid: '42b5333b-ee39-493a-bf7
   upcoming_employment?: {
     start_date?: string | null,
     setup_status?: string | null | null
-  } | string | null | null,
+  } | null | null,
   dismissal_cancellation_eligible?: boolean | null,
   rehire_cancellation_eligible?: boolean | null,
   member_portal_invitation_status?: {
@@ -313,7 +321,7 @@ await corsair.gusto.api.contractors.list({ company_uuid: '42b5333b-ee39-493a-bf7
     token_expired?: boolean | null | null,
     welcome_email_sent_at?: string | null | null,
     last_password_resent_at?: string | null | null
-  } | string | null | null,
+  } | null | null,
   partner_portal_invitation_sent?: boolean | null | null,
   company_name?: string | null
 }[]
@@ -322,13 +330,14 @@ await corsair.gusto.api.contractors.list({ company_uuid: '42b5333b-ee39-493a-bf7
 </AccordionGroup>
 
 
+
 ---
 
 ## update
 
 `contractors.update`
 
-Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:write.
+Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call needs approval. Gusto scope: contractors:write.
 
 **Risk:** `destructive`
 
@@ -400,10 +409,10 @@ await corsair.gusto.api.contractors.update({
 | `department` | `string \| null \| null` | No | The contractor's department in the company. |
 | `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
 | `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
-| `upcoming_employment` | `object \| string \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
 | `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
 | `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
-| `member_portal_invitation_status` | `object \| string \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
 | `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
 
 <AccordionGroup>
@@ -427,7 +436,7 @@ await corsair.gusto.api.contractors.update({
 {
   start_date?: string | null,
   setup_status?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 
@@ -439,7 +448,7 @@ await corsair.gusto.api.contractors.update({
   token_expired?: boolean | null | null,
   welcome_email_sent_at?: string | null | null,
   last_password_resent_at?: string | null | null
-} | string | null | null
+} | null | null
 ```
 </Accordion>
 </AccordionGroup>

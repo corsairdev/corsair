@@ -2,15 +2,20 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import type { GustoRequest } from '../client';
-import { makeGustoRequest } from '../client';
+import { makeGustoPagedRequest, makeGustoRequest } from '../client';
 import type { GustoContext } from '../index';
-import { withoutFullTaxIds } from '../sensitive';
+import {
+	GUSTO_LISTS_WITHOUT_CASE_NUMBERS,
+	withoutFullTaxIds,
+} from '../sensitive';
 import {
 	getGustoInputSchema,
 	getGustoOutputSchema,
 	getGustoResponseBodySchema,
+	gustoEmptyAsNull,
 	gustoInputFields,
 	gustoOperationFor,
+	gustoPagesWithHeaders,
 	maskedIssuePath,
 } from './openapi-schema';
 import type {
@@ -194,6 +199,20 @@ export function createGustoOperation<Id extends GustoOperationId>(
 				);
 			}
 			response = { success: true };
+		} else if (gustoPagesWithHeaders(operation)) {
+			// The page's totals come back in headers: the answer carries them next
+			// to the documented body (docs.gusto.com/app-integrations/docs/pagination).
+			const page = await makeGustoPagedRequest(ctx, request);
+			if (
+				typeof page.body === 'string' &&
+				/^\s*<(!doctype|html)/i.test(page.body)
+			) {
+				throw new Error(`Gusto ${id} answered with an HTML page, not JSON`);
+			}
+			if (page.body === undefined || typeof page.body === 'string') {
+				throw new Error(`Gusto ${id} answered without a valid JSON body`);
+			}
+			response = { data: page.body, ...page.paging };
 		} else {
 			let result = await makeGustoRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
@@ -212,14 +231,21 @@ export function createGustoOperation<Id extends GustoOperationId>(
 		}
 
 		// A company's full EIN (and the deprecated employee `ssn`) never reach the
-		// caller; masked forms stay.
-		response = withoutFullTaxIds(response);
+		// caller; masked forms stay. Lists also leave out child-support case,
+		// order and remittance numbers (the single-record reads keep them).
+		response = withoutFullTaxIds(
+			response,
+			!GUSTO_LISTS_WITHOUT_CASE_NUMBERS.has(id),
+		);
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = (
-			bodyOnly ? getGustoResponseBodySchema(id) : getGustoOutputSchema(id)
-		).safeParse(response);
+		const outputSchema = bodyOnly
+			? getGustoResponseBodySchema(id)
+			: getGustoOutputSchema(id);
+		const parsedOutput = outputSchema.safeParse(
+			gustoEmptyAsNull(outputSchema, response),
+		);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Gusto ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

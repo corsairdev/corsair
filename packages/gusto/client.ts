@@ -5,7 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import { gustoApiBase, resolveGustoEnvironment } from './auth';
+import { gustoApiBase, gustoEnvironmentOf } from './auth';
 
 /**
  * Gusto's App Integrations API (https://docs.gusto.com/app-integrations/).
@@ -47,8 +47,6 @@ export type GustoCallContext = {
 	key: string;
 	tenantId?: string;
 	options: { environment?: string };
-	/** Read for the integration's stored `environment`. */
-	keys?: unknown;
 };
 
 /**
@@ -80,12 +78,11 @@ export type GustoRequest = {
 };
 
 /**
- * The API base for the tenant's environment: production unless the default
- * tenant's `environment` option or the integration's stored `environment`
- * says `demo`.
+ * The API base of the app's environment (the plugin's `environment` option),
+ * the same for every tenant.
  */
-export async function baseUrlOf(ctx: GustoCallContext): Promise<string> {
-	return gustoApiBase(await resolveGustoEnvironment(ctx));
+export function baseUrlOf(ctx: GustoCallContext): string {
+	return gustoApiBase(gustoEnvironmentOf(ctx.options));
 }
 
 function configFor(base: string, key: string) {
@@ -163,7 +160,7 @@ export async function makeGustoRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('gusto', 'oauth_2');
 	}
-	const base = await baseUrlOf(ctx);
+	const base = baseUrlOf(ctx);
 	const config = configFor(base, ctx.key);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
@@ -193,6 +190,145 @@ export async function makeGustoRequest(
 			}
 			throw error;
 		}
+	}
+}
+
+/**
+ * Gusto's paging headers (docs.gusto.com/app-integrations/docs/pagination):
+ * `X-Page`, `X-Per-Page`, `X-Total-Count` and `X-Total-Pages`, each null when
+ * Gusto sends none (it sends them when `page` or `per` is set).
+ */
+export type GustoPageInfo = {
+	page: number | null;
+	per_page: number | null;
+	total_count: number | null;
+	total_pages: number | null;
+};
+
+function headerCount(headers: Headers, name: string): number | null {
+	const value = headers.get(name)?.trim();
+	return value && /^\d{1,15}$/.test(value) ? Number(value) : null;
+}
+
+/** The URL core's `request()` builds: the same path encoder, lists as repeated keys, maps as `name[key]`. */
+export function gustoRequestUrl(base: string, options: GustoRequest): string {
+	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
+		const value = options.pathParameters?.[name];
+		return value === undefined ? match : encodeGustoPathValue(value);
+	});
+	const parts: string[] = [];
+	// `unknown` because query values are validated scalars or lists.
+	const add = (key: string, value: unknown) => {
+		if (value === undefined || value === null) return;
+		if (Array.isArray(value)) {
+			for (const item of value) add(key, item);
+		} else if (typeof value === 'object') {
+			for (const [inner, innerValue] of Object.entries(value)) {
+				add(`${key}[${inner}]`, innerValue);
+			}
+		} else {
+			parts.push(
+				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
+			);
+		}
+	};
+	for (const [key, value] of Object.entries(options.query ?? {})) {
+		add(key, value);
+	}
+	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
+}
+
+function retryAfterMs(value: string | null): number | undefined {
+	if (!value) return undefined;
+	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+	const date = Date.parse(value);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+/**
+ * A call on a route that pages (`page` and `per`). Gusto sends the page's
+ * totals only in response headers, and core's `request()` returns the body or
+ * one header, never both, so this sends the call with `fetch` and keeps them.
+ * Everything else matches `makeGustoRequest`: the same URL, headers, JSON
+ * body and timeout, the same 429 retries (`gustoRetryWaitMs`), and failures
+ * raised as the same scrubbed `ApiError`.
+ */
+export async function makeGustoPagedRequest(
+	ctx: GustoCallContext,
+	options: GustoRequest,
+	// `unknown` because the page body is validated by the operation's output schema.
+): Promise<{ body: unknown; paging: GustoPageInfo }> {
+	if (!ctx.key) {
+		throw new AuthMissingError('gusto', 'oauth_2');
+	}
+	const base = baseUrlOf(ctx);
+	const config = configFor(base, ctx.key);
+	const url = gustoRequestUrl(base, options);
+	const requestOptions: ApiRequestOptions = {
+		method: options.method,
+		url: options.path,
+		path: options.pathParameters,
+		query: options.query,
+		body: options.body,
+		mediaType: mediaTypeFor(options),
+	};
+	const headers: Record<string, string> = { ...config.HEADERS };
+	if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+	for (let attempt = 1; ; attempt++) {
+		const response = await fetch(url, {
+			method: options.method,
+			headers,
+			body:
+				options.body === undefined ? undefined : JSON.stringify(options.body),
+			signal: AbortSignal.timeout(config.TIMEOUT),
+		});
+		const text = await response.text();
+		if (!response.ok) {
+			// `unknown` because an error body is untrusted provider JSON or text.
+			let errorBody: unknown = text.length === 0 ? undefined : text;
+			try {
+				errorBody = JSON.parse(text);
+			} catch {
+				// Not JSON: keep the text.
+			}
+			const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+			const error = new ApiError(
+				requestOptions,
+				{
+					url,
+					ok: false,
+					status: response.status,
+					statusText: response.statusText,
+					body: errorBody,
+				},
+				response.statusText || `HTTP ${response.status}`,
+				retryAfter === undefined ? undefined : { retryAfter },
+			);
+			const wait = gustoRetryWaitMs(error, attempt);
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			throw withoutRequestData(error, ctx.key, base);
+		}
+		// `unknown` because the body is untrusted provider JSON (or text) until parsed.
+		let body: unknown;
+		if (text.length > 0) {
+			try {
+				body = JSON.parse(text);
+			} catch {
+				body = text;
+			}
+		}
+		return {
+			body,
+			paging: {
+				page: headerCount(response.headers, 'x-page'),
+				per_page: headerCount(response.headers, 'x-per-page'),
+				total_count: headerCount(response.headers, 'x-total-count'),
+				total_pages: headerCount(response.headers, 'x-total-pages'),
+			},
+		};
 	}
 }
 
@@ -346,6 +482,21 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
+ * An OAuth-style error body (`{ error, error_description }`, RFC 6749 5.2):
+ * the description, with the code when it is one.
+ */
+// `unknown` because an error body's fields are narrowed one by one.
+function oauthReason(fields: Record<string, unknown>): string | undefined {
+	const description = textOf(fields.error_description);
+	if (!description) return undefined;
+	const code =
+		typeof fields.error === 'string' && /^[a-z_]{1,64}$/.test(fields.error)
+			? fields.error
+			: undefined;
+	return code ? `${description} (${code})` : description;
+}
+
+/**
  * The reason in a Gusto error body: `errors`, a list of `{ error_key,
  * category, message }` entries (docs.gusto.com/app-integrations/docs/error-categories),
  * else `message`, `error` or `detail`. A bare text body counts unless it is an HTML page.
@@ -363,6 +514,7 @@ export function gustoErrorMessage(
 			: {};
 	let reason =
 		textOf(fields.message) ??
+		oauthReason(fields) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??

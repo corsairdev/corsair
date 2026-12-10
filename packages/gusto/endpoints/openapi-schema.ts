@@ -12,15 +12,16 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Gusto adds before this plugin is
- * regenerated still reaches it; Gusto ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Objects refuse
+ * keys the spec doesn't list, at every depth, so a misspelt or made-up field
+ * is an error here and never reaches Gusto; objects the spec leaves open (a map,
+ * `additionalProperties`, or no listed properties) take any key.
  *
  * `response` parses what Gusto sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
- * or leaves empty doesn't fail a read. Types the spec declares (string, number,
- * array, object) are still checked.
+ * or leaves empty doesn't fail a read (`gustoEmptyAsNull` first turns a `""`
+ * where no text is allowed into null). Types the spec declares (string,
+ * number, array, object) are still checked.
  */
 type SchemaMode = 'request' | 'response';
 
@@ -438,10 +439,15 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// A request object refuses unknown keys unless the spec leaves it open;
+			// a response keeps them (see SchemaMode).
+			const open =
+				value.additionalProperties !== false &&
+				(value.additionalProperties === true ||
+					isRecord(value.additionalProperties) ||
+					Object.keys(properties).length === 0);
 			let objectSchema =
-				strict && value.additionalProperties === false
+				strict && !open
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -493,6 +499,30 @@ const operationsById = new Map(
 	gustoOperations.map((operation) => [operation.id, operation]),
 );
 
+/**
+ * A route that pages with `page` and `per`: its answer is `{ data, page,
+ * per_page, total_count, total_pages }`, the documented body plus Gusto's
+ * paging headers.
+ */
+export function gustoPagesWithHeaders(
+	operation: GustoOperationDefinition,
+): boolean {
+	const properties = operation.input.properties;
+	return (
+		isRecord(properties) &&
+		isRecord(properties.page) &&
+		properties.page['x-corsair-in'] === 'query'
+	);
+}
+
+/** The paging header fields of a paged answer, from `GustoPageInfo`. */
+const PAGE_FIELDS = {
+	page: 'X-Page: the page returned',
+	per_page: 'X-Per-Page: records a page holds',
+	total_count: 'X-Total-Count: records in the whole collection',
+	total_pages: 'X-Total-Pages: pages in the whole collection',
+} as const;
+
 export function gustoOperationFor(id: string): GustoOperationDefinition {
 	const operation = operationsById.get(id);
 	if (!operation) throw new Error('Gusto operation is unavailable');
@@ -535,6 +565,21 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
+	if (!bodyOnly && gustoPagesWithHeaders(operation)) {
+		return z.object({
+			data: schema.describe('The page as Gusto documents it.'),
+			...Object.fromEntries(
+				Object.entries(PAGE_FIELDS).map(([name, text]) => [
+					name,
+					z
+						.number()
+						.int()
+						.nullable()
+						.describe(`${text}; null when Gusto sent no paging headers.`),
+				]),
+			),
+		});
+	}
 	if (!operation.emptyOk) return schema;
 	if (!bodyOnly) return z.union([schema, GustoEmptyResponseSchema]);
 	// A body that came back is never the marker that stands for no body.
@@ -542,6 +587,88 @@ function buildOutputSchema(
 		(value) => !GustoEmptyResponseSchema.safeParse(value).success,
 		'the body is the empty-answer marker { success: true }, not the documented response',
 	);
+}
+
+/** The parts of a zod schema the `""` walk reads (zod 4 `_zod.def`). */
+type WalkDef = {
+	type: string;
+	innerType?: z.ZodType;
+	getter?: () => z.ZodType;
+	in?: z.ZodType;
+	shape?: Record<string, z.ZodType>;
+	element?: z.ZodType;
+	valueType?: z.ZodType;
+	options?: readonly z.ZodType[];
+	left?: z.ZodType;
+	right?: z.ZodType;
+};
+
+/**
+ * `""` where the answer's schema takes no text becomes null: Gusto, like many
+ * Rails APIs, sends `""` for an empty object, number, boolean or list, its own
+ * documented examples included. The walk follows the output schema, so text
+ * fields keep `""` and the schema itself (and the docs built from it) is
+ * unchanged. A union keeps the first member the value then matches.
+ */
+// `unknown` because the answer is untrusted provider JSON until it is parsed.
+export function gustoEmptyAsNull(
+	schema: z.ZodType,
+	value: unknown,
+	depth = 0,
+): unknown {
+	if (depth > 64) return value;
+	if (value === '') return schema.safeParse('').success ? value : null;
+	// `unknown` because zod keeps each schema's parts on its internal `_zod.def`.
+	const def = (schema as unknown as { _zod: { def: WalkDef } })._zod.def;
+	const walk = (inner: z.ZodType | undefined, item: unknown) =>
+		inner ? gustoEmptyAsNull(inner, item, depth + 1) : item;
+	switch (def.type) {
+		case 'optional':
+		case 'nullable':
+		case 'default':
+		case 'prefault':
+		case 'nonoptional':
+		case 'readonly':
+		case 'catch':
+			return walk(def.innerType, value);
+		case 'lazy':
+			return walk(def.getter?.(), value);
+		case 'pipe':
+			return walk(def.in, value);
+		case 'object': {
+			if (!isRecord(value) || !def.shape) return value;
+			// `unknown` because each field keeps its own type until it is parsed.
+			const result: Record<string, unknown> = { ...value };
+			for (const [key, inner] of Object.entries(def.shape)) {
+				if (key in result) result[key] = walk(inner, result[key]);
+			}
+			return result;
+		}
+		case 'array':
+			return Array.isArray(value)
+				? value.map((item) => walk(def.element, item))
+				: value;
+		case 'record': {
+			if (!isRecord(value)) return value;
+			return Object.fromEntries(
+				Object.entries(value).map(([key, item]) => [
+					key,
+					walk(def.valueType, item),
+				]),
+			);
+		}
+		case 'union': {
+			for (const option of def.options ?? []) {
+				const candidate = walk(option, value);
+				if (option.safeParse(candidate).success) return candidate;
+			}
+			return value;
+		}
+		case 'intersection':
+			return walk(def.right, walk(def.left, value));
+		default:
+			return value;
+	}
 }
 
 export function getGustoOutputSchema(id: string): z.ZodType {
@@ -556,9 +683,9 @@ export function getGustoOutputSchema(id: string): z.ZodType {
 const bodySchemaCache = new Map<string, z.ZodType>();
 
 /**
- * The documented body alone. A route that may answer with no body still has
- * to match it when a body comes back: `{ success: true }` stands only for an
- * empty answer, never for a body that happens to look like it.
+ * The documented body alone: a paged answer's `data`, or the body a route
+ * that may answer with no body sends when it does (`{ success: true }` stands
+ * only for an empty answer, never for a body that happens to look like it).
  */
 export function getGustoResponseBodySchema(id: string): z.ZodType {
 	let schema = bodySchemaCache.get(id);
@@ -687,7 +814,19 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	for (const segment of path) {
+	let rest = path;
+	// A paged answer wraps the documented body in `{ data, ...paging }`.
+	if (
+		mode === 'output' &&
+		path.length > 0 &&
+		gustoPagesWithHeaders(operation)
+	) {
+		const [first] = path;
+		parts.push(String(first));
+		if (first !== 'data') return parts.join('.');
+		rest = path.slice(1);
+	}
+	for (const segment of rest) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

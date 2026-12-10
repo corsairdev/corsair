@@ -231,29 +231,24 @@ export type GustoFlsaStatusTypeInput =
 	| 'Commission Only Nonexempt';
 
 /** Additional child support order details */
-export type GustoGarnishmentChildSupportInput =
-	| (
-			| {
-					/** The two letter state abbreviation for the state issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
-					state?: string;
-					/** How often the agency collects the withholding amount. e.g. $500 monthly -> `Monthly`. */
-					payment_period?:
-						| 'Every week'
-						| 'Every other week'
-						| 'Twice per month'
-						| 'Monthly';
-					/** The FIPS code associated with the state or county agency issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
-					fips_code?: string;
-					/** Child Support Enforcement Case Number associated with this child support obligation - required for most states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					case_number?: string | null;
-					/** Order Identifier or Order ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					order_number?: string | null;
-					/** Child Support Enforcement Remittance ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					remittance_number?: string | null;
-			  }
-			| string
-	  )
-	| null;
+export type GustoGarnishmentChildSupportInput = {
+	/** The two letter state abbreviation for the state issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
+	state?: string;
+	/** How often the agency collects the withholding amount. e.g. $500 monthly -> `Monthly`. */
+	payment_period?:
+		| 'Every week'
+		| 'Every other week'
+		| 'Twice per month'
+		| 'Monthly';
+	/** The FIPS code associated with the state or county agency issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
+	fips_code?: string;
+	/** Child Support Enforcement Case Number associated with this child support obligation - required for most states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	case_number?: string | null;
+	/** Order Identifier or Order ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	order_number?: string | null;
+	/** Child Support Enforcement Remittance ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	remittance_number?: string | null;
+} | null;
 
 /** UUID of the funding method to fund this payroll with. Must be one of the company's enabled ACH funding methods — use the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`, or an entry from `eligible_funding_methods`. The three possible inputs behave differently: *… */
 export type GustoPayrollSelectedFundingMethodUuidInputTypeInput = string | null;
@@ -330,121 +325,81 @@ export type GustoBenefitTypeRequirements = {
 	employee_deduction?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** An object representing the type and value of the company contribution. */
 	contribution?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
 		choices?: Array<string> | null;
 	} | null;
 	/** Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. */
 	deduct_as_percentage?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** Whether the employee should use a benefit’s 'catch up' rate. Only Roth 401k and 401k benefits use this value for employees over 50. */
 	catch_up?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** Some benefits require additional information to determine their limit. For example, for an HSA benefit, the limit option should be either 'Family' or 'Individual'. For a Dependent Care FSA benefit, the limit option should be either 'Joint Filing or Single' or 'Married and Filing Separately'. */
 	limit_option?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** The maximum company contribution amount per year. A null value signifies no limit. */
 	company_contribution_annual_maximum?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. */
 	coverage_salary_multiplier?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 	/** The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. */
 	coverage_amount?: {
 		required?: boolean | null;
 		editable?: boolean | null;
-		default_value?:
-			| (
-					| {
-							value?: string | null;
-							type?: string | null;
-					  }
-					| string
-			  )
-			| null;
-		choices?: (Array<string> | string) | null;
+		default_value?: {
+			value?: string | null;
+			type?: string | null;
+		} | null;
+		choices?: Array<string> | null;
 	} | null;
 };
 
@@ -699,7 +654,7 @@ export type GustoCompanyCustomField = {
 	/** Description of the company custom field */
 	description?: string | null;
 	/** An array of options for fields of type radio. Otherwise, null. */
-	selection_options?: (Array<string> | string) | null;
+	selection_options?: Array<string> | null;
 };
 
 export type GustoCompanyCustomFieldList = {
@@ -804,37 +759,27 @@ export type GustoContractor = {
 	/** The contractor's dismissal date. */
 	dismissal_date?: string | null;
 	/** The contractor's upcoming employment details, if a rehire is scheduled. */
-	upcoming_employment?:
-		| (
-				| {
-						/** The start date of the upcoming employment. */
-						start_date?: string | null;
-						/** The setup status of the upcoming employment. */
-						setup_status?: string | null;
-				  }
-				| string
-		  )
-		| null;
+	upcoming_employment?: {
+		/** The start date of the upcoming employment. */
+		start_date?: string | null;
+		/** The setup status of the upcoming employment. */
+		setup_status?: string | null;
+	} | null;
 	/** Whether the contractor's pending dismissal can be cancelled. */
 	dismissal_cancellation_eligible?: boolean | null;
 	/** Whether the contractor's pending rehire can be cancelled. */
 	rehire_cancellation_eligible?: boolean | null;
 	/** Member portal invitation status information. Only included when the include param has the portal_invitations value set. */
-	member_portal_invitation_status?:
-		| (
-				| {
-						/** The current status of the member portal invitation. */
-						status?: string | null;
-						/** Whether the invitation token has expired. */
-						token_expired?: boolean | null;
-						/** The date and time when the welcome email was sent. */
-						welcome_email_sent_at?: string | null;
-						/** The date and time when the password reset was last resent. */
-						last_password_resent_at?: string | null;
-				  }
-				| string
-		  )
-		| null;
+	member_portal_invitation_status?: {
+		/** The current status of the member portal invitation. */
+		status?: string | null;
+		/** Whether the invitation token has expired. */
+		token_expired?: boolean | null;
+		/** The date and time when the welcome email was sent. */
+		welcome_email_sent_at?: string | null;
+		/** The date and time when the password reset was last resent. */
+		last_password_resent_at?: string | null;
+	} | null;
 	/** Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. */
 	partner_portal_invitation_sent?: boolean | null;
 };
@@ -1162,7 +1107,7 @@ export type GustoEmployeeCustomField = {
 	description?: string | null;
 	value?: string | null;
 	/** An array of options for fields of type radio. Otherwise, null. */
-	selection_options?: (Array<string> | string) | null;
+	selection_options?: Array<string> | null;
 };
 
 /** A list of an employee's custom fields */
@@ -1292,7 +1237,7 @@ export type GustoGarnishment = {
 	/** Whether the garnishment is court ordered. Must remain true for specific garnishment types other than other_garnishment. */
 	court_ordered?: boolean | null;
 	/** The number of times to apply the garnishment. Must be a positive integer when creating or changing a non-recurring count. Updates may echo an unchanged legacy zero. Ignored if recurring is true; use recurring rather than a negative count for indefinite deductions. */
-	times?: (number | string) | null;
+	times?: number | null;
 	/** Whether the garnishment should recur indefinitely. */
 	recurring?: boolean | null;
 	/** The maximum deduction per annum. A null value indicates no maximum. Represented as a float, e.g. "200.00". */
@@ -1309,25 +1254,20 @@ export type GustoGarnishment = {
 };
 
 /** Additional child support order details */
-export type GustoGarnishmentChildSupport =
-	| (
-			| {
-					/** The two letter state abbreviation for the state issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
-					state?: string | null;
-					/** How often the agency collects the withholding amount. e.g. $500 monthly -> `Monthly`. */
-					payment_period?: string | null;
-					/** The FIPS code associated with the state or county agency issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
-					fips_code?: string | null;
-					/** Child Support Enforcement Case Number associated with this child support obligation - required for most states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					case_number?: string | null;
-					/** Order Identifier or Order ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					order_number?: string | null;
-					/** Child Support Enforcement Remittance ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
-					remittance_number?: string | null;
-			  }
-			| string
-	  )
-	| null;
+export type GustoGarnishmentChildSupport = {
+	/** The two letter state abbreviation for the state issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
+	state?: string | null;
+	/** How often the agency collects the withholding amount. e.g. $500 monthly -> `Monthly`. */
+	payment_period?: string | null;
+	/** The FIPS code associated with the state or county agency issuing the child support order. Agency data is available in the `GET /v1/garnishments/child_support` API. */
+	fips_code?: string | null;
+	/** Child Support Enforcement Case Number associated with this child support obligation - required for most states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	case_number?: string | null;
+	/** Order Identifier or Order ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	order_number?: string | null;
+	/** Child Support Enforcement Remittance ID associated with this child support obligation - required for some states. Agency specific requirements are available in the `GET /v1/garnishments/child_support` API. */
+	remittance_number?: string | null;
+} | null;
 
 /** A request for a general ledger report. The report is generated asynchronously and the URL is available via the report GET endpoint using the returned `request_uuid`. */
 export type GustoGeneralLedgerReport = {
@@ -1364,7 +1304,7 @@ export type GustoJob = {
 	/** Whether the employee owns at least 2% of the company. */
 	two_percent_shareholder?: boolean | null;
 	/** Whether this job is eligible for workers' compensation coverage in the state of Washington (WA). */
-	state_wc_covered?: (boolean | string) | null;
+	state_wc_covered?: boolean | null;
 	/** The risk class code for workers' compensation in Washington state. Please visit [Washington state's Risk Class page](https://www.lni.wa.gov/insurance/rates-risk-classes/risk-classes-for-workers-compensation/risk-class-lookup#/) to learn more. */
 	state_wc_class_code?: string | null;
 	/** The Treasury Tipped Occupation Codes (TTOC) for this job, earliest first. Each entry has an effective_date. The first entry is in effect today only if its effective_date is today or earlier. Every other entry is scheduled to take effect on its future effective_date. The list is empty when the… */
@@ -1588,14 +1528,13 @@ export type GustoPayScheduleAutoPayrollEnablementBlocker = {
 
 /** List of blockers preventing automatic payroll from being enabled. If automatic payroll is already enabled, this field is null. */
 export type GustoPayScheduleAutoPayrollEnablementBlockers =
-	| (Array<GustoPayScheduleAutoPayrollEnablementBlocker> | string)
-	| null;
+	Array<GustoPayScheduleAutoPayrollEnablementBlocker> | null;
 
 /** A custom name for a pay schedule; defaults to the pay frequency description when none was set by the partner. When the partner never set a custom name (or cleared it), this field contains the auto-generated description derived from frequency and pay days (e.g. "every 1st and 15th of the month",… */
 export type GustoPayScheduleCustomName = string;
 
 /** The last day (1-31) of the first pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. */
-export type GustoPayScheduleFirstPayPeriodEndDay = (number | string) | null;
+export type GustoPayScheduleFirstPayPeriodEndDay = number | null;
 
 /** The first pay day of the month (1-31) for Monthly and Twice per month schedules; null for other frequencies. For flexible schedules, this is independent of first_pay_period_end_day. A pay day may fall in the following month. */
 export type GustoPayScheduleFirstPayPeriodPayDay = number | null;
@@ -1625,10 +1564,10 @@ export type GustoPayScheduleListItem = {
 export type GustoPayScheduleName = string | null;
 
 /** The last day (1-31) of the second pay period for a flexible Twice per month schedule; null for regular schedules and other frequencies. A value of 31 means the last day of the month. */
-export type GustoPayScheduleSecondPayPeriodEndDay = (number | string) | null;
+export type GustoPayScheduleSecondPayPeriodEndDay = number | null;
 
 /** The second pay day of the month (1-31) for Twice per month schedules; null for other frequencies. For flexible schedules, this is independent of second_pay_period_end_day. A value of 31 means the last day of the month; a pay day may fall in the following month. */
-export type GustoPayScheduleSecondPayPeriodPayDay = (number | string) | null;
+export type GustoPayScheduleSecondPayPeriodPayDay = number | null;
 
 /** Pay schedule returned from pay schedule endpoints (GET by ID, POST create, PUT update). Same fields as Pay-Schedule with a required `version` for [optimistic concurrency](https://docs.gusto.com/embedded-payroll/docs/api-fundamentals#optimistic-version-control). For API version 2025-11-15 and… */
 export type GustoPayScheduleShow = {
@@ -1906,19 +1845,14 @@ export type GustoPayrollEmployeeCompensationsBaseType = {
 	/** The one-time custom withholding overrides applied to this payroll for this employee. `federal` is null when no federal one-time override is set; `state` is an empty array when no state one-time overrides are set. */
 	custom_withholdings?: {
 		/** Federal one-time custom withholding override applied to this payroll. */
-		federal?:
-			| (
-					| {
-							/** Override mode. Only `one_time` is currently exposed. */
-							override_type?: string | null;
-							/** The amount that was withheld for this payroll. */
-							amount?: string | null;
-							/** How to interpret the amount. */
-							amount_type?: string | null;
-					  }
-					| string
-			  )
-			| null;
+		federal?: {
+			/** Override mode. Only `one_time` is currently exposed. */
+			override_type?: string | null;
+			/** The amount that was withheld for this payroll. */
+			amount?: string | null;
+			/** How to interpret the amount. */
+			amount_type?: string | null;
+		} | null;
 		/** State one-time custom withholding overrides applied to this payroll, one entry per state field. */
 		state?: Array<{
 			/** The UUID of the EmployeeStateField this withholding applies to. */
@@ -2010,9 +1944,7 @@ export type GustoPayrollList = Array<GustoPayroll>;
 export type GustoPayrollOffCycleType = boolean;
 
 /** Will money movement for the payroll be performed by the partner rather than by Gusto? */
-export type GustoPayrollPartnerOwnedDisbursementType =
-	| (boolean | string)
-	| null;
+export type GustoPayrollPartnerOwnedDisbursementType = boolean | null;
 
 export type GustoPayrollPayPeriodType = {
 	/** The start date, inclusive, of the pay period. */
@@ -2100,17 +2032,12 @@ export type GustoPayrollProcessedDateType = string | null;
 /** Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated. Additionally, a payroll is not guaranteed to be processed just because the payroll deadline has passed. Late payrolls are not uncommon. Conversely, users may choose to run payroll before… */
 export type GustoPayrollProcessedType = boolean;
 
-export type GustoPayrollProcessingRequest =
-	| (
-			| {
-					/** The status of the payroll processing request */
-					status?: string | null;
-					/** Errors that occurred during async payroll processing */
-					errors?: Array<GustoEntityErrorObject> | null;
-			  }
-			| string
-	  )
-	| null;
+export type GustoPayrollProcessingRequest = {
+	/** The status of the payroll processing request */
+	status?: string | null;
+	/** Errors that occurred during async payroll processing */
+	errors?: Array<GustoEntityErrorObject> | null;
+} | null;
 
 /** UUID of the funding method that will fund this payroll. Corresponds to the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`. Omitted entirely when the payroll has no selection to report. Never returned as `null`. */
 export type GustoPayrollSelectedFundingMethodUuidType = string;
@@ -2511,17 +2438,12 @@ export type GustoTimeOffRequest = {
 		full_name?: string | null;
 	} | null;
 	/** This value will be null if the request has not been approved. */
-	approver?:
-		| (
-				| {
-						/** The UUID of the employee who approved the time off request. */
-						uuid?: string | null;
-						/** The full name of the employee who approved the time off request. */
-						full_name?: string | null;
-				  }
-				| string
-		  )
-		| null;
+	approver?: {
+		/** The UUID of the employee who approved the time off request. */
+		uuid?: string | null;
+		/** The full name of the employee who approved the time off request. */
+		full_name?: string | null;
+	} | null;
 };
 
 export type GustoTimeOffRequestList = Array<GustoTimeOffRequest>;
@@ -2616,17 +2538,12 @@ export type GustoTokenInfo = {
 		uuid?: string | null;
 	} | null;
 	/** The resource owner (user) who authorized this access token. Null for system-level tokens or when the owner cannot be determined. */
-	resource_owner?:
-		| (
-				| {
-						/** The type of resource owner: - `CompanyAdmin`: A company administrator - `Employee`: An employee - `Contractor`: A contractor */
-						type?: string | null;
-						/** The UUID of the resource owner */
-						uuid?: string | null;
-				  }
-				| string
-		  )
-		| null;
+	resource_owner?: {
+		/** The type of resource owner: - `CompanyAdmin`: A company administrator - `Employee`: An employee - `Contractor`: A contractor */
+		type?: string | null;
+		/** The UUID of the resource owner */
+		uuid?: string | null;
+	} | null;
 };
 
 /** The representation of an unprocessed termination pay period. */
@@ -4184,13 +4101,27 @@ export type GustoOperationInputs = {
 	};
 };
 
+/** A paged answer: Gusto's documented body plus its paging headers. */
+export type GustoPage<T> = {
+	/** The page as Gusto documents it. */
+	data: T;
+	/** X-Page: the page returned; null when Gusto sent no paging headers. */
+	page: number | null;
+	/** X-Per-Page: records a page holds; null when Gusto sent no paging headers. */
+	per_page: number | null;
+	/** X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. */
+	total_count: number | null;
+	/** X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. */
+	total_pages: number | null;
+};
+
 export type GustoOperationOutputs = {
-	'admins.list': Array<GustoAdmin>;
+	'admins.list': GustoPage<Array<GustoAdmin>>;
 	'benefits.get': GustoSupportedBenefit;
 	'benefits.getRequirements': GustoBenefitTypeRequirements;
 	'benefits.list': GustoSupportedBenefitList;
 	'companies.get': GustoCompany;
-	'companies.listCustomFields': GustoCompanyCustomFieldList;
+	'companies.listCustomFields': GustoPage<GustoCompanyCustomFieldList>;
 	'companies.update': GustoCompany;
 	'companyBenefits.create': GustoCompanyBenefit;
 	'companyBenefits.delete': {
@@ -4201,7 +4132,9 @@ export type GustoOperationOutputs = {
 	'companyBenefits.getContributionExclusions': Array<GustoContributionExclusion>;
 	'companyBenefits.getSummary': GustoBenefitSummary;
 	'companyBenefits.list': Array<GustoCompanyBenefit>;
-	'companyBenefits.listEmployeeBenefits': Array<GustoEmployeeBenefit>;
+	'companyBenefits.listEmployeeBenefits': GustoPage<
+		Array<GustoEmployeeBenefit>
+	>;
 	'companyBenefits.update': GustoCompanyBenefit;
 	'companyBenefits.updateContributionExclusions': Array<GustoContributionExclusion>;
 	'companyBenefits.updateEmployeeBenefits': Array<GustoEmployeeBenefit>;
@@ -4211,15 +4144,15 @@ export type GustoOperationOutputs = {
 		success: true;
 	};
 	'compensations.get': GustoCompensation;
-	'compensations.list': Array<GustoCompensation>;
+	'compensations.list': GustoPage<Array<GustoCompensation>>;
 	'compensations.update': GustoCompensation;
 	'contractorPayments.get': GustoContractorPayment;
-	'contractorPayments.list':
-		| GustoContractorPaymentSummary
-		| GustoContractorPaymentSummaryByDates;
+	'contractorPayments.list': GustoPage<
+		GustoContractorPaymentSummary | GustoContractorPaymentSummaryByDates
+	>;
 	'contractors.create': GustoContractor;
 	'contractors.get': GustoContractorShow;
-	'contractors.list': GustoShowContractors;
+	'contractors.list': GustoPage<GustoShowContractors>;
 	'contractors.update': GustoContractor;
 	'departments.addPeople': GustoDepartment;
 	'departments.create': GustoDepartment;
@@ -4244,7 +4177,7 @@ export type GustoOperationOutputs = {
 		success: true;
 	};
 	'employeeBenefits.get': GustoEmployeeBenefit;
-	'employeeBenefits.list': Array<GustoEmployeeBenefit>;
+	'employeeBenefits.list': GustoPage<Array<GustoEmployeeBenefit>>;
 	'employeeBenefits.update': GustoEmployeeBenefit;
 	'employees.create': GustoEmployee;
 	'employees.delete': {
@@ -4253,14 +4186,14 @@ export type GustoOperationOutputs = {
 	};
 	'employees.get': GustoEmployeeShow;
 	'employees.getEmploymentHistory': GustoEmploymentHistoryList;
-	'employees.list': GustoShowEmployees;
-	'employees.listCustomFields': GustoEmployeeCustomFieldList;
+	'employees.list': GustoPage<GustoShowEmployees>;
+	'employees.listCustomFields': GustoPage<GustoEmployeeCustomFieldList>;
 	'employees.listTimeOffActivities': GustoTimeOffActivityList;
 	'employees.update': GustoEmployee;
 	'garnishments.create': GustoGarnishment;
 	'garnishments.get': GustoGarnishment;
 	'garnishments.getChildSupportData': GustoChildSupportData;
-	'garnishments.list': Array<GustoGarnishment>;
+	'garnishments.list': GustoPage<Array<GustoGarnishment>>;
 	'garnishments.update': GustoGarnishment;
 	'homeAddresses.create': GustoEmployeeAddress;
 	'homeAddresses.delete': {
@@ -4272,22 +4205,22 @@ export type GustoOperationOutputs = {
 	'homeAddresses.update': GustoEmployeeAddress;
 	'locations.create': GustoLocation;
 	'locations.get': GustoLocation;
-	'locations.list': GustoCompanyLocationsList;
+	'locations.list': GustoPage<GustoCompanyLocationsList>;
 	'locations.listMinimumWages': GustoMinimumWageList;
 	'locations.update': GustoLocation;
-	'notifications.list': GustoNotificationsList;
+	'notifications.list': GustoPage<GustoNotificationsList>;
 	'payPeriods.list': Array<GustoPayPeriod>;
 	'payPeriods.listUnprocessedTermination': Array<GustoUnprocessedTerminationPayPeriod>;
 	'paySchedules.get': GustoPayScheduleShow;
-	'paySchedules.list': GustoPayScheduleShowResponse;
+	'paySchedules.list': GustoPage<GustoPayScheduleShowResponse>;
 	'paySchedules.listAssignments': GustoPayScheduleAssignment;
 	'payrollSyncs.create': GustoPayrollSync;
 	'payrollSyncs.get': GustoPayrollSync;
 	'payrolls.calculateAccruingTimeOff': GustoPayrollCalculateAccruingTimeOffHoursResponse;
-	'payrolls.get': GustoPayrollShow;
-	'payrolls.list': GustoPayrollList;
+	'payrolls.get': GustoPage<GustoPayrollShow>;
+	'payrolls.list': GustoPage<GustoPayrollList>;
 	'payrolls.listBlockers': Array<GustoPayrollBlocker>;
-	'payrolls.prepare': GustoPayrollPrepared;
+	'payrolls.prepare': GustoPage<GustoPayrollPrepared>;
 	'payrolls.update': GustoPayrollPrepared;
 	'recurringReimbursements.create': GustoRecurringReimbursement;
 	'recurringReimbursements.delete': {
@@ -4295,7 +4228,7 @@ export type GustoOperationOutputs = {
 		success: true;
 	};
 	'recurringReimbursements.get': GustoRecurringReimbursement;
-	'recurringReimbursements.list': GustoRecurringReimbursementList;
+	'recurringReimbursements.list': GustoPage<GustoRecurringReimbursementList>;
 	'recurringReimbursements.update': GustoRecurringReimbursement;
 	'rehires.create': GustoRehire;
 	'rehires.delete': {
@@ -4338,7 +4271,7 @@ export type GustoOperationOutputs = {
 		success: true;
 	};
 	'timeSheets.get': GustoTimeSheet;
-	'timeSheets.list': Array<GustoTimeSheet>;
+	'timeSheets.list': GustoPage<Array<GustoTimeSheet>>;
 	'timeSheets.update': GustoTimeSheet;
 	'tokenInfo.get': GustoTokenInfo;
 	'workAddresses.create': GustoEmployeeWorkAddress;
