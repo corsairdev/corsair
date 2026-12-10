@@ -8,8 +8,7 @@ import type {
 	PdfVectorOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`academic.fetch.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type PdfVectorEndpointInputs = PdfVectorOperationInputs;
 export type PdfVectorEndpointOutputs = PdfVectorOperationOutputs;

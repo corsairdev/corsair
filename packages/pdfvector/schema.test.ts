@@ -69,8 +69,9 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
-		for (const operation of pdfvectorOperations) {
-			if (operation.response !== 'json') continue;
+		for (const operation of pdfvectorOperations.filter(
+			(item) => item.response === 'json',
+		)) {
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'

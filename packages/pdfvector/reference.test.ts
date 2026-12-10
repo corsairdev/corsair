@@ -207,3 +207,30 @@ it('distinguishes exhausted credits from an unpaid invoice without including the
 		/^PdfVector 402: Payment required \(BILLING_UNPAID_INVOICE\)$/,
 	);
 });
+
+it('masks a caller schema reference without losing its keyword or required field', async () => {
+	const reference = 'https://schema.example.test/internal/invoice.json';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message: `Cannot resolve $ref ${reference}. Required field invoice_number has no schema.`,
+				status: 400,
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().documents.extract({
+			url: 'https://example.com/report.pdf',
+			prompt: 'Extract the invoice number',
+			model: 'pro',
+			schema: {
+				type: 'object',
+				properties: { invoice_number: { $ref: reference } },
+				required: ['invoice_number'],
+			},
+		}),
+	).rejects.toThrow(
+		'Cannot resolve $ref [REDACTED]. Required field invoice_number has no schema.',
+	);
+});
