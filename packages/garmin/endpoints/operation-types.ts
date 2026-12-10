@@ -3625,8 +3625,8 @@ export type GarminOperationOutputs = {
 	'activities.download': FileOutput;
 	'fitnessAge.get': Array<GarminFitnessAgeDTO>;
 	'weightGoals.list': GarminUserGoalsRangeDTO;
-	'hrv.get': GarminHrvChartDTO | { noData: true };
-	'hrv.listDaily': GarminHrvDailySummaryDTO | { noData: true };
+	'hrv.get': GarminHrvChartDTO | { noData: true; reason?: string };
+	'hrv.listDaily': GarminHrvDailySummaryDTO | { noData: true; reason?: string };
 	'vo2Max.listDaily': Array<GarminMaxMetDTO>;
 	'nutrition.getDailyLog': GarminDailyNutritionSummaryDTO;
 	'menstrualCycle.getSummary': GarminMenstrualCycleSummaryDTO;

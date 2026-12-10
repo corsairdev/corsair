@@ -32,8 +32,8 @@ const OperationSchema = z
 		output: OpenApiSchemaDocument.optional(),
 		/** The Accept header of a file route (the vendor's client sends it). */
 		accept: z.string().optional(),
-		/** The route also answers 204 No Content when there is no data. */
-		noContent: z.literal(true).optional(),
+		/** The route also answers 204 No Content; the spec's description of that answer. */
+		noContent: z.string().optional(),
 		/**
 		 * A replay can't double-act: GETs, and POSTs that only read or calculate.
 		 * Only these are retried after a 5xx (Y61, Y67); risk levels don't decide it.

@@ -259,7 +259,10 @@ describe('wire', () => {
 		expect(sent[1]?.url).toBe(
 			'https://personal.connectapi.garmin.com/hrv-service/hrv/2026-08-24',
 		);
-		expect(result).toEqual({ noData: true });
+		expect(result).toEqual({
+			noData: true,
+			reason: expect.stringMatching(/^no data/i),
+		});
 	});
 
 	it('rates every operation read: the Personal API only reads', () => {
@@ -292,6 +295,23 @@ describe('errors and inputs', () => {
 			createGarminOperation('userSettings.get')(context(), {}),
 		).rejects.toThrow(
 			'unmocked fetch: https://personal.connectapi.garmin.com/personalapitoken-service',
+		);
+	});
+
+	it('survives an empty string in the call, with the message intact (Y91)', async () => {
+		reply(
+			{ text: jwt(24 * 3600) },
+			{
+				status: 400,
+				body: { error: 'Invalid sortOrder: expected asc or desc', status: 400 },
+			},
+		);
+		const error = (await createGarminOperation('activities.search')(context(), {
+			sortOrder: '',
+			startDate: '2026-08-01',
+		}).catch((caught) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'Garmin 400: Invalid sortOrder: expected asc or desc',
 		);
 	});
 
