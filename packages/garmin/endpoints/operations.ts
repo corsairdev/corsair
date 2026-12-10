@@ -1,0 +1,181 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
+import { toFileOutput } from 'corsair/http';
+import type { GarminRequest } from '../client';
+import { makeGarminRequest } from '../client';
+import type { GarminContext } from '../index';
+import { sanitizeGarminResponse } from '../sanitize';
+import {
+	garminFieldsAt,
+	garminInputFields,
+	garminOperationFor,
+	getGarminInputSchema,
+	getGarminOutputSchema,
+	maskedIssuePath,
+	plainSentValues,
+} from './openapi-schema';
+import type {
+	GarminOperationId,
+	GarminOperationInputs,
+	GarminOperationOutputs,
+} from './operation-types';
+
+export type GarminOperationEndpoint<Id extends GarminOperationId> =
+	CorsairEndpoint<
+		GarminContext,
+		GarminOperationInputs[Id],
+		GarminOperationOutputs[Id]
+	>;
+
+type Issue = {
+	path: readonly PropertyKey[];
+	message: string;
+	code?: string;
+	keys?: readonly string[];
+};
+
+/**
+ * Issue paths and zod's messages, which name what was expected rather than the
+ * value sent ("Too big: expected number to be <=100"). Map keys are masked,
+ * and so is every unknown key the caller sent; the message lists the fields
+ * that object takes instead (Y47).
+ */
+export function describeIssues(
+	id: string,
+	issues: readonly Issue[],
+	mode: 'input' | 'output',
+	limit: number,
+): string {
+	return issues
+		.slice(0, limit)
+		.map((issue) => {
+			const where =
+				maskedIssuePath(id, issue.path, mode) ||
+				(mode === 'input' ? 'input' : 'response');
+			const unknown = issue.keys?.length ?? 0;
+			const fields = (names: readonly string[]) =>
+				names.length > 40
+					? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more`
+					: names.join(', ') || 'no fields';
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}; ${
+							issue.path.length === 0 && mode === 'input'
+								? `this operation takes ${fields(garminInputFields(id).map((field) => field.name))}`
+								: `this object takes ${fields(garminFieldsAt(id, issue.path))}`
+						}`
+					: issue.message ||
+						(issue.code ?? 'invalid value').replaceAll('_', ' ');
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
+/**
+ * One endpoint per manifest operation. The caller passes one flat object;
+ * each named field goes to the path or the query string as the spec says,
+ * and everything else is the JSON body.
+ */
+export function createGarminOperation<Id extends GarminOperationId>(
+	id: Id,
+): GarminOperationEndpoint<Id> {
+	return async (ctx, input) => {
+		const operation = garminOperationFor(id);
+		const parsedInput = getGarminInputSchema(id).safeParse(input ?? {});
+		if (!parsedInput.success) {
+			// Paths and messages only: zod's messages name what was expected, not the value sent.
+			throw new Error(
+				`Invalid input for garmin ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
+			);
+		}
+		// Send what was validated, not the caller's object.
+		// `unknown` is necessary because the fields differ per operation; each was just validated.
+		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const pathParameters: Record<string, string> = {};
+		// `unknown` because query values are validated scalars or lists.
+		const query: Record<string, unknown> = {};
+		for (const field of garminInputFields(id)) {
+			if (field.in === 'body') continue;
+			const value = valid[field.name];
+			delete valid[field.name];
+			if (value === undefined || value === null) continue;
+			if (field.in === 'path') {
+				pathParameters[field.wire] = String(value);
+			} else {
+				query[field.wire] = value;
+			}
+		}
+		const request: GarminRequest = {
+			id,
+			method: operation.method,
+			path: operation.path,
+			pathParameters,
+			query,
+			plain: plainSentValues(operation.input, parsedInput.data),
+			retrySafe: operation.retrySafe === true,
+			file: operation.response === 'file',
+			accept: operation.accept,
+		};
+		if (operation.request === 'json') {
+			// `unknown` because each body field keeps its validated type.
+			const body: Record<string, unknown> = {};
+			for (const [name, value] of Object.entries(valid)) {
+				if (value !== undefined) body[name] = value;
+			}
+			request.body = body;
+		}
+
+		const answer = await makeGarminRequest(ctx, request);
+		// `unknown` because the response is untrusted until the output schema parses it.
+		let response: unknown;
+		if (operation.response === 'file') {
+			const disposition = answer.headers.get('content-disposition') ?? '';
+			const named = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(
+				disposition,
+			)?.[1];
+			const filename = named
+				? decodeURIComponent(named).split(/[\\/]/).pop()
+				: undefined;
+			const file = toFileOutput(
+				answer.bytes ?? new Uint8Array(),
+				answer.headers.get('content-type'),
+				filename ? { filename } : {},
+			);
+			await logEventFromContext(
+				ctx,
+				'garmin.operation',
+				{ operationId: id },
+				'completed',
+			);
+			return file as GarminOperationOutputs[Id];
+		}
+		if (answer.body === undefined && operation.noContent) {
+			response = { noData: true };
+		} else {
+			if (answer.body === undefined || typeof answer.body === 'string') {
+				// The body itself stays out of the message: it can hold user data.
+				throw new Error(`Garmin ${id} answered without a valid JSON body`);
+			}
+			response = await sanitizeGarminResponse(id, answer.body, answer.headers);
+		}
+
+		// The output schema is built from the documented response; a body that
+		// doesn't match it is an error, never replaced with a default.
+		const outputSchema = getGarminOutputSchema(id);
+		const parsedOutput = outputSchema.safeParse(response);
+		if (!parsedOutput.success) {
+			throw new Error(
+				`Garmin ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+			);
+		}
+
+		// Inputs and results can hold customer data: log only which operation ran.
+		await logEventFromContext(
+			ctx,
+			'garmin.operation',
+			{ operationId: id },
+			'completed',
+		);
+		return parsedOutput.data as GarminOperationOutputs[Id];
+	};
+}

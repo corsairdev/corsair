@@ -1,0 +1,327 @@
+// Literal wire tests for the Garmin Connect Personal API (rule 1, Y13): the
+// token exchange and data calls as Garmin's own client sends them
+// (github.com/garmin/connect-personal-api-python auth.py / client.py), error
+// bodies from a no-key probe (12-10), examples from the client's README.
+import type { ApiError } from 'corsair/http';
+import { retryAfterHeaderMs } from './client';
+import { createGarminOperation } from './endpoints';
+import { garminEndpointMeta } from './endpoints/catalog';
+import type { GarminContext } from './index';
+import { garmin } from './index';
+import { resetGarminTokens } from './target';
+
+const API_KEY = 'mock-garmin-personal-api-key';
+
+function jwt(expiresInSeconds: number, marker = 'a'): string {
+	const part = (value: object) =>
+		Buffer.from(JSON.stringify(value)).toString('base64url');
+	return `${part({ alg: 'RS256' })}.${part({ exp: Math.floor(Date.now() / 1000) + expiresInSeconds, sub: marker })}.c2lnbmF0dXJl`;
+}
+
+function context(
+	options: {
+		tenantId?: string;
+		region?: 'global' | 'china';
+		storedRegion?: string;
+	} = {},
+): GarminContext {
+	return {
+		key: API_KEY,
+		tenantId: options.tenantId,
+		options: options.region ? { region: options.region } : {},
+		keys: { get_region: async () => options.storedRegion ?? null },
+		db: {},
+		$getAccountId: async () => '',
+	} as unknown as GarminContext;
+}
+
+type Sent = { url: string; init: RequestInit };
+
+function reply(
+	...answers: {
+		status?: number;
+		body?: unknown;
+		text?: string;
+		headers?: Record<string, string>;
+	}[]
+): Sent[] {
+	const sent: Sent[] = [];
+	const spy = jest.mocked(globalThis.fetch);
+	for (const answer of answers) {
+		spy.mockImplementationOnce(async (input, init) => {
+			sent.push({ url: String(input), init: init ?? {} });
+			const payload =
+				answer.text ??
+				(answer.body === undefined ? null : JSON.stringify(answer.body));
+			return new Response(payload, {
+				status: answer.status ?? 200,
+				headers: { 'content-type': 'application/json', ...answer.headers },
+			});
+		});
+	}
+	return sent;
+}
+
+const header = (sent: Sent | undefined, name: string) =>
+	(sent?.init.headers as Record<string, string> | undefined)?.[name];
+const TOKEN_URL =
+	'https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token';
+
+beforeEach(() => resetGarminTokens());
+
+describe('token exchange', () => {
+	it('trades the key for a bearer token once and reuses it', async () => {
+		const token = jwt(24 * 3600);
+		const sent = reply(
+			{ text: token, headers: { 'content-type': 'text/plain' } },
+			{ body: { calendarDate: '2026-08-24', totalSteps: 8123 } },
+			{ body: { calendarDate: '2026-08-24', totalSteps: 8123 } },
+		);
+		await createGarminOperation('dailySummaries.get')(context(), {
+			calendarDate: '2026-08-24',
+		});
+		await createGarminOperation('dailySummaries.get')(context(), {
+			calendarDate: '2026-08-24',
+		});
+		expect(sent).toHaveLength(3);
+		expect(sent[0]?.url).toBe(TOKEN_URL);
+		expect(sent[0]?.init.method).toBe('POST');
+		expect(header(sent[0], 'Authorization')).toBe(`ApiKey ${API_KEY}`);
+		expect(sent[1]?.url).toBe(
+			'https://personal.connectapi.garmin.com/usersummary-service/usersummary/daily?calendarDate=2026-08-24',
+		);
+		expect(header(sent[1], 'Authorization')).toBe(`Bearer ${token}`);
+		expect(header(sent[2], 'Authorization')).toBe(`Bearer ${token}`);
+	});
+
+	it('mints a new token within an hour of its expiry', async () => {
+		const sent = reply(
+			{ text: jwt(30 * 60, 'old') },
+			{ body: {} },
+			{ text: jwt(24 * 3600, 'new') },
+			{ body: {} },
+		);
+		await createGarminOperation('userSettings.get')(context(), {});
+		await createGarminOperation('userSettings.get')(context(), {});
+		expect(sent.map((call) => call.url === TOKEN_URL)).toEqual([
+			true,
+			false,
+			true,
+			false,
+		]);
+	});
+
+	it('mints again once when a data call answers 401, with the reason from WWW-Authenticate', async () => {
+		const sent = reply(
+			{ text: jwt(24 * 3600, 'revoked') },
+			{
+				status: 401,
+				headers: {
+					'www-authenticate':
+						'Bearer error="invalid_token", error_description="Token is not active"',
+				},
+			},
+			{ text: jwt(24 * 3600, 'fresh') },
+			{ body: { measurementSystem: 'metric' } },
+		);
+		await createGarminOperation('userSettings.get')(context(), {});
+		expect(sent).toHaveLength(4);
+		expect(sent[2]?.url).toBe(TOKEN_URL);
+
+		resetGarminTokens();
+		reply(
+			{ text: jwt(24 * 3600) },
+			{
+				status: 401,
+				headers: {
+					'www-authenticate':
+						'Bearer error="invalid_token", error_description="Token is not active"',
+				},
+			},
+			{ text: jwt(24 * 3600) },
+			{
+				status: 401,
+				headers: {
+					'www-authenticate':
+						'Bearer error="invalid_token", error_description="Token is not active"',
+				},
+			},
+		);
+		const error = (await createGarminOperation('userSettings.get')(
+			context(),
+			{},
+		).catch((caught) => caught)) as ApiError;
+		expect(error.status).toBe(401);
+		expect(error.message).toBe(
+			'Garmin 401: Token is not active (invalid_token)',
+		);
+	});
+
+	it("keeps Garmin's reason when the key is refused, never the key (Y75)", async () => {
+		reply({ status: 401, body: { error: 'Invalid API key', status: 401 } });
+		const error = (await createGarminOperation('userSettings.get')(
+			context(),
+			{},
+		).catch((caught) => caught)) as Error & { status?: number };
+		expect(error.status).toBe(401);
+		expect(error.message).toContain(
+			'Garmin token exchange 401: Invalid API key',
+		);
+		expect(error.message).not.toContain(API_KEY);
+	});
+});
+
+describe('region (rule 13, X19)', () => {
+	it("uses the .cn host for the default tenant's region option", async () => {
+		const sent = reply({ text: jwt(24 * 3600) }, { body: {} });
+		await createGarminOperation('userSettings.get')(
+			context({ region: 'china' }),
+			{},
+		);
+		expect(sent[0]?.url).toBe(
+			'https://personal.connectapi.garmin.cn/personalapitoken-service/personal-api/personal-api-key/token',
+		);
+		expect(sent[1]?.url).toBe(
+			'https://personal.connectapi.garmin.cn/userprofile-service/userprofile/settings',
+		);
+	});
+
+	it("uses a named tenant's stored region and ignores the option", async () => {
+		const sent = reply(
+			{ text: jwt(24 * 3600) },
+			{ body: {} },
+			{ text: jwt(24 * 3600) },
+			{ body: {} },
+		);
+		await createGarminOperation('userSettings.get')(
+			context({ tenantId: 'acme', region: 'global', storedRegion: 'china' }),
+			{},
+		);
+		await createGarminOperation('userSettings.get')(
+			context({ tenantId: 'globex', region: 'china' }),
+			{},
+		);
+		expect(
+			sent[1]?.url.startsWith('https://personal.connectapi.garmin.cn/'),
+		).toBe(true);
+		expect(
+			sent[3]?.url.startsWith('https://personal.connectapi.garmin.com/'),
+		).toBe(true);
+	});
+});
+
+describe('wire', () => {
+	it('searches activities with the documented paging and filters', async () => {
+		const sent = reply(
+			{ text: jwt(24 * 3600) },
+			{ body: [{ activityId: 123456789, activityName: 'Morning Run' }] },
+		);
+		const result = await createGarminOperation('activities.search')(context(), {
+			start: 0,
+			limit: 20,
+			startDate: '2026-08-01',
+		});
+		expect(sent[1]?.url).toBe(
+			'https://personal.connectapi.garmin.com/activitylist-service/activities/search/activities?start=0&limit=20&startDate=2026-08-01',
+		);
+		expect(Array.isArray(result)).toBe(true);
+	});
+
+	it('downloads the activity file as a file output', async () => {
+		const zip = Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+		reply({ text: jwt(24 * 3600) });
+		jest.mocked(globalThis.fetch).mockImplementationOnce(
+			async () =>
+				new Response(zip, {
+					status: 200,
+					headers: {
+						'content-type': 'application/x-zip-compressed',
+						'content-disposition': 'attachment; filename="123456789.zip"',
+					},
+				}),
+		);
+		const file = await createGarminOperation('activities.download')(context(), {
+			activityId: 123456789,
+		});
+		expect(file).toMatchObject({
+			contentType: 'application/x-zip-compressed',
+			byteLength: 6,
+			filename: '123456789.zip',
+			contentBase64: Buffer.from(zip).toString('base64'),
+		});
+	});
+
+	it('answers { noData: true } for the documented 204 on HRV', async () => {
+		const sent = reply({ text: jwt(24 * 3600) }, { status: 204 });
+		const result = await createGarminOperation('hrv.get')(context(), {
+			calendarDate: '2026-08-24',
+		});
+		expect(sent[1]?.url).toBe(
+			'https://personal.connectapi.garmin.com/hrv-service/hrv/2026-08-24',
+		);
+		expect(result).toEqual({ noData: true });
+	});
+
+	it('rates every operation read: the Personal API only reads', () => {
+		expect(
+			Object.values(garminEndpointMeta).every(
+				(meta) => meta.riskLevel === 'read',
+			),
+		).toBe(true);
+	});
+});
+
+describe('errors and inputs', () => {
+	it("keeps Garmin's error text from the probed body", async () => {
+		reply(
+			{ text: jwt(24 * 3600) },
+			{ status: 400, body: { error: 'Authentication missing', status: 400 } },
+		);
+		await expect(
+			createGarminOperation('userSettings.get')(context(), {}),
+		).rejects.toThrow('Garmin 400: Authentication missing');
+	});
+
+	it('says which field is wrong (Y47) and never reaches the network unqueued (Y43)', async () => {
+		await expect(
+			createGarminOperation('activities.get')(context(), {
+				activityId: 'abc',
+			} as never),
+		).rejects.toThrow(/activityId: Invalid input: expected number/);
+		await expect(
+			createGarminOperation('userSettings.get')(context(), {}),
+		).rejects.toThrow(
+			'unmocked fetch: https://personal.connectapi.garmin.com/personalapitoken-service',
+		);
+	});
+
+	it('retries a 503 on a read and reads a Unix-time Retry-After as a time', async () => {
+		const sent = reply(
+			{ text: jwt(24 * 3600) },
+			{ status: 503, headers: { 'retry-after': '0' } },
+			{ body: { measurementSystem: 'metric' } },
+		);
+		await createGarminOperation('userSettings.get')(context(), {});
+		expect(sent).toHaveLength(3);
+		jest.spyOn(Date, 'now').mockReturnValue(1_796_875_000_000);
+		expect(retryAfterHeaderMs('1796875030')).toBe(30_000);
+	});
+});
+
+describe('plugin', () => {
+	it('uses the key option for the default tenant only (X54)', async () => {
+		const keyBuilder = garmin({ key: 'default-tenant-key' }).keyBuilder as (
+			ctx: unknown,
+			source: string,
+		) => Promise<string>;
+		await expect(keyBuilder({ tenantId: 'default' }, 'endpoint')).resolves.toBe(
+			'default-tenant-key',
+		);
+		await expect(
+			keyBuilder(
+				{ tenantId: 'acme', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
+		).rejects.toThrow();
+	});
+});

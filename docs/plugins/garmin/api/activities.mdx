@@ -1,0 +1,1221 @@
+---
+title: "Garmin API: Activities"
+sidebarTitle: "Activities"
+description: "Garmin API reference for Activities: 4 `garmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`activities.download`
+
+Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`; a file too large to return inline has `contentOmitted` set.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.activities.download({ activityId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`activities.get`
+
+Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.activities.get({ activityId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number` | Yes | The ID of the activity to retrieve the summary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number \| null` | No | Unique identifier of the activity |
+| `activityUUID` | `object \| null` | No | UUID of the activity |
+| `activityName` | `string \| null` | No | Name of the activity |
+| `description` | `string \| null` | No | User provided description of the activity |
+| `userProfileId` | `number \| null` | No | Identifier of the user who owns the activity |
+| `parentId` | `number \| null` | No | Identifier of the parent activity |
+| `parentName` | `string \| null` | No | The parent name associated with the activity |
+| `isMultiSportParent` | `boolean \| null` | No | Indicates whether this activity is the parent of a multisport activity. |
+| `activityTypeDTO` | `object \| null` | No | Activity type for the activity, such as running, cycling, or swimming |
+| `eventTypeDTO` | `object \| null` | No | Event classification associated with the activity |
+| `accessControlRuleDTO` | `object \| null` | No | Privacy settings for the activity |
+| `timeZoneUnitDTO` | `object \| null` | No | Time zone information used for the activity |
+| `metadataDTO` | `object \| null` | No | Activity metadata, including availability flags and related identifiers |
+| `summaryDTO` | `object \| null` | No | Summary measurements and statistics for the activity |
+| `locationName` | `string \| null` | No | Location name associated with the activity |
+| `diveInfo` | `object \| null` | No | Dive-specific details recorded for the activity |
+| `splitSummaries` | `object[] \| null` | No | Summary measurements for the activity splits |
+| `videoGameInfo` | `object \| null` | No | Video game information associated with the activity |
+| `deviceDisplayUnitsDTO` | `object \| null` | No | Display unit preferences reported by the device |
+
+<AccordionGroup>
+<Accordion title="activityUUID full type">
+
+```text
+{
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activityTypeDTO full type">
+
+```text
+{
+  typeId?: number | null,
+  typeKey?: string | null,
+  parentTypeId?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eventTypeDTO full type">
+
+```text
+{
+  typeId?: number | null,
+  typeKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accessControlRuleDTO full type">
+
+```text
+{
+  typeId?: number | null,
+  typeKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeZoneUnitDTO full type">
+
+```text
+{
+  unitId?: number | null,
+  unitKey?: string | null,
+  timeZone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadataDTO full type">
+
+```text
+{
+  isOriginal?: boolean | null,
+  fileFormat?: {
+    formatId?: number | null,
+    formatKey?: string | null
+  } | null,
+  lastUpdateDate?: string | null,
+  uploadedDate?: string | null,
+  videoUrl?: string | null,
+  userInfoDto?: {
+    userProfilePk?: number | null,
+    displayname?: string | null,
+    fullname?: string | null,
+    profileImageUrlLarge?: string | null,
+    profileImageUrlMedium?: string | null,
+    profileImageUrlSmall?: string | null
+  } | null,
+  childIds?: number[] | null,
+  childActivityTypes?: string[] | null,
+  sensors?: {
+    manufacturer?: string | null,
+    serialNumber?: number | null,
+    sku?: string | null,
+    fitProductNumber?: number | null,
+    sourceType?: string | null,
+    antplusDeviceType?: string | null,
+    localDeviceType?: string | null,
+    bodyLocation?: string | null,
+    softwareVersion?: number | null,
+    batteryStatus?: string | null,
+    bleDeviceType?: string | null,
+    productName?: string | null,
+    batteryLevel?: number | null
+  }[] | null,
+  activityImages?: {
+    url?: string | null,
+    smallUrl?: string | null,
+    mediumUrl?: string | null,
+    expirationTimestamp?: number | null
+  }[] | null,
+  manufacturer?: string | null,
+  lapCount?: number | null,
+  eBikeMaxAssistModes?: number | null,
+  eBikeBatteryUsage?: number | null,
+  eBikeBatteryRemaining?: number | null,
+  eBikeAssistModeInfoDTOList?: {
+    ebikeAssistMode?: number | null,
+    ebikeAssistModeName?: string | null
+  }[] | null,
+  hasRunPowerWindData?: boolean | null,
+  calendarEventInfo?: {
+    completionTargetValue?: number | null,
+    completionTargetUnitType?: string | null,
+    customGoalValue?: number | null,
+    customGoalUnitType?: string | null
+  } | null,
+  isWheelchair?: boolean | null,
+  specializedWorkoutCategories?: string[] | null,
+  hasMultiDayActivities?: boolean | null,
+  personalRecord?: boolean | null,
+  gcj02?: boolean | null,
+  runPowerWindDataEnabled?: boolean | null,
+  trimmed?: boolean | null,
+  manualActivity?: boolean | null,
+  elevationCorrected?: boolean | null,
+  autoCalcCalories?: boolean | null,
+  favorite?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summaryDTO full type">
+
+```text
+{
+  startTimeLocal?: string | null,
+  startTimeGMT?: string | null,
+  startLatitude?: number | null,
+  startLongitude?: number | null,
+  distance?: number | null,
+  duration?: number | null,
+  movingDuration?: number | null,
+  elapsedDuration?: number | null,
+  elevationGain?: number | null,
+  elevationLoss?: number | null,
+  maxElevation?: number | null,
+  minElevation?: number | null,
+  avgElevation?: number | null,
+  averageSpeed?: number | null,
+  averageMovingSpeed?: number | null,
+  maxSpeed?: number | null,
+  calories?: number | null,
+  bmrCalories?: number | null,
+  averageHR?: number | null,
+  maxHR?: number | null,
+  minHR?: number | null,
+  averageRunCadence?: number | null,
+  maxRunCadence?: number | null,
+  maxLapAvgRunCadence?: number | null,
+  averageBikeCadence?: number | null,
+  maxBikeCadence?: number | null,
+  averageSwimCadence?: number | null,
+  maxSwimCadence?: number | null,
+  averageTemperature?: number | null,
+  maxTemperature?: number | null,
+  minTemperature?: number | null,
+  averagePower?: number | null,
+  maxPower?: number | null,
+  maxPowerTwentyMinutes?: number | null,
+  minPower?: number | null,
+  normalizedPower?: number | null,
+  functionalThresholdPower?: number | null,
+  totalWork?: number | null,
+  leftBalance?: number | null,
+  rightBalance?: number | null,
+  leftTorqueEffectiveness?: number | null,
+  rightTorqueEffectiveness?: number | null,
+  leftPedalSmoothness?: number | null,
+  rightPedalSmoothness?: number | null,
+  groundContactTime?: number | null,
+  groundContactBalanceLeft?: number | null,
+  strideLength?: number | null,
+  verticalOscillation?: number | null,
+  trainingEffect?: number | null,
+  anaerobicTrainingEffect?: number | null,
+  aerobicTrainingEffectMessage?: string | null,
+  anaerobicTrainingEffectMessage?: string | null,
+  trainingStressScore?: number | null,
+  intensityFactor?: number | null,
+  poolLength?: number | null,
+  numberOfActiveLengths?: number | null,
+  unitOfPoolLength?: {
+    unitKey?: string | null
+  } | null,
+  totalNumberOfStrokes?: number | null,
+  averageStrokes?: number | null,
+  minimumStrokes?: number | null,
+  averageSWOLF?: number | null,
+  minSWOLF?: number | null,
+  strokeDistance?: number | null,
+  standingCount?: number | null,
+  seatedTime?: number | null,
+  standingTime?: number | null,
+  maxSeatedPower?: number | null,
+  maxStandingPower?: number | null,
+  averageSeatedPower?: number | null,
+  averageStandingPower?: number | null,
+  maxSeatedCadence?: number | null,
+  maxStandingCadence?: number | null,
+  averageSeatedCadence?: number | null,
+  averageStandingCadence?: number | null,
+  leftPowerPhaseStart?: number | null,
+  leftPowerPhaseEnd?: number | null,
+  leftPowerPhaseArcLength?: number | null,
+  leftPowerPhaseArcCenter?: number | null,
+  leftPowerPhasePeakStart?: number | null,
+  leftPowerPhasePeakEnd?: number | null,
+  leftPowerPhasePeakArcLength?: number | null,
+  leftPowerPhasePeakArcCenter?: number | null,
+  leftPlatformCenterOffset?: number | null,
+  rightPowerPhaseStart?: number | null,
+  rightPowerPhaseEnd?: number | null,
+  rightPowerPhaseArcLength?: number | null,
+  rightPowerPhaseArcCenter?: number | null,
+  rightPowerPhasePeakStart?: number | null,
+  rightPowerPhasePeakEnd?: number | null,
+  rightPowerPhasePeakArcLength?: number | null,
+  rightPowerPhasePeakArcCenter?: number | null,
+  rightPlatformCenterOffset?: number | null,
+  lactateThresholdHeartRate?: number | null,
+  averageGforce?: number | null,
+  maxGforce?: number | null,
+  verticalRatio?: number | null,
+  lactateThresholdSpeed?: number | null,
+  directFunctionalThresholdPower?: number | null,
+  distancePerStroke?: number | null,
+  strokeCadence?: number | null,
+  averageStrokeDistance?: number | null,
+  averageStrokeCadence?: number | null,
+  maxStrokeCadence?: number | null,
+  riderPosition?: number | null,
+  startTimeGMTDoubleValue?: number | null,
+  totalExerciseReps?: number | null,
+  totalReps?: number | null,
+  totalSets?: number | null,
+  activeSets?: number | null,
+  maxLapRepCount?: number | null,
+  maxDepth?: number | null,
+  averageDepth?: number | null,
+  surfaceInterval?: number | null,
+  startCns?: number | null,
+  endCns?: number | null,
+  startN2?: number | null,
+  endN2?: number | null,
+  bottomTime?: number | null,
+  maxBottomTime?: number | null,
+  diveAlert?: string | null,
+  endLatitude?: number | null,
+  endLongitude?: number | null,
+  isDecoDive?: boolean | null,
+  floorsClimbed?: number | null,
+  floorsDescended?: number | null,
+  avgVerticalSpeed?: number | null,
+  maxVerticalSpeed?: number | null,
+  perceivedWorkoutEffort?: number | null,
+  flow?: number | null,
+  grit?: number | null,
+  jumpCount?: number | null,
+  caloriesEstimated?: number | null,
+  caloriesConsumed?: number | null,
+  waterEstimated?: number | null,
+  waterConsumed?: number | null,
+  minRespirationRate?: number | null,
+  maxRespirationRate?: number | null,
+  avgRespirationRate?: number | null,
+  trainingEffectLabel?: string | null,
+  activityTrainingLoad?: number | null,
+  avgFlow?: number | null,
+  avgGrit?: number | null,
+  minActivityLapDuration?: number | null,
+  startStress?: number | null,
+  endStress?: number | null,
+  differenceStress?: number | null,
+  directWorkoutFeel?: number | null,
+  directWorkoutRpe?: number | null,
+  directWorkoutComplianceScore?: number | null,
+  targetDuration?: number | null,
+  targetDistance?: number | null,
+  targetAverageSpeed?: number | null,
+  moderateIntensityMinutes?: number | null,
+  vigorousIntensityMinutes?: number | null,
+  steps?: number | null,
+  avgStress?: number | null,
+  maxStress?: number | null,
+  recoveryHeartRate?: number | null,
+  beginPotentialStamina?: number | null,
+  endPotentialStamina?: number | null,
+  minAvailableStamina?: number | null,
+  gainSolarActivityTime?: number | null,
+  avgSolarChargePercent?: number | null,
+  avgEbikeAssistLevelPercent?: number | null,
+  avgGradeAdjustedSpeed?: number | null,
+  avgWheelchairCadence?: number | null,
+  maxWheelchairCadence?: number | null,
+  avgJumpRopeCadence?: number | null,
+  maxJumpRopeCadence?: number | null,
+  avgElapsedDurationVerticalSpeed?: number | null,
+  surfaceTypeUnpavedPercentage?: number | null,
+  differenceBodyBattery?: number | null,
+  beginPackWeight?: number | null,
+  impactLoad?: number | null,
+  stepSpeedLoss?: number | null,
+  stepSpeedLossPercent?: number | null,
+  diveCount?: number | null,
+  longestPoolApneaInterval?: number | null,
+  avgForce?: number | null,
+  maxForce?: number | null,
+  normalizedForce?: number | null,
+  poolApneaBreathHoldDuration?: number | null,
+  avgSpo2?: number | null,
+  minSpo2?: number | null,
+  maxSpo2?: number | null,
+  carbonOffset?: number | null,
+  packWeightCalories?: number | null,
+  decoDive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="diveInfo full type">
+
+```text
+{
+  weight?: number | null,
+  weightUnit?: {
+    unitKey?: string | null
+  } | null,
+  exposureSuit?: string | null,
+  suitThickness?: number | null,
+  visibility?: number | null,
+  visibilityUnit?: {
+    unitKey?: string | null
+  } | null,
+  surfaceCondition?: string | null,
+  current?: string | null,
+  entryType?: string | null,
+  equipments?: string | null,
+  buddy?: string | null,
+  diveSettings?: {
+    name?: string | null,
+    model?: number | null,
+    gfLow?: number | null,
+    gfHigh?: number | null,
+    waterType?: number | null,
+    waterDensity?: number | null,
+    ccrLowSetpointSwitchMode?: number | null,
+    ccrLowSetpoint?: number | null,
+    ccrLowSetpointDepth?: number | null,
+    ccrHighSetpointSwitchMode?: number | null,
+    ccrHighSetpoint?: number | null,
+    ccrHighSetpointDepth?: number | null
+  } | null,
+  diveGases?: {
+    heliumContent?: number | null,
+    oxygenContent?: number | null,
+    status?: number | null,
+    gasIndex?: number | null,
+    volume?: number | null,
+    volumeUnit?: {
+      unitKey?: string | null
+    } | null,
+    tankType?: string | null,
+    tankStartingPressure?: number | null,
+    tankStartingPressureUnit?: {
+      unitKey?: string | null
+    } | null,
+    tankEndingPressure?: number | null,
+    tankEndingPressureUnit?: {
+      unitKey?: string | null
+    } | null,
+    tankSize?: number | null,
+    tankSizeUnit?: {
+      unitKey?: string | null
+    } | null,
+    sacRate?: number | null,
+    gasMode?: number | null
+  }[] | null,
+  totalSurfaceTime?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splitSummaries full type">
+
+```text
+{
+  startTimeLocal?: string | null,
+  startTimeGMT?: string | null,
+  startLatitude?: number | null,
+  startLongitude?: number | null,
+  distance?: number | null,
+  duration?: number | null,
+  movingDuration?: number | null,
+  elapsedDuration?: number | null,
+  elevationGain?: number | null,
+  elevationLoss?: number | null,
+  maxElevation?: number | null,
+  minElevation?: number | null,
+  avgElevation?: number | null,
+  averageSpeed?: number | null,
+  averageMovingSpeed?: number | null,
+  maxSpeed?: number | null,
+  calories?: number | null,
+  bmrCalories?: number | null,
+  averageHR?: number | null,
+  maxHR?: number | null,
+  minHR?: number | null,
+  averageRunCadence?: number | null,
+  maxRunCadence?: number | null,
+  maxLapAvgRunCadence?: number | null,
+  averageBikeCadence?: number | null,
+  maxBikeCadence?: number | null,
+  averageSwimCadence?: number | null,
+  maxSwimCadence?: number | null,
+  averageTemperature?: number | null,
+  maxTemperature?: number | null,
+  minTemperature?: number | null,
+  averagePower?: number | null,
+  maxPower?: number | null,
+  maxPowerTwentyMinutes?: number | null,
+  minPower?: number | null,
+  normalizedPower?: number | null,
+  functionalThresholdPower?: number | null,
+  totalWork?: number | null,
+  leftBalance?: number | null,
+  rightBalance?: number | null,
+  leftTorqueEffectiveness?: number | null,
+  rightTorqueEffectiveness?: number | null,
+  leftPedalSmoothness?: number | null,
+  rightPedalSmoothness?: number | null,
+  groundContactTime?: number | null,
+  groundContactBalanceLeft?: number | null,
+  strideLength?: number | null,
+  verticalOscillation?: number | null,
+  trainingEffect?: number | null,
+  anaerobicTrainingEffect?: number | null,
+  aerobicTrainingEffectMessage?: string | null,
+  anaerobicTrainingEffectMessage?: string | null,
+  trainingStressScore?: number | null,
+  intensityFactor?: number | null,
+  poolLength?: number | null,
+  numberOfActiveLengths?: number | null,
+  unitOfPoolLength?: {
+    unitKey?: string | null
+  } | null,
+  totalNumberOfStrokes?: number | null,
+  averageStrokes?: number | null,
+  minimumStrokes?: number | null,
+  averageSWOLF?: number | null,
+  minSWOLF?: number | null,
+  strokeDistance?: number | null,
+  standingCount?: number | null,
+  seatedTime?: number | null,
+  standingTime?: number | null,
+  maxSeatedPower?: number | null,
+  maxStandingPower?: number | null,
+  averageSeatedPower?: number | null,
+  averageStandingPower?: number | null,
+  maxSeatedCadence?: number | null,
+  maxStandingCadence?: number | null,
+  averageSeatedCadence?: number | null,
+  averageStandingCadence?: number | null,
+  leftPowerPhaseStart?: number | null,
+  leftPowerPhaseEnd?: number | null,
+  leftPowerPhaseArcLength?: number | null,
+  leftPowerPhaseArcCenter?: number | null,
+  leftPowerPhasePeakStart?: number | null,
+  leftPowerPhasePeakEnd?: number | null,
+  leftPowerPhasePeakArcLength?: number | null,
+  leftPowerPhasePeakArcCenter?: number | null,
+  leftPlatformCenterOffset?: number | null,
+  rightPowerPhaseStart?: number | null,
+  rightPowerPhaseEnd?: number | null,
+  rightPowerPhaseArcLength?: number | null,
+  rightPowerPhaseArcCenter?: number | null,
+  rightPowerPhasePeakStart?: number | null,
+  rightPowerPhasePeakEnd?: number | null,
+  rightPowerPhasePeakArcLength?: number | null,
+  rightPowerPhasePeakArcCenter?: number | null,
+  rightPlatformCenterOffset?: number | null,
+  lactateThresholdHeartRate?: number | null,
+  averageGforce?: number | null,
+  maxGforce?: number | null,
+  verticalRatio?: number | null,
+  lactateThresholdSpeed?: number | null,
+  directFunctionalThresholdPower?: number | null,
+  distancePerStroke?: number | null,
+  strokeCadence?: number | null,
+  averageStrokeDistance?: number | null,
+  averageStrokeCadence?: number | null,
+  maxStrokeCadence?: number | null,
+  riderPosition?: number | null,
+  startTimeGMTDoubleValue?: number | null,
+  totalExerciseReps?: number | null,
+  totalReps?: number | null,
+  totalSets?: number | null,
+  activeSets?: number | null,
+  maxLapRepCount?: number | null,
+  maxDepth?: number | null,
+  averageDepth?: number | null,
+  surfaceInterval?: number | null,
+  startCns?: number | null,
+  endCns?: number | null,
+  startN2?: number | null,
+  endN2?: number | null,
+  bottomTime?: number | null,
+  maxBottomTime?: number | null,
+  diveAlert?: string | null,
+  endLatitude?: number | null,
+  endLongitude?: number | null,
+  isDecoDive?: boolean | null,
+  floorsClimbed?: number | null,
+  floorsDescended?: number | null,
+  avgVerticalSpeed?: number | null,
+  maxVerticalSpeed?: number | null,
+  perceivedWorkoutEffort?: number | null,
+  flow?: number | null,
+  grit?: number | null,
+  jumpCount?: number | null,
+  caloriesEstimated?: number | null,
+  caloriesConsumed?: number | null,
+  waterEstimated?: number | null,
+  waterConsumed?: number | null,
+  minRespirationRate?: number | null,
+  maxRespirationRate?: number | null,
+  avgRespirationRate?: number | null,
+  trainingEffectLabel?: string | null,
+  activityTrainingLoad?: number | null,
+  avgFlow?: number | null,
+  avgGrit?: number | null,
+  minActivityLapDuration?: number | null,
+  startStress?: number | null,
+  endStress?: number | null,
+  differenceStress?: number | null,
+  directWorkoutFeel?: number | null,
+  directWorkoutRpe?: number | null,
+  directWorkoutComplianceScore?: number | null,
+  targetDuration?: number | null,
+  targetDistance?: number | null,
+  targetAverageSpeed?: number | null,
+  moderateIntensityMinutes?: number | null,
+  vigorousIntensityMinutes?: number | null,
+  steps?: number | null,
+  avgStress?: number | null,
+  maxStress?: number | null,
+  recoveryHeartRate?: number | null,
+  beginPotentialStamina?: number | null,
+  endPotentialStamina?: number | null,
+  minAvailableStamina?: number | null,
+  gainSolarActivityTime?: number | null,
+  avgSolarChargePercent?: number | null,
+  avgEbikeAssistLevelPercent?: number | null,
+  avgGradeAdjustedSpeed?: number | null,
+  avgWheelchairCadence?: number | null,
+  maxWheelchairCadence?: number | null,
+  avgJumpRopeCadence?: number | null,
+  maxJumpRopeCadence?: number | null,
+  avgElapsedDurationVerticalSpeed?: number | null,
+  surfaceTypeUnpavedPercentage?: number | null,
+  differenceBodyBattery?: number | null,
+  beginPackWeight?: number | null,
+  impactLoad?: number | null,
+  stepSpeedLoss?: number | null,
+  stepSpeedLossPercent?: number | null,
+  diveCount?: number | null,
+  longestPoolApneaInterval?: number | null,
+  avgForce?: number | null,
+  maxForce?: number | null,
+  normalizedForce?: number | null,
+  poolApneaBreathHoldDuration?: number | null,
+  avgSpo2?: number | null,
+  minSpo2?: number | null,
+  maxSpo2?: number | null,
+  carbonOffset?: number | null,
+  packWeightCalories?: number | null,
+  messageIndex?: number | null,
+  splitType?: string | null,
+  noOfSplits?: number | null,
+  averagePowerTarget?: number | null,
+  numFalls?: number | null,
+  numClimbSends?: number | null,
+  numClimbsAttempted?: number | null,
+  numClimbsCompleted?: number | null,
+  maxElevationGain?: number | null,
+  averageElevationGain?: number | null,
+  maxDistance?: number | null,
+  maxDistanceWithPrecision?: number | null,
+  maxGradeValue?: {
+    valueKey?: string | null,
+    scale?: string | null
+  } | null,
+  mode?: string | null,
+  gamesWon?: number | null,
+  swimStraightnessScore?: number | null,
+  swimStraightnessExtraDistance?: number | null,
+  weightedMeanBestFiveMaxSpeedOverTenSeconds?: number | null,
+  maxPisteDifficulty?: string | null,
+  avgReactionTime?: number | null,
+  minReactionTime?: number | null,
+  avgStepFrequency?: number | null,
+  maxStepFrequency?: number | null,
+  gctAirTimeRatio?: number | null,
+  maxAcceleration?: number | null,
+  avgMaxAcceleration?: number | null,
+  avgMaxSpeed?: number | null,
+  minStanceTime?: number | null,
+  avgStanceTime?: number | null,
+  avgStanceTimePercent?: number | null,
+  avgStepLength?: number | null,
+  maxStepLength?: number | null,
+  avgDistanceToMaxSpeed?: number | null,
+  avgPackWeight?: number | null,
+  maxPackWeight?: number | null,
+  maxDuration?: number | null,
+  decoDive?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="videoGameInfo full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceDisplayUnitsDTO full type">
+
+```text
+{
+  distanceDisplayMeasure?: string | null,
+  elevationDisplayMeasure?: string | null,
+  speedDisplayMeasure?: string | null,
+  verticalSpeedDisplayMeasure?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkouts
+
+`activities.listWorkouts`
+
+Retrieves workouts performed during an activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.activities.listWorkouts({ activityId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `number` | Yes | The ID of the activity for which to retrieve workouts |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  index?: number | null,
+  workoutName?: string | null,
+  timeCreated?: string | null,
+  sport?: string | null,
+  manufacturer?: string | null,
+  multisportSet?: number | null,
+  steps?: {
+    stepIndex?: number | null,
+    name?: string | null,
+    intensity?: string | null,
+    durationType?: string | null,
+    durationValue?: number | null,
+    targetType?: string | null,
+    targetValue?: number | null,
+    targetValueLow?: number | null,
+    targetValueHigh?: number | null,
+    notes?: string | null,
+    equipmentType?: string | null,
+    exerciseCategory?: string | null,
+    exerciseName?: string | null,
+    exerciseWeightValue?: number | null,
+    weightDisplayUnit?: string | null
+  }[] | null,
+  workoutPhrase?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`activities.search`
+
+Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (up to 99 a page by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.activities.search({ start: 0, limit: 20, startDate: '2026-08-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | Zero-based offset of the first activity to return. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of activities to return. Defaults to 99. |
+| `favorite` | `number` | No | Filter by favorite status: 1 returns favorites, 0 returns non-favorites, and -1 applies no favorite filter. Defaults to -1. |
+| `sortOrder` | `string` | No | Sort direction: asc for ascending or desc for descending, case-insensitive. Defaults to desc. |
+| `excludeChildren` | `boolean` | No | Whether to exclude child activities that have a parent activity, such as individual legs of a multisport activity. Defaults to true. |
+| `sortBy` | `string` | No | Activity field to sort by, such as name, distance, or duration. Defaults to startLocal, the activity's local start date and time. |
+| `search` | `string` | No | Text to search for in activity names and descriptions. |
+| `activityType` | `string` | No | Parent activity type key to include, such as running or cycling. Must identify a parent type, not a subtype. |
+| `activitySubType` | `string` | No | Activity subtype key to include. Must identify a child type and, if activityType is also provided, belong to that parent type. For example, use activitySubType=trail_running with activityType=running, or activitySubType=road_cycling with activityType=cycling. |
+| `eventType` | `string` | No | Event classification key to include, such as race, training, recreation, fitness, specialEvent, or uncategorized. |
+| `minDistance` | `number` | No | Inclusive minimum activity distance, in meters. |
+| `maxDistance` | `number` | No | Inclusive maximum activity distance, in meters. |
+| `minDuration` | `number` | No | Inclusive minimum activity timer duration, in seconds. |
+| `maxDuration` | `number` | No | Inclusive maximum activity timer duration, in seconds. |
+| `minElevation` | `number` | No | Inclusive minimum total elevation gain for the activity, in meters. |
+| `maxElevation` | `number` | No | Inclusive maximum total elevation gain for the activity, in meters. |
+| `startDate` | `string` | No | Inclusive earliest activity start date, based on the activity's local start time, in YYYY-MM-DD format. |
+| `endDate` | `string` | No | Inclusive latest activity start date, based on the activity's local start time, in YYYY-MM-DD format. |
+| `upperLatitude` | `number` | No | Northern latitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter. |
+| `rightLongitude` | `number` | No | Eastern longitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter. |
+| `lowerLatitude` | `number` | No | Southern latitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter. |
+| `leftLongitude` | `number` | No | Western longitude boundary of the bounding box for activity start locations, in decimal degrees. Provide all four latitude and longitude boundaries to apply this filter. |
+| `lowerMaxDepth` | `number` | No | Inclusive lower bound on the dive activity's maximum depth, in centimeters. |
+| `upperMaxDepth` | `number` | No | Inclusive upper bound on the dive activity's maximum depth, in centimeters. |
+| `decoDive` | `boolean` | No | Filter by decompression dive status: true returns decompression dives and false returns activities marked as non-decompression dives. Omit to apply no decompression dive filter. |
+| `minElapsedDuration` | `number` | No | Inclusive minimum total elapsed activity duration, including paused time, in seconds. |
+| `maxElapsedDuration` | `number` | No | Inclusive maximum total elapsed activity duration, including paused time, in seconds. |
+| `minBottomTime` | `number` | No | Inclusive minimum dive bottom time, in seconds. |
+| `maxBottomTime` | `number` | No | Inclusive maximum dive bottom time, in seconds. |
+| `minAvgPower` | `number` | No | Inclusive minimum average activity power, in watts. |
+| `excludedActivitySubType` | `string[]` | No | Activity subtype keys to exclude. Repeat this query parameter to exclude multiple subtypes. |
+| `requiredField` | `string[]` | No | Activity fields that must have a non-null value for an activity to be included. Repeat this query parameter to require multiple fields; all specified fields must be present. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activityId?: number | null,
+  activityName?: string | null,
+  description?: string | null,
+  startTimeLocal?: string | null,
+  startTimeGMT?: string | null,
+  activityType?: {
+    typeId?: number | null,
+    typeKey?: string | null,
+    parentTypeId?: number | null
+  } | null,
+  eventType?: {
+    typeId?: number | null,
+    typeKey?: string | null
+  } | null,
+  comments?: {
+    conversationCommentUuid?: string | null,
+    conversationCommentPk?: number | null,
+    conversationUuid?: string | null,
+    activityCommentPk?: number | null,
+    authorSocProfilePk?: number | null,
+    authorDisplayName?: string | null,
+    authorFullName?: string | null,
+    authorUserProfilePk?: number | null,
+    authorImageUrl?: string | null,
+    body?: string | null,
+    activityId?: number | null,
+    activityCommentLikeCount?: number | null,
+    requestorCanEdit?: boolean | null,
+    requestorCanDelete?: boolean | null,
+    authorPro?: boolean | null,
+    createDate?: string | null,
+    lastUpdatedDate?: string | null,
+    activityCommentLikedByUser?: boolean | null,
+    activityCommentLikeDisplayNames?: string[] | null,
+    activityCommentLikeFullNames?: string[] | null,
+    groupPk?: number | null,
+    activityCommentLikeAuthors?: {
+      userProfilePk?: number | null,
+      displayname?: string | null,
+      fullname?: string | null,
+      profileImageUrlLarge?: string | null,
+      profileImageUrlMedium?: string | null,
+      profileImageUrlSmall?: string | null
+    }[] | null
+  }[] | null,
+  isFavorite?: boolean | null,
+  isPR?: boolean | null,
+  isAutoCalcCalories?: boolean | null,
+  isParent?: boolean | null,
+  parentId?: number | null,
+  distance?: number | null,
+  duration?: number | null,
+  elapsedDuration?: number | null,
+  movingDuration?: number | null,
+  elevationGain?: number | null,
+  elevationLoss?: number | null,
+  averageSpeed?: number | null,
+  maxSpeed?: number | null,
+  startLatitude?: number | null,
+  startLongitude?: number | null,
+  hasPolyline?: boolean | null,
+  hasImages?: boolean | null,
+  ownerId?: number | null,
+  ownerDisplayName?: string | null,
+  ownerFullName?: string | null,
+  ownerProfileImageUrlSmall?: string | null,
+  ownerProfileImageUrlMedium?: string | null,
+  ownerProfileImageUrlLarge?: string | null,
+  calories?: number | null,
+  bmrCalories?: number | null,
+  averageHR?: number | null,
+  maxHR?: number | null,
+  averageRunningCadenceInStepsPerMinute?: number | null,
+  maxRunningCadenceInStepsPerMinute?: number | null,
+  maxLapAvgRunCadence?: number | null,
+  averageBikingCadenceInRevPerMinute?: number | null,
+  maxBikingCadenceInRevPerMinute?: number | null,
+  averageSwimCadenceInStrokesPerMinute?: number | null,
+  maxSwimCadenceInStrokesPerMinute?: number | null,
+  averageSwolf?: number | null,
+  activeLengths?: number | null,
+  steps?: number | null,
+  numberOfActivityLikes?: number | null,
+  numberOfActivityComments?: number | null,
+  likedByUser?: boolean | null,
+  commentedByUser?: boolean | null,
+  activityLikeDisplayNames?: string[] | null,
+  activityLikeFullNames?: string[] | null,
+  activityLikeProfileImageUrls?: string[] | null,
+  requestorRelationship?: string | null,
+  privacy?: {
+    typeId?: number | null,
+    typeKey?: string | null
+  } | null,
+  poolLength?: number | null,
+  unitOfPoolLength?: {
+    unitKey?: string | null
+  } | null,
+  hasVideo?: boolean | null,
+  videoUrl?: string | null,
+  beginTimestamp?: number | null,
+  sportTypeId?: number | null,
+  avgPower?: number | null,
+  maxPower?: number | null,
+  aerobicTrainingEffect?: number | null,
+  anaerobicTrainingEffect?: number | null,
+  strokes?: number | null,
+  normPower?: number | null,
+  leftBalance?: number | null,
+  rightBalance?: number | null,
+  avgLeftBalance?: number | null,
+  max20MinPower?: number | null,
+  avgVerticalOscillation?: number | null,
+  avgGroundContactTime?: number | null,
+  avgStrideLength?: number | null,
+  avgFractionalCadence?: number | null,
+  maxFractionalCadence?: number | null,
+  trainingStressScore?: number | null,
+  intensityFactor?: number | null,
+  vO2MaxValue?: number | null,
+  avgVerticalRatio?: number | null,
+  avgGroundContactBalance?: number | null,
+  lactateThresholdBpm?: number | null,
+  getlactateThresholdSpeed?: number | null,
+  maxFtp?: number | null,
+  avgStrokeDistance?: number | null,
+  avgStrokeCadence?: number | null,
+  maxStrokeCadence?: number | null,
+  avgStrokes?: number | null,
+  minStrokes?: number | null,
+  minTemperature?: number | null,
+  maxTemperature?: number | null,
+  minElevation?: number | null,
+  maxElevation?: number | null,
+  avgElevation?: number | null,
+  avgDoubleCadence?: number | null,
+  maxDoubleCadence?: number | null,
+  isElevationCorrected?: boolean | null,
+  summarizedExerciseSets?: {
+    category?: string | null,
+    subCategory?: string | null,
+    reps?: number | null,
+    volume?: number | null,
+    duration?: number | null,
+    sets?: number | null,
+    maxWeight?: number | null,
+    peakPower?: number | null,
+    concentricMeanVelocity?: number | null
+  }[] | null,
+  maxDepth?: number | null,
+  avgDepth?: number | null,
+  surfaceInterval?: number | null,
+  startN2?: number | null,
+  endN2?: number | null,
+  startCns?: number | null,
+  endCns?: number | null,
+  isDecoDive?: boolean | null,
+  summarizedDiveInfo?: {
+    weight?: number | null,
+    weightUnit?: {
+      unitKey?: string | null
+    } | null,
+    visibility?: number | null,
+    visibilityUnit?: {
+      unitKey?: string | null
+    } | null,
+    surfaceCondition?: string | null,
+    current?: string | null,
+    waterType?: number | null,
+    waterDensity?: number | null,
+    summarizedDiveGases?: {
+      heliumContent?: number | null,
+      oxygenContent?: number | null,
+      gasIndex?: number | null,
+      gasMode?: number | null
+    }[] | null,
+    totalSurfaceTime?: number | null
+  } | null,
+  diveCount?: number | null,
+  activityLikeAuthors?: {
+    userProfilePk?: number | null,
+    displayname?: string | null,
+    fullname?: string | null,
+    profileImageUrlLarge?: string | null,
+    profileImageUrlMedium?: string | null,
+    profileImageUrlSmall?: string | null
+  }[] | null,
+  avgVerticalSpeed?: number | null,
+  maxVerticalSpeed?: number | null,
+  floorsClimbed?: number | null,
+  floorsDescended?: number | null,
+  manufacturer?: string | null,
+  diveNumber?: number | null,
+  locationName?: string | null,
+  bottomTime?: number | null,
+  lapCount?: number | null,
+  endLatitude?: number | null,
+  endLongitude?: number | null,
+  flow?: number | null,
+  grit?: number | null,
+  jumpCount?: number | null,
+  caloriesEstimated?: number | null,
+  caloriesConsumed?: number | null,
+  waterEstimated?: number | null,
+  waterConsumed?: number | null,
+  maxAvgPower_1?: number | null,
+  maxAvgPower_2?: number | null,
+  maxAvgPower_5?: number | null,
+  maxAvgPower_10?: number | null,
+  maxAvgPower_20?: number | null,
+  maxAvgPower_30?: number | null,
+  maxAvgPower_60?: number | null,
+  maxAvgPower_120?: number | null,
+  maxAvgPower_300?: number | null,
+  maxAvgPower_600?: number | null,
+  maxAvgPower_1200?: number | null,
+  maxAvgPower_1800?: number | null,
+  maxAvgPower_3600?: number | null,
+  maxAvgPower_7200?: number | null,
+  maxAvgPower_18000?: number | null,
+  excludeFromPowerCurveReports?: boolean | null,
+  totalSets?: number | null,
+  activeSets?: number | null,
+  totalReps?: number | null,
+  minRespirationRate?: number | null,
+  maxRespirationRate?: number | null,
+  avgRespirationRate?: number | null,
+  trainingEffectLabel?: string | null,
+  activityTrainingLoad?: number | null,
+  avgFlow?: number | null,
+  avgGrit?: number | null,
+  minActivityLapDuration?: number | null,
+  avgStress?: number | null,
+  startStress?: number | null,
+  endStress?: number | null,
+  differenceStress?: number | null,
+  maxStress?: number | null,
+  aerobicTrainingEffectMessage?: string | null,
+  anaerobicTrainingEffectMessage?: string | null,
+  splitSummaries?: {
+    noOfSplits?: number | null,
+    maxGradeValue?: {
+      valueKey?: string | null,
+      scale?: string | null
+    } | null,
+    totalAscent?: number | null,
+    duration?: number | null,
+    splitType?: string | null,
+    numClimbSends?: number | null,
+    maxElevationGain?: number | null,
+    averageElevationGain?: number | null,
+    maxDistance?: number | null,
+    maxDistanceWithPrecision?: number | null,
+    distance?: number | null,
+    averageSpeed?: number | null,
+    maxSpeed?: number | null,
+    mode?: string | null,
+    numFalls?: number | null,
+    avgStress?: number | null,
+    avgStressWin?: number | null,
+    avgStressLoss?: number | null,
+    avgStressDraw?: number | null,
+    gamesWon?: number | null,
+    gamesNotWon?: number | null,
+    gamesAverageWon?: number | null,
+    elevationLoss?: number | null,
+    maxPackWeight?: number | null,
+    avgPackWeight?: number | null,
+    maxDuration?: number | null,
+    avgReactionTime?: number | null,
+    minReactionTime?: number | null,
+    avgDistanceToMaxSpeed?: number | null,
+    avgStepFrequency?: number | null,
+    maxStepFrequency?: number | null,
+    avgStepLength?: number | null,
+    verticalRatio?: number | null,
+    verticalOscillation?: number | null,
+    avgGroundContactBalanceLeft?: number | null,
+    avgGroundContactTime?: number | null,
+    avgStanceTimePercent?: number | null
+  }[] | null,
+  isManualActivity?: boolean | null,
+  moderateIntensityMinutes?: number | null,
+  vigorousIntensityMinutes?: number | null,
+  maxBottomTime?: number | null,
+  hasSeedFirstbeatProfile?: boolean | null,
+  avgGradeAdjustedSpeed?: number | null,
+  avgWheelchairCadence?: number | null,
+  maxWheelchairCadence?: number | null,
+  avgJumpRopeCadence?: number | null,
+  maxJumpRopeCadence?: number | null,
+  gameName?: string | null,
+  differenceBodyBattery?: number | null,
+  gameType?: string | null,
+  beginPackWeight?: number | null,
+  fastestSplit_1000?: number | null,
+  fastestSplit_1609?: number | null,
+  fastestSplit_5000?: number | null,
+  fastestSplit_10000?: number | null,
+  fastestSplit_21098?: number | null,
+  fastestSplit_42195?: number | null,
+  fastestSplit_40000?: number | null,
+  fastestSplit_100?: number | null,
+  fastestSplit_400?: number | null,
+  fastestSplit_750?: number | null,
+  fastestSplit_1500?: number | null,
+  fastestSplit_91?: number | null,
+  fastestSplit_457?: number | null,
+  fastestSplit_914?: number | null,
+  fastestSplit_1508?: number | null,
+  impactLoad?: number | null,
+  avgStepSpeedLoss?: number | null,
+  avgStepSpeedLossPercent?: number | null,
+  hrTimeInZone_1?: number | null,
+  hrTimeInZone_2?: number | null,
+  hrTimeInZone_3?: number | null,
+  hrTimeInZone_4?: number | null,
+  hrTimeInZone_5?: number | null,
+  powerTimeInZone_1?: number | null,
+  powerTimeInZone_2?: number | null,
+  powerTimeInZone_3?: number | null,
+  powerTimeInZone_4?: number | null,
+  powerTimeInZone_5?: number | null,
+  powerTimeInZone_6?: number | null,
+  powerTimeInZone_7?: number | null,
+  longestPoolApneaInterval?: number | null,
+  avgForce?: number | null,
+  maxForce?: number | null,
+  normalizedForce?: number | null,
+  poolApneaBreathHoldDuration?: number | null,
+  deviceDisplayUnitsDTO?: {
+    distanceDisplayMeasure?: string | null,
+    elevationDisplayMeasure?: string | null,
+    speedDisplayMeasure?: string | null,
+    verticalSpeedDisplayMeasure?: string | null
+  } | null,
+  endTimeGMT?: string | null,
+  qualifyingDive?: boolean | null,
+  multiDayActivityUUIDs?: string[] | null,
+  activityUUID?: string | null,
+  carbonOffset?: number | null,
+  packWeightCalories?: number | null,
+  standingTime?: number | null,
+  seatedTime?: number | null,
+  maxStandingPower?: number | null,
+  maxSeatedPower?: number | null,
+  avgStandingPower?: number | null,
+  avgSeatedPower?: number | null,
+  parent?: boolean | null,
+  decoDive?: boolean | null,
+  elevationCorrected?: boolean | null,
+  pr?: boolean | null,
+  manualActivity?: boolean | null,
+  favorite?: boolean | null,
+  autoCalcCalories?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

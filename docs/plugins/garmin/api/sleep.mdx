@@ -1,0 +1,332 @@
+---
+title: "Garmin API: Sleep"
+sidebarTitle: "Sleep"
+description: "Garmin API reference for Sleep: 2 `garmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDaily
+
+`sleep.getDaily`
+
+Retrieves daily sleep data for a calendar date.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.sleep.getDaily({ date: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `userProfilePK` | `number \| null` | No | — |
+| `calendarDate` | `string \| null` | No | Calendar date the sleep is associated with, in yyyy-MM-dd format. |
+| `sleepTimeSeconds` | `number \| null` | No | Total measured sleep time in seconds, excluding naps. |
+| `napTimeSeconds` | `number \| null` | No | Sum, in seconds, of all naps recorded for this calendar date. |
+| `sleepWindowConfirmed` | `boolean \| null` | No | Whether the sleep window has been confirmed. |
+| `sleepWindowConfirmationType` | `string \| null` | No | Type of the sleep window was confirmed. One of: unconfirmed, device_confirmed, manually_confirmed, auto_confirmed, auto_confirmed_final, off_wrist, enhanced_confirmed, enhanced_confirmed_final. |
+| `sleepStartTimestampGMT` | `string \| null` | No | Start of the confirmed/final sleep window, in UTC, in ms. |
+| `sleepEndTimestampGMT` | `string \| null` | No | End of the confirmed/final sleep window, in UTC, in ms. |
+| `sleepStartTimestampLocal` | `string \| null` | No | Start of the confirmed/final sleep window, in user's local timezone offset, in ms. |
+| `sleepEndTimestampLocal` | `string \| null` | No | End of the confirmed/final sleep window, in user's local timezone offset, in ms. |
+| `autoSleepStartTimestampGMT` | `string \| null` | No | Start of the auto-detected sleep window. |
+| `autoSleepEndTimestampGMT` | `string \| null` | No | End of the auto-detected sleep window. |
+| `sleepQualityTypePK` | `string \| null` | No | Sleep quality classification key (poor, average, good, excellent). |
+| `sleepResultTypePK` | `string \| null` | No | Sleep result classification key: 'bad', 'ok', or 'great'. |
+| `unmeasurableSleepSeconds` | `number \| null` | No | Duration in seconds of sleep that could not be classified into deep, light, REM, or awake levels. |
+| `deepSleepSeconds` | `number \| null` | No | Duration in seconds spent in deep sleep. |
+| `lightSleepSeconds` | `number \| null` | No | Duration in seconds spent in light sleep. |
+| `remSleepSeconds` | `number \| null` | No | Duration in seconds spent in REM sleep. |
+| `awakeSleepSeconds` | `number \| null` | No | Duration in seconds spent awake during the sleep window. |
+| `deviceRemCapable` | `boolean \| null` | No | Whether the device used to capture this sleep is capable of detecting REM sleep. |
+| `sleepFromDevice` | `boolean \| null` | No | Whether the sleep window/levels were computed by the device's sleep algorithm. |
+| `averageSpO2Value` | `number \| null` | No | — |
+| `lowestSpO2Value` | `number \| null` | No | — |
+| `highestSpO2Value` | `number \| null` | No | — |
+| `numberOfEventsBelowThreshold` | `number \| null` | No | Number of SpO2 readings that fell below the configured alert threshold (spo2Threshold) during sleep. |
+| `averageSpO2HRSleep` | `number \| null` | No | — |
+| `spo2Threshold` | `number \| null` | No | SpO2 percentage alert threshold configured on the device. |
+| `averageRespirationValue` | `number \| null` | No | — |
+| `lowestRespirationValue` | `number \| null` | No | — |
+| `highestRespirationValue` | `number \| null` | No | — |
+| `awakeCount` | `number \| null` | No | Number of times the user woke up during the sleep window. |
+| `avgSleepStress` | `number \| null` | No | — |
+| `ageGroup` | `string \| null` | No | Age group of the user. |
+| `avgHeartRate` | `number \| null` | No | — |
+| `sleepScoreFeedback` | `string \| null` | No | Feedback categorization of the sleep score. |
+| `sleepScoreInsight` | `string \| null` | No | Insight categorization associated with the sleep score. |
+| `sleepScorePersonalizedInsight` | `string \| null` | No | Personalized insight associated with the sleep score. |
+| `sleepScores` | `object \| null` | No | — |
+| `userNote` | `string \| null` | No | Free-form note entered by the user for this sleep. |
+| `kidSleepNote` | `string \| null` | No | Free-form note entered by a parent/guardian for a child's sleep. |
+| `sleepVersion` | `number \| null` | No | — |
+| `sleepNeed` | `object \| null` | No | Sleep need information for the current night. |
+| `nextSleepNeed` | `object \| null` | No | Sleep need information for the upcoming night. |
+| `dailyNapDTOS` | `object[] \| null` | No | List of naps recorded on this calendar date. |
+| `breathingDisruptionSeverity` | `string \| null` | No | Severity of breathing disruptions detected during sleep: NONE, LOW, MEDIUM, HIGH, or UNMEASURABLE. |
+| `sleepAlignment` | `object \| null` | No | Sleep alignment (optimal sleep window) information for this sleep. |
+
+<AccordionGroup>
+<Accordion title="sleepScores full type">
+
+```text
+Record<string, {
+  value?: number | null,
+  qualifierKey?: string | null,
+  optimalStart?: number | null,
+  optimalEnd?: number | null,
+  idealStartInSeconds?: number | null,
+  idealEndInSeconds?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="sleepNeed full type">
+
+```text
+{
+  userProfilePk?: number | null,
+  calendarDate?: string | null,
+  deviceId?: number | null,
+  timestampGmt?: string | null,
+  baseline?: number | null,
+  actual?: number | null,
+  feedback?: string | null,
+  trainingFeedback?: string | null,
+  sleepHistoryAdjustment?: string | null,
+  hrvAdjustment?: string | null,
+  napAdjustment?: string | null,
+  displayedForTheDay?: boolean | null,
+  recommendedBedtimeStartMins?: number | null,
+  recommendedBedtimeEndMins?: number | null,
+  preferredActivityTracker?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nextSleepNeed full type">
+
+```text
+{
+  userProfilePk?: number | null,
+  calendarDate?: string | null,
+  deviceId?: number | null,
+  timestampGmt?: string | null,
+  baseline?: number | null,
+  actual?: number | null,
+  feedback?: string | null,
+  trainingFeedback?: string | null,
+  sleepHistoryAdjustment?: string | null,
+  hrvAdjustment?: string | null,
+  napAdjustment?: string | null,
+  displayedForTheDay?: boolean | null,
+  recommendedBedtimeStartMins?: number | null,
+  recommendedBedtimeEndMins?: number | null,
+  preferredActivityTracker?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyNapDTOS full type">
+
+```text
+{
+  userProfilePK?: number | null,
+  deviceId?: number | null,
+  calendarDate?: string | null,
+  napTimeSec?: number | null,
+  napStartTimestampGMT?: string | null,
+  napEndTimestampGMT?: string | null,
+  napFeedback?: string | null,
+  napSource?: number | null,
+  napStartTimeOffset?: number | null,
+  napEndTimeOffset?: number | null,
+  createTimestampGMT?: string | null,
+  updateTimestampGMT?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sleepAlignment full type">
+
+```text
+{
+  userId?: number | null,
+  calendarDate?: string | null,
+  deviceId?: number | null,
+  isPreferredActivityTracker?: boolean | null,
+  sleepNeedBaselineMins?: number | null,
+  optimalSleepWindowStartMins?: number | null,
+  optimalSleepWindowEndMins?: number | null,
+  status?: string | null,
+  optimalSleepWindowMidpointMins?: number | null,
+  lastSleepMidpointMins?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDailySummaries
+
+`sleep.listDailySummaries`
+
+Retrieves daily sleep summaries data for a date range, up to a maximum of 31 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.sleep.listDailySummaries({ startDate: '2026-08-20', endDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  userProfilePK?: number | null,
+  calendarDate?: string | null,
+  sleepTimeSeconds?: number | null,
+  napTimeSeconds?: number | null,
+  sleepWindowConfirmed?: boolean | null,
+  sleepWindowConfirmationType?: string | null,
+  sleepStartTimestampGMT?: string | null,
+  sleepEndTimestampGMT?: string | null,
+  sleepStartTimestampLocal?: string | null,
+  sleepEndTimestampLocal?: string | null,
+  autoSleepStartTimestampGMT?: string | null,
+  autoSleepEndTimestampGMT?: string | null,
+  sleepQualityTypePK?: string | null,
+  sleepResultTypePK?: string | null,
+  unmeasurableSleepSeconds?: number | null,
+  deepSleepSeconds?: number | null,
+  lightSleepSeconds?: number | null,
+  remSleepSeconds?: number | null,
+  awakeSleepSeconds?: number | null,
+  deviceRemCapable?: boolean | null,
+  sleepFromDevice?: boolean | null,
+  averageSpO2Value?: number | null,
+  lowestSpO2Value?: number | null,
+  highestSpO2Value?: number | null,
+  numberOfEventsBelowThreshold?: number | null,
+  averageSpO2HRSleep?: number | null,
+  spo2Threshold?: number | null,
+  averageRespirationValue?: number | null,
+  lowestRespirationValue?: number | null,
+  highestRespirationValue?: number | null,
+  awakeCount?: number | null,
+  avgSleepStress?: number | null,
+  ageGroup?: string | null,
+  avgHeartRate?: number | null,
+  sleepScoreFeedback?: string | null,
+  sleepScoreInsight?: string | null,
+  sleepScorePersonalizedInsight?: string | null,
+  sleepScores?: Record<string, {
+    value?: number | null,
+    qualifierKey?: string | null,
+    optimalStart?: number | null,
+    optimalEnd?: number | null,
+    idealStartInSeconds?: number | null,
+    idealEndInSeconds?: number | null
+  }> | null,
+  userNote?: string | null,
+  kidSleepNote?: string | null,
+  sleepVersion?: number | null,
+  sleepNeed?: {
+    userProfilePk?: number | null,
+    calendarDate?: string | null,
+    deviceId?: number | null,
+    timestampGmt?: string | null,
+    baseline?: number | null,
+    actual?: number | null,
+    feedback?: string | null,
+    trainingFeedback?: string | null,
+    sleepHistoryAdjustment?: string | null,
+    hrvAdjustment?: string | null,
+    napAdjustment?: string | null,
+    displayedForTheDay?: boolean | null,
+    recommendedBedtimeStartMins?: number | null,
+    recommendedBedtimeEndMins?: number | null,
+    preferredActivityTracker?: boolean | null
+  } | null,
+  nextSleepNeed?: {
+    userProfilePk?: number | null,
+    calendarDate?: string | null,
+    deviceId?: number | null,
+    timestampGmt?: string | null,
+    baseline?: number | null,
+    actual?: number | null,
+    feedback?: string | null,
+    trainingFeedback?: string | null,
+    sleepHistoryAdjustment?: string | null,
+    hrvAdjustment?: string | null,
+    napAdjustment?: string | null,
+    displayedForTheDay?: boolean | null,
+    recommendedBedtimeStartMins?: number | null,
+    recommendedBedtimeEndMins?: number | null,
+    preferredActivityTracker?: boolean | null
+  } | null,
+  dailyNapDTOS?: {
+    userProfilePK?: number | null,
+    deviceId?: number | null,
+    calendarDate?: string | null,
+    napTimeSec?: number | null,
+    napStartTimestampGMT?: string | null,
+    napEndTimestampGMT?: string | null,
+    napFeedback?: string | null,
+    napSource?: number | null,
+    napStartTimeOffset?: number | null,
+    napEndTimeOffset?: number | null,
+    createTimestampGMT?: string | null,
+    updateTimestampGMT?: string | null
+  }[] | null,
+  breathingDisruptionSeverity?: string | null,
+  sleepAlignment?: {
+    userId?: number | null,
+    calendarDate?: string | null,
+    deviceId?: number | null,
+    isPreferredActivityTracker?: boolean | null,
+    sleepNeedBaselineMins?: number | null,
+    optimalSleepWindowStartMins?: number | null,
+    optimalSleepWindowEndMins?: number | null,
+    status?: string | null,
+    optimalSleepWindowMidpointMins?: number | null,
+    lastSleepMidpointMins?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
