@@ -189,7 +189,7 @@ export const sumbleEndpointMeta = {
 	'organizationLists.addOrganizations': {
 		riskLevel: 'destructive',
 		description:
-			'Add up to 100 organization IDs and slugs combined per call. Added accounts can start charged deliveries when an Enterprise webhook includes the list.',
+			'The plugin accepts at most 100 IDs and slugs combined per call; Sumble sets no limit. Added accounts can start charged deliveries when an Enterprise webhook includes the list.',
 	},
 	'organizationLists.create': {
 		riskLevel: 'destructive',
@@ -214,12 +214,12 @@ export const sumbleEndpointMeta = {
 	'organizationLists.setDeleted': {
 		riskLevel: 'destructive',
 		description:
-			'Soft-delete or restore an organization list. Soft-deletion is reversible: pass ``deleted=false`` to restore a list. Deleting or restoring a list does not delete or restore individual organizations in the list. Pass ``include_deleted=true`` to the list/detail endpoints to see deleted lists.',
+			'Soft-delete or restore an organization list. Soft-deletion is reversible: pass `deleted=false` to restore a list. Deleting or restoring a list does not delete or restore individual organizations in the list. Pass `include_deleted=true` to the list/detail endpoints to see deleted lists.',
 	},
 	'organizationLists.setSignals': {
 		riskLevel: 'destructive',
 		description:
-			"Include or exclude an organization list's accounts from your signals feed. Pass `include_in_signals=false` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.",
+			"Include or exclude an organization list's accounts from your signals feed. Pass `include_in_signals=false` to exclude this list's accounts from your signals, or `true` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.",
 	},
 	'organizations.getIntelligenceBrief': {
 		riskLevel: 'destructive',

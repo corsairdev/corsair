@@ -811,3 +811,78 @@ it('keeps the Sumble support address and masks a person surname on error', async
 		'Sumble HTTP 400: Could not resolve [REDACTED] at [REDACTED].',
 	);
 });
+
+it('keeps a Sumble URL whole when the caller sent the sumble slug', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail:
+					'See https://docs.sumble.com/errors and https://sumble.com/orgs/sumble before adding sumble.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.organizationLists.addOrganizations({
+			list_id: 42,
+			organization_slugs: ['sumble'],
+		}),
+	).rejects.toThrow(
+		'Sumble HTTP 400: See https://docs.sumble.com/errors and https://sumble.com/orgs/[REDACTED] before adding [REDACTED].',
+	);
+});
+
+it.each([
+	[
+		'an identifier',
+		() => api.conversations.get({ conversation_id: ' ' } as never),
+	],
+	[
+		'a person name',
+		() =>
+			api.people.enrich({
+				people: [{ name: ' ', company_name: 'Acme Corp' }],
+			} as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json(
+				{ detail: 'Invalid value: "" (empty) - add a value, then retry.' },
+				{ status: 400 },
+			),
+		);
+		await expect(call()).rejects.toThrow(
+			'Sumble HTTP 400: Invalid value: "" (empty) - add a value, then retry.',
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it.each([
+	['an HTML page', '<html><body>Saved</body></html>'],
+	['an empty body', ''],
+])(
+	'returns a landed list write that answered with %s',
+	async (_label, body) => {
+		fetchMock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		await expect(
+			api.organizationLists.rename({ list_id: 42, name: 'Targets' }),
+		).resolves.toEqual({ status: 200, raw: body });
+	},
+);
+
+it('returns a landed enrichment of another shape without its download links', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			people: 'unexpected',
+			download_url: 'https://files.sumble.com/export.csv?sig=private',
+		}),
+	);
+	const result = await api.people.enrich({
+		people: [{ name: 'Jane Doe', company_name: 'Acme Corp' }],
+	});
+	expect(result).toMatchObject({ status: 200 });
+	expect(JSON.stringify(result)).not.toContain('sig=private');
+});

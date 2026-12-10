@@ -122,7 +122,7 @@ export async function sendSumble(
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
 	retryTimedOut: boolean,
-): Promise<{ data: unknown; status: number }> {
+): Promise<{ data: unknown; status: number; landed?: true }> {
 	if (!key) throw new AuthMissingError('sumble', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
 		throw new Error('Sumble API key contains invalid characters');
@@ -156,10 +156,20 @@ export async function sendSumble(
 			await delay(wait);
 			continue;
 		}
+		const text = await response.text().catch(() => '');
 		let data: unknown;
 		try {
-			data = await response.json();
+			data = JSON.parse(text);
 		} catch {
+			// A write Sumble accepted has landed: report it instead of an error
+			// that invites a second send. Links are masked like a parsed
+			// answer's download links (Y90/Y110).
+			if (response.ok && method !== 'GET' && !signal.aborted)
+				return {
+					status: response.status,
+					data: text.slice(0, 2000).replace(/\bhttps?:\/\/\S+/gi, '[REDACTED]'),
+					landed: true,
+				};
 			if (response.ok)
 				throw new Error(
 					signal.aborted

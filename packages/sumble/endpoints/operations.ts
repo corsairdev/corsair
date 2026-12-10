@@ -144,7 +144,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			}
 			if (field.in === 'body') body[field.wire] = value;
 		}
-		const { data, status } = await sendSumble(
+		const { data, status, landed } = await sendSumble(
 			ctx.key,
 			operation.method,
 			operation.path,
@@ -154,8 +154,17 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			errorEchoInput(args, operation.input),
 			operation.retryOnServerError ?? false,
 		);
+		// A write Sumble answered with a 2xx has landed (people.enrich has
+		// already spent credits): an answer of another shape comes back as
+		// `{ status, raw }`, already masked, instead of an error that invites a
+		// second send (Y90/Y110).
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		const asLanded = () =>
+			({ status, raw: data }) as unknown as SumbleOperationOutputs[Id];
+		if (landed) return asLanded();
 		const result = getSumbleOutputSchema(id, status).safeParse(data);
 		if (!result.success) {
+			if (operation.method !== 'GET') return asLanded();
 			const field = maskedIssuePath(
 				id,
 				result.error.issues[0]?.path ?? [],
