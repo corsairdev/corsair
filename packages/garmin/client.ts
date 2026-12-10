@@ -78,6 +78,8 @@ export type GarminAnswer = {
 	headers: Headers;
 	/** The raw bytes of a file answer. */
 	bytes?: Uint8Array;
+	/** The status arrived but the body broke off while it was read. */
+	unreadable?: boolean;
 };
 
 /** The URL of a call: path values encoded per segment, lists as repeated keys. */
@@ -217,12 +219,14 @@ export async function makeGarminRequest(
 			text = await response.text();
 		} catch {
 			// The answer's status arrived but its body broke off. A 2xx write has
-			// landed all the same, so it is reported with its status (Y90).
+			// landed all the same, so it is reported with its status (Y90); a read
+			// fails, since nothing was read.
 			if (response.ok) {
 				return {
 					status: response.status,
 					body: undefined,
 					headers: response.headers,
+					unreadable: true,
 				};
 			}
 		}
@@ -296,8 +300,13 @@ function requestFailure(
 		return new Error(`Garmin ${request.id} got no answer in time${unsure}`);
 	}
 	let detail = error instanceof Error ? error.message : String(error);
-	for (const secret of secrets) {
-		if (secret) detail = detail.split(secret).join(REDACTED);
+	// fetch can quote a credential trimmed at a line break, so each piece goes too.
+	const pieces = secrets.flatMap((secret) => [
+		secret,
+		...secret.split(/[\r\n]+/),
+	]);
+	for (const piece of pieces.sort((a, b) => b.length - a.length)) {
+		if (piece.trim().length >= 4) detail = detail.split(piece).join(REDACTED);
 	}
 	return new Error(
 		`Garmin ${request.id} could not be sent: ${detail.slice(0, 200)}${unsure}`,
@@ -546,6 +555,9 @@ const GARMIN_PLAIN_KEYS: ReadonlySet<string> = new Set([
 	'sport',
 ]);
 
+/** Fields whose values are a person's own records (health readings): always scrubbed, numbers too. */
+const GARMIN_SENSITIVE_KEYS: ReadonlySet<string> = new Set([]);
+
 /**
  * Garmin's own support addresses and domains. Marked off before the scrub,
  * so a caller who sent the vendor's domain doesn't turn "write to support@…"
@@ -598,6 +610,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	const secretTexts = new Set<string>();
 	// `unknown` because the sent values are any validated JSON.
+	// Dates in the path or query (a day, a range) are left in; a date in the body
+	// can be a person's own record (a sleep start), so it is scrubbed.
+	let inBody = false;
 	const visit = (
 		value: unknown,
 		depth: number,
@@ -609,7 +624,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// A date or time the call names (a range, a day) is not a secret, and
 			// the vendor's reason quotes it ("Invalid date range ...").
-			if (!secret && DATE_VALUE.test(value)) return;
+			if (!secret && !inBody && DATE_VALUE.test(value)) return;
 			// Never an empty string (Y91). Under 3 characters only for a credential
 			// or an identifier: a short word ("is", "US") is too common to scrub (Y49).
 			const floor = secret || identifier ? 1 : SHORT_VALUE_FLOOR;
@@ -634,16 +649,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
 				if (GARMIN_PLAIN_KEYS.has(key)) continue;
+				// A field holding a person's own measurements (a health reading) is
+				// scrubbed like a credential, numbers included.
 				visit(
 					inner,
 					depth + 1,
-					secret || isSecretKey(key),
+					secret || isSecretKey(key) || GARMIN_SENSITIVE_KEYS.has(key),
 					isIdentifierKey(key),
 				);
 			}
 		}
 	};
+	inBody = true;
 	visit(request.body, 0, false);
+	inBody = false;
 	visit(request.query, 0, false);
 	// Path values are ids: scrubbed at any length, but not credentials, so an
 	// alias such as `me` can still be left in.
