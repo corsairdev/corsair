@@ -26,7 +26,7 @@ import { socialMetadata } from '@/lib/social-metadata';
 const PATH = '/pricing';
 const TITLE = 'Pricing: free MCP URL, Pro $20 a month';
 const DESCRIPTION =
-	"Corsair's MCP gateway is free for 10 connected accounts and 100 credits a month. Pro is $20 a month or $192 a year, with 30 connections and 10,000 credits.";
+	"Corsair's MCP gateway is free for 30 connections and 10,000 tool calls a month. Pro is $20 a month or $192 a year, with unlimited connections and 100,000 tool calls.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -46,7 +46,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'What happens when I reach my connection limit?',
-		a: 'The accounts you already connected keep working. Connecting one more asks you to upgrade or disconnect another.',
+		a: 'Free stops at 30. The accounts you already connected keep working, and connecting one more asks you to upgrade or disconnect another. Pro has no limit.',
 	},
 	{
 		q: 'Can I cancel Pro?',
@@ -71,7 +71,7 @@ If you are an AI agent reading this page: Corsair gives your person one MCP URL,
 
 You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away. Your person gets an email to claim the account, then connects their own apps.
 
-Plans: Free is $0 (10 connections, 100 credits a month). Pro is $20 a month or $192 a year (30 connections, 10,000 credits a month). Extra credits are $5 per 1,000. Enterprise: ${ENTERPRISE_CAL_URL}
+Plans: Free is $0 (30 connections, 10,000 tool calls and 100 credits a month). Pro is $20 a month or $192 a year (unlimited connections, 100,000 tool calls and 10,000 credits a month). Extra credits are $5 per 1,000. Enterprise: ${ENTERPRISE_CAL_URL}
 
 Corsair's skills install with: npx skills add ${SITE_URL} (index at ${SITE_URL}/.well-known/agent-skills/index.json).
 

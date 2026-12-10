@@ -51,9 +51,9 @@ const CORSAIR = {
 		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 11 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
-	free: 'Free: 10 connections, 10,000 tool calls and 100 credits a month, 5 GB of files.',
+	free: 'Free: 30 connections, 10,000 tool calls and 100 credits a month, 5 GB of files.',
 	paidPlans:
-		'Pro $20 a month: 30 connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
+		'Pro $20 a month: unlimited connections, 100,000 tool calls and 10,000 credits a month. Enterprise: custom.',
 	builtIns:
 		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
@@ -214,7 +214,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'How calls are billed',
 				corsair:
-					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro) and limits connections; credits pay only for pay-per-call APIs.',
+					'Each plan includes tool calls a month (10,000 on Free, 100,000 on Pro); Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs.',
 				them: 'Each successful tool call uses 2 tasks from the same pool as your Zaps. Failed calls use none.',
 			},
 			{
@@ -267,7 +267,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Does Corsair charge per call?',
-				a: "Not per call: each plan includes tool calls a month, 10,000 on Free and 100,000 on Pro, and limits how many accounts you connect. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
+				a: "Not per call: each plan includes tool calls a month, 10,000 on Free and 100,000 on Pro. Free has 30 connections and Pro unlimited. Credits pay only for pay-per-call APIs such as Exa and Firecrawl that run on Corsair's accounts.",
 			},
 		],
 		sources: [
