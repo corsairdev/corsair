@@ -128,7 +128,7 @@ describe("Gusto's documented errors", () => {
 					},
 				],
 			},
-			'Gusto 422: Company must complete all onboarding requirements in order to run payroll. (payroll_blocker)',
+			'Gusto 422: Company must complete all onboarding requirements in order to run payroll. (payroll_blocker; key: needs_onboarding)',
 		],
 		[
 			'employees.list',
@@ -194,7 +194,7 @@ describe("Gusto's documented errors", () => {
 			hourly_rate: '40.0',
 		});
 		expect(error.message).toBe(
-			'Gusto 422: contractor_payments: hours: Ella Fitzgerald is paid fixed wage and hours cannot be set on a contractor payment (invalid_attribute_value); contractor_payments: wage: Isaiah Berlin is paid hourly and wage cannot be set on a contractor payment (invalid_attribute_value)',
+			'Gusto 422: contractor_payments: hours: Ella Fitzgerald is paid fixed wage and hours cannot be set on a contractor payment (invalid_attribute_value) (contractor_uuid: 72ae4617-daa9-4ed7-85e0-18ed5d0ee835); contractor_payments: wage: Isaiah Berlin is paid hourly and wage cannot be set on a contractor payment (invalid_attribute_value) (contractor_uuid: 2d7bf62c-babf-4a12-8292-340e2d9cab28)',
 		);
 		expect(error.body).toEqual(body);
 	});

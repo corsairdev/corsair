@@ -75,6 +75,8 @@ export type GustoRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/** Enum values and field names the caller sent: left in error bodies, so the vendor's reason survives (Y49). */
+	plain?: readonly string[];
 };
 
 /**
@@ -186,7 +188,7 @@ export async function makeGustoRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base);
+				throw withoutRequestData(error, ctx.key, base, options.plain);
 			}
 			throw error;
 		}
@@ -309,7 +311,7 @@ export async function makeGustoPagedRequest(
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
-			throw withoutRequestData(error, ctx.key, base);
+			throw withoutRequestData(error, ctx.key, base, options.plain);
 		}
 		// `unknown` because the body is untrusted provider JSON (or text) until parsed.
 		let body: unknown;
@@ -351,10 +353,12 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = GUSTO_API_BASE,
+	plain: readonly string[] = [],
 ): ApiError {
+	const plainValues = new Set(plain);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
+		...sentStrings(error.request).filter((item) => !plainValues.has(item.text)),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = gustoErrorMessage(
@@ -422,6 +426,32 @@ function isPathPart(part: unknown): part is string | number {
 	return typeof part === 'string' || typeof part === 'number';
 }
 
+/**
+ * Gusto's `metadata` on an error entry as `name: value` pairs: a payroll
+ * blocker's `key`, a migration `resolution`, the `entity_type` and
+ * `entity_uuid` it names (docs.gusto.com/app-integrations/docs/error-categories).
+ * Short scalars only; they reach the message next to the text (Y51).
+ */
+// `unknown` because the metadata is untrusted provider JSON.
+function metadataHint(value: unknown): string | undefined {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+		return undefined;
+	}
+	const pairs = Object.entries(value)
+		.filter(
+			([name, inner]) =>
+				/^[a-z_]{1,40}$/.test(name) &&
+				(typeof inner === 'string' ||
+					typeof inner === 'number' ||
+					typeof inner === 'boolean') &&
+				String(inner).trim().length > 0 &&
+				String(inner).length <= 80,
+		)
+		.slice(0, 4)
+		.map(([name, inner]) => `${name}: ${String(inner).trim()}`);
+	return pairs.length > 0 ? pairs.join(', ') : undefined;
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -458,8 +488,15 @@ function textOf(value: unknown): string | undefined {
 					/^[a-z_]{1,64}$/.test(entry.category)
 						? entry.category
 						: undefined;
-				const described =
-					text && category && !nested ? `${text} (${category})` : text;
+				// The category and Gusto's machine hints stay next to the text, so
+				// the caller can tell a payroll blocker from a bad value (Y51).
+				const tags = [
+					nested ? undefined : category,
+					metadataHint(entry.metadata),
+				]
+					.filter((tag): tag is string => tag !== undefined)
+					.join('; ');
+				const described = text && tags ? `${text} (${tags})` : text;
 				const where = key
 					? key
 					: Array.isArray(entry.loc)

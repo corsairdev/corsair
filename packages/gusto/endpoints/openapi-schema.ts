@@ -782,6 +782,99 @@ export function gustoInputFields(id: string): readonly GustoInputField[] {
 	return fields;
 }
 
+/**
+ * The fields the input object at `path` declares (every union member's), for
+ * an unknown-key error: names from the spec, never the keys the caller sent.
+ */
+export function gustoFieldsAt(
+	id: string,
+	path: readonly PropertyKey[],
+): string[] {
+	// `unknown` is necessary because the walk covers raw JSON Schema documents.
+	let current: unknown = gustoOperationFor(id).input;
+	for (const segment of path) {
+		const options = alternatives(current);
+		if (typeof segment === 'number') {
+			current = options.find((option) => option.items !== undefined)?.items;
+			continue;
+		}
+		const key = String(segment);
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		current =
+			declared && isRecord(declared.properties)
+				? declared.properties[key]
+				: options.find((option) => isRecord(option.additionalProperties))
+						?.additionalProperties;
+	}
+	const names = new Set<string>();
+	for (const option of alternatives(current)) {
+		if (!isRecord(option.properties)) continue;
+		for (const name of Object.keys(option.properties)) names.add(name);
+	}
+	return [...names];
+}
+
+/** Inputs whose values are field names or sort orders a vendor quotes back. */
+const FIELD_NAME_KEY =
+	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
+
+/**
+ * Values the caller sent that are not customer data: members of a declared
+ * enum and values of field-name inputs (include, sort_by...). The error scrub
+ * leaves these, so the vendor's reason ("must be one of ...") survives (Y49).
+ */
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+export function plainSentValues(
+	schema: unknown,
+	value: unknown,
+	depth = 0,
+	fieldName = false,
+): string[] {
+	if (depth > 12 || value === null || value === undefined) return [];
+	const options = alternatives(schema);
+	if (typeof value === 'string') {
+		const listed = options.some(
+			(option) =>
+				(Array.isArray(option.enum) && option.enum.includes(value)) ||
+				option.const === value,
+		);
+		return listed || fieldName ? [value] : [];
+	}
+	if (Array.isArray(value)) {
+		const items = options.find((option) => option.items !== undefined)?.items;
+		const found = value.flatMap((item) =>
+			plainSentValues(items, item, depth + 1, fieldName),
+		);
+		// A list of plain values goes out as one joined query value.
+		if (
+			value.length > 1 &&
+			value.every((item) => typeof item === 'string' && found.includes(item))
+		) {
+			found.push(value.join(','));
+		}
+		return found;
+	}
+	if (typeof value !== 'object') return [];
+	const found: string[] = [];
+	for (const [key, inner] of Object.entries(value)) {
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		if (!declared || !isRecord(declared.properties)) continue;
+		found.push(
+			...plainSentValues(
+				declared.properties[key],
+				inner,
+				depth + 1,
+				FIELD_NAME_KEY.test(key),
+			),
+		);
+	}
+	return found;
+}
+
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 

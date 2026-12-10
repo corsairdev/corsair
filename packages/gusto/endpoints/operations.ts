@@ -13,10 +13,12 @@ import {
 	getGustoOutputSchema,
 	getGustoResponseBodySchema,
 	gustoEmptyAsNull,
+	gustoFieldsAt,
 	gustoInputFields,
 	gustoOperationFor,
 	gustoPagesWithHeaders,
 	maskedIssuePath,
+	plainSentValues,
 } from './openapi-schema';
 import type {
 	GustoOperationId,
@@ -40,8 +42,9 @@ type Issue = {
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
- * value sent. Map keys (metadata keys) are masked, and so is every unknown key
- * the caller sent; the message lists the fields the operation takes instead.
+ * value sent ("Invalid input: expected string, received number"). Map keys
+ * (metadata keys) are masked, and so is every unknown key the caller sent; the
+ * message lists the fields that object takes instead (Y47).
  */
 export function describeIssues(
 	id: string,
@@ -56,18 +59,19 @@ export function describeIssues(
 				maskedIssuePath(id, issue.path, mode) ||
 				(mode === 'input' ? 'input' : 'response');
 			const unknown = issue.keys?.length ?? 0;
+			const fields = (names: readonly string[]) =>
+				names.length > 40
+					? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more`
+					: names.join(', ') || 'no fields';
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}; ${
 							issue.path.length === 0 && mode === 'input'
-								? `; this operation takes ${
-										gustoInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
+								? `this operation takes ${fields(gustoInputFields(id).map((field) => field.name))}`
+								: `this object takes ${fields(gustoFieldsAt(id, issue.path))}`
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message ||
+						(issue.code ?? 'invalid value').replaceAll('_', ' ');
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -164,6 +168,7 @@ export function createGustoOperation<Id extends GustoOperationId>(
 
 		const request: GustoRequest = {
 			method: operation.method,
+			plain: plainSentValues(operation.input, parsedInput.data),
 			path: operation.path,
 			pathParameters,
 			query,
