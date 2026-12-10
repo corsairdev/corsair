@@ -2048,6 +2048,36 @@ const RESPONSES: {
 		path: ['definitions', 'myCustomObject', 'stability'],
 		value: 'prototype',
 	},
+	{
+		doc: 'openapi.json info.description, Custom field types',
+		op: 'schema.customFields',
+		input: {},
+		answer: {
+			data: [
+				{
+					type: 'prospect',
+					meta: {
+						validations: {
+							custom1: {
+								type: 'inclusion',
+								required: false,
+								label: 'Region',
+								definition: ['EMEA', 'AMER'],
+							},
+							custom2: {
+								type: 'currency',
+								required: true,
+								label: 'Deal size',
+								definition: 'USD',
+							},
+						},
+					},
+				},
+			],
+		},
+		path: ['data', 0, 'meta', 'validations', 'custom1', 'definition', 1],
+		value: 'AMER',
+	},
 ];
 
 const ERRORS: {
@@ -2192,8 +2222,8 @@ describe('request bodies from the guides', () => {
 });
 
 describe('answers from the guides', () => {
-	it('covers 30 documented answers', () => {
-		expect(RESPONSES).toHaveLength(30);
+	it('covers 31 documented answers', () => {
+		expect(RESPONSES).toHaveLength(31);
 	});
 
 	it.each(RESPONSES.map((c) => [`${c.op} (${c.doc})`, c] as const))(
