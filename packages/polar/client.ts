@@ -489,17 +489,153 @@ export function polarErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/** A field name as lower-case words: `max_tokens` -> max, tokens; `otpCode` -> otp, code. */
+function nameWords(key: string): string[] {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((word) => word.length > 0);
+}
+
+/** Words that make a field a secret or contact detail wherever they sit in its name (Y78). */
+const SECRET_WORDS: ReadonlySet<string> = new Set([
+	'password',
+	'passwd',
+	'passphrase',
+	'passcode',
+	'secret',
+	'credential',
+	'credentials',
+	'otp',
+	'totp',
+	'pin',
+	'cvc',
+	'cvv',
+	'ssn',
+	'phone',
+	'email',
+	'address',
+]);
+
+/**
+ * Last words that name a secret only after a word that gives them that
+ * meaning (`access_token`, `api_key`, `otp_code`, `card_number`); `token` and
+ * `key` also alone. Never `max_tokens`, `page_number` or `country_code` (Y78).
+ */
+const SECRET_AFTER: Readonly<Record<string, ReadonlySet<string>>> = {
+	token: new Set([
+		'access',
+		'refresh',
+		'id',
+		'bearer',
+		'session',
+		'auth',
+		'api',
+		'client',
+		'oauth',
+		'csrf',
+		'reset',
+		'verification',
+		'invite',
+		'magic',
+		'security',
+		'device',
+		'push',
+		'webhook',
+		'bot',
+		'user',
+		'app',
+		'personal',
+	]),
+	key: new Set([
+		'api',
+		'secret',
+		'private',
+		'access',
+		'license',
+		'signing',
+		'encryption',
+		'client',
+		'webhook',
+		'provided',
+		'master',
+		'auth',
+	]),
+	code: new Set([
+		'otp',
+		'auth',
+		'authorization',
+		'verification',
+		'security',
+		'recovery',
+		'backup',
+		'mfa',
+		'reset',
+		'confirmation',
+		'access',
+		'pairing',
+	]),
+	number: new Set([
+		'card',
+		'account',
+		'phone',
+		'mobile',
+		'fax',
+		'iban',
+		'routing',
+		'passport',
+		'tax',
+		'social',
+		'bank',
+	]),
+};
+
+/** Whole names that hold an email address. */
+const ADDRESS_NAMES: ReadonlySet<string> = new Set([
+	'to',
+	'from',
+	'cc',
+	'bcc',
+	'reply to',
+]);
+
+/** Numbers and short values under a field named like this are scrubbed at any size. */
+function isSecretKey(key: string): boolean {
+	const words = nameWords(key);
+	if (words.some((word) => SECRET_WORDS.has(word))) return true;
+	if (ADDRESS_NAMES.has(words.join(' '))) return true;
+	const last = words[words.length - 1] ?? '';
+	const after = SECRET_AFTER[last];
+	if (!after) return false;
+	if (words.length === 1) return last === 'token' || last === 'key';
+	return after.has(words[words.length - 2] ?? '');
+}
 
 /**
  * A sent value shorter than this (`in`, `US`, a quantity of 2) is too common
  * to scrub, unless it was sent in an identifier or secret field (Y49).
  */
 const SHORT_BELOW = 3;
-/** Fields whose values are scrubbed at any length: ids, SKUs, codes and names. */
-const IDENTIFIER_KEY = /id$|ids$|sku$|skus$|asin$|asins$|code$|name$/i;
+/** Last words of fields whose values are scrubbed at any length: ids, SKUs, codes and names. */
+const IDENTIFIER_WORDS: ReadonlySet<string> = new Set([
+	'id',
+	'ids',
+	'sku',
+	'skus',
+	'asin',
+	'asins',
+	'code',
+	'codes',
+	'name',
+	'names',
+]);
+
+/** An id, SKU, code or name field, by its last word (`external_id`, `sellerSku`; not `paid`). */
+function isIdentifierKey(key: string): boolean {
+	const words = nameWords(key);
+	return IDENTIFIER_WORDS.has(words[words.length - 1] ?? '');
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -585,7 +721,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(
 					inner,
 					depth + 1,
-					secret || SECRET_KEY.test(key) || IDENTIFIER_KEY.test(key),
+					secret || isSecretKey(key) || isIdentifierKey(key),
 					sentBody,
 				);
 			}

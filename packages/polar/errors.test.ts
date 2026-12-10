@@ -209,6 +209,40 @@ describe("Polar's documented errors", () => {
 		);
 	});
 
+	it('keeps token counts: only whole secret words in a field name mark it secret (Y78, Y79)', async () => {
+		// 12, 64 and 70 were sent under *_tokens fields and come back in Polar's
+		// sentence; `tokens` is not a credential, so the whole sentence stays.
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'events', 0, 'metadata', '_llm', 'total_tokens'],
+					msg: 'Value error, total 70 is not input 12 plus output 64',
+				},
+			],
+		});
+		const error = await failure('events.ingest', {
+			events: [
+				{
+					name: 'llm.completion',
+					external_customer_id: 'usr_8f14e45f',
+					metadata: {
+						_llm: {
+							vendor: 'lumen',
+							model: 'lumen-large',
+							input_tokens: 12,
+							output_tokens: 64,
+							total_tokens: 70,
+						},
+					},
+				},
+			],
+		});
+		expect(error.message).toBe(
+			'Polar 422: events.0.metadata._llm.total_tokens: Value error, total 70 is not input 12 plus output 64',
+		);
+	});
+
 	it("keeps Polar's own words the call sent (an enum value in loc) and scrubs the rest (Y11)", async () => {
 		answer(422, {
 			detail: [
