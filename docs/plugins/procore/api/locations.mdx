@@ -1,0 +1,574 @@
+---
+title: "Procore API: Locations"
+sidebarTitle: "Locations"
+description: "Procore API reference for Locations: 7 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Create location. Create a new location for the specified project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.locations.create({
+	project_id: 12415,
+	location: { node_name: 'Electrical Closet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | ID of the project the location belongs to. |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  node_name?: string,
+  parent_id?: number,
+  code?: string | null,
+  path?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `node_name` | `string \| number \| null` | No | — |
+| `parent_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null \| null` | No | — |
+| `location_drawing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_drawing_metadata full type">
+
+```text
+{
+  drawing_revision_id?: number | string | null,
+  extracted_location_hierarchy_id?: number | string | null | null,
+  x?: number | string | null | null,
+  y?: number | string | null | null,
+  w?: number | string | null | null,
+  h?: number | string | null | null,
+  ml_generated_node_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  overridden?: boolean | null,
+  boundary_coordinates?: {
+    x?: number | string | null,
+    y?: number | string | null
+  }[] | null,
+  zoom_x?: number | string | null | null,
+  zoom_y?: number | string | null | null,
+  dpi?: number | string | null | null,
+  drawing_png_file_id?: string | number | null | null,
+  drawing_png_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAdmin
+
+`locations.createAdmin`
+
+Create Location (Admin). Create a new location for the specified project. Requires Project Admin permissions and does not respect the Disable Dynamic Location Creation project configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.locations.createAdmin({
+	project_id: 6778,
+	location: { node_name: 'Electrical Closet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `with_drawing_metadata` | No | Response shape. Use `with_drawing_metadata` to include drawing metadata. |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  node_name: string,
+  parent_id?: number,
+  code?: string | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number,
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null,
+    overridden?: boolean,
+    boundary_coordinates?: {
+      x?: number,
+      y?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `node_name` | `string \| number \| null` | No | — |
+| `parent_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null \| null` | No | — |
+| `location_drawing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_drawing_metadata full type">
+
+```text
+{
+  drawing_revision_id?: number | string | null,
+  extracted_location_hierarchy_id?: number | string | null | null,
+  x?: number | string | null | null,
+  y?: number | string | null | null,
+  w?: number | string | null | null,
+  h?: number | string | null | null,
+  ml_generated_node_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  overridden?: boolean | null,
+  boundary_coordinates?: {
+    x?: number | string | null,
+    y?: number | string | null
+  }[] | null,
+  zoom_x?: number | string | null | null,
+  zoom_y?: number | string | null | null,
+  dpi?: number | string | null | null,
+  drawing_png_file_id?: string | number | null | null,
+  drawing_png_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteForProject
+
+`locations.deleteForProject`
+
+Delete Project Location. Deletes the location and its descendant sublocations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.locations.deleteForProject({ project_id: 6778, location_id: 885032 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `location_id` | `number` | Yes | ID of the location to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## findCreateSByPath
+
+`locations.findCreateSByPath`
+
+Find or Create Location(s) by Path. Return the location for the provided path, or create locations representing that path.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.locations.findCreateSByPath({
+	project_id: 6778,
+	location: {
+		path: ['North Building', 'First Floor', 'Electrical Closet'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  path: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `node_name` | `string \| number \| null` | No | — |
+| `parent_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null \| null` | No | — |
+| `location_drawing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_drawing_metadata full type">
+
+```text
+{
+  drawing_revision_id?: number | string | null,
+  extracted_location_hierarchy_id?: number | string | null | null,
+  x?: number | string | null | null,
+  y?: number | string | null | null,
+  w?: number | string | null | null,
+  h?: number | string | null | null,
+  ml_generated_node_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  overridden?: boolean | null,
+  boundary_coordinates?: {
+    x?: number | string | null,
+    y?: number | string | null
+  }[] | null,
+  zoom_x?: number | string | null | null,
+  zoom_y?: number | string | null | null,
+  dpi?: number | string | null | null,
+  drawing_png_file_id?: string | number | null | null,
+  drawing_png_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForProject
+
+`locations.getForProject`
+
+Show Project Location. Return the specified location for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.locations.getForProject({ project_id: 6778, location_id: 885032 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `location_id` | `number` | Yes | ID of the location. |
+| `view` | `with_drawing_metadata` | No | Response shape. Use `with_drawing_metadata` to include drawing metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `node_name` | `string \| number \| null` | No | — |
+| `parent_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null \| null` | No | — |
+| `location_drawing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_drawing_metadata full type">
+
+```text
+{
+  drawing_revision_id?: number | string | null,
+  extracted_location_hierarchy_id?: number | string | null | null,
+  x?: number | string | null | null,
+  y?: number | string | null | null,
+  w?: number | string | null | null,
+  h?: number | string | null | null,
+  ml_generated_node_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  overridden?: boolean | null,
+  boundary_coordinates?: {
+    x?: number | string | null,
+    y?: number | string | null
+  }[] | null,
+  zoom_x?: number | string | null | null,
+  zoom_y?: number | string | null | null,
+  dpi?: number | string | null | null,
+  drawing_png_file_id?: string | number | null | null,
+  drawing_png_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`locations.listForProject`
+
+List Project Locations. Return locations associated with a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.locations.listForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `sort` | `created_at \| name \| node_name \| parent_id \| updated_at` | No | Field used to sort locations. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `ids \| with_drawing_metadata` | No | Response shape. Use `ids` for location IDs, or `with_drawing_metadata` to include drawing metadata. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  parent_id?: number,
+  code?: string[],
+  search?: string,
+  search_with_code?: string,
+  superlocations_for?: number[],
+  sublocations_for?: number[],
+  updated_at?: string,
+  depth_range?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForProject
+
+`locations.updateForProject`
+
+Update Project Location. Update the specified location. Takes `project_id`, `location_id`, `location`; optional `view`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.locations.updateForProject({
+	project_id: 6778,
+	location_id: 885032,
+	location: { node_name: 'Electrical Closet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `location_id` | `number` | Yes | ID of the location. |
+| `view` | `with_drawing_metadata` | No | Response shape. Use `with_drawing_metadata` to include drawing metadata. |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  node_name?: string,
+  parent_id?: number,
+  code?: string | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number,
+    x?: number | null,
+    y?: number | null,
+    w?: number | null,
+    h?: number | null,
+    overridden?: boolean,
+    boundary_coordinates?: {
+      x?: number,
+      y?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `node_name` | `string \| number \| null` | No | — |
+| `parent_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null \| null` | No | — |
+| `location_drawing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_drawing_metadata full type">
+
+```text
+{
+  drawing_revision_id?: number | string | null,
+  extracted_location_hierarchy_id?: number | string | null | null,
+  x?: number | string | null | null,
+  y?: number | string | null | null,
+  w?: number | string | null | null,
+  h?: number | string | null | null,
+  ml_generated_node_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  overridden?: boolean | null,
+  boundary_coordinates?: {
+    x?: number | string | null,
+    y?: number | string | null
+  }[] | null,
+  zoom_x?: number | string | null | null,
+  zoom_y?: number | string | null | null,
+  dpi?: number | string | null | null,
+  drawing_png_file_id?: string | number | null | null,
+  drawing_png_url?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

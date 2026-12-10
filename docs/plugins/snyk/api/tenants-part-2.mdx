@@ -1,0 +1,562 @@
+---
+title: "Snyk API: Tenants, part 2 of 2"
+sidebarTitle: "Tenants (2/2)"
+description: "Snyk API reference for Tenants, part 2 of 2: 6 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `tenants.roles.create` to `tenants.update`. Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## roles.create
+
+`tenants.roles.create`
+
+Create a custom tenant role for a given tenant (Early Access). Create a custom tenant role for a given tenant. (Beta: Snyk may change it without a new version.) Needs approval: Creates a role with the permissions you list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.tenants.roles.create({
+	tenant_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	data: {
+		type: 'tenant_role',
+		attributes: {
+			name: 'Security reviewer',
+			description: 'Reads projects and issues across the tenant',
+			permissions: ['org.read'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier of the tenant. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    description: string,
+    name: string,
+    permissions: string[]
+  },
+  type: tenant_role
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    custom?: boolean | null,
+    description?: string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    permissions?: string[] | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    app_count?: number | null,
+    service_account_count?: number | null,
+    user_count?: number | null
+  } | null,
+  relationships?: {
+    tenant?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.delete
+
+`tenants.roles.delete`
+
+Delete a specific tenant role by its id and its tenant id. (Early Access). Delete a custom tenant role in a given tenant. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.tenants.roles.delete({ tenant_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c', role_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier of the tenant. |
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.get
+
+`tenants.roles.get`
+
+Return a role from a tenant by the tenant and role id with its details and permissions. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tenants.roles.get({ tenant_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c', role_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier of the tenant. |
+| `role_id` | `string` | Yes | — |
+| `has_users_assigned` | `boolean` | No | returns current memberships of the role in the meta relationships section |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    custom?: boolean | null,
+    description?: string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    permissions?: string[] | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    app_count?: number | null,
+    service_account_count?: number | null,
+    user_count?: number | null
+  } | null,
+  relationships?: {
+    tenant?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.list
+
+`tenants.roles.list`
+
+List all available roles for a given tenant (Early Access). List all available roles for a given tenant. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tenants.roles.list({ tenant_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier of the tenant. |
+| `name` | `string` | No | Role name filter. |
+| `custom` | `boolean` | No | — |
+| `assignable_by_me` | `boolean` | No | — |
+| `expand_permissions` | `boolean` | No | option to show all permission types |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    custom?: boolean | null,
+    description?: string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    permissions?: string[] | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    app_count?: number | null,
+    service_account_count?: number | null,
+    user_count?: number | null
+  } | null,
+  relationships?: {
+    tenant?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  permissions?: {
+    description?: string | null,
+    name?: string | null,
+    parent?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.update
+
+`tenants.roles.update`
+
+Update a specific tenant role by its id and its tenant id. (Early Access). Update attributes of a custom tenant role in a given tenant. (Beta: Snyk may change it without a new version.) Needs approval: Changes the permissions of everyone with this role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.tenants.roles.update({
+	tenant_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	role_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	data: {
+		type: 'tenant_role',
+		attributes: { description: 'Reads projects and issues across the tenant' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier of the tenant. |
+| `role_id` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    description?: string,
+    name?: string,
+    permissions?: string[]
+  },
+  id?: string,
+  type: tenant_role
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    custom?: boolean | null,
+    description?: string | null,
+    name?: string | null,
+    normalized_name?: string | null,
+    permissions?: string[] | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    app_count?: number | null,
+    service_account_count?: number | null,
+    user_count?: number | null
+  } | null,
+  relationships?: {
+    tenant?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tenants.update`
+
+Update tenant. Update the details of a tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.tenants.update({
+	tenant_id: 'b667f176-df52-4b0a-9954-117af6b05ab7',
+	data: {
+		attributes: { name: 'My Tenant' },
+		type: 'resource',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenant_id` | `string` | Yes | Unique identifier for tenant |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    name: string
+  },
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      created_at?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      updated_at?: string | null
+    } | null,
+    id?: string | null,
+    type?: string | null
+  } | null,
+  jsonapi?: {
+    version?: string | null
+  } | null,
+  links?: {
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

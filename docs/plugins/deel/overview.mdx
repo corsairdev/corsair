@@ -1,0 +1,154 @@
+---
+title: "Deel plugin"
+sidebarTitle: "Overview"
+description: "Read and manage Deel contracts, people, EOR and Global Payroll hires, invoices, payments, time off, timesheets and ATS through the Deel REST API (407 operations)."
+---
+
+Use **Deel** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Two ways to connect. An API token (`api_key`): an organization token from Developer Center &gt; Tokens. OAuth (`oauth_2`): create the app in Developer Center as "Integration, acting as the organization"; Deel says that choice cannot be changed later. Deel's OAuth is production only, and the sandbox (api-staging.letsdeel.com) is reachable only through the `environment: "sandbox"` plugin option, which applies to every tenant, so a hosted integration with no environment setting always uses production. Webhook events route to an account by its `organization_id`: store it by hand on API-token accounts (the `id` from `organizations.get`); OAuth accounts get it when the account is linked, which happens only when the `clientId` option is set. The plugin never returns a subscription's signing key: webhooks.create, get, list and update hand it to the `onSigningKey` option, to store as the account's webhook signature (or as the `webhookSecret` option for the default tenant).
+
+**What you get:**
+
+- 407 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/deel better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/deel better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/deel better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/deel better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { deel } from '@corsair-dev/deel';
+
+export const corsair = createCorsair({
+	plugins: [
+		deel(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Deel API key before the first call: `pnpm corsair setup --plugin=deel --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+deel()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Deel OAuth app.
+
+```ts
+deel({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'deel',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List contracts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.deel.api.contracts.list({ limit: '20' });
+```
+
+
+**Create a group**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.deel.api.groups.create({
+	data: { name: 'Engineering Berlin' },
+});
+```
+
+
+See the full list on the [API](/plugins/deel/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/deel/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/deel/api">
+    Every `deel.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/deel/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

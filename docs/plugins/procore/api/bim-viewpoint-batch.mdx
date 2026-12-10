@@ -1,0 +1,124 @@
+---
+title: "Procore API: Bim Viewpoint Batch"
+sidebarTitle: "Bim Viewpoint Batch"
+description: "Procore API reference for Bim Viewpoint Batch: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bimViewpointBatch.create`
+
+Create a batch of BIM Viewpoints. Creates up to 100 BIM Viewpoints in a single request. Payloads that fail validation are returned in `errors` instead of `bim_viewpoints`. Needs approval: it can change who can see the record (default_visibility, visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bimViewpointBatch.create({
+	project_id: 126,
+	bim_viewpoints: [{ bim_file_id: 371744, camera_data: '{"perspective_camera":{"camera_direction":{"x":-0.24,"y":-0.14,"z":-0.99},"camera_up_vector":{"x":-0.17,"y":-0.74,"z":0.14},"camera_view_point":{"x":-13.86,"y":64.83,"z":31.9},"field_of_view":0.78,"target_distance":9.18,"unit":"ft"}}' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bim_viewpoints` | `object[]` | Yes | BIM Viewpoint payloads to create. Limited to 100 items per request. |
+
+<AccordionGroup>
+<Accordion title="bim_viewpoints full type">
+
+```text
+{
+  bim_file_id: number,
+  name?: string,
+  view_folder_id?: number,
+  upload_uuid?: string,
+  uuid?: string | null,
+  camera_data: string,
+  redlines_data?: string,
+  sections_data?: string,
+  render_mode?: shaded | xray,
+  visibility?: {
+    default_visibility?: boolean,
+    exceptions?: {
+      object_ids?: number[],
+      object_ranges?: number[][]
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bim_viewpoints` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bim_viewpoints full type">
+
+```text
+{
+  id?: number | string | null,
+  bim_file_id?: number | string | null,
+  view_folder_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  snapshot?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  } | null,
+  name?: string | number | null,
+  render_mode?: string | null,
+  uuid?: string | number | null | null,
+  visibility?: {
+    default_visibility?: boolean | null,
+    exceptions?: {
+      object_ids?: (number | string)[] | null,
+      object_ranges?: (number | string)[][] | null
+    } | null
+  } | null | null,
+  camera_data?: string | number | null,
+  redlines_data?: string | number | null,
+  sections_data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  bim_file_id?: number | string | null,
+  name?: string | number | null,
+  view_folder_id?: number | string | null,
+  upload_uuid?: string | number | null,
+  camera_data?: string | number | null,
+  redlines_data?: string | number | null,
+  sections_data?: string | number | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

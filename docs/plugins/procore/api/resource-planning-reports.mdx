@@ -1,0 +1,247 @@
+---
+title: "Procore API: Resource Planning Reports"
+sidebarTitle: "Resource Planning Reports"
+description: "Procore API reference for Resource Planning Reports: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLookAheadData
+
+`resourcePlanningReports.getLookAheadData`
+
+Get Look Ahead Data. Fetches the Look Ahead report which provides future assignments and availability details for People within a specified Group. To span all Groups in the company, use `"all"` in place of `{group_id}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningReports.getLookAheadData({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `jobTitleIds` | `string[]` | No | An array of UUIDs representing the Job Titles to include in the report. People with Job Titles not in this list will be excluded. |
+| `assignmentCount` | `1 \| 2 \| 3` | No | The number of future assignments to return per person. |
+| `projectName` | `boolean` | No | Whether to include the project name for each assignment. |
+| `project_number` | `string` | No | Filters items by their exact project number. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?project_number=BR-2024` |
+| `assignmentStart` | `boolean` | No | Whether to include the assignment start date. |
+| `assignmentEnd` | `boolean` | No | Whether to include the assignment end date. |
+| `availableAfterDate` | `boolean` | No | Whether to include the last day a person is assigned in the future. |
+| `employee_number` | `string` | No | Filter results by the exact employee number of the Person. |
+| `jobTitle` | `boolean` | No | Whether to include the person's Job Title. |
+| `assignmentDuration` | `boolean` | No | Whether to include a calculated duration for each assignment. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  available_after?: string | number | null,
+  employee_number?: string | number | null,
+  name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  job_title_id?: string | number | null,
+  job_title_name?: string | number | null,
+  assignments?: {
+    project_name?: string | number | null,
+    project_number?: string | number | null,
+    start_day?: string | number | null,
+    end_day?: string | number | null,
+    duration?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPersonSAssignmentHistoryData
+
+`resourcePlanningReports.getPersonSAssignmentHistoryData`
+
+Get Person's Assignment History Data. Fetches the assignment history for a specific Person, returning records of all assignments linked to them.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningReports.getPersonSAssignmentHistoryData({ company_id: 8, person_id: 31959 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `person_id` | `number` | Yes | Unique identifier for the person |
+| `projectName` | `boolean` | No | Whether to include the project name for each assignment. |
+| `project_number` | `string` | No | Filters items by their exact project number. The query performs an exact match. Example usage: `/v2/companies/{company_id}/...?project_number=BR-2024` |
+| `assignmentStart` | `boolean` | No | Whether to include the assignment start date. |
+| `assignmentEnd` | `boolean` | No | Whether to include the assignment end date. |
+| `start_time` | `boolean` | No | Will return the daily start time for each assignment. |
+| `end_time` | `boolean` | No | Will return the daily end time for each assignment. |
+| `cost_code` | `boolean` | No | Will return the name and UUID of the Cost Code for each assignment. |
+| `labels` | `boolean` | No | Will return the name and UUID of the Label for each assignment. |
+| `duration` | `boolean` | No | Will return a calculated duration for each listed assignment. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  person_name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  employee_number?: string | number | null,
+  job_title?: string | number | null,
+  project_name?: string | number | null,
+  project_number?: string | number | null,
+  start_day?: string | number | null,
+  end_day?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  cost_code_name?: string | number | null,
+  cost_code_id?: string | number | null,
+  label_name?: string | number | null,
+  label_id?: string | number | null,
+  duration?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProjectSAssignmentHistoryData
+
+`resourcePlanningReports.getProjectSAssignmentHistoryData`
+
+Get Project's Assignment History Data. Fetches the assignment history for a specific Project, returning records of all assignments linked to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningReports.getProjectSAssignmentHistoryData({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `employeeName` | `boolean` | No | Determines whether the employee's name should be included in the response. If set to `true`, the response will include the person's first and last name. Default is `true`. |
+| `employee_number` | `string` | No | Filter results by the exact employee number of the Person. |
+| `jobTitle` | `boolean` | No | Whether to include the person's Job Title. |
+| `assignmentStart` | `boolean` | No | Whether to include the assignment start date. |
+| `assignmentEnd` | `boolean` | No | Whether to include the assignment end date. |
+| `start_time` | `boolean` | No | Will return the daily start time for each assignment. |
+| `end_time` | `boolean` | No | Will return the daily end time for each assignment. |
+| `cost_code` | `boolean` | No | Will return the name and UUID of the Cost Code for each assignment. |
+| `labels` | `boolean` | No | Will return the name and UUID of the Label for each assignment. |
+| `duration` | `boolean` | No | Will return a calculated duration for each listed assignment. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  person_name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  employee_number?: string | number | null,
+  job_title?: string | number | null,
+  project_name?: string | number | null,
+  project_number?: string | number | null,
+  start_day?: string | number | null,
+  end_day?: string | number | null,
+  start_time?: string | number | null,
+  end_time?: string | number | null,
+  cost_code_name?: string | number | null,
+  cost_code_id?: string | number | null,
+  label_name?: string | number | null,
+  label_id?: string | number | null,
+  duration?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTagsRequiringAction
+
+`resourcePlanningReports.getTagsRequiringAction`
+
+Get Tags Requiring Action Report. Retrieves a list of People who have Tags that are either expired or within their expiration warning period. This report is executed under the context of the specified Group ID. If you want to fetch data for all groups in a company, use `all` in place of `{group_id}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourcePlanningReports.getTagsRequiringAction({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `tagIds` | `string[]` | No | Array of UUIDs representing the Tags you want to filter the report by. If not provided, the report includes all Tags available to the Group. |
+| `warningTags` | `boolean` | No | Determines whether Tags within their expiration warning period should be included in the report. If set to `false`, only expired Tags will be included. |
+| `employee_number` | `string` | No | Filter results by the exact employee number of the Person. |
+| `jobTitle` | `boolean` | No | Whether to include the person's Job Title. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  person_name?: {
+    first?: string | number | null,
+    last?: string | number | null
+  } | null,
+  employee_number?: string | number | null,
+  job_title?: string | number | null,
+  tag?: {
+    name?: string | number | null,
+    abbreviation?: string | number | null,
+    expr_date?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
