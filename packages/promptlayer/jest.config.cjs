@@ -1,6 +1,7 @@
 module.exports = {
 	preset: 'ts-jest',
 	testEnvironment: 'node',
+	setupFilesAfterEnv: ['<rootDir>/fetch-guard.cjs'],
 	maxWorkers: 2,
 	roots: ['<rootDir>'],
 	testMatch: [

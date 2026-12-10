@@ -16,10 +16,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field PromptLayer adds before this plugin is
- * regenerated still reaches it; PromptLayer ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Only
+ * documented free-form objects and maps accept extra keys.
  *
  * `response` parses what PromptLayer sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -41,7 +39,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: PromptLayer still checks it.
  */
@@ -394,12 +392,19 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			let objectSchema: z.ZodType = z.looseObject(shape);
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = z
+					.object(shape)
+					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
+			} else if (
+				strict &&
+				(value.additionalProperties === false ||
+					(value.additionalProperties !== true &&
+						Object.keys(properties).length > 0))
+			) {
+				objectSchema = z.strictObject(shape);
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
