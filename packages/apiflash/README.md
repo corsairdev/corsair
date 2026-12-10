@@ -1,6 +1,6 @@
 # @corsair-dev/apiflash
 
-Capture screenshots as images or shareable links and check ApiFlash quota.
+Capture screenshots as images or cache links and check ApiFlash quota.
 
 ## Install
 

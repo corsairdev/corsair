@@ -131,7 +131,7 @@ export async function apiFlashRequest<T>(
 		});
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		const secrets = [key, ...values];
+		const secrets = [key, ...values.filter((value) => value.length >= 3)];
 		const reason = redact(providerReason(error.body, error.message), secrets);
 		const fields =
 			error.body && typeof error.body === 'object'

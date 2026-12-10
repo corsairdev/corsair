@@ -210,3 +210,23 @@ it('retries a quota request once after a burst limit', async () => {
 	await expect(api().quota.get({})).resolves.toEqual(quota);
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it('keeps short CSS selectors and matching articles in the complete vendor error', async () => {
+	const message =
+		'Unable to find element a on the page. Wait for a selector or use a different one.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: message, error_type: 'element_not_found' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api().screenshots.capture({
+			url: 'https://example.com',
+			element: 'a',
+			response_type: 'json',
+		}),
+	).rejects.toHaveProperty('message', `${message} (element_not_found)`);
+});
