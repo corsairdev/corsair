@@ -228,3 +228,28 @@ it('lists the accepted request fields without echoing an unexpected key', async 
 	);
 	expect(fetchMock).not.toHaveBeenCalled();
 });
+
+it.each([
+	[
+		'Data',
+		'Data field: the data company is unknown.',
+		'[REDACTED] field: the data company is unknown.',
+	],
+	[
+		'AI',
+		'AI said the company was unknown.',
+		'AI said the company was unknown.',
+	],
+])(
+	'preserves case and short prose in vendor reasons for %s',
+	async (company, message, expected) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ code: 3, message }));
+		await expect(
+			api.emails.findWork({ fullName: 'Jane Doe', company }),
+		).rejects.toMatchObject({
+			message: 'Datagma HTTP 400: ' + expected + ' (code 3 INVALID_ARGUMENT)',
+		});
+	},
+);

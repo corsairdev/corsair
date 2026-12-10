@@ -458,6 +458,13 @@ function refineIdentifiers(
 		if (!condition) ctx.addIssue({ code: 'custom', path: [field], message });
 	};
 	switch (id) {
+		case 'profiles.enrich':
+			require(present('data'), 'data', 'Provide a non-blank lookup value.');
+			require(!present('firstName') ||
+				present(
+					'lastName',
+				), 'lastName', 'Required when firstName is provided.');
+			break;
 		case 'emails.findWork':
 			require(hasName, 'fullName', 'Provide fullName or both firstName and lastName');
 			require(present('company') ||

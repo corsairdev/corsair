@@ -113,3 +113,21 @@ it('applies company and person identifiers in the exported input schema', () => 
 			.success,
 	).toBe(true);
 });
+
+it('rejects blank lookup data and incomplete names in the published profile schema', () => {
+	const schema = getDatagmaInputSchema('profiles.enrich');
+	expect(schema.safeParse({ data: '   ' }).error?.issues).toEqual([
+		expect.objectContaining({
+			path: ['data'],
+			message: 'Provide a non-blank lookup value.',
+		}),
+	]);
+	expect(
+		schema.safeParse({ data: 'x', firstName: 'Jane' }).error?.issues,
+	).toEqual([
+		expect.objectContaining({
+			path: ['lastName'],
+			message: 'Required when firstName is provided.',
+		}),
+	]);
+});

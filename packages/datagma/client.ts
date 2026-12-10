@@ -36,7 +36,7 @@ function scrubErrorDetail(
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([name]) => !credentialField.test(name))
-			.map(([name, item]) => [redact(name), scrubErrorDetail(item, redact)]),
+			.map(([name, item]) => [name, scrubErrorDetail(item, redact)]),
 	);
 }
 
