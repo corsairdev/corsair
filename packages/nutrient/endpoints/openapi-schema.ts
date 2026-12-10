@@ -508,8 +508,51 @@ export function nutrientOperationFor(id: string): NutrientOperationDefinition {
 	return operation;
 }
 
+const processorUploadIds = new Set([
+	'processor.ocr',
+	'processor.redact',
+	'processor.watermark',
+	'processor.convertToPdf',
+	'processor.htmlToPdf',
+]);
+
 function buildInputSchema(operation: NutrientOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (processorUploadIds.has(operation.id)) {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input)) return;
+			const issue = (path: string, message: string) =>
+				context.addIssue({
+					code: 'custom',
+					path: [path],
+					message,
+				});
+			if ((input.url === undefined) === (input.file === undefined)) {
+				issue('file', 'Supply exactly one of url or file');
+			}
+			if (operation.id === 'processor.watermark') {
+				if (input.image !== undefined && input.file !== undefined) {
+					issue(
+						'image',
+						'Supply watermarkFile for an uploaded PDF, or use url with an image handle',
+					);
+				}
+				if (input.watermarkFile !== undefined && input.file === undefined) {
+					issue(
+						'watermarkFile',
+						'Supply the PDF as file when uploading a watermark image',
+					);
+				}
+				if (
+					[input.text, input.image, input.watermarkFile].filter(
+						(value) => value !== undefined,
+					).length !== 1
+				) {
+					issue('text', 'Supply exactly one of text, image or watermarkFile');
+				}
+			}
+		});
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

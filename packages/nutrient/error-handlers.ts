@@ -88,7 +88,7 @@ export const errorHandlers = {
 			return code !== undefined && code >= 500;
 		},
 		// Only reads are retried: a write may already have happened, and
-		// Nutrient documents no idempotency keys.
+		// Automatic 5xx retries are limited to reads.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

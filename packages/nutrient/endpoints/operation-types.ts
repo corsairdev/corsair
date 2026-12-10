@@ -566,9 +566,7 @@ export type NutrientExtractionQueryNumberInput =
 			$decimal: string;
 	  };
 
-export type NutrientFileHandleInput =
-	| NutrientUrlFileHandleInput
-	| NutrientMultipartFileHandleInput;
+export type NutrientFileHandleInput = NutrientUrlFileHandleInput;
 
 export type NutrientFilePartInput = {
 	file: NutrientFileHandleInput;
@@ -2424,6 +2422,10 @@ export type NutrientValidatePDFUAResult = {
 	} | null;
 };
 
+type NutrientProcessorSource =
+	| { url: NutrientUrlInput; file?: never }
+	| { file: FileInput; url?: never };
+
 export type NutrientOperationInputs = {
 	'accessibility.autotag': {
 		/** The PDF file to auto-tag for accessibility. */
@@ -2493,7 +2495,7 @@ export type NutrientOperationInputs = {
 		'files[]': Array<FileInput>;
 	};
 	'builds.analyze': {
-		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
+		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
 		parts: Array<NutrientPartInput>;
 		/** Actions to be performed on the document after it is built. */
 		actions?: Array<NutrientBuildActionInput>;
@@ -2516,7 +2518,7 @@ export type NutrientOperationInputs = {
 	'builds.start': {
 		/** Optional idempotency key for async Build API admission. Reusing the same key with the same request payload and relevant headers returns the original async job. Reusing the same key with different work returns `409 Conflict`. The key must be non-empty, supplied at most once, and no longer than… */
 		idempotencyKey?: string;
-		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
+		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
 		parts: Array<NutrientPartInput>;
 		/** Actions to be performed on the document after it is built. */
 		actions?: Array<NutrientBuildActionInput>;
@@ -2614,8 +2616,7 @@ export type NutrientOperationInputs = {
 			url?: string;
 		};
 	};
-	'processor.convertToPdf': {
-		url: NutrientUrlInput;
+	'processor.convertToPdf': NutrientProcessorSource & {
 		password?: NutrientPasswordInput;
 		layout?: NutrientLayoutInput;
 		pages?: NutrientPageRangeInput;
@@ -2624,8 +2625,7 @@ export type NutrientOperationInputs = {
 		email_language?: NutrientEmailLanguageInput;
 		email_timezone?: NutrientEmailTimezoneInput;
 	};
-	'processor.htmlToPdf': {
-		url: NutrientUrlInput;
+	'processor.htmlToPdf': NutrientProcessorSource & {
 		assets?: NutrientAssetsInput;
 		layout?: NutrientPageLayoutInput;
 	};
@@ -2638,8 +2638,7 @@ export type NutrientOperationInputs = {
 		layout?: NutrientPageLayoutInput;
 		markdown_options?: NutrientMarkdownOptionsInput;
 	};
-	'processor.ocr': {
-		url: NutrientUrlInput;
+	'processor.ocr': NutrientProcessorSource & {
 		/** OCR dictionary to be used for text extraction. Defaults to `english` if not specified. You can specify either a single language or an array of languages for multilingual documents. */
 		language?: NutrientOcrLanguageInput | Array<NutrientOcrLanguageInput>;
 	};
@@ -2648,8 +2647,7 @@ export type NutrientOperationInputs = {
 		document: FileInput;
 		model: NutrientOfficeTemplateModelInput;
 	};
-	'processor.redact': {
-		url: NutrientUrlInput;
+	'processor.redact': NutrientProcessorSource & {
 		/** The redaction strategy to use. See the Build API's CreateRedactionsAction for details. */
 		strategy: 'text' | 'regex' | 'preset' | 'word_based';
 		/** Options for the redaction strategy. Schema depends on the strategy chosen. */
@@ -2681,8 +2679,8 @@ export type NutrientOperationInputs = {
 		/** Image of the signature itself, such as a handwritten signature. Drawn in `signatureAndDescription` mode. Optional. PNG, JPEG or PDF; the type is detected from the file. */
 		graphicImage?: FileInput;
 	};
-	'processor.watermark': {
-		url: NutrientUrlInput;
+	'processor.watermark': NutrientProcessorSource & {
+		watermarkFile?: FileInput;
 		text?: NutrientTextInput;
 		fontFamily?: NutrientFontFamilyInput;
 		fontSize?: NutrientFontSizeInput;

@@ -24,7 +24,8 @@ await corsair.nutrient.api.processor.convertToPdf({ url: 'https://www.nutrient.i
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | Specifies the URL from a file can be downloaded |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
 | `password` | `string` | No | The password for a password-protected PDF input file. Password-protected Office documents (for example DOCX, XLSX, or PPTX) are not supported yet and are rejected with a `400` response, whether or not a password is provided. |
 | `layout` | `object` | No | — |
 | `pages` | `object` | No | Defines the range of pages in a document. The indexing starts from 0. It is possible to use negative numbers to refer to pages from the last page. For example, `-1` refers to the last page. |
@@ -34,6 +35,21 @@ await corsair.nutrient.api.processor.convertToPdf({ url: 'https://www.nutrient.i
 | `email_timezone` | `string` | No | IANA timezone name used for email (EML and MSG) conversion. Controls the timezone used when rendering email timestamps. Document Engine validates the value against the system timezone database. When omitted for email conversion, Document Engine uses `UTC`. |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="layout full type">
 
 ```text
@@ -98,11 +114,27 @@ await corsair.nutrient.api.processor.htmlToPdf({ url: 'https://www.nutrient.io/a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | Specifies the URL from a file can be downloaded |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
 | `assets` | `string[]` | No | List of asset names imported in the HTML. References the name passed in the multipart request. When `html` is a URL and `assets` is provided, relative URLs in the HTML refer to these assets instead of resolving against the URL of the HTML. |
 | `layout` | `object` | No | Defines the layout of the generated pages. |
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="layout full type">
 
 ```text
@@ -217,7 +249,7 @@ await corsair.nutrient.api.processor.markdownToPdf({ markdown: '# Order confirma
 
 `processor.ocr`
 
-Perform optical character recognition (OCR) on a PDF document to extract text and make it searchable. Processing uses billed account credits.
+Perform optical character recognition (OCR) on a PDF document to extract text and make it searchable. OCR costs $0.0015 per page.
 
 **Risk:** `destructive`
 
@@ -229,8 +261,26 @@ await corsair.nutrient.api.processor.ocr({ url: 'https://storage.example.com/inv
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | Specifies the URL from a file can be downloaded |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
 | `language` | `croatian \| czech \| danish \| dutch \| english \| finnish \| french \| german \| indonesian \| italian \| malay \| norwegian \| polish \| portuguese \| serbian \| slovak \| slovenian \| spanish \| swedish \| turkish \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_sim_vert \| chi_tra \| chi_tra_vert \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| digits \| div \| dzo \| ell \| eng \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| jpn_vert \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ocrb \| ori \| osd \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor \| (croatian \| czech \| danish \| dutch \| english \| finnish \| french \| german \| indonesian \| italian \| malay \| norwegian \| polish \| portuguese \| serbian \| slovak \| slovenian \| spanish \| swedish \| turkish \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_sim_vert \| chi_tra \| chi_tra_vert \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| digits \| div \| dzo \| ell \| eng \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| jpn_vert \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ocrb \| ori \| osd \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor)[]` | No | OCR dictionary to be used for text extraction. Defaults to `english` if not specified. You can specify either a single language or an array of languages for multilingual documents. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -352,7 +402,8 @@ await corsair.nutrient.api.processor.redact({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | Specifies the URL from a file can be downloaded |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
 | `strategy` | `text \| regex \| preset \| word_based` | Yes | The redaction strategy to use. See the Build API's CreateRedactionsAction for details. |
 | `strategyOptions` | `object` | Yes | Options for the redaction strategy. Schema depends on the strategy chosen. |
 | `redactionState` | `stage \| apply` | No | `apply` creates the redactions and permanently removes the matched content. `stage` only creates redaction annotations, to review and apply later. Any other value is rejected. |
@@ -362,6 +413,21 @@ await corsair.nutrient.api.processor.redact({
 Set redactionState to stage to preview marked matches. The service defaults to apply, which permanently removes matches.
 
 <AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="strategyOptions full type">
 
 ```text
@@ -431,13 +497,13 @@ Set redactionState to stage to preview marked matches. The service defaults to a
 
 `processor.redactSensitive`
 
-Redacts sensitive information from a document based on the provided criteria. Processing uses billed account credits.
+Redacts sensitive information from a document based on the provided criteria. AI redaction costs $0.00375 per page plus $0.075 per redaction. The service does not cap the number of redactions.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.nutrient.api.processor.redactSensitive({
-	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
 	data: {
 		documents: [{ file: 'file' }],
 		criteria: 'Redact email addresses',
@@ -515,13 +581,13 @@ string | {
 
 `processor.sign`
 
-Use this endpoint to digitally sign a PDF file. DWS creates a CAdES B-LT signature with a certificate it manages. Processing uses billed account credits.
+Use this endpoint to digitally sign a PDF file. DWS creates a CAdES B-LT signature with a certificate it manages. Signing costs $0.75 per document.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.nutrient.api.processor.sign({
-	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
 	data: { flatten: false },
 });
 ```
@@ -643,13 +709,15 @@ await corsair.nutrient.api.processor.watermark({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | Specifies the URL from a file can be downloaded |
+| `watermarkFile` | `string \| object \| custom` | No | An uploaded watermark image. Use with the PDF file. |
+| `file` | `string \| object \| custom` | No | An uploaded file in place of a remote URL. |
+| `url` | `string` | No | Specifies the URL from a file can be downloaded |
 | `text` | `string` | No | Text used for watermarking |
 | `fontFamily` | `string` | No | The font used to render the text. The server draws the watermark, so use a font available on the server. If it isn't found, the first available font that can render the text is used. |
 | `fontSize` | `number` | No | Size of the text in points. |
 | `fontColor` | `string` | No | A foreground color of the text. |
 | `fontStyle` | `(bold \| italic)[]` | No | Text style. Can be only italic, only bold, italic and bold, or none of these. |
-| `image` | `object \| string` | No | — |
+| `image` | `object` | No | Object pointing to remote file |
 | `width` | `number & any \| string & any \| object` | Yes | — |
 | `height` | `number & any \| string & any \| object` | Yes | — |
 | `top` | `number & any \| string & any \| object` | No | — |
@@ -660,13 +728,43 @@ await corsair.nutrient.api.processor.watermark({
 | `opacity` | `number` | No | Watermark opacity. 0 is fully transparent, 1 is fully opaque. |
 
 <AccordionGroup>
+<Accordion title="watermarkFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="image full type">
 
 ```text
 {
   url: string,
   sha256?: string
-} | string
+}
 ```
 </Accordion>
 

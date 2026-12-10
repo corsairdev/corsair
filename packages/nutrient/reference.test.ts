@@ -17,11 +17,11 @@ const jobToken = 'jat_example';
 const file = {
 	base64: 'JVBERi0xLjQKJSVFT0YK',
 	filename: 'invoice.pdf',
-	mimeType: 'application/pdf',
+	contentType: 'application/pdf',
 };
 const runId = '7KPS63DPSPWCZ3P71283K6N8DF';
 const remotePdf = 'https://storage.example.com/invoice.pdf';
-const buildParts = [{ file: remotePdf }];
+const buildParts = [{ file: { url: remotePdf } }];
 const extractionSchema = {
 	type: 'object' as const,
 	properties: { invoice_number: { type: 'string' as const } },
@@ -77,7 +77,7 @@ it('submits JSON Build instructions with an explicit preference and polls with t
 	expect(sent?.[0]).toBe('https://api.nutrient.io/build');
 	expect(sent?.[1]?.method).toBe('POST');
 	expect(sent?.[1]?.body).toBe(
-		'{"parts":[{"file":"https://storage.example.com/invoice.pdf"}],"output":{"type":"pdf"}}',
+		'{"parts":[{"file":{"url":"https://storage.example.com/invoice.pdf"}}],"output":{"type":"pdf"}}',
 	);
 	expect(new Headers(sent?.[1]?.headers).get('prefer')).toBe('respond-async');
 	expect(new Headers(sent?.[1]?.headers).get('idempotency-key')).toBe(
@@ -261,7 +261,7 @@ it('validates composed classify, extract, and redaction inputs without dropping 
 	const build = getNutrientInputSchema('builds.start');
 	const common = { output: { type: 'pdf' } };
 	const part = {
-		file: remotePdf,
+		file: { url: remotePdf },
 		actions: [
 			{
 				type: 'createRedactions',
@@ -310,3 +310,90 @@ it('drops only the run’s public link and keeps customer schema properties inta
 	expect(result).toHaveProperty('instructions', instructions);
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it('rejects a multipart file handle in the JSON Build inputs', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	for (const id of ['builds.analyze', 'builds.start'] as const) {
+		expect(
+			getNutrientInputSchema(id).safeParse({
+				parts: [{ file: 'https://storage.example.com/invoice.pdf' }],
+			}).success,
+		).toBe(false);
+	}
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('uploads OCR input with the documented multipart parts', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('%PDF-1.4', {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
+	await expect(
+		api().processor.ocr({ file, language: 'english' }),
+	).resolves.toMatchObject({
+		contentType: 'application/pdf',
+	});
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(url).toBe('https://api.nutrient.io/processor/ocr');
+	expect(init?.method).toBe('POST');
+	const form = init?.body as FormData;
+	expect(form.get('file')).toMatchObject({
+		name: 'invoice.pdf',
+		type: 'application/pdf',
+	});
+	const data = form.get('data') as Blob;
+	expect(data.type).toBe('application/json');
+	expect(await data.text()).toBe('{"language":"english"}');
+});
+
+it.each([
+	[
+		404,
+		{ status: 404, errorCode: 'run_not_found', errorMessage: 'Run not found.' },
+		'Run not found. (run_not_found)',
+	],
+	[
+		402,
+		{
+			status: 402,
+			requestId: 'mock-request',
+			errorMessage:
+				'Insufficient credits. This request requires 2 credits, 0 remaining.',
+		},
+		'Insufficient credits. This request requires 2 credits, 0 remaining.',
+	],
+	[
+		401,
+		{
+			error: {
+				details: 'Unauthorized',
+				requestId: 'mock-request',
+				status: 401,
+			},
+		},
+		'Unauthorized',
+	],
+	[
+		503,
+		{
+			error: {
+				reason: 'async_admission_disabled',
+				description: 'Retry later.',
+			},
+		},
+		'Retry later. (async_admission_disabled)',
+	],
+] as const)(
+	'keeps Nutrient error %i reasons and codes',
+	async (status, body, reason) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(body, { status }));
+		const call =
+			status === 503
+				? api().builds.start({ parts: buildParts })
+				: api().runs.get({ runId });
+		await expect(call).rejects.toThrow(reason);
+	},
+);

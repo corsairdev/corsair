@@ -360,7 +360,33 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
-		if (operation.request === 'json') {
+		if (
+			operation.request === 'json' &&
+			id.startsWith('processor.') &&
+			body.file !== undefined
+		) {
+			const { file, watermarkFile, ...data } = body;
+			const document = await bytesOf(file);
+			const form = new FormData();
+			form.append(
+				id === 'processor.htmlToPdf' ? 'html' : 'file',
+				document.file,
+				document.filename,
+			);
+			if (watermarkFile !== undefined) {
+				const watermark = await bytesOf(watermarkFile);
+				form.append('logo', watermark.file, watermark.filename);
+				data.image = 'logo';
+			}
+			if (Object.keys(data).length > 0) {
+				form.append(
+					'data',
+					new Blob([JSON.stringify(data)], { type: 'application/json' }),
+					'data.json',
+				);
+			}
+			request.body = form;
+		} else if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);

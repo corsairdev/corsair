@@ -186,7 +186,7 @@ export const nutrientEndpointMeta = {
 			'Performs analysis of the Build API request without actually executing it.',
 	},
 	'builds.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Download the result asset produced by a completed async job.',
 	},
 	'builds.get': {
@@ -256,7 +256,7 @@ export const nutrientEndpointMeta = {
 	'processor.ocr': {
 		riskLevel: 'destructive',
 		description:
-			'Perform optical character recognition (OCR) on a PDF document to extract text and make it searchable. Processing uses billed account credits.',
+			'Perform optical character recognition (OCR) on a PDF document to extract text and make it searchable. OCR costs $0.0015 per page.',
 	},
 	'processor.populateTemplate': {
 		riskLevel: 'destructive',
@@ -271,12 +271,12 @@ export const nutrientEndpointMeta = {
 	'processor.redactSensitive': {
 		riskLevel: 'destructive',
 		description:
-			'Redacts sensitive information from a document based on the provided criteria. Processing uses billed account credits.',
+			'Redacts sensitive information from a document based on the provided criteria. AI redaction costs $0.00375 per page plus $0.075 per redaction. The service does not cap the number of redactions.',
 	},
 	'processor.sign': {
 		riskLevel: 'destructive',
 		description:
-			'Use this endpoint to digitally sign a PDF file. DWS creates a CAdES B-LT signature with a certificate it manages. Processing uses billed account credits.',
+			'Use this endpoint to digitally sign a PDF file. DWS creates a CAdES B-LT signature with a certificate it manages. Signing costs $0.75 per document.',
 	},
 	'processor.watermark': {
 		riskLevel: 'destructive',
@@ -333,7 +333,7 @@ export const nutrientEndpointMeta = {
 			'Hide a stored processing run from future reads. For runs with delete-retention storage, the backing stored files are also purged. A `queued` or `running` run cannot be deleted: cancel it first.',
 	},
 	'runs.downloadAsset': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Download a stored processing asset by run and asset ID as a file.',
 	},
@@ -367,14 +367,13 @@ export const nutrientEndpointMeta = {
 		description: 'Revoke a public share link for a stored processing run.',
 	},
 	'translations.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Experimental. This endpoint's options, output and price can change. See the PDF translation guide.",
+			'Download the translated PDF from a completed translation run.',
 	},
 	'translations.get': {
 		riskLevel: 'read',
-		description:
-			"Experimental. This endpoint's options, output and price can change. See the PDF translation guide.",
+		description: 'Get the state of an asynchronous PDF translation run.',
 	},
 	'translations.start': {
 		riskLevel: 'destructive',
