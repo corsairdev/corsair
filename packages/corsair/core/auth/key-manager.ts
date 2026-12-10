@@ -403,12 +403,23 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				}
 				if (!account) {
 					// Once bound, by the identity it bound to: never a replacement that only shares the name.
+					const asked = binding.ref ?? scope.ref;
 					account = await resolveAccount({
 						db: database.db,
 						kek,
 						...where,
-						ref: binding.ref ?? scope.ref,
+						ref: asked,
 					});
+					// The entity resolver may have bound first while this lookup was in
+					// flight: follow its binding rather than keep a different account.
+					if (account && scope.ref && binding.ref && binding.ref !== asked) {
+						account = await resolveAccount({
+							db: database.db,
+							kek,
+							...where,
+							ref: binding.ref,
+						});
+					}
 					if (account && scope.ref) {
 						pinnedAccountId = account.id;
 						binding.ref ??= (account as { ref?: string }).ref ?? scope.ref;

@@ -343,18 +343,24 @@ function createAccountIdResolver(
 			throw new Error('Selecting an account requires a kek');
 		}
 
-		const { accountId, accountRef } = await resolveIntegrationAccountIds({
-			database,
-			integrationName,
-			tenantId,
-			ensureProvisioned,
-			account: account?.ref
-				? { ...account, ref: binding.ref ?? account.ref }
-				: account,
-		});
+		const asked = account?.ref ? (binding.ref ?? account.ref) : undefined;
+		const resolve = (ref: string | undefined) =>
+			resolveIntegrationAccountIds({
+				database,
+				integrationName,
+				tenantId,
+				ensureProvisioned,
+				account: account?.ref ? { ...account, ref } : account,
+			});
+		let { accountId, accountRef } = await resolve(asked);
 
 		// An unbound scope re-resolves each call so a later second account is seen.
 		if (account && !account.ref) return accountId;
+		// The key manager may have bound first while this lookup was in flight:
+		// follow its binding rather than keep a different account.
+		if (account?.ref && binding.ref && binding.ref !== asked) {
+			({ accountId, accountRef } = await resolve(binding.ref));
+		}
 		if (account?.ref && !binding.ref) binding.ref = accountRef ?? account.ref;
 		cachedAccountId = accountId;
 		return cachedAccountId;
