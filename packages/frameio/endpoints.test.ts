@@ -221,3 +221,48 @@ it('keeps share metadata and masks embedded credentials and unlisted short links
 	])
 		expect(captured).not.toContain(secret);
 });
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { frameio } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'frameio', 'default');
+		const corsair = createCorsair({
+			plugins: [frameio({ key: 'mock-options-credential' })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(
+				JSON.stringify({
+					data: { id: 'd82372d2-aeb8-43ee-8d6c-b15454c6b19f' },
+				}),
+				{
+					headers: { 'content-type': 'application/json' },
+				},
+			);
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.frameio.api.users.me({});
+		const keys = corsair.frameio.keys;
+		await keys.issue_new_dek();
+
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.frameio.api.users.me({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Bearer mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+	} finally {
+		testDb.cleanup();
+	}
+});

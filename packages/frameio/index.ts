@@ -148,9 +148,9 @@ export function frameio<const T extends FrameioPluginOptions>(
 		keyBuilder: async (ctx: FrameioKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const [accountId, workspaceId, secret] = await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_account_id()),
-					tryGetStoredKey(() => ctx.keys.get_workspace_id()),
-					tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
+					tryGetStoredKey(() => ctx.keys?.get_account_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_workspace_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
 				]);
 				return accountId && workspaceId && secret
 					? JSON.stringify({ accountId, workspaceId, secret })
@@ -163,13 +163,11 @@ export function frameio<const T extends FrameioPluginOptions>(
 					tokenAuthMethod: 'basic',
 				});
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('frameio', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('frameio', 'api_key');
 		},
 	} satisfies InternalFrameioPlugin;
 }
