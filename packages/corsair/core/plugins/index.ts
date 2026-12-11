@@ -699,12 +699,13 @@ export type OAuthConfig = {
 	 */
 	pkce?: boolean;
 	/**
-	 * Extra form fields for the authorization-code exchange, applied over the
-	 * standard ones. For a provider that spells a field its own way, as Carta
-	 * does: `{ grant_type: 'AUTHORIZATION_CODE' }`. `code`, `redirect_uri`,
-	 * `code_verifier` and the client credentials can't be overridden.
+	 * Overrides for the authorization-code exchange's form fields, for a
+	 * provider that spells one its own way. Only `grant_type` today: Carta
+	 * wants `{ grant_type: 'AUTHORIZATION_CODE' }`. Add a field here when a
+	 * provider needs it; the code, redirect URI, PKCE verifier and client
+	 * credentials always come from core.
 	 */
-	codeExchangeParams?: Record<string, string>;
+	codeExchangeParams?: { grant_type: string };
 	/**
 	 * The provider's RFC 7009 token revocation endpoint. A disconnect with
 	 * `revoke: true` POSTs the account's refresh token (else its access token)

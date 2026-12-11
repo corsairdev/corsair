@@ -65,8 +65,8 @@ export function exchangeCodeForTokens(
 
 	return new Promise((resolve, reject) => {
 		const postDataParams: Record<string, string> = {
-			grant_type: 'authorization_code',
-			...oauthConfig.codeExchangeParams,
+			grant_type:
+				oauthConfig.codeExchangeParams?.grant_type ?? 'authorization_code',
 			code: code.trim(),
 			redirect_uri: redirectUri,
 		};

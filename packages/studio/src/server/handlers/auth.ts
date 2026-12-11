@@ -139,10 +139,8 @@ function exchangeCodeForTokens(
 
 	return new Promise((resolve, reject) => {
 		const params: Record<string, string> = {
-			grant_type: 'authorization_code',
-			// Same rule as core's exchange: the plugin may respell fields (Carta's
-			// grant_type), never the code or redirect_uri.
-			...oauthConfig.codeExchangeParams,
+			grant_type:
+				oauthConfig.codeExchangeParams?.grant_type ?? 'authorization_code',
 			code: code.trim(),
 			redirect_uri: redirectUri,
 		};
