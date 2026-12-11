@@ -197,7 +197,11 @@ it('removes a private meeting link from both conferencing and the event location
 	const url = 'https://video.example.com/private-appointment';
 	reply({
 		entries: [
-			{ id: 'mock-event', location: url, conferencing: { join_url: url } },
+			{
+				id: 'mock-event',
+				location: url,
+				conferencing: { join_url: url, instructions: `Join at ${url}.` },
+			},
 		],
 	});
 	const result = await api.events.list({});
