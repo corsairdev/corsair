@@ -18,7 +18,10 @@ const DESCRIPTION =
 	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 1,000+ apps once and approve risky actions before they run.';
 // Change both only after a substantive edit to the page.
 const UPDATED = '2026-12-12';
-const UPDATED_LABEL = '12 December 2026';
+const UPDATED_LABEL = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString(
+	'en-GB',
+	{ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+);
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -31,6 +34,9 @@ const URL_EXAMPLE = 'https://yourname.lug.dev/work';
 
 const DEFINITION =
 	'An MCP gateway is one server that sits between AI agents and the apps they use. Your agent connects to a single URL, and the gateway signs in to each app, passes requests on and enforces your rules. Corsair is a hosted MCP gateway: connect 1,000+ apps once, then paste one URL into Claude, ChatGPT, Cursor or Codex.';
+
+const SUBLINE =
+	'Connect your apps once, paste one URL into Claude, ChatGPT, Cursor or Codex, and choose what each agent may do.';
 
 const APPS = [
 	{ id: 'gmail', name: 'Gmail' },
@@ -205,7 +211,7 @@ export default function McpGatewayPage() {
 			<main>
 				<section className="hero">
 					<div className="wrap">
-						<div>
+						<div className="mg-bar">
 							<div className="cant" />
 							<div className="cant red" />
 						</div>
@@ -215,7 +221,7 @@ export default function McpGatewayPage() {
 								<h1 className="mg-h1">
 									One MCP URL for every app your agents use
 								</h1>
-								<p className="mg-def">{DEFINITION}</p>
+								<p className="mg-def">{SUBLINE}</p>
 								<div className="mg-cta">
 									<a href={CLAIM_HREF} className="btn primary">
 										Get your gateway URL
@@ -224,20 +230,13 @@ export default function McpGatewayPage() {
 										Setup
 									</a>
 								</div>
-								<p className="mg-meta">
-									Free to start, no card. Updated{' '}
-									<time dateTime={UPDATED}>{UPDATED_LABEL}</time>.
-								</p>
+								<p className="mg-meta">Free to start, no card.</p>
 							</div>
 							<div className="mg-board">
 								<pre className="mg-config" aria-label="MCP server config">
-									<span>{'{ "mcpServers": {'}</span>
-									{'\n'}
-									<span>{'    "corsair": {'}</span>
-									{'\n'}
+									{'{\n  "mcpServers": {\n    "corsair": {\n'}
 									<mark>{`      "url": "${URL_EXAMPLE}"`}</mark>
-									{'\n'}
-									<span>{'} } }'}</span>
+									{'\n    }\n  }\n}'}
 								</pre>
 								<p className="mg-reach">It reaches</p>
 								<ul className="mg-logos">
@@ -249,51 +248,9 @@ export default function McpGatewayPage() {
 									))}
 									<li className="mg-more-apps">+ 1,000 more</li>
 								</ul>
-							</div>
-						</div>
-					</div>
-				</section>
-
-				<section className="block" id="what">
-					<div className="wrap">
-						<p className="eyebrow">What it does</p>
-						<div className="mg-three">
-							<div>
-								<h2>Connect apps once</h2>
-								<p>Sign in to each app in Corsair. 1,000+ apps.</p>
-								<ul className="mg-logos mg-logos-s">
-									{APPS.slice(0, 4).map((a) => (
-										<li key={a.id}>
-											<AppLogo id={a.id} name={a.name} size={32} />
-											<span className="sr-only">{a.name}</span>
-										</li>
-									))}
-								</ul>
-							</div>
-							<div>
-								<h2>One URL in every client</h2>
-								<p>Claude, ChatGPT, Cursor and Codex take the same address.</p>
-								<code className="mg-line">{URL_EXAMPLE}</code>
-							</div>
-							<div>
-								<h2>You decide what agents may do</h2>
-								<p>A mode per URL. Risky actions wait for you.</p>
-								<ul className="mg-badges">
-									<li>
-										Read email{' '}
-										<span className="badge ok">
-											<i />
-											Allowed
-										</span>
-									</li>
-									<li>
-										Delete event{' '}
-										<span className="badge warn">
-											<i />
-											Asks you
-										</span>
-									</li>
-								</ul>
+								<p className="mg-works">
+									Works in Claude · ChatGPT · Cursor · Codex
+								</p>
 							</div>
 						</div>
 					</div>
@@ -398,6 +355,9 @@ export default function McpGatewayPage() {
 								</details>
 							))}
 						</div>
+						<p className="mg-meta">
+							Updated <time dateTime={UPDATED}>{UPDATED_LABEL}</time>
+						</p>
 					</div>
 				</section>
 
