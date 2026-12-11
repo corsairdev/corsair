@@ -249,6 +249,28 @@ export function withoutWebhookSecrets(value: unknown, depth = 0): unknown {
 }
 
 /**
+ * What a write returns when Checkr answered 2xx but its JSON body did not
+ * parse: the write most likely landed, and the body is never passed on.
+ */
+export type CheckrUnreadableWrite = {
+	success: true;
+	responseUnreadable: true;
+	note: string;
+};
+
+/** Narrows a write's result to the landed-but-unreadable case. */
+// `unknown` because any operation's result can be checked.
+export function isCheckrUnreadableWrite(
+	result: unknown,
+): result is CheckrUnreadableWrite {
+	return (
+		typeof result === 'object' &&
+		result !== null &&
+		(result as { responseUnreadable?: unknown }).responseUnreadable === true
+	);
+}
+
+/**
  * Media types a route documents for its answer: the MVR is read in the
  * multi-MVR format the output schema describes (`license_reports`), not the
  * legacy flattened one Checkr sends without it.
@@ -348,11 +370,13 @@ export function createCheckrOperation<Id extends CheckrOperationId>(
 				throw new Error(`Checkr ${id} answered with JSON that does not parse`);
 			}
 			// The write landed, but its answer can't be read: say so, never the raw body.
-			return {
+			const unreadable: CheckrUnreadableWrite = {
 				success: true,
 				responseUnreadable: true,
 				note: `Checkr answered ${id} with a 2xx, so the write most likely went through, but its JSON body did not parse. Don't send it again: read the record to check it.`,
-			} as unknown as CheckrOperationOutputs[Id];
+			};
+			// The declared output is the documented record; `isCheckrUnreadableWrite` narrows to this case.
+			return unreadable as unknown as CheckrOperationOutputs[Id];
 		}
 		if (isEmptyAnswer(result)) {
 			// An empty 2xx is success on every route, reads included (Y105).

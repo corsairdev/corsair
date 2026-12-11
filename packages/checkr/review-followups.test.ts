@@ -1,6 +1,6 @@
 // Follow-ups from the AI review of the merged plugin PR (corsair#3353).
 
-import { createCheckrOperation } from './endpoints';
+import { createCheckrOperation, isCheckrUnreadableWrite } from './endpoints';
 import { checkrEndpointMeta } from './endpoints/catalog';
 import type { CheckrContext } from './index';
 import { matchCheckrWebhook } from './webhooks';
@@ -130,5 +130,7 @@ it('says a landed write had an unreadable body, without the body', async () => {
 		email: 'john.smith@gmail.com',
 	});
 	expect(result).toMatchObject({ success: true, responseUnreadable: true });
+	expect(isCheckrUnreadableWrite(result)).toBe(true);
+	expect(isCheckrUnreadableWrite({ id: 'c_1' })).toBe(false);
 	expect(JSON.stringify(result)).not.toContain('john.smith');
 });
