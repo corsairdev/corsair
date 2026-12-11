@@ -1221,15 +1221,6 @@ export type BuddyworksPipelinesView = {
 	pipelines?: Array<BuddyworksShortPipelineView> | null;
 };
 
-export type BuddyworksPipelinesYamlView = {
-	/** API endpoint to GET this object */
-	url?: string | null;
-	/** Web URL to view this object in Buddy.works */
-	html_url?: string | null;
-	/** Base64 encoded string containing pipelines exported to YAML format */
-	yaml?: string | null;
-};
-
 export type BuddyworksProjectView = {
 	/** API endpoint to GET this object */
 	url?: string | null;
@@ -2084,7 +2075,7 @@ export type BuddyworksOperationInputs = {
 		/** Indicates if the pipeline is disabled */
 		disabled?: boolean;
 		/** The reason why the pipeline is disabled */
-		disabled_reason?: string;
+		disabled_reason?: string | null;
 		/** The URL to the target site after deployment */
 		target_site_url?: string;
 		/** The template for commit status messages */
@@ -2235,7 +2226,7 @@ export type BuddyworksOperationInputs = {
 		/** Indicates if the pipeline is disabled */
 		disabled?: boolean;
 		/** The reason why the pipeline is disabled */
-		disabled_reason?: string;
+		disabled_reason?: string | null;
 		/** The URL to the target site after deployment */
 		target_site_url?: string;
 		/** The template for commit status messages */
@@ -2566,7 +2557,7 @@ export type BuddyworksOperationInputs = {
 	'workspaces.list': Record<string, never>;
 };
 
-export type BuddyworksOperationOutputs = {
+type DocumentedOutputs = {
 	'actionRuns.get': BuddyworksActionExecutionView;
 	'actions.get': BuddyworksActionResponse;
 	'actions.list': BuddyworksActionsView;
@@ -2581,7 +2572,7 @@ export type BuddyworksOperationOutputs = {
 		success: true;
 	};
 	'pipelines.get': BuddyworksPipelineResponse;
-	'pipelines.list': BuddyworksPipelinesView | BuddyworksPipelinesYamlView;
+	'pipelines.list': BuddyworksPipelinesView;
 	'pipelines.update': BuddyworksPipelineResponse;
 	'projects.create': BuddyworksProjectView;
 	'projects.delete': {
@@ -2609,4 +2600,16 @@ export type BuddyworksOperationOutputs = {
 	'webhooks.list': BuddyworksWebhooksView;
 	'workspaces.get': BuddyworksWorkspaceView;
 	'workspaces.list': BuddyworksWorkspacesView;
+};
+
+export type BuddyworksAcknowledgement = {
+	ok: true;
+	status: number;
+	response?: BuddyworksJsonValue;
+};
+
+export type BuddyworksOperationOutputs = {
+	[Id in BuddyworksOperationId]: DocumentedOutputs[Id] extends { success: true }
+		? DocumentedOutputs[Id]
+		: DocumentedOutputs[Id] | BuddyworksAcknowledgement;
 };

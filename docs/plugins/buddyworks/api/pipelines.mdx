@@ -40,7 +40,7 @@ await corsair.buddyworks.api.pipelines.create({
 | `folder` | `string` | No | The folder name where the pipeline is organized |
 | `priority` | `LOW \| NORMAL \| HIGH` | No | The priority of the pipeline |
 | `disabled` | `boolean` | No | Indicates if the pipeline is disabled |
-| `disabled_reason` | `string` | No | The reason why the pipeline is disabled |
+| `disabled_reason` | `string \| null` | No | The reason why the pipeline is disabled |
 | `target_site_url` | `string` | No | The URL to the target site after deployment |
 | `execution_message_template` | `string` | No | The template for commit status messages |
 | `always_from_scratch` | `boolean` | No | Defines whether to upload everything from scratch on every run |
@@ -277,198 +277,143 @@ await corsair.buddyworks.api.pipelines.create({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string \| null` | No | API endpoint to GET this object |
-| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
-| `id` | `number \| null` | No | The unique ID of the pipeline |
-| `identifier` | `string \| null` | No | A human-readable ID of pipeline |
-| `name` | `string \| null` | No | The name of the pipeline |
-| `definition_source` | `string \| null` | No | The source of the pipeline definition |
-| `git_config_ref` | `string \| null` | No | The git configuration reference type |
-| `refs` | `string[] \| null` | No | Pipeline git context refs. If unset and events is empty, the pipeline counts as codeless |
-| `events` | `object[] \| null` | No | The list of events that trigger the pipeline run |
-| `loop` | `string[] \| null` | No | Names of the variables to loop over (`REGION`, not `$REGION` and not a value). The pipeline runs once for each item of the value, and once for each combination of items when several variables are listed. The variable value is split into items by new lines, or by commas when it has no new lines (a single-line JSON object or `key=value` pairs stays one item). An item that is a JSON object or `key=value` pairs also sets one variable per key, named `<VARIABLE>_<key>`; an item that starts with `EXTRACT:` sets them as plain `<key>`. |
-| `priority` | `string \| null` | No | The priority of the pipeline |
-| `disabled` | `boolean \| null` | No | Indicates if the pipeline is disabled |
-| `disabled_reason` | `string \| null` | No | The reason why the pipeline is disabled |
-| `last_execution_status` | `string \| null` | No | The status of the last run |
-| `last_execution_revision` | `string \| null` | No | The git revision of the last run |
-| `target_site_url` | `string \| null` | No | The URL to the target site after deployment |
-| `execution_message_template` | `string \| null` | No | The template for commit status messages |
-| `create_date` | `string \| null` | No | The creation date of the pipeline |
-| `always_from_scratch` | `boolean \| null` | No | Defines whether to upload everything from scratch on every run |
-| `ignore_fail_on_project_status` | `boolean \| null` | No | If set to true, the status of a given pipeline will not impact the project status on the dashboard |
-| `skip_queued_runs` | `string \| null` | No | Which queued runs to skip when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `cancel_inprogress_runs` | `string \| null` | No | Which in-progress runs to cancel when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `auto_clear_cache` | `boolean \| null` | No | Defines whether to automatically clear cache before running the pipeline |
-| `paused` | `boolean \| null` | No | Indicates if the pipeline is paused |
-| `pause_on_repeated_failures` | `number \| null` | No | Defines how many repeated failures are required to pause the pipeline |
-| `fetch_all_refs` | `boolean \| null` | No | If set to true, all refs will be fetched from the repository |
-| `fetch_lfs` | `boolean \| null` | No | If set to true, LFS files will be fetched from the external repository during pipeline runs |
-| `fail_on_prepare_env_warning` | `boolean \| null` | No | If set to true, the pipeline will fail on environment preparation warnings |
-| `concurrent_pipeline_runs` | `boolean \| null` | No | Defines whether the pipeline can be run concurrently |
-| `clone_depth` | `number \| null` | No | Defines the depth of the git clone operation for shallow clones |
-| `do_not_create_commit_status` | `boolean \| null` | No | If set to true, the pipeline run result does not mark the commit: no status in Buddy or in the Git provider, no pull request check, and the pipeline cannot be a ruleset required check |
-| `stale` | `boolean \| null` | No | Indicates that pipeline definition was probably removed on particular Git ref and pipeline won't be run on events |
-| `waiting_for_push` | `boolean \| null` | No | Indicates if the pipeline is waiting for the first push to the repository |
-| `resources` | `string \| null` | No | The resource configuration for the pipeline run |
-| `remote_path` | `string \| null` | No | The path to the remote pipeline definition file |
-| `remote_ref` | `string \| null` | No | The ref of the remote pipeline definition |
-| `remote_project_name` | `string \| null` | No | The project name of the remote pipeline definition |
-| `remote_parameters` | `object[] \| null` | No | The parameters passed to the remote pipeline definition |
-| `git_config` | `object \| null` | No | YAML pipeline definition configuration |
-| `tags` | `string[] \| null` | No | The list of tags associated with the pipeline for organization |
-| `git_changeset_base` | `string \| null` | No | The base for git changeset calculation. Determines which changes trigger the pipeline |
-| `filesystem_changeset_base` | `string \| null` | No | The base for filesystem changeset calculation. Determines which file changes trigger the pipeline |
-| `cpu` | `string \| null` | No | The CPU architecture for the pipeline run |
-| `description_required` | `boolean \| null` | No | If set to true, a description is required when executing the pipeline manually |
-| `folder` | `string \| null` | No | The folder name where the pipeline is organized |
-| `note` | `string \| null` | No | Note for this resource |
-| `agent_note` | `string \| null` | No | YAML note for AI agents operating on this resource |
-| `project` | `object \| null` | No | Short representation of a project |
-| `creator` | `object \| null` | No | User/member reference |
-| `cache_scope` | `string \| null` | No | Defines the cache scope |
-| `trigger_conditions` | `object[] \| null` | No | The list of trigger conditions to meet so that the pipeline can be triggered |
-| `variables` | `object[] \| null` | No | The list of environment variables defined for the pipeline |
-| `environments` | `object[] \| null` | No | The list of environments attached to the pipeline |
-| `artifacts` | `object[] \| null` | No | The list of artifact contexts configured for the pipeline |
-| `permissions` | `object \| null` | No | Access permissions configuration |
-| `manage_variables_by_yaml` | `boolean \| null` | No | If set to true, variables are managed by YAML configuration |
-| `manage_permissions_by_yaml` | `boolean \| null` | No | If set to true, permissions are managed by YAML configuration |
-| `actions` | `object[] \| null` | No | The list of actions configured in the pipeline |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="events full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  refs?: string[] | null,
-  events?: string[] | null,
-  branches?: string[] | null,
-  artifacts?: {
-    identifier?: string | null,
-    scope?: string | null
-  }[] | null,
-  environments?: {
-    identifier?: string | null,
-    tags?: string[] | null,
-    scope?: string | null
-  }[] | null,
-  start_date?: string | null,
-  delay?: number | null,
-  cron?: string | null,
-  timezone?: string | null,
-  totp?: boolean | null,
-  prefix?: string | null,
-  whitelist?: string[] | null,
-  targets?: {
-    url?: string | null,
-    html_url?: string | null,
-    id?: string | null,
-    identifier?: string | null,
-    name?: string | null,
-    disabled?: boolean | null,
-    type?: string | null
-  }[] | null,
-  integration?: string | null,
-  projects?: string[] | null,
-  levels?: string[] | null,
-  substatuses?: string[] | null,
-  count?: number | null,
-  user_count?: number | null,
-  snooze_minutes?: number | null,
-  folders?: string[] | null,
-  lists?: string[] | null,
-  priorities?: string[] | null,
-  tags?: string[] | null,
-  assignees?: string[] | null,
-  creators?: string[] | null,
-  custom_fields?: {
-    name?: string | null,
-    values?: string[] | null
-  }[] | null,
-  include_subtasks?: boolean | null,
-  suites?: string[] | null,
-  statuses?: string[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="remote_parameters full type">
-
-```text
-{
-  key?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="git_config full type">
-
-```text
-{
-  path?: string | null,
-  branch?: string | null,
-  project?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="project full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  name?: string | null,
-  display_name?: string | null,
-  status?: string | null,
-  access?: string | null,
-  create_date?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="creator full type">
-
-```text
-{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
   url?: string | null,
   html_url?: string | null,
   id?: number | null,
+  identifier?: string | null,
   name?: string | null,
-  username?: string | null,
-  avatar_url?: string | null,
-  email?: string | null,
-  admin?: boolean | null,
-  workspace_owner?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="trigger_conditions full type">
-
-```text
-{
-  trigger_condition?: string | null,
-  trigger_variable_value?: string | null,
-  trigger_variable_key?: string | null,
-  timezone?: string | null,
-  trigger_hours?: number[] | null,
-  trigger_days?: number[] | null,
-  trigger_project_name?: string | null,
-  trigger_pipeline_name?: string | null,
-  trigger_user?: string | null,
-  trigger_group?: string | null,
-  trigger_condition_paths?: string[] | null,
-  trigger_status?: string | null,
-  trigger_action_name?: string | null,
-  trigger_operands?: {
+  definition_source?: string | null,
+  git_config_ref?: string | null,
+  refs?: string[] | null,
+  events?: {
+    type?: string | null,
+    refs?: string[] | null,
+    events?: string[] | null,
+    branches?: string[] | null,
+    artifacts?: {
+      identifier?: string | null,
+      scope?: string | null
+    }[] | null,
+    environments?: {
+      identifier?: string | null,
+      tags?: string[] | null,
+      scope?: string | null
+    }[] | null,
+    start_date?: string | null,
+    delay?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    totp?: boolean | null,
+    prefix?: string | null,
+    whitelist?: string[] | null,
+    targets?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: string | null,
+      identifier?: string | null,
+      name?: string | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null,
+    integration?: string | null,
+    projects?: string[] | null,
+    levels?: string[] | null,
+    substatuses?: string[] | null,
+    count?: number | null,
+    user_count?: number | null,
+    snooze_minutes?: number | null,
+    folders?: string[] | null,
+    lists?: string[] | null,
+    priorities?: string[] | null,
+    tags?: string[] | null,
+    assignees?: string[] | null,
+    creators?: string[] | null,
+    custom_fields?: {
+      name?: string | null,
+      values?: string[] | null
+    }[] | null,
+    include_subtasks?: boolean | null,
+    suites?: string[] | null,
+    statuses?: string[] | null
+  }[] | null,
+  loop?: string[] | null,
+  priority?: string | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | null,
+  last_execution_status?: string | null,
+  last_execution_revision?: string | null,
+  target_site_url?: string | null,
+  execution_message_template?: string | null,
+  create_date?: string | null,
+  always_from_scratch?: boolean | null,
+  ignore_fail_on_project_status?: boolean | null,
+  skip_queued_runs?: string | null,
+  cancel_inprogress_runs?: string | null,
+  auto_clear_cache?: boolean | null,
+  paused?: boolean | null,
+  pause_on_repeated_failures?: number | null,
+  fetch_all_refs?: boolean | null,
+  fetch_lfs?: boolean | null,
+  fail_on_prepare_env_warning?: boolean | null,
+  concurrent_pipeline_runs?: boolean | null,
+  clone_depth?: number | null,
+  do_not_create_commit_status?: boolean | null,
+  stale?: boolean | null,
+  waiting_for_push?: boolean | null,
+  resources?: string | null,
+  remote_path?: string | null,
+  remote_ref?: string | null,
+  remote_project_name?: string | null,
+  remote_parameters?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  git_config?: {
+    path?: string | null,
+    branch?: string | null,
+    project?: string | null
+  } | null,
+  tags?: string[] | null,
+  git_changeset_base?: string | null,
+  filesystem_changeset_base?: string | null,
+  cpu?: string | null,
+  description_required?: boolean | null,
+  folder?: string | null,
+  note?: string | null,
+  agent_note?: string | null,
+  project?: {
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    status?: string | null,
+    access?: string | null,
+    create_date?: string | null
+  } | null,
+  creator?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    username?: string | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    admin?: boolean | null,
+    workspace_owner?: boolean | null
+  } | null,
+  cache_scope?: string | null,
+  trigger_conditions?: {
     trigger_condition?: string | null,
     trigger_variable_value?: string | null,
     trigger_variable_key?: string | null,
@@ -481,104 +426,90 @@ await corsair.buddyworks.api.pipelines.create({
     trigger_group?: string | null,
     trigger_condition_paths?: string[] | null,
     trigger_status?: string | null,
-    trigger_action_name?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="variables full type">
-
-```text
-{
-  id?: number | null,
-  key?: string | null,
-  value?: string | null,
-  type?: string | null,
-  encrypted?: boolean | null,
-  settable?: boolean | null,
-  run_only_settable?: boolean | null,
-  init_path?: string | null,
-  defaults?: string | null,
-  file_path?: string | null,
-  file_chmod?: string | null,
-  file_place?: string | null,
-  binary?: boolean | null,
-  public_value?: string | null,
-  key_fingerprint?: string | null,
-  checksum?: string | null,
-  password?: string | null,
-  passphrase?: string | null,
-  key_identifier?: string | null,
-  disabled?: boolean | null,
-  note?: string | null,
-  agent_note?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="environments full type">
-
-```text
-{
-  identifier?: string | null,
-  tags?: string[] | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="artifacts full type">
-
-```text
-{
-  identifier?: string | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="permissions full type">
-
-```text
-{
-  others?: string | null,
-  users?: {
-    id?: number | null,
-    access_level?: string | null
+    trigger_action_name?: string | null,
+    trigger_operands?: {
+      trigger_condition?: string | null,
+      trigger_variable_value?: string | null,
+      trigger_variable_key?: string | null,
+      timezone?: string | null,
+      trigger_hours?: number[] | null,
+      trigger_days?: number[] | null,
+      trigger_project_name?: string | null,
+      trigger_pipeline_name?: string | null,
+      trigger_user?: string | null,
+      trigger_group?: string | null,
+      trigger_condition_paths?: string[] | null,
+      trigger_status?: string | null,
+      trigger_action_name?: string | null
+    }[] | null
   }[] | null,
-  groups?: {
+  variables?: {
     id?: number | null,
-    access_level?: string | null
+    key?: string | null,
+    value?: string | null,
+    type?: string | null,
+    encrypted?: boolean | null,
+    settable?: boolean | null,
+    run_only_settable?: boolean | null,
+    init_path?: string | null,
+    defaults?: string | null,
+    file_path?: string | null,
+    file_chmod?: string | null,
+    file_place?: string | null,
+    binary?: boolean | null,
+    public_value?: string | null,
+    key_fingerprint?: string | null,
+    checksum?: string | null,
+    password?: string | null,
+    passphrase?: string | null,
+    key_identifier?: string | null,
+    disabled?: boolean | null,
+    note?: string | null,
+    agent_note?: string | null
+  }[] | null,
+  environments?: {
+    identifier?: string | null,
+    tags?: string[] | null,
+    scope?: string | null
+  }[] | null,
+  artifacts?: {
+    identifier?: string | null,
+    scope?: string | null
+  }[] | null,
+  permissions?: {
+    others?: string | null,
+    users?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null,
+    groups?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null
+  } | null,
+  manage_variables_by_yaml?: boolean | null,
+  manage_permissions_by_yaml?: boolean | null,
+  actions?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    current_revision?: string | null,
+    trigger_time?: string | null,
+    run_next?: string | null,
+    run_only_on_first_failure?: boolean | null,
+    disabled?: boolean | null,
+    timeout?: number | null,
+    ignore_errors?: boolean | null,
+    retry_count?: number | null,
+    retry_interval?: number | null,
+    last_execution_status?: string | null
   }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="actions full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  id?: number | null,
-  name?: string | null,
-  type?: string | null,
-  current_revision?: string | null,
-  trigger_time?: string | null,
-  run_next?: string | null,
-  run_only_on_first_failure?: boolean | null,
-  disabled?: boolean | null,
-  timeout?: number | null,
-  ignore_errors?: boolean | null,
-  retry_count?: number | null,
-  retry_interval?: number | null,
-  last_execution_status?: string | null
-}[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -637,198 +568,143 @@ await corsair.buddyworks.api.pipelines.get({ workspace_domain: 'my-company', pro
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string \| null` | No | API endpoint to GET this object |
-| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
-| `id` | `number \| null` | No | The unique ID of the pipeline |
-| `identifier` | `string \| null` | No | A human-readable ID of pipeline |
-| `name` | `string \| null` | No | The name of the pipeline |
-| `definition_source` | `string \| null` | No | The source of the pipeline definition |
-| `git_config_ref` | `string \| null` | No | The git configuration reference type |
-| `refs` | `string[] \| null` | No | Pipeline git context refs. If unset and events is empty, the pipeline counts as codeless |
-| `events` | `object[] \| null` | No | The list of events that trigger the pipeline run |
-| `loop` | `string[] \| null` | No | Names of the variables to loop over (`REGION`, not `$REGION` and not a value). The pipeline runs once for each item of the value, and once for each combination of items when several variables are listed. The variable value is split into items by new lines, or by commas when it has no new lines (a single-line JSON object or `key=value` pairs stays one item). An item that is a JSON object or `key=value` pairs also sets one variable per key, named `<VARIABLE>_<key>`; an item that starts with `EXTRACT:` sets them as plain `<key>`. |
-| `priority` | `string \| null` | No | The priority of the pipeline |
-| `disabled` | `boolean \| null` | No | Indicates if the pipeline is disabled |
-| `disabled_reason` | `string \| null` | No | The reason why the pipeline is disabled |
-| `last_execution_status` | `string \| null` | No | The status of the last run |
-| `last_execution_revision` | `string \| null` | No | The git revision of the last run |
-| `target_site_url` | `string \| null` | No | The URL to the target site after deployment |
-| `execution_message_template` | `string \| null` | No | The template for commit status messages |
-| `create_date` | `string \| null` | No | The creation date of the pipeline |
-| `always_from_scratch` | `boolean \| null` | No | Defines whether to upload everything from scratch on every run |
-| `ignore_fail_on_project_status` | `boolean \| null` | No | If set to true, the status of a given pipeline will not impact the project status on the dashboard |
-| `skip_queued_runs` | `string \| null` | No | Which queued runs to skip when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `cancel_inprogress_runs` | `string \| null` | No | Which in-progress runs to cancel when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `auto_clear_cache` | `boolean \| null` | No | Defines whether to automatically clear cache before running the pipeline |
-| `paused` | `boolean \| null` | No | Indicates if the pipeline is paused |
-| `pause_on_repeated_failures` | `number \| null` | No | Defines how many repeated failures are required to pause the pipeline |
-| `fetch_all_refs` | `boolean \| null` | No | If set to true, all refs will be fetched from the repository |
-| `fetch_lfs` | `boolean \| null` | No | If set to true, LFS files will be fetched from the external repository during pipeline runs |
-| `fail_on_prepare_env_warning` | `boolean \| null` | No | If set to true, the pipeline will fail on environment preparation warnings |
-| `concurrent_pipeline_runs` | `boolean \| null` | No | Defines whether the pipeline can be run concurrently |
-| `clone_depth` | `number \| null` | No | Defines the depth of the git clone operation for shallow clones |
-| `do_not_create_commit_status` | `boolean \| null` | No | If set to true, the pipeline run result does not mark the commit: no status in Buddy or in the Git provider, no pull request check, and the pipeline cannot be a ruleset required check |
-| `stale` | `boolean \| null` | No | Indicates that pipeline definition was probably removed on particular Git ref and pipeline won't be run on events |
-| `waiting_for_push` | `boolean \| null` | No | Indicates if the pipeline is waiting for the first push to the repository |
-| `resources` | `string \| null` | No | The resource configuration for the pipeline run |
-| `remote_path` | `string \| null` | No | The path to the remote pipeline definition file |
-| `remote_ref` | `string \| null` | No | The ref of the remote pipeline definition |
-| `remote_project_name` | `string \| null` | No | The project name of the remote pipeline definition |
-| `remote_parameters` | `object[] \| null` | No | The parameters passed to the remote pipeline definition |
-| `git_config` | `object \| null` | No | YAML pipeline definition configuration |
-| `tags` | `string[] \| null` | No | The list of tags associated with the pipeline for organization |
-| `git_changeset_base` | `string \| null` | No | The base for git changeset calculation. Determines which changes trigger the pipeline |
-| `filesystem_changeset_base` | `string \| null` | No | The base for filesystem changeset calculation. Determines which file changes trigger the pipeline |
-| `cpu` | `string \| null` | No | The CPU architecture for the pipeline run |
-| `description_required` | `boolean \| null` | No | If set to true, a description is required when executing the pipeline manually |
-| `folder` | `string \| null` | No | The folder name where the pipeline is organized |
-| `note` | `string \| null` | No | Note for this resource |
-| `agent_note` | `string \| null` | No | YAML note for AI agents operating on this resource |
-| `project` | `object \| null` | No | Short representation of a project |
-| `creator` | `object \| null` | No | User/member reference |
-| `cache_scope` | `string \| null` | No | Defines the cache scope |
-| `trigger_conditions` | `object[] \| null` | No | The list of trigger conditions to meet so that the pipeline can be triggered |
-| `variables` | `object[] \| null` | No | The list of environment variables defined for the pipeline |
-| `environments` | `object[] \| null` | No | The list of environments attached to the pipeline |
-| `artifacts` | `object[] \| null` | No | The list of artifact contexts configured for the pipeline |
-| `permissions` | `object \| null` | No | Access permissions configuration |
-| `manage_variables_by_yaml` | `boolean \| null` | No | If set to true, variables are managed by YAML configuration |
-| `manage_permissions_by_yaml` | `boolean \| null` | No | If set to true, permissions are managed by YAML configuration |
-| `actions` | `object[] \| null` | No | The list of actions configured in the pipeline |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="events full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  refs?: string[] | null,
-  events?: string[] | null,
-  branches?: string[] | null,
-  artifacts?: {
-    identifier?: string | null,
-    scope?: string | null
-  }[] | null,
-  environments?: {
-    identifier?: string | null,
-    tags?: string[] | null,
-    scope?: string | null
-  }[] | null,
-  start_date?: string | null,
-  delay?: number | null,
-  cron?: string | null,
-  timezone?: string | null,
-  totp?: boolean | null,
-  prefix?: string | null,
-  whitelist?: string[] | null,
-  targets?: {
-    url?: string | null,
-    html_url?: string | null,
-    id?: string | null,
-    identifier?: string | null,
-    name?: string | null,
-    disabled?: boolean | null,
-    type?: string | null
-  }[] | null,
-  integration?: string | null,
-  projects?: string[] | null,
-  levels?: string[] | null,
-  substatuses?: string[] | null,
-  count?: number | null,
-  user_count?: number | null,
-  snooze_minutes?: number | null,
-  folders?: string[] | null,
-  lists?: string[] | null,
-  priorities?: string[] | null,
-  tags?: string[] | null,
-  assignees?: string[] | null,
-  creators?: string[] | null,
-  custom_fields?: {
-    name?: string | null,
-    values?: string[] | null
-  }[] | null,
-  include_subtasks?: boolean | null,
-  suites?: string[] | null,
-  statuses?: string[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="remote_parameters full type">
-
-```text
-{
-  key?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="git_config full type">
-
-```text
-{
-  path?: string | null,
-  branch?: string | null,
-  project?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="project full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  name?: string | null,
-  display_name?: string | null,
-  status?: string | null,
-  access?: string | null,
-  create_date?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="creator full type">
-
-```text
-{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
   url?: string | null,
   html_url?: string | null,
   id?: number | null,
+  identifier?: string | null,
   name?: string | null,
-  username?: string | null,
-  avatar_url?: string | null,
-  email?: string | null,
-  admin?: boolean | null,
-  workspace_owner?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="trigger_conditions full type">
-
-```text
-{
-  trigger_condition?: string | null,
-  trigger_variable_value?: string | null,
-  trigger_variable_key?: string | null,
-  timezone?: string | null,
-  trigger_hours?: number[] | null,
-  trigger_days?: number[] | null,
-  trigger_project_name?: string | null,
-  trigger_pipeline_name?: string | null,
-  trigger_user?: string | null,
-  trigger_group?: string | null,
-  trigger_condition_paths?: string[] | null,
-  trigger_status?: string | null,
-  trigger_action_name?: string | null,
-  trigger_operands?: {
+  definition_source?: string | null,
+  git_config_ref?: string | null,
+  refs?: string[] | null,
+  events?: {
+    type?: string | null,
+    refs?: string[] | null,
+    events?: string[] | null,
+    branches?: string[] | null,
+    artifacts?: {
+      identifier?: string | null,
+      scope?: string | null
+    }[] | null,
+    environments?: {
+      identifier?: string | null,
+      tags?: string[] | null,
+      scope?: string | null
+    }[] | null,
+    start_date?: string | null,
+    delay?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    totp?: boolean | null,
+    prefix?: string | null,
+    whitelist?: string[] | null,
+    targets?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: string | null,
+      identifier?: string | null,
+      name?: string | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null,
+    integration?: string | null,
+    projects?: string[] | null,
+    levels?: string[] | null,
+    substatuses?: string[] | null,
+    count?: number | null,
+    user_count?: number | null,
+    snooze_minutes?: number | null,
+    folders?: string[] | null,
+    lists?: string[] | null,
+    priorities?: string[] | null,
+    tags?: string[] | null,
+    assignees?: string[] | null,
+    creators?: string[] | null,
+    custom_fields?: {
+      name?: string | null,
+      values?: string[] | null
+    }[] | null,
+    include_subtasks?: boolean | null,
+    suites?: string[] | null,
+    statuses?: string[] | null
+  }[] | null,
+  loop?: string[] | null,
+  priority?: string | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | null,
+  last_execution_status?: string | null,
+  last_execution_revision?: string | null,
+  target_site_url?: string | null,
+  execution_message_template?: string | null,
+  create_date?: string | null,
+  always_from_scratch?: boolean | null,
+  ignore_fail_on_project_status?: boolean | null,
+  skip_queued_runs?: string | null,
+  cancel_inprogress_runs?: string | null,
+  auto_clear_cache?: boolean | null,
+  paused?: boolean | null,
+  pause_on_repeated_failures?: number | null,
+  fetch_all_refs?: boolean | null,
+  fetch_lfs?: boolean | null,
+  fail_on_prepare_env_warning?: boolean | null,
+  concurrent_pipeline_runs?: boolean | null,
+  clone_depth?: number | null,
+  do_not_create_commit_status?: boolean | null,
+  stale?: boolean | null,
+  waiting_for_push?: boolean | null,
+  resources?: string | null,
+  remote_path?: string | null,
+  remote_ref?: string | null,
+  remote_project_name?: string | null,
+  remote_parameters?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  git_config?: {
+    path?: string | null,
+    branch?: string | null,
+    project?: string | null
+  } | null,
+  tags?: string[] | null,
+  git_changeset_base?: string | null,
+  filesystem_changeset_base?: string | null,
+  cpu?: string | null,
+  description_required?: boolean | null,
+  folder?: string | null,
+  note?: string | null,
+  agent_note?: string | null,
+  project?: {
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    status?: string | null,
+    access?: string | null,
+    create_date?: string | null
+  } | null,
+  creator?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    username?: string | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    admin?: boolean | null,
+    workspace_owner?: boolean | null
+  } | null,
+  cache_scope?: string | null,
+  trigger_conditions?: {
     trigger_condition?: string | null,
     trigger_variable_value?: string | null,
     trigger_variable_key?: string | null,
@@ -841,104 +717,90 @@ await corsair.buddyworks.api.pipelines.get({ workspace_domain: 'my-company', pro
     trigger_group?: string | null,
     trigger_condition_paths?: string[] | null,
     trigger_status?: string | null,
-    trigger_action_name?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="variables full type">
-
-```text
-{
-  id?: number | null,
-  key?: string | null,
-  value?: string | null,
-  type?: string | null,
-  encrypted?: boolean | null,
-  settable?: boolean | null,
-  run_only_settable?: boolean | null,
-  init_path?: string | null,
-  defaults?: string | null,
-  file_path?: string | null,
-  file_chmod?: string | null,
-  file_place?: string | null,
-  binary?: boolean | null,
-  public_value?: string | null,
-  key_fingerprint?: string | null,
-  checksum?: string | null,
-  password?: string | null,
-  passphrase?: string | null,
-  key_identifier?: string | null,
-  disabled?: boolean | null,
-  note?: string | null,
-  agent_note?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="environments full type">
-
-```text
-{
-  identifier?: string | null,
-  tags?: string[] | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="artifacts full type">
-
-```text
-{
-  identifier?: string | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="permissions full type">
-
-```text
-{
-  others?: string | null,
-  users?: {
-    id?: number | null,
-    access_level?: string | null
+    trigger_action_name?: string | null,
+    trigger_operands?: {
+      trigger_condition?: string | null,
+      trigger_variable_value?: string | null,
+      trigger_variable_key?: string | null,
+      timezone?: string | null,
+      trigger_hours?: number[] | null,
+      trigger_days?: number[] | null,
+      trigger_project_name?: string | null,
+      trigger_pipeline_name?: string | null,
+      trigger_user?: string | null,
+      trigger_group?: string | null,
+      trigger_condition_paths?: string[] | null,
+      trigger_status?: string | null,
+      trigger_action_name?: string | null
+    }[] | null
   }[] | null,
-  groups?: {
+  variables?: {
     id?: number | null,
-    access_level?: string | null
+    key?: string | null,
+    value?: string | null,
+    type?: string | null,
+    encrypted?: boolean | null,
+    settable?: boolean | null,
+    run_only_settable?: boolean | null,
+    init_path?: string | null,
+    defaults?: string | null,
+    file_path?: string | null,
+    file_chmod?: string | null,
+    file_place?: string | null,
+    binary?: boolean | null,
+    public_value?: string | null,
+    key_fingerprint?: string | null,
+    checksum?: string | null,
+    password?: string | null,
+    passphrase?: string | null,
+    key_identifier?: string | null,
+    disabled?: boolean | null,
+    note?: string | null,
+    agent_note?: string | null
+  }[] | null,
+  environments?: {
+    identifier?: string | null,
+    tags?: string[] | null,
+    scope?: string | null
+  }[] | null,
+  artifacts?: {
+    identifier?: string | null,
+    scope?: string | null
+  }[] | null,
+  permissions?: {
+    others?: string | null,
+    users?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null,
+    groups?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null
+  } | null,
+  manage_variables_by_yaml?: boolean | null,
+  manage_permissions_by_yaml?: boolean | null,
+  actions?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    current_revision?: string | null,
+    trigger_time?: string | null,
+    run_next?: string | null,
+    run_only_on_first_failure?: boolean | null,
+    disabled?: boolean | null,
+    timeout?: number | null,
+    ignore_errors?: boolean | null,
+    retry_count?: number | null,
+    retry_interval?: number | null,
+    last_execution_status?: string | null
   }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="actions full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  id?: number | null,
-  name?: string | null,
-  type?: string | null,
-  current_revision?: string | null,
-  trigger_time?: string | null,
-  run_next?: string | null,
-  run_only_on_first_failure?: boolean | null,
-  disabled?: boolean | null,
-  timeout?: number | null,
-  ignore_errors?: boolean | null,
-  retry_count?: number | null,
-  retry_interval?: number | null,
-  last_execution_status?: string | null
-}[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -980,6 +842,10 @@ await corsair.buddyworks.api.pipelines.list({
 
 ```text
 {
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
   url?: string | null,
   html_url?: string | null,
   pipelines?: {
@@ -1088,10 +954,6 @@ await corsair.buddyworks.api.pipelines.list({
     note?: string | null,
     agent_note?: string | null
   }[] | null
-} | {
-  url?: string | null,
-  html_url?: string | null,
-  yaml?: string | null
 }
 ```
 </Accordion>
@@ -1138,7 +1000,7 @@ await corsair.buddyworks.api.pipelines.update({
 | `folder` | `string` | No | The folder name where the pipeline is organized |
 | `priority` | `LOW \| NORMAL \| HIGH` | No | The priority of the pipeline |
 | `disabled` | `boolean` | No | Indicates if the pipeline is disabled |
-| `disabled_reason` | `string` | No | The reason why the pipeline is disabled |
+| `disabled_reason` | `string \| null` | No | The reason why the pipeline is disabled |
 | `target_site_url` | `string` | No | The URL to the target site after deployment |
 | `execution_message_template` | `string` | No | The template for commit status messages |
 | `always_from_scratch` | `boolean` | No | Defines whether to upload everything from scratch on every run |
@@ -1376,198 +1238,143 @@ await corsair.buddyworks.api.pipelines.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string \| null` | No | API endpoint to GET this object |
-| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
-| `id` | `number \| null` | No | The unique ID of the pipeline |
-| `identifier` | `string \| null` | No | A human-readable ID of pipeline |
-| `name` | `string \| null` | No | The name of the pipeline |
-| `definition_source` | `string \| null` | No | The source of the pipeline definition |
-| `git_config_ref` | `string \| null` | No | The git configuration reference type |
-| `refs` | `string[] \| null` | No | Pipeline git context refs. If unset and events is empty, the pipeline counts as codeless |
-| `events` | `object[] \| null` | No | The list of events that trigger the pipeline run |
-| `loop` | `string[] \| null` | No | Names of the variables to loop over (`REGION`, not `$REGION` and not a value). The pipeline runs once for each item of the value, and once for each combination of items when several variables are listed. The variable value is split into items by new lines, or by commas when it has no new lines (a single-line JSON object or `key=value` pairs stays one item). An item that is a JSON object or `key=value` pairs also sets one variable per key, named `<VARIABLE>_<key>`; an item that starts with `EXTRACT:` sets them as plain `<key>`. |
-| `priority` | `string \| null` | No | The priority of the pipeline |
-| `disabled` | `boolean \| null` | No | Indicates if the pipeline is disabled |
-| `disabled_reason` | `string \| null` | No | The reason why the pipeline is disabled |
-| `last_execution_status` | `string \| null` | No | The status of the last run |
-| `last_execution_revision` | `string \| null` | No | The git revision of the last run |
-| `target_site_url` | `string \| null` | No | The URL to the target site after deployment |
-| `execution_message_template` | `string \| null` | No | The template for commit status messages |
-| `create_date` | `string \| null` | No | The creation date of the pipeline |
-| `always_from_scratch` | `boolean \| null` | No | Defines whether to upload everything from scratch on every run |
-| `ignore_fail_on_project_status` | `boolean \| null` | No | If set to true, the status of a given pipeline will not impact the project status on the dashboard |
-| `skip_queued_runs` | `string \| null` | No | Which queued runs to skip when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `cancel_inprogress_runs` | `string \| null` | No | Which in-progress runs to cancel when a new run starts: NEVER, ALWAYS, SAME_REF, SAME_ENVIRONMENT or SAME_ARTIFACT |
-| `auto_clear_cache` | `boolean \| null` | No | Defines whether to automatically clear cache before running the pipeline |
-| `paused` | `boolean \| null` | No | Indicates if the pipeline is paused |
-| `pause_on_repeated_failures` | `number \| null` | No | Defines how many repeated failures are required to pause the pipeline |
-| `fetch_all_refs` | `boolean \| null` | No | If set to true, all refs will be fetched from the repository |
-| `fetch_lfs` | `boolean \| null` | No | If set to true, LFS files will be fetched from the external repository during pipeline runs |
-| `fail_on_prepare_env_warning` | `boolean \| null` | No | If set to true, the pipeline will fail on environment preparation warnings |
-| `concurrent_pipeline_runs` | `boolean \| null` | No | Defines whether the pipeline can be run concurrently |
-| `clone_depth` | `number \| null` | No | Defines the depth of the git clone operation for shallow clones |
-| `do_not_create_commit_status` | `boolean \| null` | No | If set to true, the pipeline run result does not mark the commit: no status in Buddy or in the Git provider, no pull request check, and the pipeline cannot be a ruleset required check |
-| `stale` | `boolean \| null` | No | Indicates that pipeline definition was probably removed on particular Git ref and pipeline won't be run on events |
-| `waiting_for_push` | `boolean \| null` | No | Indicates if the pipeline is waiting for the first push to the repository |
-| `resources` | `string \| null` | No | The resource configuration for the pipeline run |
-| `remote_path` | `string \| null` | No | The path to the remote pipeline definition file |
-| `remote_ref` | `string \| null` | No | The ref of the remote pipeline definition |
-| `remote_project_name` | `string \| null` | No | The project name of the remote pipeline definition |
-| `remote_parameters` | `object[] \| null` | No | The parameters passed to the remote pipeline definition |
-| `git_config` | `object \| null` | No | YAML pipeline definition configuration |
-| `tags` | `string[] \| null` | No | The list of tags associated with the pipeline for organization |
-| `git_changeset_base` | `string \| null` | No | The base for git changeset calculation. Determines which changes trigger the pipeline |
-| `filesystem_changeset_base` | `string \| null` | No | The base for filesystem changeset calculation. Determines which file changes trigger the pipeline |
-| `cpu` | `string \| null` | No | The CPU architecture for the pipeline run |
-| `description_required` | `boolean \| null` | No | If set to true, a description is required when executing the pipeline manually |
-| `folder` | `string \| null` | No | The folder name where the pipeline is organized |
-| `note` | `string \| null` | No | Note for this resource |
-| `agent_note` | `string \| null` | No | YAML note for AI agents operating on this resource |
-| `project` | `object \| null` | No | Short representation of a project |
-| `creator` | `object \| null` | No | User/member reference |
-| `cache_scope` | `string \| null` | No | Defines the cache scope |
-| `trigger_conditions` | `object[] \| null` | No | The list of trigger conditions to meet so that the pipeline can be triggered |
-| `variables` | `object[] \| null` | No | The list of environment variables defined for the pipeline |
-| `environments` | `object[] \| null` | No | The list of environments attached to the pipeline |
-| `artifacts` | `object[] \| null` | No | The list of artifact contexts configured for the pipeline |
-| `permissions` | `object \| null` | No | Access permissions configuration |
-| `manage_variables_by_yaml` | `boolean \| null` | No | If set to true, variables are managed by YAML configuration |
-| `manage_permissions_by_yaml` | `boolean \| null` | No | If set to true, permissions are managed by YAML configuration |
-| `actions` | `object[] \| null` | No | The list of actions configured in the pipeline |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="events full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  refs?: string[] | null,
-  events?: string[] | null,
-  branches?: string[] | null,
-  artifacts?: {
-    identifier?: string | null,
-    scope?: string | null
-  }[] | null,
-  environments?: {
-    identifier?: string | null,
-    tags?: string[] | null,
-    scope?: string | null
-  }[] | null,
-  start_date?: string | null,
-  delay?: number | null,
-  cron?: string | null,
-  timezone?: string | null,
-  totp?: boolean | null,
-  prefix?: string | null,
-  whitelist?: string[] | null,
-  targets?: {
-    url?: string | null,
-    html_url?: string | null,
-    id?: string | null,
-    identifier?: string | null,
-    name?: string | null,
-    disabled?: boolean | null,
-    type?: string | null
-  }[] | null,
-  integration?: string | null,
-  projects?: string[] | null,
-  levels?: string[] | null,
-  substatuses?: string[] | null,
-  count?: number | null,
-  user_count?: number | null,
-  snooze_minutes?: number | null,
-  folders?: string[] | null,
-  lists?: string[] | null,
-  priorities?: string[] | null,
-  tags?: string[] | null,
-  assignees?: string[] | null,
-  creators?: string[] | null,
-  custom_fields?: {
-    name?: string | null,
-    values?: string[] | null
-  }[] | null,
-  include_subtasks?: boolean | null,
-  suites?: string[] | null,
-  statuses?: string[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="remote_parameters full type">
-
-```text
-{
-  key?: string | null,
-  value?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="git_config full type">
-
-```text
-{
-  path?: string | null,
-  branch?: string | null,
-  project?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="project full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  name?: string | null,
-  display_name?: string | null,
-  status?: string | null,
-  access?: string | null,
-  create_date?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="creator full type">
-
-```text
-{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
   url?: string | null,
   html_url?: string | null,
   id?: number | null,
+  identifier?: string | null,
   name?: string | null,
-  username?: string | null,
-  avatar_url?: string | null,
-  email?: string | null,
-  admin?: boolean | null,
-  workspace_owner?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="trigger_conditions full type">
-
-```text
-{
-  trigger_condition?: string | null,
-  trigger_variable_value?: string | null,
-  trigger_variable_key?: string | null,
-  timezone?: string | null,
-  trigger_hours?: number[] | null,
-  trigger_days?: number[] | null,
-  trigger_project_name?: string | null,
-  trigger_pipeline_name?: string | null,
-  trigger_user?: string | null,
-  trigger_group?: string | null,
-  trigger_condition_paths?: string[] | null,
-  trigger_status?: string | null,
-  trigger_action_name?: string | null,
-  trigger_operands?: {
+  definition_source?: string | null,
+  git_config_ref?: string | null,
+  refs?: string[] | null,
+  events?: {
+    type?: string | null,
+    refs?: string[] | null,
+    events?: string[] | null,
+    branches?: string[] | null,
+    artifacts?: {
+      identifier?: string | null,
+      scope?: string | null
+    }[] | null,
+    environments?: {
+      identifier?: string | null,
+      tags?: string[] | null,
+      scope?: string | null
+    }[] | null,
+    start_date?: string | null,
+    delay?: number | null,
+    cron?: string | null,
+    timezone?: string | null,
+    totp?: boolean | null,
+    prefix?: string | null,
+    whitelist?: string[] | null,
+    targets?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: string | null,
+      identifier?: string | null,
+      name?: string | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null,
+    integration?: string | null,
+    projects?: string[] | null,
+    levels?: string[] | null,
+    substatuses?: string[] | null,
+    count?: number | null,
+    user_count?: number | null,
+    snooze_minutes?: number | null,
+    folders?: string[] | null,
+    lists?: string[] | null,
+    priorities?: string[] | null,
+    tags?: string[] | null,
+    assignees?: string[] | null,
+    creators?: string[] | null,
+    custom_fields?: {
+      name?: string | null,
+      values?: string[] | null
+    }[] | null,
+    include_subtasks?: boolean | null,
+    suites?: string[] | null,
+    statuses?: string[] | null
+  }[] | null,
+  loop?: string[] | null,
+  priority?: string | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | null,
+  last_execution_status?: string | null,
+  last_execution_revision?: string | null,
+  target_site_url?: string | null,
+  execution_message_template?: string | null,
+  create_date?: string | null,
+  always_from_scratch?: boolean | null,
+  ignore_fail_on_project_status?: boolean | null,
+  skip_queued_runs?: string | null,
+  cancel_inprogress_runs?: string | null,
+  auto_clear_cache?: boolean | null,
+  paused?: boolean | null,
+  pause_on_repeated_failures?: number | null,
+  fetch_all_refs?: boolean | null,
+  fetch_lfs?: boolean | null,
+  fail_on_prepare_env_warning?: boolean | null,
+  concurrent_pipeline_runs?: boolean | null,
+  clone_depth?: number | null,
+  do_not_create_commit_status?: boolean | null,
+  stale?: boolean | null,
+  waiting_for_push?: boolean | null,
+  resources?: string | null,
+  remote_path?: string | null,
+  remote_ref?: string | null,
+  remote_project_name?: string | null,
+  remote_parameters?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  git_config?: {
+    path?: string | null,
+    branch?: string | null,
+    project?: string | null
+  } | null,
+  tags?: string[] | null,
+  git_changeset_base?: string | null,
+  filesystem_changeset_base?: string | null,
+  cpu?: string | null,
+  description_required?: boolean | null,
+  folder?: string | null,
+  note?: string | null,
+  agent_note?: string | null,
+  project?: {
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    status?: string | null,
+    access?: string | null,
+    create_date?: string | null
+  } | null,
+  creator?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    username?: string | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    admin?: boolean | null,
+    workspace_owner?: boolean | null
+  } | null,
+  cache_scope?: string | null,
+  trigger_conditions?: {
     trigger_condition?: string | null,
     trigger_variable_value?: string | null,
     trigger_variable_key?: string | null,
@@ -1580,104 +1387,90 @@ await corsair.buddyworks.api.pipelines.update({
     trigger_group?: string | null,
     trigger_condition_paths?: string[] | null,
     trigger_status?: string | null,
-    trigger_action_name?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="variables full type">
-
-```text
-{
-  id?: number | null,
-  key?: string | null,
-  value?: string | null,
-  type?: string | null,
-  encrypted?: boolean | null,
-  settable?: boolean | null,
-  run_only_settable?: boolean | null,
-  init_path?: string | null,
-  defaults?: string | null,
-  file_path?: string | null,
-  file_chmod?: string | null,
-  file_place?: string | null,
-  binary?: boolean | null,
-  public_value?: string | null,
-  key_fingerprint?: string | null,
-  checksum?: string | null,
-  password?: string | null,
-  passphrase?: string | null,
-  key_identifier?: string | null,
-  disabled?: boolean | null,
-  note?: string | null,
-  agent_note?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="environments full type">
-
-```text
-{
-  identifier?: string | null,
-  tags?: string[] | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="artifacts full type">
-
-```text
-{
-  identifier?: string | null,
-  scope?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="permissions full type">
-
-```text
-{
-  others?: string | null,
-  users?: {
-    id?: number | null,
-    access_level?: string | null
+    trigger_action_name?: string | null,
+    trigger_operands?: {
+      trigger_condition?: string | null,
+      trigger_variable_value?: string | null,
+      trigger_variable_key?: string | null,
+      timezone?: string | null,
+      trigger_hours?: number[] | null,
+      trigger_days?: number[] | null,
+      trigger_project_name?: string | null,
+      trigger_pipeline_name?: string | null,
+      trigger_user?: string | null,
+      trigger_group?: string | null,
+      trigger_condition_paths?: string[] | null,
+      trigger_status?: string | null,
+      trigger_action_name?: string | null
+    }[] | null
   }[] | null,
-  groups?: {
+  variables?: {
     id?: number | null,
-    access_level?: string | null
+    key?: string | null,
+    value?: string | null,
+    type?: string | null,
+    encrypted?: boolean | null,
+    settable?: boolean | null,
+    run_only_settable?: boolean | null,
+    init_path?: string | null,
+    defaults?: string | null,
+    file_path?: string | null,
+    file_chmod?: string | null,
+    file_place?: string | null,
+    binary?: boolean | null,
+    public_value?: string | null,
+    key_fingerprint?: string | null,
+    checksum?: string | null,
+    password?: string | null,
+    passphrase?: string | null,
+    key_identifier?: string | null,
+    disabled?: boolean | null,
+    note?: string | null,
+    agent_note?: string | null
+  }[] | null,
+  environments?: {
+    identifier?: string | null,
+    tags?: string[] | null,
+    scope?: string | null
+  }[] | null,
+  artifacts?: {
+    identifier?: string | null,
+    scope?: string | null
+  }[] | null,
+  permissions?: {
+    others?: string | null,
+    users?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null,
+    groups?: {
+      id?: number | null,
+      access_level?: string | null
+    }[] | null
+  } | null,
+  manage_variables_by_yaml?: boolean | null,
+  manage_permissions_by_yaml?: boolean | null,
+  actions?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    current_revision?: string | null,
+    trigger_time?: string | null,
+    run_next?: string | null,
+    run_only_on_first_failure?: boolean | null,
+    disabled?: boolean | null,
+    timeout?: number | null,
+    ignore_errors?: boolean | null,
+    retry_count?: number | null,
+    retry_interval?: number | null,
+    last_execution_status?: string | null
   }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="actions full type">
-
-```text
-{
-  url?: string | null,
-  html_url?: string | null,
-  id?: number | null,
-  name?: string | null,
-  type?: string | null,
-  current_revision?: string | null,
-  trigger_time?: string | null,
-  run_next?: string | null,
-  run_only_on_first_failure?: boolean | null,
-  disabled?: boolean | null,
-  timeout?: number | null,
-  ignore_errors?: boolean | null,
-  retry_count?: number | null,
-  retry_interval?: number | null,
-  last_execution_status?: string | null
-}[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

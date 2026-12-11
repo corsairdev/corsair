@@ -1,14 +1,14 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BuddyworksRequest } from '../client';
-import { makeBuddyworksRequest } from '../client';
+import { makeBuddyworksRequest, scrubContacts } from '../client';
 import type { BuddyworksContext } from '../index';
 import { filterBuddyworksOutput } from '../privacy';
 import {
 	buddyworksInputFields,
 	buddyworksOperationFor,
+	getBuddyworksDocumentedOutputSchema,
 	getBuddyworksInputSchema,
-	getBuddyworksOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -157,24 +157,50 @@ export function createBuddyworksOperation<Id extends BuddyworksOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		if (
+			id === 'projects.create' &&
+			(body.external_project_id !== undefined ||
+				body.integration !== undefined) &&
+			(typeof body.external_project_id !== 'string' ||
+				body.external_project_id.trim() === '' ||
+				body.integration === undefined)
+		) {
+			throw new Error(
+				'Integrated Buddy projects require both external_project_id and integration',
+			);
+		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		const result = await makeBuddyworksRequest(ctx, request);
-		if (operation.response === 'empty' || result === undefined) {
-			return { success: true } as BuddyworksOperationOutputs[Id];
-		}
-		const response = filterBuddyworksOutput(result, id === 'actions.get');
-		const parsedOutput = getBuddyworksOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET') {
-				return { success: true } as BuddyworksOperationOutputs[Id];
-			}
+		const response = filterBuddyworksOutput(result.data, id === 'actions.get');
+		const parsedOutput =
+			getBuddyworksDocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			response === undefined ||
+			(!parsedOutput.success && operation.method !== 'GET');
+		if (
+			operation.response !== 'empty' &&
+			!parsedOutput.success &&
+			!acknowledge
+		) {
 			throw new Error(
-				`Buddy ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				`Buddyworks ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output =
+			operation.response === 'empty'
+				? { success: true }
+				: acknowledge
+					? {
+							ok: true,
+							status: result.status,
+							...(response === undefined
+								? {}
+								: { response: scrubContacts(response) }),
+						}
+					: parsedOutput.data;
 
 		// Inputs and results hold project and pipeline metadata: log only which operation ran.
 		await logEventFromContext(
@@ -183,6 +209,6 @@ export function createBuddyworksOperation<Id extends BuddyworksOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as BuddyworksOperationOutputs[Id];
+		return output as BuddyworksOperationOutputs[Id];
 	};
 }

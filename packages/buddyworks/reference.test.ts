@@ -201,6 +201,7 @@ test('preserves the rate limit metadata and bounds long waits', async () => {
 			'Retry-After': '70',
 			'X-Rate-Limit-Limit': '3000',
 			'X-Rate-Limit-Remaining': '0',
+			'X-Rate-Limit-Reset': String(Math.floor(Date.now() / 1000) + 5),
 		},
 	);
 	const error = await api.workspaces
@@ -213,4 +214,59 @@ test('preserves the rate limit metadata and bounds long waits', async () => {
 		rateLimitLimit: 3000,
 	});
 	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+test('hides even short encrypted run values from provider error messages', async () => {
+	reply(
+		{
+			errors: [
+				{
+					message: 'Invalid encrypted value Q7',
+					loc: ['body', { toString: null }],
+				},
+			],
+		},
+		422,
+	);
+	await expect(
+		api.runs.start(context(), {
+			...pipeline,
+			variables: [{ key: 'PIPELINE_VALUE', value: 'Q7', encrypted: true }],
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: expect.not.stringContaining('Q7'),
+	});
+});
+
+test('rejects an integrated project without an integration before sending it', async () => {
+	const fetcher = reply({});
+	await expect(
+		api.projects.create(context(), {
+			workspace_domain: 'my-company',
+			display_name: 'Test project',
+			external_project_id: 'company/repository',
+		}),
+	).rejects.toThrow('both external_project_id and integration');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+test('distinguishes a broken read from an accepted write with an unexpected response', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('{', { status: 200 }))
+		.mockResolvedValueOnce(
+			new Response(JSON.stringify({ id: 'unexpected', token: 'test-token' }), {
+				status: 200,
+			}),
+		);
+	await expect(api.workspaces.list(context(), {})).rejects.toThrow(
+		/documented schema/,
+	);
+	await expect(api.runs.start(context(), pipeline)).resolves.toEqual({
+		ok: true,
+		status: 200,
+		response: { id: 'unexpected' },
+	});
+	expect(fetcher).toHaveBeenCalledTimes(2);
 });

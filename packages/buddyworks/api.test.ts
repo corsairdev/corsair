@@ -12,6 +12,6 @@ if (!key)
 	it('returns documented data', async () => {
 		const corsair = createCorsair({ plugins: [buddyworks({ key })] });
 		const result = await corsair.buddyworks.api.workspaces.list({});
-		expect(result.workspaces).toBeDefined();
+		expect(result).toHaveProperty('workspaces');
 	});
 });
