@@ -3,6 +3,15 @@ import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
 
+const contactSelector = z
+	.strictObject({
+		contact_id: z.string().min(1).optional(),
+		email: z.email().optional(),
+	})
+	.refine((value) => Boolean(value.contact_id || value.email), {
+		message: 'Supply a contact ID or email.',
+	});
+
 const operations = {
 	'events.get': define(
 		'GET',
@@ -17,6 +26,7 @@ const operations = {
 		z.union([
 			z.looseObject({
 				platform: z.string().nullish(),
+				meeting_url: z.string().nullish(),
 				id: z.string().nullish(),
 				user_id: z.string().nullable().nullish(),
 				calendar_id: z.string().nullish(),
@@ -2973,10 +2983,7 @@ const operations = {
 				.string()
 				.regex(/^cal-[\w-]+$/)
 				.optional(),
-			body: z.strictObject({
-				contact_id: z.string().optional(),
-				email: z.string().optional(),
-			}),
+			body: contactSelector,
 		},
 		z.looseObject({}),
 		{ body: true },
@@ -2989,10 +2996,7 @@ const operations = {
 				.string()
 				.regex(/^cal-[\w-]+$/)
 				.optional(),
-			body: z.strictObject({
-				contact_id: z.string().optional(),
-				email: z.string().optional(),
-			}),
+			body: contactSelector,
 		},
 		z.looseObject({}),
 		{ body: true },
@@ -3005,10 +3009,7 @@ const operations = {
 				.string()
 				.regex(/^cal-[\w-]+$/)
 				.optional(),
-			body: z.strictObject({
-				contact_id: z.string().optional(),
-				email: z.string().optional(),
-			}),
+			body: contactSelector,
 		},
 		z.looseObject({}),
 		{ body: true },
@@ -3273,12 +3274,18 @@ const operations = {
 						.optional(),
 					host: z.union([z.string().max(500), z.null()]).optional(),
 				}),
-				z.strictObject({
-					platform: z.literal('luma'),
-					submission_mode: z.enum(['auto', 'pending']).optional(),
-					event_id: z.string().optional(),
-					event_api_id: z.string().optional(),
-				}),
+				z
+					.strictObject({
+						platform: z.literal('luma'),
+						submission_mode: z.enum(['auto', 'pending']).optional(),
+						event_id: z.string().optional(),
+						event_api_id: z.string().optional(),
+					})
+					.refine(
+						(value) =>
+							Boolean(value.event_id?.trim() || value.event_api_id?.trim()),
+						{ message: 'Supply a Luma event ID.' },
+					),
 			]),
 		},
 		z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),

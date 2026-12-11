@@ -7,10 +7,7 @@ export type Method = 'GET' | 'POST';
 const base = 'https://public-api.luma.com';
 const transport = z.object({
 	token: z.string().regex(/^[\x21-\x7e]+$/),
-	calendarId: z
-		.string()
-		.regex(/^cal-[\w-]+$/)
-		.optional(),
+	calendarId: z.string().optional(),
 });
 const cancellation = z.object({ cancellation_token: z.string().min(1) });
 
@@ -37,13 +34,14 @@ async function send(
 	values: Record<string, unknown>,
 ) {
 	const auth = transport.safeParse(decode(key));
-	if (!auth.success)
-		throw new Error('Invalid Luma credentials or calendar ID.');
+	if (!auth.success) throw new Error('Invalid Luma API key.');
 	const { token } = auth.data;
 	const calendarId =
 		typeof values.calendarId === 'string'
 			? values.calendarId
 			: auth.data.calendarId;
+	if (calendarId !== undefined && !/^cal-[\w-]+$/.test(calendarId))
+		throw new Error('Invalid Luma calendar ID.');
 	const url = new URL(base + path);
 	url.search = query.toString();
 	let waited = 0;
@@ -79,10 +77,16 @@ async function send(
 			};
 		}
 		const hint = response.headers.get('Retry-After');
+		const absolute =
+			hint && !/^\d+$/.test(hint) ? Date.parse(hint) : Number.NaN;
 		const retry =
-			response.status === 429 && hint && /^\d+$/.test(hint)
-				? Number(hint) * 1000
-				: undefined;
+			response.status !== 429 || !hint
+				? undefined
+				: /^\d+$/.test(hint)
+					? Number(hint) * 1000
+					: Number.isFinite(absolute)
+						? Math.max(0, absolute - Date.now())
+						: undefined;
 		const wait = retry ?? 1000 * 2 ** attempt;
 		if (
 			method === 'GET' &&

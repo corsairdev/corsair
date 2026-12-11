@@ -167,3 +167,35 @@ it('uses configured defaults when encrypted storage is empty, then prefers store
 		db.cleanup();
 	}
 });
+
+it('requires a target before mutating contacts or adding a Luma event', async () => {
+	await expect(api().contacts.block({ body: {} })).rejects.toThrow(
+		'Supply a contact ID or email',
+	);
+	await expect(
+		api().calendarEvents.add({ body: { platform: 'luma' } }),
+	).rejects.toThrow('Supply a Luma event ID');
+	expect(mockedFetch).not.toHaveBeenCalled();
+});
+
+it('validates the selected calendar and preserves account location data', async () => {
+	const client = createCorsair({
+		plugins: [luma({ key, calendarId: 'invalid-default' })],
+	});
+	mockedFetch.mockResolvedValueOnce(
+		Response.json({
+			id: 'cal-valid',
+			coordinate: { latitude: 40.1, longitude: -73.2 },
+		}),
+	);
+	await expect(
+		client.luma.api.calendars.get({ calendarId: 'cal-valid' }),
+	).resolves.toMatchObject({
+		coordinate: { latitude: 40.1, longitude: -73.2 },
+	});
+	expect(
+		new Headers(mockedFetch.mock.calls[0]?.[1]?.headers).get(
+			'x-luma-calendar-id',
+		),
+	).toBe('cal-valid');
+});
