@@ -61,7 +61,7 @@ pnpm add @corsair-dev/whop
 | `payments.retry` | `whop.api.payments.retry` | `destructive` | Retry Payment. API key scope payment:manage. |
 | `payments.update` | `whop.api.payments.update` | `destructive` | Update Payment. API key scope payment:manage. |
 | `payments.void` | `whop.api.payments.void` | `destructive` | Void Payment. API key scope payment:manage. |
-| `plans.calculatePlanTax` | `whop.api.plans.calculatePlanTax` | `destructive` | Calculate Tax. API key scope plan:basic:read. |
+| `plans.calculatePlanTax` | `whop.api.plans.calculatePlanTax` | `read` | Calculate Tax. API key scope plan:basic:read. |
 | `plans.create` | `whop.api.plans.create` | `destructive` | Create Plan. API key scope plan:create. |
 | `plans.delete` | `whop.api.plans.delete` | `destructive` | Delete Plan. API key scope plan:delete. |
 | `plans.get` | `whop.api.plans.get` | `read` | Retrieve Plan. |
@@ -85,7 +85,7 @@ pnpm add @corsair-dev/whop
 | `shipments.create` | `whop.api.shipments.create` | `destructive` | Create Shipment. API key scope shipment:create. |
 | `shipments.get` | `whop.api.shipments.get` | `read` | Retrieve Shipment. API key scope shipment:basic:read. |
 | `shipments.list` | `whop.api.shipments.list` | `read` | List Shipments. API key scope shipment:basic:read. |
-| `shipments.lookup` | `whop.api.shipments.lookup` | `destructive` | Look Up Shipment. |
+| `shipments.lookup` | `whop.api.shipments.lookup` | `read` | Look Up Shipment. |
 | `shipments.update` | `whop.api.shipments.update` | `destructive` | Update Shipment. API key scope shipment:create. |
 | `subscriptions.create` | `whop.api.subscriptions.create` | `destructive` | Create Webhook. API key scope developer:manage_webhook. |
 | `subscriptions.delete` | `whop.api.subscriptions.delete` | `destructive` | Delete Webhook. API key scope developer:manage_webhook. |

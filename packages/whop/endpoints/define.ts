@@ -63,7 +63,11 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		const headers = new Headers();
 		for (const name of options.headers ?? []) {
 			const value = values[name];
-			if (value != null) headers.set(name, String(value));
+			if (value == null) continue;
+			const headerValue = String(value);
+			if (!/^[\x20-\x7e]*$/.test(headerValue))
+				throw new Error(`Invalid Whop input. ${name} must be printable ASCII.`);
+			headers.set(name, headerValue);
 		}
 		const body = options.body ? values[options.body] : undefined;
 		const answer = await requestWhop(ctx, {

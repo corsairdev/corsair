@@ -1,6 +1,6 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|password|token|secret|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|(?:[a-z0-9]+[_-])*(?:key|secret|token|password|credential)|(?:email|phone)(?:[_-]?(?:address|number))?|(?:shipping|billing|mailing|ip)[_-]?address|recovery[_-]?url|manage[_-]?url|pdf[_-]?download[_-]?url|token[_-]?secret|latitude|longitude)$/i;
+	/^(?:authorization|password|token|secret|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|(?:[a-z0-9]+[_-])*(?:key|secret|token|password|credential)|(?:(?:customer|buyer|recipient)[_-]?)?(?:email|phone)(?:[_-]?(?:address|number))?|(?:shipping|billing|mailing|ip)[_-]?address|recovery[_-]?url|manage[_-]?url|pdf[_-]?download[_-]?url|token[_-]?secret|latitude|longitude)$/i;
 const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;

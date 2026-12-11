@@ -109,3 +109,21 @@ it('routes events to the matching encrypted account credential', async () => {
 		await db.cleanup();
 	}
 });
+
+it('returns a sanitized signed event body from processWebhook', async () => {
+	const c = createCorsair({ plugins: [whop({ accountId, webhookSecret })] });
+	const raw = JSON.stringify({
+		...example,
+		account_id: accountId,
+		data: {
+			id: 'pay_1',
+			client_secret: 'test-secret',
+			customer_email: 'buyer@example.com',
+			customer_phone: '+12015550011',
+			status: 'paid',
+		},
+	});
+	const result = await processWebhook(c, headers(raw), raw);
+	expect(result.response).toMatchObject({ success: true });
+	expect(result.body).toHaveProperty('data', { id: 'pay_1', status: 'paid' });
+});

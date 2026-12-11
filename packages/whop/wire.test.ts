@@ -172,3 +172,47 @@ it.each(cases)(
 		expect(init?.method).toBe(method);
 	},
 );
+
+it('sends product metadata and plan attributes and checkout styling', async () => {
+	const product = {
+		account_id,
+		title: 'Sample product',
+		metadata: { bay: '1' },
+	};
+	reply({ id: 'prod_1' }, 201);
+	await expect(
+		api().products.create({ body: product }),
+	).resolves.toHaveProperty('id', 'prod_1');
+	expect(JSON.parse(String(request('POST', '/products')?.body))).toEqual(
+		product,
+	);
+	const plan = {
+		account_id,
+		product_id: 'prod_1',
+		attributes: { feature: 'priority' },
+		checkout_styling: { accent_color: '#112233' },
+	};
+	reply({ id: 'plan_1' }, 201);
+	await expect(api().plans.create({ body: plan })).resolves.toHaveProperty(
+		'id',
+		'plan_1',
+	);
+	expect(JSON.parse(String(request('POST', '/plans')?.body))).toEqual(plan);
+});
+it('rejects an invalid idempotency header without echoing it', async () => {
+	await expect(
+		api().products.create({
+			'Idempotency-Key': 'private-test\nvalue',
+			body: { account_id, title: 'Sample' },
+		}),
+	).rejects.toThrow(
+		/^Invalid Whop input\. Idempotency-Key must be printable ASCII\.$/,
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});
+it('classifies the tax preview and shipment lookup as reads', () => {
+	expect(whop({ key }).endpointMeta).toMatchObject({
+		'plans.calculatePlanTax': { riskLevel: 'read' },
+		'shipments.lookup': { riskLevel: 'read' },
+	});
+});

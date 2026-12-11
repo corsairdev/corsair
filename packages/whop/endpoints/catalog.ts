@@ -91,7 +91,7 @@ const operations = {
 						])
 						.optional(),
 					currency: z.union([z.string(), z.null()]).optional(),
-					metadata: z.union([z.strictObject({}), z.null()]).optional(),
+					metadata: z.record(z.string(), z.string()).nullish(),
 					mode: z.enum(['payment', 'setup']).optional(),
 					payment_method_configuration: z
 						.union([
@@ -436,7 +436,7 @@ const operations = {
 									.union([z.boolean(), z.null()])
 									.optional(),
 								initial_price: z.union([z.number(), z.null()]).optional(),
-								metadata: z.union([z.strictObject({}), z.null()]).optional(),
+								metadata: z.record(z.string(), z.string()).nullish(),
 								override_tax_type: z.union([z.string(), z.null()]).optional(),
 								payment_method_configuration: z
 									.union([
@@ -10647,14 +10647,14 @@ const operations = {
 				account_id: z.string().optional(),
 				adaptive_pricing_enabled: z.union([z.boolean(), z.null()]).optional(),
 				allow_multiple_quantity: z.boolean().optional(),
-				attributes: z.union([z.strictObject({}), z.null()]).optional(),
+				attributes: z.record(z.string(), z.string()).nullish(),
 				billing_period: z.union([z.int(), z.null()]).optional(),
 				billing_type: z.string().optional(),
 				cancel_discount_intervals: z.union([z.int(), z.null()]).optional(),
 				cancel_discount_percentage: z
 					.union([z.int().min(1).max(100), z.null()])
 					.optional(),
-				checkout_styling: z.union([z.strictObject({}), z.null()]).optional(),
+				checkout_styling: z.record(z.string(), z.json()).nullish(),
 				currency: z.string().optional(),
 				custom_fields: z
 					.union([
@@ -10684,7 +10684,7 @@ const operations = {
 					.optional(),
 				initial_price: z.union([z.number(), z.null()]).optional(),
 				internal_notes: z.union([z.string(), z.null()]).optional(),
-				metadata: z.union([z.strictObject({}), z.null()]).optional(),
+				metadata: z.record(z.string(), z.string()).nullish(),
 				offer_cancel_discount: z.union([z.boolean(), z.null()]).optional(),
 				override_tax_type: z.string().optional(),
 				payment_method_configuration: z
@@ -11215,13 +11215,13 @@ const operations = {
 			body: z.strictObject({
 				adaptive_pricing_enabled: z.union([z.boolean(), z.null()]).optional(),
 				allow_multiple_quantity: z.boolean().optional(),
-				attributes: z.union([z.strictObject({}), z.null()]).optional(),
+				attributes: z.record(z.string(), z.string()).nullish(),
 				billing_period: z.union([z.int(), z.null()]).optional(),
 				cancel_discount_intervals: z.union([z.int(), z.null()]).optional(),
 				cancel_discount_percentage: z
 					.union([z.int().min(1).max(100), z.null()])
 					.optional(),
-				checkout_styling: z.union([z.strictObject({}), z.null()]).optional(),
+				checkout_styling: z.record(z.string(), z.json()).nullish(),
 				currency: z.string().optional(),
 				custom_fields: z
 					.union([
@@ -11251,7 +11251,7 @@ const operations = {
 					.optional(),
 				initial_price: z.union([z.number(), z.null()]).optional(),
 				internal_notes: z.union([z.string(), z.null()]).optional(),
-				metadata: z.union([z.strictObject({}), z.null()]).optional(),
+				metadata: z.record(z.string(), z.string()).nullish(),
 				offer_cancel_discount: z.union([z.boolean(), z.null()]).optional(),
 				override_tax_type: z.string().optional(),
 				payment_method_configuration: z
@@ -12049,7 +12049,7 @@ const operations = {
 				labels: z.union([z.array(z.string()), z.null()]).optional(),
 				member_affiliate_percentage: z.union([z.number(), z.null()]).optional(),
 				member_affiliate_status: z.enum(['enabled', 'disabled']).optional(),
-				metadata: z.union([z.strictObject({}), z.null()]).optional(),
+				metadata: z.record(z.string(), z.string()).nullish(),
 				product_tax_code_id: z.union([z.string(), z.null()]).optional(),
 				redirect_purchase_url: z.union([z.string(), z.null()]).optional(),
 				route: z.union([z.string(), z.null()]).optional(),
@@ -12464,7 +12464,7 @@ const operations = {
 					.optional(),
 				headline: z.union([z.string().max(80), z.null()]).optional(),
 				labels: z.union([z.array(z.string()), z.null()]).optional(),
-				metadata: z.union([z.strictObject({}), z.null()]).optional(),
+				metadata: z.record(z.string(), z.string()).nullish(),
 				product_tax_code_id: z.union([z.string(), z.null()]).optional(),
 				send_welcome_message: z.union([z.boolean(), z.null()]).optional(),
 				tax_category: z
@@ -13954,7 +13954,6 @@ const operations = {
 						resource_id: z.string().nullish(),
 						title: z.unknown().nullish(),
 						url: z.string().nullish(),
-						webhook_secret: z.unknown().nullish(),
 					}),
 				)
 				.nullish(),
@@ -14124,7 +14123,6 @@ const operations = {
 			testable_events: z.array(z.string()).nullish(),
 			title: z.union([z.string(), z.null()]).nullish(),
 			url: z.string().nullish(),
-			webhook_secret: z.union([z.string(), z.null()]).nullish(),
 		}),
 		{ body: 'body', headers: ['Idempotency-Key'] },
 	),
@@ -14156,7 +14154,6 @@ const operations = {
 			testable_events: z.array(z.string()).nullish(),
 			title: z.union([z.string(), z.null()]).nullish(),
 			url: z.string().nullish(),
-			webhook_secret: z.union([z.string(), z.null()]).nullish(),
 		}),
 		{},
 	),
@@ -14303,7 +14300,6 @@ const operations = {
 			testable_events: z.array(z.string()).nullish(),
 			title: z.union([z.string(), z.null()]).nullish(),
 			url: z.string().nullish(),
-			webhook_secret: z.union([z.string(), z.null()]).nullish(),
 		}),
 		{ body: 'body' },
 	),
@@ -14962,7 +14958,7 @@ export const meta = {
 		description: 'Update Plan. API key scope plan:update.',
 	},
 	'plans.calculatePlanTax': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Calculate Tax. API key scope plan:basic:read.',
 	},
 	'products.list': { riskLevel: 'read', description: 'List Products.' },
@@ -15028,7 +15024,7 @@ export const meta = {
 		description: 'Create Shipment. API key scope shipment:create.',
 	},
 	'shipments.lookup': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Look Up Shipment.',
 	},
 	'shipments.get': {

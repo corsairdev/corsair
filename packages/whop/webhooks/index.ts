@@ -73,6 +73,26 @@ const unauthorized = {
 	error: 'Invalid Whop webhook signature.',
 } as const;
 
+// The webhook dispatcher returns its parsed delivery as well as invoking the
+// handler. Replace the mutable delivery object's fields with the scrubbed data
+// after authentication so that both public entry points apply the same mask.
+function sanitizeDelivery(delivery: unknown, sanitized: object) {
+	if (
+		delivery === null ||
+		typeof delivery !== 'object' ||
+		!Object.isExtensible(delivery)
+	)
+		return;
+	const prototype = Object.getPrototypeOf(delivery);
+	if (prototype !== Object.prototype && prototype !== null) return;
+	for (const field of Object.keys(delivery))
+		Reflect.deleteProperty(delivery, field);
+	Object.defineProperties(
+		delivery,
+		Object.getOwnPropertyDescriptors(sanitized),
+	);
+}
+
 export function event<const E extends string>(type: E) {
 	const payload = envelope.extend({ type: z.literal(type) });
 	const webhook: CorsairWebhook<
@@ -131,6 +151,7 @@ export function event<const E extends string>(type: E) {
 					statusCode: 400,
 					error: 'Invalid Whop webhook payload.',
 				};
+			sanitizeDelivery(request.payload, clean.data);
 			return { success: true, data: clean.data };
 		},
 	};
