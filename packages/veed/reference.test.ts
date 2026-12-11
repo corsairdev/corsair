@@ -169,3 +169,20 @@ it('uses the default option with an empty key store and prefers an encrypted API
 		db.cleanup();
 	}
 });
+
+it('treats the documented null loudness target as omitted for both clean audio modes', async () => {
+	fetchMock.mockImplementation(async () =>
+		Response.json(
+			{ data: { job_id: jobId, status: 'PROCESSING' } },
+			{ status: 202 },
+		),
+	);
+	await api().cleanAudio.submit({
+		body: { audio_url: 'https://example.com/audio.mp3', target_lufs: null },
+	});
+	await api().cleanAudioVideo.submit({
+		body: { video_url: 'https://example.com/video.mp4', target_lufs: null },
+	});
+	for (const [, init] of fetchMock.mock.calls)
+		expect(JSON.parse(String(init?.body))).not.toHaveProperty('target_lufs');
+});

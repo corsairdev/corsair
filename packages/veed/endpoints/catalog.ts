@@ -19,7 +19,12 @@ const operations = {
 				normalize_loudness: z.boolean().optional(),
 				output_format: z.enum(['flac', 'wav']).optional(),
 				strength: z.number().min(0).max(1).optional(),
-				target_lufs: z.number().min(-40).max(-8).optional(),
+				target_lufs: z
+					.number()
+					.min(-40)
+					.max(-8)
+					.nullish()
+					.transform((value) => value ?? undefined),
 			}),
 		},
 		z.looseObject({
@@ -71,7 +76,12 @@ const operations = {
 			body: z.strictObject({
 				normalize_loudness: z.boolean().optional(),
 				strength: z.number().min(0).max(1).optional(),
-				target_lufs: z.number().min(-40).max(-8).optional(),
+				target_lufs: z
+					.number()
+					.min(-40)
+					.max(-8)
+					.nullish()
+					.transform((value) => value ?? undefined),
 				video_url: z
 					.url({ protocol: /^https?$/ })
 					.min(1)
