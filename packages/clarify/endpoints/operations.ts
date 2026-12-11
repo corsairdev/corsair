@@ -172,6 +172,25 @@ const recordWrites = new Set([
 ]);
 const readonlyPosts = new Set(['query.run', 'lists.exportRows']);
 
+// Record write metadata carries arbitrary per-field merge strategies.
+function defaultRecordWriteMeta(input: Record<string, unknown>) {
+	const { meta } = input;
+	if (
+		meta !== undefined &&
+		(typeof meta !== 'object' || meta === null || Array.isArray(meta))
+	)
+		return input;
+	const options = (meta ?? {}) as Record<string, unknown>;
+	return {
+		...input,
+		meta: {
+			...options,
+			autofill: options.autofill === undefined ? false : options.autofill,
+			triggers: options.triggers === undefined ? false : options.triggers,
+		},
+	};
+}
+
 // Provider JSON is checked by the operation schema before preserving user data.
 function hideSecrets(
 	value: unknown,
@@ -239,7 +258,11 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 ): ClarifyOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = clarifyOperationFor(id);
-		const parsedInput = getClarifyInputSchema(id).safeParse(input ?? {});
+		const parsedInput = getClarifyInputSchema(id).safeParse(
+			recordWrites.has(id)
+				? defaultRecordWriteMeta(input ?? {})
+				: (input ?? {}),
+		);
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
 			throw new Error(
@@ -301,14 +324,6 @@ export function createClarifyOperation<Id extends ClarifyOperationId>(
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
-		}
-		if (recordWrites.has(id)) {
-			const meta = body.meta;
-			body.meta = {
-				autofill: false,
-				triggers: false,
-				...(typeof meta === 'object' && meta !== null ? meta : {}),
-			};
 		}
 		if (
 			recordWrites.has(id) ||

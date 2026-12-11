@@ -83,68 +83,72 @@ it('uses the documented workspace route, auth scheme, version and nested paginat
 	]);
 });
 
-it('disables autofill and workflow triggers unless selected and requires an autofill budget', async () => {
-	const records = api().records;
-	const data = { type: 'person', attributes: { name: 'Casey' } };
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ data: { id: 'fixture-person', ...data } },
-				{ status: 201 },
-			),
-		)
-		.mockResolvedValueOnce(
-			Response.json({
-				meta: { credits: 2, fields: [], enrichment_records: 0 },
-			}),
+it.each([undefined, { autofill: undefined, triggers: undefined }])(
+	'disables autofill and workflow triggers for omitted options %j and requires a budget',
+	async (meta) => {
+		const records = api().records;
+		const data = { type: 'person', attributes: { name: 'Casey' } };
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ data: { id: 'fixture-person', ...data } },
+					{ status: 201 },
+				),
+			)
+			.mockResolvedValueOnce(
+				Response.json({
+					meta: { credits: 2, fields: [], enrichment_records: 0 },
+				}),
+			);
+		await records.create({ object: 'person', data, meta });
+		expect(mock.mock.calls[0]?.[0]).toBe(route + '/objects/person/records');
+		expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+			data,
+			meta: { autofill: false, triggers: false },
+		});
+		const uncapped = {
+			object: 'person',
+			data: {
+				type: 'autofill',
+				attributes: { record_ids: ['fixture-person'] },
+			},
+		} as Parameters<typeof records.autofill>[0];
+		for (const option of [true, ['ai'], ['enrichment'], { job_title: false }]) {
+			// Deliberately bypass the public input type to exercise runtime validation.
+			await expect(
+				records.create({
+					object: 'person',
+					data,
+					meta: { autofill: option as never },
+				}),
+			).rejects.toThrow(/Invalid input/);
+		}
+		await expect(records.autofill(uncapped)).rejects.toThrow(/Invalid input/);
+		expect(mock).toHaveBeenCalledTimes(1);
+		await records.autofill({
+			...uncapped,
+			data: {
+				...uncapped.data,
+				attributes: { ...uncapped.data.attributes, max_credits: 5 },
+			},
+		});
+		expect(mock.mock.calls[1]?.[0]).toBe(
+			route + '/objects/person/records/autofill',
 		);
-	await records.create({ object: 'person', data });
-	expect(mock.mock.calls[0]?.[0]).toBe(route + '/objects/person/records');
-	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
-		data,
-		meta: { autofill: false, triggers: false },
-	});
-	const uncapped = {
-		object: 'person',
-		data: { type: 'autofill', attributes: { record_ids: ['fixture-person'] } },
-	} as Parameters<typeof records.autofill>[0];
-	for (const option of [true, ['ai'], ['enrichment'], { job_title: false }]) {
-		// Deliberately bypass the public input type to exercise runtime validation.
-		await expect(
-			records.create({
-				object: 'person',
-				data,
-				meta: { autofill: option as never },
-			}),
-		).rejects.toThrow(/Invalid input/);
-	}
-	await expect(records.autofill(uncapped)).rejects.toThrow(/Invalid input/);
-	expect(mock).toHaveBeenCalledTimes(1);
-	await records.autofill({
-		...uncapped,
-		data: {
-			...uncapped.data,
-			attributes: { ...uncapped.data.attributes, max_credits: 5 },
-		},
-	});
-	expect(mock.mock.calls[1]?.[0]).toBe(
-		route + '/objects/person/records/autofill',
-	);
-	expect(
-		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes
-			.max_credits,
-	).toBe(5);
-});
+		expect(
+			JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes
+				.max_credits,
+		).toBe(5);
+	},
+);
 
 it('allows formula-only autofill and preserves its field merge strategies', async () => {
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json({
-				data: { type: 'person', id: 'fixture-person', attributes: {} },
-			}),
-		);
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: { type: 'person', id: 'fixture-person', attributes: {} },
+		}),
+	);
 	await api().records.update({
 		object: 'person',
 		id: 'fixture-person',
