@@ -57,6 +57,55 @@ function redactText(text: string, values: string[]) {
 		);
 }
 
+function quotaInfo(value: unknown): Record<string, unknown> {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: {};
+}
+
+function hasExhaustedQuota(value: unknown): boolean {
+	const error = quotaInfo(quotaInfo(value).error);
+	const details = [
+		...(Array.isArray(error.errors) ? error.errors : []),
+		...(Array.isArray(error.details) ? error.details : []),
+	];
+	for (const item of details) {
+		const detail = quotaInfo(item);
+		if (
+			typeof detail.reason === 'string' &&
+			/^(?:dailyLimitExceeded(?:Unreg)?|quotaExceeded|QUOTA_EXCEEDED|DAILY_LIMIT_EXCEEDED|MONTHLY_LIMIT_EXCEEDED|variableTermLimitExceeded|variableTermExpiredDailyExceeded)$/i.test(
+				detail.reason,
+			)
+		) {
+			return true;
+		}
+		const metadata = quotaInfo(detail.metadata);
+		const limits = [
+			metadata.quota_limit,
+			metadata.quota_limit_id,
+			detail.quotaId,
+			...(Array.isArray(detail.violations)
+				? detail.violations.map((violation) => quotaInfo(violation).quotaId)
+				: []),
+		];
+		if (
+			limits.some(
+				(limit) =>
+					typeof limit === 'string' &&
+					/per[_-]?(?:day|month)|daily|monthly/i.test(limit),
+			)
+		) {
+			return true;
+		}
+	}
+	return (
+		typeof error.message === 'string' &&
+		/\b(?:daily|monthly)\b.{0,50}\b(?:quota|limit)\b|\b(?:quota|limit)\b.{0,50}\bper (?:day|month)\b/i.test(
+			error.message,
+		)
+	);
+}
+
 function googleReason(data: unknown, values: string[]) {
 	const envelope =
 		data && typeof data === 'object' && 'error' in data
@@ -214,7 +263,12 @@ export async function requestGoogleKeep(
 		const delay = Number.isFinite(retryAfter)
 			? Math.max(0, retryAfter)
 			: 1000 * 2 ** attempt;
-		if (status === 429 && attempt < 3 && waited + delay <= 60_000) {
+		if (
+			status === 429 &&
+			!hasExhaustedQuota(body) &&
+			attempt < 3 &&
+			waited + delay <= 60_000
+		) {
 			waited += delay;
 			await new Promise((resolve) => setTimeout(resolve, delay));
 			continue;

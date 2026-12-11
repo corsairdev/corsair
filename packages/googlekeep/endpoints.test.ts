@@ -258,6 +258,27 @@ it('keeps the Retry-After reason without sleeping past the capped wait', async (
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
+it.each([
+	{ errors: [{ reason: 'dailyLimitExceeded' }] },
+	{ details: [{ violations: [{ quotaId: 'RequestsPerMonthPerProject' }] }] },
+])('does not retry an exhausted quota without Retry-After', async (details) => {
+	const mock = queue(
+		json(
+			{
+				error: {
+					code: 429,
+					status: 'RESOURCE_EXHAUSTED',
+					message: 'Quota exceeded.',
+					...details,
+				},
+			},
+			429,
+		),
+	);
+	await expect(api.notes.list(ctx, {})).rejects.toMatchObject({ status: 429 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
 it('refreshes a Workspace OAuth token on a 401 and uses the new token', async () => {
 	const db = createTestDatabase();
 	try {
