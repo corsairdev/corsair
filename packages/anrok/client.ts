@@ -131,7 +131,19 @@ export async function makeAnrokRequest(
 				}
 			}
 		} catch {
-			// The status still tells us whether Anrok accepted the request.
+			const operation = anrokOperations.find(
+				(entry) =>
+					entry.method === options.method && entry.path === options.path,
+			);
+			const read =
+				operation &&
+				[
+					'transactions.get',
+					'transactions.estimate',
+					'transactions.list',
+				].includes(operation.id);
+			if (response.ok && read)
+				throw new Error('Anrok response body could not be read');
 		}
 		if (response.ok) return { status: response.status, body };
 		const error = new ApiError(

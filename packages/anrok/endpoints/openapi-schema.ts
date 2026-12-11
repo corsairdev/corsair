@@ -244,8 +244,41 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
+		const discriminators = members.map((member) => {
+			const resolved = resolve(member);
+			const shape =
+				isRecord(resolved) && Array.isArray(resolved.allOf)
+					? mergeAllOf(resolved.allOf, mode)
+					: resolved;
+			if (!isRecord(shape) || !isRecord(shape.properties)) return undefined;
+			const discriminator = shape.properties.type;
+			return isRecord(discriminator) && typeof discriminator.const === 'string'
+				? discriminator.const
+				: undefined;
+		});
+		const chooseKnownVariant =
+			mode === 'response' &&
+			discriminators.length > 1 &&
+			discriminators.every((tag) => tag !== undefined) &&
+			new Set(discriminators).size === discriminators.length;
 		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+			members.map((member, index) => {
+				const candidate = schemaFromOpenApi(member, mode, cache);
+				if (!chooseKnownVariant) return candidate;
+				return candidate.refine(
+					(data) => {
+						if (!isRecord(data) || typeof data.type !== 'string') return true;
+						return (
+							!discriminators.includes(data.type) ||
+							data.type === discriminators[index]
+						);
+					},
+					{
+						path: ['type'],
+						message: 'Expected the documented transaction variant',
+					},
+				);
+			}),
 		);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);

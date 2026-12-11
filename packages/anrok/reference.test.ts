@@ -215,3 +215,11 @@ it.each(Object.entries(fixtures))(
 			expect(getAnrokOutputSchema(id).safeParse(body).success).toBe(true);
 	},
 );
+
+it('does not validate a malformed normal transaction as a void transaction', () => {
+	const schema = getAnrokOutputSchema('transactions.get');
+	expect(
+		schema.safeParse({ version: 1, type: 'normal', body: 'invalid' }).success,
+	).toBe(false);
+	expect(schema.safeParse({ version: 1, type: 'void' }).success).toBe(true);
+});
