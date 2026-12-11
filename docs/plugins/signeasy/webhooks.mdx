@@ -1,0 +1,760 @@
+---
+title: "Signeasy webhooks"
+sidebarTitle: "Webhooks"
+description: "Signeasy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Signeasy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/signeasy/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documents`
+  - `signed` (`documents.signed`)
+- `envelopes`
+  - `completed` (`envelopes.completed`)
+  - `declined` (`envelopes.declined`)
+  - `expired` (`envelopes.expired`)
+  - `initiated` (`envelopes.initiated`)
+  - `linkSent` (`envelopes.linkSent`)
+  - `reminded` (`envelopes.reminded`)
+  - `signed` (`envelopes.signed`)
+  - `viewed` (`envelopes.viewed`)
+  - `voided` (`envelopes.voided`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Documents
+
+### Signed
+
+`documents.signed`
+
+A user completed embedded self-signing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: document.signed,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        documents: {
+            signed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Envelopes
+
+### Completed
+
+`envelopes.completed`
+
+All required recipients finished signing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.completed,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Declined
+
+`envelopes.declined`
+
+A recipient declined to sign.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.declined,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            declined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`envelopes.expired`
+
+The signature request expired.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.expired,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Initiated
+
+`envelopes.initiated`
+
+A signature request was initiated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.initiated,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            initiated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Link Sent
+
+`envelopes.linkSent`
+
+Signeasy emailed a signing link to a recipient.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.link_sent,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            linkSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reminded
+
+`envelopes.reminded`
+
+The sender reminded one or more signers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.reminded,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            reminded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signed
+
+`envelopes.signed`
+
+A recipient signed the document.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.signed,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            signed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Viewed
+
+`envelopes.viewed`
+
+A recipient viewed their document.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.viewed,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            viewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voided
+
+`envelopes.voided`
+
+The sender voided the signature request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `request_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  owner_user_id?: number | string,
+  user_id?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  event_type: rs.voided,
+  event_user_id?: number | string | null,
+  client_id?: string | null,
+  event_user?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="request_info full type">
+
+```text
+{
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+signeasy({
+    webhookHooks: {
+        envelopes: {
+            voided: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
