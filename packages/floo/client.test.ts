@@ -170,4 +170,46 @@ describe('callFlooTool', () => {
 		await expect(callFlooTool('  ', 'list_orgs', {})).rejects.toThrow();
 		expect(sent).toHaveLength(0);
 	});
+	it('keeps the server text out of errors for a sensitive call', async () => {
+		mockFetch([
+			initOk(),
+			accepted(),
+			jsonReply({
+				jsonrpc: '2.0',
+				id: 2,
+				result: {
+					isError: true,
+					content: [{ type: 'text', text: 'value sample-secret rejected' }],
+				},
+			}),
+		]);
+		const error = (await callFlooTool(
+			'k-test',
+			'set_env_var',
+			{ body: { key: 'TOKEN', value: 'sample-secret' } },
+			{ sensitive: true },
+		).catch((caught: unknown) => caught)) as Error;
+		expect(error.message).toBe('Floo tool reported an error');
+		expect(error.message).not.toContain('sample-secret');
+	});
+
+	it('keeps a JSON-RPC error message out of a sensitive call', async () => {
+		mockFetch([
+			initOk(),
+			accepted(),
+			jsonReply({
+				jsonrpc: '2.0',
+				id: 2,
+				error: { code: -32602, message: 'bad value sample-secret' },
+			}),
+		]);
+		await expect(
+			callFlooTool(
+				'k-test',
+				'set_env_var',
+				{ body: { key: 'TOKEN', value: 'sample-secret' } },
+				{ sensitive: true },
+			),
+		).rejects.toThrow(/^Floo MCP request failed$/);
+	});
 });

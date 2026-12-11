@@ -83,15 +83,20 @@ export async function envs_set(
 	args: z.input<typeof schemas.envs_setInput>,
 ): Promise<z.output<typeof schemas.envs_setOutput>> {
 	const input = schemas.envs_setInput.parse(args);
-	const raw = await callFlooTool(ctx.key, 'set_env_var', {
-		...(input.orgId ? { org_id: input.orgId } : {}),
-		app_id: input.appId,
-		...(input.env ? { env: input.env } : {}),
-		body: {
-			key: input.key,
-			value: input.value,
-			...(input.isSecret !== undefined ? { is_secret: input.isSecret } : {}),
+	const raw = await callFlooTool(
+		ctx.key,
+		'set_env_var',
+		{
+			...(input.orgId ? { org_id: input.orgId } : {}),
+			app_id: input.appId,
+			...(input.env ? { env: input.env } : {}),
+			body: {
+				key: input.key,
+				value: input.value,
+				...(input.isSecret !== undefined ? { is_secret: input.isSecret } : {}),
+			},
 		},
-	});
+		{ sensitive: true },
+	);
 	return schemas.envs_setOutput.parse(raw);
 }

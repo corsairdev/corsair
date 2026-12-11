@@ -203,14 +203,39 @@ export function projectItems(body: unknown): {
 	};
 }
 
+const ITEM_ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+// A text item carries `value`; a multiple choice item carries `values`, one
+// entry per chosen answer, joined here into one string.
+function itemText(
+	item: Record<string, unknown> | undefined,
+): string | undefined {
+	if (typeof item?.value === 'string') return item.value;
+	if (!Array.isArray(item?.values)) return undefined;
+	const chosen = item.values
+		.map((choice) => record(choice)?.value)
+		.filter((value): value is string => typeof value === 'string');
+	return chosen.length ? chosen.join(', ') : undefined;
+}
+
 function resultValues(
 	row: Record<string, unknown> | undefined,
 ): Record<string, string> {
-	const items = record(row?.items);
 	const values: Record<string, string> = {};
+	// Formsite documents `items` as an array of { id, position, value | values }.
+	if (Array.isArray(row?.items)) {
+		for (const entry of row.items) {
+			const item = record(entry);
+			const id = str(item?.id);
+			const text = itemText(item);
+			if (id && ITEM_ID.test(id) && text !== undefined) values[id] = text;
+		}
+		return values;
+	}
+	const items = record(row?.items);
 	if (!items) return values;
 	for (const [key, value] of Object.entries(items)) {
-		if (!/^[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
+		if (!ITEM_ID.test(key)) continue;
 		if (typeof value === 'string') values[key] = value;
 		else {
 			const inner = record(value);

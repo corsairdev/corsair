@@ -134,6 +134,37 @@ describe('formsite endpoints', () => {
 		expect(options?.query).toEqual({ limit: '10', page: '1' });
 		expect(options?.body).toBeUndefined();
 	});
+	it('reads the documented results items array, multiple choice included', async () => {
+		mockRequest.mockResolvedValue({
+			results: [
+				{
+					id: '123000',
+					date_finish: '2019-06-01T17:13:50Z',
+					items: [
+						{ id: '100', position: 0, value: 'text answer' },
+						{
+							id: '200',
+							position: 1,
+							values: [
+								{ position: 0, value: 'Red' },
+								{ position: 2, value: 'Blue' },
+							],
+						},
+					],
+				},
+			],
+		});
+		const result = await calls().results.list(ctx(), { form_dir: 'demoform' });
+		expect(result).toEqual({
+			results: [
+				{
+					id: '123000',
+					date: '2019-06-01T17:13:50Z',
+					values: { '100': 'text answer', '200': 'Red, Blue' },
+				},
+			],
+		});
+	});
 	it('lists webhook urls and drops the handshake key', async () => {
 		mockRequest.mockResolvedValue({
 			webhooks: [
