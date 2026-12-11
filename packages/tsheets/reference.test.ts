@@ -158,54 +158,61 @@ describe('QuickBooks Time API v1', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
-	it('refreshes OAuth through /grant and retains the rotated token', async () => {
-		const db = createTestDatabase();
-		try {
-			await createIntegrationAndAccount(db.db, 'tsheets', 'harbor');
-			const corsair = createCorsair({
-				plugins: [tsheets({ authType: 'oauth_2' })],
-				database: db.db,
-				kek: '0123456789abcdef0123456789abcdef',
-				multiTenancy: true,
-			});
-			await corsair.keys.tsheets.issue_new_dek();
-			await corsair.keys.tsheets.set_client_id('mock-time-client');
-			await corsair.keys.tsheets.set_client_secret('mock-time-secret');
-			const tenant = corsair.withTenant('harbor').tsheets;
-			await tenant.keys.issue_new_dek();
-			await tenant.keys.set_refresh_token('mock-select-refresh');
-			const fetch = jest
-				.spyOn(globalThis, 'fetch')
-				.mockResolvedValueOnce(
-					Response.json({
-						access_token: TOKEN,
-						refresh_token: 'mock-rotated-refresh',
-						expires_in: 3600,
-					}),
-				)
-				.mockResolvedValueOnce(
-					Response.json({
-						results: { users: { '12': { id: 12, first_name: 'Mary' } } },
-					}),
+	it.each(['harbor', 'default'])(
+		'refreshes OAuth through /grant and retains the rotated token for %s',
+		async (tenantId) => {
+			const db = createTestDatabase();
+			try {
+				await createIntegrationAndAccount(db.db, 'tsheets', tenantId);
+				const corsair = createCorsair({
+					plugins: [
+						tsheets({ authType: 'oauth_2', key: 'mock-option-fallback' }),
+					],
+					database: db.db,
+					kek: '0123456789abcdef0123456789abcdef',
+					multiTenancy: true,
+				});
+				await corsair.keys.tsheets.issue_new_dek();
+				await corsair.keys.tsheets.set_client_id('mock-time-client');
+				await corsair.keys.tsheets.set_client_secret('mock-time-secret');
+				const tenant = corsair.withTenant(tenantId).tsheets;
+				await tenant.keys.issue_new_dek();
+				await tenant.keys.set_access_token('mock-expired-token');
+				await tenant.keys.set_expires_at('1');
+				await tenant.keys.set_refresh_token('mock-select-refresh');
+				const fetch = jest
+					.spyOn(globalThis, 'fetch')
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: TOKEN,
+							refresh_token: 'mock-rotated-refresh',
+							expires_in: 3600,
+						}),
+					)
+					.mockResolvedValueOnce(
+						Response.json({
+							results: { users: { '12': { id: 12, first_name: 'Mary' } } },
+						}),
+					);
+				await expect(tenant.api.currentUser.get({})).resolves.toMatchObject({
+					results: { users: { '12': { id: 12 } } },
+				});
+				const [url, init] = fetch.mock.calls[0] ?? [];
+				expect(url).toBe(`${HOST}/api/v1/grant`);
+				expect(new URLSearchParams(String(init?.body)).get('grant_type')).toBe(
+					'refresh_token',
 				);
-			await expect(tenant.api.currentUser.get({})).resolves.toMatchObject({
-				results: { users: { '12': { id: 12 } } },
-			});
-			const [url, init] = fetch.mock.calls[0] ?? [];
-			expect(url).toBe(`${HOST}/api/v1/grant`);
-			expect(new URLSearchParams(String(init?.body)).get('grant_type')).toBe(
-				'refresh_token',
-			);
-			expect(
-				new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
-			).toBe(`Bearer ${TOKEN}`);
-			await expect(tenant.keys.get_refresh_token()).resolves.toBe(
-				'mock-rotated-refresh',
-			);
-		} finally {
-			db.cleanup();
-		}
-	});
+				expect(
+					new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
+				).toBe(`Bearer ${TOKEN}`);
+				await expect(tenant.keys.get_refresh_token()).resolves.toBe(
+					'mock-rotated-refresh',
+				);
+			} finally {
+				db.cleanup();
+			}
+		},
+	);
 });
 
 it.each(['', ' '])(
@@ -326,14 +333,17 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_api_key()).resolves.toBeNull();
 		await account.api.currentUser.get({});
+		await account.keys.set_api_key('   ');
+		await account.api.currentUser.get({});
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.api.currentUser.get({});
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
 	} finally {
 		db.cleanup();
