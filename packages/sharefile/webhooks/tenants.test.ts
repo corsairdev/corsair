@@ -149,13 +149,11 @@ it('routes signed events by subscription and uses the matching tenant’s OData 
 		await expect(
 			processWebhook(client, wrong.headers, wrong.body),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
-		const request = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				new Response(JSON.stringify({ Id: 'u123' }), {
-					headers: { 'content-type': 'application/json' },
-				}),
-			);
+		const request = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(JSON.stringify({ Id: 'u123' }), {
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
 		await client.withTenant('second').sharefile.api.users.getCurrent({});
 		expect(String(request.mock.calls[0]?.[0])).toBe(
 			'https://secondary.sf-api.com/sf/v3/Users',
