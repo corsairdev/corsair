@@ -294,3 +294,24 @@ it('uses factory credentials for an empty default key manager only', async () =>
 		),
 	).rejects.toThrow();
 });
+
+it('uses the factory platform with stored credentials that have no platform', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 3600 }),
+		);
+	await createDattoRmmConnectionResolver().resolve(
+		'north',
+		{ platform: 'merlot' },
+		{
+			get_platform: async () => null,
+			get_api_access_key: async () => 'stored-key',
+			get_api_secret_key: async () => 'stored-secret',
+		},
+	);
+	expect(String(send.mock.calls[0]?.[0])).toBe(host + '/auth/oauth/token');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('username')).toBe('stored-key');
+	expect(form.get('password')).toBe('stored-secret');
+});

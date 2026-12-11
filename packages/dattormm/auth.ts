@@ -142,7 +142,7 @@ export function createDattoRmmConnectionResolver() {
 					? [options.apiAccessKey, options.apiSecretKey]
 					: [storedId, storedSecret];
 			const parsedPlatform = platformSchema.safeParse(
-				platform ?? (tenant === 'default' ? options.platform : undefined),
+				platform ?? options.platform,
 			);
 			if (!parsedPlatform.success)
 				throw new AuthMissingError(
