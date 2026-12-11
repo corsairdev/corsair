@@ -85,11 +85,13 @@ it('resolves each credential independently and prefers the stored token', async 
 
 it('checks the webhook secret and event selected by the callback URL', async () => {
 	const after = jest.fn();
+	const before = jest.fn();
+	const hooks = { before, after };
 	const corsair = createCorsair({
 		plugins: [
 			amazingmarvin({
 				webhookSecret: secret,
-				webhookHooks: { events: { addTask: { after } } },
+				webhookHooks: { events: { addTask: hooks } },
 			}),
 		],
 		multiTenancy: true,
@@ -130,6 +132,8 @@ it('checks the webhook secret and event selected by the callback URL', async () 
 		action: 'events.addTask',
 		response: { success: true },
 	});
+	expect(after).toHaveBeenCalledTimes(2);
+	expect(before).not.toHaveBeenCalled();
 });
 
 it('verifies a named callback using its stored webhook secret', async () => {

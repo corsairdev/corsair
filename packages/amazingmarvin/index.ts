@@ -29,6 +29,10 @@ import {
 	matchesAmazingMarvinWebhook,
 } from './webhooks';
 
+type AmazingMarvinEventHooks = NonNullable<
+	NonNullable<InternalAmazingMarvinPlugin['webhookHooks']>['events']
+>;
+
 export type AmazingMarvinPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** A limited API token from Amazing Marvin’s API settings. */
@@ -42,7 +46,15 @@ export type AmazingMarvinPluginOptions = {
 	 */
 	baseUrl?: string;
 	hooks?: InternalAmazingMarvinPlugin['hooks'];
-	webhookHooks?: InternalAmazingMarvinPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof AmazingMarvinEventHooks]?: Pick<
+				NonNullable<AmazingMarvinEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof amazingmarvinEndpointsNested>;
 };
@@ -117,7 +129,13 @@ export function amazingmarvin<const T extends AmazingMarvinPluginOptions>(
 		schema: AmazingMarvinSchema,
 		options: options,
 		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: {
+			events: Object.fromEntries(
+				Object.entries(options.webhookHooks?.events ?? {}).map(
+					([name, hooks]) => [name, { after: hooks?.after }],
+				),
+			),
+		},
 		endpoints: amazingmarvinEndpointsNested,
 		webhooks: amazingmarvinWebhooks,
 		webhookSchemas: amazingmarvinWebhookSchemas,
