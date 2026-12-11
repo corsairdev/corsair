@@ -1,0 +1,418 @@
+---
+title: "Fleetio API: Vehicles Location Entries"
+sidebarTitle: "Vehicles Location Entries"
+description: "Fleetio API reference for Vehicles Location Entries: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vehiclesLocationEntries.create`
+
+Create a new LocationEntry. If you need to create many Location Entries at once, use the Bulk API to avoid Rate Limiting errors.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehiclesLocationEntries.create({ id: '42', contact_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  date?: string | null,
+  vehicle_id?: number | null,
+  item_type?: string | null,
+  item_id?: number | null | null,
+  locatable_type?: string | null | null,
+  locatable_id?: number | null | null,
+  contact_id?: number | null | null,
+  address?: string | null | null,
+  address_components?: {
+    street_number?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    region_short?: string | null,
+    country?: string | null,
+    country_short?: string | null,
+    postal_code?: string | null
+  } | null | null,
+  is_current?: boolean | null,
+  location?: string | null,
+  geolocation?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`vehiclesLocationEntries.delete`
+
+Delete a Location Entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.vehiclesLocationEntries.delete({ vehicle_id: '42', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`vehiclesLocationEntries.get`
+
+Retrieve the details of a LocationEntry.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehiclesLocationEntries.get({ vehicle_id: '42', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  date?: string | null,
+  vehicle_id?: number | null,
+  item_type?: string | null,
+  item_id?: number | null | null,
+  locatable_type?: string | null | null,
+  locatable_id?: number | null | null,
+  contact_id?: number | null | null,
+  address?: string | null | null,
+  address_components?: {
+    street_number?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    region_short?: string | null,
+    country?: string | null,
+    country_short?: string | null,
+    postal_code?: string | null
+  } | null | null,
+  is_current?: boolean | null,
+  location?: string | null,
+  geolocation?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vehiclesLocationEntries.list`
+
+Returns a list of your Location Entries. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehiclesLocationEntries.list({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  contact_id?: {
+    eq: string
+  },
+  locatable_id?: {
+    eq: string
+  },
+  locatable_type?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      contact_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      locatable_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      locatable_type?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    date?: string | null,
+    vehicle_id?: number | null,
+    item_type?: string | null,
+    item_id?: number | null | null,
+    locatable_type?: string | null | null,
+    locatable_id?: number | null | null,
+    contact_id?: number | null | null,
+    address?: string | null | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null | null,
+    is_current?: boolean | null,
+    location?: string | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`vehiclesLocationEntries.update`
+
+Updates an existing LocationEntry.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehiclesLocationEntries.update({ vehicle_id: '42', id: '42', contact_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicle_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  date?: string | null,
+  vehicle_id?: number | null,
+  item_type?: string | null,
+  item_id?: number | null | null,
+  locatable_type?: string | null | null,
+  locatable_id?: number | null | null,
+  contact_id?: number | null | null,
+  address?: string | null | null,
+  address_components?: {
+    street_number?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    region_short?: string | null,
+    country?: string | null,
+    country_short?: string | null,
+    postal_code?: string | null
+  } | null | null,
+  is_current?: boolean | null,
+  location?: string | null,
+  geolocation?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

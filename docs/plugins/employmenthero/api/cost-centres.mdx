@@ -1,0 +1,259 @@
+---
+title: "Employment Hero API: Cost Centres"
+sidebarTitle: "Cost Centres"
+description: "Employment Hero API reference for Cost Centres: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costCentres.create`
+
+Cost Centres.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.costCentres.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	cost_centres: [{ name: 'Sydney HQ' }, { name: 'Sydney Operations', parent_id: 'ba967883-a3db-44a0-b807-bfac746599f7' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `cost_centres` | `object[]` | Yes | List of cost centres to create. Maximum 30 items per request. Names must be unique among enabled cost centres in the organisation, including within the request. |
+
+<AccordionGroup>
+<Accordion title="cost_centres full type">
+
+```text
+{
+  name: string,
+  parent_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`costCentres.delete`
+
+Delete cost centre.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.costCentres.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', cost_centre_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the cost centre belongs to. |
+| `cost_centre_id` | `string` | Yes | The ID of the cost centre to delete. Its descendant cost centres are deleted with it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`costCentres.list`
+
+Cost Centres. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.costCentres.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`costCentres.update`
+
+Update cost centre.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.costCentres.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	cost_centre_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Marketing Operations',
+	parent_id: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the cost centre belongs to. |
+| `cost_centre_id` | `string` | Yes | The ID of the cost centre to update. |
+| `name` | `string` | No | The new name for the cost centre. Cannot be blank. If the cost centre is enabled, the name must not match another enabled cost centre in the organisation. |
+| `parent_id` | `string \| null` | No | The ID of the new parent cost centre. Set to `null` to move the cost centre to the root level. The parent must be an enabled cost centre in the same organisation and cannot be the cost centre itself or one of its descendants. Empty strings are rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    parent_id?: string | null | null,
+    parent_name?: string | null | null,
+    level?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`costCentres.updateMany`
+
+Active Status.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.costCentres.updateMany({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', cost_centre_id: 'ba967883-a3db-44a0-b807-bfac746599f7', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the cost centre belongs to. |
+| `cost_centre_id` | `string` | Yes | The ID of the cost centre to enable or disable. |
+| `active` | `boolean` | Yes | `true` to enable the cost centre, or `false` to disable it. The change also applies to all descendant cost centres. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

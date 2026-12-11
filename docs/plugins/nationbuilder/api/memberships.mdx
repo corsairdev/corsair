@@ -1,0 +1,450 @@
+---
+title: "NationBuilder API: Memberships"
+sidebarTitle: "Memberships"
+description: "NationBuilder API reference for Memberships: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberships.create`
+
+Creates a membership from given data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.memberships.create({
+	data: {
+		type: 'memberships',
+		attributes: { status: 'active', status_reason: 'Does not want to pay anymore' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(donations \| membership_type \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the membership index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[memberships]` | `(created_at \| expires_on \| grace_period_num_time_periods \| grace_period_time_period_type \| membership_type_id \| signup_id \| started_at \| status \| status_reason \| suspended_at \| updated_at)[]` | No | Comma-delimited list of membership attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: memberships,
+  attributes?: {
+    expires_on?: string | null,
+    grace_period_num_time_periods?: number | null,
+    grace_period_time_period_type?: days | weeks | months | years | null,
+    membership_type_id?: string,
+    signup_id?: string,
+    started_at?: string | null,
+    status?: active | canceled | expired | grace period | null,
+    status_reason?: string | null,
+    activity_author_id?: string | null,
+    trigger_autoresponses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    expires_on?: string | null | null,
+    grace_period_num_time_periods?: number | null | null,
+    grace_period_time_period_type?: string | null | null,
+    membership_type_id?: string | null,
+    signup_id?: string | null,
+    started_at?: string | null | null,
+    status?: string | null | null,
+    status_reason?: string | null | null,
+    created_at?: string | null,
+    suspended_at?: string | null | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`memberships.delete`
+
+Permanently removes the membership that matches the given ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.memberships.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donations \| membership_type \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the membership response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[memberships]` | `(created_at \| expires_on \| grace_period_num_time_periods \| grace_period_time_period_type \| membership_type_id \| signup_id \| started_at \| status \| status_reason \| suspended_at \| updated_at)[]` | No | Comma-delimited list of membership attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`memberships.get`
+
+Returns the membership that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.memberships.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donations \| membership_type \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the membership response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[memberships]` | `(created_at \| expires_on \| grace_period_num_time_periods \| grace_period_time_period_type \| membership_type_id \| signup_id \| started_at \| status \| status_reason \| suspended_at \| updated_at)[]` | No | Comma-delimited list of membership attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    expires_on?: string | null | null,
+    grace_period_num_time_periods?: number | null | null,
+    grace_period_time_period_type?: string | null | null,
+    membership_type_id?: string | null,
+    signup_id?: string | null,
+    started_at?: string | null | null,
+    status?: string | null | null,
+    status_reason?: string | null | null,
+    created_at?: string | null,
+    suspended_at?: string | null | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`memberships.list`
+
+List memberships in the connected NationBuilder nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.memberships.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(donations \| membership_type \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the membership index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[memberships]` | `(created_at \| expires_on \| grace_period_num_time_periods \| grace_period_time_period_type \| membership_type_id \| signup_id \| started_at \| status \| status_reason \| suspended_at \| updated_at)[]` | No | Comma-delimited list of membership attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    expires_on?: string | null | null,
+    grace_period_num_time_periods?: number | null | null,
+    grace_period_time_period_type?: string | null | null,
+    membership_type_id?: string | null,
+    signup_id?: string | null,
+    started_at?: string | null | null,
+    status?: string | null | null,
+    status_reason?: string | null | null,
+    created_at?: string | null,
+    suspended_at?: string | null | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`memberships.update`
+
+Updates an existing membership.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.memberships.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'memberships',
+		attributes: { status: 'active', status_reason: 'Does not want to pay anymore' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(donations \| membership_type \| signup)[]` | No | Comma-delimited list of sideloaded resources to include as part of the membership response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[memberships]` | `(created_at \| expires_on \| grace_period_num_time_periods \| grace_period_time_period_type \| membership_type_id \| signup_id \| started_at \| status \| status_reason \| suspended_at \| updated_at)[]` | No | Comma-delimited list of membership attributes to only return in the response |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: memberships,
+  attributes?: {
+    expires_on?: string | null,
+    grace_period_num_time_periods?: number | null,
+    grace_period_time_period_type?: days | weeks | months | years | null,
+    membership_type_id?: string,
+    signup_id?: string,
+    started_at?: string | null,
+    status?: active | canceled | expired | grace period | null,
+    status_reason?: string | null,
+    activity_author_id?: string | null,
+    trigger_autoresponses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    expires_on?: string | null | null,
+    grace_period_num_time_periods?: number | null | null,
+    grace_period_time_period_type?: string | null | null,
+    membership_type_id?: string | null,
+    signup_id?: string | null,
+    started_at?: string | null | null,
+    status?: string | null | null,
+    status_reason?: string | null | null,
+    created_at?: string | null,
+    suspended_at?: string | null | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

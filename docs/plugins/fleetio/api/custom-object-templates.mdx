@@ -1,0 +1,383 @@
+---
+title: "Fleetio API: Custom Object Templates"
+sidebarTitle: "Custom Object Templates"
+description: "Fleetio API reference for Custom Object Templates: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customObjectTemplates.create`
+
+Creates a new Custom Record on your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.customObjectTemplates.create({
+	custom_object_template: { name: 'Unit 42', plural_name: 'example', icon_name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_object_template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_object_template full type">
+
+```text
+{
+  name: string,
+  plural_name: string,
+  icon_name: string,
+  description?: string | null,
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  account_id?: number | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  icon_name?: string | null,
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  plural_name?: string | null,
+  type_permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customObjectTemplates.delete`
+
+Deletes an existing Custom Record from your account. For delete requests, the `{id}` path segment must be the custom record's Fleetio id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.customObjectTemplates.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`customObjectTemplates.get`
+
+Returns a single Custom Record. For `GET` requests, the `{id}` path segment accepts either the custom record `id` or its `key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.customObjectTemplates.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id or key of the relevant Custom Record. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  account_id?: number | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  icon_name?: string | null,
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  plural_name?: string | null,
+  type_permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customObjectTemplates.list`
+
+Returns a paginated list of Custom Records belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.customObjectTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  key?: {
+    eq: string
+  },
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  enabled?: {
+    eq: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  name?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      key?: {
+        eq?: string | null
+      } | null
+    } | {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      enabled?: {
+        eq?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      id?: string | null
+    } | {
+      name?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    account_id?: number | null,
+    created_at?: string | null,
+    description?: string | null | null,
+    enabled?: boolean | null,
+    icon_name?: string | null,
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    permissions?: {
+      create?: boolean | null,
+      update?: boolean | null,
+      destroy?: boolean | null
+    } | null,
+    plural_name?: string | null,
+    type_permissions?: {
+      create?: boolean | null,
+      update?: boolean | null,
+      destroy?: boolean | null
+    } | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customObjectTemplates.update`
+
+Updates an existing Custom Record on your account. For update requests, the `{id}` path segment must be the custom record's Fleetio id.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.customObjectTemplates.update({
+	id: '42',
+	custom_object_template: { name: 'Unit 42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `custom_object_template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_object_template full type">
+
+```text
+{
+  name?: string,
+  plural_name?: string,
+  icon_name?: string,
+  description?: string | null,
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  account_id?: number | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  icon_name?: string | null,
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  plural_name?: string | null,
+  type_permissions?: {
+    create?: boolean | null,
+    update?: boolean | null,
+    destroy?: boolean | null
+  } | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
