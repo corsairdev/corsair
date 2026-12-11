@@ -133,6 +133,12 @@ describe('mailercloud endpoints', () => {
 		expect(options?.query).toBeUndefined();
 		expect(options?.body).toEqual({ limit: 10, page: 1 });
 	});
+	it('refuses a limit under the documented minimum of 10', async () => {
+		await expect(
+			calls().contacts.search(ctx(), { list_id: 'abc', limit: 5 }),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
 	it('sends the required limit and page when the caller leaves them out', async () => {
 		mockRequest.mockResolvedValue({ data: [] });
 		await calls().contacts.search(ctx(), { list_id: 'abc' });

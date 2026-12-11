@@ -1,17 +1,24 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import type { SendlaneContext } from '..';
-import { listId, projectNamed, projectOne, sendlaneRequest } from '../client';
+import {
+	listId,
+	nextPage,
+	pageQuery,
+	projectNamed,
+	projectOne,
+	sendlaneRequest,
+} from '../client';
 import {
 	CampaignsOutput,
 	CreateListInput,
 	CreateTagInput,
-	EmptyInput,
 	FieldsOutput,
 	ListIdInput,
 	ListsOutput,
 	NamedOutput,
 	OkOutput,
+	PageInput,
 } from './types';
 
 type Endpoint<I extends z.ZodType, O extends z.ZodType> = CorsairEndpoint<
@@ -31,13 +38,20 @@ function call<T>(
 	});
 }
 
-const listLists: Endpoint<typeof EmptyInput, typeof ListsOutput> = async (
+const listLists: Endpoint<typeof PageInput, typeof ListsOutput> = async (
 	ctx,
 	raw,
 ) => {
-	EmptyInput.parse(raw);
-	const body = await call<unknown>(ctx, { method: 'GET', path: '/lists' });
-	return ListsOutput.parse({ lists: projectNamed(body) });
+	const parsed = PageInput.parse(raw);
+	const body = await call<unknown>(ctx, {
+		method: 'GET',
+		path: '/lists',
+		query: pageQuery(parsed),
+	});
+	return ListsOutput.parse({
+		lists: projectNamed(body),
+		next_page: nextPage(body),
+	});
 };
 
 const createList: Endpoint<typeof CreateListInput, typeof NamedOutput> = async (
@@ -83,24 +97,35 @@ const createTag: Endpoint<typeof CreateTagInput, typeof NamedOutput> = async (
 };
 
 const listCampaigns: Endpoint<
-	typeof EmptyInput,
+	typeof PageInput,
 	typeof CampaignsOutput
 > = async (ctx, raw) => {
-	EmptyInput.parse(raw);
-	const body = await call<unknown>(ctx, { method: 'GET', path: '/campaigns' });
-	return CampaignsOutput.parse({ campaigns: projectNamed(body) });
+	const parsed = PageInput.parse(raw);
+	const body = await call<unknown>(ctx, {
+		method: 'GET',
+		path: '/campaigns',
+		query: pageQuery(parsed),
+	});
+	return CampaignsOutput.parse({
+		campaigns: projectNamed(body),
+		next_page: nextPage(body),
+	});
 };
 
-const listFields: Endpoint<typeof EmptyInput, typeof FieldsOutput> = async (
+const listFields: Endpoint<typeof PageInput, typeof FieldsOutput> = async (
 	ctx,
 	raw,
 ) => {
-	EmptyInput.parse(raw);
+	const parsed = PageInput.parse(raw);
 	const body = await call<unknown>(ctx, {
 		method: 'GET',
 		path: '/custom-fields',
+		query: pageQuery(parsed),
 	});
-	return FieldsOutput.parse({ fields: projectNamed(body) });
+	return FieldsOutput.parse({
+		fields: projectNamed(body),
+		next_page: nextPage(body),
+	});
 };
 
 export const sendlaneEndpointsNested = {

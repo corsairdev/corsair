@@ -170,3 +170,21 @@ export function projectNamed(body: unknown): { id?: string; name?: string }[] {
 export function projectOne(body: unknown): { id?: string; name?: string } {
 	return projectNamed(body)[0] ?? {};
 }
+
+/** The page after this one, while Sendlane's `links.next` is set. */
+export function nextPage(body: unknown): number | undefined {
+	const row = record(body);
+	if (!str(record(row?.links)?.next)) return undefined;
+	const current = num(record(row?.meta)?.current_page);
+	return current === undefined ? undefined : current + 1;
+}
+
+export function pageQuery(input: {
+	page?: number;
+	limit?: number;
+}): Record<string, string | undefined> {
+	return {
+		page: input.page === undefined ? undefined : String(input.page),
+		limit: input.limit === undefined ? undefined : String(input.limit),
+	};
+}

@@ -278,7 +278,7 @@ const TasksCreateInputSchema = z.object({
 		.min(1)
 		.max(20)
 		.describe(
-			'1 to 20 tasks. Each has `content` (at most 2000 characters). A task with `taskId` goes before, after or inside that task, by `placement`. Any other task goes at the end of the project.',
+			'1 to 20 tasks. Each has `content` (at most 2000 characters). A task with `taskId` goes before, after or inside that task, by `placement`. Any other task goes at the end of the project, or at the top with `placement` set to `afterbegin`.',
 		),
 });
 export type TasksCreateInput = z.infer<typeof TasksCreateInputSchema>;

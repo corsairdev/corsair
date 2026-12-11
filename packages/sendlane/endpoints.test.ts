@@ -49,6 +49,28 @@ describe('sendlane endpoints', () => {
 		expect(options?.query).toBeUndefined();
 		expect(options?.body).toBeUndefined();
 	});
+	it('passes page and limit and returns the next page while links.next is set', async () => {
+		mockRequest.mockResolvedValue({
+			data: [{ id: 11, name: 'Eleventh' }],
+			links: { next: 'https://api.sendlane.com/v2/lists?page=3' },
+			meta: { current_page: 2, last_page: 3 },
+		});
+		const result = await calls().lists.list(ctx(), { page: 2, limit: 10 });
+		expect(result).toEqual({
+			lists: [{ id: '11', name: 'Eleventh' }],
+			next_page: 3,
+		});
+		expect(sent().options?.query).toEqual({ page: '2', limit: '10' });
+	});
+	it('leaves next_page out on the last page', async () => {
+		mockRequest.mockResolvedValue({
+			data: [{ id: 5, name: 'Promo' }],
+			links: { next: null },
+			meta: { current_page: 1, last_page: 1 },
+		});
+		const result = await calls().campaigns.list(ctx(), {});
+		expect(result).toEqual({ campaigns: [{ id: '5', name: 'Promo' }] });
+	});
 	it('creates a list', async () => {
 		mockRequest.mockResolvedValue({ data: { id: 2, name: 'Newsletter' } });
 		const result = await calls().lists.create(ctx(), {

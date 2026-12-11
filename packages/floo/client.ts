@@ -143,9 +143,15 @@ async function readRpcResponse(
 	throw new Error(`Floo MCP server sent no reply to request ${expectedId}`);
 }
 
-function assertRpcOk(payload: JsonRpcResponse): unknown {
+// `sensitive` drops the server's text from the error: a call that carries a
+// secret (set_env_var's value) can have it echoed back in that text.
+function assertRpcOk(payload: JsonRpcResponse, sensitive = false): unknown {
 	if (payload.error) {
-		throw new Error(describe('Floo MCP request failed', payload.error.message));
+		throw new Error(
+			sensitive
+				? 'Floo MCP request failed'
+				: describe('Floo MCP request failed', payload.error.message),
+		);
 	}
 	return payload.result;
 }
@@ -156,12 +162,14 @@ function assertRpcOk(payload: JsonRpcResponse): unknown {
  * `notifications/initialized` acknowledgement, then `tools/call`, in a fresh
  * session per operation. Returns the tool name and its parsed result: MCP text
  * content that parses as JSON is returned as JSON, otherwise as text. A
- * JSON-RPC error or a tool result marked `isError` throws.
+ * JSON-RPC error or a tool result marked `isError` throws. With `sensitive`,
+ * the error carries no server text, since it may quote an argument.
  */
 export async function callFlooTool(
 	key: string,
 	tool: string,
 	args: Record<string, unknown>,
+	options: { sensitive?: boolean } = {},
 ): Promise<{ tool: string; result: unknown }> {
 	if (!key?.trim()) throw new AuthMissingError('floo', 'api_key');
 
@@ -199,14 +207,19 @@ export async function callFlooTool(
 		},
 		session,
 	);
-	const result = assertRpcOk(await readRpcResponse(call, 2)) as
-		| ToolResult
-		| undefined;
+	const result = assertRpcOk(
+		await readRpcResponse(call, 2),
+		options.sensitive,
+	) as ToolResult | undefined;
 	const texts = (result?.content ?? [])
 		.filter((part) => part.type === 'text' && typeof part.text === 'string')
 		.map((part) => part.text as string);
 	if (result?.isError) {
-		throw new Error(describe('Floo tool reported an error', texts.join(' ')));
+		throw new Error(
+			options.sensitive
+				? 'Floo tool reported an error'
+				: describe('Floo tool reported an error', texts.join(' ')),
+		);
 	}
 	const text = texts[0];
 	if (text === undefined) return { tool, result };

@@ -79,7 +79,12 @@ export async function segmetricsRequest<T>(args: {
 }
 
 function withoutSecrets(error: ApiError): ApiError {
-	const url = error.request.url.split('?')[0] ?? '';
+	// The last segment of a contact path can be an email address, so it is
+	// replaced too (the account id itself may be `contact`).
+	const url = (error.request.url.split('?')[0] ?? '').replace(
+		/\/contact\/[^/]+$/,
+		'/contact/{contact}',
+	);
 	return new ApiError(
 		{ method: error.request.method, url },
 		{
@@ -146,7 +151,10 @@ function rows(body: unknown, keys: string[]): unknown[] {
 }
 
 const PART = /^[A-Za-z0-9][A-Za-z0-9_-]{0,64}$/;
-const CONTACT = /^[A-Za-z0-9._%+@-]{1,254}$/;
+// Any id contacts.save accepts (up to 128 characters) or an email address;
+// the value is percent-encoded into the path, so only control characters and
+// the dot segments are refused.
+const CONTACT = /^[^\u0000-\u001f\u007f]{1,254}$/;
 
 export function segmetricsPrefix(
 	options:
@@ -165,7 +173,9 @@ export function segmetricsPrefix(
 }
 
 export function contactKey(value: string): string {
-	if (!CONTACT.test(value)) throw new Error('segmetrics: invalid contact');
+	if (!CONTACT.test(value) || value === '.' || value === '..') {
+		throw new Error('segmetrics: invalid contact');
+	}
 	return encodeURIComponent(value);
 }
 

@@ -14,7 +14,7 @@ export const UpdatePropertyInput = z.object({
 export const PropertyIdInput = z.object({ property_id: z.string().min(1) });
 export const SearchInput = z.object({
 	list_id: z.string().min(1),
-	limit: z.number().int().min(1).max(100).optional(),
+	limit: z.number().int().min(10).max(100).optional(),
 	page: z.number().int().min(1).optional(),
 	search: z.string().min(1).max(100).optional(),
 });
