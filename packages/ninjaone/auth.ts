@@ -127,14 +127,15 @@ export function createNinjaOneConnectionResolver() {
 	>();
 	return {
 		async resolve(tenant: string, options: NinjaOneCredentials, keys?: Keys) {
-			const direct = tenant === 'default' && !keys;
-			const [region, clientId, clientSecret] = direct
-				? [options.region, options.clientId, options.clientSecret]
-				: await Promise.all([
-						stored(keys?.get_region),
-						stored(keys?.get_client_id),
-						stored(keys?.get_client_secret),
-					]);
+			const [region, storedId, storedSecret] = await Promise.all([
+				stored(keys?.get_region),
+				stored(keys?.get_client_id),
+				stored(keys?.get_client_secret),
+			]);
+			const [clientId, clientSecret] =
+				tenant === 'default' && !storedId && !storedSecret
+					? [options.clientId, options.clientSecret]
+					: [storedId, storedSecret];
 			const parsedRegion = regionSchema.safeParse(
 				region ?? (tenant === 'default' ? options.region : undefined) ?? 'us',
 			);

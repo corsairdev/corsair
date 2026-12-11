@@ -225,3 +225,34 @@ it('rejects invalid activity page sizes and redacts short device names', async (
 	expect(fetcher).toHaveBeenCalledTimes(1);
 	expect(NinjaOneManifestSchema.parse(manifest).operations).toHaveLength(21);
 });
+
+it('uses factory credentials for an empty default key manager only', async () => {
+	const plugin = ninjaone({
+		region: 'eu',
+		clientId: 'option-id',
+		clientSecret: 'option-secret',
+	});
+	const scoped = {
+		authType: 'api_key',
+		tenantId: 'default',
+		options: plugin.options,
+		keys: {
+			get_client_id: jest.fn().mockResolvedValue(null),
+			get_client_secret: jest.fn().mockResolvedValue(null),
+		},
+	};
+	const send = jest.spyOn(globalThis, 'fetch');
+	send.mockResolvedValueOnce(
+		Response.json({ access_token: key, expires_in: 3600 }),
+	);
+	await plugin.keyBuilder?.(scoped as never, 'endpoint');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe('option-id');
+	expect(form.get('client_secret')).toBe('option-secret');
+	await expect(
+		plugin.keyBuilder?.(
+			{ ...scoped, tenantId: 'another-tenant' } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
