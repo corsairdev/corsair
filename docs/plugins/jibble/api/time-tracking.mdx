@@ -1,0 +1,183 @@
+---
+title: "Jibble API: Time Tracking"
+sidebarTitle: "Time Tracking"
+description: "Jibble API reference for Time Tracking: 4 `jibble.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTotals
+
+`timeTracking.getTotals`
+
+&lt;p&gt;Returns a real-time count of people currently clocked &lt;strong&gt;in&lt;/strong&gt;, &lt;strong&gt;out&lt;/strong&gt;, or &lt;strong&gt;on a break&lt;/strong&gt;, filtered by the provided scope and optional identifiers.&lt;/p&gt; &lt;h3 id="odata-query-parameters"&gt;OData Query Parameters&lt;/h3&gt; &lt;div class="click-to-expand-wrapper is-table-wrapper"&gt;&lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Name&lt;/th&gt; &lt;th&gt;Type&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;kioskId&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;uuid&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Optional filter for a specific kiosk.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;personFullName&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;string&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Case-insensitive substring match on person’s full name.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;groupId&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;uuid&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Optional filter by group.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;locationId&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;uuid&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Optional filter by location.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;scheduleId&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;uuid&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Optional filter by schedule.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;scope&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;string, enum&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Possible values: &lt;code&gt;me&lt;/code&gt; – only the current user; &lt;code&gt;everyone&lt;/code&gt; – all users; &lt;code&gt;managedByMe&lt;/code&gt; – users managed by the current user&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; &lt;/div&gt;&lt;h2 id="response-fields"&gt;Response Fields&lt;/h2&gt; &lt;p&gt;The API returns a real-time summary of user attendance status:&lt;/p&gt; &lt;div class="click-to-expand-wrapper is-table-wrapper"&gt;&lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Field&lt;/th&gt; &lt;th&gt;Type&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;totalCount&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;int&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Total number of members that satisfies filtering conditions.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;inCount&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;int&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Number of users currently &lt;strong&gt;clocked&lt;/strong&gt; &lt;strong&gt;in&lt;/strong&gt; (filtered)&lt;strong&gt;.&lt;/strong&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;outCount&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;int&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Number of users currently &lt;strong&gt;clocked out&lt;/strong&gt; (filtered)&lt;strong&gt;.&lt;/strong&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;breakCount&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;int&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Number of users currently &lt;strong&gt;on a break&lt;/strong&gt; (filtered)&lt;strong&gt;.&lt;/strong&gt;&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; &lt;/div&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeTracking.getTotals({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPeople
+
+`timeTracking.listPeople`
+
+List of People with the recent activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeTracking.listPeople({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `skip` | `number` | No | — |
+| `top` | `number` | No | — |
+| `orderby` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecentActivities
+
+`timeTracking.listRecentActivities`
+
+Get Recent Activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeTracking.listRecentActivities({ personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6', count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `count` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecentProjects
+
+`timeTracking.listRecentProjects`
+
+Get Recent Projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.timeTracking.listRecentProjects({ personId: '4055ee3d-b2a1-45b2-add4-0363a71edee6', count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `count` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,1338 @@
+---
+title: "Namely API: Profiles"
+sidebarTitle: "Profiles"
+description: "Namely API reference for Profiles: 5 `namely.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Namely API reference](/plugins/namely/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create an employee profile or a draft onboarding session. Draft onboarding requires the company to have Onboarding enabled. Creating an active profile can affect access, compensation or tax jurisdiction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namely.api.profiles.create({
+	profiles: [{
+		first_name: 'John',
+		last_name: 'Smith',
+		user_status: 'pending',
+		start_date: '2019-01-01',
+		personal_email: 'personal@email.com',
+		email: 'work@email.com',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  user_status: active | pending,
+  start_date: string,
+  email: string,
+  personal_email: string,
+  job_title?: {
+    id?: string,
+    title?: string
+  },
+  home?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    state_id: string,
+    country_id: string,
+    zip: string
+  },
+  salary?: {
+    currency_type: USD,
+    date: string,
+    yearly_amount: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  profiles?: {
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_status?: string | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    preferred_name?: string | null,
+    image?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      } | null
+    } | null,
+    full_name?: string | null,
+    job_title?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    reports_to?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    }[] | null,
+    employee_type?: {
+      title?: string | null
+    } | null,
+    access_role?: string | null,
+    ethnicity?: string | null | null,
+    links?: {
+      job_title?: {
+        id?: string | null,
+        title?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      teams?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      ?: string | null
+    } | null,
+    middle_name?: string | null,
+    gender?: string | null,
+    job_change_reason?: string | null,
+    terminated_reason?: string | null,
+    start_date?: string | null,
+    departure_date?: string | null,
+    employee_id?: string | null,
+    personal_email?: string | null,
+    dob?: string | null,
+    ssn?: string | null,
+    marital_status?: string | null,
+    bio?: string | null,
+    asset_management?: string | null,
+    laptop_asset_number?: string | null,
+    corporate_card_member?: string | null,
+    key_tag_number?: string | null,
+    linkedin_url?: string | null,
+    office_main_number?: string | null,
+    office_direct_dial?: string | null,
+    office_phone?: string | null,
+    office_fax?: string | null,
+    office_company_mobile?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    home?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null
+    } | null,
+    office?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null,
+    emergency_contact?: string | null,
+    emergency_contact_phone?: string | null,
+    resume?: string | null,
+    current_job_description?: string | null,
+    job_description?: string | null,
+    salary?: {
+      currency_type?: string | null,
+      date?: string | null,
+      guid?: string | null,
+      pay_group_id?: number | null,
+      payroll_job_id?: string | null,
+      rate?: string | null,
+      yearly_amount?: number | null,
+      hourly?: boolean | null,
+      amount_raw?: string | null,
+      payroll_company?: string | null,
+      payroll_job?: string | null
+    } | null,
+    healthcare?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    healthcare_info?: string | null,
+    dental?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    dental_info?: string | null,
+    vision_plan_info?: string | null,
+    life_insurance_info?: string | null,
+    namely_time_employee_role?: string | null,
+    namely_time_manager_role?: string | null
+  }[] | null,
+  meta?: {
+    count?: number | null,
+    total_count?: number | null,
+    status?: number | null
+  } | null,
+  links?: {
+    profiles.job_title?: {
+      type?: string | null
+    } | null,
+    profiles.image?: {
+      type?: string | null
+    } | null,
+    profiles.groups?: {
+      type?: string | null
+    } | null,
+    profiles.teams?: {
+      type?: string | null
+    } | null
+  } | null,
+  linked?: {
+    job_titles?: {
+      id?: string | null,
+      parent_id?: string | null,
+      title?: string | null,
+      links?: {
+        job_tier?: string | null
+      } | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      }[] | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      is_team?: boolean | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state_id?: string | null,
+        zip?: string | null,
+        state?: string | null,
+        country?: string | null,
+        country_id?: string | null,
+        phone?: string | null
+      } | null,
+      count?: number | null,
+      links?: {
+        group_type?: string | null
+      } | null
+    }[] | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      links?: {
+        team_categories?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`profiles.get`
+
+Get a single employee profile by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.namely.api.profiles.get({ id: 'a4d5783d-a447-4269-8724-b710d0267aa4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the profile you want to view |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  profiles?: {
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_status?: string | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    preferred_name?: string | null,
+    image?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      } | null
+    } | null,
+    full_name?: string | null,
+    job_title?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    reports_to?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    }[] | null,
+    employee_type?: {
+      title?: string | null
+    } | null,
+    access_role?: string | null,
+    ethnicity?: string | null | null,
+    links?: {
+      job_title?: {
+        id?: string | null,
+        title?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      teams?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      ?: string | null
+    } | null,
+    middle_name?: string | null,
+    gender?: string | null,
+    job_change_reason?: string | null,
+    terminated_reason?: string | null,
+    start_date?: string | null,
+    departure_date?: string | null,
+    employee_id?: string | null,
+    personal_email?: string | null,
+    dob?: string | null,
+    ssn?: string | null,
+    marital_status?: string | null,
+    bio?: string | null,
+    asset_management?: string | null,
+    laptop_asset_number?: string | null,
+    corporate_card_member?: string | null,
+    key_tag_number?: string | null,
+    linkedin_url?: string | null,
+    office_main_number?: string | null,
+    office_direct_dial?: string | null,
+    office_phone?: string | null,
+    office_fax?: string | null,
+    office_company_mobile?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    home?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null
+    } | null,
+    office?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null,
+    emergency_contact?: string | null,
+    emergency_contact_phone?: string | null,
+    resume?: string | null,
+    current_job_description?: string | null,
+    job_description?: string | null,
+    salary?: {
+      currency_type?: string | null,
+      date?: string | null,
+      guid?: string | null,
+      pay_group_id?: number | null,
+      payroll_job_id?: string | null,
+      rate?: string | null,
+      yearly_amount?: number | null,
+      hourly?: boolean | null,
+      amount_raw?: string | null,
+      payroll_company?: string | null,
+      payroll_job?: string | null
+    } | null,
+    healthcare?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    healthcare_info?: string | null,
+    dental?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    dental_info?: string | null,
+    vision_plan_info?: string | null,
+    life_insurance_info?: string | null,
+    namely_time_employee_role?: string | null,
+    namely_time_manager_role?: string | null
+  }[] | null,
+  meta?: {
+    count?: number | null,
+    total_count?: number | null,
+    status?: number | null
+  } | null,
+  links?: {
+    profiles.job_title?: {
+      type?: string | null
+    } | null,
+    profiles.image?: {
+      type?: string | null
+    } | null,
+    profiles.groups?: {
+      type?: string | null
+    } | null,
+    profiles.teams?: {
+      type?: string | null
+    } | null
+  } | null,
+  linked?: {
+    job_titles?: {
+      id?: string | null,
+      parent_id?: string | null,
+      title?: string | null,
+      links?: {
+        job_tier?: string | null
+      } | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      }[] | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      is_team?: boolean | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state_id?: string | null,
+        zip?: string | null,
+        state?: string | null,
+        country?: string | null,
+        country_id?: string | null,
+        phone?: string | null
+      } | null,
+      count?: number | null,
+      links?: {
+        group_type?: string | null
+      } | null
+    }[] | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      links?: {
+        team_categories?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`profiles.getCurrent`
+
+Get the employee profile that owns the access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.namely.api.profiles.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  profiles?: {
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_status?: string | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    preferred_name?: string | null,
+    image?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      } | null
+    } | null,
+    full_name?: string | null,
+    job_title?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    reports_to?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    }[] | null,
+    employee_type?: {
+      title?: string | null
+    } | null,
+    access_role?: string | null,
+    ethnicity?: string | null | null,
+    links?: {
+      job_title?: {
+        id?: string | null,
+        title?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      teams?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      ?: string | null
+    } | null,
+    middle_name?: string | null,
+    gender?: string | null,
+    job_change_reason?: string | null,
+    terminated_reason?: string | null,
+    start_date?: string | null,
+    departure_date?: string | null,
+    employee_id?: string | null,
+    personal_email?: string | null,
+    dob?: string | null,
+    ssn?: string | null,
+    marital_status?: string | null,
+    bio?: string | null,
+    asset_management?: string | null,
+    laptop_asset_number?: string | null,
+    corporate_card_member?: string | null,
+    key_tag_number?: string | null,
+    linkedin_url?: string | null,
+    office_main_number?: string | null,
+    office_direct_dial?: string | null,
+    office_phone?: string | null,
+    office_fax?: string | null,
+    office_company_mobile?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    home?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null
+    } | null,
+    office?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null,
+    emergency_contact?: string | null,
+    emergency_contact_phone?: string | null,
+    resume?: string | null,
+    current_job_description?: string | null,
+    job_description?: string | null,
+    salary?: {
+      currency_type?: string | null,
+      date?: string | null,
+      guid?: string | null,
+      pay_group_id?: number | null,
+      payroll_job_id?: string | null,
+      rate?: string | null,
+      yearly_amount?: number | null,
+      hourly?: boolean | null,
+      amount_raw?: string | null,
+      payroll_company?: string | null,
+      payroll_job?: string | null
+    } | null,
+    healthcare?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    healthcare_info?: string | null,
+    dental?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    dental_info?: string | null,
+    vision_plan_info?: string | null,
+    life_insurance_info?: string | null,
+    namely_time_employee_role?: string | null,
+    namely_time_manager_role?: string | null
+  }[] | null,
+  meta?: {
+    count?: number | null,
+    total_count?: number | null,
+    status?: number | null
+  } | null,
+  links?: {
+    profiles.job_title?: {
+      type?: string | null
+    } | null,
+    profiles.image?: {
+      type?: string | null
+    } | null,
+    profiles.groups?: {
+      type?: string | null
+    } | null,
+    profiles.teams?: {
+      type?: string | null
+    } | null
+  } | null,
+  linked?: {
+    job_titles?: {
+      id?: string | null,
+      parent_id?: string | null,
+      title?: string | null,
+      links?: {
+        job_tier?: string | null
+      } | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      }[] | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      is_team?: boolean | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state_id?: string | null,
+        zip?: string | null,
+        state?: string | null,
+        country?: string | null,
+        country_id?: string | null,
+        phone?: string | null
+      } | null,
+      count?: number | null,
+      links?: {
+        group_type?: string | null
+      } | null
+    }[] | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      links?: {
+        team_categories?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`profiles.list`
+
+List active and inactive employee profiles. Use page and per_page to page through results. Namely returns meta.count and meta.total_count when available.
+
+**Risk:** `read`
+
+```ts
+await corsair.namely.api.profiles.list({ page: 1, per_page: 20, userStatus: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | the page of information you'd like to receive. |
+| `per_page` | `number` | No | the number of employees to retrieve when using pagination; default is 30 and the limit is 50. |
+| `profile_format` | `short` | No | format of the profile object; only short is supported - returns a truncated version of the profile object |
+| `sort` | `first_name \| -first_name \| last_name \| -last_name \| created_at \| -created_at \| updated_at \| -updated_at` | No | sort order of profiles; valid values - first_name, last_name, created_at, updated_at; prepend with a - (minus) sign to reverse the order |
+| `firstName` | `string` | No | returns only profiles with the defined first name |
+| `lastName` | `string` | No | returns only profiles with the defined last name |
+| `email` | `string` | No | returns only profiles with the defined (company) email |
+| `personalEmail` | `string` | No | returns only profiles with the defined personal email |
+| `jobTitle` | `string` | No | returns only profiles with the defined job title; must be the job_title's title |
+| `reportsTo` | `string` | No | id of the profile for whose direct reports you to view; returns only those profiles |
+| `userStatus` | `active \| pending \| inactive` | No | returns only profiles with the defined user_status; active, pending, and inactive are supported |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  profiles?: {
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_status?: string | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    preferred_name?: string | null,
+    image?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      } | null
+    } | null,
+    full_name?: string | null,
+    job_title?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    reports_to?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    }[] | null,
+    employee_type?: {
+      title?: string | null
+    } | null,
+    access_role?: string | null,
+    ethnicity?: string | null | null,
+    links?: {
+      job_title?: {
+        id?: string | null,
+        title?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      teams?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      ?: string | null
+    } | null,
+    middle_name?: string | null,
+    gender?: string | null,
+    job_change_reason?: string | null,
+    terminated_reason?: string | null,
+    start_date?: string | null,
+    departure_date?: string | null,
+    employee_id?: string | null,
+    personal_email?: string | null,
+    dob?: string | null,
+    ssn?: string | null,
+    marital_status?: string | null,
+    bio?: string | null,
+    asset_management?: string | null,
+    laptop_asset_number?: string | null,
+    corporate_card_member?: string | null,
+    key_tag_number?: string | null,
+    linkedin_url?: string | null,
+    office_main_number?: string | null,
+    office_direct_dial?: string | null,
+    office_phone?: string | null,
+    office_fax?: string | null,
+    office_company_mobile?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    home?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null
+    } | null,
+    office?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null,
+    emergency_contact?: string | null,
+    emergency_contact_phone?: string | null,
+    resume?: string | null,
+    current_job_description?: string | null,
+    job_description?: string | null,
+    salary?: {
+      currency_type?: string | null,
+      date?: string | null,
+      guid?: string | null,
+      pay_group_id?: number | null,
+      payroll_job_id?: string | null,
+      rate?: string | null,
+      yearly_amount?: number | null,
+      hourly?: boolean | null,
+      amount_raw?: string | null,
+      payroll_company?: string | null,
+      payroll_job?: string | null
+    } | null,
+    healthcare?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    healthcare_info?: string | null,
+    dental?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    dental_info?: string | null,
+    vision_plan_info?: string | null,
+    life_insurance_info?: string | null,
+    namely_time_employee_role?: string | null,
+    namely_time_manager_role?: string | null
+  }[] | null,
+  meta?: {
+    count?: number | null,
+    total_count?: number | null,
+    status?: number | null
+  } | null,
+  links?: {
+    profiles.job_title?: {
+      type?: string | null
+    } | null,
+    profiles.image?: {
+      type?: string | null
+    } | null,
+    profiles.groups?: {
+      type?: string | null
+    } | null,
+    profiles.teams?: {
+      type?: string | null
+    } | null
+  } | null,
+  linked?: {
+    job_titles?: {
+      id?: string | null,
+      parent_id?: string | null,
+      title?: string | null,
+      links?: {
+        job_tier?: string | null
+      } | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      }[] | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      is_team?: boolean | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state_id?: string | null,
+        zip?: string | null,
+        state?: string | null,
+        country?: string | null,
+        country_id?: string | null,
+        phone?: string | null
+      } | null,
+      count?: number | null,
+      links?: {
+        group_type?: string | null
+      } | null
+    }[] | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      links?: {
+        team_categories?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`profiles.update`
+
+Update the supplied fields of one employee profile. A salary start date must be at least two days after the prior salary start date. Email, address, status and compensation changes can affect access or payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namely.api.profiles.update({
+	id: 'a4d5783d-a447-4269-8724-b710d0267aa4',
+	profiles: [{
+		job_title: { id: 'a4d5783d-a447-4269-8724-b710d0267aa4' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the profile you want to view |
+| `profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  user_status?: active | pending,
+  start_date?: string,
+  personal_email?: string,
+  reports_to?: string,
+  job_title?: {
+    id?: string,
+    title?: string
+  },
+  home?: {
+    address1: string,
+    address2?: string,
+    city: string,
+    state_id: string,
+    country_id: string,
+    zip: string
+  },
+  salary?: {
+    currency_type: USD,
+    date: string,
+    yearly_amount: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  profiles?: {
+    id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    user_status?: string | null,
+    updated_at?: number | null,
+    created_at?: number | null,
+    preferred_name?: string | null,
+    image?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      } | null
+    } | null,
+    full_name?: string | null,
+    job_title?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    reports_to?: {
+      id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    }[] | null,
+    employee_type?: {
+      title?: string | null
+    } | null,
+    access_role?: string | null,
+    ethnicity?: string | null | null,
+    links?: {
+      job_title?: {
+        id?: string | null,
+        title?: string | null
+      } | null,
+      groups?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      teams?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      ?: string | null
+    } | null,
+    middle_name?: string | null,
+    gender?: string | null,
+    job_change_reason?: string | null,
+    terminated_reason?: string | null,
+    start_date?: string | null,
+    departure_date?: string | null,
+    employee_id?: string | null,
+    personal_email?: string | null,
+    dob?: string | null,
+    ssn?: string | null,
+    marital_status?: string | null,
+    bio?: string | null,
+    asset_management?: string | null,
+    laptop_asset_number?: string | null,
+    corporate_card_member?: string | null,
+    key_tag_number?: string | null,
+    linkedin_url?: string | null,
+    office_main_number?: string | null,
+    office_direct_dial?: string | null,
+    office_phone?: string | null,
+    office_fax?: string | null,
+    office_company_mobile?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    home?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null
+    } | null,
+    office?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state_id?: string | null,
+      country_id?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null,
+    emergency_contact?: string | null,
+    emergency_contact_phone?: string | null,
+    resume?: string | null,
+    current_job_description?: string | null,
+    job_description?: string | null,
+    salary?: {
+      currency_type?: string | null,
+      date?: string | null,
+      guid?: string | null,
+      pay_group_id?: number | null,
+      payroll_job_id?: string | null,
+      rate?: string | null,
+      yearly_amount?: number | null,
+      hourly?: boolean | null,
+      amount_raw?: string | null,
+      payroll_company?: string | null,
+      payroll_job?: string | null
+    } | null,
+    healthcare?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    healthcare_info?: string | null,
+    dental?: {
+      beneficiary?: string | null,
+      amount?: string | null,
+      currency_type?: string | null
+    } | null,
+    dental_info?: string | null,
+    vision_plan_info?: string | null,
+    life_insurance_info?: string | null,
+    namely_time_employee_role?: string | null,
+    namely_time_manager_role?: string | null
+  }[] | null,
+  meta?: {
+    count?: number | null,
+    status?: number | null
+  } | null,
+  links?: {
+  } | null,
+  linked?: {
+    job_titles?: {
+      id?: string | null,
+      parent_id?: string | null,
+      title?: string | null,
+      links?: {
+        job_tier?: string | null
+      } | null
+    }[] | null,
+    files?: {
+      id?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      original?: string | null,
+      thumbs?: {
+        75x75?: string | null,
+        75x75c?: string | null,
+        150x150?: string | null,
+        150x150c?: string | null,
+        300x300?: string | null,
+        300x300c?: string | null,
+        450x450?: string | null,
+        550x450c?: string | null,
+        800x800?: string | null,
+        800x800c?: string | null
+      }[] | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      is_team?: boolean | null,
+      address?: {
+        address1?: string | null,
+        address2?: string | null,
+        city?: string | null,
+        state_id?: string | null,
+        zip?: string | null,
+        state?: string | null,
+        country?: string | null,
+        country_id?: string | null,
+        phone?: string | null
+      } | null,
+      count?: number | null,
+      links?: {
+        group_type?: string | null
+      } | null
+    }[] | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      links?: {
+        team_categories?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

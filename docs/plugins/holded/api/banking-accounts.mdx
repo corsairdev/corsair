@@ -1,0 +1,627 @@
+---
+title: "Holded API: Banking Accounts"
+sidebarTitle: "Banking Accounts"
+description: "Holded API reference for Banking Accounts: 12 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bankingAccounts.archive`
+
+Required permission: `accounting:banks.write` Archives a banking account, hiding it from active views while preserving its transaction history. Archiving is reversible. A banking account must be archived before it can be permanently deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.archive({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`bankingAccounts.create`
+
+Required permission: `accounting:banks.write` Creates a new banking account in your account. Banking accounts represent your bank accounts, credit cards, cash registers, or payment gateways — they track cash positions and transaction history. The response returns the new banking account `id`. You must specify a `type` (bank, card, gateway, or cash) and optionally provide bank details like IBAN and BIC. Accounts created through this endpoint are manually-managed: they have no bank connection and won't auto-sync movements. To onboard a bank-connected account, use the in-app Banking onboarding flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.create({ name: 'example', type: 'bank' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the banking account |
+| `type` | `bank \| card \| gateway \| cash` | Yes | Banking account type |
+| `currency` | `string` | No | ISO 4217 currency code |
+| `iban` | `string \| null` | No | International Bank Account Number |
+| `bic` | `string \| null` | No | Bank Identifier Code (SWIFT) |
+| `account_number` | `string \| null` | No | Local bank account number |
+| `creditor_id` | `string \| null` | No | SEPA creditor identifier for direct debits |
+| `issuer_id` | `string \| null` | No | Issuer identifier for payment orders |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBankMovement
+
+`bankingAccounts.createBankMovement`
+
+Required permission: `accounting:banks.write` Creates one or multiple manual bank movements on a banking account. Pass a single JSON object to create one movement, or a JSON array (up to 100 items) to create movements in bulk. All items are validated upfront; if any fails validation, nothing is created. Movements are created with `origin: manual` and a `pending` reconciliation status, ready to be matched against documents via the `/match` endpoint. Holded Wallet accounts are not supported by this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.createBankMovement({
+	bankingAccountId: '507f1f77bcf86cd799439011',
+	data: { amount: '10.00', description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankingAccountId` | `string` | Yes | Banking account identifier |
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount: string,
+  description: string,
+  value_date?: string | null,
+  balance?: string | null
+} | {
+  amount: string,
+  description: string,
+  value_date?: string | null,
+  balance?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bankingAccounts.delete`
+
+Required permission: `accounting:banks.write` Permanently deletes a banking account. The account must be archived first via the `Archive a banking account` endpoint — attempting to delete a non-archived account returns 422. Deletion is irreversible: associated transactions are removed and cannot be recovered. If you want to hide the account while preserving its transaction history, archive it without deleting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.delete({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`bankingAccounts.get`
+
+Required permission: `accounting:banks.read` Retrieves the full details of a single banking account by its unique identifier. The response includes the current balance, bank details (IBAN, BIC), synchronization status, and archived state.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bankingAccounts.get({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  iban?: string | null | null,
+  bic?: string | null | null,
+  account_number?: string | null | null,
+  creditor_id?: string | null | null,
+  issuer_id?: string | null | null,
+  archived?: boolean | null,
+  synced_at?: string | null | null,
+  transactions_pending_to_reconcile?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bankingAccounts.list`
+
+Required permission: `accounting:banks.read` Returns a cursor-paginated list of banking accounts in your account. Use `archived=true` to retrieve only archived accounts, `archived=false` for only active accounts, or omit the parameter to return both. Use the `cursor` returned by `ApiListResponse` to fetch the next page; `limit` defaults to the standard list page size and is capped at the API-wide maximum.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bankingAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of banking accounts to return per page |
+| `type` | `bank \| card \| gateway \| cash` | No | Filter banking accounts by account type. Allowed values: `bank` (bank account), `card` (credit or debit card), `gateway` (payment gateway such as Stripe or PayPal), `cash` (cash register / petty cash). |
+| `archived` | `boolean` | No | Filter by archived state. `true` returns only archived accounts, `false` returns only active accounts. Omit to return both (default). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    currency?: string | null,
+    balance?: string | null,
+    iban?: string | null | null,
+    bic?: string | null | null,
+    account_number?: string | null | null,
+    creditor_id?: string | null | null,
+    issuer_id?: string | null | null,
+    archived?: boolean | null,
+    synced_at?: string | null | null,
+    transactions_pending_to_reconcile?: number | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBankingAccountBankMovements
+
+`bankingAccounts.listBankingAccountBankMovements`
+
+Required permission: `accounting:banks.read` Returns a cursor-paginated list of raw bank movements for a banking account, with the bank-reported amount, balance after the movement, value date and reconciliation status. Use this endpoint to build reconciliation flows, cash-flow analysis, balance alerts or banking dashboards. Unlike Payment records (available at `/api/v2/payments`), which link bank movements to invoices and documents, this endpoint exposes the raw entries that come from the bank statement. Results are ordered by value date descending (then by id descending to break ties). Returns an empty list for cash-type accounts (their movements live in the ledger, not the bank statement) — use `GET /api/v2/treasury/accounts/{id}/cash-movements` instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bankingAccounts.listBankingAccountBankMovements({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+| `cursor` | `string` | No | Opaque cursor returned by the previous page |
+| `limit` | `number` | No | Maximum number of movements per page. Defaults to 50, maximum 200. |
+| `start_date` | `string` | No | Inclusive lower bound on the movement value date (ISO 8601 date or date-time) |
+| `end_date` | `string` | No | Inclusive upper bound on the movement value date (ISO 8601 date or date-time) |
+| `status` | `(pending \| reconciled \| partial \| forced_reconciled)[]` | No | Reconciliation statuses to filter by: 'pending' (not reconciled), 'reconciled' (fully matched), 'partial' (partially matched), 'forced_reconciled' (manually marked). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    banking_account_id?: string | null,
+    description?: string | null,
+    note?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    balance?: string | null | null,
+    accounting_amount?: string | null | null,
+    accounting_currency?: string | null | null,
+    booking_date?: string | null,
+    value_date?: string | null,
+    status?: string | null,
+    reconciled_amount?: string | null,
+    origin?: string | null,
+    flagged_at?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBankingAccountCashMovements
+
+`bankingAccounts.listBankingAccountCashMovements`
+
+Required permission: `accounting:banks.read` Returns a cursor-paginated list of ledger entries for a cash-type banking account. Use this endpoint to list cash register movements — entries created manually or automatically from payments linked to a cash account. This endpoint only works for accounts of type cash; for bank, card, or gateway accounts use `/api/v2/treasury/accounts/{id}/bank-movements` instead (which returns raw bank-statement entries from providers).
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.bankingAccounts.listBankingAccountCashMovements({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+| `cursor` | `string` | No | Opaque cursor returned by the previous page |
+| `limit` | `number` | No | Maximum number of movements per page. Defaults to 50, maximum 200. |
+| `start_date` | `string` | No | Inclusive lower bound on the movement accounting date (ISO 8601 date or date-time) |
+| `end_date` | `string` | No | Inclusive upper bound on the movement accounting date (ISO 8601 date or date-time) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    bankingAccountId?: string | null,
+    date?: string | null,
+    description?: string | null | null,
+    amount?: string | null,
+    currency?: string | null,
+    accountingAccountNumber?: number | null,
+    sign?: string | null,
+    entryNumber?: number | null | null,
+    entryType?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reconcileTransactionWithDocument
+
+`bankingAccounts.reconcileTransactionWithDocument`
+
+Required permission: `accounting:banks.write` Reconciles a bank movement. With a `documents` payload, links the movement to one or more existing Holded documents (invoices, sales receipts, purchases, credit notes, payments, remittances, and more). Pass a single document to close it in one step, or pass multiple documents to split the movement across several entries. Every document must already exist in Holded and belong to the same account. With an empty or missing body, marks the movement as reconciled without linking it to any document — useful to clear a movement from the pending-reconciliation list when no matching document exists in Holded. This operation is not idempotent: reconciling the same (movement, document) pair twice returns a 422 because the document is already paid or the remaining amount is zero.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.reconcileTransactionWithDocument({ bankingAccountId: '507f1f77bcf86cd799439011', movementId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankingAccountId` | `string` | Yes | Banking account identifier |
+| `movementId` | `string` | Yes | Bank movement identifier |
+| `documents` | `object[]` | No | Documents to reconcile against the bank movement. Provide one or more entries when splitting a single movement across multiple documents. Omit to mark the movement as reconciled without linking any document. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  document_id: string,
+  document_type: invoice | salesreceipt | purchase | creditnote | purchaserefund | payroll | payment | remittance | purchasereceipt | collection | receipt | entry
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reconcileTransactionWithEntry
+
+`bankingAccounts.reconcileTransactionWithEntry`
+
+Required permission: `accounting:banks.write` Reconciles a bank movement that has no document by booking an accounting entry for it: the banking account's accounting account against the accounting accounts given in `lines`. Use it for a movement that is not a purchase or a sale: a bank fee or interest, a tax or social security payment, a loan instalment split into principal and interest. To link the movement to a document that already exists, use the reconcile operation instead. Send only what the movement is booked against. The banking account's own line is added for you, on the side the movement's sign decides (money going out credits the bank and debits your lines; money coming in does the opposite), so the entry is always balanced. The amounts of `lines` add up to what the movement still has to reconcile, or to less, which leaves the rest pending. The entry takes the movement's date. This operation is not idempotent: once the movement is reconciled, by any means, a second call returns a 422.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.reconcileTransactionWithEntry({
+	bankingAccountId: '507f1f77bcf86cd799439011',
+	movementId: '507f1f77bcf86cd799439011',
+	lines: [{ accounting_account_id: '507f1f77bcf86cd799439011', amount: '10.00', description: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankingAccountId` | `string` | Yes | Banking account identifier |
+| `movementId` | `string` | Yes | Bank movement identifier |
+| `lines` | `object[]` | Yes | What the movement is booked against. Never the banking account's own accounting account. |
+| `notes` | `string \| null` | No | Notes kept on the entry |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  accounting_account_id: string,
+  amount: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync
+
+`bankingAccounts.sync`
+
+Required permission: `accounting:banks.write` Asks the bank provider to synchronize a connected banking account, like the Sync button of the app. The synchronization runs in the background: the response only confirms that it was accepted. Without a body the account is synchronized from where its last synchronization left off. To fetch a specific period instead, send `since` and, optionally, `until`. `until` needs `since`. The account must be connected to a bank and must not be waiting for the user to act on its connection. Manual and cash accounts, archived accounts and connections that need the user to reauthenticate are refused with a 422.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.sync({ id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+| `since` | `string` | No | First day to synchronize, as an ISO 8601 date (YYYY-MM-DD) or datetime. A datetime is converted to the account timezone and its day is used |
+| `until` | `string` | No | Last day to synchronize, as an ISO 8601 date (YYYY-MM-DD) or datetime. A datetime is converted to the account timezone and its day is used. Requires `since` and cannot be earlier than it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`bankingAccounts.update`
+
+Required permission: `accounting:banks.write` Updates an existing banking account (manual or bank-connected). You can change the name, currency, accounting account, default flag, auto-sync flag and bank details (IBAN, BIC, creditor/issuer IDs). For bank-connected accounts (synced via Bridge / Account Bridge), changing `iban` or `bic` may disrupt incoming-movement matching — modify only when you understand the impact. The `currency` of a bank-connected account that already has movements cannot be changed (422). The `auto_sync` flag has no effect on manual accounts. Changing the currency does not convert existing transaction amounts — it only affects how new transactions are displayed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.bankingAccounts.update({
+	id: '507f1f77bcf86cd799439011',
+	name: 'example',
+	currency: 'example',
+	accounting_account_id: '507f1f77bcf86cd799439011',
+	auto_sync: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Banking account identifier |
+| `name` | `string` | Yes | Display name for the banking account |
+| `currency` | `string` | Yes | ISO 4217 currency code |
+| `accounting_account_id` | `string` | Yes | Linked accounting account identifier |
+| `auto_sync` | `boolean` | Yes | Whether to automatically sync transactions from the bank |
+| `iban` | `string \| null` | No | International Bank Account Number |
+| `bic` | `string \| null` | No | Bank Identifier Code (SWIFT) |
+| `creditor_id` | `string \| null` | No | SEPA creditor identifier for direct debits |
+| `issuer_id` | `string \| null` | No | Issuer identifier for payment orders |
+| `default_account` | `boolean` | No | Whether this is the default banking account |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  balance?: string | null,
+  iban?: string | null | null,
+  bic?: string | null | null,
+  account_number?: string | null | null,
+  creditor_id?: string | null | null,
+  issuer_id?: string | null | null,
+  archived?: boolean | null,
+  synced_at?: string | null | null,
+  transactions_pending_to_reconcile?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

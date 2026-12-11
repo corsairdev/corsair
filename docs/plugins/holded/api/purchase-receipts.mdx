@@ -1,0 +1,445 @@
+---
+title: "Holded API: Purchase Receipts"
+sidebarTitle: "Purchase Receipts"
+description: "Holded API reference for Purchase Receipts: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`purchaseReceipts.create`
+
+Required permission: `accounting:purchases.write` Creates a new purchase receipt from a supplier. Purchase receipts are simplified purchase documents (tickets de compra). You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array. The response returns the new receipt `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseReceipts.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | Yes | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `number` | `string \| null` | No | Custom document number (e.g. the supplier's receipt reference). |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `discount` | `number \| null` | No | Global discount percentage |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | title | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`purchaseReceipts.delete`
+
+Required permission: `accounting:purchases.write` Permanently deletes a purchase receipt. This action cannot be undone. Recorded payments will also be removed. The document number will not be reused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseReceipts.delete({ purchaseReceiptId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseReceiptId` | `string` | Yes | Purchase receipt ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`purchaseReceipts.get`
+
+Required permission: `accounting:purchases.read` Retrieves the full details of a single purchase receipt by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseReceipts.get({ purchaseReceiptId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseReceiptId` | `string` | Yes | Purchase receipt ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  payment_method_id?: string | null | null,
+  payments_total?: string | null,
+  payments_pending?: string | null,
+  payments_refunds?: string | null,
+  payments_detail?: {
+    id?: string | null,
+    amount?: string | null,
+    date?: string | null | null,
+    bank_id?: string | null
+  }[] | null,
+  body?: string | null | null,
+  multiple_due_dates?: {
+    date?: string | null | null,
+    amount?: string | null | null
+  }[] | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseReceipts.list`
+
+Required permission: `accounting:purchases.read` Returns a paginated list of purchase receipts (tickets) in your account. Receipts are not returned by `/api/v2/purchases`; they have their own listing here. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.purchaseReceipts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of purchase receipts to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue \| outstanding` | No | Filter by payment status. |
+| `start_date` | `string` | No | Return only purchase receipts issued on or after this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD) |
+| `end_date` | `string` | No | Return only purchase receipts issued on or before this date. Accepts ISO 8601 datetime or date only (YYYY-MM-DD). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| total \| -total` | No | Sort field and direction. Prefix with - for descending order. |
+| `approval_status` | `draft \| approved` | No | Filter by approval status. Use "draft" for unapproved purchase receipts, "approved" for approved ones. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null,
+    payment_method_id?: string | null | null,
+    payments_total?: string | null,
+    payments_pending?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`purchaseReceipts.update`
+
+Required permission: `accounting:purchases.write` Updates an existing purchase receipt. Only the fields you send are modified; any field you omit keeps its current value. When you send `items`, the existing lines are replaced by the ones you send. Fetch the receipt with GET first if you need its current values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.purchaseReceipts.update({ purchaseReceiptId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseReceiptId` | `string` | Yes | Purchase receipt ID (24-char hex ObjectId) |
+| `contact_id` | `string \| null` | No | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `number` | `string \| null` | No | Custom document number (e.g. the supplier's receipt reference). |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | No | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `discount` | `number \| null` | No | Global discount percentage |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

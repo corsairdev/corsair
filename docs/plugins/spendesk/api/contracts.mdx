@@ -1,0 +1,235 @@
+---
+title: "Spendesk API: Contracts"
+sidebarTitle: "Contracts"
+description: "Spendesk API reference for Contracts: 3 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`contracts.downloadFile`
+
+Allowed Scopes: `experimental:contract:read` Returns a short-lived pre-signed URL to download one file of a contract, as the user the token acts for: a user who may not see the contract files gets a 403. Take the file `id` from the `files` of Get a contract. The URL stops working at `expiresAt`. This response is never cached (`cache-control: no-store`): request a new URL each time you need to download, and do not store it. A 404 means the company is unknown to procurement, the contract is not found or not visible, or the contract has no file with that id. A 403 means one of: - the token's organisation does not own `companyId`, or the company token is for another company; - procurement is not enabled for the company; - the user the token acts for is not provisioned in procurement; - procurement is restricted to procurement managers and that user is not one; - that user may not access the files of this contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.contracts.downloadFile({ companyId: 'olal1n9o5bsbyb', id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', fileId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID. |
+| `id` | `string` | Yes | Contract ID. |
+| `fileId` | `string` | Yes | Contract file ID, from `files` of the contract. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contracts.get`
+
+Allowed Scopes: `experimental:contract:read` Returns one procurement contract of the given company, or shared by every company of the organisation, as the user the token acts for sees it in Spendesk: `amount`, `fxRate` and `files` are hidden from users who may not see them. It returns the same fields as List contracts. Contracts are read-only through the API: responses may be cached for up to 1 minute, so a change made in Spendesk can take that long to appear. A 404 means the company is unknown to procurement, or `companyId` has no visible contract with that id: it does not exist, was deleted, or belongs to another company. A 403 means one of: - the token's organisation does not own `companyId`, or the company token is for another company; - procurement is not enabled for the company; - the user the token acts for is not provisioned in procurement; - procurement is restricted to procurement managers and that user is not one.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.contracts.get({ companyId: 'olal1n9o5bsbyb', id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID. |
+| `id` | `string` | Yes | Contract ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: string | null | null,
+    autoRenew?: boolean | null | null,
+    autorenewedFromContractId?: string | null | null,
+    businessOwner?: {
+      id?: string | null
+    } | null | null,
+    comments?: string | null | null,
+    companyId?: string | null | null,
+    contractNumber?: number | null,
+    createdAt?: string | null,
+    currency?: string | null | null,
+    endDate?: string | null | null,
+    files?: {
+      id?: string | null,
+      mimetype?: string | null,
+      name?: string | null,
+      uploadedAt?: string | null | null
+    }[] | null,
+    fxRate?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    noticeDate?: string | null | null,
+    paymentFrequency?: string | null | null,
+    paymentMethod?: string | null | null,
+    paymentTerms?: string | null | null,
+    renewalAlertDate?: string | null | null,
+    renewalStatus?: string | null,
+    secondRenewalAlertDate?: string | null | null,
+    stakeholders?: {
+      id?: string | null
+    }[] | null,
+    startDate?: string | null | null,
+    status?: string | null,
+    supplierIds?: string[] | null,
+    terminatedAt?: string | null | null,
+    type?: string | null,
+    updatedAt?: string | null,
+    vendor?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contracts.list`
+
+Allowed Scopes: `experimental:contract:read` Returns the procurement contracts of the given company, and those shared by every company of the organisation, as the user the token acts for sees them in Spendesk: `amount`, `currency`, `fxRate` and `files` are hidden from users who may not see them. Sorting. Sorted by `sortBy` (`updatedAt` or `createdAt`, default `updatedAt`) then `id`, both in `sortOrder` (`asc` or `desc`, default `desc`): by default the most recently updated contracts come first. Pagination. Cursor pagination with 50 items per page by default. The cursor in `meta.nextCursor` is opaque and bound to the sort it was read with: pass it unchanged as `cursor`, with the same `sortBy`, `sortOrder` and filters, to get the next page. A page may contain fewer than `limit` items, even none; stop only when `nextCursor` is null. A cursor that cannot be read, or that was read with another sort, returns a 400 on `cursor`: restart from the first page. No snapshot. Pages are read one by one, not from a snapshot: with `sortBy=updatedAt`, a contract updated while you page can appear twice or be missed in that pass. This is a list, not a change feed: `updatedAfter` gives no completeness guarantee for a sync, an update committed late can be missed, and deleted contracts are never returned, so deletions are not reported. Read-time values. `status` and `renewalStatus` are computed at read time: they change with time (a contract expires on its end date) and with renewal progress without `updatedAt` changing. `vendor.name` and `supplierIds` are also read at that time: renaming a vendor or changing its supplier links does not change `updatedAt` either. `amount`, `currency`, `fxRate` and `files` are hidden by the role of the user at read time. Contracts are read-only through the API: responses may be cached for up to 1 minute, so a change made in Spendesk can take that long to appear. A 404 means the company is unknown to procurement. A 403 means one of: - the token's organisation does not own `companyId`, or the company token is for another company; - procurement is not enabled for the company; - the user the token acts for is not provisioned in procurement; - procurement is restricted to procurement managers and that user is not one.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.contracts.list({ companyId: 'olal1n9o5bsbyb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor: pass `meta.nextCursor` from the previous page unchanged. Omit it to start from the first page. Keep the same `sortBy`, `sortOrder` and filters for every page of one traversal: a cursor read with another sort is refused. |
+| `limit` | `number` | No | Maximum number of items in the page, from 1 to 100. A page can hold fewer items even when more follow. |
+| `sortBy` | `updatedAt \| createdAt` | No | The field the list is sorted on, then `id` in the same order. |
+| `sortOrder` | `asc \| desc` | No | The sort direction, for `sortBy` and for the `id` tiebreak. |
+| `updatedAfter` | `string` | No | Only contracts whose `updatedAt` is strictly after this ISO 8601 datetime with a timezone, e.g. `2026-01-31T23:59:59Z`. |
+| `supplierId` | `string` | No | Only contracts whose `supplierIds` contain this Spendesk supplier ID. |
+| `status` | `(active \| expired \| terminated \| notStarted \| unknown)[]` | No | Only contracts in one of these statuses, computed at read time. Repeat the parameter for several values, e.g. `status=active&status=notStarted`. |
+| `renewalStatus` | `(None \| InProgress \| Renewed \| NotRenewed)[]` | No | Only contracts in one of these renewal statuses, computed at read time. Repeat the parameter for several values. |
+| `endDateFrom` | `string` | No | Only contracts whose `endDate` is on or after this day (YYYY-MM-DD). |
+| `endDateTo` | `string` | No | Only contracts whose `endDate` is on or before this day (YYYY-MM-DD). |
+| `companyId` | `string` | Yes | Company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: string | null | null,
+    autoRenew?: boolean | null | null,
+    autorenewedFromContractId?: string | null | null,
+    businessOwner?: {
+      id?: string | null
+    } | null | null,
+    comments?: string | null | null,
+    companyId?: string | null | null,
+    contractNumber?: number | null,
+    createdAt?: string | null,
+    currency?: string | null | null,
+    endDate?: string | null | null,
+    files?: {
+      id?: string | null,
+      mimetype?: string | null,
+      name?: string | null,
+      uploadedAt?: string | null | null
+    }[] | null,
+    fxRate?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    noticeDate?: string | null | null,
+    paymentFrequency?: string | null | null,
+    paymentMethod?: string | null | null,
+    paymentTerms?: string | null | null,
+    renewalAlertDate?: string | null | null,
+    renewalStatus?: string | null,
+    secondRenewalAlertDate?: string | null | null,
+    stakeholders?: {
+      id?: string | null
+    }[] | null,
+    startDate?: string | null | null,
+    status?: string | null,
+    supplierIds?: string[] | null,
+    terminatedAt?: string | null | null,
+    type?: string | null,
+    updatedAt?: string | null,
+    vendor?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  meta?: {
+    nextCursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

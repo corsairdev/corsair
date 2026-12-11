@@ -1,0 +1,453 @@
+---
+title: "SHOPLINE API: Variants"
+sidebarTitle: "Variants"
+description: "SHOPLINE API reference for Variants: 6 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAVariant
+
+`variants.createAVariant`
+
+Create a variant for the specified product. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.variants.createAVariant({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+| `variant` | `object` | No | Variant information. |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  compare_at_price?: string,
+  image?: {
+    alt?: string,
+    id?: string,
+    src?: string
+  },
+  inventory_policy?: string,
+  required_shipping?: boolean,
+  option2?: string,
+  option5?: string,
+  taxable?: boolean,
+  weight?: string,
+  barcode?: string,
+  option1?: string,
+  option3?: string,
+  option4?: string,
+  weight_unit?: string,
+  inventory_tracker?: boolean,
+  price?: string,
+  sku?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variant?: {
+    barcode?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    option3?: string | null,
+    option5?: string | null,
+    required_shipping?: boolean | null,
+    weight_unit?: string | null,
+    option1?: string | null,
+    option4?: string | null,
+    price?: string | null,
+    compare_at_price?: string | null,
+    inventory_item_id?: string | null,
+    inventory_policy?: string | null,
+    inventory_quantity?: number | null,
+    option2?: string | null,
+    taxable?: boolean | null,
+    updated_at?: string | null,
+    inventory_tracker?: boolean | null,
+    product_id?: string | null,
+    sku?: string | null,
+    weight?: string | null
+  } | null
+} | {
+  errors?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAVariant
+
+`variants.deleteAVariant`
+
+Delete a variant by ID. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.variants.deleteAVariant({ product_id: '5703943240925324252', variant_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+| `variant_id` | `string` | Yes | The unique identifier for the variant. Maximum length：64 |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. |
+| `code` | `string` | No | Parameter code. |
+| `message` | `string` | No | Error message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAProductVariant
+
+`variants.getAProductVariant`
+
+Get the product variant information based on the variant ID. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.variants.getAProductVariant({ variant_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant_id` | `string` | Yes | The unique identifier for a variant. Maximum length：64 |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `variant` object in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variant?: {
+    price?: string | null,
+    required_shipping?: boolean | null,
+    title?: string | null,
+    barcode?: string | null,
+    weight_unit?: string | null,
+    compare_at_price?: string | null,
+    image?: {
+      src?: string | null,
+      alt?: string | null,
+      id?: string | null
+    } | null,
+    inventory_policy?: string | null,
+    inventory_quantity?: number | null,
+    inventory_tracker?: boolean | null,
+    option3?: string | null,
+    product_id?: string | null,
+    id?: string | null,
+    inventory_item_id?: string | null,
+    option1?: string | null,
+    option2?: string | null,
+    option4?: string | null,
+    sku?: string | null,
+    taxable?: boolean | null,
+    weight?: string | null,
+    option5?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductVariants
+
+`variants.getProductVariants`
+
+Get a list of variants for a specific product. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.variants.getProductVariants({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `variants` object in the response. |
+| `limit` | `string` | No | The quantity limit of variants to be queried. Value range: 1-250 Default Value: `50` |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `since_id` | `string` | No | The ID of a specific variant. Start querying variants from this specified ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variants?: {
+    compare_at_price?: string | null,
+    inventory_policy?: string | null,
+    option3?: string | null,
+    product_id?: string | null,
+    inventory_quantity?: number | null,
+    inventory_tracker?: boolean | null,
+    option2?: string | null,
+    option4?: string | null,
+    taxable?: boolean | null,
+    title?: string | null,
+    weight?: string | null,
+    weight_unit?: string | null,
+    barcode?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    option1?: string | null,
+    price?: string | null,
+    required_shipping?: boolean | null,
+    sku?: string | null,
+    id?: string | null,
+    inventory_item_id?: string | null,
+    option5?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTheTotalCountOfProductVariants
+
+`variants.getTheTotalCountOfProductVariants`
+
+Get the total count of variants for a product. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.variants.getTheTotalCountOfProductVariants({ product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for a product. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAVariant
+
+`variants.updateAVariant`
+
+Update the information for a product variant. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.variants.updateAVariant({ variant_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant_id` | `string` | Yes | The unique identifier for a variant. Maximum length: 64 |
+| `variant` | `object` | No | Variant information. |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  option2?: string,
+  barcode?: string,
+  option1?: string,
+  option4?: string,
+  required_shipping?: boolean,
+  sku?: string,
+  weight_unit?: string,
+  compare_at_price?: string,
+  image?: {
+    id?: string,
+    src?: string,
+    alt?: string
+  },
+  inventory_tracker?: boolean,
+  option3?: string,
+  price?: string,
+  inventory_policy?: string,
+  option5?: string,
+  taxable?: boolean,
+  weight?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variant?: {
+    created_at?: string | null,
+    id?: string | null,
+    inventory_tracker?: boolean | null,
+    sku?: string | null,
+    taxable?: boolean | null,
+    weight_unit?: string | null,
+    inventory_item_id?: string | null,
+    inventory_policy?: string | null,
+    option2?: string | null,
+    price?: string | null,
+    required_shipping?: boolean | null,
+    inventory_quantity?: number | null,
+    option5?: string | null,
+    product_id?: string | null,
+    barcode?: string | null,
+    compare_at_price?: string | null,
+    image?: {
+      alt?: string | null,
+      id?: string | null,
+      src?: string | null
+    } | null,
+    option1?: string | null,
+    option3?: string | null,
+    option4?: string | null,
+    updated_at?: string | null,
+    weight?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
