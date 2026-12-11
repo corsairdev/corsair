@@ -87,7 +87,7 @@ export type BaseShoplinePlugin<T extends ShoplinePluginOptions> = CorsairPlugin<
 	'shopline',
 	typeof ShoplineSchema,
 	typeof shoplineEndpointsNested,
-	{},
+	typeof shoplineWebhooks,
 	T,
 	typeof defaultAuthType,
 	typeof shoplineAuthConfig

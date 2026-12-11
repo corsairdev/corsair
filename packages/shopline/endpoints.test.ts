@@ -171,6 +171,13 @@ it('authenticates the raw product event and rejects a mismatched store', async (
 		response: { success: true },
 	});
 	await expect(
+		c.shopline.webhooks.products.create.handler({
+			payload: body,
+			headers,
+			rawBody: raw,
+		}),
+	).resolves.toMatchObject({ success: true, data: { id: itemId } });
+	await expect(
 		processWebhook(c, headers, JSON.stringify(body)),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 	await expect(
