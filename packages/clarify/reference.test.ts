@@ -202,6 +202,30 @@ it('downloads list rows as a CSV file and sends the query body', async () => {
 	expect(result).toMatchObject({ filename: 'clarify-lists-export-rows.csv' });
 });
 
+it('rejects a JSON export response and accepts an empty CSV with the documented media type', async () => {
+	const lists = api().lists;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ error: 'export unavailable' }))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+			}),
+		);
+	const args = {
+		object: 'person',
+		list: 'fixture-list',
+		sql: 'SELECT name FROM person',
+	};
+	await expect(lists.exportRows(args)).rejects.toThrow(
+		/answered without a file/,
+	);
+	await expect(lists.exportRows(args)).resolves.toMatchObject({
+		filename: 'clarify-lists-export-rows.csv',
+		byteLength: 0,
+	});
+});
+
 it('keeps the default options as fallback and prefers stored workspace and API key', async () => {
 	const db = createTestDatabase();
 	try {

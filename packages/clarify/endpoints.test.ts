@@ -112,7 +112,7 @@ describe('every operation', () => {
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+				reply(200, 'name\nCasey\n', 'text/csv');
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {

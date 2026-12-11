@@ -89,25 +89,19 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `clarify-${what}${extension ? `.${extension}` : ''}`;
 }
 
-/**
- * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
- */
+/** Accept a documented media type and reject mislabeled HTML error bodies. */
 export function isUsableFile(
 	operation: ClarifyOperationDefinition,
 	bytes: Uint8Array,
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
+	const documentedType =
+		type !== '' &&
+		(operation.fileTypes ?? []).some((t) => t.toLowerCase() === type);
+	if ((type && !documentedType) || bytes.byteLength === 0)
+		return documentedType;
+	if (type.includes('html')) return documentedType;
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
