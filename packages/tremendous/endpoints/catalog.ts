@@ -339,11 +339,12 @@ export const tremendousEndpointMeta = {
 	'invoices.downloadCsv': {
 		riskLevel: 'read',
 		description:
-			'Generates a CSV version for an invoice listing the associated rewards and orders.',
+			'Generates a CSV version for an invoice listing the associated rewards and orders. Downloads are limited to 25 MiB.',
 	},
 	'invoices.downloadPdf': {
 		riskLevel: 'read',
-		description: 'Generates a PDF version for an invoice.',
+		description:
+			'Generates a PDF version for an invoice. Downloads are limited to 25 MiB.',
 	},
 	'invoices.get': {
 		riskLevel: 'read',
@@ -448,7 +449,7 @@ export const tremendousEndpointMeta = {
 	'rewards.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a list of all created rewards. You can query for rewards by custom field attributes using the field label and values as query params. Learn more.',
+			'Lists created rewards. Use custom_fields to filter rewards by the labels configured in Tremendous.',
 	},
 	'rewards.resend': {
 		riskLevel: 'destructive',

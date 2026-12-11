@@ -41,8 +41,8 @@ pnpm add @corsair-dev/tremendous
 | `fundingSources.list` | `tremendous.api.fundingSources.list` | `read` | Retrieve a list of all funding sources in your organization's account. |
 | `invoices.create` | `tremendous.api.invoices.create` | `destructive` | Creating an invoice is the way for your organization to fund your account's balance. 1. Create an invoice 2. Pay the invoice 3. Funds get added to your account's balance. |
 | `invoices.delete` | `tremendous.api.invoices.delete` | `destructive` | Removes an invoice. This has no further consequences but is a rather cosmetic operation. |
-| `invoices.downloadCsv` | `tremendous.api.invoices.downloadCsv` | `read` | Generates a CSV version for an invoice listing the associated rewards and orders. |
-| `invoices.downloadPdf` | `tremendous.api.invoices.downloadPdf` | `read` | Generates a PDF version for an invoice. |
+| `invoices.downloadCsv` | `tremendous.api.invoices.downloadCsv` | `read` | Generates a CSV version for an invoice listing the associated rewards and orders. Downloads are limited to 25 MiB. |
+| `invoices.downloadPdf` | `tremendous.api.invoices.downloadPdf` | `read` | Generates a PDF version for an invoice. Downloads are limited to 25 MiB. |
 | `invoices.get` | `tremendous.api.invoices.get` | `read` | Retrieve an invoice, identified by the given `id` in the URL. |
 | `invoices.list` | `tremendous.api.invoices.list` | `read` | Fetch a list of all invoices on your account. |
 | `members.create` | `tremendous.api.members.create` | `destructive` | Each organization has one or more users that can access and manage that organization. These users are called members. Members can take actions via the Tremendous web dashboard directly. These actions include adding funding sources to the organization, creating Campaigns, and more. ### Permissions Members can have a role that determine their permissions within the organization. Check the Roles API for the available roles. To create members of a sub-organization, use an API key for that organization. You can create one in the Tremendous dashboard. ### Inviting new members After creating a member, an automatic invite is sent to the email address. If the user is not registered yet, that person will then need to sign up for a Tremendous account. |
@@ -64,7 +64,7 @@ pnpm add @corsair-dev/tremendous
 | `rewards.cancel` | `tremendous.api.rewards.cancel` | `destructive` | Cancels a reward, identified by the given `id` in the URL. Only non-expired rewards with a delivery failure can be canceled. Rewards that have already been redeemed cannot be canceled: the request fails with a `422` error and the reward is left unchanged. |
 | `rewards.generateLink` | `tremendous.api.rewards.generateLink` | `destructive` | Generate a redemption link for the reward identified by the `id` in the URL. |
 | `rewards.get` | `tremendous.api.rewards.get` | `read` | Retrieve the reward, identified by the given `id` in the URL. |
-| `rewards.list` | `tremendous.api.rewards.list` | `read` | Retrieve a list of all created rewards. You can query for rewards by custom field attributes using the field label and values as query params. Learn more. |
+| `rewards.list` | `tremendous.api.rewards.list` | `read` | Lists created rewards. Use custom_fields to filter rewards by the labels configured in Tremendous. |
 | `rewards.resend` | `tremendous.api.rewards.resend` | `destructive` | Resends a reward, identified by the given `id` in the URL, to its recipient. Only rewards with a previous delivery failure can be resent. |
 | `roles.list` | `tremendous.api.roles.list` | `read` | List all available roles in the organization. |
 | `topups.create` | `tremendous.api.topups.create` | `destructive` | Create a topup. Use the Tremendous identifier for the resource you want to act on. |

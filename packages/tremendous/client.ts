@@ -72,6 +72,7 @@ export type TremendousRequest = {
 	headers: Record<string, string>;
 	body?: unknown;
 	fileType?: string;
+	rewardFilters?: Record<string, string>;
 };
 
 function requestUrl(base: string, options: TremendousRequest): URL {
@@ -86,6 +87,14 @@ function requestUrl(base: string, options: TremendousRequest): URL {
 		for (const part of Array.isArray(value) ? value : [value]) {
 			url.searchParams.append(name, String(part));
 		}
+	}
+	for (const [label, value] of Object.entries(options.rewardFilters ?? {})) {
+		if (!label.trim() || label === 'offset' || label === 'limit') {
+			throw new Error(
+				'Tremendous reward filter labels must be nonempty and cannot use limit or offset',
+			);
+		}
+		url.searchParams.append(label, value);
 	}
 	return url;
 }
@@ -105,6 +114,39 @@ function retryAfterMs(value: string | null): number | undefined {
 		? seconds * 1000
 		: Date.parse(value) - Date.now();
 	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+}
+
+// Match the public file download cap for authenticated invoice files.
+const MAX_INVOICE_BYTES = 25 * 1024 * 1024;
+
+async function readInvoiceBytes(response: Response): Promise<Uint8Array> {
+	const reader = response.body?.getReader();
+	if (!reader) return new Uint8Array();
+
+	const chunks: Uint8Array[] = [];
+	let totalBytes = 0;
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			totalBytes += value.byteLength;
+			if (totalBytes > MAX_INVOICE_BYTES) {
+				await reader.cancel().catch(() => undefined);
+				throw new Error('Tremendous invoice download exceeds 25 MiB');
+			}
+			chunks.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+
+	const bytes = new Uint8Array(totalBytes);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
 }
 
 export async function makeTremendousRequest(
@@ -167,7 +209,7 @@ export async function makeTremendousRequest(
 			return {
 				status: response.status,
 				body: {
-					bytes: new Uint8Array(await response.arrayBuffer()),
+					bytes: await readInvoiceBytes(response),
 					contentType: response.headers.get('Content-Type') ?? options.fileType,
 				},
 			};
@@ -186,13 +228,16 @@ export async function makeTremendousRequest(
 			// The status still tells us whether Tremendous accepted the request.
 		}
 		if (response.ok) return { status: response.status, body };
+		// Custom field labels and values may be sensitive and can appear anywhere in provider errors.
+		const hasRewardFilters =
+			Object.keys(options.rewardFilters ?? {}).length > 0;
 		const error = new ApiError(
 			request,
 			{
 				url: url.origin + options.path,
 				status: response.status,
-				statusText: response.statusText,
-				body,
+				statusText: hasRewardFilters ? '' : response.statusText,
+				body: hasRewardFilters ? undefined : body,
 				ok: false,
 			},
 			'Tremendous request failed',

@@ -816,6 +816,8 @@ export type TremendousOperationInputs = {
 		offset?: number;
 		/** Limits the number of rewards listed. The maximum value is 500 and the default is 100. */
 		limit?: number;
+		/** Custom field values keyed by the labels configured in Tremendous. */
+		custom_fields?: Record<string, string>;
 	};
 	'rewards.resend': {
 		/** ID of the reward that should be resent */

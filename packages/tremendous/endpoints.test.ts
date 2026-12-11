@@ -105,6 +105,67 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+describe('reward filters', () => {
+	it('sends custom field labels as query parameters alongside pagination', async () => {
+		reply(200, { rewards: [] });
+
+		await expect(
+			tremendousEndpointsNested.rewards.list(ctx(), {
+				limit: 10,
+				custom_fields: { cohort: 'Team A & QA', region: 'US' },
+			}),
+		).resolves.toMatchObject({ rewards: [] });
+
+		const [call] = calls;
+		assert(call);
+		expect(Object.fromEntries(new URL(call.url).searchParams)).toEqual({
+			limit: '10',
+			cohort: 'Team A & QA',
+			region: 'US',
+		});
+	});
+
+	it('keeps custom labels and values out of errors that echo the query', async () => {
+		reply(422, { message: 'private_label=private_value' });
+
+		const error = await tremendousEndpointsNested.rewards
+			.list(ctx(), { custom_fields: { private_label: 'private_value' } })
+			.catch((failure: unknown) => failure);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status: 422 });
+		expect(JSON.stringify(error)).not.toMatch(/private_(?:label|value)/);
+	});
+});
+
+it('cancels an invoice stream that exceeds the download limit', async () => {
+	const chunk = new Uint8Array(1024 * 1024);
+	const cancel = jest.fn();
+	let remaining = 27;
+	const stream = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			if (remaining === 0) {
+				controller.close();
+				return;
+			}
+			remaining--;
+			controller.enqueue(chunk);
+		},
+		cancel,
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(stream, { headers: { 'content-type': 'text/csv' } }),
+		);
+
+	await expect(
+		tremendousEndpointsNested.invoices.downloadCsv(ctx(), {
+			id: '2V3PCCL7QXDA',
+		}),
+	).rejects.toThrow('Tremendous invoice download exceeds 25 MiB');
+	expect(cancel).toHaveBeenCalledTimes(1);
+});
+
 describe('every operation', () => {
 	it.each(tremendousOperations.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',

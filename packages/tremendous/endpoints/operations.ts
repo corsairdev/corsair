@@ -126,6 +126,7 @@ export function createTremendousOperation<Id extends TremendousOperationId>(
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		let rewardFilters: Record<string, string> | undefined;
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
 		for (const field of fields) {
@@ -147,6 +148,11 @@ export function createTremendousOperation<Id extends TremendousOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
+					if (id === 'rewards.list' && field.name === 'custom_fields') {
+						// The manifest validates each value as a string.
+						rewardFilters = value as Record<string, string>;
+						break;
+					}
 					query[field.wire] = queryValue(value, field.join);
 					break;
 			}
@@ -158,6 +164,7 @@ export function createTremendousOperation<Id extends TremendousOperationId>(
 			pathParameters,
 			query,
 			headers,
+			rewardFilters,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
