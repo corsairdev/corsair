@@ -4,7 +4,7 @@ import { reloadly } from './index';
 const key = process.env.RELOADLY_CLIENT_SECRET;
 const clientId = process.env.RELOADLY_CLIENT_ID;
 
-if (!key)
+if (!key || !clientId)
 	process.stderr.write(
 		'Skipping Reloadly live tests. Set RELOADLY_CLIENT_ID and RELOADLY_CLIENT_SECRET to enable them.\n',
 	);

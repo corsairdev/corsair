@@ -201,7 +201,10 @@ function schemaFromOpenApi(
 	}
 
 	const reference = value.$ref;
-	if (typeof reference === 'string') {
+	if (
+		typeof reference === 'string' &&
+		Object.hasOwn(reloadlyDefinitions, reference)
+	) {
 		const cacheKey = `${mode}:${reference}`;
 		let schema = cache.get(cacheKey);
 		if (!schema) {
@@ -667,7 +670,8 @@ export function maskedIssuePath(
 		}
 		const key = String(segment);
 		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
+			(option) =>
+				isRecord(option.properties) && Object.hasOwn(option.properties, key),
 		);
 		if (declared && isRecord(declared.properties)) {
 			parts.push(key);

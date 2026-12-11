@@ -329,7 +329,7 @@ export type ReloadlyAirtimeGetAllTransactionsResponse200 = {
 	content?: Array<{
 		/** This indicates the unique identification number of a top-up */
 		transactionId?: number | null;
-		/** This indicates the status of a transaction. See more info here - include link. */
+		/** This indicates the status of a transaction. */
 		status?: string | null;
 		/** This indicates the transaction identification number assigned by the operator of the receiving mobile number. */
 		operatorTransactionId?: string | null;
@@ -339,7 +339,7 @@ export type ReloadlyAirtimeGetAllTransactionsResponse200 = {
 		recipientPhone?: (string | number) | null;
 		/** This indicates the sender's mobile number. */
 		senderPhone?: (string | number) | null;
-		/** This indicates if the operator has any existing bundle discounts. */
+		/** The ISO country code for the airtime transaction. */
 		countryCode?: string | null;
 		/** The identification number of the receiving mobile number's operator. */
 		operatorId?: number | null;
@@ -375,33 +375,58 @@ export type ReloadlyAirtimeGetAllTransactionsResponse200 = {
 	}> | null;
 };
 
-export type ReloadlyAirtimeGetCommissionByIdResponse200 = {
-	/** An array containing details of every discount accessible via Reloadly. */
-	content?: Array<{
-		operator?: {
-			/** This indicates the operator's identification number. */
-			operatorId?: number | null;
-			/** This indicates the operator's name. */
-			name?: string | null;
-			/** This indicates the ISO code of the country where the operator is registered. */
-			countryCode?: string | null;
-			/** This indicates if the operator has any existing discounts. */
-			status?: boolean | null;
-			/** This indicates if the operator has any existing data discounts. */
-			data?: boolean | null;
-			/** This indicates if the operator has any existing bundle discounts. */
-			bundle?: boolean | null;
-		} | null;
-		/** This indicates the percentage discount for every top-up. */
-		percentage?: number | null;
-		/** This indicates the percentage discount for international top-ups. */
-		internationalPercentage?: number | null;
-		/** This indicates the percentage discount for local top-ups. */
-		localPercentage?: number | null;
-		/** This indicates the time the discount was first created by the operator. */
-		updatedAt?: (number | string) | null;
-	}> | null;
-};
+export type ReloadlyAirtimeGetCommissionByIdResponse200 =
+	| {
+			/** An array containing details of every discount accessible via Reloadly. */
+			content?: Array<{
+				operator?: {
+					/** This indicates the operator's identification number. */
+					operatorId?: number | null;
+					/** This indicates the operator's name. */
+					name?: string | null;
+					/** This indicates the ISO code of the country where the operator is registered. */
+					countryCode?: string | null;
+					/** This indicates if the operator has any existing discounts. */
+					status?: boolean | null;
+					/** This indicates if the operator has any existing data discounts. */
+					data?: boolean | null;
+					/** This indicates if the operator has any existing bundle discounts. */
+					bundle?: boolean | null;
+				} | null;
+				/** This indicates the percentage discount for every top-up. */
+				percentage?: number | null;
+				/** This indicates the percentage discount for international top-ups. */
+				internationalPercentage?: number | null;
+				/** This indicates the percentage discount for local top-ups. */
+				localPercentage?: number | null;
+				/** This indicates the time the discount was first created by the operator. */
+				updatedAt?: (number | string) | null;
+			}> | null;
+	  }
+	| {
+			operator?: {
+				/** This indicates the operator's identification number. */
+				operatorId?: number | null;
+				/** This indicates the operator's name. */
+				name?: string | null;
+				/** This indicates the ISO code of the country where the operator is registered. */
+				countryCode?: string | null;
+				/** This indicates if the operator has any existing discounts. */
+				status?: boolean | null;
+				/** This indicates if the operator has any existing data discounts. */
+				data?: boolean | null;
+				/** This indicates if the operator has any existing bundle discounts. */
+				bundle?: boolean | null;
+			} | null;
+			/** This indicates the percentage discount for every top-up. */
+			percentage?: number | null;
+			/** This indicates the percentage discount for international top-ups. */
+			internationalPercentage?: number | null;
+			/** This indicates the percentage discount for local top-ups. */
+			localPercentage?: number | null;
+			/** This indicates the time the discount was first created by the operator. */
+			updatedAt?: (number | string) | null;
+	  };
 
 export type ReloadlyAirtimeGetCountryByIsoResponse200 = {
 	/** This indicates the ISO code of the country. */
@@ -692,7 +717,7 @@ export type ReloadlyAirtimeGetPromotionByOperatorIdResponse200 = {
 export type ReloadlyAirtimeGetTransactionByIdResponse200 = {
 	/** This indicates the unique identification number of a top-up */
 	transactionId?: number | null;
-	/** This indicates the status of a transaction. See more info here - include link. */
+	/** This indicates the status of a transaction. */
 	status?: string | null;
 	/** This indicates the transaction identification number assigned by the operator of the receiving mobile number. */
 	operatorTransactionId?: string | null;
@@ -702,7 +727,7 @@ export type ReloadlyAirtimeGetTransactionByIdResponse200 = {
 	recipientPhone?: (string | number) | null;
 	/** This indicates the sender's mobile number. */
 	senderPhone?: (string | number) | null;
-	/** This indicates if the operator has any existing bundle discounts. */
+	/** The ISO country code for the airtime transaction. */
 	countryCode?: string | null;
 	/** The identification number of the receiving mobile number's operator. */
 	operatorId?: number | null;
@@ -780,6 +805,7 @@ export type ReloadlyAirtimeNumberLookupGetResponse200 = {
 	localMinAmount?: number | null;
 	/** This indicates the maximum amount that can be used to make a top-up locally. */
 	localMaxAmount?: number | null;
+	/** The country for the mobile network operator. */
 	country?: {
 		/** This indicates the country's ISO code. */
 		isoName?: string | null;
@@ -855,6 +881,7 @@ export type ReloadlyAirtimeNumberLookupPostResponse200 = {
 	localMinAmount?: number | null;
 	/** This indicates the maximum amount that can be used to make a top-up locally. */
 	localMaxAmount?: number | null;
+	/** The country for the mobile network operator. */
 	country?: {
 		/** This indicates the country's ISO code. */
 		isoName?: string | null;
@@ -895,7 +922,7 @@ export type ReloadlyAirtimeTopUpsAsyncResponse200 = {
 export type ReloadlyAirtimeTopUpsResponse200 = {
 	/** This indicates the unique identification number of a top-up */
 	transactionId?: number | null;
-	/** This indicates the status of a transaction. See more info here - include link. */
+	/** This indicates the status of a transaction. */
 	status?: string | null;
 	/** This indicates the transaction identification number assigned by the operator of the receiving mobile number. */
 	operatorTransactionId?: string | null;
@@ -905,7 +932,7 @@ export type ReloadlyAirtimeTopUpsResponse200 = {
 	recipientPhone?: number | null;
 	/** This indicates the sender's mobile number. */
 	senderPhone?: string | null;
-	/** This indicates if the operator has any existing bundle discounts. */
+	/** The ISO country code for the airtime transaction. */
 	countryCode?: string | null;
 	/** The identification number of the receiving mobile number's operator. */
 	operatorId?: number | null;
@@ -976,7 +1003,7 @@ export type ReloadlyAirtimeTopUpsStatusResponse200 = {
 		recipientPhone?: (string | number) | null;
 		/** This indicates the sender's mobile number. */
 		senderPhone?: (string | number) | null;
-		/** This indicates if the operator has any existing bundle discounts. */
+		/** The ISO country code for the airtime transaction. */
 		countryCode?: string | null;
 		/** The identification number of the receiving mobile number's operator. */
 		operatorId?: number | null;
@@ -1431,73 +1458,171 @@ export type ReloadlyGiftCardsGetRedeemInstructionsByProductIdResponse200 = {
 	verbose?: string | null;
 };
 
-export type ReloadlyGiftCardsGetTransactionByIdResponse200 = {
-	/** This indicates the unique identification number of a gift card transaction. */
-	transactionId?: number | null;
-	/** This indicates the amount deducted for the purchase of the gift card plus fees incurred */
-	amount?: number | null;
-	/** This indicates the discount applied, if there was any - at the point of purchasing the gift card */
-	discount?: number | null;
-	/** This is the currency denomination of the user's account */
-	currencyCode?: string | null;
-	/** This indicates the fee applied at the point of purchasing the gift card. This fee is applied in the currency denomination of the user's account. */
-	fee?: number | null;
-	/** This indicates the email address of the gift card's recipient. */
-	recipientEmail?: string | null;
-	/** This is a unique reference assigned to the gift card at the point of purchase. */
-	customIdentifier?: string | null;
-	/** This indicates the status of the transaction. */
-	status?: string | null;
-	/** This is an object that contains all the product details of the gift card transaction that was made. */
-	product?: {
-		/** This indicates the product ID of the gift card. */
-		productId?: number | null;
-		/** This indicates the gift card's name. */
-		productName?: string | null;
-		/** This indicates the ISO code of the country where the purchased gift card can be used. */
-		countryCode?: string | null;
-		/** This indicates the number of gift cards that were purchased in a single transaction. */
-		quantity?: number | null;
-		/** This indicates the gift card price. */
-		unitPrice?: number | null;
-		/** This indicates the total price at which the gift cards were purchased. */
-		totalPrice?: number | null;
-		/** This is the currency denomination in which the gift card was purchased. */
-		currencyCode?: string | null;
-		/** This is an object that contains all details of the gift card brand(s) purchased. */
-		brand?: {
-			/** This indicates the identification number of the gift card brand purchased. */
-			brandId?: number | null;
-			/** This indicates the name of the gift card brand purchased. */
-			brandName?: string | null;
-		} | null;
-	} | null;
-	/** This represents information related to balance update. */
-	balaneInfo?: {
-		/** The balance before the transaction. */
-		oldBalance?: number | null;
-		/** The balance after the transaction. */
-		newBalance?: number | null;
-		/** The cost associated with the transaction. */
-		cost?: number | null;
-		/** The currency code representing the currency in which the balances are denominated. */
-		currencyCode?: string | null;
-		/** The full name of the currency. */
-		currencyName?: string | null;
-		/** The timestamp when the balance was last updated. */
-		updatedAt?: string | null;
-	} | null;
-	/** This indicates the SMS fee applied at the point of purchasing the gift card. This SMS fee is applied in the currency denomination of the user's account. */
-	smsFee?: number | null;
-	/** This indicates the total fee applied at the point of purchasing the gift card. This total fee is applied in the currency denomination of the user's account. */
-	totalFee?: number | null;
-	/** This indcates the mobile number of the recipient. */
-	recipientPhone?: string | null;
-	/** This indicates the date the transaction was made. */
-	transactionCreatedTime?: string | null;
-	/** This status will indicate whether the gift card order was placed as a pre-order. */
-	preOrdered?: boolean | null;
-};
+export type ReloadlyGiftCardsGetTransactionByIdResponse200 =
+	| {
+			/** This indicates the unique identification number of a gift card transaction. */
+			transactionId?: number | null;
+			/** This indicates the amount deducted for the purchase of the gift card plus fees incurred */
+			amount?: number | null;
+			/** This indicates the discount applied, if there was any - at the point of purchasing the gift card */
+			discount?: number | null;
+			/** This is the currency denomination of the user's account */
+			currencyCode?: string | null;
+			/** This indicates the fee applied at the point of purchasing the gift card. This fee is applied in the currency denomination of the user's account. */
+			fee?: number | null;
+			/** This indicates the email address of the gift card's recipient. */
+			recipientEmail?: string | null;
+			/** This is a unique reference assigned to the gift card at the point of purchase. */
+			customIdentifier?: string | null;
+			/** This indicates the status of the transaction. */
+			status?: string | null;
+			/** This is an object that contains all the product details of the gift card transaction that was made. */
+			product?: {
+				/** This indicates the product ID of the gift card. */
+				productId?: number | null;
+				/** This indicates the gift card's name. */
+				productName?: string | null;
+				/** This indicates the ISO code of the country where the purchased gift card can be used. */
+				countryCode?: string | null;
+				/** This indicates the number of gift cards that were purchased in a single transaction. */
+				quantity?: number | null;
+				/** This indicates the gift card price. */
+				unitPrice?: number | null;
+				/** This indicates the total price at which the gift cards were purchased. */
+				totalPrice?: number | null;
+				/** This is the currency denomination in which the gift card was purchased. */
+				currencyCode?: string | null;
+				/** This is an object that contains all details of the gift card brand(s) purchased. */
+				brand?: {
+					/** This indicates the identification number of the gift card brand purchased. */
+					brandId?: number | null;
+					/** This indicates the name of the gift card brand purchased. */
+					brandName?: string | null;
+				} | null;
+			} | null;
+			/** This represents information related to balance update. */
+			balaneInfo?: {
+				/** The balance before the transaction. */
+				oldBalance?: number | null;
+				/** The balance after the transaction. */
+				newBalance?: number | null;
+				/** The cost associated with the transaction. */
+				cost?: number | null;
+				/** The currency code representing the currency in which the balances are denominated. */
+				currencyCode?: string | null;
+				/** The full name of the currency. */
+				currencyName?: string | null;
+				/** The timestamp when the balance was last updated. */
+				updatedAt?: string | null;
+			} | null;
+			/** This indicates the SMS fee applied at the point of purchasing the gift card. This SMS fee is applied in the currency denomination of the user's account. */
+			smsFee?: number | null;
+			/** This indicates the total fee applied at the point of purchasing the gift card. This total fee is applied in the currency denomination of the user's account. */
+			totalFee?: number | null;
+			recipientPhone?: (string | number) | null;
+			/** This indicates the date the transaction was made. */
+			transactionCreatedTime?: string | null;
+			/** This status will indicate whether the gift card order was placed as a pre-order. */
+			preOrdered?: boolean | null;
+			/** This represents information related to balance update. */
+			balanceInfo?: {
+				/** The balance before the transaction. */
+				oldBalance?: number | null;
+				/** The balance after the transaction. */
+				newBalance?: number | null;
+				/** The cost associated with the transaction. */
+				cost?: number | null;
+				/** The currency code representing the currency in which the balances are denominated. */
+				currencyCode?: string | null;
+				/** The full name of the currency. */
+				currencyName?: string | null;
+				/** The timestamp when the balance was last updated. */
+				updatedAt?: string | null;
+			} | null;
+			receipientPhone?: (string | number) | null;
+	  }
+	| Array<{
+			/** This indicates the unique identification number of a gift card transaction. */
+			transactionId?: number | null;
+			/** This indicates the amount deducted for the purchase of the gift card plus fees incurred */
+			amount?: number | null;
+			/** This indicates the discount applied, if there was any - at the point of purchasing the gift card */
+			discount?: number | null;
+			/** This is the currency denomination of the user's account */
+			currencyCode?: string | null;
+			/** This indicates the fee applied at the point of purchasing the gift card. This fee is applied in the currency denomination of the user's account. */
+			fee?: number | null;
+			/** This indicates the email address of the gift card's recipient. */
+			recipientEmail?: string | null;
+			/** This is a unique reference assigned to the gift card at the point of purchase. */
+			customIdentifier?: string | null;
+			/** This indicates the status of the transaction. */
+			status?: string | null;
+			/** This is an object that contains all the product details of the gift card transaction that was made. */
+			product?: {
+				/** This indicates the product ID of the gift card. */
+				productId?: number | null;
+				/** This indicates the gift card's name. */
+				productName?: string | null;
+				/** This indicates the ISO code of the country where the purchased gift card can be used. */
+				countryCode?: string | null;
+				/** This indicates the number of gift cards that were purchased in a single transaction. */
+				quantity?: number | null;
+				/** This indicates the gift card price. */
+				unitPrice?: number | null;
+				/** This indicates the total price at which the gift cards were purchased. */
+				totalPrice?: number | null;
+				/** This is the currency denomination in which the gift card was purchased. */
+				currencyCode?: string | null;
+				/** This is an object that contains all details of the gift card brand(s) purchased. */
+				brand?: {
+					/** This indicates the identification number of the gift card brand purchased. */
+					brandId?: number | null;
+					/** This indicates the name of the gift card brand purchased. */
+					brandName?: string | null;
+				} | null;
+			} | null;
+			/** This represents information related to balance update. */
+			balaneInfo?: {
+				/** The balance before the transaction. */
+				oldBalance?: number | null;
+				/** The balance after the transaction. */
+				newBalance?: number | null;
+				/** The cost associated with the transaction. */
+				cost?: number | null;
+				/** The currency code representing the currency in which the balances are denominated. */
+				currencyCode?: string | null;
+				/** The full name of the currency. */
+				currencyName?: string | null;
+				/** The timestamp when the balance was last updated. */
+				updatedAt?: string | null;
+			} | null;
+			/** This indicates the SMS fee applied at the point of purchasing the gift card. This SMS fee is applied in the currency denomination of the user's account. */
+			smsFee?: number | null;
+			/** This indicates the total fee applied at the point of purchasing the gift card. This total fee is applied in the currency denomination of the user's account. */
+			totalFee?: number | null;
+			recipientPhone?: (string | number) | null;
+			/** This indicates the date the transaction was made. */
+			transactionCreatedTime?: string | null;
+			/** This status will indicate whether the gift card order was placed as a pre-order. */
+			preOrdered?: boolean | null;
+			/** This represents information related to balance update. */
+			balanceInfo?: {
+				/** The balance before the transaction. */
+				oldBalance?: number | null;
+				/** The balance after the transaction. */
+				newBalance?: number | null;
+				/** The cost associated with the transaction. */
+				cost?: number | null;
+				/** The currency code representing the currency in which the balances are denominated. */
+				currencyCode?: string | null;
+				/** The full name of the currency. */
+				currencyName?: string | null;
+				/** The timestamp when the balance was last updated. */
+				updatedAt?: string | null;
+			} | null;
+			receipientPhone?: (string | number) | null;
+	  }>;
 
 export type ReloadlyGiftCardsOrderAGiftCardResponse200 = {
 	/** This indicates the unique identification number of the ordered gift card. */
@@ -1645,180 +1770,309 @@ export type ReloadlyUtilitiesGetAllBillersResponse200 = {
 		internationalTransactionFeeCurrencyCode?: string | null;
 		/** This indicates the fee charged per transaction made if you are using a foreign currency. */
 		internationalDiscountPercentage?: number | null;
-		/** This indicates the fee charged per transaction made if your account uses a foreign currency. */
-		fx?: {
-			/** This indicates the exchange rate between the biller's currency and your account's currency. */
-			rate?: number | null;
-			/** This indicates your account's currency code. */
-			currencyCode?: string | null;
-		} | null;
+		fx?:
+			| (
+					| {
+							/** This indicates the exchange rate between the biller's currency and your account's currency. */
+							rate?: number | null;
+							/** This indicates your account's currency code. */
+							currencyCode?: string | null;
+							/** This indicates your account's currency code. */
+							curencyCode?: string | null;
+					  }
+					| Array<{
+							/** This indicates the exchange rate between the biller's currency and your account's currency. */
+							rate?: number | null;
+							/** This indicates your account's currency code. */
+							currencyCode?: string | null;
+							/** This indicates your account's currency code. */
+							curencyCode?: string | null;
+					  }>
+			  )
+			| null;
 		/** This indicates if the biller requires an invoice. */
 		requiresInvoice?: boolean | null;
 	}> | null;
 };
 
-export type ReloadlyUtilitiesGetAllTransactionsResponse200 = {
-	/** An array containing details of every utility payment transaction made on your account. */
-	content?: Array<{
-		/** A code pertaining to the current processing conditions if available. */
-		code?: string | null;
-		/** A descriptive human friendly message related to the code if available. */
-		message?: string | null;
-		/** An object that contains details of each transaction. */
-		transaction?: {
-			/** This indicates the unique identification number of the transaction. */
-			id?: number | null;
-			/** This indicates the status of the transaction. */
-			status?: string | null;
-			/** A unique reference identification number you may have inputted while making the transaction. */
-			referenceId?: string | null;
-			/** The transaction amount. */
-			amount?: number | null;
-			/** The transaction amount currency code. */
-			amountCurrencyCode?: string | null;
-			/** The final amount to be delivered to the subscriber. */
-			deliveryAmount?: number | null;
-			/** The delivery amount currency code. */
-			deliveryAmountCurrencyCode?: string | null;
-			/** The transaction fee. */
-			fee?: number | null;
-			/** The fee currency code */
-			feeCurrencyCode?: string | null;
-			/** The discount or commission earned on the transaction. */
-			discount?: number | null;
-			/** The commission currency code. */
-			discountCurrencyCode?: string | null;
-			/** The time instance when the transaction was submitted to Reloadly. */
-			submittedAt?: string | null;
-			/** Object containing your balance information. */
-			balanceInfo?: {
-				/** Your account balance before the transaction was placed. */
-				oldBalance?: number | null;
-				/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
-				newBalance?: number | null;
-				/** The cost of the transaction. Your account will be debited by this amount. */
-				cost?: number | null;
-				/** The currency code of your account's balance. */
-				currencyCode?: string | null;
-				/** The currency denomination of your account. */
-				currencyName?: string | null;
-				/** The time instance when your account balance was updated. */
-				updatedAt?: string | null;
-			} | null;
-			/** An object containing your utility bill payment details. */
-			billDetails?: {
-				/** The type of the bill payment that was made. */
-				type?: string | null;
-				/** The unique biller identificationn number. */
-				billerId?: number | null;
-				/** The biller name. */
-				billerName?: string | null;
-				/** The biller country code. */
-				billerCountryCode?: string | null;
-				/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
-				serviceType?: string | null;
-				/** The time instance the payment was processed by the biller. */
-				completedAt?: string | null;
-				/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
-				subscriberDetails?: {
-					/** The subscriber account number. */
-					accountNumber?: string | null;
+export type ReloadlyUtilitiesGetAllTransactionsResponse200 =
+	| {
+			/** An array containing details of every utility payment transaction made on your account. */
+			content?: Array<{
+				/** A code pertaining to the current processing conditions if available. */
+				code?: string | null;
+				/** A descriptive human friendly message related to the code if available. */
+				message?: string | null;
+				/** An object that contains details of each transaction. */
+				transaction?: {
+					/** This indicates the unique identification number of the transaction. */
+					id?: number | null;
+					/** This indicates the status of the transaction. */
+					status?: string | null;
+					/** A unique reference identification number you may have inputted while making the transaction. */
+					referenceId?: string | null;
+					/** The transaction amount. */
+					amount?: number | null;
+					/** The transaction amount currency code. */
+					amountCurrencyCode?: string | null;
+					/** The final amount to be delivered to the subscriber. */
+					deliveryAmount?: number | null;
+					/** The delivery amount currency code. */
+					deliveryAmountCurrencyCode?: string | null;
+					/** The transaction fee. */
+					fee?: number | null;
+					/** The fee currency code */
+					feeCurrencyCode?: string | null;
+					/** The discount or commission earned on the transaction. */
+					discount?: number | null;
+					/** The commission currency code. */
+					discountCurrencyCode?: string | null;
+					/** The time instance when the transaction was submitted to Reloadly. */
+					submittedAt?: string | null;
+					/** Object containing your balance information. */
+					balanceInfo?: {
+						/** Your account balance before the transaction was placed. */
+						oldBalance?: number | null;
+						/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
+						newBalance?: number | null;
+						/** The cost of the transaction. Your account will be debited by this amount. */
+						cost?: number | null;
+						/** The currency code of your account's balance. */
+						currencyCode?: string | null;
+						/** The currency denomination of your account. */
+						currencyName?: string | null;
+						/** The time instance when your account balance was updated. */
+						updatedAt?: string | null;
+					} | null;
+					/** An object containing your utility bill payment details. */
+					billDetails?: {
+						/** The type of the bill payment that was made. */
+						type?: string | null;
+						/** The unique biller identificationn number. */
+						billerId?: number | null;
+						/** The biller name. */
+						billerName?: string | null;
+						/** The biller country code. */
+						billerCountryCode?: string | null;
+						/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
+						serviceType?: string | null;
+						/** The time instance the payment was processed by the biller. */
+						completedAt?: string | null;
+						/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
+						subscriberDetails?: {
+							/** The subscriber account number. */
+							accountNumber?: string | null;
+						} | null;
+					} | null;
 				} | null;
-				/** An object containing **PIN** information for **PIN** based services if available/applicable. This is typically present for **PREPAID** services. */
-				pinDetails?: {
-					/** Indicates the amount deducted from your account for the utility payment. */
-					token?: number | null;
-					/** Additional PIN related information if available. */
-					info1?: string | null;
-					/** Additional PIN related information if available. */
-					info2?: string | null;
-					/** Additional PIN related information if available. */
-					info3?: string | null;
+			}> | null;
+	  }
+	| Array<{
+			/** A code pertaining to the current processing conditions if available. */
+			code?: string | null;
+			/** A descriptive human friendly message related to the code if available. */
+			message?: string | null;
+			/** An object that contains details of each transaction. */
+			transaction?: {
+				/** This indicates the unique identification number of the transaction. */
+				id?: number | null;
+				/** This indicates the status of the transaction. */
+				status?: string | null;
+				/** A unique reference identification number you may have inputted while making the transaction. */
+				referenceId?: string | null;
+				/** The transaction amount. */
+				amount?: number | null;
+				/** The transaction amount currency code. */
+				amountCurrencyCode?: string | null;
+				/** The final amount to be delivered to the subscriber. */
+				deliveryAmount?: number | null;
+				/** The delivery amount currency code. */
+				deliveryAmountCurrencyCode?: string | null;
+				/** The transaction fee. */
+				fee?: number | null;
+				/** The fee currency code */
+				feeCurrencyCode?: string | null;
+				/** The discount or commission earned on the transaction. */
+				discount?: number | null;
+				/** The commission currency code. */
+				discountCurrencyCode?: string | null;
+				/** The time instance when the transaction was submitted to Reloadly. */
+				submittedAt?: string | null;
+				/** Object containing your balance information. */
+				balanceInfo?: {
+					/** Your account balance before the transaction was placed. */
+					oldBalance?: number | null;
+					/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
+					newBalance?: number | null;
+					/** The cost of the transaction. Your account will be debited by this amount. */
+					cost?: number | null;
+					/** The currency code of your account's balance. */
+					currencyCode?: string | null;
+					/** The currency denomination of your account. */
+					currencyName?: string | null;
+					/** The time instance when your account balance was updated. */
+					updatedAt?: string | null;
+				} | null;
+				/** An object containing your utility bill payment details. */
+				billDetails?: {
+					/** The type of the bill payment that was made. */
+					type?: string | null;
+					/** The unique biller identificationn number. */
+					billerId?: number | null;
+					/** The biller name. */
+					billerName?: string | null;
+					/** The biller country code. */
+					billerCountryCode?: string | null;
+					/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
+					serviceType?: string | null;
+					/** The time instance the payment was processed by the biller. */
+					completedAt?: string | null;
+					/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
+					subscriberDetails?: {
+						/** The subscriber account number. */
+						accountNumber?: string | null;
+					} | null;
 				} | null;
 			} | null;
-		} | null;
-	}> | null;
-};
+	  }>;
 
-export type ReloadlyUtilitiesGetTransactionByIdResponse200 = {
-	/** A code pertaining to the current processing conditions if available. */
-	code?: string | null;
-	/** A descriptive human friendly message related to the code if available. */
-	message?: string | null;
-	/** An object that contains details of each transaction. */
-	transaction?: {
-		/** This indicates the unique identification number of the transaction. */
-		id?: number | null;
-		/** This indicates the status of the transaction. */
-		status?: string | null;
-		/** A unique reference identification number you may have inputted while making the transaction. */
-		referenceId?: string | null;
-		/** The transaction amount. */
-		amount?: number | null;
-		/** The transaction amount currency code. */
-		amountCurrencyCode?: string | null;
-		/** The final amount to be delivered to the subscriber. */
-		deliveryAmount?: number | null;
-		/** The delivery amount currency code. */
-		deliveryAmountCurrencyCode?: string | null;
-		/** The transaction fee. */
-		fee?: number | null;
-		/** The fee currency code */
-		feeCurrencyCode?: string | null;
-		/** The discount or commission earned on the transaction. */
-		discount?: number | null;
-		/** The commission currency code. */
-		discountCurrencyCode?: string | null;
-		/** The time instance when the transaction was submitted to Reloadly. */
-		submittedAt?: string | null;
-		/** Object containing your balance information. */
-		balanceInfo?: {
-			/** Your account balance before the transaction was placed. */
-			oldBalance?: number | null;
-			/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
-			newBalance?: number | null;
-			/** The cost of the transaction. Your account will be debited by this amount. */
-			cost?: number | null;
-			/** The currency code of your account's balance. */
-			currencyCode?: string | null;
-			/** The currency denomination of your account. */
-			currencyName?: string | null;
-			/** The time instance when your account balance was updated. */
-			updatedAt?: string | null;
-		} | null;
-		/** An object containing your utility bill payment details. */
-		billDetails?: {
-			/** The type of the bill payment that was made. */
-			type?: string | null;
-			/** The unique biller identificationn number. */
-			billerId?: number | null;
-			/** The biller name. */
-			billerName?: string | null;
-			/** The biller country code. */
-			billerCountryCode?: string | null;
-			/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
-			serviceType?: string | null;
-			/** The time instance the payment was processed by the biller. */
-			completedAt?: string | null;
-			/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
-			subscriberDetails?: {
-				/** The subscriber account number. */
-				accountNumber?: string | null;
+export type ReloadlyUtilitiesGetTransactionByIdResponse200 =
+	| {
+			/** A code pertaining to the current processing conditions if available. */
+			code?: string | null;
+			/** A descriptive human friendly message related to the code if available. */
+			message?: string | null;
+			/** An object that contains details of each transaction. */
+			transaction?: {
+				/** This indicates the unique identification number of the transaction. */
+				id?: number | null;
+				/** This indicates the status of the transaction. */
+				status?: string | null;
+				/** A unique reference identification number you may have inputted while making the transaction. */
+				referenceId?: string | null;
+				/** The transaction amount. */
+				amount?: number | null;
+				/** The transaction amount currency code. */
+				amountCurrencyCode?: string | null;
+				/** The final amount to be delivered to the subscriber. */
+				deliveryAmount?: number | null;
+				/** The delivery amount currency code. */
+				deliveryAmountCurrencyCode?: string | null;
+				/** The transaction fee. */
+				fee?: number | null;
+				/** The fee currency code */
+				feeCurrencyCode?: string | null;
+				/** The discount or commission earned on the transaction. */
+				discount?: number | null;
+				/** The commission currency code. */
+				discountCurrencyCode?: string | null;
+				/** The time instance when the transaction was submitted to Reloadly. */
+				submittedAt?: string | null;
+				/** Object containing your balance information. */
+				balanceInfo?: {
+					/** Your account balance before the transaction was placed. */
+					oldBalance?: number | null;
+					/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
+					newBalance?: number | null;
+					/** The cost of the transaction. Your account will be debited by this amount. */
+					cost?: number | null;
+					/** The currency code of your account's balance. */
+					currencyCode?: string | null;
+					/** The currency denomination of your account. */
+					currencyName?: string | null;
+					/** The time instance when your account balance was updated. */
+					updatedAt?: string | null;
+				} | null;
+				/** An object containing your utility bill payment details. */
+				billDetails?: {
+					/** The type of the bill payment that was made. */
+					type?: string | null;
+					/** The unique biller identificationn number. */
+					billerId?: number | null;
+					/** The biller name. */
+					billerName?: string | null;
+					/** The biller country code. */
+					billerCountryCode?: string | null;
+					/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
+					serviceType?: string | null;
+					/** The time instance the payment was processed by the biller. */
+					completedAt?: string | null;
+					/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
+					subscriberDetails?: {
+						/** The subscriber account number. */
+						accountNumber?: string | null;
+					} | null;
+				} | null;
 			} | null;
-			/** An object containing **PIN** information for **PIN** based services if available/applicable. This is typically present for **PREPAID** services. */
-			pinDetails?: {
-				/** Indicates the amount deducted from your account for the utility payment. */
-				token?: number | null;
-				/** Additional PIN related information if available. */
-				info1?: string | null;
-				/** Additional PIN related information if available. */
-				info2?: string | null;
-				/** Additional PIN related information if available. */
-				info3?: string | null;
+	  }
+	| Array<{
+			/** A code pertaining to the current processing conditions if available. */
+			code?: string | null;
+			/** A descriptive human friendly message related to the code if available. */
+			message?: string | null;
+			/** An object that contains details of each transaction. */
+			transaction?: {
+				/** This indicates the unique identification number of the transaction. */
+				id?: number | null;
+				/** This indicates the status of the transaction. */
+				status?: string | null;
+				/** A unique reference identification number you may have inputted while making the transaction. */
+				referenceId?: string | null;
+				/** The transaction amount. */
+				amount?: number | null;
+				/** The transaction amount currency code. */
+				amountCurrencyCode?: string | null;
+				/** The final amount to be delivered to the subscriber. */
+				deliveryAmount?: number | null;
+				/** The delivery amount currency code. */
+				deliveryAmountCurrencyCode?: string | null;
+				/** The transaction fee. */
+				fee?: number | null;
+				/** The fee currency code */
+				feeCurrencyCode?: string | null;
+				/** The discount or commission earned on the transaction. */
+				discount?: number | null;
+				/** The commission currency code. */
+				discountCurrencyCode?: string | null;
+				/** The time instance when the transaction was submitted to Reloadly. */
+				submittedAt?: string | null;
+				/** Object containing your balance information. */
+				balanceInfo?: {
+					/** Your account balance before the transaction was placed. */
+					oldBalance?: number | null;
+					/** Your account balance after the transaction processes successfully. You are not charged for **FAILED** transactions. */
+					newBalance?: number | null;
+					/** The cost of the transaction. Your account will be debited by this amount. */
+					cost?: number | null;
+					/** The currency code of your account's balance. */
+					currencyCode?: string | null;
+					/** The currency denomination of your account. */
+					currencyName?: string | null;
+					/** The time instance when your account balance was updated. */
+					updatedAt?: string | null;
+				} | null;
+				/** An object containing your utility bill payment details. */
+				billDetails?: {
+					/** The type of the bill payment that was made. */
+					type?: string | null;
+					/** The unique biller identificationn number. */
+					billerId?: number | null;
+					/** The biller name. */
+					billerName?: string | null;
+					/** The biller country code. */
+					billerCountryCode?: string | null;
+					/** The service type provided by the biller, e.g. **PREPAID** or **POSTPAID**. */
+					serviceType?: string | null;
+					/** The time instance the payment was processed by the biller. */
+					completedAt?: string | null;
+					/** An object containing the subscriber details. A subscriber is an entity who maintains an account with the utility company. The subscriber is the ultimate beneficiary of the utility payment. */
+					subscriberDetails?: {
+						/** The subscriber account number. */
+						accountNumber?: string | null;
+					} | null;
+				} | null;
 			} | null;
-		} | null;
-	} | null;
-};
+	  }>;
 
 export type ReloadlyUtilitiesPayBillResponse200 = {
 	/** The unique transaction identification number for this payment. */

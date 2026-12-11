@@ -43,7 +43,7 @@ describe('reloadly-manifest.json', () => {
 				if (
 					key === '$ref' &&
 					typeof inner === 'string' &&
-					!(inner in reloadlyDefinitions)
+					!Object.hasOwn(reloadlyDefinitions, inner)
 				) {
 					missing.add(inner);
 				}
@@ -70,7 +70,7 @@ describe('reloadly-manifest.json', () => {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
+			for (const match of operation.path.matchAll(/\{([^}]+)\}/g)) {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>

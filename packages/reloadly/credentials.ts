@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
 export const products = {
@@ -29,6 +30,15 @@ export function audienceFor(
 	return `https://${products[product]}${sandbox ? '-sandbox' : ''}.reloadly.com`;
 }
 
+export function retryAfterMs(value: string | null): number | undefined {
+	if (!value) return undefined;
+	const seconds = Number(value);
+	const delay = Number.isFinite(seconds)
+		? seconds * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+}
+
 async function mint(
 	credentials: ReloadlyCredentials,
 	audience: string,
@@ -47,10 +57,21 @@ async function mint(
 	}).catch(() => {
 		throw new Error('Could not reach Reloadly’s OAuth token service');
 	});
-	if (!response.ok)
-		throw new Error(
-			`Reloadly OAuth token request failed (HTTP ${response.status})`,
+	if (!response.ok) {
+		const url = 'https://auth.reloadly.com/oauth/token';
+		throw new ApiError(
+			{ method: 'POST', url },
+			{
+				url,
+				status: response.status,
+				statusText: 'OAuth token request failed',
+				body: undefined,
+				ok: false,
+			},
+			'Reloadly OAuth token request failed',
+			{ retryAfter: retryAfterMs(response.headers.get('Retry-After')) },
 		);
+	}
 	const body: unknown = await response.json().catch(() => undefined);
 	const parsed = responseSchema.safeParse(body);
 	if (!parsed.success)

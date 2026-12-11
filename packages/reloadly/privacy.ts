@@ -1,5 +1,5 @@
 const privateFields =
-	/^(?:accessToken|refreshToken|apiKey|secretKey|webhookSecret|password|token|credentials|endpointAuth|customHeaders|authorization|accountNumber|bankAccountNumber|routingNumber|bankCode|iban|bic|swift|registrationNumber|taxRegistrationNumber|taxId|vatNumber|nationalId|redeemCode|cardCode|cardNumber|cardPin|pin|pinDetail|accountNumber|signedUrl|downloadUrl)$/i;
+	/^(?:accessToken|refreshToken|apiKey|secretKey|webhookSecret|password|token|credentials|endpointAuth|customHeaders|authorization|accountNumber|bankAccountNumber|routingNumber|bankCode|iban|bic|swift|registrationNumber|taxRegistrationNumber|taxId|vatNumber|nationalId|redeemCode|cardCode|cardNumber|cardPin|pin|pinDetails?|accountNumber|signedUrl|downloadUrl)$/i;
 
 export function protectReloadlyOutput(value: unknown): unknown {
 	if (typeof value === 'string' && /^https?:/i.test(value)) {

@@ -254,3 +254,61 @@ it('returns typed transaction pages while removing the PIN details', async () =>
 		content: [],
 	});
 });
+
+it('keeps OAuth retry hints without exposing the token request body', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		new Response(JSON.stringify({ error_description: 'mock-sensitive-text' }), {
+			status: 429,
+			headers: { 'Retry-After': '120' },
+		}),
+	);
+	const { reloadly: c } = createCorsair({
+		plugins: [reloadly({ clientId: 'mock-rate-id', key: 'mock-rate-secret' })],
+	});
+	const error = await c.api.airtime
+		.getBalance({})
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({ status: 429, retryAfter: 120_000 });
+	expect(JSON.stringify(error)).not.toContain('mock-sensitive-text');
+	expect(JSON.stringify(error)).not.toContain('mock-rate-secret');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('masks opaque locations in provider validation errors', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(reply(token('validation')));
+	fetch.mockResolvedValueOnce(
+		reply(
+			{
+				detail: [
+					{
+						loc: ['body', 'recipientPhone', 'opaque-private-reference'],
+						msg: 'Invalid recipient',
+					},
+				],
+			},
+			400,
+		),
+	);
+	const { reloadly: c } = createCorsair({
+		plugins: [
+			reloadly({
+				clientId: 'mock-validation-id',
+				key: 'mock-validation-secret',
+			}),
+		],
+	});
+	const error = await c.api.airtime
+		.sendTopup({
+			operatorId: '5',
+			amount: '10',
+			recipientPhone: { countryCode: 'US', number: '2025550100' },
+		})
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		body: { detail: [{ msg: 'Invalid recipient' }] },
+	});
+	expect(JSON.stringify(error)).not.toContain('opaque-private-reference');
+});

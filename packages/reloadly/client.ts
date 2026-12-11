@@ -7,8 +7,11 @@ import {
 	audienceFor,
 	invalidateAccessToken,
 	products,
+	retryAfterMs,
 } from './credentials';
+import type { ReloadlyOperationDefinition } from './endpoints/manifest';
 import { reloadlyDefinitions, reloadlyOperations } from './endpoints/manifest';
+import { maskedIssuePath } from './endpoints/openapi-schema';
 import type { ReloadlyContext } from './index';
 import { protectReloadlyOutput } from './privacy';
 
@@ -80,15 +83,6 @@ export const RELOADLY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
 };
-
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	const seconds = Number(value);
-	const delay = Number.isFinite(seconds)
-		? seconds * 1000
-		: Date.parse(value) - Date.now();
-	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
-}
 
 export async function makeReloadlyRequest(
 	ctx: ReloadlyContext,
@@ -321,16 +315,27 @@ export function withoutRequestData(
 	encodedKey?: string,
 	clientId?: string,
 ): ApiError {
+	const operation = reloadlyOperations.find((item) => {
+		const product = item.id.split('.')[0] as ReloadlyProduct;
+		return (
+			item.method === error.request.method &&
+			item.path === error.request.url &&
+			(base === audienceFor(product, true) ||
+				base === audienceFor(product, false))
+		);
+	});
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...(encodedKey && encodedKey !== key
 			? [{ text: encodedKey, wholeWord: false }]
 			: []),
 		...(clientId ? [{ text: clientId, wholeWord: false }] : []),
-		...sentStrings(error.request),
+		...sentStrings(error.request, operation),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = protectReloadlyOutput(
-		scrubContacts(scrubSent(withoutEchoedValues(error.body), sent)),
+		scrubContacts(
+			scrubSent(withoutEchoedValues(error.body, operation?.id), sent),
+		),
 	);
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
@@ -480,11 +485,11 @@ function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
 	];
 }
 
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	operation: ReloadlyOperationDefinition | undefined,
+): SentString[] {
 	const found = new Map<string, boolean>();
-	const operation = reloadlyOperations.find(
-		(item) => item.method === request.method && item.path === request.url,
-	);
 	const inputFields = recordOf(operation?.input.properties) ?? {};
 	const wireFields = Object.fromEntries(
 		Object.entries(inputFields).map(([key, value]) => [
@@ -654,17 +659,45 @@ const ECHO_KEYS = new Set([
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
-function withoutEchoedValues(body: unknown, depth = 0): unknown {
+function withoutEchoedValues(
+	body: unknown,
+	operationId: string | undefined,
+	depth = 0,
+): unknown {
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
-		return body.map((item) => withoutEchoedValues(item, depth + 1));
+		return body.map((item) =>
+			withoutEchoedValues(item, operationId, depth + 1),
+		);
 	}
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
 		if (ECHO_KEYS.has(key)) continue;
-		result[key] = withoutEchoedValues(value, depth + 1);
+		if (key === 'loc' && Array.isArray(value)) {
+			const parts = value.filter(
+				(part): part is string | number =>
+					typeof part === 'number' || typeof part === 'string',
+			);
+			const first = parts[0];
+			const prefix =
+				typeof first === 'string' &&
+				['body', 'query', 'path', 'header'].includes(first)
+					? [first]
+					: [];
+			const fields = prefix.length ? parts.slice(1) : parts;
+			const safe = operationId
+				? maskedIssuePath(operationId, fields, 'input')
+						.split('.')
+						.filter(Boolean)
+				: fields.map((part) =>
+						typeof part === 'number' ? String(part) : '<key>',
+					);
+			result[key] = [...prefix, ...safe];
+		} else {
+			result[key] = withoutEchoedValues(value, operationId, depth + 1);
+		}
 	}
 	return result;
 }
