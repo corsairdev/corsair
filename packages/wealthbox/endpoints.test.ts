@@ -89,6 +89,36 @@ it('follows a page of contacts with the documented pagination query', async () =
 	});
 });
 
+it('uses the options API key when the default account has no stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'wealthbox', 'default');
+		const corsair = createCorsair({
+			plugins: [wealthbox({ key })],
+			database: db.db,
+			kek: Buffer.alloc(32, 19).toString('base64'),
+		});
+		await corsair.keys.wealthbox.issue_new_dek();
+		const keys = corsair.wealthbox.keys;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		const request = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply({ id: 1 }))
+			.mockResolvedValueOnce(reply({ id: 1 }));
+		await corsair.wealthbox.api.profile.get({});
+		await keys.set_api_key('stored-wealthbox-token');
+		await corsair.wealthbox.api.profile.get({});
+		expect(
+			request.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('access_token'),
+			),
+		).toEqual([key, 'stored-wealthbox-token']);
+	} finally {
+		db.cleanup();
+	}
+});
+
 it('uses the OAuth bearer header without sending ACCESS_TOKEN', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')

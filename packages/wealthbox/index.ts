@@ -155,13 +155,12 @@ export function wealthbox<const T extends WealthboxPluginOptions>(
 				}
 				return JSON.stringify({ token, oauth: true });
 			}
-			if ((ctx.tenantId ?? 'default') === 'default' && !ctx.keys && options.key)
-				return JSON.stringify({ token: options.key, oauth: false });
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('wealthbox', 'api_key');
-			return JSON.stringify({ token: storedKey, oauth: false });
+			const token =
+				storedKey ??
+				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+			if (!token) throw new AuthMissingError('wealthbox', 'api_key');
+			return JSON.stringify({ token, oauth: false });
 		},
 	} satisfies InternalWealthboxPlugin;
 }
