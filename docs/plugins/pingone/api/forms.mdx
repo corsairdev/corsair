@@ -1,0 +1,4147 @@
+---
+title: "PingOne API: Forms"
+sidebarTitle: "Forms"
+description: "PingOne API reference for Forms: 7 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Creates a form in the environment. `components.fields` lists its fields; a field's `label` is a nested JSON structure of text and translatable keys (`i18n`, with a default translation) that can also hold rich text. Needs the PingOne permission `formBuilder:create:form`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.forms.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Custom-Form_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	category: 'CUSTOM',
+	components: {
+		fields: [{
+			type: 'TEXT',
+			position: { row: 0, col: 0 },
+			key: 'field',
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"fields.user.email.label","defaultTranslation":"Email Address","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+			required: true,
+			validation: { type: 'NONE', regex: '', errorMessage: '' },
+			attributeDisabled: false,
+			visibility: { type: 'SHOW_BY_DEFAULT', key: 'some-key' },
+		}, {
+			type: 'SOCIAL_LOGIN_BUTTON',
+			position: { row: 1, col: 0 },
+			key: 'social-login-button-field',
+			label: 'Sign in with Google',
+			styles: { width: 100, alignment: 'CENTER', enabled: false },
+			idpType: 'GOOGLE',
+			idpName: 'Google',
+			idpId: '4abf7bf5-a673-5e61-b792-dbf41b1c0505',
+			idpEnabled: true,
+		}, {
+			type: 'SUBMIT_BUTTON',
+			position: { row: 2, col: 0 },
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"button.text","defaultTranslation":"Submit","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+		}],
+	},
+	cols: 4,
+	markOptional: true,
+	markRequired: false,
+	translationMethod: 'TRANSLATE',
+	languageBundle: { 'fields.user.email.label': 'Email Address', 'button.text': 'Submit' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `category` | `CUSTOM` | Yes | A string that specifies the type of form. The `CUSTOM` form type allows the form to be built with fields that do not map specifically to the PingOne directory attributes. |
+| `cols` | `number` | No | An integer that specifies the number of columns in the form (min = 1; max = 4). |
+| `components` | `object` | Yes | — |
+| `description` | `string` | No | A string that specifies the description of the form. |
+| `environment` | `object` | No | — |
+| `languageBundle` | `Record<string, string>` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `markOptional` | `boolean` | Yes | A boolean that specifies whether optional fields are highlighted in the rendered form. |
+| `markRequired` | `boolean` | Yes | A boolean that specifies whether required fields are highlighted in the rendered form. |
+| `name` | `string` | Yes | A string that specifies the form name, which must be provided and must be unique within an environment. |
+| `passwordAutoCompleteEnabled` | `boolean` | No | A boolean that specifies whether the password auto-complete feature is enabled. |
+| `textAutoCompleteEnabled` | `boolean` | No | A boolean that specifies whether the text auto-complete feature is enabled. |
+| `translationMethod` | `TRANSLATE \| DEFAULT_VALUE \| KEY` | No | A string that specifies how to translate the text strings in the form. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  fields: (
+    {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      validation: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      showPasswordRequirements?: boolean,
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      showPasswordRequirements?: boolean,
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      },
+      labelPasswordVerify?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      defaultCountryCode?: string,
+      countryCodeLabel?: string,
+      validatePhoneNumber?: boolean,
+      showExtension?: boolean,
+      extensionLabel?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string,
+      key?: string,
+      icon?: {
+        type: NONE | AGREEMENT | ALERT | CALL | FAILURE | FINGERPRINT | LINK | MAIL | MOBILE_PHONE | PASSKEY | SUCCESS | QR_CODE | TEXT_MESSAGE | USB_KEY,
+        size: SMALL | MEDIUM | LARGE
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      label: string,
+      styles?: {
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        alignment?: LEFT | CENTER | RIGHT,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        textColor?: string,
+        borderColor?: string,
+        enabled?: boolean,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      styles?: {
+        alignment?: LEFT | CENTER | RIGHT,
+        textColor?: string,
+        enabled?: boolean,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        displayDefaultThemeLinkColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      styles?: {
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        alignment?: LEFT | CENTER | RIGHT,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        textColor?: string,
+        borderColor?: string,
+        enabled?: boolean,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      size: NORMAL | COMPACT,
+      theme: LIGHT | DARK,
+      alignment: LEFT | CENTER | RIGHT
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      alignment: LEFT | CENTER | RIGHT,
+      size: SMALL | MEDIUM | LARGE,
+      fallbackText?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      idpName: string,
+      idpType: FACEBOOK | APPLE | GOOGLE | AMAZON | LINKEDIN | LINKEDIN_OIDC | MICROSOFT | TWITTER | YAHOO | PAYPAL | GITHUB | OPENID_CONNECT | SAML | LDAP,
+      idpId: string,
+      idpEnabled?: boolean,
+      iconSrc?: string,
+      label: string,
+      styles?: {
+        alignment?: LEFT | CENTER | RIGHT,
+        textColor?: string,
+        enabled?: boolean,
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        borderColor?: string,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      options: {
+        type: EMAIL | FIDO2 | MOBILE | SMS | TOTP | VOICE | WHATSAPP,
+        title: string,
+        description?: string,
+        iconSrc?: string
+      }[],
+      required?: boolean
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      options: {
+        type: EMAIL | FIDO2 | MAGIC_LINK | MOBILE | SMS | TOTP | VOICE | WHATSAPP,
+        title: string,
+        description?: string,
+        iconSrc?: string
+      }[],
+      required?: boolean
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      pollingAppearance: NONE | DOTS | SPINNER,
+      size: SMALL | MEDIUM | LARGE
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      trigger: BUTTON | AUTOMATIC,
+      action: REGISTER | AUTHENTICATE,
+      label: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      appearance: CHECKBOX | SWITCH,
+      errorMessage?: string,
+      inputType: BOOLEAN
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      inputType: READ_ONLY_TEXT,
+      titleEnabled: boolean,
+      agreement?: {
+        id?: string,
+        useDynamicAgreement?: boolean
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `created` | `string \| null` | No | The date the resouce was created (ISO-8061 format). |
+| `category` | `string \| null` | No | A string that specifies the type of form. The `CUSTOM` form type allows the form to be built with fields that do not map specifically to the PingOne directory attributes. |
+| `cols` | `number \| null` | No | An integer that specifies the number of columns in the form (min = 1; max = 4). |
+| `components` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the form. |
+| `environment` | `object \| null` | No | — |
+| `fieldTypes` | `string[] \| null` | No | A read-only object that specifies the list of the FormField types in the form. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `languageBundle` | `Record<string, string> \| null` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `markOptional` | `boolean \| null` | No | A boolean that specifies whether optional fields are highlighted in the rendered form. |
+| `markRequired` | `boolean \| null` | No | A boolean that specifies whether required fields are highlighted in the rendered form. |
+| `modified` | `string \| null` | No | The date the resouce was modified (ISO-8061 format). |
+| `name` | `string \| null` | No | A string that specifies the form name, which must be provided and must be unique within an environment. |
+| `passwordAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the password auto-complete feature is enabled. |
+| `textAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the text auto-complete feature is enabled. |
+| `translationMethod` | `string \| null` | No | A string that specifies how to translate the text strings in the form. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  fields?: (
+    {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null,
+      labelPasswordVerify?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      defaultCountryCode?: string | null,
+      countryCodeLabel?: string | null,
+      validatePhoneNumber?: boolean | null,
+      showExtension?: boolean | null,
+      extensionLabel?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null,
+      key?: string | null,
+      icon?: {
+        type?: string | null,
+        size?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        displayDefaultThemeLinkColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      size?: string | null,
+      theme?: string | null,
+      alignment?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      alignment?: string | null,
+      size?: string | null,
+      fallbackText?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      idpName?: string | null,
+      idpType?: string | null,
+      idpId?: string | null,
+      idpEnabled?: boolean | null,
+      iconSrc?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        borderColor?: string | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      pollingAppearance?: string | null,
+      size?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      trigger?: string | null,
+      action?: string | null,
+      label?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      appearance?: string | null,
+      errorMessage?: string | null,
+      inputType?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      inputType?: string | null,
+      titleEnabled?: boolean | null,
+      agreement?: {
+        id?: string | null,
+        useDynamicAgreement?: boolean | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Deletes the form resource identified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `formBuilder:delete:form`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.forms.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', formID: 'c4debaa2-3171-50e4-b84a-b1a278a7b159' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `formID` | `string` | Yes | The ID of the form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## export
+
+`forms.export`
+
+Exports the form resource identified by its ID in the request URL. To use the POST for an export action, the request must include an HTTP `Content-Type` header set to `application/vnd.pingidentity.form.export+json`. A form export action returns essential form configuration data while stripping out custom attributes, `fieldTypes`, and `languageBundle` to provide a reduced response payload. Needs the PingOne permission `formBuilder:read:form`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.forms.export({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', formID: 'c4debaa2-3171-50e4-b84a-b1a278a7b159' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `formID` | `string` | Yes | The ID of the form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `components` | `object \| null` | No | — |
+| `cols` | `number \| null` | No | — |
+| `markOptional` | `boolean \| null` | No | — |
+| `markRequired` | `boolean \| null` | No | — |
+| `textAutoCompleteEnabled` | `boolean \| null` | No | — |
+| `passwordAutoCompleteEnabled` | `boolean \| null` | No | — |
+| `translationMethod` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `readOnly` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  fields?: {
+    position?: {
+      row?: number | null,
+      col?: number | null
+    } | null,
+    key?: string | null,
+    agreement?: {
+      useDynamicAgreement?: boolean | null
+    } | null,
+    inputType?: string | null,
+    titleEnabled?: boolean | null,
+    type?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Returns data only for the form resource identified by its ID in the request URL. Needs the PingOne permission `formBuilder:read:form`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.forms.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', formID: 'c4debaa2-3171-50e4-b84a-b1a278a7b159' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `formID` | `string` | Yes | The ID of the form. |
+| `include` | `components` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `created` | `string \| null` | No | The date the resouce was created (ISO-8061 format). |
+| `category` | `string \| null` | No | A string that specifies the type of form. The `CUSTOM` form type allows the form to be built with fields that do not map specifically to the PingOne directory attributes. |
+| `cols` | `number \| null` | No | An integer that specifies the number of columns in the form (min = 1; max = 4). |
+| `components` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the form. |
+| `environment` | `object \| null` | No | — |
+| `fieldTypes` | `string[] \| null` | No | A read-only object that specifies the list of the FormField types in the form. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `languageBundle` | `Record<string, string> \| null` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `markOptional` | `boolean \| null` | No | A boolean that specifies whether optional fields are highlighted in the rendered form. |
+| `markRequired` | `boolean \| null` | No | A boolean that specifies whether required fields are highlighted in the rendered form. |
+| `modified` | `string \| null` | No | The date the resouce was modified (ISO-8061 format). |
+| `name` | `string \| null` | No | A string that specifies the form name, which must be provided and must be unique within an environment. |
+| `passwordAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the password auto-complete feature is enabled. |
+| `textAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the text auto-complete feature is enabled. |
+| `translationMethod` | `string \| null` | No | A string that specifies how to translate the text strings in the form. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  fields?: (
+    {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null,
+      labelPasswordVerify?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      defaultCountryCode?: string | null,
+      countryCodeLabel?: string | null,
+      validatePhoneNumber?: boolean | null,
+      showExtension?: boolean | null,
+      extensionLabel?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null,
+      key?: string | null,
+      icon?: {
+        type?: string | null,
+        size?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        displayDefaultThemeLinkColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      size?: string | null,
+      theme?: string | null,
+      alignment?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      alignment?: string | null,
+      size?: string | null,
+      fallbackText?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      idpName?: string | null,
+      idpType?: string | null,
+      idpId?: string | null,
+      idpEnabled?: boolean | null,
+      iconSrc?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        borderColor?: string | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      pollingAppearance?: string | null,
+      size?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      trigger?: string | null,
+      action?: string | null,
+      label?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      appearance?: string | null,
+      errorMessage?: string | null,
+      inputType?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      inputType?: string | null,
+      titleEnabled?: boolean | null,
+      agreement?: {
+        id?: string | null,
+        useDynamicAgreement?: boolean | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`forms.import`
+
+Imports a forms resource in the environment identified by its ID in the request URL. To use POST for an import action, the request must include an HTTP `Content-Type` header set to `application/vnd.pingidentity.form.import+json`. A form import action imports a form, stripping out custom attributes and relaxing validation for unconfigured social login and agreement components. This action allows you to create forms across different environments without requiring additional configuration. Needs the PingOne permission `formBuilder:create:form`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.forms.import({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Custom-Form_Import1',
+	'#description': 'Test Description - import Custom Form request',
+	category: 'CUSTOM',
+	components: {
+		fields: [{
+			type: 'TEXT',
+			position: { row: 0, col: 0 },
+			key: 'field',
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"fields.user.email.label","defaultTranslation":"Email Address","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+			required: true,
+			validation: { type: 'NONE', regex: '', errorMessage: '' },
+			attributeDisabled: false,
+			visibility: { type: 'SHOW_BY_DEFAULT', key: 'some-key' },
+		}, {
+			type: 'SOCIAL_LOGIN_BUTTON',
+			position: { row: 1, col: 0 },
+			key: 'social-login-button-field',
+			label: 'Sign in with Google',
+			styles: { width: 100, alignment: 'CENTER', enabled: false },
+			idpType: 'GOOGLE',
+			idpName: 'Google',
+			idpId: '4abf7bf5-a673-5e61-b792-dbf41b1c0505',
+			idpEnabled: true,
+		}, {
+			type: 'SUBMIT_BUTTON',
+			position: { row: 2, col: 0 },
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"button.text","defaultTranslation":"Submit","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+		}],
+	},
+	cols: 4,
+	markOptional: true,
+	markRequired: false,
+	translationMethod: 'TRANSLATE',
+	fieldTypes: ['SUBMIT_BUTTON', 'TEXT'],
+	languageBundle: { 'fields.user.email.label': 'Email Address', 'button.text': 'Submit' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `name` | `string` | Yes | — |
+| `#description` | `string` | No | — |
+| `category` | `string` | Yes | — |
+| `components` | `object` | Yes | — |
+| `cols` | `number` | No | — |
+| `markOptional` | `boolean` | Yes | — |
+| `markRequired` | `boolean` | Yes | — |
+| `translationMethod` | `string` | No | — |
+| `fieldTypes` | `string[]` | No | — |
+| `languageBundle` | `Record<string, string>` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `created` | `string` | No | — |
+| `description` | `string` | No | — |
+| `environment` | `object` | No | — |
+| `id` | `string` | No | — |
+| `modified` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  fields?: {
+    type?: string,
+    position?: {
+      row?: number,
+      col?: number
+    },
+    key?: string,
+    label?: string,
+    required?: boolean,
+    validation?: {
+      type?: string,
+      regex?: string,
+      errorMessage?: string
+    },
+    attributeDisabled?: boolean,
+    visibility?: {
+      type?: string,
+      key?: string
+    },
+    styles?: {
+      width?: number,
+      alignment?: string,
+      enabled?: boolean
+    },
+    idpType?: string,
+    idpName?: string,
+    idpId?: string,
+    idpEnabled?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `components` | `object \| null` | No | — |
+| `cols` | `number \| null` | No | — |
+| `markOptional` | `boolean \| null` | No | — |
+| `markRequired` | `boolean \| null` | No | — |
+| `textAutoCompleteEnabled` | `boolean \| null` | No | — |
+| `passwordAutoCompleteEnabled` | `boolean \| null` | No | — |
+| `translationMethod` | `string \| null` | No | — |
+| `fieldTypes` | `string[] \| null` | No | — |
+| `languageBundle` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  identityProviders.social-login-button-field?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  fields?: {
+    type?: string | null,
+    position?: {
+      row?: number | null,
+      col?: number | null
+    } | null,
+    visibility?: {
+      type?: string | null,
+      key?: string | null
+    } | null,
+    key?: string | null,
+    label?: string | null,
+    required?: boolean | null,
+    validation?: {
+      type?: string | null,
+      regex?: string | null,
+      errorMessage?: string | null
+    } | null,
+    otherOptionEnabled?: boolean | null,
+    otherOptionAttributeDisabled?: boolean | null,
+    attributeDisabled?: boolean | null,
+    styles?: {
+      width?: number | null,
+      alignment?: string | null,
+      displayDefaultThemeButtonBackgroundColor?: boolean | null,
+      displayDefaultThemeButtonBorderColor?: boolean | null,
+      displayDefaultThemeButtonTextColor?: boolean | null,
+      enabled?: boolean | null
+    } | null,
+    idpType?: string | null,
+    idpName?: string | null,
+    idpId?: string | null,
+    idpEnabled?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languageBundle full type">
+
+```text
+{
+  fields.user.email.label?: string | null,
+  button.text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+Returns data for all forms resources in the environment resource identified by its ID in the request URL. Needs the PingOne permission `formBuilder:read:form`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.forms.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  forms?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    created?: string | null,
+    category?: string | null,
+    cols?: number | null,
+    components?: {
+      fields?: (
+        {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          showPasswordRequirements?: boolean | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          showPasswordRequirements?: boolean | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null,
+          labelPasswordVerify?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          defaultCountryCode?: string | null,
+          countryCodeLabel?: string | null,
+          validatePhoneNumber?: boolean | null,
+          showExtension?: boolean | null,
+          extensionLabel?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          layout?: string | null,
+          options?: {
+            label?: string | null,
+            value?: string | null
+          }[] | null,
+          validation?: {
+            regex?: string | null,
+            type?: string | null,
+            errorMessage?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          content?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          content?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          content?: string | null,
+          key?: string | null,
+          icon?: {
+            type?: string | null,
+            size?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          label?: string | null,
+          styles?: {
+            height?: number | null,
+            width?: number | null,
+            widthUnit?: string | null,
+            alignment?: string | null,
+            padding?: {
+              top?: number | null,
+              bottom?: number | null,
+              left?: number | null,
+              right?: number | null
+            } | null,
+            backgroundColor?: string | null,
+            textColor?: string | null,
+            borderColor?: string | null,
+            enabled?: boolean | null,
+            displayDefaultThemeButtonBackgroundColor?: boolean | null,
+            displayDefaultThemeButtonBorderColor?: boolean | null,
+            displayDefaultThemeButtonTextColor?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          content?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          label?: string | null,
+          styles?: {
+            alignment?: string | null,
+            textColor?: string | null,
+            enabled?: boolean | null,
+            padding?: {
+              top?: number | null,
+              bottom?: number | null,
+              left?: number | null,
+              right?: number | null
+            } | null,
+            displayDefaultThemeLinkColor?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          label?: string | null,
+          styles?: {
+            height?: number | null,
+            width?: number | null,
+            widthUnit?: string | null,
+            alignment?: string | null,
+            padding?: {
+              top?: number | null,
+              bottom?: number | null,
+              left?: number | null,
+              right?: number | null
+            } | null,
+            backgroundColor?: string | null,
+            textColor?: string | null,
+            borderColor?: string | null,
+            enabled?: boolean | null,
+            displayDefaultThemeButtonBackgroundColor?: boolean | null,
+            displayDefaultThemeButtonBorderColor?: boolean | null,
+            displayDefaultThemeButtonTextColor?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          size?: string | null,
+          theme?: string | null,
+          alignment?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          alignment?: string | null,
+          size?: string | null,
+          fallbackText?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          idpName?: string | null,
+          idpType?: string | null,
+          idpId?: string | null,
+          idpEnabled?: boolean | null,
+          iconSrc?: string | null,
+          label?: string | null,
+          styles?: {
+            alignment?: string | null,
+            textColor?: string | null,
+            enabled?: boolean | null,
+            height?: number | null,
+            width?: number | null,
+            widthUnit?: string | null,
+            padding?: {
+              top?: number | null,
+              bottom?: number | null,
+              left?: number | null,
+              right?: number | null
+            } | null,
+            backgroundColor?: string | null,
+            borderColor?: string | null,
+            displayDefaultThemeButtonBackgroundColor?: boolean | null,
+            displayDefaultThemeButtonBorderColor?: boolean | null,
+            displayDefaultThemeButtonTextColor?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          label?: string | null,
+          options?: {
+            type?: string | null,
+            title?: string | null,
+            description?: string | null,
+            iconSrc?: string | null
+          }[] | null,
+          required?: boolean | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          label?: string | null,
+          options?: {
+            type?: string | null,
+            title?: string | null,
+            description?: string | null,
+            iconSrc?: string | null
+          }[] | null,
+          required?: boolean | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          pollingAppearance?: string | null,
+          size?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          trigger?: string | null,
+          action?: string | null,
+          label?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          attributeDisabled?: boolean | null,
+          key?: string | null,
+          label?: string | null,
+          labelMode?: string | null,
+          required?: boolean | null,
+          otherOptionEnabled?: boolean | null,
+          otherOptionKey?: string | null,
+          otherOptionLabel?: string | null,
+          otherOptionInputLabel?: string | null,
+          otherOptionAttributeDisabled?: boolean | null,
+          appearance?: string | null,
+          errorMessage?: string | null,
+          inputType?: string | null
+        } | {
+          type?: string | null,
+          position?: {
+            row?: number | null,
+            col?: number | null,
+            width?: number | null
+          } | null,
+          visibility?: {
+            type?: string | null,
+            key?: string | null
+          } | null,
+          key?: string | null,
+          inputType?: string | null,
+          titleEnabled?: boolean | null,
+          agreement?: {
+            id?: string | null,
+            useDynamicAgreement?: boolean | null
+          } | null
+        }
+      )[] | null
+    } | null,
+    description?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    fieldTypes?: string[] | null,
+    id?: string | null,
+    languageBundle?: Record<string, string> | null,
+    markOptional?: boolean | null,
+    markRequired?: boolean | null,
+    modified?: string | null,
+    name?: string | null,
+    passwordAutoCompleteEnabled?: boolean | null,
+    textAutoCompleteEnabled?: boolean | null,
+    translationMethod?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forms.update`
+
+Updates the forms resource in the environment identified by its ID in the request URL. Needs the PingOne permission `formBuilder:update:form`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.forms.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	formID: 'c4debaa2-3171-50e4-b84a-b1a278a7b159',
+	name: 'Custom-Form_Updated_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	description: 'Test Description - updated via UPDATE Custom Form request',
+	category: 'CUSTOM',
+	components: {
+		fields: [{
+			type: 'TEXT',
+			position: { row: 0, col: 0 },
+			key: 'field',
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"fields.user.email.label","defaultTranslation":"Email Address","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+			required: true,
+			validation: { type: 'NONE', regex: '', errorMessage: '' },
+			attributeDisabled: false,
+		}, {
+			type: 'SUBMIT_BUTTON',
+			position: { row: 1, col: 0 },
+			label: '[{"type":"paragraph","children":[{"text":""},{"type":"i18n","key":"button.text","defaultTranslation":"Submit","inline":true,"children":[{"text":""}]},{"text":""}]}]',
+		}],
+	},
+	cols: 4,
+	markOptional: true,
+	markRequired: false,
+	translationMethod: 'TRANSLATE',
+	languageBundle: { 'fields.user.email.label': 'Email Address', 'button.text': 'Submit' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `formID` | `string` | Yes | The ID of the form. |
+| `category` | `CUSTOM` | Yes | A string that specifies the type of form. The `CUSTOM` form type allows the form to be built with fields that do not map specifically to the PingOne directory attributes. |
+| `cols` | `number` | No | An integer that specifies the number of columns in the form (min = 1; max = 4). |
+| `components` | `object` | Yes | — |
+| `description` | `string` | No | A string that specifies the description of the form. |
+| `environment` | `object` | No | — |
+| `languageBundle` | `Record<string, string>` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `markOptional` | `boolean` | Yes | A boolean that specifies whether optional fields are highlighted in the rendered form. |
+| `markRequired` | `boolean` | Yes | A boolean that specifies whether required fields are highlighted in the rendered form. |
+| `name` | `string` | Yes | A string that specifies the form name, which must be provided and must be unique within an environment. |
+| `passwordAutoCompleteEnabled` | `boolean` | No | A boolean that specifies whether the password auto-complete feature is enabled. |
+| `textAutoCompleteEnabled` | `boolean` | No | A boolean that specifies whether the text auto-complete feature is enabled. |
+| `translationMethod` | `TRANSLATE \| DEFAULT_VALUE \| KEY` | No | A string that specifies how to translate the text strings in the form. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  fields: (
+    {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      validation: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      showPasswordRequirements?: boolean,
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options?: {
+        label: string,
+        value: string
+      }[],
+      showPasswordRequirements?: boolean,
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      },
+      labelPasswordVerify?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      defaultCountryCode?: string,
+      countryCodeLabel?: string,
+      validatePhoneNumber?: boolean,
+      showExtension?: boolean,
+      extensionLabel?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      layout?: HORIZONTAL | VERTICAL,
+      options: {
+        label: string,
+        value: string
+      }[],
+      validation?: {
+        regex?: string,
+        type?: NONE | CUSTOM,
+        errorMessage?: string
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string,
+      key?: string,
+      icon?: {
+        type: NONE | AGREEMENT | ALERT | CALL | FAILURE | FINGERPRINT | LINK | MAIL | MOBILE_PHONE | PASSKEY | SUCCESS | QR_CODE | TEXT_MESSAGE | USB_KEY,
+        size: SMALL | MEDIUM | LARGE
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      label: string,
+      styles?: {
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        alignment?: LEFT | CENTER | RIGHT,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        textColor?: string,
+        borderColor?: string,
+        enabled?: boolean,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      content?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      styles?: {
+        alignment?: LEFT | CENTER | RIGHT,
+        textColor?: string,
+        enabled?: boolean,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        displayDefaultThemeLinkColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      styles?: {
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        alignment?: LEFT | CENTER | RIGHT,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        textColor?: string,
+        borderColor?: string,
+        enabled?: boolean,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      size: NORMAL | COMPACT,
+      theme: LIGHT | DARK,
+      alignment: LEFT | CENTER | RIGHT
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      alignment: LEFT | CENTER | RIGHT,
+      size: SMALL | MEDIUM | LARGE,
+      fallbackText?: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      idpName: string,
+      idpType: FACEBOOK | APPLE | GOOGLE | AMAZON | LINKEDIN | LINKEDIN_OIDC | MICROSOFT | TWITTER | YAHOO | PAYPAL | GITHUB | OPENID_CONNECT | SAML | LDAP,
+      idpId: string,
+      idpEnabled?: boolean,
+      iconSrc?: string,
+      label: string,
+      styles?: {
+        alignment?: LEFT | CENTER | RIGHT,
+        textColor?: string,
+        enabled?: boolean,
+        height?: number,
+        width?: number,
+        widthUnit?: PERCENT | PIXELS,
+        padding?: {
+          top?: number,
+          bottom?: number,
+          left?: number,
+          right?: number
+        },
+        backgroundColor?: string,
+        borderColor?: string,
+        displayDefaultThemeButtonBackgroundColor?: boolean,
+        displayDefaultThemeButtonBorderColor?: boolean,
+        displayDefaultThemeButtonTextColor?: boolean
+      }
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      options: {
+        type: EMAIL | FIDO2 | MOBILE | SMS | TOTP | VOICE | WHATSAPP,
+        title: string,
+        description?: string,
+        iconSrc?: string
+      }[],
+      required?: boolean
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      options: {
+        type: EMAIL | FIDO2 | MAGIC_LINK | MOBILE | SMS | TOTP | VOICE | WHATSAPP,
+        title: string,
+        description?: string,
+        iconSrc?: string
+      }[],
+      required?: boolean
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      pollingAppearance: NONE | DOTS | SPINNER,
+      size: SMALL | MEDIUM | LARGE
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      trigger: BUTTON | AUTOMATIC,
+      action: REGISTER | AUTHENTICATE,
+      label: string
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      label: string,
+      labelMode?: DEFAULT | FLOAT,
+      required?: boolean,
+      otherOptionEnabled?: boolean,
+      otherOptionKey?: string,
+      otherOptionLabel?: string,
+      otherOptionInputLabel?: string,
+      otherOptionAttributeDisabled?: boolean,
+      appearance: CHECKBOX | SWITCH,
+      errorMessage?: string,
+      inputType: BOOLEAN
+    } | {
+      type: TEXT | PASSWORD | PASSWORD_VERIFY | PHONE_NUMBER | RADIO | CHECKBOX | DROPDOWN | COMBOBOX | DIVIDER | EMPTY_FIELD | SLATE_TEXTBLOB | SUBMIT_BUTTON | ERROR_DISPLAY | FLOW_LINK | FLOW_BUTTON | SOCIAL_LOGIN_BUTTON | RECAPTCHA_V2 | QR_CODE | DEVICE_ENROLLMENT | DEVICE_REGISTRATION | DEVICE_AUTHENTICATION | POLLING | FIDO2 | SINGLE_CHECKBOX | AGREEMENT,
+      position: {
+        row: number,
+        col: number,
+        width?: number
+      },
+      visibility?: {
+        type: ALWAYS_VISIBLE | SHOW_BY_DEFAULT | HIDE_BY_DEFAULT,
+        key?: string
+      },
+      key: string,
+      inputType: READ_ONLY_TEXT,
+      titleEnabled: boolean,
+      agreement?: {
+        id?: string,
+        useDynamicAgreement?: boolean
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `created` | `string \| null` | No | The date the resouce was created (ISO-8061 format). |
+| `category` | `string \| null` | No | A string that specifies the type of form. The `CUSTOM` form type allows the form to be built with fields that do not map specifically to the PingOne directory attributes. |
+| `cols` | `number \| null` | No | An integer that specifies the number of columns in the form (min = 1; max = 4). |
+| `components` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the form. |
+| `environment` | `object \| null` | No | — |
+| `fieldTypes` | `string[] \| null` | No | A read-only object that specifies the list of the FormField types in the form. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `languageBundle` | `Record<string, string> \| null` | No | An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. |
+| `markOptional` | `boolean \| null` | No | A boolean that specifies whether optional fields are highlighted in the rendered form. |
+| `markRequired` | `boolean \| null` | No | A boolean that specifies whether required fields are highlighted in the rendered form. |
+| `modified` | `string \| null` | No | The date the resouce was modified (ISO-8061 format). |
+| `name` | `string \| null` | No | A string that specifies the form name, which must be provided and must be unique within an environment. |
+| `passwordAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the password auto-complete feature is enabled. |
+| `textAutoCompleteEnabled` | `boolean \| null` | No | A boolean that specifies whether the text auto-complete feature is enabled. |
+| `translationMethod` | `string \| null` | No | A string that specifies how to translate the text strings in the form. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  fields?: (
+    {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      showPasswordRequirements?: boolean | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null,
+      labelPasswordVerify?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      defaultCountryCode?: string | null,
+      countryCodeLabel?: string | null,
+      validatePhoneNumber?: boolean | null,
+      showExtension?: boolean | null,
+      extensionLabel?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      layout?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      validation?: {
+        regex?: string | null,
+        type?: string | null,
+        errorMessage?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null,
+      key?: string | null,
+      icon?: {
+        type?: string | null,
+        size?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      content?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        displayDefaultThemeLinkColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      styles?: {
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        textColor?: string | null,
+        borderColor?: string | null,
+        enabled?: boolean | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      size?: string | null,
+      theme?: string | null,
+      alignment?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      alignment?: string | null,
+      size?: string | null,
+      fallbackText?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      idpName?: string | null,
+      idpType?: string | null,
+      idpId?: string | null,
+      idpEnabled?: boolean | null,
+      iconSrc?: string | null,
+      label?: string | null,
+      styles?: {
+        alignment?: string | null,
+        textColor?: string | null,
+        enabled?: boolean | null,
+        height?: number | null,
+        width?: number | null,
+        widthUnit?: string | null,
+        padding?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | null,
+        backgroundColor?: string | null,
+        borderColor?: string | null,
+        displayDefaultThemeButtonBackgroundColor?: boolean | null,
+        displayDefaultThemeButtonBorderColor?: boolean | null,
+        displayDefaultThemeButtonTextColor?: boolean | null
+      } | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      label?: string | null,
+      options?: {
+        type?: string | null,
+        title?: string | null,
+        description?: string | null,
+        iconSrc?: string | null
+      }[] | null,
+      required?: boolean | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      pollingAppearance?: string | null,
+      size?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      trigger?: string | null,
+      action?: string | null,
+      label?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      attributeDisabled?: boolean | null,
+      key?: string | null,
+      label?: string | null,
+      labelMode?: string | null,
+      required?: boolean | null,
+      otherOptionEnabled?: boolean | null,
+      otherOptionKey?: string | null,
+      otherOptionLabel?: string | null,
+      otherOptionInputLabel?: string | null,
+      otherOptionAttributeDisabled?: boolean | null,
+      appearance?: string | null,
+      errorMessage?: string | null,
+      inputType?: string | null
+    } | {
+      type?: string | null,
+      position?: {
+        row?: number | null,
+        col?: number | null,
+        width?: number | null
+      } | null,
+      visibility?: {
+        type?: string | null,
+        key?: string | null
+      } | null,
+      key?: string | null,
+      inputType?: string | null,
+      titleEnabled?: boolean | null,
+      agreement?: {
+        id?: string | null,
+        useDynamicAgreement?: boolean | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,352 @@
+---
+title: "MongoDB Atlas API: Sharding Insights"
+sidebarTitle: "Sharding Insights"
+description: "MongoDB Atlas API reference for Sharding Insights: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getClusterShardingInsights
+
+`shardingInsights.getClusterShardingInsights`
+
+Return Sharding Insights for One Cluster: returns the cluster-level sharding state of one sharded cluster: the number of shards, the balancer state, the availability of the config servers, and the configured balancing window
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardingInsights.getClusterShardingInsights({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balancerState` | `string \| null` | No | State of the cluster balancer. `BALANCING` means a balancer round is in progress. `IDLE` means the balancer is enabled and no round is in progress. `DISABLED` means the balancer is turned off. `FAILED_TO_DETERMINE` means the balancer state could not be resolved. |
+| `balancingWindow` | `object \| null` | No | Balancing window configured on the sharded cluster. When configured, the balancer moves data only during the daily interval between `startTime` and `endTime`. |
+| `configServerStatus` | `string \| null` | No | Availability of the cluster's config servers. `AVAILABLE` means at least one config server reported recently. `UNAVAILABLE` means config servers exist but none has reported recently. `FAILED_TO_DETERMINE` means availability could not be resolved. |
+| `totalShards` | `number \| null` | No | Number of shards in the cluster. |
+
+<AccordionGroup>
+<Accordion title="balancingWindow full type">
+
+```text
+{
+  endTime?: string | null | null,
+  startTime?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterShardMetric
+
+`shardingInsights.getClusterShardMetric`
+
+Return One Shard in One Cluster: returns the size, load and open alerts of one shard in one sharded cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardingInsights.getClusterShardMetric({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', replicaSetName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `replicaSetName` | `string` | Yes | Name of the replica set that identifies the shard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | Alerts open on this shard's nodes, sorted by creation date with the most recently created first. MongoDB Cloud returns this property when you request a single shard, and returns at most 100 alerts. |
+| `cacheThroughput` | `object \| null` | No | Bytes per second that the shard moved in and out of the cache over the last hour. |
+| `cpuUtilization` | `object \| null` | No | CPU utilization of the shard's nodes over the last hour, as a percentage. |
+| `dataSizeBytes` | `number \| null` | No | Total size of the user data stored on this shard. The resource expresses this value in bytes. |
+| `rangeDeleterTasks` | `number \| null` | No | Average number of range deletion tasks queued across the shard's nodes, measured at the time of the request. |
+| `readLatencyMicroseconds` | `number \| null` | No | Average latency of the read operations this shard served over the last hour, in microseconds. |
+| `readOperationsPerSecond` | `object \| null` | No | Operations per second that the shard served over the last hour. |
+| `replicaSetName` | `string \| null` | No | Name of the shard's replica set. This is the name that identifies the same shard on the processes, alerts, events, and backup resources. |
+| `shardedCollections` | `number \| null` | No | Number of sharded collections with data on this shard. |
+| `warnings` | `string[] \| null` | No | Conditions that MongoDB Cloud observed on this shard relative to the rest of the cluster. `HOTSPOT` means this shard's average CPU utilization is more than twice the average across all shards of the cluster. This is a cluster-scoped comparison, so its value depends on how loaded the other shards are and not only on this shard. |
+| `writeOperationsPerSecond` | `object \| null` | No | Operations per second that the shard served over the last hour. |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  message?: string | null,
+  severity?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cacheThroughput full type">
+
+```text
+{
+  readIntoBytesPerSecond?: number | null,
+  writtenFromBytesPerSecond?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cpuUtilization full type">
+
+```text
+{
+  averagePercent?: number | null,
+  maximumPercent?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="readOperationsPerSecond full type">
+
+```text
+{
+  average?: number | null,
+  maximum?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="writeOperationsPerSecond full type">
+
+```text
+{
+  average?: number | null,
+  maximum?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShardMetricMeasurements
+
+`shardingInsights.getShardMetricMeasurements`
+
+Return Measurements for One Shard: returns time series of the requested measurements for one shard of the specified sharded cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardingInsights.getShardMetricMeasurements({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', replicaSetName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `replicaSetName` | `string` | Yes | Human-readable label that identifies the shard, as the replica set name of its members. |
+| `m` | `(SYSTEM_CPU \| SYSTEM_MEMORY \| SYSTEM_NETWORK \| DISK_IOPS \| DISK_LATENCY \| DISK_THROUGHPUT \| DISK_SPACE \| CONNECTIONS \| OPCOUNTERS \| QUEUES \| REPLICATION_LAG)[]` | No | One or more measurements to return. If omitted, the resource returns all measurements. To specify multiple values for `m`, repeat the `m` parameter for each value. |
+| `granularity` | `PT30S \| PT1M \| PT3M \| PT15M \| PT1H \| PT3H` | No | Interval between consecutive data points, in ISO 8601 duration format. If omitted, MongoDB Cloud chooses the resolution from the width of the window. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `nodeType` | `ALL \| PRIMARIES \| SECONDARIES` | No | Members of the shard whose readings are averaged into the shard's series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `end` | `string \| null` | No | Date and time at which the window ends. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Interval between consecutive data points, in ISO 8601 duration format. Either the requested `granularity` or, when none was requested, the resolution MongoDB Cloud chose for the width of the window. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `measurements` | `object[] \| null` | No | One time series per requested measurement, in the order of the measurement names. A measurement MongoDB Cloud has no readings for is still listed, with `null` data point values. |
+| `replicaSetName` | `string \| null` | No | Human-readable label that identifies the shard, as the replica set name of its members. |
+| `start` | `string \| null` | No | Date and time of the first data point. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusterShardMetrics
+
+`shardingInsights.listClusterShardMetrics`
+
+Return All Shards in One Cluster: returns the size and load of every shard in one sharded cluster (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardingInsights.listClusterShardMetrics({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  alerts?: {
+    message?: string | null,
+    severity?: string | null
+  }[] | null,
+  cacheThroughput?: {
+    readIntoBytesPerSecond?: number | null,
+    writtenFromBytesPerSecond?: number | null
+  } | null,
+  cpuUtilization?: {
+    averagePercent?: number | null,
+    maximumPercent?: number | null
+  } | null,
+  dataSizeBytes?: number | null,
+  rangeDeleterTasks?: number | null,
+  readLatencyMicroseconds?: number | null,
+  readOperationsPerSecond?: {
+    average?: number | null,
+    maximum?: number | null
+  } | null,
+  replicaSetName?: string | null,
+  shardedCollections?: number | null,
+  warnings?: string[] | null,
+  writeOperationsPerSecond?: {
+    average?: number | null,
+    maximum?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShardMetricMeasurements
+
+`shardingInsights.listShardMetricMeasurements`
+
+Return Measurements for All Shards of One Cluster: returns time series of the requested measurements for every shard of the specified sharded cluster, one series per shard and measurement
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardingInsights.listShardMetricMeasurements({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `m` | `(SYSTEM_CPU \| SYSTEM_MEMORY \| SYSTEM_NETWORK \| DISK_IOPS \| DISK_LATENCY \| DISK_THROUGHPUT \| DISK_SPACE \| CONNECTIONS \| OPCOUNTERS \| QUEUES \| REPLICATION_LAG)[]` | No | One or more measurements to return. If omitted, the resource returns all measurements. To specify multiple values for `m`, repeat the `m` parameter for each value. |
+| `granularity` | `PT30S \| PT1M \| PT3M \| PT15M \| PT1H \| PT3H` | No | Interval between consecutive data points, in ISO 8601 duration format. If omitted, MongoDB Cloud chooses the resolution from the width of the window. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `nodeType` | `ALL \| PRIMARIES \| SECONDARIES` | No | Members of each shard whose readings are averaged into the shard's series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `end` | `string \| null` | No | Date and time at which the window ends. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Interval between consecutive data points, in ISO 8601 duration format. Either the requested `granularity` or, when none was requested, the resolution MongoDB Cloud chose for the width of the window. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `measurements` | `object[] \| null` | No | One time series per requested measurement on each shard of the cluster, ordered by measurement and then by `replicaSetName`. A shard that MongoDB Cloud has no readings for is still listed, with `null` data point values. |
+| `start` | `string \| null` | No | Date and time of the first data point. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null | null
+  }[] | null,
+  name?: string | null,
+  replicaSetName?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

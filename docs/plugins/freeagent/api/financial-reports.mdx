@@ -1,0 +1,389 @@
+---
+title: "FreeAgent API: Financial Reports"
+sidebarTitle: "Financial Reports"
+description: "FreeAgent API reference for Financial Reports: 6 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cashflow
+
+`financialReports.cashflow`
+
+Get historic cashflow for a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.cashflow({
+	query: { from_date: '2026-07-01', to_date: '2026-09-30' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from_date: string,
+  to_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cashflow` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cashflow full type">
+
+```text
+{
+  from: string,
+  to: string,
+  incoming: {
+    total: string | number,
+    months: {
+      month: number,
+      year: number,
+      total: string | number
+    }[]
+  },
+  outgoing: {
+    total: string | number,
+    months: {
+      month: number,
+      year: number,
+      total: string | number
+    }[]
+  },
+  balance: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## profitAndLoss
+
+`financialReports.profitAndLoss`
+
+Get the profit and loss summary for a period
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.profitAndLoss({
+	query: { from_date: '2026-01-01', to_date: '2026-12-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from_date?: string,
+  to_date?: string,
+  accounting_period?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profit_and_loss_summary` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profit_and_loss_summary full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  income?: string | number,
+  expenses?: string | number,
+  operating_profit?: string | number,
+  less?: {
+    title: string,
+    total: string | number
+  }[],
+  retained_profit?: string | number,
+  retained_profit_brought_forward?: string | number,
+  retained_profit_carried_forward?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactionsGet
+
+`financialReports.transactionsGet`
+
+Get an accounting transaction by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.transactionsGet({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  created_at?: string,
+  updated_at?: string,
+  description?: string,
+  category?: string,
+  category_name?: string,
+  nominal_code?: string,
+  debit_value?: string | number,
+  source_item_url?: string,
+  foreign_currency_data?: {
+    currency_code?: string,
+    debit_value?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactionsList
+
+`financialReports.transactionsList`
+
+List accounting transactions in a period
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.transactionsList({
+	query: { from_date: '2026-01-01', to_date: '2026-01-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  nominal_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  created_at?: string,
+  updated_at?: string,
+  description?: string,
+  category?: string,
+  category_name?: string,
+  nominal_code?: string,
+  debit_value?: string | number,
+  source_item_url?: string,
+  foreign_currency_data?: {
+    currency_code?: string,
+    debit_value?: string | number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trialBalance
+
+`financialReports.trialBalance`
+
+Get the trial balance for an optional date range
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.trialBalance({
+	query: { from_date: '2026-01-01', to_date: '2026-01-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from_date?: string,
+  to_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial_balance_summary` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trial_balance_summary full type">
+
+```text
+{
+  category?: string,
+  nominal_code?: string,
+  display_nominal_code?: string,
+  name?: string,
+  total?: string | number,
+  bank_account?: string,
+  user?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trialBalanceOpeningBalances
+
+`financialReports.trialBalanceOpeningBalances`
+
+Get trial-balance opening balances
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.financialReports.trialBalanceOpeningBalances({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial_balance_summary` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trial_balance_summary full type">
+
+```text
+{
+  category?: string,
+  nominal_code?: string,
+  display_nominal_code?: string,
+  name?: string,
+  total?: string | number,
+  bank_account?: string,
+  user?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

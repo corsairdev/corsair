@@ -1,0 +1,147 @@
+---
+title: "Serpstat API: Classification"
+sidebarTitle: "Classification"
+description: "Serpstat API reference for Classification: 3 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTask
+
+`classification.addTask`
+
+`DomainClassification.addTask` method allows sending a list of domains to categorize it. You can send up to 1K of domains per request. &gt; **Credits**: This request charges 0.03$ from SERP Crawling wallet for each domain in request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.serpstat.api.classification.addTask({
+	domains: ['serpstat.com', 'facebook.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | Yes | An array of domain names |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `any \| null` | No | Task identifier |
+| `status` | `any \| null` | No | Task status \| **Code** \| **Description** \| \|--\|--\| \| 1 \| Pending \| \| 2 \| Complete \| \| 3 \| Error \| |
+| `created_at` | `any \| null` | No | Task creating date in format `YYYY-MM-DD HH:MM:SS` |
+
+
+
+---
+
+## getTask
+
+`classification.getTask`
+
+The `DomainClassification.getTask`method allows obtaining a result of a task. &gt; **Credits**: This method doesn't spend API Credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.classification.getTask({ task_id: '833062-3dedd490-4092-4504-b24e-6bb9039e2aab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `any \| null` | No | Task identifier |
+| `data` | `object[] \| null` | No | — |
+| `status` | `any \| null` | No | Task status \| **Code** \| **Description** \| \|--\|--\| \| 1 \| Pending \| \| 2 \| Complete \| \| 3 \| Error \| |
+| `created_at` | `any \| null` | No | Task creating date in format `YYYY-MM-DD HH:MM:SS` |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  categories_names?: any[] | null,
+  categories_confidence?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`classification.listTasks`
+
+The `DomainClassification.getTaskList` method retrieves a list of tasks along with their statuses. &gt; **Credits**: This method doesn't spend API Credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.classification.listTasks({ page: 1, size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | Page number in response |
+| `size` | `number` | Yes | Number of results per page in response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null,
+  status?: any | null,
+  created_at?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  page_total?: any | null,
+  count?: any | null,
+  total?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

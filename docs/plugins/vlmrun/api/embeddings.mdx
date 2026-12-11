@@ -1,0 +1,162 @@
+---
+title: "VLM Run API: Embeddings"
+sidebarTitle: "Embeddings"
+description: "VLM Run API reference for Embeddings: 1 `vlmrun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`embeddings.create`
+
+Generate and return embeddings for text or media using a Gateway model. Billing is based on input usage at the model rate in USD. Authenticated requests have no per-call dollar cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.embeddings.create({ model: 'qwen/qwen3-vl-embedding-2b', input: 'Total due on the invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `input` | `string \| string[] \| number[] \| number[][] \| object[]` | Yes | — |
+| `encoding_format` | `float \| base64` | No | — |
+| `dimensions` | `number \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `prompt_name` | `string \| null` | No | — |
+| `video_fps` | `number \| null` | No | — |
+| `video_max_frames` | `number \| null` | No | — |
+| `detail` | `low \| auto \| high \| null` | No | — |
+| `video_detail` | `low \| auto \| high \| null` | No | — |
+| `document_pages` | `any[] \| null` | No | — |
+| `document_max_pages` | `number \| null` | No | — |
+| `truncate_prompt_tokens` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | string[] | number[] | number[][] | {
+  type: text | image_url | video_url | audio_url | input_audio | document_url | file,
+  text?: string | null,
+  image_url?: {
+    url: string,
+    detail?: auto | low | high
+  } | null,
+  video_url?: {
+    url: string
+  } | null,
+  audio_url?: {
+    url: string
+  } | null,
+  input_audio?: {
+    data: string,
+    format?: string | null
+  } | null,
+  document_url?: {
+    url: string
+  } | null,
+  file?: {
+    filename?: string | null,
+    file_data: string
+  } | null
+}[] | {
+  type: text | image_url | video_url | audio_url | input_audio | document_url | file,
+  text?: string | null,
+  image_url?: {
+    url: string,
+    detail?: auto | low | high
+  } | null,
+  video_url?: {
+    url: string
+  } | null,
+  audio_url?: {
+    url: string
+  } | null,
+  input_audio?: {
+    data: string,
+    format?: string | null
+  } | null,
+  document_url?: {
+    url: string
+  } | null,
+  file?: {
+    filename?: string | null,
+    file_data: string
+  } | null
+}[][] | (string | {
+  type: text | image_url | video_url | audio_url | input_audio | document_url | file,
+  text?: string | null,
+  image_url?: {
+    url: string,
+    detail?: auto | low | high
+  } | null,
+  video_url?: {
+    url: string
+  } | null,
+  audio_url?: {
+    url: string
+  } | null,
+  input_audio?: {
+    data: string,
+    format?: string | null
+  } | null,
+  document_url?: {
+    url: string
+  } | null,
+  file?: {
+    filename?: string | null,
+    file_data: string
+  } | null
+}[])[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  index?: number | null,
+  embedding?: number[] | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  cost?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

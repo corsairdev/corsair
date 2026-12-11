@@ -1,0 +1,325 @@
+---
+title: "Modal API: Apps"
+sidebarTitle: "Apps"
+description: "Modal API reference for Apps: 7 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Get a Modal App by name, creating an empty one if it does not exist. Sandboxes and image builds run inside an App.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.apps.create({ name: 'my-app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `environmentName` | `string` | No | — |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Look up a Modal App by name and return its id. Fails with 404 if the App does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.apps.get({ name: 'my-app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `environmentName` | `string` | No | — |
+
+
+
+---
+
+## info
+
+`apps.info`
+
+An App's description, lifecycle (state, deploys, who and when) and the ids of its functions and servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.apps.info({ name: 'my-app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `lifecycle` | `object` | Yes | — |
+| `functions` | `Record<string, string>` | Yes | Function names mapped to function ids. |
+| `servers` | `Record<string, string>` | Yes | Server names mapped to function ids. |
+
+<AccordionGroup>
+<Accordion title="lifecycle full type">
+
+```text
+{
+  state: string,
+  version?: number,
+  createdAt?: string,
+  createdBy?: string,
+  deployedAt?: string,
+  deployedBy?: string,
+  stoppedAt?: string,
+  stoppedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+List the live Apps in an environment (stopped and disabled Apps are left out).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `limit` | `number` | No | Most items to return (1-1000, default 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  appId: string,
+  name?: string,
+  environmentName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sandboxStats
+
+`apps.sandboxStats`
+
+Cost in USD of an App's sandboxes over a time range (at most 7 days, on UTC hour boundaries), optionally grouped by tag values.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.apps.sandboxStats({
+	name: 'my-app',
+	since: '2026-11-26T00:00:00Z',
+	groupByTags: ['team'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `since` | `string` | Yes | Range start (ISO 8601, on a UTC hour boundary). |
+| `until` | `string` | No | Range end (ISO 8601, on a UTC hour boundary). Defaults to now. |
+| `groupByTags` | `string[]` | No | Tag names to group by. |
+| `tags` | `Record<string, string>` | No | Only sandboxes with all of these tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  tags: Record<string, string | null>,
+  cost: string,
+  costByResource: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stats
+
+`apps.stats`
+
+Call, request, container and sandbox counts for an App over a time window (default the last hour; at most 7 days, starting within the last 30 days).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.apps.stats({ name: 'my-app', since: '2026-11-27T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `since` | `string` | No | Window start (ISO 8601). |
+| `until` | `string` | No | Window end (ISO 8601). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | — |
+| `until` | `string` | Yes | — |
+| `functions` | `Record<string, any>` | Yes | — |
+| `servers` | `Record<string, any>` | Yes | — |
+| `sandboxes` | `object` | Yes | — |
+| `lifecycle` | `object` | Yes | — |
+| `deploymentCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="sandboxes full type">
+
+```text
+{
+  total: number,
+  finished: number,
+  live: number
+}
+```
+</Accordion>
+
+<Accordion title="lifecycle full type">
+
+```text
+{
+  state: string,
+  version?: number,
+  createdAt?: string,
+  createdBy?: string,
+  deployedAt?: string,
+  deployedBy?: string,
+  stoppedAt?: string,
+  stoppedBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`apps.stop`
+
+Stop an App: terminates all its running containers and sandboxes and stops it taking new inputs. A deployed App has to be deployed again to come back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.apps.stop({ name: 'my-app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+

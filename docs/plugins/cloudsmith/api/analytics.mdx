@@ -1,0 +1,85 @@
+---
+title: "Cloudsmith API: Analytics"
+sidebarTitle: "Analytics"
+description: "Cloudsmith API reference for Analytics: 1 `cloudsmith.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listPackageLogs
+
+`analytics.listPackageLogs`
+
+Lists package log events in a workspace (uploads, downloads, copies, moves, deletes, quarantines, syncs), filterable by time window (start_time, end_time), action, actor, repository, package, format and a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.analytics.listPackageLogs({ workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `string` | No | End of the time range to filter logs. End time is exclusive, i.e. an end time of `2025-01-01` results in a query that returns logs with a timestamp of _before_ `2025-01-01T00:00:00`. |
+| `event_action` | `(SYNC \| DELETE \| COPY \| MOVE \| RESYNC \| REPUBLISH \| UNPUBLISH \| TAGS_CHANGED \| QUARANTINE \| RESTORE \| POLICY_VIOLATION \| HARD_DELETE \| HIDDEN)[]` | No | Type of sync action by which to filter logs (e.g. SYNC, DELETE, COPY). Multiple actions can be provided e.g. `event_action=SYNC&event_action=DELETE`. |
+| `event_actor` | `string[]` | No | Actor slug or unique identifier (slug-perm) by which to filter logs. Multiple actors can be provided e.g. `event_actor=my-user&event_actor=W9iD9l2rNnrk`. |
+| `event_actor_type` | `(USER \| SERVICE)[]` | No | Type of actor by which to filter logs (e.g. USER, SERVICE). Multiple types can be provided e.g. `event_actor_type=USER&event_actor_type=SERVICE`. |
+| `format` | `csv \| json` | No | Response format. Use `json` (default) for a paginated JSON response, or `csv` to download the results as CSV. |
+| `package` | `string[]` | No | Package name or unique identifier (slug-perm) by which to filter logs. Multiple values can be provided e.g. `package=my-package&package=W9iD9l2rNnrk`. |
+| `package_format` | `(DEB \| RPM \| RUBY \| PYTHON \| MAVEN \| BOWER \| DOCKER \| RAW \| CHOCOLATEY \| NPM \| NUGET \| VAGRANT \| COMPOSER \| ALPINE \| HELM \| CONAN \| CARGO \| LUAROCKS \| CRAN \| GO \| DART \| COCOAPODS \| TERRAFORM \| P2 \| CONDA \| HEX \| SWIFT \| HUGGINGFACE \| GENERIC \| VSX \| MCP \| NIX \| SKILLS)[]` | No | Type of package formats by which to filter logs (e.g. Nuget, Cargo, Raw). Multiple formats can be provided e.g. `package_format=Nuget&package_format=Cargo`. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | A search string for filtering logs. Legal prefixes are `package` (alias `name`), `package_format` (alias `format`), `event_action`, `event_actor`, `event_actor_type`, `repository` and `version`; a term with no prefix matches the package name or identifier. Boolean operators may be used to construct intricate queries. Omitting boolean operators is interpreted as an implicit `AND`. The expression is combined (AND) with any other filter parameters. |
+| `repository` | `string[]` | No | List of repositories for filtering logs. Multiple repositories can be provided e.g. `repository=test-repo&repository=another-repo`. |
+| `start_time` | `string` | No | Start of the time range to filter logs. Start time is inclusive, i.e. a start time of `2025-01-01` results in a query that returns logs with a timestamp starting from `2025-01-01T00:00:00`. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  event_at?: string | null,
+  event_action?: string | null,
+  package?: {
+    slug_perm?: string | null,
+    name?: string | null,
+    version?: string | null,
+    format?: string | null,
+    size?: number | null
+  } | null,
+  repository?: {
+    slug_perm?: string | null | null,
+    slug?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  event_actor?: {
+    slug_perm?: string | null | null,
+    slug?: string | null | null,
+    email?: string | null | null,
+    user_type?: string | null | null
+  } | null | null,
+  event_location?: string | null | null,
+  was_deleted_by_retention_rule?: boolean | null,
+  event_context?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

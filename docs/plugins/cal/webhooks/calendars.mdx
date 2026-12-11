@@ -1,0 +1,475 @@
+---
+title: "Cal.com webhooks: Calendars"
+sidebarTitle: "Calendars"
+description: "Cal.com webhooks for Calendars: 5 events with payload and response types."
+---
+
+<Info>
+Part of the [Cal.com webhooks reference](/plugins/cal/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Calendar Entry Rejected
+
+`calendars.calendarEntryRejected`
+
+An attendee declined the calendar invitation.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  triggerEvent: CALENDAR_ENTRY_REJECTED,
+  createdAt: string,
+  payload: {
+    booking?: {
+      uid?: string | null,
+      id?: number | null
+    } | null,
+    calendarEvent?: {
+      id?: string | null,
+      status?: string | null
+    } | null,
+    declinedAttendee?: {
+      id?: number | null,
+      name?: string | null,
+      email?: string | null,
+      timeZone?: string | null,
+      language?: {
+        locale?: string | null
+      } | null,
+      locale?: string | null,
+      absent?: boolean | null,
+      noShow?: boolean | null
+    } | null
+  }
+} | {
+  triggerEvent: CALENDAR_ENTRY_REJECTED,
+  createdAt: string,
+  booking?: {
+    uid?: string | null,
+    id?: number | null
+  } | null,
+  calendarEvent?: {
+    id?: string | null,
+    status?: string | null
+  } | null,
+  declinedAttendee?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    timeZone?: string | null,
+    language?: {
+      locale?: string | null
+    } | null,
+    locale?: string | null,
+    absent?: boolean | null,
+    noShow?: boolean | null
+  } | null,
+  payload?: undefined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: CALENDAR_ENTRY_REJECTED,
+  createdAt: string,
+  payload: {
+    booking?: {
+      uid?: string | null,
+      id?: number | null
+    } | null,
+    calendarEvent?: {
+      id?: string | null,
+      status?: string | null
+    } | null,
+    declinedAttendee?: {
+      id?: number | null,
+      name?: string | null,
+      email?: string | null,
+      timeZone?: string | null,
+      language?: {
+        locale?: string | null
+      } | null,
+      locale?: string | null,
+      absent?: boolean | null,
+      noShow?: boolean | null
+    } | null
+  }
+} | {
+  triggerEvent: CALENDAR_ENTRY_REJECTED,
+  createdAt: string,
+  booking?: {
+    uid?: string | null,
+    id?: number | null
+  } | null,
+  calendarEvent?: {
+    id?: string | null,
+    status?: string | null
+  } | null,
+  declinedAttendee?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    timeZone?: string | null,
+    language?: {
+      locale?: string | null
+    } | null,
+    locale?: string | null,
+    absent?: boolean | null,
+    noShow?: boolean | null
+  } | null,
+  payload?: undefined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        calendars: {
+            calendarEntryRejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delegation Credential Error
+
+`calendars.delegationCredentialError`
+
+A delegation credential stopped working.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `DELEGATION_CREDENTIAL_ERROR` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  error?: {
+    type?: string | null,
+    message?: string | null
+  } | null,
+  credential?: {
+    id?: number | null,
+    type?: string | null,
+    appId?: string | null,
+    delegationCredentialId?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    email?: string | null,
+    organizationId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: DELEGATION_CREDENTIAL_ERROR,
+  createdAt: string,
+  payload: {
+    error?: {
+      type?: string | null,
+      message?: string | null
+    } | null,
+    credential?: {
+      id?: number | null,
+      type?: string | null,
+      appId?: string | null,
+      delegationCredentialId?: string | null
+    } | null,
+    user?: {
+      id?: number | null,
+      email?: string | null,
+      organizationId?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        calendars: {
+            delegationCredentialError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delegation Credential Rotation Required
+
+`calendars.delegationCredentialRotationRequired`
+
+A delegation credential secret needs rotating.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `DELEGATION_CREDENTIAL_ROTATION_REQUIRED` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  delegationCredential?: {
+    id?: string | null,
+    workspacePlatform?: string | null,
+    domain?: string | null,
+    organizationId?: number | null,
+    secretExpiresAt?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: DELEGATION_CREDENTIAL_ROTATION_REQUIRED,
+  createdAt: string,
+  payload: {
+    delegationCredential?: {
+      id?: string | null,
+      workspacePlatform?: string | null,
+      domain?: string | null,
+      organizationId?: number | null,
+      secretExpiresAt?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        calendars: {
+            delegationCredentialRotationRequired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delegation Credential Secret Rotated
+
+`calendars.delegationCredentialSecretRotated`
+
+A delegation credential secret was rotated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `DELEGATION_CREDENTIAL_SECRET_ROTATED` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  delegationCredential?: {
+    id?: string | null,
+    workspacePlatform?: string | null,
+    domain?: string | null,
+    organizationId?: number | null,
+    secretExpiresAt?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: DELEGATION_CREDENTIAL_SECRET_ROTATED,
+  createdAt: string,
+  payload: {
+    delegationCredential?: {
+      id?: string | null,
+      workspacePlatform?: string | null,
+      domain?: string | null,
+      organizationId?: number | null,
+      secretExpiresAt?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        calendars: {
+            delegationCredentialSecretRotated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delegation Credential Secret Rotation Failed
+
+`calendars.delegationCredentialSecretRotationFailed`
+
+Rotating a delegation credential secret failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  delegationCredential?: {
+    id?: string | null,
+    workspacePlatform?: string | null,
+    domain?: string | null,
+    organizationId?: number | null,
+    secretExpiresAt?: string | null
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED,
+  createdAt: string,
+  payload: {
+    delegationCredential?: {
+      id?: string | null,
+      workspacePlatform?: string | null,
+      domain?: string | null,
+      organizationId?: number | null,
+      secretExpiresAt?: string | null
+    } | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        calendars: {
+            delegationCredentialSecretRotationFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -12,6 +12,7 @@ import {
 	MISSING_METADATA_FIELDS,
 	missingMetadataFields,
 	missingPackageName,
+	readReadmeAuthLineOverride,
 	renderPluginReadme,
 	runInBatches,
 	summarizeCheckResults,
@@ -344,6 +345,77 @@ test('runInBatches marks a batch failed when its child writes no results', () =>
 				['b', 'batch process exited without results'],
 			],
 		);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+const authSection = (md: string) =>
+	md.slice(md.indexOf('## Auth'), md.indexOf('## Webhooks')).trim();
+
+test('renderPluginReadme keeps the generated Auth sentence without an override', () => {
+	const md = renderPluginReadme({
+		pluginId: 'acme',
+		npmName: '@corsair-dev/acme',
+		data: sampleIntrospection,
+		authTypes: ['api_key'],
+		defaultAuthType: 'api_key',
+	});
+	assert.equal(
+		authSection(md),
+		'## Auth\n\nAuth: API key. Corsair prompts your tenant for credentials on first use.',
+	);
+});
+
+test('renderPluginReadme uses the readmeAuthLine override for the Auth sentence', () => {
+	const md = renderPluginReadme({
+		pluginId: 'acme',
+		npmName: '@corsair-dev/acme',
+		data: sampleIntrospection,
+		authTypes: ['api_key'],
+		defaultAuthType: 'api_key',
+		readmeAuthLine:
+			'Auth: API key, optional for `ip.lookup` and required for `ip.lookupBulk`.',
+	});
+	assert.equal(
+		authSection(md),
+		'## Auth\n\nAuth: API key, optional for `ip.lookup` and required for `ip.lookupBulk`.',
+	);
+	assert.doesNotMatch(md, /prompts your tenant/);
+});
+
+test('readReadmeAuthLineOverride reads readmeAuthLine from plugin-docs.yaml', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'readmes-auth-'));
+	try {
+		assert.equal(readReadmeAuthLineOverride(dir), undefined);
+		writeFileSync(
+			join(dir, 'plugin-docs.yaml'),
+			'displayName: Acme\nreadmeAuthLine: >-\n  Auth: API key, optional for `ip.lookup`\n  and required for `ip.lookupBulk`.\n',
+		);
+		assert.equal(
+			readReadmeAuthLineOverride(dir),
+			'Auth: API key, optional for `ip.lookup` and required for `ip.lookupBulk`.',
+		);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test('readReadmeAuthLineOverride ignores blank, non-string and invalid values', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'readmes-auth-'));
+	const file = join(dir, 'plugin-docs.yaml');
+	try {
+		for (const yaml of [
+			'displayName: Acme\n',
+			'readmeAuthLine: "   "\n',
+			'readmeAuthLine: 3\n',
+			'readmeAuthLine: [a]\n',
+			'- just\n- a list\n',
+			'readmeAuthLine: [unclosed\n',
+		]) {
+			writeFileSync(file, yaml);
+			assert.equal(readReadmeAuthLineOverride(dir), undefined, yaml);
+		}
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

@@ -1,0 +1,726 @@
+---
+title: "Baserow API: Ai Providers"
+sidebarTitle: "Ai Providers"
+description: "Baserow API reference for Ai Providers: 13 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiProviders.create`
+
+Create (ai providers): POST /api/ai-providers/.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.aiProviders.create({ provider_type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | No | — |
+| `provider_type` | `string` | Yes | — |
+| `api_key` | `string` | No | — |
+| `extra_settings` | `Record<string, any>` | No | — |
+| `models` | `object[]` | No | — |
+| `excluded_workspace_ids` | `number[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  model_identifier: string,
+  is_enabled?: boolean,
+  feature_types?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  provider_type?: any | null,
+  extra_settings?: any | null,
+  is_active?: boolean | null,
+  models?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    is_enabled?: boolean | null,
+    feature_types?: any | null,
+    last_test_at?: string | null | null,
+    last_test_status?: string | any | null | null | null,
+    last_test_error?: any | null,
+    last_test_feature_results?: {
+      feature_type?: string | null,
+      status?: string | null,
+      error?: string | null
+    }[] | null
+  }[] | null,
+  excluded_workspaces?: {
+    id?: number | null,
+    name?: any | null
+  }[] | null
+} | {
+  id?: number | null,
+  provider_type?: any | null,
+  extra_settings?: Record<string, any> | null,
+  is_active?: boolean | null,
+  models?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    is_enabled?: boolean | null,
+    feature_types?: any | null,
+    last_test_at?: string | null | null,
+    last_test_status?: string | any | null | null | null,
+    last_test_error?: any | null,
+    last_test_feature_results?: {
+      feature_type?: string | null,
+      status?: string | null,
+      error?: string | null
+    }[] | null
+  }[] | null,
+  workspace_enabled?: boolean | null,
+  read_only?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createModel
+
+`aiProviders.createModel`
+
+Create model (ai providers): POST /api/ai-providers/&#123;provider_id&#125;/models/.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.aiProviders.createModel({ provider_id: 1, model_identifier: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+| `model_identifier` | `string` | Yes | — |
+| `is_enabled` | `boolean` | No | — |
+| `feature_types` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `model_identifier` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `feature_types` | `any \| null` | No | The AI features allowed to select this model. This controls eligibility, not which features currently use the model. |
+| `last_test_at` | `string \| null \| null` | No | — |
+| `last_test_status` | `string \| any \| null \| null \| null` | No | — |
+| `last_test_error` | `any \| null` | No | — |
+| `last_test_feature_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_test_feature_results full type">
+
+```text
+{
+  feature_type?: string | null,
+  status?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`aiProviders.delete`
+
+Delete (ai providers): DELETE /api/ai-providers/&#123;provider_id&#125;/.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.aiProviders.delete({ provider_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteModel
+
+`aiProviders.deleteModel`
+
+Delete model (ai providers): DELETE /api/ai-providers/models/&#123;model_id&#125;/.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.aiProviders.deleteModel({ model_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## discoverModels
+
+`aiProviders.discoverModels`
+
+Discover models (ai providers): GET /api/ai-providers/models/discover/.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.aiProviders.discoverModels({ provider_type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_type` | `string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string[] \| null` | No | — |
+| `supported` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getModelUsage
+
+`aiProviders.getModelUsage`
+
+Get model usage (ai providers): GET /api/ai-providers/models/&#123;model_id&#125;/usage/.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.aiProviders.getModelUsage({ model_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  feature_type?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`aiProviders.list`
+
+List (ai providers): GET /api/ai-providers/.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.aiProviders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    provider_type?: any | null,
+    extra_settings?: any | null,
+    is_active?: boolean | null,
+    models?: {
+      id?: number | null,
+      model_identifier?: string | null,
+      is_enabled?: boolean | null,
+      feature_types?: any | null,
+      last_test_at?: string | null | null,
+      last_test_status?: string | any | null | null | null,
+      last_test_error?: any | null,
+      last_test_feature_results?: {
+        feature_type?: string | null,
+        status?: string | null,
+        error?: string | null
+      }[] | null
+    }[] | null,
+    excluded_workspaces?: {
+      id?: number | null,
+      name?: any | null
+    }[] | null
+  } | {
+    id?: number | null,
+    provider_type?: any | null,
+    extra_settings?: Record<string, any> | null,
+    is_active?: boolean | null,
+    models?: {
+      id?: number | null,
+      model_identifier?: string | null,
+      is_enabled?: boolean | null,
+      feature_types?: any | null,
+      last_test_at?: string | null | null,
+      last_test_status?: string | any | null | null | null,
+      last_test_error?: any | null,
+      last_test_feature_results?: {
+        feature_type?: string | null,
+        status?: string | null,
+        error?: string | null
+      }[] | null
+    }[] | null,
+    workspace_enabled?: boolean | null,
+    read_only?: boolean | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFeatureSettings
+
+`aiProviders.listFeatureSettings`
+
+List feature settings (ai providers): GET /api/ai-providers/features/.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.aiProviders.listFeatureSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feature_type?: string | null,
+  can_inherit?: boolean | null,
+  mode?: string | null,
+  state?: string | null,
+  model?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    provider_type?: string | null,
+    inherited?: boolean | null
+  } | null | null,
+  inherited_model?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    provider_type?: string | null,
+    inherited?: boolean | null
+  } | null | null,
+  inherited_state?: string | any | null | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`aiProviders.listTypes`
+
+List types (ai providers): GET /api/ai-providers/types/.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.aiProviders.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  uses_api_key?: boolean | null,
+  extra_fields?: {
+    name?: string | null,
+    required?: boolean | null,
+    allow_blank?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testModels
+
+`aiProviders.testModels`
+
+Test models (ai providers): POST /api/ai-providers/models/test/.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.aiProviders.testModels({
+	model_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | No | — |
+| `model_ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  model_id?: number | null,
+  status?: string | null,
+  error?: string | null,
+  tested_at?: string | null,
+  feature_results?: {
+    feature_type?: string | null,
+    status?: string | null,
+    error?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`aiProviders.update`
+
+Update (ai providers): PATCH /api/ai-providers/&#123;provider_id&#125;/.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.aiProviders.update({ provider_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+| `api_key` | `string` | No | — |
+| `extra_settings` | `Record<string, any>` | No | — |
+| `is_active` | `boolean` | No | — |
+| `excluded_workspace_ids` | `number[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  provider_type?: any | null,
+  extra_settings?: any | null,
+  is_active?: boolean | null,
+  models?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    is_enabled?: boolean | null,
+    feature_types?: any | null,
+    last_test_at?: string | null | null,
+    last_test_status?: string | any | null | null | null,
+    last_test_error?: any | null,
+    last_test_feature_results?: {
+      feature_type?: string | null,
+      status?: string | null,
+      error?: string | null
+    }[] | null
+  }[] | null,
+  excluded_workspaces?: {
+    id?: number | null,
+    name?: any | null
+  }[] | null
+} | {
+  id?: number | null,
+  provider_type?: any | null,
+  extra_settings?: Record<string, any> | null,
+  is_active?: boolean | null,
+  models?: {
+    id?: number | null,
+    model_identifier?: string | null,
+    is_enabled?: boolean | null,
+    feature_types?: any | null,
+    last_test_at?: string | null | null,
+    last_test_status?: string | any | null | null | null,
+    last_test_error?: any | null,
+    last_test_feature_results?: {
+      feature_type?: string | null,
+      status?: string | null,
+      error?: string | null
+    }[] | null
+  }[] | null,
+  workspace_enabled?: boolean | null,
+  read_only?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFeatureSetting
+
+`aiProviders.updateFeatureSetting`
+
+Update feature setting (ai providers): PUT /api/ai-providers/features/&#123;feature_type&#125;/.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.aiProviders.updateFeatureSetting({ feature_type: 'example', mode: 'inherit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature_type` | `string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+| `mode` | `inherit \| legacy \| model \| disabled` | Yes | * `inherit` - inherit * `legacy` - legacy * `model` - model * `disabled` - disabled |
+| `model_id` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature_type` | `string \| null` | No | — |
+| `can_inherit` | `boolean \| null` | No | Whether the workspace can clear its override and follow the instance setting, even if its provider excludes this workspace. |
+| `mode` | `string \| null` | No | * `inherit` - inherit * `legacy` - legacy * `model` - model * `disabled` - disabled |
+| `state` | `string \| null` | No | * `configured` - configured * `inherited` - inherited * `overridden` - overridden * `disabled` - disabled * `unconfigured` - unconfigured * `invalid` - invalid |
+| `model` | `object \| null` | No | — |
+| `inherited_model` | `object \| null` | No | — |
+| `inherited_state` | `string \| any \| null \| null \| null` | No | The state of the instance selection this workspace inherits, or null at instance scope. * `configured` - configured * `disabled` - disabled * `unconfigured` - unconfigured * `invalid` - invalid |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: number | null,
+  model_identifier?: string | null,
+  provider_type?: string | null,
+  inherited?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="inherited_model full type">
+
+```text
+{
+  id?: number | null,
+  model_identifier?: string | null,
+  provider_type?: string | null,
+  inherited?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModel
+
+`aiProviders.updateModel`
+
+Update model (ai providers): PATCH /api/ai-providers/models/&#123;model_id&#125;/.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.aiProviders.updateModel({ model_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | No | — |
+| `model_identifier` | `string` | No | — |
+| `is_enabled` | `boolean` | No | — |
+| `feature_types` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `model_identifier` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `feature_types` | `any \| null` | No | The AI features allowed to select this model. This controls eligibility, not which features currently use the model. |
+| `last_test_at` | `string \| null \| null` | No | — |
+| `last_test_status` | `string \| any \| null \| null \| null` | No | — |
+| `last_test_error` | `any \| null` | No | — |
+| `last_test_feature_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_test_feature_results full type">
+
+```text
+{
+  feature_type?: string | null,
+  status?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

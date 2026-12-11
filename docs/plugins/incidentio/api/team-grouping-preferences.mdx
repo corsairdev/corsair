@@ -1,0 +1,335 @@
+---
+title: "incident.io API: Team Grouping Preferences"
+sidebarTitle: "Team Grouping Preferences"
+description: "incident.io API reference for Team Grouping Preferences: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamGroupingPreferences.create`
+
+Create Team Grouping Preferences V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.teamGroupingPreferences.create({
+	default: {
+		settings: { enabled: true },
+	},
+	team_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default` | `object` | Yes | The fallback branch: how to group the alerts that no conditional branch matches |
+| `team_id` | `string` | Yes | The catalog entry ID of the team this preference belongs to |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  settings: {
+    ai_enabled?: boolean,
+    ai_instructions?: string,
+    enabled: boolean,
+    grouping_keys?: {
+      reference: string
+    }[],
+    window_seconds?: number,
+    window_type?: rolling | fixed
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_grouping_preference` | `object \| null` | No | A team's alert grouping preference, which takes priority over the default grouping of every alert route its alerts match |
+
+<AccordionGroup>
+<Accordion title="team_grouping_preference full type">
+
+```text
+{
+  created_at?: string | null,
+  default?: {
+    settings?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  team_id?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teamGroupingPreferences.delete`
+
+Delete Team Grouping Preferences V3.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.teamGroupingPreferences.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the preference |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`teamGroupingPreferences.get`
+
+Show Team Grouping Preferences V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.teamGroupingPreferences.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the preference |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_grouping_preference` | `object \| null` | No | A team's alert grouping preference, which takes priority over the default grouping of every alert route its alerts match |
+
+<AccordionGroup>
+<Accordion title="team_grouping_preference full type">
+
+```text
+{
+  created_at?: string | null,
+  default?: {
+    settings?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  team_id?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teamGroupingPreferences.list`
+
+List Team Grouping Preferences V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.teamGroupingPreferences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of preferences to return per page |
+| `after` | `string` | No | The ID of the last preference on the previous page |
+| `team_id` | `string` | No | Return only this team's preference |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `team_grouping_preferences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team_grouping_preferences full type">
+
+```text
+{
+  created_at?: string | null,
+  default?: {
+    settings?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  team_id?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`teamGroupingPreferences.replace`
+
+Update Team Grouping Preferences V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.teamGroupingPreferences.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	default: {
+		settings: { enabled: true },
+	},
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the preference |
+| `default` | `object` | Yes | The fallback branch: how to group the alerts that no conditional branch matches |
+| `version` | `number` | Yes | The version this update will create. It must be one more than the preference's latest version, otherwise the update is rejected - guarding against concurrent edits. |
+
+<AccordionGroup>
+<Accordion title="default full type">
+
+```text
+{
+  settings: {
+    ai_enabled?: boolean,
+    ai_instructions?: string,
+    enabled: boolean,
+    grouping_keys?: {
+      reference: string
+    }[],
+    window_seconds?: number,
+    window_type?: rolling | fixed
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_grouping_preference` | `object \| null` | No | A team's alert grouping preference, which takes priority over the default grouping of every alert route its alerts match |
+
+<AccordionGroup>
+<Accordion title="team_grouping_preference full type">
+
+```text
+{
+  created_at?: string | null,
+  default?: {
+    settings?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  team_id?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

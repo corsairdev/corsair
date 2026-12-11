@@ -18,11 +18,11 @@ export function ClientSetupTabs({
 	const [active, setActive] = useState(0);
 
 	return (
-		<div className="mt-4 rounded-md border border-[#1c1c1c]/10 bg-white">
+		<div className="mt-4 rounded-md border border-foreground/10 bg-card">
 			<div
 				role="tablist"
 				aria-label="MCP clients"
-				className="flex gap-1 overflow-x-auto border-b border-[#1c1c1c]/8 px-2 pt-2"
+				className="flex gap-1 overflow-x-auto border-b border-foreground/8 px-2 pt-2"
 			>
 				{clients.map((client, index) => (
 					<button
@@ -34,10 +34,10 @@ export function ClientSetupTabs({
 						aria-controls={`${baseId}-panel-${index}`}
 						onClick={() => setActive(index)}
 						className={cn(
-							'-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+							'-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 							active === index
-								? 'border-[#1c1c1c] text-[#1c1c1c]'
-								: 'border-transparent text-[#1c1c1c99] hover:text-[#1c1c1c]',
+								? 'border-foreground text-foreground'
+								: 'border-transparent text-muted-foreground hover:text-foreground',
 						)}
 					>
 						{client.name}
@@ -51,7 +51,7 @@ export function ClientSetupTabs({
 					id={`${baseId}-panel-${index}`}
 					aria-labelledby={`${baseId}-tab-${index}`}
 					hidden={active !== index}
-					className="px-4 py-4 text-sm leading-relaxed text-[#1c1c1c99]"
+					className="px-4 py-4 text-sm leading-relaxed text-muted-foreground"
 				>
 					{client.body}
 				</div>

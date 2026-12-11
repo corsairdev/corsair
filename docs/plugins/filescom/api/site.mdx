@@ -1,0 +1,1256 @@
+---
+title: "Files.com API: Site"
+sidebarTitle: "Site"
+description: "Files.com API reference for Site: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## extendAutomationMigrationWindow.create
+
+`site.extendAutomationMigrationWindow.create`
+
+Extend the Automations conversion window by up to six weeks beyond its originally announced end date.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.site.extendAutomationMigrationWindow.create({ end_date: '2027-01-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_date` | `string` | Yes | New conversion-window end date in YYYY-MM-DD format, in Eastern Time (EST/EDT). Must be a Tuesday, Wednesday, or Thursday. Can only extend the current end date, within six weeks of the originally announced end date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`site.get`
+
+Show Site Settings (GET /api/rest/v1/site).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.site.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Site Id |
+| `name` | `string \| null` | No | Site name |
+| `additional_text_file_types` | `string[] \| null` | No | Additional extensions that are considered text files |
+| `ai_feature_availability` | `object \| null` | No | Availability settings for AI features. Each feature requires the site_admins, workspace_admins, folder_admins, and all_users keys. Optional selected_group_members defaults to false; when true, members of at least one group in group_ids get access regardless of the other options. All availability options are additive: any enabled option matching the user grants access. Optional group_ids is an array of integer IDs of active groups on this site, from any workspace. Omitted or empty group_ids grants no access through selected_group_members and does not affect other options. Disabling all AI features overrides these settings. |
+| `allowed_2fa_method_sms` | `boolean \| null` | No | Is SMS two factor authentication allowed? |
+| `allowed_2fa_method_totp` | `boolean \| null` | No | Is TOTP two factor authentication allowed? |
+| `allowed_2fa_method_webauthn` | `boolean \| null` | No | Is WebAuthn two factor authentication allowed? |
+| `allowed_2fa_method_yubi` | `boolean \| null` | No | Is yubikey two factor authentication allowed? |
+| `allowed_2fa_method_email` | `boolean \| null` | No | Is OTP via email two factor authentication allowed? |
+| `allowed_2fa_method_static` | `boolean \| null` | No | Is OTP via static codes for two factor authentication allowed? |
+| `allowed_2fa_method_bypass_for_ftp_sftp_dav` | `boolean \| null` | No | Are users allowed to configure their two factor authentication to be bypassed for FTP/SFTP/WebDAV? |
+| `admin_user_id` | `number \| null` | No | User ID for the main site administrator |
+| `admins_bypass_locked_subfolders` | `boolean \| null` | No | Allow admins to bypass the locked subfolders setting. |
+| `allow_bundle_names` | `boolean \| null` | No | Are manual Bundle names allowed? |
+| `allow_user_level_2fa_override` | `boolean \| null` | No | Allow the site-wide two-factor authentication requirement to be overriden on a per-user-basis? |
+| `allow_user_level_allowed_ip_override` | `boolean \| null` | No | Allow the site-wide allowed IP restriction to be overriden on a per-user-basis? |
+| `allow_user_level_ftp_tls_session_reuse_override` | `boolean \| null` | No | Allow per-user overrides of the FTP TLS session reuse requirement? |
+| `allow_user_level_ssl_override` | `boolean \| null` | No | Allow the site-wide FTP SSL requirement to be overriden on a per-user-basis? |
+| `allowed_countries` | `string \| null` | No | Comma separated list of allowed Country codes |
+| `allowed_ips` | `string \| null` | No | List of allowed IP addresses |
+| `enforce_parent_site_user_ip_restrictions` | `boolean \| null` | No | Require Parent Site users entering this Child Site to match its allowed IP addresses in addition to their existing IP restrictions. Applies to all Workspaces. Defaults to false. |
+| `always_mkdir_parents` | `boolean \| null` | No | Create parent directories if they do not exist during uploads? This is primarily used to work around broken upload clients that assume servers will perform this step. |
+| `as2_message_retention_days` | `number \| null` | No | Number of days to retain AS2 messages (incoming and outgoing). |
+| `ask_about_overwrites` | `boolean \| null` | No | If false, rename conflicting files instead of asking for overwrite confirmation. Only applies to web interface. |
+| `bundle_activity_notifications` | `string \| null` | No | Do Bundle owners receive activity notifications? |
+| `bundle_expiration` | `number \| null` | No | Site-wide Bundle expiration in days |
+| `bundle_max_uses` | `number \| null` | No | Maximum visitors per Share Link on this Site. Applies immediately to existing Share Links and across all Workspaces. Null disables the Site-wide cap. |
+| `bundle_not_found_message` | `string \| null` | No | Custom error message to show when bundle is not found. |
+| `bundle_password_required` | `boolean \| null` | No | Do Bundles require password protection? |
+| `bundles_default_owned_by_primary_group` | `boolean \| null` | No | If true, new Share Links created by a user with a primary group will default to that group as owner. |
+| `bundle_recipient_blacklist_domains` | `string[] \| null` | No | List of email domains to disallow when entering a Bundle/Inbox recipients |
+| `bundle_recipient_blacklist_free_email_domains` | `boolean \| null` | No | Disallow free email domains for Bundle/Inbox recipients? |
+| `bundle_registration_notifications` | `string \| null` | No | Do Bundle owners receive registration notification? |
+| `bundle_require_registration` | `boolean \| null` | No | Do Bundles require registration? |
+| `bundle_require_share_recipient` | `boolean \| null` | No | Do Bundles require recipients for sharing? |
+| `bundle_send_one_time_password_to_recipient_at_registration` | `boolean \| null` | No | If true, new Share Links must send a one-time password to the recipient when they register. Requires bundle_require_share_recipient and cannot be enabled with bundle_password_required. |
+| `bundle_require_note` | `boolean \| null` | No | Do Bundles require internal notes? |
+| `bundle_send_shared_receipts` | `boolean \| null` | No | Do Bundle creators receive receipts of invitations? |
+| `bundle_upload_receipt_notifications` | `string \| null` | No | Do Bundle uploaders receive upload confirmation notifications? |
+| `bundle_watermark_attachment` | `object \| null` | No | Preview watermark image applied to all bundle items. |
+| `bundle_watermark_value` | `object \| null` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `calculate_file_checksums_crc32` | `boolean \| null` | No | Calculate CRC32 checksums for files? |
+| `calculate_file_checksums_md5` | `boolean \| null` | No | Calculate MD5 checksums for files? |
+| `calculate_file_checksums_sha1` | `boolean \| null` | No | Calculate SHA1 checksums for files? |
+| `calculate_file_checksums_sha256` | `boolean \| null` | No | Calculate SHA256 checksums for files? |
+| `child_site_folder_admins_can_see_parent_site_directory` | `boolean \| null` | No | If true, administrators on this site's Child Sites, including Folder Admins, can list this site's Default Workspace users and groups and grant them folder permissions and notifications on Child Site paths. |
+| `workspace_folder_admins_can_see_default_workspace_directory` | `boolean \| null` | No | If true, Workspace Administrators and Folder Admins in a Custom Workspace can list the Default Workspace users and groups that have permissions in that Workspace and choose them as Email Notification recipients. |
+| `uploads_via_email_authentication` | `boolean \| null` | No | Require email authentication, virus, and spam checks for incoming emails to Inboxes and Incoming Email Automations in every Workspace on this site? |
+| `color2_left` | `string \| null` | No | Page link and button color |
+| `color2_link` | `string \| null` | No | Top bar link color |
+| `color2_text` | `string \| null` | No | Page link and button color |
+| `color2_top` | `string \| null` | No | Top bar background color |
+| `color2_top_text` | `string \| null` | No | Top bar text color |
+| `contact_name` | `string \| null` | No | Site main contact name |
+| `created_at` | `string \| null` | No | Time this site was created |
+| `currency` | `string \| null` | No | Preferred currency |
+| `custom_namespace` | `boolean \| null` | No | Is this site using a custom namespace for users? |
+| `dav_enabled` | `boolean \| null` | No | Is WebDAV enabled? |
+| `dav_user_root_enabled` | `boolean \| null` | No | Use user FTP roots also for WebDAV? |
+| `days_to_retain_backups` | `number \| null` | No | Number of days to keep deleted files |
+| `document_edits_in_bundle_allowed` | `boolean \| null` | No | If true, allow public viewers of Bundles with full permissions to use document editing integrations. |
+| `default_time_zone` | `string \| null` | No | Site default time zone |
+| `desktop_app` | `boolean \| null` | No | Is the desktop app enabled? |
+| `desktop_app_session_ip_pinning` | `boolean \| null` | No | Is desktop app session IP pinning enabled? |
+| `desktop_app_session_lifetime` | `number \| null` | No | Desktop app session lifetime (in hours) |
+| `legacy_checksums_mode` | `boolean \| null` | No | Use legacy checksums mode? |
+| `legacy_pairing_enabled` | `boolean \| null` | No | Allow legacy app pairing in all workspaces? Disabled for new sites; existing sites remain enabled until changed. Disabling blocks new pairing exchanges without revoking existing app credentials or affecting OAuth sign-in. Site administrators can re-enable it. |
+| `last_pairing_at` | `string \| null` | No | Time of the last completed legacy app pairing across all workspaces. Failed or incomplete attempts do not count. Read-only; empty until a pairing completes after tracking begins. |
+| `migrate_remote_server_sync_to_sync` | `boolean \| null` | No | If true, we will migrate all remote server syncs to the new Sync model. |
+| `mcp_dcr_enabled` | `boolean \| null` | No | Is OAuth DCR (dynamic client registration) for MCP enabled? |
+| `mobile_app` | `boolean \| null` | No | Is the mobile app enabled? |
+| `mobile_app_session_ip_pinning` | `boolean \| null` | No | Is mobile app session IP pinning enabled? |
+| `mobile_app_session_lifetime` | `number \| null` | No | Mobile app session lifetime (in hours) |
+| `disallowed_countries` | `string \| null` | No | Comma separated list of disallowed Country codes |
+| `disable_all_ai_features` | `boolean \| null` | No | If true, all AI features are disabled for this site. |
+| `disable_files_certificate_generation` | `boolean \| null` | No | If set, Files.com will not set the CAA records required to generate future SSL certificates for this domain. |
+| `disable_notifications` | `boolean \| null` | No | Are notifications disabled? |
+| `file_activity_events_enabled` | `boolean \| null` | No | If true, file operations produce file_action.activity.v1 EventChannel events in all workspaces. Defaults to false; subscription filters and workspace access still control delivery. |
+| `disable_password_reset` | `boolean \| null` | No | Is password reset disabled? |
+| `domain` | `string \| null` | No | Custom domain |
+| `dangerously_use_custom_domain_for_transfer_urls` | `boolean \| null` | No | Allow eligible Remote Server Mount and Files.com Agent transfer URLs to use the Site's custom domain. Enabling can serve file content from the same hostname as the signed-in web app. Disabled by default. |
+| `domain_hsts_header` | `boolean \| null` | No | Send HSTS (HTTP Strict Transport Security) header when visitors access the site via a custom domain? |
+| `domain_letsencrypt_chain` | `string \| null` | No | Letsencrypt chain to use when registering SSL Certificate for domain. No longer used as of 2026. |
+| `email` | `string \| null` | No | Main email for this site |
+| `fedramp` | `boolean \| null` | No | Are FedRAMP security restrictions enabled for this site? |
+| `files_com_remote_server_enabled` | `boolean \| null` | No | Allow other Files.com sites to use this site's API keys for native Files.com Remote Server connections? Defaults to true and applies to all keys and workspaces on this site. When false, new pairings and access through existing connections are rejected without revoking keys or deleting connections. Re-enabling permits access again with usable keys. Does not disable this site's connections to other sites, ordinary API access, or Connected Sites. |
+| `ftp_enabled` | `boolean \| null` | No | Is FTP enabled? |
+| `reply_to_email` | `string \| null` | No | Reply-to email for this site |
+| `non_sso_groups_allowed` | `boolean \| null` | No | If true, groups can be manually created / modified / deleted by Site Admins. Otherwise, groups can only be managed via your SSO provider. |
+| `non_sso_users_allowed` | `boolean \| null` | No | If true, users can be manually created / modified / deleted by Site Admins. Otherwise, users can only be managed via your SSO provider. |
+| `folder_permissions_groups_only` | `boolean \| null` | No | If true, permissions for this site must be bound to a group (not a user). |
+| `group_admins_can_add_users` | `boolean \| null` | No | Allow group admins to create users in their groups |
+| `group_admins_can_manage_group_memberships` | `boolean \| null` | No | Allow group admins to add or remove existing users in their groups |
+| `group_admins_can_delete_users` | `boolean \| null` | No | Allow group admins to delete users in their groups |
+| `group_admins_can_enable_disable_users` | `boolean \| null` | No | Allow group admins to enable or disable users in their groups |
+| `group_admins_can_modify_users` | `boolean \| null` | No | Allow group admins to modify users in their groups |
+| `group_admins_can_bypass_user_lifecycle_rules` | `boolean \| null` | No | Allow group admins to exempt users in their groups from lifecycle rules |
+| `group_admins_can_reset_passwords` | `boolean \| null` | No | Allow group admins to reset passwords for users in their groups |
+| `group_admins_can_set_user_password` | `boolean \| null` | No | Allow group admins to set password authentication method |
+| `hipaa` | `boolean \| null` | No | Is there a signed HIPAA BAA between Files.com and this site? |
+| `icon128` | `object \| null` | No | Branded icon 128x128 |
+| `icon16` | `object \| null` | No | Branded icon 16x16 |
+| `icon32` | `object \| null` | No | Branded icon 32x32 |
+| `icon48` | `object \| null` | No | Branded icon 48x48 |
+| `immutable_files_set_at` | `string \| null` | No | Can files be modified? |
+| `integration_centric_remote_server_admin_access` | `string \| null` | No | Administrator access to user-owned Remote Servers in every Workspace: always_visible (default), never_visible, user_choice_default_visible, or user_choice_default_personal. Forced modes override owner preferences; choice modes use the preference or their default. |
+| `include_password_in_welcome_email` | `boolean \| null` | No | Include password in emails to new users? |
+| `language` | `string \| null` | No | Site default language |
+| `login_help_text` | `string \| null` | No | Login help text |
+| `logo` | `object \| null` | No | Branded logo |
+| `login_page_background_image` | `object \| null` | No | Branded login page background |
+| `max_prior_passwords` | `number \| null` | No | Number of prior passwords to disallow |
+| `managed_site_settings` | `object \| null` | No | Site settings managed by the parent site. Each key identifies a managed setting, with a null value. Non-secret effective values are returned in their own Site settings fields. |
+| `motd_text` | `string \| null` | No | A message to show users when they connect via FTP or SFTP. |
+| `motd_use_for_ftp` | `boolean \| null` | No | Show message to users connecting via FTP |
+| `motd_use_for_sftp` | `boolean \| null` | No | Show message to users connecting via SFTP |
+| `next_billing_amount` | `string \| null` | No | Next billing amount |
+| `next_billing_date` | `string \| null` | No | Next billing date |
+| `office_integration_available` | `boolean \| null` | No | If true, allows users to use a document editing integration. |
+| `office_integration_type` | `string \| null` | No | Which document editing integration to support. Files.com Editor or Microsoft Office for the Web. |
+| `oncehub_link` | `string \| null` | No | Link to scheduling a meeting with our Sales team |
+| `opt_out_global` | `boolean \| null` | No | Use servers in the USA only? |
+| `overdue` | `boolean \| null` | No | Is this site's billing overdue? |
+| `password_min_length` | `number \| null` | No | Shortest password length for users |
+| `password_require_letter` | `boolean \| null` | No | Require a letter in passwords? |
+| `password_require_mixed` | `boolean \| null` | No | Require lower and upper case letters in passwords? |
+| `password_require_number` | `boolean \| null` | No | Require a number in passwords? |
+| `password_require_special` | `boolean \| null` | No | Require special characters in password? |
+| `password_require_unbreached` | `boolean \| null` | No | Require passwords that have not been previously breached? (see https://haveibeenpwned.com/) |
+| `password_requirements_apply_to_bundles` | `boolean \| null` | No | Require bundles' passwords, and passwords for other items (inboxes, public shares, etc.) to conform to the same requirements as users' passwords? |
+| `password_validity_days` | `number \| null` | No | Number of days password is valid |
+| `phone` | `string \| null` | No | Site phone number |
+| `pin_all_remote_servers_to_site_region` | `boolean \| null` | No | If true, we will ensure that all internal communications with any remote server are made through the primary region of the site. This setting overrides individual remote server settings. |
+| `prevent_root_permissions_for_non_site_admins` | `boolean \| null` | No | If true, we will prevent non-administrators from receiving any permissions directly on the root folder. This is commonly used to prevent the accidental application of permissions. |
+| `protocol_access_groups_only` | `boolean \| null` | No | If true, protocol access permissions on users will be ignored, and only protocol access permissions set on Groups will be honored. Make sure that your current user is a member of a group with API permission when changing this value to avoid locking yourself out of your site. |
+| `require_2fa` | `boolean \| null` | No | Require two-factor authentication for all users? |
+| `restrict_root_folder_behaviors_to_site_admins` | `boolean \| null` | No | If true, only site admins may create, modify, or delete any behavior at the site root, or a skip that would disable one. |
+| `root_folder_behaviors_apply_to_workspaces` | `boolean \| null` | No | If true, supported protective behaviors at the site root also apply within named workspaces. Requires restrict_root_folder_behaviors_to_site_admins to be enabled. |
+| `require_2fa_exempt_all_sso_users` | `boolean \| null` | No | If true, SSO users using the default user-level two-factor authentication setting are exempt from the site-wide two-factor authentication requirement. |
+| `require_2fa_stop_time` | `string \| null` | No | If set, requirement for two-factor authentication has been scheduled to end on this date-time. |
+| `revoke_bundle_access_on_disable_or_delete` | `boolean \| null` | No | Auto-removes bundles for disabled/deleted users and enforces bundle expiry within user access period. |
+| `require_2fa_user_type` | `string \| null` | No | What type of user is required to use two-factor authentication (when require_2fa is set to `true` for this site)? |
+| `require_logout_from_bundles_and_inboxes` | `boolean \| null` | No | If true, we will hide the 'Remember Me' box on Inbox and Bundle registration pages, requiring that the user logout and log back in every time they visit the page. |
+| `session` | `object \| null` | No | Current session |
+| `s3_compatible_endpoint_enabled` | `boolean \| null` | No | Is the S3-compatible endpoint enabled for all users and workspaces on this site? Defaults to true. When false, user and group S3 permissions do not allow access. |
+| `sftp_enabled` | `boolean \| null` | No | Is SFTP enabled? |
+| `sftp_finalize_partial_uploads` | `boolean \| null` | No | Finalize partial SFTP uploads from interrupted connections? Default: true. |
+| `sftp_host_key_type` | `string \| null` | No | Sftp Host Key Type |
+| `active_sftp_host_key_id` | `number \| null` | No | Id of the currently selected custom SFTP Host Key |
+| `active_sftp_host_key_ids` | `number[] \| null` | No | Ids of the selected custom SFTP Host Keys |
+| `sftp_insecure_ciphers` | `boolean \| null` | No | If true, we will allow weak and known insecure ciphers to be used for SFTP connections. Enabling this setting severely weakens the security of your site and it is not recommend, except as a last resort for compatibility. |
+| `sftp_insecure_diffie_hellman` | `boolean \| null` | No | If true, we will allow weak Diffie Hellman parameters to be used within ciphers for SFTP that are otherwise on our secure list. This has the effect of making the cipher weaker than our normal threshold for security, but is required to support certain legacy or broken SSH and MFT clients. Enabling this weakens security, but not nearly as much as enabling the full `sftp_insecure_ciphers` option. |
+| `sftp_user_root_enabled` | `boolean \| null` | No | Use user FTP roots also for SFTP? |
+| `sharing_enabled` | `boolean \| null` | No | Allow bundle creation |
+| `show_user_notifications_log_in_link` | `boolean \| null` | No | Show log in link in user notifications? |
+| `show_request_access_link` | `boolean \| null` | No | Show request access link for users without access? Currently unused. |
+| `site_footer` | `string \| null` | No | Custom site footer text for authenticated pages |
+| `site_header` | `string \| null` | No | Custom site header text for authenticated pages |
+| `site_public_footer` | `string \| null` | No | Custom site footer text for public pages |
+| `site_public_header` | `string \| null` | No | Custom site header text for public pages |
+| `smtp_address` | `string \| null` | No | SMTP server hostname or IP |
+| `smtp_authentication` | `string \| null` | No | SMTP server authentication type |
+| `smtp_from` | `string \| null` | No | From address to use when mailing through custom SMTP |
+| `smtp_port` | `number \| null` | No | SMTP server port |
+| `smtp_ssl` | `string \| null` | No | Custom SMTP encryption mode: if_available (default) uses STARTTLS when offered and otherwise sends credentials and messages unencrypted. A certificate-verified STARTTLS connection automatically changes if_available to require unless smtp_ssl is managed by a parent policy. require requires STARTTLS before authentication; require_implicit uses TLS from connection start; never disables TLS. TLS verifies the server certificate against smtp_address. Encryption is never automatically downgraded. |
+| `smtp_username` | `string \| null` | No | SMTP server username |
+| `session_expiry_minutes` | `number \| null` | No | Session expiry in minutes |
+| `snapshot_sharing_enabled` | `boolean \| null` | No | Allow snapshot share links creation |
+| `ftp_tls_session_reuse_required` | `boolean \| null` | No | Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces. |
+| `ssl_required` | `boolean \| null` | No | Is SSL required? Disabling this is insecure. |
+| `subdomain` | `string \| null` | No | Site subdomain |
+| `switch_to_plan_date` | `string \| null` | No | If switching plans, when does the new plan take effect? |
+| `trial_days_left` | `number \| null` | No | Number of days left in trial |
+| `trial_until` | `string \| null` | No | When does this Site trial expire? |
+| `use_dedicated_ips_for_smtp` | `boolean \| null` | No | If using custom SMTP, should we use dedicated IPs to deliver emails? |
+| `use_provided_modified_at` | `boolean \| null` | No | Allow uploaders to set `provided_modified_at` for uploaded files? |
+| `user` | `object \| null` | No | User of current session |
+| `user_lockout` | `boolean \| null` | No | Will users be locked out after incorrect login attempts? |
+| `user_lockout_lock_period` | `number \| null` | No | How many hours to lock user out for failed password? |
+| `user_lockout_tries` | `number \| null` | No | Number of login tries within `user_lockout_within` hours before users are locked out |
+| `user_lockout_within` | `number \| null` | No | Number of hours for user lockout window |
+| `user_requests_enabled` | `boolean \| null` | No | Enable User Requests feature |
+| `user_requests_notify_admins` | `boolean \| null` | No | Send email to site admins when a user request is received? |
+| `users_can_create_api_keys` | `boolean \| null` | No | Allow users to create their own API keys? |
+| `users_can_create_ssh_keys` | `boolean \| null` | No | Allow users to create their own SSH keys? |
+| `username_display` | `string \| null` | No | How usernames are displayed in the web UI. Can be `username_only`, `full_name_only`, `full_name_username`, `full_name_company`, or `full_name_username_company`. |
+| `welcome_custom_text` | `string \| null` | No | Custom text send in user welcome email |
+| `email_footer_custom_text` | `string \| null` | No | Custom footer text for system-generated emails (as Markdown). Supports standard strftime date/time patterns like %Y (4-digit year), %m (month), %d (day). |
+| `welcome_email_cc` | `string \| null` | No | Copy welcome emails to this address when the email contains neither a create-password link nor a password. |
+| `welcome_email_subject` | `string \| null` | No | Include this email subject in welcome emails if enabled |
+| `welcome_email_enabled` | `boolean \| null` | No | Will the welcome email be sent to new users? |
+| `welcome_screen` | `string \| null` | No | Does the welcome screen appear? |
+| `windows_mode_ftp` | `boolean \| null` | No | Does FTP user Windows emulation mode? |
+
+<AccordionGroup>
+<Accordion title="ai_feature_availability full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_attachment full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="icon128 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon16 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon32 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon48 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_page_background_image full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_site_settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null,
+  read_only?: boolean | null,
+  sftp_insecure_ciphers?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  admin_group_ids?: number[] | null,
+  allowed_ips?: string | null,
+  attachments_permission?: boolean | null,
+  api_keys_count?: number | null,
+  authenticate_until?: string | null,
+  authentication_method?: string | null,
+  avatar_url?: string | null,
+  billable?: boolean | null,
+  billing_permission?: boolean | null,
+  bypass_site_allowed_ips?: boolean | null,
+  bypass_user_lifecycle_rules?: boolean | null,
+  created_at?: string | null,
+  dav_permission?: boolean | null,
+  disabled?: boolean | null,
+  disabled_expired_or_inactive?: boolean | null,
+  ai_assistant_personality_id?: number | null,
+  desktop_configuration_profile_id?: number | null,
+  integration_centric_profile_id?: number | null,
+  email?: string | null,
+  filesystem_layout?: string | null,
+  first_login_at?: string | null,
+  ftp_permission?: boolean | null,
+  group_ids?: string | null,
+  header_text?: string | null,
+  language?: string | null,
+  last_login_at?: string | null,
+  last_web_login_at?: string | null,
+  last_ftp_login_at?: string | null,
+  last_sftp_login_at?: string | null,
+  last_dav_login_at?: string | null,
+  last_desktop_login_at?: string | null,
+  last_restapi_login_at?: string | null,
+  last_api_use_at?: string | null,
+  last_active_at?: string | null,
+  last_protocol_cipher?: string | null,
+  lockout_expires?: string | null,
+  name?: string | null,
+  company?: string | null,
+  notes?: string | null,
+  notification_daily_send_time?: number | null,
+  office_integration_enabled?: boolean | null,
+  partner_admin?: boolean | null,
+  partner_id?: number | null,
+  partner_name?: string | null,
+  password_set_at?: string | null,
+  password_validity_days?: number | null,
+  primary_group_id?: number | null,
+  public_keys_count?: number | null,
+  receive_admin_alerts?: boolean | null,
+  notify_on_all_site_warnings?: boolean | null,
+  notify_on_all_sso_failures?: boolean | null,
+  notify_on_all_user_security_events?: boolean | null,
+  notify_on_all_pending_work_failures?: boolean | null,
+  notify_on_all_siem_http_destination_failures?: boolean | null,
+  notify_on_all_sync_failures?: boolean | null,
+  notify_on_all_automation_failures?: boolean | null,
+  notify_on_all_expectation_failures?: boolean | null,
+  require_2fa?: string | null,
+  require_login_by?: string | null,
+  active_2fa?: boolean | null,
+  require_password_change?: boolean | null,
+  password_expired?: boolean | null,
+  responsible_group_id?: number | null,
+  responsible_user_id?: number | null,
+  readonly_site_admin?: boolean | null,
+  restapi_permission?: boolean | null,
+  s3_compatible_endpoint_permission?: boolean | null,
+  self_managed?: boolean | null,
+  sftp_permission?: boolean | null,
+  site_admin?: boolean | null,
+  workspace_admin?: boolean | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  preferred_workspace_id?: number | null,
+  skip_welcome_screen?: boolean | null,
+  ftp_tls_session_reuse_required?: string | null,
+  ssl_required?: string | null,
+  sso_strategy_id?: number | null,
+  externally_managed?: boolean | null,
+  tags?: string | null,
+  time_zone?: string | null,
+  type_of_2fa?: string | null,
+  type_of_2fa_for_display?: string | null,
+  user_root?: string | null,
+  user_home?: string | null,
+  days_remaining_until_password_expire?: number | null,
+  password_expire_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`site.update`
+
+Update Site Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.site.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Site name |
+| `subdomain` | `string` | No | Site subdomain |
+| `domain` | `string` | No | Custom domain |
+| `domain_hsts_header` | `boolean` | No | Send HSTS (HTTP Strict Transport Security) header when visitors access the site via a custom domain? |
+| `domain_letsencrypt_chain` | `string` | No | Letsencrypt chain to use when registering SSL Certificate for domain. No longer used as of 2026. |
+| `email` | `string` | No | Main email for this site |
+| `reply_to_email` | `string` | No | Reply-to email for this site |
+| `allow_bundle_names` | `boolean` | No | Are manual Bundle names allowed? |
+| `bundle_expiration` | `number` | No | Site-wide Bundle expiration in days |
+| `bundle_max_uses` | `number` | No | Maximum visitors per Share Link on this Site. Applies immediately to existing Share Links and across all Workspaces. Null disables the Site-wide cap. |
+| `dangerously_use_custom_domain_for_transfer_urls` | `boolean` | No | Allow eligible Remote Server Mount and Files.com Agent transfer URLs to use the Site's custom domain. Enabling can serve file content from the same hostname as the signed-in web app. Disabled by default. |
+| `welcome_email_enabled` | `boolean` | No | Will the welcome email be sent to new users? |
+| `ask_about_overwrites` | `boolean` | No | If false, rename conflicting files instead of asking for overwrite confirmation. Only applies to web interface. |
+| `show_request_access_link` | `boolean` | No | Show request access link for users without access? Currently unused. |
+| `always_mkdir_parents` | `boolean` | No | Create parent directories if they do not exist during uploads? This is primarily used to work around broken upload clients that assume servers will perform this step. |
+| `welcome_email_cc` | `string` | No | Copy welcome emails to this address when the email contains neither a create-password link nor a password. |
+| `welcome_email_subject` | `string` | No | Include this email subject in welcome emails if enabled |
+| `welcome_custom_text` | `string` | No | Custom text send in user welcome email |
+| `language` | `string` | No | Site default language |
+| `windows_mode_ftp` | `boolean` | No | Does FTP user Windows emulation mode? |
+| `default_time_zone` | `string` | No | Site default time zone |
+| `desktop_app` | `boolean` | No | Is the desktop app enabled? |
+| `desktop_app_session_ip_pinning` | `boolean` | No | Is desktop app session IP pinning enabled? |
+| `desktop_app_session_lifetime` | `number` | No | Desktop app session lifetime (in hours) |
+| `mobile_app` | `boolean` | No | Is the mobile app enabled? |
+| `mobile_app_session_ip_pinning` | `boolean` | No | Is mobile app session IP pinning enabled? |
+| `mobile_app_session_lifetime` | `number` | No | Mobile app session lifetime (in hours) |
+| `folder_permissions_groups_only` | `boolean` | No | If true, permissions for this site must be bound to a group (not a user). |
+| `welcome_screen` | `string` | No | Does the welcome screen appear? |
+| `office_integration_available` | `boolean` | No | If true, allows users to use a document editing integration. |
+| `office_integration_type` | `string` | No | Which document editing integration to support. Files.com Editor or Microsoft Office for the Web. |
+| `pin_all_remote_servers_to_site_region` | `boolean` | No | If true, we will ensure that all internal communications with any remote server are made through the primary region of the site. This setting overrides individual remote server settings. |
+| `motd_text` | `string` | No | A message to show users when they connect via FTP or SFTP. |
+| `motd_use_for_ftp` | `boolean` | No | Show message to users connecting via FTP |
+| `motd_use_for_sftp` | `boolean` | No | Show message to users connecting via SFTP |
+| `left_navigation_visibility` | `object` | No | Visibility settings for account navigation |
+| `disable_all_ai_features` | `boolean` | No | If true, all AI features are disabled for this site. |
+| `ai_feature_availability` | `object` | No | Availability settings for AI features. Each feature requires the site_admins, workspace_admins, folder_admins, and all_users keys. Optional selected_group_members defaults to false; when true, members of at least one group in group_ids get access regardless of the other options. All availability options are additive: any enabled option matching the user grants access. Optional group_ids is an array of integer IDs of active groups on this site, from any workspace. Omitted or empty group_ids grants no access through selected_group_members and does not affect other options. Disabling all AI features overrides these settings. |
+| `mcp_dcr_enabled` | `boolean` | No | Is OAuth DCR (dynamic client registration) for MCP enabled? |
+| `additional_text_file_types` | `string[]` | No | Additional extensions that are considered text files |
+| `bundle_require_note` | `boolean` | No | Do Bundles require internal notes? |
+| `bundle_send_shared_receipts` | `boolean` | No | Do Bundle creators receive receipts of invitations? |
+| `bundles_default_owned_by_primary_group` | `boolean` | No | If true, new Share Links created by a user with a primary group will default to that group as owner. |
+| `calculate_file_checksums_crc32` | `boolean` | No | Calculate CRC32 checksums for files? |
+| `calculate_file_checksums_md5` | `boolean` | No | Calculate MD5 checksums for files? |
+| `calculate_file_checksums_sha1` | `boolean` | No | Calculate SHA1 checksums for files? |
+| `calculate_file_checksums_sha256` | `boolean` | No | Calculate SHA256 checksums for files? |
+| `legacy_checksums_mode` | `boolean` | No | Use legacy checksums mode? |
+| `migrate_remote_server_sync_to_sync` | `boolean` | No | If true, we will migrate all remote server syncs to the new Sync model. |
+| `as2_message_retention_days` | `number` | No | Number of days to retain AS2 messages (incoming and outgoing). |
+| `file_activity_events_enabled` | `boolean` | No | If true, file operations produce file_action.activity.v1 EventChannel events in all workspaces. Defaults to false; subscription filters and workspace access still control delivery. |
+| `username_display` | `string` | No | How usernames are displayed in the web UI. Can be `username_only`, `full_name_only`, `full_name_username`, `full_name_company`, or `full_name_username_company`. |
+| `integration_centric_remote_server_admin_access` | `string` | No | Administrator access to user-owned Remote Servers in every Workspace: always_visible (default), never_visible, user_choice_default_visible, or user_choice_default_personal. Forced modes override owner preferences; choice modes use the preference or their default. |
+| `session_expiry_minutes` | `number` | No | Session expiry in minutes |
+| `legacy_pairing_enabled` | `boolean` | No | Allow legacy app pairing in all workspaces? Disabled for new sites; existing sites remain enabled until changed. Disabling blocks new pairing exchanges without revoking existing app credentials or affecting OAuth sign-in. Site administrators can re-enable it. |
+| `ssl_required` | `boolean` | No | Is SSL required? Disabling this is insecure. |
+| `ftp_tls_session_reuse_required` | `boolean` | No | Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces. |
+| `sftp_insecure_ciphers` | `boolean` | No | If true, we will allow weak and known insecure ciphers to be used for SFTP connections. Enabling this setting severely weakens the security of your site and it is not recommend, except as a last resort for compatibility. |
+| `sftp_insecure_diffie_hellman` | `boolean` | No | If true, we will allow weak Diffie Hellman parameters to be used within ciphers for SFTP that are otherwise on our secure list. This has the effect of making the cipher weaker than our normal threshold for security, but is required to support certain legacy or broken SSH and MFT clients. Enabling this weakens security, but not nearly as much as enabling the full `sftp_insecure_ciphers` option. |
+| `disable_files_certificate_generation` | `boolean` | No | If set, Files.com will not set the CAA records required to generate future SSL certificates for this domain. |
+| `fedramp` | `boolean` | No | Are FedRAMP security restrictions enabled for this site? |
+| `user_lockout` | `boolean` | No | Will users be locked out after incorrect login attempts? |
+| `user_lockout_tries` | `number` | No | Number of login tries within `user_lockout_within` hours before users are locked out |
+| `user_lockout_within` | `number` | No | Number of hours for user lockout window |
+| `user_lockout_lock_period` | `number` | No | How many hours to lock user out for failed password? |
+| `include_password_in_welcome_email` | `boolean` | No | Include password in emails to new users? |
+| `allowed_countries` | `string` | No | Comma separated list of allowed Country codes |
+| `allowed_ips` | `string` | No | List of allowed IP addresses |
+| `allow_user_level_2fa_override` | `boolean` | No | Allow the site-wide two-factor authentication requirement to be overriden on a per-user-basis? |
+| `allow_user_level_allowed_ip_override` | `boolean` | No | Allow the site-wide allowed IP restriction to be overriden on a per-user-basis? |
+| `allow_user_level_ssl_override` | `boolean` | No | Allow the site-wide FTP SSL requirement to be overriden on a per-user-basis? |
+| `allow_user_level_ftp_tls_session_reuse_override` | `boolean` | No | Allow per-user overrides of the FTP TLS session reuse requirement? |
+| `enforce_parent_site_user_ip_restrictions` | `boolean` | No | Require Parent Site users entering this Child Site to match its allowed IP addresses in addition to their existing IP restrictions. Applies to all Workspaces. Defaults to false. |
+| `disallowed_countries` | `string` | No | Comma separated list of disallowed Country codes |
+| `days_to_retain_backups` | `number` | No | Number of days to keep deleted files |
+| `max_prior_passwords` | `number` | No | Number of prior passwords to disallow |
+| `password_validity_days` | `number` | No | Number of days password is valid |
+| `password_min_length` | `number` | No | Shortest password length for users |
+| `password_require_letter` | `boolean` | No | Require a letter in passwords? |
+| `password_require_mixed` | `boolean` | No | Require lower and upper case letters in passwords? |
+| `password_require_special` | `boolean` | No | Require special characters in password? |
+| `password_require_number` | `boolean` | No | Require a number in passwords? |
+| `password_require_unbreached` | `boolean` | No | Require passwords that have not been previously breached? (see https://haveibeenpwned.com/) |
+| `require_logout_from_bundles_and_inboxes` | `boolean` | No | If true, we will hide the 'Remember Me' box on Inbox and Bundle registration pages, requiring that the user logout and log back in every time they visit the page. |
+| `dav_user_root_enabled` | `boolean` | No | Use user FTP roots also for WebDAV? |
+| `sftp_user_root_enabled` | `boolean` | No | Use user FTP roots also for SFTP? |
+| `disable_password_reset` | `boolean` | No | Is password reset disabled? |
+| `immutable_files` | `boolean` | No | Are files protected from modification? |
+| `bundle_not_found_message` | `string` | No | Custom error message to show when bundle is not found. |
+| `bundle_password_required` | `boolean` | No | Do Bundles require password protection? |
+| `bundle_require_registration` | `boolean` | No | Do Bundles require registration? |
+| `bundle_require_share_recipient` | `boolean` | No | Do Bundles require recipients for sharing? |
+| `bundle_send_one_time_password_to_recipient_at_registration` | `boolean` | No | If true, new Share Links must send a one-time password to the recipient when they register. Requires bundle_require_share_recipient and cannot be enabled with bundle_password_required. |
+| `bundle_registration_notifications` | `string` | No | Do Bundle owners receive registration notification? |
+| `bundle_activity_notifications` | `string` | No | Do Bundle owners receive activity notifications? |
+| `bundle_upload_receipt_notifications` | `string` | No | Do Bundle uploaders receive upload confirmation notifications? |
+| `document_edits_in_bundle_allowed` | `boolean` | No | If true, allow public viewers of Bundles with full permissions to use document editing integrations. |
+| `password_requirements_apply_to_bundles` | `boolean` | No | Require bundles' passwords, and passwords for other items (inboxes, public shares, etc.) to conform to the same requirements as users' passwords? |
+| `prevent_root_permissions_for_non_site_admins` | `boolean` | No | If true, we will prevent non-administrators from receiving any permissions directly on the root folder. This is commonly used to prevent the accidental application of permissions. |
+| `restrict_root_folder_behaviors_to_site_admins` | `boolean` | No | If true, only site admins may create, modify, or delete any behavior at the site root, or a skip that would disable one. |
+| `root_folder_behaviors_apply_to_workspaces` | `boolean` | No | If true, supported protective behaviors at the site root also apply within named workspaces. Requires restrict_root_folder_behaviors_to_site_admins to be enabled. |
+| `opt_out_global` | `boolean` | No | Use servers in the USA only? |
+| `use_provided_modified_at` | `boolean` | No | Allow uploaders to set `provided_modified_at` for uploaded files? |
+| `custom_namespace` | `boolean` | No | Is this site using a custom namespace for users? |
+| `non_sso_groups_allowed` | `boolean` | No | If true, groups can be manually created / modified / deleted by Site Admins. Otherwise, groups can only be managed via your SSO provider. |
+| `non_sso_users_allowed` | `boolean` | No | If true, users can be manually created / modified / deleted by Site Admins. Otherwise, users can only be managed via your SSO provider. |
+| `sharing_enabled` | `boolean` | No | Allow bundle creation |
+| `snapshot_sharing_enabled` | `boolean` | No | Allow snapshot share links creation |
+| `user_requests_enabled` | `boolean` | No | Enable User Requests feature |
+| `user_requests_notify_admins` | `boolean` | No | Send email to site admins when a user request is received? |
+| `dav_enabled` | `boolean` | No | Is WebDAV enabled? |
+| `files_com_remote_server_enabled` | `boolean` | No | Allow other Files.com sites to use this site's API keys for native Files.com Remote Server connections? Defaults to true and applies to all keys and workspaces on this site. When false, new pairings and access through existing connections are rejected without revoking keys or deleting connections. Re-enabling permits access again with usable keys. Does not disable this site's connections to other sites, ordinary API access, or Connected Sites. |
+| `ftp_enabled` | `boolean` | No | Is FTP enabled? |
+| `s3_compatible_endpoint_enabled` | `boolean` | No | Is the S3-compatible endpoint enabled for all users and workspaces on this site? Defaults to true. When false, user and group S3 permissions do not allow access. |
+| `sftp_enabled` | `boolean` | No | Is SFTP enabled? |
+| `sftp_finalize_partial_uploads` | `boolean` | No | Finalize partial SFTP uploads from interrupted connections? Default: true. |
+| `users_can_create_api_keys` | `boolean` | No | Allow users to create their own API keys? |
+| `users_can_create_ssh_keys` | `boolean` | No | Allow users to create their own SSH keys? |
+| `show_user_notifications_log_in_link` | `boolean` | No | Show log in link in user notifications? |
+| `sftp_host_key_type` | `string` | No | Sftp Host Key Type |
+| `active_sftp_host_key_id` | `number` | No | Id of the currently selected custom SFTP Host Key |
+| `active_sftp_host_key_ids` | `number[]` | No | Ids of the selected custom SFTP Host Keys |
+| `protocol_access_groups_only` | `boolean` | No | If true, protocol access permissions on users will be ignored, and only protocol access permissions set on Groups will be honored. Make sure that your current user is a member of a group with API permission when changing this value to avoid locking yourself out of your site. |
+| `revoke_bundle_access_on_disable_or_delete` | `boolean` | No | Auto-removes bundles for disabled/deleted users and enforces bundle expiry within user access period. |
+| `group_admins_can_add_users` | `boolean` | No | Allow group admins to create users in their groups |
+| `group_admins_can_manage_group_memberships` | `boolean` | No | Allow group admins to add or remove existing users in their groups |
+| `group_admins_can_delete_users` | `boolean` | No | Allow group admins to delete users in their groups |
+| `group_admins_can_enable_disable_users` | `boolean` | No | Allow group admins to enable or disable users in their groups |
+| `group_admins_can_modify_users` | `boolean` | No | Allow group admins to modify users in their groups |
+| `group_admins_can_bypass_user_lifecycle_rules` | `boolean` | No | Allow group admins to exempt users in their groups from lifecycle rules |
+| `group_admins_can_reset_passwords` | `boolean` | No | Allow group admins to reset passwords for users in their groups |
+| `group_admins_can_set_user_password` | `boolean` | No | Allow group admins to set password authentication method |
+| `child_site_folder_admins_can_see_parent_site_directory` | `boolean` | No | If true, administrators on this site's Child Sites, including Folder Admins, can list this site's Default Workspace users and groups and grant them folder permissions and notifications on Child Site paths. |
+| `workspace_folder_admins_can_see_default_workspace_directory` | `boolean` | No | If true, Workspace Administrators and Folder Admins in a Custom Workspace can list the Default Workspace users and groups that have permissions in that Workspace and choose them as Email Notification recipients. |
+| `bundle_recipient_blacklist_free_email_domains` | `boolean` | No | Disallow free email domains for Bundle/Inbox recipients? |
+| `bundle_recipient_blacklist_domains` | `string[]` | No | List of email domains to disallow when entering a Bundle/Inbox recipients |
+| `admins_bypass_locked_subfolders` | `boolean` | No | Allow admins to bypass the locked subfolders setting. |
+| `allowed_2fa_method_sms` | `boolean` | No | Is SMS two factor authentication allowed? |
+| `allowed_2fa_method_totp` | `boolean` | No | Is TOTP two factor authentication allowed? |
+| `allowed_2fa_method_webauthn` | `boolean` | No | Is WebAuthn two factor authentication allowed? |
+| `allowed_2fa_method_yubi` | `boolean` | No | Is yubikey two factor authentication allowed? |
+| `allowed_2fa_method_email` | `boolean` | No | Is OTP via email two factor authentication allowed? |
+| `allowed_2fa_method_static` | `boolean` | No | Is OTP via static codes for two factor authentication allowed? |
+| `allowed_2fa_method_bypass_for_ftp_sftp_dav` | `boolean` | No | Are users allowed to configure their two factor authentication to be bypassed for FTP/SFTP/WebDAV? |
+| `require_2fa` | `boolean` | No | Require two-factor authentication for all users? |
+| `require_2fa_exempt_all_sso_users` | `boolean` | No | If true, SSO users using the default user-level two-factor authentication setting are exempt from the site-wide two-factor authentication requirement. |
+| `require_2fa_user_type` | `string` | No | What type of user is required to use two-factor authentication (when require_2fa is set to `true` for this site)? |
+| `color2_top` | `string` | No | Top bar background color |
+| `color2_left` | `string` | No | Page link and button color |
+| `color2_link` | `string` | No | Top bar link color |
+| `color2_text` | `string` | No | Page link and button color |
+| `color2_top_text` | `string` | No | Top bar text color |
+| `site_header` | `string` | No | Custom site header text for authenticated pages |
+| `site_footer` | `string` | No | Custom site footer text for authenticated pages |
+| `site_public_header` | `string` | No | Custom site header text for public pages |
+| `site_public_footer` | `string` | No | Custom site footer text for public pages |
+| `login_help_text` | `string` | No | Login help text |
+| `use_dedicated_ips_for_smtp` | `boolean` | No | If using custom SMTP, should we use dedicated IPs to deliver emails? |
+| `email_footer_custom_text` | `string` | No | Custom footer text for system-generated emails (as Markdown). Supports standard strftime date/time patterns like %Y (4-digit year), %m (month), %d (day). |
+| `smtp_address` | `string` | No | SMTP server hostname or IP |
+| `smtp_authentication` | `string` | No | SMTP server authentication type |
+| `smtp_from` | `string` | No | From address to use when mailing through custom SMTP |
+| `smtp_username` | `string` | No | SMTP server username |
+| `smtp_port` | `number` | No | SMTP server port |
+| `smtp_ssl` | `string` | No | Custom SMTP encryption mode: if_available (default) uses STARTTLS when offered and otherwise sends credentials and messages unencrypted. A certificate-verified STARTTLS connection automatically changes if_available to require unless smtp_ssl is managed by a parent policy. require requires STARTTLS before authentication; require_implicit uses TLS from connection start; never disables TLS. TLS verifies the server certificate against smtp_address. Encryption is never automatically downgraded. |
+| `uploads_via_email_authentication` | `boolean` | No | Require email authentication, virus, and spam checks for incoming emails to Inboxes and Incoming Email Automations in every Workspace on this site? |
+| `bundle_watermark_value` | `object` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `icon16_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `icon16_delete` | `boolean` | No | If true, will delete the file stored in icon16 |
+| `icon32_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `icon32_delete` | `boolean` | No | If true, will delete the file stored in icon32 |
+| `icon48_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `icon48_delete` | `boolean` | No | If true, will delete the file stored in icon48 |
+| `icon128_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `icon128_delete` | `boolean` | No | If true, will delete the file stored in icon128 |
+| `logo_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `logo_delete` | `boolean` | No | If true, will delete the file stored in logo |
+| `bundle_watermark_attachment_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `bundle_watermark_attachment_delete` | `boolean` | No | If true, will delete the file stored in bundle_watermark_attachment |
+| `login_page_background_image_file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `login_page_background_image_delete` | `boolean` | No | If true, will delete the file stored in login_page_background_image |
+| `disable_2fa_with_delay` | `boolean` | No | If set to true, we will begin the process of disabling 2FA on this site. |
+| `redirect_old_subdomain` | `boolean` | No | If true, and if changing the site subdomain, then create a redirect from the previous Files.com subdomain to the new Files.com subdomain. |
+| `smtp_password` | `string` | No | Password for SMTP server. |
+
+<AccordionGroup>
+<Accordion title="left_navigation_visibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ai_feature_availability full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_value full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="icon16_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="icon32_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="icon48_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="icon128_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="logo_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_attachment_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="login_page_background_image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Site Id |
+| `name` | `string \| null` | No | Site name |
+| `additional_text_file_types` | `string[] \| null` | No | Additional extensions that are considered text files |
+| `ai_feature_availability` | `object \| null` | No | Availability settings for AI features. Each feature requires the site_admins, workspace_admins, folder_admins, and all_users keys. Optional selected_group_members defaults to false; when true, members of at least one group in group_ids get access regardless of the other options. All availability options are additive: any enabled option matching the user grants access. Optional group_ids is an array of integer IDs of active groups on this site, from any workspace. Omitted or empty group_ids grants no access through selected_group_members and does not affect other options. Disabling all AI features overrides these settings. |
+| `allowed_2fa_method_sms` | `boolean \| null` | No | Is SMS two factor authentication allowed? |
+| `allowed_2fa_method_totp` | `boolean \| null` | No | Is TOTP two factor authentication allowed? |
+| `allowed_2fa_method_webauthn` | `boolean \| null` | No | Is WebAuthn two factor authentication allowed? |
+| `allowed_2fa_method_yubi` | `boolean \| null` | No | Is yubikey two factor authentication allowed? |
+| `allowed_2fa_method_email` | `boolean \| null` | No | Is OTP via email two factor authentication allowed? |
+| `allowed_2fa_method_static` | `boolean \| null` | No | Is OTP via static codes for two factor authentication allowed? |
+| `allowed_2fa_method_bypass_for_ftp_sftp_dav` | `boolean \| null` | No | Are users allowed to configure their two factor authentication to be bypassed for FTP/SFTP/WebDAV? |
+| `admin_user_id` | `number \| null` | No | User ID for the main site administrator |
+| `admins_bypass_locked_subfolders` | `boolean \| null` | No | Allow admins to bypass the locked subfolders setting. |
+| `allow_bundle_names` | `boolean \| null` | No | Are manual Bundle names allowed? |
+| `allow_user_level_2fa_override` | `boolean \| null` | No | Allow the site-wide two-factor authentication requirement to be overriden on a per-user-basis? |
+| `allow_user_level_allowed_ip_override` | `boolean \| null` | No | Allow the site-wide allowed IP restriction to be overriden on a per-user-basis? |
+| `allow_user_level_ftp_tls_session_reuse_override` | `boolean \| null` | No | Allow per-user overrides of the FTP TLS session reuse requirement? |
+| `allow_user_level_ssl_override` | `boolean \| null` | No | Allow the site-wide FTP SSL requirement to be overriden on a per-user-basis? |
+| `allowed_countries` | `string \| null` | No | Comma separated list of allowed Country codes |
+| `allowed_ips` | `string \| null` | No | List of allowed IP addresses |
+| `enforce_parent_site_user_ip_restrictions` | `boolean \| null` | No | Require Parent Site users entering this Child Site to match its allowed IP addresses in addition to their existing IP restrictions. Applies to all Workspaces. Defaults to false. |
+| `always_mkdir_parents` | `boolean \| null` | No | Create parent directories if they do not exist during uploads? This is primarily used to work around broken upload clients that assume servers will perform this step. |
+| `as2_message_retention_days` | `number \| null` | No | Number of days to retain AS2 messages (incoming and outgoing). |
+| `ask_about_overwrites` | `boolean \| null` | No | If false, rename conflicting files instead of asking for overwrite confirmation. Only applies to web interface. |
+| `bundle_activity_notifications` | `string \| null` | No | Do Bundle owners receive activity notifications? |
+| `bundle_expiration` | `number \| null` | No | Site-wide Bundle expiration in days |
+| `bundle_max_uses` | `number \| null` | No | Maximum visitors per Share Link on this Site. Applies immediately to existing Share Links and across all Workspaces. Null disables the Site-wide cap. |
+| `bundle_not_found_message` | `string \| null` | No | Custom error message to show when bundle is not found. |
+| `bundle_password_required` | `boolean \| null` | No | Do Bundles require password protection? |
+| `bundles_default_owned_by_primary_group` | `boolean \| null` | No | If true, new Share Links created by a user with a primary group will default to that group as owner. |
+| `bundle_recipient_blacklist_domains` | `string[] \| null` | No | List of email domains to disallow when entering a Bundle/Inbox recipients |
+| `bundle_recipient_blacklist_free_email_domains` | `boolean \| null` | No | Disallow free email domains for Bundle/Inbox recipients? |
+| `bundle_registration_notifications` | `string \| null` | No | Do Bundle owners receive registration notification? |
+| `bundle_require_registration` | `boolean \| null` | No | Do Bundles require registration? |
+| `bundle_require_share_recipient` | `boolean \| null` | No | Do Bundles require recipients for sharing? |
+| `bundle_send_one_time_password_to_recipient_at_registration` | `boolean \| null` | No | If true, new Share Links must send a one-time password to the recipient when they register. Requires bundle_require_share_recipient and cannot be enabled with bundle_password_required. |
+| `bundle_require_note` | `boolean \| null` | No | Do Bundles require internal notes? |
+| `bundle_send_shared_receipts` | `boolean \| null` | No | Do Bundle creators receive receipts of invitations? |
+| `bundle_upload_receipt_notifications` | `string \| null` | No | Do Bundle uploaders receive upload confirmation notifications? |
+| `bundle_watermark_attachment` | `object \| null` | No | Preview watermark image applied to all bundle items. |
+| `bundle_watermark_value` | `object \| null` | No | Preview watermark settings applied to all bundle items. Uses the same keys as Behavior.value |
+| `calculate_file_checksums_crc32` | `boolean \| null` | No | Calculate CRC32 checksums for files? |
+| `calculate_file_checksums_md5` | `boolean \| null` | No | Calculate MD5 checksums for files? |
+| `calculate_file_checksums_sha1` | `boolean \| null` | No | Calculate SHA1 checksums for files? |
+| `calculate_file_checksums_sha256` | `boolean \| null` | No | Calculate SHA256 checksums for files? |
+| `child_site_folder_admins_can_see_parent_site_directory` | `boolean \| null` | No | If true, administrators on this site's Child Sites, including Folder Admins, can list this site's Default Workspace users and groups and grant them folder permissions and notifications on Child Site paths. |
+| `workspace_folder_admins_can_see_default_workspace_directory` | `boolean \| null` | No | If true, Workspace Administrators and Folder Admins in a Custom Workspace can list the Default Workspace users and groups that have permissions in that Workspace and choose them as Email Notification recipients. |
+| `uploads_via_email_authentication` | `boolean \| null` | No | Require email authentication, virus, and spam checks for incoming emails to Inboxes and Incoming Email Automations in every Workspace on this site? |
+| `color2_left` | `string \| null` | No | Page link and button color |
+| `color2_link` | `string \| null` | No | Top bar link color |
+| `color2_text` | `string \| null` | No | Page link and button color |
+| `color2_top` | `string \| null` | No | Top bar background color |
+| `color2_top_text` | `string \| null` | No | Top bar text color |
+| `contact_name` | `string \| null` | No | Site main contact name |
+| `created_at` | `string \| null` | No | Time this site was created |
+| `currency` | `string \| null` | No | Preferred currency |
+| `custom_namespace` | `boolean \| null` | No | Is this site using a custom namespace for users? |
+| `dav_enabled` | `boolean \| null` | No | Is WebDAV enabled? |
+| `dav_user_root_enabled` | `boolean \| null` | No | Use user FTP roots also for WebDAV? |
+| `days_to_retain_backups` | `number \| null` | No | Number of days to keep deleted files |
+| `document_edits_in_bundle_allowed` | `boolean \| null` | No | If true, allow public viewers of Bundles with full permissions to use document editing integrations. |
+| `default_time_zone` | `string \| null` | No | Site default time zone |
+| `desktop_app` | `boolean \| null` | No | Is the desktop app enabled? |
+| `desktop_app_session_ip_pinning` | `boolean \| null` | No | Is desktop app session IP pinning enabled? |
+| `desktop_app_session_lifetime` | `number \| null` | No | Desktop app session lifetime (in hours) |
+| `legacy_checksums_mode` | `boolean \| null` | No | Use legacy checksums mode? |
+| `legacy_pairing_enabled` | `boolean \| null` | No | Allow legacy app pairing in all workspaces? Disabled for new sites; existing sites remain enabled until changed. Disabling blocks new pairing exchanges without revoking existing app credentials or affecting OAuth sign-in. Site administrators can re-enable it. |
+| `last_pairing_at` | `string \| null` | No | Time of the last completed legacy app pairing across all workspaces. Failed or incomplete attempts do not count. Read-only; empty until a pairing completes after tracking begins. |
+| `migrate_remote_server_sync_to_sync` | `boolean \| null` | No | If true, we will migrate all remote server syncs to the new Sync model. |
+| `mcp_dcr_enabled` | `boolean \| null` | No | Is OAuth DCR (dynamic client registration) for MCP enabled? |
+| `mobile_app` | `boolean \| null` | No | Is the mobile app enabled? |
+| `mobile_app_session_ip_pinning` | `boolean \| null` | No | Is mobile app session IP pinning enabled? |
+| `mobile_app_session_lifetime` | `number \| null` | No | Mobile app session lifetime (in hours) |
+| `disallowed_countries` | `string \| null` | No | Comma separated list of disallowed Country codes |
+| `disable_all_ai_features` | `boolean \| null` | No | If true, all AI features are disabled for this site. |
+| `disable_files_certificate_generation` | `boolean \| null` | No | If set, Files.com will not set the CAA records required to generate future SSL certificates for this domain. |
+| `disable_notifications` | `boolean \| null` | No | Are notifications disabled? |
+| `file_activity_events_enabled` | `boolean \| null` | No | If true, file operations produce file_action.activity.v1 EventChannel events in all workspaces. Defaults to false; subscription filters and workspace access still control delivery. |
+| `disable_password_reset` | `boolean \| null` | No | Is password reset disabled? |
+| `domain` | `string \| null` | No | Custom domain |
+| `dangerously_use_custom_domain_for_transfer_urls` | `boolean \| null` | No | Allow eligible Remote Server Mount and Files.com Agent transfer URLs to use the Site's custom domain. Enabling can serve file content from the same hostname as the signed-in web app. Disabled by default. |
+| `domain_hsts_header` | `boolean \| null` | No | Send HSTS (HTTP Strict Transport Security) header when visitors access the site via a custom domain? |
+| `domain_letsencrypt_chain` | `string \| null` | No | Letsencrypt chain to use when registering SSL Certificate for domain. No longer used as of 2026. |
+| `email` | `string \| null` | No | Main email for this site |
+| `fedramp` | `boolean \| null` | No | Are FedRAMP security restrictions enabled for this site? |
+| `files_com_remote_server_enabled` | `boolean \| null` | No | Allow other Files.com sites to use this site's API keys for native Files.com Remote Server connections? Defaults to true and applies to all keys and workspaces on this site. When false, new pairings and access through existing connections are rejected without revoking keys or deleting connections. Re-enabling permits access again with usable keys. Does not disable this site's connections to other sites, ordinary API access, or Connected Sites. |
+| `ftp_enabled` | `boolean \| null` | No | Is FTP enabled? |
+| `reply_to_email` | `string \| null` | No | Reply-to email for this site |
+| `non_sso_groups_allowed` | `boolean \| null` | No | If true, groups can be manually created / modified / deleted by Site Admins. Otherwise, groups can only be managed via your SSO provider. |
+| `non_sso_users_allowed` | `boolean \| null` | No | If true, users can be manually created / modified / deleted by Site Admins. Otherwise, users can only be managed via your SSO provider. |
+| `folder_permissions_groups_only` | `boolean \| null` | No | If true, permissions for this site must be bound to a group (not a user). |
+| `group_admins_can_add_users` | `boolean \| null` | No | Allow group admins to create users in their groups |
+| `group_admins_can_manage_group_memberships` | `boolean \| null` | No | Allow group admins to add or remove existing users in their groups |
+| `group_admins_can_delete_users` | `boolean \| null` | No | Allow group admins to delete users in their groups |
+| `group_admins_can_enable_disable_users` | `boolean \| null` | No | Allow group admins to enable or disable users in their groups |
+| `group_admins_can_modify_users` | `boolean \| null` | No | Allow group admins to modify users in their groups |
+| `group_admins_can_bypass_user_lifecycle_rules` | `boolean \| null` | No | Allow group admins to exempt users in their groups from lifecycle rules |
+| `group_admins_can_reset_passwords` | `boolean \| null` | No | Allow group admins to reset passwords for users in their groups |
+| `group_admins_can_set_user_password` | `boolean \| null` | No | Allow group admins to set password authentication method |
+| `hipaa` | `boolean \| null` | No | Is there a signed HIPAA BAA between Files.com and this site? |
+| `icon128` | `object \| null` | No | Branded icon 128x128 |
+| `icon16` | `object \| null` | No | Branded icon 16x16 |
+| `icon32` | `object \| null` | No | Branded icon 32x32 |
+| `icon48` | `object \| null` | No | Branded icon 48x48 |
+| `immutable_files_set_at` | `string \| null` | No | Can files be modified? |
+| `integration_centric_remote_server_admin_access` | `string \| null` | No | Administrator access to user-owned Remote Servers in every Workspace: always_visible (default), never_visible, user_choice_default_visible, or user_choice_default_personal. Forced modes override owner preferences; choice modes use the preference or their default. |
+| `include_password_in_welcome_email` | `boolean \| null` | No | Include password in emails to new users? |
+| `language` | `string \| null` | No | Site default language |
+| `login_help_text` | `string \| null` | No | Login help text |
+| `logo` | `object \| null` | No | Branded logo |
+| `login_page_background_image` | `object \| null` | No | Branded login page background |
+| `max_prior_passwords` | `number \| null` | No | Number of prior passwords to disallow |
+| `managed_site_settings` | `object \| null` | No | Site settings managed by the parent site. Each key identifies a managed setting, with a null value. Non-secret effective values are returned in their own Site settings fields. |
+| `motd_text` | `string \| null` | No | A message to show users when they connect via FTP or SFTP. |
+| `motd_use_for_ftp` | `boolean \| null` | No | Show message to users connecting via FTP |
+| `motd_use_for_sftp` | `boolean \| null` | No | Show message to users connecting via SFTP |
+| `next_billing_amount` | `string \| null` | No | Next billing amount |
+| `next_billing_date` | `string \| null` | No | Next billing date |
+| `office_integration_available` | `boolean \| null` | No | If true, allows users to use a document editing integration. |
+| `office_integration_type` | `string \| null` | No | Which document editing integration to support. Files.com Editor or Microsoft Office for the Web. |
+| `oncehub_link` | `string \| null` | No | Link to scheduling a meeting with our Sales team |
+| `opt_out_global` | `boolean \| null` | No | Use servers in the USA only? |
+| `overdue` | `boolean \| null` | No | Is this site's billing overdue? |
+| `password_min_length` | `number \| null` | No | Shortest password length for users |
+| `password_require_letter` | `boolean \| null` | No | Require a letter in passwords? |
+| `password_require_mixed` | `boolean \| null` | No | Require lower and upper case letters in passwords? |
+| `password_require_number` | `boolean \| null` | No | Require a number in passwords? |
+| `password_require_special` | `boolean \| null` | No | Require special characters in password? |
+| `password_require_unbreached` | `boolean \| null` | No | Require passwords that have not been previously breached? (see https://haveibeenpwned.com/) |
+| `password_requirements_apply_to_bundles` | `boolean \| null` | No | Require bundles' passwords, and passwords for other items (inboxes, public shares, etc.) to conform to the same requirements as users' passwords? |
+| `password_validity_days` | `number \| null` | No | Number of days password is valid |
+| `phone` | `string \| null` | No | Site phone number |
+| `pin_all_remote_servers_to_site_region` | `boolean \| null` | No | If true, we will ensure that all internal communications with any remote server are made through the primary region of the site. This setting overrides individual remote server settings. |
+| `prevent_root_permissions_for_non_site_admins` | `boolean \| null` | No | If true, we will prevent non-administrators from receiving any permissions directly on the root folder. This is commonly used to prevent the accidental application of permissions. |
+| `protocol_access_groups_only` | `boolean \| null` | No | If true, protocol access permissions on users will be ignored, and only protocol access permissions set on Groups will be honored. Make sure that your current user is a member of a group with API permission when changing this value to avoid locking yourself out of your site. |
+| `require_2fa` | `boolean \| null` | No | Require two-factor authentication for all users? |
+| `restrict_root_folder_behaviors_to_site_admins` | `boolean \| null` | No | If true, only site admins may create, modify, or delete any behavior at the site root, or a skip that would disable one. |
+| `root_folder_behaviors_apply_to_workspaces` | `boolean \| null` | No | If true, supported protective behaviors at the site root also apply within named workspaces. Requires restrict_root_folder_behaviors_to_site_admins to be enabled. |
+| `require_2fa_exempt_all_sso_users` | `boolean \| null` | No | If true, SSO users using the default user-level two-factor authentication setting are exempt from the site-wide two-factor authentication requirement. |
+| `require_2fa_stop_time` | `string \| null` | No | If set, requirement for two-factor authentication has been scheduled to end on this date-time. |
+| `revoke_bundle_access_on_disable_or_delete` | `boolean \| null` | No | Auto-removes bundles for disabled/deleted users and enforces bundle expiry within user access period. |
+| `require_2fa_user_type` | `string \| null` | No | What type of user is required to use two-factor authentication (when require_2fa is set to `true` for this site)? |
+| `require_logout_from_bundles_and_inboxes` | `boolean \| null` | No | If true, we will hide the 'Remember Me' box on Inbox and Bundle registration pages, requiring that the user logout and log back in every time they visit the page. |
+| `session` | `object \| null` | No | Current session |
+| `s3_compatible_endpoint_enabled` | `boolean \| null` | No | Is the S3-compatible endpoint enabled for all users and workspaces on this site? Defaults to true. When false, user and group S3 permissions do not allow access. |
+| `sftp_enabled` | `boolean \| null` | No | Is SFTP enabled? |
+| `sftp_finalize_partial_uploads` | `boolean \| null` | No | Finalize partial SFTP uploads from interrupted connections? Default: true. |
+| `sftp_host_key_type` | `string \| null` | No | Sftp Host Key Type |
+| `active_sftp_host_key_id` | `number \| null` | No | Id of the currently selected custom SFTP Host Key |
+| `active_sftp_host_key_ids` | `number[] \| null` | No | Ids of the selected custom SFTP Host Keys |
+| `sftp_insecure_ciphers` | `boolean \| null` | No | If true, we will allow weak and known insecure ciphers to be used for SFTP connections. Enabling this setting severely weakens the security of your site and it is not recommend, except as a last resort for compatibility. |
+| `sftp_insecure_diffie_hellman` | `boolean \| null` | No | If true, we will allow weak Diffie Hellman parameters to be used within ciphers for SFTP that are otherwise on our secure list. This has the effect of making the cipher weaker than our normal threshold for security, but is required to support certain legacy or broken SSH and MFT clients. Enabling this weakens security, but not nearly as much as enabling the full `sftp_insecure_ciphers` option. |
+| `sftp_user_root_enabled` | `boolean \| null` | No | Use user FTP roots also for SFTP? |
+| `sharing_enabled` | `boolean \| null` | No | Allow bundle creation |
+| `show_user_notifications_log_in_link` | `boolean \| null` | No | Show log in link in user notifications? |
+| `show_request_access_link` | `boolean \| null` | No | Show request access link for users without access? Currently unused. |
+| `site_footer` | `string \| null` | No | Custom site footer text for authenticated pages |
+| `site_header` | `string \| null` | No | Custom site header text for authenticated pages |
+| `site_public_footer` | `string \| null` | No | Custom site footer text for public pages |
+| `site_public_header` | `string \| null` | No | Custom site header text for public pages |
+| `smtp_address` | `string \| null` | No | SMTP server hostname or IP |
+| `smtp_authentication` | `string \| null` | No | SMTP server authentication type |
+| `smtp_from` | `string \| null` | No | From address to use when mailing through custom SMTP |
+| `smtp_port` | `number \| null` | No | SMTP server port |
+| `smtp_ssl` | `string \| null` | No | Custom SMTP encryption mode: if_available (default) uses STARTTLS when offered and otherwise sends credentials and messages unencrypted. A certificate-verified STARTTLS connection automatically changes if_available to require unless smtp_ssl is managed by a parent policy. require requires STARTTLS before authentication; require_implicit uses TLS from connection start; never disables TLS. TLS verifies the server certificate against smtp_address. Encryption is never automatically downgraded. |
+| `smtp_username` | `string \| null` | No | SMTP server username |
+| `session_expiry_minutes` | `number \| null` | No | Session expiry in minutes |
+| `snapshot_sharing_enabled` | `boolean \| null` | No | Allow snapshot share links creation |
+| `ftp_tls_session_reuse_required` | `boolean \| null` | No | Require TLS-protected FTP data connections to reuse the control connection TLS session? Applies to all workspaces. |
+| `ssl_required` | `boolean \| null` | No | Is SSL required? Disabling this is insecure. |
+| `subdomain` | `string \| null` | No | Site subdomain |
+| `switch_to_plan_date` | `string \| null` | No | If switching plans, when does the new plan take effect? |
+| `trial_days_left` | `number \| null` | No | Number of days left in trial |
+| `trial_until` | `string \| null` | No | When does this Site trial expire? |
+| `use_dedicated_ips_for_smtp` | `boolean \| null` | No | If using custom SMTP, should we use dedicated IPs to deliver emails? |
+| `use_provided_modified_at` | `boolean \| null` | No | Allow uploaders to set `provided_modified_at` for uploaded files? |
+| `user` | `object \| null` | No | User of current session |
+| `user_lockout` | `boolean \| null` | No | Will users be locked out after incorrect login attempts? |
+| `user_lockout_lock_period` | `number \| null` | No | How many hours to lock user out for failed password? |
+| `user_lockout_tries` | `number \| null` | No | Number of login tries within `user_lockout_within` hours before users are locked out |
+| `user_lockout_within` | `number \| null` | No | Number of hours for user lockout window |
+| `user_requests_enabled` | `boolean \| null` | No | Enable User Requests feature |
+| `user_requests_notify_admins` | `boolean \| null` | No | Send email to site admins when a user request is received? |
+| `users_can_create_api_keys` | `boolean \| null` | No | Allow users to create their own API keys? |
+| `users_can_create_ssh_keys` | `boolean \| null` | No | Allow users to create their own SSH keys? |
+| `username_display` | `string \| null` | No | How usernames are displayed in the web UI. Can be `username_only`, `full_name_only`, `full_name_username`, `full_name_company`, or `full_name_username_company`. |
+| `welcome_custom_text` | `string \| null` | No | Custom text send in user welcome email |
+| `email_footer_custom_text` | `string \| null` | No | Custom footer text for system-generated emails (as Markdown). Supports standard strftime date/time patterns like %Y (4-digit year), %m (month), %d (day). |
+| `welcome_email_cc` | `string \| null` | No | Copy welcome emails to this address when the email contains neither a create-password link nor a password. |
+| `welcome_email_subject` | `string \| null` | No | Include this email subject in welcome emails if enabled |
+| `welcome_email_enabled` | `boolean \| null` | No | Will the welcome email be sent to new users? |
+| `welcome_screen` | `string \| null` | No | Does the welcome screen appear? |
+| `windows_mode_ftp` | `boolean \| null` | No | Does FTP user Windows emulation mode? |
+
+<AccordionGroup>
+<Accordion title="ai_feature_availability full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_attachment full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle_watermark_value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="icon128 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon16 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon32 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon48 full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logo full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="login_page_background_image full type">
+
+```text
+{
+  name?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_site_settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null,
+  language?: string | null,
+  read_only?: boolean | null,
+  sftp_insecure_ciphers?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  admin_group_ids?: number[] | null,
+  allowed_ips?: string | null,
+  attachments_permission?: boolean | null,
+  api_keys_count?: number | null,
+  authenticate_until?: string | null,
+  authentication_method?: string | null,
+  avatar_url?: string | null,
+  billable?: boolean | null,
+  billing_permission?: boolean | null,
+  bypass_site_allowed_ips?: boolean | null,
+  bypass_user_lifecycle_rules?: boolean | null,
+  created_at?: string | null,
+  dav_permission?: boolean | null,
+  disabled?: boolean | null,
+  disabled_expired_or_inactive?: boolean | null,
+  ai_assistant_personality_id?: number | null,
+  desktop_configuration_profile_id?: number | null,
+  integration_centric_profile_id?: number | null,
+  email?: string | null,
+  filesystem_layout?: string | null,
+  first_login_at?: string | null,
+  ftp_permission?: boolean | null,
+  group_ids?: string | null,
+  header_text?: string | null,
+  language?: string | null,
+  last_login_at?: string | null,
+  last_web_login_at?: string | null,
+  last_ftp_login_at?: string | null,
+  last_sftp_login_at?: string | null,
+  last_dav_login_at?: string | null,
+  last_desktop_login_at?: string | null,
+  last_restapi_login_at?: string | null,
+  last_api_use_at?: string | null,
+  last_active_at?: string | null,
+  last_protocol_cipher?: string | null,
+  lockout_expires?: string | null,
+  name?: string | null,
+  company?: string | null,
+  notes?: string | null,
+  notification_daily_send_time?: number | null,
+  office_integration_enabled?: boolean | null,
+  partner_admin?: boolean | null,
+  partner_id?: number | null,
+  partner_name?: string | null,
+  password_set_at?: string | null,
+  password_validity_days?: number | null,
+  primary_group_id?: number | null,
+  public_keys_count?: number | null,
+  receive_admin_alerts?: boolean | null,
+  notify_on_all_site_warnings?: boolean | null,
+  notify_on_all_sso_failures?: boolean | null,
+  notify_on_all_user_security_events?: boolean | null,
+  notify_on_all_pending_work_failures?: boolean | null,
+  notify_on_all_siem_http_destination_failures?: boolean | null,
+  notify_on_all_sync_failures?: boolean | null,
+  notify_on_all_automation_failures?: boolean | null,
+  notify_on_all_expectation_failures?: boolean | null,
+  require_2fa?: string | null,
+  require_login_by?: string | null,
+  active_2fa?: boolean | null,
+  require_password_change?: boolean | null,
+  password_expired?: boolean | null,
+  responsible_group_id?: number | null,
+  responsible_user_id?: number | null,
+  readonly_site_admin?: boolean | null,
+  restapi_permission?: boolean | null,
+  s3_compatible_endpoint_permission?: boolean | null,
+  self_managed?: boolean | null,
+  sftp_permission?: boolean | null,
+  site_admin?: boolean | null,
+  workspace_admin?: boolean | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  preferred_workspace_id?: number | null,
+  skip_welcome_screen?: boolean | null,
+  ftp_tls_session_reuse_required?: string | null,
+  ssl_required?: string | null,
+  sso_strategy_id?: number | null,
+  externally_managed?: boolean | null,
+  tags?: string | null,
+  time_zone?: string | null,
+  type_of_2fa?: string | null,
+  type_of_2fa_for_display?: string | null,
+  user_root?: string | null,
+  user_home?: string | null,
+  days_remaining_until_password_expire?: number | null,
+  password_expire_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## usage.get
+
+`site.usage.get`
+
+Get the most recent usage snapshot (usage data for billing purposes) for a Site.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.site.usage.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Usage snapshot ID |
+| `start_at` | `string \| null` | No | Usage snapshot start date/time |
+| `end_at` | `string \| null` | No | Usage snapshot end date/time |
+| `high_water_user_count` | `number \| null` | No | Highest user count number in time period |
+| `transformation_credits_usage` | `number \| null` | No | Total Transformation and AI credits used in this usage period. Updated daily. Does not include credits consumed today. |
+| `current_storage` | `number \| null` | No | Current total Storage Usage GB as of end date (not necessarily high water mark, which is used for billing) |
+| `high_water_storage` | `number \| null` | No | Highest Storage Usage GB recorded in time period (used for billing) |
+| `root_storage` | `number \| null` | No | Storage Usage for root folder as of end date (not necessarily high water mark, which is used for billing) |
+| `deleted_files_counted_in_minimum` | `number \| null` | No | Storage Usage for files that are deleted but uploaded within last 30 days as of end date (not necessarily high water mark, which is used for billing) |
+| `deleted_files_storage` | `number \| null` | No | Storage Usage for files that are deleted but retained as backups as of end date (not necessarily high water mark, which is used for billing) |
+| `total_billable_usage` | `number \| null` | No | Storage + Transfer Usage - Total Billable amount |
+| `total_billable_transfer_usage` | `number \| null` | No | Transfer usage for period - Total Billable amount |
+| `bytes_sent` | `number \| null` | No | Transfer Usage for period - Outbound GB from Files Native Storage |
+| `sync_bytes_received` | `number \| null` | No | Transfer Usage for period - Inbound GB to Remote Servers (Sync/Mount) |
+| `sync_bytes_sent` | `number \| null` | No | Transfer Usage for period - Outbound GB from Remote Servers (Sync/Mount) |
+| `usage_by_top_level_dir` | `object[] \| null` | No | Storage Usage - map of root folders to their usage as of end date (not necessarily high water mark, which is used for billing) |
+
+<AccordionGroup>
+<Accordion title="usage_by_top_level_dir full type">
+
+```text
+{
+  dir?: string | null,
+  size?: number | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

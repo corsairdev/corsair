@@ -1,0 +1,434 @@
+---
+title: "ConfigCat API: Organizations"
+sidebarTitle: "Organizations"
+description: "ConfigCat API reference for Organizations: 8 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## auditLogs.list
+
+`organizations.auditLogs.list`
+
+Returns the list of Audit log items for a given Organization and the result can be optionally filtered by Product and/or Config and/or Environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.organizations.auditLogs.list({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `productId` | `string` | No | The identifier of the Product. |
+| `configId` | `string` | No | The identifier of the Config. |
+| `environmentId` | `string` | No | The identifier of the Environment. |
+| `auditLogType` | `productCreated \| productChanged \| productDeleted \| productsReordered \| productPreferencesUpdated \| teamMemberInvited \| teamMemberInvitationRevoked \| teamMemberJoined \| teamMemberPermissionGroupChanged \| teamMemberRemoved \| teamMemberLeft \| teamMemberInvitationChanged \| teamMemberInvitationResent \| teamMemberInvitationRejected \| teamMemberAddedToProduct \| configCreated \| configChanged \| configDeleted \| configsReordered \| environmentCreated \| environmentChanged \| environmentDeleted \| environmentsReordered \| settingCreated \| settingChanged \| settingDeleted \| settingsReordered \| predefinedVariationsChanged \| settingConvertedToPredefinedVariations \| settingConvertedToFreeFormValues \| settingValueChanged \| webHookCreated \| webHookChanged \| webHookDeleted \| permissionGroupCreated \| permissionGroupChanged \| permissionGroupDeleted \| permissionGroupDefault \| apiKeyAdded \| apiKeyRemoved \| integrationAdded \| integrationChanged \| integrationRemoved \| apiKeyConnected \| integrationLinkAdded \| integrationLinkRemoved \| organizationAdded \| organizationChanged \| organizationSubscriptionTypeChanged \| organizationAdminChanged \| organizationAdminLeft \| twoFactorDisabledForMember \| tagAdded \| tagChanged \| tagRemoved \| settingTagAdded \| settingTagRemoved \| publicApiAccessTokenAdded \| publicApiAccessTokenRemoved \| domainAdded \| domainVerified \| domainRemoved \| autoProvisioningConfigurationChanged \| samlIdpConfigurationAdded \| samlIdpConfigurationRemoved \| samlIdpConfigurationUpdated \| autoProvisioningEnabledChanged \| organizationMemberJoined \| organizationMemberProductJoinRequested \| organizationMemberProductJoinRequestRejected \| organizationMemberProductJoinRequestApproved \| organizationMemberRemoved \| codeReferencesUploaded \| codeReferenceDeleted \| codeReferenceStaleBranchDeleted \| segmentCreated \| segmentChanged \| segmentDeleted \| webhookSigningKeyDeleted \| webhookSigningKeyCreated \| userProvisioningConfigurationChanged \| syncGroupProvisioningRuleChanged \| syncGroupsReordered \| syncUserProvisioningEnabled \| syncUserProvisioningDisabled \| userEmailChanged \| userFullNameChanged \| userDisabled \| awsConnected \| awsDisconnected \| userEnabled \| syncUserDeleted \| syncGroupDeleted \| proxyConfigurationCreated \| proxyConfigurationChanged \| proxyConfigurationDeleted \| proxyConfigurationSecretRegenerated \| proxyNotificationSettingsUpdated \| proxyNotificationSettingsDeleted \| proxyNotificationSigningKeyAdded \| proxyNotificationSigningKeyDeleted \| changeRequestCreated \| changeRequestUpdated \| changeRequestSettingValuesUpdated \| changeRequestSettingValueRebased \| changeRequestApproved \| changeRequestApprovalDismissed \| changeRequestApplied \| changeRequestAppliedOnSchedule \| changeRequestClosed \| changeRequestNeedsAttention \| changeRequestCommentAdded \| changeRequestCommentEdited \| changeRequestCommentDeleted \| changeRequestSettingDeleted \| changeRequestNeedsAttentionFixed \| changeRequestOwnershipClaimed \| null` | No | Filter Audit logs by Audit log type. |
+| `fromUtcDateTime` | `string` | No | Filter Audit logs by starting UTC date. |
+| `toUtcDateTime` | `string` | No | Filter Audit logs by ending UTC date. |
+| `pageNumber` | `number` | No | Page number (min: 1, max: 1000000). |
+| `pageSize` | `number` | No | Page size (min: 1, max: 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  pageSize?: number | null,
+  totalCount?: number | null,
+  hasPrevious?: boolean | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  auditLogId?: number | null,
+  auditLogDateTime?: string | null,
+  auditLogTypeEnum?: string | null,
+  truncated?: boolean | null,
+  modelVersion?: number | null,
+  auditLogType?: string | null,
+  userEmail?: string | null | null,
+  userName?: string | null,
+  where?: string | null,
+  why?: string | null | null,
+  actionTarget?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLimitations
+
+`organizations.getLimitations`
+
+Returns the limitations of an Organization identified by the `organizationId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.organizations.getLimitations({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxPercentageOptionCount` | `number \| null` | No | Maximum number of percentage options a Feature Flag or Setting can have within a targeting rule. |
+| `maxTargetingRuleCount` | `number \| null` | No | Maximum number of targeting rules a Feature Flag or Setting can have. |
+| `maxComparisonValueLength` | `number \| null` | No | Maximum length of a text comparison value. |
+| `maxComparisonValueListLength` | `number \| null` | No | Maximum item count of a list comparison value. |
+| `maxComparisonValueListItemLength` | `number \| null` | No | Maximum length of a list comparison value's item. |
+| `maxStringFlagValueLength` | `number \| null` | No | Maximum length of a text Setting's value. |
+| `maxConditionPerTargetingRuleCount` | `number \| null` | No | Maximum number of `AND` conditions a Feature Flag or Setting can have within a targeting rule. |
+| `maxPredefinedVariations` | `number \| null` | No | The maximum number of predefined variations allowed for a Feature Flag or Setting. |
+
+
+
+---
+
+## getUsage
+
+`organizations.getUsage`
+
+Returns an organization's usage and quotas: monthly totals, quota limits and over-limit flags, and detailed request statistics (filter them by product with productId). Each detailed statistic names the SDK key its requests came in with, and an SDK key is a secret: anyone holding one can read that config's flag values. The free test organization had no SDK traffic, so whether ConfigCat masks the key there was not seen live.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.organizations.getUsage({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `productId` | `string` | No | The identifier of the Product to filter statistics for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasConnectedApplication` | `boolean \| null` | No | Indicates whether the Organization has a connected application. |
+| `millionRequestLimitPerMonth` | `number \| null` | No | The monthly request quota limit in millions. |
+| `networkTrafficGigaByteLimitPerMonth` | `number \| null` | No | The monthly network traffic quota limit in gigabytes. |
+| `organizationStatistics` | `object[] \| null` | No | The aggregated monthly statistics for the Organization. |
+| `productStatistics` | `object[] \| null` | No | The aggregated monthly statistics for Products within the scope. |
+| `detailedStatistics` | `object[] \| null` | No | The detailed per-day, per-Config, per-Environment usage statistics. |
+
+<AccordionGroup>
+<Accordion title="organizationStatistics full type">
+
+```text
+{
+  date?: string | null,
+  millionRequestCount?: number | null,
+  responseMegaBytes?: number | null,
+  overLimit?: boolean | null,
+  overNetworkTrafficLimit?: boolean | null,
+  millionRequestLimitPerMonth?: number | null,
+  networkTrafficGigaByteLimitPerMonth?: number | null,
+  publicApiCallCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="productStatistics full type">
+
+```text
+{
+  productId?: string | null,
+  date?: string | null,
+  millionRequestCount?: number | null,
+  responseMegaBytes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="detailedStatistics full type">
+
+```text
+{
+  date?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  configId?: string | null,
+  configName?: string | null,
+  environmentId?: string | null | null,
+  environmentName?: string | null,
+  sdk?: string | null,
+  sdkKey?: string | null,
+  requestCount?: number | null,
+  responseKiloBytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.list
+
+`organizations.invitations.list`
+
+Returns the list of pending invitations within the given Organization identified by the `organizationId` parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.organizations.invitations.list({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invitationId?: string | null,
+  email?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  permissionGroupId?: number | null,
+  createdAt?: string | null,
+  expired?: boolean | null,
+  expires?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+Returns the list of the Organizations that belongs to the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organizationId?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.delete
+
+`organizations.members.delete`
+
+Removes a Member identified by the `userId` from the given Organization identified by the `organizationId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.organizations.members.delete({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8', userId: 'a3f9c2d1e8b74f60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `userId` | `string` | Yes | The identifier of the Member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`organizations.members.list`
+
+Returns the list of Members that belongs to the given Organization, identified by the `organizationId` parameter. The results may vary based on the access level of the user who calls the endpoint: When it's called with Organization Admin privileges, the result will contain each member in the Organization.; When it's called without Organization Admin privileges, the result will contain each Organization Admin along with members of those products where the caller has `Team members and permission groups` (`canManageMembers`) permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.organizations.members.list({ organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admins` | `object[] \| null` | No | List of Organization Admins. |
+| `billingManagers` | `object[] \| null` | No | List of Billing Managers. |
+| `members` | `object[] \| null` | No | List of Organization Members. |
+
+<AccordionGroup>
+<Accordion title="admins full type">
+
+```text
+{
+  userId?: string | null,
+  fullName?: string | null,
+  email?: string | null,
+  twoFactorEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingManagers full type">
+
+```text
+{
+  userId?: string | null,
+  fullName?: string | null,
+  email?: string | null,
+  twoFactorEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  userId?: string | null,
+  fullName?: string | null,
+  email?: string | null,
+  twoFactorEnabled?: boolean | null,
+  permissions?: {
+    product?: {
+      productId?: string | null,
+      name?: string | null
+    } | null,
+    permissionGroup?: {
+      permissionGroupId?: number | null,
+      name?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.updatePermissions
+
+`organizations.members.updatePermissions`
+
+Updates the permissions of a Member identified by the `userId`. This endpoint can also be used to move a Member between Permission Groups within a Product. Only a single Permission Group can be set per Product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.organizations.members.updatePermissions({
+	organizationId: '4f5a6b7c-8d9e-4fa0-b1c2-d3e4f5a6b7c8',
+	userId: 'a3f9c2d1e8b74f60',
+	permissionGroupIds: [30218],
+	isAdmin: false,
+	isBillingManager: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | The identifier of the Organization. |
+| `userId` | `string` | Yes | The identifier of the Member. |
+| `permissionGroupIds` | `number[] \| null` | No | List of Permission Group identifiers to where the Member should be added. |
+| `isAdmin` | `boolean \| null` | No | Indicates that the member must be Organization Admin. |
+| `isBillingManager` | `boolean \| null` | No | Indicates that the member must be Billing Manager. |
+| `removeFromPermissionGroupsWhereIdNotSet` | `boolean` | No | When `true`, the member will be removed from those Permission Groups that are not listed in the `permissionGroupIds` field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+

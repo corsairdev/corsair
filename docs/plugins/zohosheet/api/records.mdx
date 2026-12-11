@@ -1,0 +1,215 @@
+---
+title: "Zoho Sheet API: Records"
+sidebarTitle: "Records"
+description: "Zoho Sheet API reference for Records: 4 `zohosheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Sheet API reference](/plugins/zohosheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`records.createMany`
+
+Add records to a worksheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.records.createMany({ resource_id: 'aaaaabbbbbccccdddddeeeee', worksheet_name: 'April Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | Resource ID of the Zoho Sheet document |
+| `worksheet_name` | `string` | No | Name of the worksheet. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+| `header_row` | `number \| string` | No | Optional parameter. Default value is 1. This can be mentioned if the table header is not in the first row of the worksheet. |
+| `json_data` | `object[]` | No | Array of data records to add. Each object represents one row, with keys matching worksheet column headers. |
+
+<AccordionGroup>
+<Accordion title="json_data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `sheet_name` | `string \| null` | No | — |
+| `start_row` | `number \| null` | No | — |
+| `start_column` | `number \| null` | No | — |
+| `end_row` | `number \| null` | No | — |
+| `end_column` | `number \| null` | No | — |
+
+
+
+---
+
+## insertOneOrMoreColumnHeadersWorksheet
+
+`records.insertOneOrMoreColumnHeadersWorksheet`
+
+Insert one or more column with headers to a worksheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.records.insertOneOrMoreColumnHeadersWorksheet({ resource_id: 'aaaaabbbbbccccdddddeeeee', insert_column_after: 'Zylker Orders', worksheet_name: 'April Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `worksheet_name` | `string` | No | Name of the worksheet. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+| `header_row` | `number \| string` | No | Optional parameter. Default value is 1. This can be mentioned if the table header is not in the first row of the worksheet. |
+| `insert_column_after` | `string` | Yes | Column name after which new column to be inserted. By default new columns will be appended at the end of the table. |
+| `column_names` | `string[]` | No | Array of header values of the newly added columns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`records.list`
+
+Fetch records of a worksheet based on some criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.records.list({ resource_id: 'aaaaabbbbbccccdddddeeeee', worksheet_name: 'April Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | Resource ID of the Zoho Sheet document |
+| `worksheet_name` | `string` | No | Name of the worksheet whose records needs to be fetched. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+| `header_row` | `number \| string` | No | Optional parameter. By default, first row of the worksheet is considered as header row. This can be used if tabular data starts from any row other than the first row. |
+| `criteria_json` | `object[]` | No | Optional parameter. Can be used to filter records. |
+| `criteria_pattern` | `string` | No | Required when more than 1 criteria is available under criteria_json |
+| `column_names` | `string` | No | Optional parameter. Can be used to read particular column's data. By default all the column data will be available in response. Multiple column names must be separated by comma. |
+| `render_option` | `string` | No | Optional parameter. It defines how the value should be rendered. Possible options are formatted, unformatted, and formula. |
+| `records_start_index` | `number \| string` | No | Optional parameter. This parameter can be used to get a few resources if there are too many. |
+| `count` | `number \| string` | No | Optional parameter. It denotes the number of records. |
+| `is_case_sensitive` | `boolean` | No | Optional parameter. By default it is true. Can be set as false for case insensitive search. |
+
+<AccordionGroup>
+<Accordion title="criteria_json full type">
+
+```text
+{
+  key?: string,
+  operator?: EQUALS | NOT_EQUALS | CONTAINS | NOT_CONTAINS | IS_EMPTY | IS_NOT_EMPTY | GREATER_THAN | LESS_THAN | IN | NOT_IN,
+  matcher?: string,
+  type?: String | Date | Number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `any[] \| null` | No | — |
+| `records_count` | `number \| null` | No | — |
+| `records_start_index` | `number \| null` | No | — |
+| `records_end_index` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Update records in a worksheet based on some criteria or based on row index.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.records.updateMany({ resource_id: 'aaaaabbbbbccccdddddeeeee', worksheet_name: 'April Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | Resource ID of the Zoho Sheet document |
+| `worksheet_name` | `string` | No | Name of the worksheet. Either worksheet_name or worksheet_id is required. |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name. Either worksheet_name or worksheet_id is required. |
+| `header_row` | `number \| string` | No | Optional parameter. Default value is 1. This can be mentioned if the table header is not in the first row of the worksheet. |
+| `criteria_pattern` | `string` | No | Required when more than 1 criteria is available under criteria_json |
+| `row_index` | `number \| string` | No | Optional parameter. Either criteria or row index is required for processing. |
+| `first_match_only` | `number \| string` | No | Optional parameter. By default it is true. Can be set as false for case insensitive search. |
+| `is_case_sensitive` | `number \| string` | No | Optional parameter. By default it is true. Can be set as false for case insensitive search. |
+| `criteria_json` | `object[]` | No | Optional array of filter criteria to select which records to update. |
+| `data` | `object` | No | Key-value pairs representing the column data to update. Keys must match worksheet column headers. |
+
+<AccordionGroup>
+<Accordion title="criteria_json full type">
+
+```text
+{
+  key: string,
+  operator: EQUALS | NOT_EQUALS | CONTAINS | NOT_CONTAINS | GREATER_THAN | LESS_THAN | IS_EMPTY | IS_NOT_EMPTY | IN | NOT_IN,
+  matcher: string | number,
+  type?: String | Number | Date
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `no_of_affected_rows` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

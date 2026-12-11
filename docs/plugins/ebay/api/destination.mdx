@@ -1,0 +1,226 @@
+---
+title: "eBay API: Destination"
+sidebarTitle: "Destination"
+description: "eBay API reference for Destination: 5 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`destination.create`
+
+destination.create. eBay POST /commerce/notification/v1/destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.destination.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryConfig` | `object` | No | A type that contains information about the delivery configuration. |
+| `name` | `string` | No | The seller-specified name for the destination endpoint. |
+| `status` | `string` | No | This field sets the status for the destination endpoint as &lt;code&gt;ENABLED&lt;/code&gt; or &lt;code&gt;DISABLED&lt;/code&gt;.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; The &lt;b&gt;MARKED_DOWN&lt;/b&gt; value is set by eBay systems and cannot be used in a create or update call by applications.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/commerce/notification/types/api:DestinationStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="deliveryConfig full type">
+
+```text
+{
+  endpoint?: string,
+  verificationToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null \| null` | No | URL of the created eBay resource. |
+
+
+
+---
+
+## delete
+
+`destination.delete`
+
+destination.delete. eBay DELETE /commerce/notification/v1/destination/&#123;destination_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.destination.delete({ destination_id: '684c46c2-9c42-5663-a9aa-7ff299dbf4e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_id` | `string` | Yes | The unique identifier of the destination to delete. Only disabled or marked down destinations can be deleted, and enabled destinations cannot be deleted. Use &lt;b&gt;getDestination&lt;/b&gt; or &lt;b&gt;getDestinations&lt;/b&gt; to see the current status of a destination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`destination.get`
+
+destination.get. eBay GET /commerce/notification/v1/destination/&#123;destination_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.destination.get({ destination_id: '684c46c2-9c42-5663-a9aa-7ff299dbf4e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_id` | `string` | Yes | The unique identifier of the destination to retrieve. Use &lt;b&gt;getDestinations&lt;/b&gt; to retrieve destination IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryConfig` | `object \| null` | No | A type that contains information about the delivery configuration. |
+| `destinationId` | `string \| null` | No | The unique identifier for the destination. |
+| `name` | `string \| null` | No | The name associated with this destination. |
+| `status` | `string \| null` | No | The status for this destination.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; The &lt;b&gt;MARKED_DOWN&lt;/b&gt; value is set by eBay systems and cannot be used in a create or update call by applications.&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Valid values:&lt;/b&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;ENABLED&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;DISABLED&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;MARKED_DOWN&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/commerce/notification/types/api:DestinationStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="deliveryConfig full type">
+
+```text
+{
+  endpoint?: string | null,
+  verificationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`destination.list`
+
+destination.list. eBay GET /commerce/notification/v1/destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.destination.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuation_token` | `string` | No | This string value can be used to return the next page in the result set. The string to use here is returned in the &lt;b&gt;next&lt;/b&gt; field of the current page of results. |
+| `limit` | `string` | No | The maximum number of destinations to return per page from the result set.&lt;br&gt;&lt;br&gt;&lt;b&gt;Min:&lt;/b&gt; 10&lt;br&gt;&lt;br&gt;&lt;b&gt;Max:&lt;/b&gt; 100&lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 20 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinations` | `object[] \| null` | No | An array that contains the destination details. |
+| `href` | `string \| null` | No | The path to the call URI that produced the current page of results. |
+| `limit` | `number \| null` | No | The number of records to show in the current response.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default:&lt;/b&gt; 20 |
+| `next` | `string \| null` | No | The URL to access the next set of results. This field includes a &lt;strong&gt;continuation_token&lt;/strong&gt;. No &lt;b&gt;prev&lt;/b&gt; field is returned, but this value is persistent during the session so that you can use it to return to the next page.&lt;br&gt;&lt;br&gt;This field is not returned if fewer records than specified by the &lt;strong&gt;limit&lt;/strong&gt; field are returned. |
+| `total` | `number \| null` | No | The total number of matches for the search criteria. |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  deliveryConfig?: {
+    endpoint?: string | null,
+    verificationToken?: string | null
+  } | null,
+  destinationId?: string | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`destination.update`
+
+destination.update. eBay PUT /commerce/notification/v1/destination/&#123;destination_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.destination.update({ destination_id: '684c46c2-9c42-5663-a9aa-7ff299dbf4e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_id` | `string` | Yes | The unique identifier for the destination. |
+| `deliveryConfig` | `object` | No | A type that contains information about the delivery configuration. |
+| `name` | `string` | No | The seller-specified name for the destination endpoint. |
+| `status` | `string` | No | This field sets the status for the destination endpoint as &lt;code&gt;ENABLED&lt;/code&gt; or &lt;code&gt;DISABLED&lt;/code&gt;.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; The &lt;b&gt;MARKED_DOWN&lt;/b&gt; value is set by eBay systems and cannot be used in a create or update call by applications.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/commerce/notification/types/api:DestinationStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="deliveryConfig full type">
+
+```text
+{
+  endpoint?: string,
+  verificationToken?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | eBay accepted the call; it answered with no body. |
+
+
+
+---
+

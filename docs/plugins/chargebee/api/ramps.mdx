@@ -1,0 +1,900 @@
+---
+title: "Chargebee API: Ramps"
+sidebarTitle: "Ramps"
+description: "Chargebee API reference for Ramps: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`ramps.delete`
+
+Delete a subscription ramp. Deletes the specified subscription ramp. However, Chargebee only allows deleting a ramp if it does not conflict with future ramps on the subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.ramps.delete({ rampId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `rampId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ramp` | `object \| null` | No | A `ramp` resource, or subscription ramp, represents a planned change to a [`subscription`](/docs/api/subscriptions) that occurs at a future date. Use this resource to define and schedule subscription modifications, such as updating pricing, altering quantity, or transitioning to a different plan, without immediately applying them. **Note** * **Upcoming ramps limit** : A subscription can have a maximum of 12 upcoming ramps at any given time, excluding deleted ramps. Upcoming ramps are ramps with `status` as [`scheduled`](/docs/api/ramps/ramp-object#status). * **Total ramps limit**: A subscription can have a maximum of 100 ramps at any given time, excluding deleted ramps. #### Auto-draft conditions When you create or update a ramp, Chargebee automatically moves any existing ramps scheduled after that ramp to `draft` status if either of the following conditions is met: * The new or updated ramp changes the subscription [term end date](subscriptions#subscription_current_term_end). * The new or updated ramp changes the subscription billing frequency. That is, either of the following [attributes](subscriptions#subscription_items) is changed: * `subscription_items[i].billing_period` * `subscription_items[i].billing_period_unit` * where `i` is the index where `subscription_items[i].item_type` is `plan`. * The new or updated ramp introduces an [addon](item_prices#item_price_item_type) that is not [applicable](attached_items) to the plan in one or more of the subsequent ramps. |
+
+<AccordionGroup>
+<Accordion title="ramp full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  subscription_id?: string | null,
+  effective_from?: number | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  items_to_remove?: string[] | null,
+  coupons_to_remove?: string[] | null,
+  discounts_to_remove?: string[] | null,
+  deleted?: boolean | null,
+  items_to_add?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  items_to_update?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  coupons_to_add?: {
+    coupon_id?: string | null,
+    apply_till?: number | null
+  }[] | null,
+  discounts_to_add?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  contract_term?: {
+    cancellation_cutoff_period?: number | null,
+    renewal_billing_cycles?: number | null,
+    action_at_term_end?: string | null
+  } | null,
+  billing_configuration?: {
+    po_number?: string | null
+  } | null,
+  status_transition_reason?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  entitlement_overrides_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null
+  }[] | null,
+  credit_unit_grants_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ramps.get`
+
+Retrieve a subscription ramp. Retrieves a specific subscription ramp.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.ramps.get({ rampId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `rampId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ramp` | `object \| null` | No | A `ramp` resource, or subscription ramp, represents a planned change to a [`subscription`](/docs/api/subscriptions) that occurs at a future date. Use this resource to define and schedule subscription modifications, such as updating pricing, altering quantity, or transitioning to a different plan, without immediately applying them. **Note** * **Upcoming ramps limit** : A subscription can have a maximum of 12 upcoming ramps at any given time, excluding deleted ramps. Upcoming ramps are ramps with `status` as [`scheduled`](/docs/api/ramps/ramp-object#status). * **Total ramps limit**: A subscription can have a maximum of 100 ramps at any given time, excluding deleted ramps. #### Auto-draft conditions When you create or update a ramp, Chargebee automatically moves any existing ramps scheduled after that ramp to `draft` status if either of the following conditions is met: * The new or updated ramp changes the subscription [term end date](subscriptions#subscription_current_term_end). * The new or updated ramp changes the subscription billing frequency. That is, either of the following [attributes](subscriptions#subscription_items) is changed: * `subscription_items[i].billing_period` * `subscription_items[i].billing_period_unit` * where `i` is the index where `subscription_items[i].item_type` is `plan`. * The new or updated ramp introduces an [addon](item_prices#item_price_item_type) that is not [applicable](attached_items) to the plan in one or more of the subsequent ramps. |
+
+<AccordionGroup>
+<Accordion title="ramp full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  subscription_id?: string | null,
+  effective_from?: number | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  items_to_remove?: string[] | null,
+  coupons_to_remove?: string[] | null,
+  discounts_to_remove?: string[] | null,
+  deleted?: boolean | null,
+  items_to_add?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  items_to_update?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  coupons_to_add?: {
+    coupon_id?: string | null,
+    apply_till?: number | null
+  }[] | null,
+  discounts_to_add?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  contract_term?: {
+    cancellation_cutoff_period?: number | null,
+    renewal_billing_cycles?: number | null,
+    action_at_term_end?: string | null
+  } | null,
+  billing_configuration?: {
+    po_number?: string | null
+  } | null,
+  status_transition_reason?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  entitlement_overrides_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null
+  }[] | null,
+  credit_unit_grants_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ramps.list`
+
+List subscription ramps. Lists the subscription ramps that match the criteria provided in the filter parameters. Note By default, the ramps are returned sorted in descending order (latest first) by updated_at.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.ramps.list({
+	subscription_id: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `include_deleted` | `boolean` | No | Specifies whether to include deleted resources in the response. Deleted resources are those with the [deleted](/docs/api/ramps/ramp-object#deleted) attribute set to `true`. **Caution** `status` or `effective_from` filters must not be passed when `include_deleted` is set to `true`. . |
+| `status` | `object` | No | optional, enumerated string filter Filter subscription ramps based on `status` . **Caution** * The `subscription_id` filter must be passed when filtering by `status`. * `status` filter should not be passed when `include_deleted` is set to `true`. Possible values are : scheduled, succeeded, failed. **Supported operators :** is, in **Example →** *status\\[is\\] = "SCHEDULED"* |
+| `subscription_id` | `object` | Yes | optional, string filter Filter subscription ramps based on `subscription_id` . **Caution** This filter is mandatory when filtering by `status` or `effective_from`. **Supported operators :** is, in **Example →** *subscription_id\\[is\\] = "8gsnbYfsMLds"* |
+| `effective_from` | `object` | No | optional, timestamp(UTC) in seconds filter Filter subscription ramps based on `effective_from`. **Caution** * The `subscription_id` filter must be passed when filtering by `effective_from`. * `effective_from` filter should not be passed when `include_deleted` is set to `true`. **Supported operators :** after, before, on, between **Example →** *effective_from\\[after\\] = "1435054328"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter subscription ramps based on `updated_at` . **Tip** Specify `sort_by` = `updated_at` (whether `asc` oor `desc`) for a faster response when using this filter. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1435052328"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** effective_from, created_at, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "effective_from"* This will sort the result based on the 'effective_from' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  is?: scheduled | succeeded | failed | draft,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="effective_from full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: effective_from | updated_at,
+  desc?: effective_from | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  ramp?: {
+    id?: string | null,
+    description?: string | null,
+    subscription_id?: string | null,
+    effective_from?: number | null,
+    status?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    items_to_remove?: string[] | null,
+    coupons_to_remove?: string[] | null,
+    discounts_to_remove?: string[] | null,
+    deleted?: boolean | null,
+    items_to_add?: {
+      item_price_id?: string | null,
+      item_type?: string | null,
+      quantity?: number | null,
+      quantity_in_decimal?: string | null,
+      unit_price?: number | null,
+      unit_price_in_decimal?: string | null,
+      amount?: number | null,
+      amount_in_decimal?: string | null,
+      free_quantity?: number | null,
+      free_quantity_in_decimal?: string | null,
+      billing_cycles?: number | null,
+      service_period_days?: number | null,
+      metered_quantity?: string | null,
+      charge_once?: boolean | null,
+      charge_on_option?: string | null,
+      description?: string | null,
+      charge_on_event?: string | null
+    }[] | null,
+    items_to_update?: {
+      item_price_id?: string | null,
+      item_type?: string | null,
+      quantity?: number | null,
+      quantity_in_decimal?: string | null,
+      unit_price?: number | null,
+      unit_price_in_decimal?: string | null,
+      amount?: number | null,
+      amount_in_decimal?: string | null,
+      free_quantity?: number | null,
+      free_quantity_in_decimal?: string | null,
+      billing_cycles?: number | null,
+      service_period_days?: number | null,
+      metered_quantity?: string | null,
+      charge_once?: boolean | null,
+      charge_on_option?: string | null,
+      description?: string | null,
+      charge_on_event?: string | null
+    }[] | null,
+    coupons_to_add?: {
+      coupon_id?: string | null,
+      apply_till?: number | null
+    }[] | null,
+    discounts_to_add?: {
+      id?: string | null,
+      invoice_name?: string | null,
+      type?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      quantity?: number | null,
+      duration_type?: string | null,
+      period?: number | null,
+      period_unit?: string | null,
+      included_in_mrr?: boolean | null,
+      apply_on?: string | null,
+      item_price_id?: string | null,
+      created_at?: number | null
+    }[] | null,
+    item_tiers?: {
+      item_price_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null,
+      index?: number | null
+    }[] | null,
+    contract_term?: {
+      cancellation_cutoff_period?: number | null,
+      renewal_billing_cycles?: number | null,
+      action_at_term_end?: string | null
+    } | null,
+    billing_configuration?: {
+      po_number?: string | null
+    } | null,
+    status_transition_reason?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    entitlement_overrides_to_add?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      feature_id?: string | null,
+      value?: string | null,
+      is_enabled?: boolean | null
+    }[] | null,
+    entitlement_overrides_to_update?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      feature_id?: string | null,
+      value?: string | null,
+      is_enabled?: boolean | null
+    }[] | null,
+    entitlement_overrides_to_remove?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      feature_id?: string | null
+    }[] | null,
+    credit_unit_grants_to_add?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      unit_id?: string | null,
+      unit_type?: string | null,
+      is_enabled?: boolean | null,
+      grant_policies?: any[] | null
+    }[] | null,
+    credit_unit_grants_to_update?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      unit_id?: string | null,
+      unit_type?: string | null,
+      is_enabled?: boolean | null,
+      grant_policies?: any[] | null
+    }[] | null,
+    credit_unit_grants_to_remove?: {
+      entity_id?: string | null,
+      entity_type?: string | null,
+      unit_id?: string | null,
+      unit_type?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ramps.update`
+
+Update a subscription ramp. Updates an existing subscription ramp by replacing its current attribute values with the new parameters provided. When using this API to modify a ramp, make sure to include all the ramp's attributes as you would do during creation of the ramp with the necessary values updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.ramps.update({ rampId: 'example', effective_from: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `rampId` | `string` | Yes | — |
+| `effective_from` | `number` | Yes | The time when this ramp takes effect. **Caution** * Ensure the time is within **five** years from the current time. * Ensure there is a minimum 24-hour interval between `effective_from` of two consecutive ramps. * If the subscription is scheduled to be paused or canceled in the future, ensure the time is not on or after [pause_date](/docs/api/subscriptions/subscription-object#pause_date) or [cancelled_at](/docs/api/subscriptions/subscription-object#cancelled_at). |
+| `description` | `string` | No | A brief summary of the pricing changes applied with this ramp. |
+| `coupons_to_remove` | `string[]` | No | List of [coupons](/docs/api/coupons) removed from the subscription through this ramp. **Caution** Ensure this list does **not** include: * Coupons being added through this ramp. * Coupons already removed by a previous ramp. |
+| `discounts_to_remove` | `string[]` | No | List of [discounts](/docs/api/discounts) removed from the subscription through this ramp. **Caution** Ensure this list does not include discounts already removed by a previous ramp. |
+| `items_to_remove` | `string[]` | No | List of [item prices](/docs/api/item_prices) removed from the subscription through this ramp. **Caution** Ensure this list does **not** include: * Item prices being added or updated through this ramp. * Item prices already removed by a previous ramp. |
+| `billing_configuration` | `object` | No | Billing-related settings to update when this ramp is executed. |
+| `contract_term` | `object` | No | An object that specifies the contract term details. |
+| `items_to_add` | `object` | No | Details about the [item prices](/docs/api/item_prices) added to the subscription through this ramp. |
+| `items_to_update` | `object` | No | Details about the [item prices](/docs/api/item_prices) updated in the subscription through this ramp. |
+| `item_tiers` | `object` | No | **Note** Allowed only when both of these conditions are met: * Price overriding is enabled for the site. * pricing_model of the item price is either tiered, volume, or stairstep. Replaces the existing item_tiers for specific `item_price`s within the subscription. You must provide the complete tier set for any `item_price`, even if you're changing the price for only one tier. |
+| `coupons_to_add` | `object` | No | Details about the [coupons](/docs/api/coupons) added to the subscription through this ramp. |
+| `discounts_to_add` | `object` | No | Details about the [discounts](/docs/api/discounts) added to the subscription through this ramp. |
+
+<AccordionGroup>
+<Accordion title="billing_configuration full type">
+
+```text
+{
+  po_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="contract_term full type">
+
+```text
+{
+  action_at_term_end?: renew | evergreen | cancel | renew_once,
+  cancellation_cutoff_period?: number,
+  renewal_billing_cycles?: number
+}
+```
+</Accordion>
+
+<Accordion title="items_to_add full type">
+
+```text
+{
+  item_price_id: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  billing_cycles?: number[],
+  service_period_days?: number[],
+  charge_on_event?: (subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  charge_on_option?: (immediately | on_event)[],
+  description?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="items_to_update full type">
+
+```text
+{
+  item_price_id: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[],
+  billing_cycles?: number[],
+  service_period_days?: number[],
+  charge_on_event?: (subscription_trial_start | plan_activation | subscription_activation | contract_termination)[],
+  charge_once?: boolean[],
+  charge_on_option?: (immediately | on_event)[],
+  description?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[],
+  pricing_type?: (per_unit | flat_fee | package)[],
+  package_size?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="coupons_to_add full type">
+
+```text
+{
+  coupon_id?: string[],
+  apply_till?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="discounts_to_add full type">
+
+```text
+{
+  apply_on: (invoice_amount | specific_item_price)[],
+  duration_type: (one_time | forever | limited_period)[],
+  percentage?: number[],
+  amount?: number[],
+  quantity?: number[],
+  period?: number[],
+  period_unit?: (day | week | month | year)[],
+  included_in_mrr?: boolean[],
+  item_price_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ramp` | `object \| null` | No | A `ramp` resource, or subscription ramp, represents a planned change to a [`subscription`](/docs/api/subscriptions) that occurs at a future date. Use this resource to define and schedule subscription modifications, such as updating pricing, altering quantity, or transitioning to a different plan, without immediately applying them. **Note** * **Upcoming ramps limit** : A subscription can have a maximum of 12 upcoming ramps at any given time, excluding deleted ramps. Upcoming ramps are ramps with `status` as [`scheduled`](/docs/api/ramps/ramp-object#status). * **Total ramps limit**: A subscription can have a maximum of 100 ramps at any given time, excluding deleted ramps. #### Auto-draft conditions When you create or update a ramp, Chargebee automatically moves any existing ramps scheduled after that ramp to `draft` status if either of the following conditions is met: * The new or updated ramp changes the subscription [term end date](subscriptions#subscription_current_term_end). * The new or updated ramp changes the subscription billing frequency. That is, either of the following [attributes](subscriptions#subscription_items) is changed: * `subscription_items[i].billing_period` * `subscription_items[i].billing_period_unit` * where `i` is the index where `subscription_items[i].item_type` is `plan`. * The new or updated ramp introduces an [addon](item_prices#item_price_item_type) that is not [applicable](attached_items) to the plan in one or more of the subsequent ramps. |
+
+<AccordionGroup>
+<Accordion title="ramp full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  subscription_id?: string | null,
+  effective_from?: number | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  items_to_remove?: string[] | null,
+  coupons_to_remove?: string[] | null,
+  discounts_to_remove?: string[] | null,
+  deleted?: boolean | null,
+  items_to_add?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  items_to_update?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    amount_in_decimal?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    metered_quantity?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    description?: string | null,
+    charge_on_event?: string | null
+  }[] | null,
+  coupons_to_add?: {
+    coupon_id?: string | null,
+    apply_till?: number | null
+  }[] | null,
+  discounts_to_add?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  contract_term?: {
+    cancellation_cutoff_period?: number | null,
+    renewal_billing_cycles?: number | null,
+    action_at_term_end?: string | null
+  } | null,
+  billing_configuration?: {
+    po_number?: string | null
+  } | null,
+  status_transition_reason?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  entitlement_overrides_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null,
+    value?: string | null,
+    is_enabled?: boolean | null
+  }[] | null,
+  entitlement_overrides_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    feature_id?: string | null
+  }[] | null,
+  credit_unit_grants_to_add?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_update?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    is_enabled?: boolean | null,
+    grant_policies?: any[] | null
+  }[] | null,
+  credit_unit_grants_to_remove?: {
+    entity_id?: string | null,
+    entity_type?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

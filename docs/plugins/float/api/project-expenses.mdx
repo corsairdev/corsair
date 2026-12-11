@@ -1,0 +1,254 @@
+---
+title: "Float API: Project Expenses"
+sidebarTitle: "Project Expenses"
+description: "Float API reference for Project Expenses: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectExpenses.create`
+
+Create a project expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projectExpenses.create({
+	name: 'Sarah-Jane Smith',
+	date: '2024-06-20',
+	cost: '1500.0000',
+	project_id: 57891,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the expense, must be unique for the project |
+| `date` | `string` | Yes | The date of the expense |
+| `cost` | `string` | Yes | The cost of the expense as a decimal string |
+| `project_id` | `number` | Yes | The ID of the project this expense belongs to |
+| `phase_id` | `number` | No | The ID of the phase this expense belongs to |
+| `billable` | `number` | No | Whether this expense is billable. Only billable projects can have billable expenses. `1` = Billable, `0` = Non-billable |
+| `markup` | `string` | No | The markup percentage as a decimal string. Only billable expenses can be marked up |
+| `markup_type` | `number` | No | The type of markup applied. `0` = Percentage, `1` = Fixed amount |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the project expense |
+| `name` | `string \| null` | No | The name of the expense, must be unique for the project |
+| `date` | `string \| null` | No | The date of the expense |
+| `cost` | `string \| null` | No | The cost of the expense as a decimal string |
+| `project_id` | `number \| null` | No | The ID of the project this expense belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase this expense belongs to |
+| `billable` | `number \| null` | No | Whether this expense is billable. Only billable projects can have billable expenses. `1` = Billable, `0` = Non-billable |
+| `markup` | `string \| null` | No | The markup percentage as a decimal string. Only billable expenses can be marked up |
+| `markup_type` | `number \| null` | No | The type of markup applied. `0` = Percentage, `1` = Fixed amount |
+| `quantity` | `number \| null` | No | The quantity of this expense |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `created_by` | `number \| null` | No | Account ID of the person who created this record |
+| `modified_by` | `number \| null` | No | Account ID of the person who last modified this record |
+
+
+
+---
+
+## delete
+
+`projectExpenses.delete`
+
+Delete a project expense.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.projectExpenses.delete({ project_expense_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_expense_id` | `number` | Yes | The project expense's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectExpenses.get`
+
+Retrieve a single project expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectExpenses.get({ project_expense_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_expense_id` | `number` | Yes | The project expense's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the project expense |
+| `name` | `string \| null` | No | The name of the expense, must be unique for the project |
+| `date` | `string \| null` | No | The date of the expense |
+| `cost` | `string \| null` | No | The cost of the expense as a decimal string |
+| `project_id` | `number \| null` | No | The ID of the project this expense belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase this expense belongs to |
+| `billable` | `number \| null` | No | Whether this expense is billable. Only billable projects can have billable expenses. `1` = Billable, `0` = Non-billable |
+| `markup` | `string \| null` | No | The markup percentage as a decimal string. Only billable expenses can be marked up |
+| `markup_type` | `number \| null` | No | The type of markup applied. `0` = Percentage, `1` = Fixed amount |
+| `quantity` | `number \| null` | No | The quantity of this expense |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `created_by` | `number \| null` | No | Account ID of the person who created this record |
+| `modified_by` | `number \| null` | No | Account ID of the person who last modified this record |
+
+
+
+---
+
+## list
+
+`projectExpenses.list`
+
+List project expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectExpenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | A project ID to filter the response on |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  cost?: string | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  billable?: number | null,
+  markup?: string | null,
+  markup_type?: number | null,
+  quantity?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  created_by?: number | null,
+  modified_by?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectExpenses.update`
+
+Update a project expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projectExpenses.update({
+	project_expense_id: 1,
+	name: 'Sarah-Jane Smith',
+	date: '2024-06-20',
+	cost: '1500.0000',
+	project_id: 57891,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_expense_id` | `number` | Yes | The project expense's ID |
+| `name` | `string` | Yes | The name of the expense, must be unique for the project |
+| `date` | `string` | Yes | The date of the expense |
+| `cost` | `string` | Yes | The cost of the expense as a decimal string |
+| `project_id` | `number` | Yes | The ID of the project this expense belongs to |
+| `phase_id` | `number` | No | The ID of the phase this expense belongs to |
+| `billable` | `number` | No | Whether this expense is billable. Only billable projects can have billable expenses. `1` = Billable, `0` = Non-billable |
+| `markup` | `string` | No | The markup percentage as a decimal string. Only billable expenses can be marked up |
+| `markup_type` | `number` | No | The type of markup applied. `0` = Percentage, `1` = Fixed amount |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the project expense |
+| `name` | `string \| null` | No | The name of the expense, must be unique for the project |
+| `date` | `string \| null` | No | The date of the expense |
+| `cost` | `string \| null` | No | The cost of the expense as a decimal string |
+| `project_id` | `number \| null` | No | The ID of the project this expense belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase this expense belongs to |
+| `billable` | `number \| null` | No | Whether this expense is billable. Only billable projects can have billable expenses. `1` = Billable, `0` = Non-billable |
+| `markup` | `string \| null` | No | The markup percentage as a decimal string. Only billable expenses can be marked up |
+| `markup_type` | `number \| null` | No | The type of markup applied. `0` = Percentage, `1` = Fixed amount |
+| `quantity` | `number \| null` | No | The quantity of this expense |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `created_by` | `number \| null` | No | Account ID of the person who created this record |
+| `modified_by` | `number \| null` | No | Account ID of the person who last modified this record |
+
+
+
+---
+

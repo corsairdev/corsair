@@ -1,0 +1,621 @@
+---
+title: "TikTok Ads API: Identities"
+sidebarTitle: "Identities"
+description: "TikTok Ads API reference for Identities: 8 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`identities.create`
+
+Use this endpoint to create a Custom User (`CUSTOMIZED_USER`) identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Create Identity.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.identities.create({ advertiser_id: '7012345678901234567', display_name: 'Northwind Outfitters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `display_name` | `string` | Yes | Display name. The maximum length is 100 characters. |
+| `image_uri` | `string` | No | The ID of the avatar image for the identity. The width and height ratio must be 1:1. To obtain the ID of an avatar image, you can upload the image by using /file/image/ad/upload/. If this field is not specified, a default image will be used as the avatar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`identities.delete`
+
+Use this endpoint to delete a customized user identity (`identity_type` = `CUSTOMIZED_USER`). If you want to edit an identity, you need to first delete the identity using this endpoint, and then create a new one using /v1.3/identity/create/. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Delete Identity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.identities.delete({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`identities.getInfo`
+
+Use this endpoint to retrieve details about an identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.getInfo({ advertiser_id: '7012345678901234567', identity_type: 'TT_USER', identity_id: '7056789012345678901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_id` | `string` | Yes | Identity ID. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: `CUSTOMIZED_USER`, `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`. See Identities for details. |
+| `identity_authorized_bc_id` | `string` | No | ID of the Business Center that a TikTok Account User in Business Center identity is associated with. Required when `identity_type` is `BC_AUTH_TT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_info?: {
+    identity_id?: any | null,
+    identity_type?: any | null,
+    identity_authorized_bc_id?: any | null,
+    ads_only_mode?: any | null,
+    username?: any | null,
+    is_gpppa?: any | null,
+    can_push_video?: any | null,
+    can_pull_video?: any | null,
+    can_use_live_ads?: any | null,
+    can_manage_message?: any | null,
+    can_use_showcase?: any | null,
+    can_use_series?: any | null,
+    display_name?: any | null,
+    profile_image_url?: any | null,
+    available_status?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLive
+
+`identities.getLive`
+
+Use this endpoint to get live videos under an identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.getLive({ advertiser_id: '7012345678901234567', identity_id: 'AUTH_CODE', identity_type: 'TT_USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_id` | `string` | Yes | Identity ID. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: `TT_USER`, `BC_AUTH_TT`. See Identities for details. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `cursor` | `number` | No | Timestamp cursor. Live videos before the timestamp will be returned in reverse-chronological order. In the initial request, you can set it to `0`. The response will include a `has_more` flag and a `cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cursor?: any | null,
+  has_more?: any | null,
+  live_list?: (
+    {
+      live_id?: any | null,
+      finish_timestamp?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMusicAuthorization
+
+`identities.getMusicAuthorization`
+
+Use this endpoint to get music authorization information for videos under an identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.getMusicAuthorization({
+	advertiser_id: '7012345678901234567',
+	item_id: 'f8365bb3-a723-5a45-8c10-00f0b56b0a0c',
+	identity_id: 'AUTH_CODE',
+	identity_type: 'AUTH_CODE',
+	locations: ['US'],
+	start_time: '2026-12-15 09:00:00',
+	end_time: '2026-12-31 23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Ad account ID. |
+| `item_id` | `string` | Yes | Tiktok post ID. |
+| `identity_id` | `string` | Yes | Identity ID. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: `AUTH_CODE` (Authorized Post User), `TT_USER` (TikTok Business Account User), `BC_AUTH_TT` (TheTikTok account that a Business Center is authorized to access). See Identities for details. |
+| `identity_authorized_bc_id` | `string` | No | ID of the Business Center that a TikTok Account User in Business Center identity is associated with. Required when `identity_type` is `BC_AUTH_TT`. |
+| `locations` | `string[]` | Yes | List of targeting locations. You must use the same set of locations as when you create the ad. |
+| `start_time` | `string` | Yes | Ad deployment start time (UTC), in the format of "YYYY-MM-DD HH:MM:SS". |
+| `end_time` | `string` | Yes | Ad deployment end time (UTC), in the format of "YYYY-MM-DD HH:MM:SS". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  music_authorization?: (
+    {
+      item_id?: any | null,
+      music_status?: any | null,
+      authorization_infos?: (
+        {
+          music_id?: any | null,
+          author?: any | null,
+          title?: any | null,
+          labels?: any[] | null | null,
+          lyricist?: any | null,
+          composer?: any | null,
+          publisher?: any | null,
+          authorization_type?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideo
+
+`identities.getVideo`
+
+Use this endpoint to get all posts under an identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.getVideo({ advertiser_id: '7012345678901234567', identity_type: 'TT_USER', identity_id: '7056789012345678901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_id` | `string` | Yes | Identity ID. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`. See Identities for details. |
+| `identity_authorized_bc_id` | `string` | No | ID of the Business Center that a TikTok Account User in Business Center identity is associated with. Required when `identity_type` is `BC_AUTH_TT`. |
+| `item_type` | `string` | No | The type of TikTok posts that you want to retrieve. Enum values: - `VIDEO`: video post. - `CAROUSEL`: photo post. Default value: `VIDEO`. |
+| `keyword` | `string` | No | Valid only when `identity_type` is set to `AUTH_CODE`. Otherwise, an error will occur. The text or TikTok post ID as a keyword to search TikTok posts by. - If you want to search for TikTok posts based on text, provide a text string with a maximum length of 500 characters. |
+| `exclude_adsonly` | `boolean` | No | Whether to exclude ads only posts from the results. Ads-only posts are those you publish from a TikTok account as ads, which remain hidden from the public on the account's profile page. Supported values: - `false`: To retrieve both organic and ads only posts. |
+| `cursor` | `number` | No | Cursor for pagination. |
+| `count` | `number` | No | Number of TikTok posts you want to get. Value range: 1-20. If you specify a value greater than 20, this field will be ignored and a maximum of 20 TikTok posts associated with the identity will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cursor?: any | null,
+  has_more?: any | null,
+  video_list?: (
+    {
+      item_type?: any | null,
+      item_id?: any | null,
+      status?: any | null,
+      text?: any | null,
+      title?: any | null,
+      auth_info?: {
+        ad_auth_status?: any | null,
+        auth_end_time?: any | null,
+        auth_start_time?: any | null,
+        invite_start_time?: any | null
+      } | null | null,
+      anchor_list?: {
+        anchor_id?: any | null,
+        title?: any | null,
+        status?: any | null,
+        url?: any | null,
+        product_regions?: any[] | null | null
+      } | null | null,
+      video_info?: {
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        height?: any | null,
+        width?: any | null,
+        poster_url?: any | null,
+        signature?: any | null,
+        url?: any | null,
+        format?: any | null
+      } | null | null,
+      carousel_info?: {
+        image_info?: (
+          {
+            image_id?: any | null,
+            image_url?: any | null,
+            image_height?: any | null,
+            image_width?: any | null
+          } | null
+        )[] | null | null,
+        music_info?: {
+          music_id?: any | null,
+          music_url?: any | null,
+          music_duration?: any | null
+        } | null | null
+      } | null | null,
+      is_ai_generated?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoIdentity
+
+`identities.getVideoIdentity`
+
+Use this endpoint to get the information about one or more TikTok posts that you published using the `AUTH_CODE`, `TT_USER` or `BC_AUTH_TT` identity. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.getVideoIdentity({
+	advertiser_id: '7012345678901234567',
+	identity_type: 'TT_USER',
+	identity_id: '7056789012345678901',
+	item_id: '7012345678901230000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`. See Identities for details. |
+| `identity_id` | `string` | Yes | Identity ID. To get the identities within an ad account, use /identity/get/. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `item_id` | `string` | No | Either `item_id` or `item_ids` must be specified. - If you want to retrieve the information for a single TikTok post, pass `item_id`. - If you want to retrieve the information for multiple TikTok posts, pass `item_ids`. |
+| `item_ids` | `string[]` | No | Either `item_id` or `item_ids` must be specified. - If you want to retrieve the information for a single TikTok post, pass `item_id`. - If you want to retrieve the information for multiple TikTok posts, pass `item_ids`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_detail?: {
+    item_type?: any | null,
+    item_id?: any | null,
+    status?: any | null,
+    text?: any | null,
+    title?: any | null,
+    anchor_list?: (
+      {
+        anchor_id?: any | null,
+        title?: any | null,
+        status?: any | null,
+        url?: any | null,
+        product_regions?: any[] | null | null
+      } | null
+    )[] | null | null,
+    auth_info?: {
+      ad_auth_status?: any | null,
+      auth_start_time?: any | null,
+      auth_end_time?: any | null,
+      invite_start_time_stamp?: any | null
+    } | null | null,
+    video_info?: {
+      bit_rate?: any | null,
+      duration?: any | null,
+      size?: any | null,
+      height?: any | null,
+      width?: any | null,
+      poster_url?: any | null,
+      signature?: any | null,
+      url?: any | null
+    } | null | null,
+    carousel_info?: {
+      image_info?: (
+        {
+          image_id?: any | null,
+          image_url?: any | null,
+          image_height?: any | null,
+          image_width?: any | null
+        } | null
+      )[] | null | null,
+      music_info?: {
+        music_id?: any | null,
+        music_url?: any | null,
+        music_duration?: any | null
+      } | null | null
+    } | null | null,
+    is_ai_generated?: any | null
+  } | null | null,
+  video_details?: (
+    {
+      item_type?: any | null,
+      item_id?: any | null,
+      status?: any | null,
+      text?: any | null,
+      title?: any | null,
+      auth_info?: {
+        ad_auth_status?: any | null,
+        auth_start_time?: any | null,
+        auth_end_time?: any | null,
+        invite_start_time_stamp?: any | null
+      } | null | null,
+      video_info?: {
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        height?: any | null,
+        width?: any | null,
+        poster_url?: any | null,
+        signature?: any | null,
+        url?: any | null
+      } | null | null,
+      carousel_info?: {
+        image_info?: (
+          {
+            image_id?: any | null,
+            image_url?: any | null,
+            image_height?: any | null,
+            image_width?: any | null
+          } | null
+        )[] | null | null,
+        music_info?: {
+          music_id?: any | null,
+          music_url?: any | null,
+          music_duration?: any | null
+        } | null | null
+      } | null | null,
+      is_ai_generated?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`identities.list`
+
+Use this endpoint to get a list of identities under an ad account. You can filter results by identity type or display name. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query Identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.identities.list({ advertiser_id: '7012345678901234567', identity_type: 'TT_USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_type` | `string` | No | Identity type. Enum values: `CUSTOMIZED_USER`, `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`. See Identities for details. If this field is not specified, all identities will be returned. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `filtering` | `object` | No | Filtering conditions. Note This field is valid only when `identity_type` = `CUSTOMIZED_USER` or when `identity_type` is not specified. |
+| `page` | `number` | No | Current page number. Default value: 1. |
+| `page_size` | `number` | No | Page size.. Value range: 1-100. Default value: 20. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_list?: (
+    {
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      ads_only_mode?: any | null,
+      username?: any | null,
+      is_gpppa?: any | null,
+      can_push_video?: any | null,
+      can_pull_video?: any | null,
+      can_use_live_ads?: any | null,
+      can_manage_message?: any | null,
+      can_use_showcase?: any | null,
+      can_use_series?: any | null,
+      display_name?: any | null,
+      available_status?: any | null,
+      profile_image?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    total_page?: any | null,
+    total_number?: any | null,
+    page_size?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,157 @@
+---
+title: "incident.io API: Incident Attachments"
+sidebarTitle: "Incident Attachments"
+description: "incident.io API reference for Incident Attachments: 3 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`incidentAttachments.create`
+
+Create Incident Attachments V1.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidentAttachments.create({
+	incident_id: '01FCNDV6P870EA6S7TK1DSYD5H',
+	resource: { resource_type: 'pager_duty_incident' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string` | Yes | ID of the incident to add an attachment to |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  emoji?: string,
+  external_id?: string,
+  resource_type: pager_duty_incident | opsgenie_alert | datadog_monitor_alert | github_pull_request | gitlab_merge_request | sentry_issue | jira_issue | jsm_alert | atlassian_statuspage_incident | zendesk_ticket | google_calendar_event | outlook_calendar_event | slack_file | salesforce_case | pylon_issue | arbitrary_url | scrubbed | statuspage_incident,
+  title?: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_attachment full type">
+
+```text
+{
+  id?: string | null,
+  incident_id?: string | null,
+  resource?: {
+    external_id?: string | null,
+    permalink?: string | null,
+    resource_type?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`incidentAttachments.delete`
+
+Delete Incident Attachments V1.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.incidentAttachments.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of this incident membership |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`incidentAttachments.list`
+
+List Incident Attachments V1.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidentAttachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string` | No | Incident that this attachment is against |
+| `external_id` | `string` | No | ID of the resource in the external system |
+| `resource_type` | `pager_duty_incident \| opsgenie_alert \| datadog_monitor_alert \| github_pull_request \| gitlab_merge_request \| sentry_issue \| jira_issue \| jsm_alert \| atlassian_statuspage_incident \| zendesk_ticket \| google_calendar_event \| outlook_calendar_event \| slack_file \| salesforce_case \| pylon_issue \| arbitrary_url \| scrubbed \| statuspage_incident` | No | E.g. PagerDuty: the external system that holds the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_attachments full type">
+
+```text
+{
+  id?: string | null,
+  incident_id?: string | null,
+  resource?: {
+    external_id?: string | null,
+    permalink?: string | null,
+    resource_type?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

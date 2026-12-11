@@ -1,0 +1,209 @@
+---
+title: "Front API: Linked Conversations"
+sidebarTitle: "Linked Conversations"
+description: "Front API reference for Linked Conversations: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`linkedConversations.create`
+
+Adds conversations to the link group of the conversation in the path, which becomes the original conversation of the group. If it belongs to no group yet, a new one is formed. A conversation belongs to at most one group, and a conversation that was linked to another one cannot become an original conversation. Required scope: `conversations:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.linkedConversations.create({
+	conversation_id: 'cnv_123',
+	conversation_ids: ['cnv_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `conversation_ids` | `string[]` | Yes | IDs of the conversations to link to the conversation in the path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`linkedConversations.list`
+
+List the conversations linked to the original conversation in the path. Conversations the requester cannot access are omitted, so a page can hold fewer results than requested while more remain. Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.linkedConversations.list({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

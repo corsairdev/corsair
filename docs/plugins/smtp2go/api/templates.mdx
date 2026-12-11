@@ -1,0 +1,267 @@
+---
+title: "SMTP2GO API: Templates"
+sidebarTitle: "Templates"
+description: "SMTP2GO API reference for Templates: 5 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`templates.add`
+
+Create a template; the caller picks the template id, subject and both HTML and text bodies are required
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.templates.add({ id: 'order-receipt', template_name: 'Order receipt', subject: 'Receipt for {{ product_name }}', html_body: '<p>{{ product_name }}</p>', text_body: '{{ product_name }}', tags: ['receipts'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A caller-chosen id for the new template. |
+| `template_name` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `html_body` | `string` | Yes | — |
+| `text_body` | `string` | Yes | — |
+| `template_variables` | `Record<string, any>` | No | — |
+| `tags` | `string[]` | No | — |
+
+Unusually, the API requires the caller to choose the template `id`.
+`subject`, `html_body` and `text_body` are all required.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_name?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  html_body?: string | null,
+  text_body?: string | null,
+  template_variables?: Record<string, any> | null,
+  tags?: string[] | null,
+  last_updated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a template by id; the answer's data carries a confirmation string
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.templates.delete({ id: 'order-receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template to delete. |
+
+The answer's `data` is a confirmation string, such as
+"Successfully deleted template 'example'".
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `string` | Yes | — |
+
+
+
+---
+
+## edit
+
+`templates.edit`
+
+Change a template by id, optionally moving it to a new id
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.templates.edit({ id: 'order-receipt', subject: 'New subject' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template to change. |
+| `new_id` | `string` | No | Move the template to a new id. |
+| `template_name` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `html_body` | `string` | No | — |
+| `text_body` | `string` | No | — |
+| `template_variables` | `Record<string, any>` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_name?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  html_body?: string | null,
+  text_body?: string | null,
+  template_variables?: Record<string, any> | null,
+  tags?: string[] | null,
+  last_updated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List email templates by name or tag, one page of 100 at a time with a continue_token
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.templates.list({ page_size: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fuzzy_search` | `boolean` | No | — |
+| `search_terms` | `string[]` | No | Terms matched against template names. |
+| `tags` | `string[]` | No | — |
+| `sort_direction` | `string` | No | — |
+| `page_size` | `number` | No | Defaults to 100. |
+| `continue_token` | `string` | No | The continue_token from the previous page. |
+
+`page_size` defaults to 100; `continue_token` is null on the last page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  templates: {
+    id?: string | null,
+    name?: string | null,
+    template_name?: string | null,
+    subject?: string | null,
+    tags?: string[] | null,
+    last_updated?: string | null
+  }[],
+  total_count?: number | null,
+  continue_token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## view
+
+`templates.view`
+
+Read one template with its subject, HTML and text bodies, tags and variables
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.templates.view({ id: '5355878' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  html_body?: string | null,
+  text_body?: string | null,
+  tags?: string[] | null,
+  template_variables?: Record<string, any> | null,
+  last_updated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

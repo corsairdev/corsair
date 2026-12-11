@@ -1,0 +1,147 @@
+---
+title: "HiBob API: Goal Types"
+sidebarTitle: "Goal Types"
+description: "HiBob API reference for Goal Types: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listMetadata
+
+`goalTypes.listMetadata`
+
+Returns the goal type fields. **OAuth scope (app-user):** `company.metadata:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goalTypes.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null
+    }& any | null,
+    propertiesValues?: {
+      isRequired?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      displayName?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      description?: {
+        value?: string | boolean | number | number | null
+      }& any | null
+    }& any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`goalTypes.search`
+
+Search for the available Goal Types using filters and pagination parameters. &lt;br&gt;**Note**: Pagination parameters are currently accepted but not enforced. &lt;br&gt;&lt;br&gt; **OAuth scope (app-user):** `goals:read` or `goals:write`. **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goalTypes.search({
+	fields: ['root.firstName'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | List of fields IDs to include in the response. Use the metadata endpoints to fetch the available fields. |
+| `limit` | `number` | No | Maximum number of results to return (Note: pagination parameters are currently accepted but not enforced). |
+| `cursor` | `string` | No | Cursor for pagination (Note: pagination parameters are currently accepted but not enforced). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of Goal Type items |
+| `responseMetadata` | `object \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor for next page (null if no more pages) |
+| `errors` | `object \| null` | No | Error information if any |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    id?: {
+      value?: number | null
+    } | null,
+    name?: {
+      value?: string | null
+    } | null,
+    category?: {
+      value?: string | null
+    } | null,
+    order?: {
+      value?: number | null
+    } | null,
+    hierarchyLevel?: {
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responseMetadata full type">
+
+```text
+{
+  totalCount?: number | null,
+  pageSize?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1588 @@
+{
+  "id": "crawlbase",
+  "displayName": "Crawlbase",
+  "description": "Crawl web pages through proxies with optional JavaScript rendering, run Enterprise Crawler queues, and read pages from Cloud Storage through the Crawlbase API.",
+  "npmPackageName": "@corsair-dev/crawlbase",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "crawlbase.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Monthly usage for one product, optionally with the previous month. Limited to 1 request per 5 minutes: a second call inside the window answers 429 with the reset time (X-RateLimit-Reset) and is not retried.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "crawling-api | crawler | smartproxy | scraper-api | leads-api | screenshot-api",
+            "description": "Which product's usage to return."
+          },
+          {
+            "key": "previous_month",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return last month's statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currentMonth",
+            "optional": true,
+            "type": "{ totalSuccess?: string | number | null, totalFailed?: string | number | null, totalDue?: number | null, remainingCredits?: number | null, domainStats?: { domain?: string | null, totalRequests?: number | null, success?: number | null, failure?: number | null, successRate?: number | null }[] | null } | null"
+          },
+          {
+            "key": "previousMonth",
+            "optional": true,
+            "type": "{ totalSuccess?: string | number | null, totalFailed?: string | number | null, totalDue?: number | null, remainingCredits?: number | null, domainStats?: { domain?: string | null, totalRequests?: number | null, success?: number | null, failure?: number | null, successRate?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.create",
+      "shortPath": "crawlers.create",
+      "description": "Create a named crawler for the connected token's type (Normal or JavaScript). Without callback_url its results go to Cloud Storage; with one, Crawlbase POSTs each result there, gzip-compressed. The delivery mode is fixed at creation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A unique name, for example product-monitor."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string",
+            "description": "Your webhook URL. Omit it to deliver results to Cloud Storage. It must be publicly reachable and answer POST with 200, 201 or 204 within 200 ms; Crawlbase's monitoring bot pauses the crawler while it does not."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "tcp for a Normal-token crawler, js for a JavaScript-token one."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active or paused."
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ pages_in_crawler?: number | null, callback_avg_response_time?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.delete",
+      "shortPath": "crawlers.delete",
+      "description": "Delete a crawler and everything still queued in it; there is no undo.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.get",
+      "shortPath": "crawlers.get",
+      "description": "A crawler's delivery target (callback_url), token type, status (active or paused) and the number of pages waiting in it. For a Storage-mode crawler, callback_url is Crawlbase's storage webhook, which ends with the account token: it is returned as ***. An unknown name answers 404.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "tcp for a Normal-token crawler, js for a JavaScript-token one."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active or paused."
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ pages_in_crawler?: number | null, callback_avg_response_time?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.getStats",
+      "shortPath": "crawlers.getStats",
+      "description": "Queue depth, concurrency and crawl counts across all crawlers, per crawler and with a daily history (optionally limited to a date range). An account with no crawlers gets an empty object (live 2026-12-08).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "history_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the history range, YYYY-MM-DD (inclusive)."
+          },
+          {
+            "key": "history_to",
+            "optional": true,
+            "type": "string",
+            "description": "End of the history range, YYYY-MM-DD (inclusive)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "crawls",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fails",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "concurrency",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "waiting",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "retries",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "crawlers",
+            "optional": true,
+            "type": "{ name?: string | null, waiting?: number | null, concurrency?: number | null, latency?: number | null, paused?: boolean | null }[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "Record<string, { total?: number | null }> | null",
+            "description": "Successful crawls per month, keyed by month name (\"December 2026\")."
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "Record<string, { crawls?: number | null, fails?: number | null }> | null",
+            "description": "Crawls and failures per day, keyed by date (YYYY-MM-DD)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.pause",
+      "shortPath": "crawlers.pause",
+      "description": "Pause a crawler: pushed URLs keep queueing but are not crawled until it is unpaused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.purge",
+      "shortPath": "crawlers.purge",
+      "description": "Empty a crawler's queue: every pending URL is dropped, with no undo; the crawler stays. A crawler name that does not exist answers 400 \"Invalid Crawler\" (live 2026-12-08), not 404.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.push",
+      "shortPath": "crawlers.push",
+      "description": "Enqueue one URL in an Enterprise Crawler and return its rid. The crawler crawls it in the background at its own concurrency and delivers the result to its delivery target (its webhook, or Cloud Storage for a crawler created without callback_url). Each crawl is charged. At most 30 pushes per second per token; a crawler holds up to 100,000 waiting URLs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The target URL, with its scheme (http:// or https://). It is sent URL-encoded."
+          },
+          {
+            "key": "crawler",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler to push to (its name)."
+          },
+          {
+            "key": "callback_headers",
+            "optional": true,
+            "type": "string",
+            "description": "A header to add to the webhook delivery, as `name|value` (for example `X-Webhook-Token|s3kret`), so your webhook can check where it came from."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json",
+            "description": "Shape of the delivered result: html (the page, metadata in headers) or json (`{ cb_status, original_status, rid, url, body }`)."
+          },
+          {
+            "key": "scraper",
+            "optional": true,
+            "type": "string",
+            "description": "Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML."
+          },
+          {
+            "key": "autoparse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Detect the page type and apply the matching scraper when there is one."
+          },
+          {
+            "key": "custom_success_codes",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Emulate the User-Agent and viewport of this device class. Defaults to desktop."
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Override the User-Agent header. Defaults are tuned per target."
+          },
+          {
+            "key": "request_headers",
+            "optional": true,
+            "type": "string",
+            "description": "Headers to forward to the target, pipe-separated: `accept-language:en-GB|accept-encoding:gzip`. Crawlbase strips a small set by default."
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string",
+            "description": "Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The request id of the queued crawl."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.unpause",
+      "shortPath": "crawlers.unpause",
+      "description": "Unpause a crawler so it resumes crawling (and spending credits on) its queue.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.crawlers.update",
+      "shortPath": "crawlers.update",
+      "description": "Change a crawler's webhook URL. Results crawled after the change go to the new URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The crawler name you chose at creation."
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string",
+            "description": "The new webhook URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "tcp for a Normal-token crawler, js for a JavaScript-token one."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where results go: your webhook URL, or Crawlbase's Cloud Storage webhook, whose account token is replaced with ***."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "active or paused."
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ pages_in_crawler?: number | null, callback_avg_response_time?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Crawl a page through Crawlbase proxies, optionally rendering JavaScript, and return its body with the crawl metadata (cb_status, original_status, url). Charged only when cb_status is 200 or 207 and the target answered a success (or a status listed in custom_success_codes); failed crawls (HTTP 520) are free and are retried twice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The target URL, with its scheme (http:// or https://). It is sent URL-encoded."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json | md",
+            "description": "Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown."
+          },
+          {
+            "key": "md_readability",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only with format=md: run a readability pass first, dropping navigation, sidebar, footer and ad slots and keeping the main content."
+          },
+          {
+            "key": "scraper",
+            "optional": true,
+            "type": "string",
+            "description": "Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML."
+          },
+          {
+            "key": "autoparse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Detect the page type and apply the matching scraper when there is one."
+          },
+          {
+            "key": "get_headers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json)."
+          },
+          {
+            "key": "get_cookies",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json)."
+          },
+          {
+            "key": "custom_success_codes",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Emulate the User-Agent and viewport of this device class. Defaults to desktop."
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Override the User-Agent header. Defaults are tuned per target."
+          },
+          {
+            "key": "tor_network",
+            "optional": true,
+            "type": "boolean",
+            "description": "Route the request over Tor to crawl .onion sites; leave off for clearnet targets."
+          },
+          {
+            "key": "request_headers",
+            "optional": true,
+            "type": "string",
+            "description": "Headers to forward to the target, pipe-separated: `accept-language:en-GB|accept-encoding:gzip`. Crawlbase strips a small set by default."
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string",
+            "description": "Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`."
+          },
+          {
+            "key": "cookies_session",
+            "optional": true,
+            "type": "string",
+            "description": "Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render in a headless browser with the account's JavaScript token while calling with the Normal one; billed as a JavaScript request. The rendering options (page_wait, ajax_wait, css_click_selector, scroll, screenshot, pdf) need it unless the connected token is the JavaScript one."
+          },
+          {
+            "key": "page_wait",
+            "optional": true,
+            "type": "number",
+            "description": "Milliseconds to wait after page load before capturing (JavaScript rendering)."
+          },
+          {
+            "key": "ajax_wait",
+            "optional": true,
+            "type": "boolean",
+            "description": "Wait until the network is idle (no requests for about 500 ms) before capturing (JavaScript rendering)."
+          },
+          {
+            "key": "css_click_selector",
+            "optional": true,
+            "type": "string",
+            "description": "CSS selector to click before capturing (JavaScript rendering). Separate several with `|` to click them in order. A selector that is not found fails the request with cb_status 595; append `,body` as a fallback."
+          },
+          {
+            "key": "scroll",
+            "optional": true,
+            "type": "boolean",
+            "description": "Scroll to the bottom of the page before capturing (JavaScript rendering). Billed by processing time: the first 8 seconds count as 1 request, each further full 5 seconds as 1 more."
+          },
+          {
+            "key": "scroll_interval",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum seconds to spend scrolling with scroll=true. Defaults to 10; at most 60."
+          },
+          {
+            "key": "screenshot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Capture a JPEG of the rendered page. Its URL comes back as screenshotUrl (or in the JSON body with format=json) and expires after one hour. Cannot be combined with pdf."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "viewport",
+            "description": "With screenshot=true: capture only the viewport instead of the full page."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "With screenshot=true and mode=viewport: capture width in pixels. Defaults to the screen width."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "With screenshot=true and mode=viewport: capture height in pixels. Defaults to the screen height."
+          },
+          {
+            "key": "pdf",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render the page to a PDF and return it as the file output. Billed as a JavaScript request; cannot be combined with screenshot, and takes precedence over format."
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Crawlbase answered with."
+          },
+          {
+            "key": "json",
+            "optional": true,
+            "type": "any",
+            "description": "The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The body as text: HTML or Markdown."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string }",
+            "description": "A binary body (pdf=true)."
+          },
+          {
+            "key": "cbStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true)."
+          },
+          {
+            "key": "originalStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "The HTTP status the target site returned (original_status)."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null",
+            "description": "The URL Crawlbase crawled."
+          },
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "string | null",
+            "description": "The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get."
+          },
+          {
+            "key": "domainComplexity",
+            "optional": false,
+            "type": "string | null",
+            "description": "The domain complexity tier that set the price (X-Domain-Complexity)."
+          },
+          {
+            "key": "screenshotUrl",
+            "optional": false,
+            "type": "string | null",
+            "description": "With screenshot=true: a temporary JPEG URL that expires one hour after the crawl."
+          },
+          {
+            "key": "originalHeaders",
+            "optional": false,
+            "type": "Record<string, string> | null",
+            "description": "With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers."
+          },
+          {
+            "key": "originalSetCookie",
+            "optional": false,
+            "type": "string | null",
+            "description": "With get_cookies=true: the target's Set-Cookie values."
+          },
+          {
+            "key": "storedAt",
+            "optional": false,
+            "type": "string | null",
+            "description": "For a page read from Cloud Storage: when it was stored."
+          },
+          {
+            "key": "remaining",
+            "optional": false,
+            "type": "number | null",
+            "description": "Concurrency left for the token (remaining header), when Crawlbase sends it."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.pages.post",
+      "shortPath": "pages.post",
+      "description": "Forward a form or JSON body to the target with POST and return its answer. Normal token only: the JavaScript token and rendering options do not apply to POST. The target decides whether to accept the body; its answer shows in originalStatus.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The target URL, with its scheme (http:// or https://). It is sent URL-encoded."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string",
+            "description": "The request body to forward to the target unchanged, for example `parameter1=value&parameter2=another+value` or a JSON string."
+          },
+          {
+            "key": "post_content_type",
+            "optional": true,
+            "type": "string",
+            "description": "Content type of the forwarded body, for example `application/json;charset=UTF-8`. Defaults to application/x-www-form-urlencoded."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json | md",
+            "description": "Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown."
+          },
+          {
+            "key": "get_headers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json)."
+          },
+          {
+            "key": "get_cookies",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json)."
+          },
+          {
+            "key": "custom_success_codes",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Emulate the User-Agent and viewport of this device class. Defaults to desktop."
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Override the User-Agent header. Defaults are tuned per target."
+          },
+          {
+            "key": "tor_network",
+            "optional": true,
+            "type": "boolean",
+            "description": "Route the request over Tor to crawl .onion sites; leave off for clearnet targets."
+          },
+          {
+            "key": "request_headers",
+            "optional": true,
+            "type": "string",
+            "description": "Headers to forward to the target, pipe-separated: `accept-language:en-GB|accept-encoding:gzip`. Crawlbase strips a small set by default."
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string",
+            "description": "Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`."
+          },
+          {
+            "key": "cookies_session",
+            "optional": true,
+            "type": "string",
+            "description": "Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call."
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Crawlbase answered with."
+          },
+          {
+            "key": "json",
+            "optional": true,
+            "type": "any",
+            "description": "The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The body as text: HTML or Markdown."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string }",
+            "description": "A binary body (pdf=true)."
+          },
+          {
+            "key": "cbStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true)."
+          },
+          {
+            "key": "originalStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "The HTTP status the target site returned (original_status)."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null",
+            "description": "The URL Crawlbase crawled."
+          },
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "string | null",
+            "description": "The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get."
+          },
+          {
+            "key": "domainComplexity",
+            "optional": false,
+            "type": "string | null",
+            "description": "The domain complexity tier that set the price (X-Domain-Complexity)."
+          },
+          {
+            "key": "screenshotUrl",
+            "optional": false,
+            "type": "string | null",
+            "description": "With screenshot=true: a temporary JPEG URL that expires one hour after the crawl."
+          },
+          {
+            "key": "originalHeaders",
+            "optional": false,
+            "type": "Record<string, string> | null",
+            "description": "With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers."
+          },
+          {
+            "key": "originalSetCookie",
+            "optional": false,
+            "type": "string | null",
+            "description": "With get_cookies=true: the target's Set-Cookie values."
+          },
+          {
+            "key": "storedAt",
+            "optional": false,
+            "type": "string | null",
+            "description": "For a page read from Cloud Storage: when it was stored."
+          },
+          {
+            "key": "remaining",
+            "optional": false,
+            "type": "number | null",
+            "description": "Concurrency left for the token (remaining header), when Crawlbase sends it."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.pages.put",
+      "shortPath": "pages.put",
+      "description": "Forward a body to the target with PUT and return its answer; the same rules as pages.post (Normal token only).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The target URL, with its scheme (http:// or https://). It is sent URL-encoded."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string",
+            "description": "The request body to forward to the target unchanged, for example `parameter1=value&parameter2=another+value` or a JSON string."
+          },
+          {
+            "key": "post_content_type",
+            "optional": true,
+            "type": "string",
+            "description": "Content type of the forwarded body, for example `application/json;charset=UTF-8`. Defaults to application/x-www-form-urlencoded."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json | md",
+            "description": "Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown."
+          },
+          {
+            "key": "get_headers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json)."
+          },
+          {
+            "key": "get_cookies",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json)."
+          },
+          {
+            "key": "custom_success_codes",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Emulate the User-Agent and viewport of this device class. Defaults to desktop."
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Override the User-Agent header. Defaults are tuned per target."
+          },
+          {
+            "key": "tor_network",
+            "optional": true,
+            "type": "boolean",
+            "description": "Route the request over Tor to crawl .onion sites; leave off for clearnet targets."
+          },
+          {
+            "key": "request_headers",
+            "optional": true,
+            "type": "string",
+            "description": "Headers to forward to the target, pipe-separated: `accept-language:en-GB|accept-encoding:gzip`. Crawlbase strips a small set by default."
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string",
+            "description": "Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`."
+          },
+          {
+            "key": "cookies_session",
+            "optional": true,
+            "type": "string",
+            "description": "Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call."
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also keep the page in Crawlbase Cloud Storage (30 days by default) and return its rid for storage.get. Counts as one request, with no extra charge."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Crawlbase answered with."
+          },
+          {
+            "key": "json",
+            "optional": true,
+            "type": "any",
+            "description": "The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The body as text: HTML or Markdown."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string }",
+            "description": "A binary body (pdf=true)."
+          },
+          {
+            "key": "cbStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true)."
+          },
+          {
+            "key": "originalStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "The HTTP status the target site returned (original_status)."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null",
+            "description": "The URL Crawlbase crawled."
+          },
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "string | null",
+            "description": "The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get."
+          },
+          {
+            "key": "domainComplexity",
+            "optional": false,
+            "type": "string | null",
+            "description": "The domain complexity tier that set the price (X-Domain-Complexity)."
+          },
+          {
+            "key": "screenshotUrl",
+            "optional": false,
+            "type": "string | null",
+            "description": "With screenshot=true: a temporary JPEG URL that expires one hour after the crawl."
+          },
+          {
+            "key": "originalHeaders",
+            "optional": false,
+            "type": "Record<string, string> | null",
+            "description": "With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers."
+          },
+          {
+            "key": "originalSetCookie",
+            "optional": false,
+            "type": "string | null",
+            "description": "With get_cookies=true: the target's Set-Cookie values."
+          },
+          {
+            "key": "storedAt",
+            "optional": false,
+            "type": "string | null",
+            "description": "For a page read from Cloud Storage: when it was stored."
+          },
+          {
+            "key": "remaining",
+            "optional": false,
+            "type": "number | null",
+            "description": "Concurrency left for the token (remaining header), when Crawlbase sends it."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.pages.queue",
+      "shortPath": "pages.queue",
+      "description": "Async mode: Crawlbase queues the crawl and answers at once with its rid; the result is stored in Cloud Storage, where storage.get reads it by rid once the crawl finishes (seconds for a plain page). Charged like pages.get. The webhook callback is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The target URL, with its scheme (http:// or https://). It is sent URL-encoded."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json | md",
+            "description": "Response envelope. html (the default) returns the raw page with its metadata in response headers; json wraps the page and all metadata in one JSON object; md converts the page to GitHub Flavored Markdown."
+          },
+          {
+            "key": "md_readability",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only with format=md: run a readability pass first, dropping navigation, sidebar, footer and ad slots and keeping the main content."
+          },
+          {
+            "key": "scraper",
+            "optional": true,
+            "type": "string",
+            "description": "Apply a built-in scraper (for example amazon-product-details; list at crawlbase.com/docs/scrapers) and return structured JSON instead of HTML."
+          },
+          {
+            "key": "autoparse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Detect the page type and apply the matching scraper when there is one."
+          },
+          {
+            "key": "get_headers",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's response headers (originalHeaders, or original_headers in the JSON body with format=json)."
+          },
+          {
+            "key": "get_cookies",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the target's Set-Cookie values (originalSetCookie, or original_set_cookie in the JSON body with format=json)."
+          },
+          {
+            "key": "custom_success_codes",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated target statuses to treat as successful (for example 403,429,503): Crawlbase does not retry them, keeps the status in originalStatus, and charges the request. 404 and 410 already count as successful."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code (US, GB, DE, JP, ...) to route the crawl through that country's exit nodes. Defaults to automatic geo selection, and Crawlbase may override it to pick the proxy with the best success rate for the URL."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Emulate the User-Agent and viewport of this device class. Defaults to desktop."
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string",
+            "description": "Override the User-Agent header. Defaults are tuned per target."
+          },
+          {
+            "key": "tor_network",
+            "optional": true,
+            "type": "boolean",
+            "description": "Route the request over Tor to crawl .onion sites; leave off for clearnet targets."
+          },
+          {
+            "key": "request_headers",
+            "optional": true,
+            "type": "string",
+            "description": "Headers to forward to the target, pipe-separated: `accept-language:en-GB|accept-encoding:gzip`. Crawlbase strips a small set by default."
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string",
+            "description": "Cookies to forward to the target, in Cookie-header form: `key1=value1; key2=value2`."
+          },
+          {
+            "key": "cookies_session",
+            "optional": true,
+            "type": "string",
+            "description": "Sticky cookie session: calls sharing this value replay the cookies earlier calls received. Any string up to 32 characters; a session expires 300 seconds after its last call."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render in a headless browser with the account's JavaScript token while calling with the Normal one; billed as a JavaScript request. The rendering options (page_wait, ajax_wait, css_click_selector, scroll, screenshot, pdf) need it unless the connected token is the JavaScript one."
+          },
+          {
+            "key": "page_wait",
+            "optional": true,
+            "type": "number",
+            "description": "Milliseconds to wait after page load before capturing (JavaScript rendering)."
+          },
+          {
+            "key": "ajax_wait",
+            "optional": true,
+            "type": "boolean",
+            "description": "Wait until the network is idle (no requests for about 500 ms) before capturing (JavaScript rendering)."
+          },
+          {
+            "key": "css_click_selector",
+            "optional": true,
+            "type": "string",
+            "description": "CSS selector to click before capturing (JavaScript rendering). Separate several with `|` to click them in order. A selector that is not found fails the request with cb_status 595; append `,body` as a fallback."
+          },
+          {
+            "key": "scroll",
+            "optional": true,
+            "type": "boolean",
+            "description": "Scroll to the bottom of the page before capturing (JavaScript rendering). Billed by processing time: the first 8 seconds count as 1 request, each further full 5 seconds as 1 more."
+          },
+          {
+            "key": "scroll_interval",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum seconds to spend scrolling with scroll=true. Defaults to 10; at most 60."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The request id of the queued crawl."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.count",
+      "shortPath": "storage.count",
+      "description": "Count the pages currently in Cloud Storage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.delete",
+      "shortPath": "storage.delete",
+      "description": "Delete one page from Cloud Storage by rid; there is no undo.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "string",
+            "description": "The request id of the stored page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.deleteMany",
+      "shortPath": "storage.deleteMany",
+      "description": "Delete stored pages by rid. Each rid gets its own result: status true with \"Deleted\", or status false with \"Not Found\" or \"Failed\" (a rid that was never stored answered \"Failed\" live on 2026-12-08).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Request ids to act on, at most 100 (Crawlbase silently drops any past 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rid?: string | null, result?: string | null, status?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.get",
+      "shortPath": "storage.get",
+      "description": "Read a stored page (stored with store=true, pages.queue or a Storage-mode crawler) by rid, or the most recent one stored for a URL. Free. Pass exactly one of rid and url. A rid that is not in storage answers 404 Not Found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "string",
+            "description": "The request id returned when the page was stored."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The original URL: returns the most recent stored version. Checked live 2026-12-08: a site root URL returned a newer page stored under it, so prefer rid."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | json",
+            "description": "html (the default) returns the page with its metadata in headers; json wraps body and metadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Crawlbase answered with."
+          },
+          {
+            "key": "json",
+            "optional": true,
+            "type": "any",
+            "description": "The JSON body: the format=json envelope (without storage_url, which carries the account token), scraper output or a JSON target."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The body as text: HTML or Markdown."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string }",
+            "description": "A binary body (pdf=true)."
+          },
+          {
+            "key": "cbStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "Crawlbase's verdict on the crawl (cb_status; pc_status on stored pages): 200 a usable page, 207 an empty page (charged; retry with javascript=true)."
+          },
+          {
+            "key": "originalStatus",
+            "optional": false,
+            "type": "number | null",
+            "description": "The HTTP status the target site returned (original_status)."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | null",
+            "description": "The URL Crawlbase crawled."
+          },
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "string | null",
+            "description": "The request id, set when the page was stored (store=true) or read from Cloud Storage; pass it to storage.get."
+          },
+          {
+            "key": "domainComplexity",
+            "optional": false,
+            "type": "string | null",
+            "description": "The domain complexity tier that set the price (X-Domain-Complexity)."
+          },
+          {
+            "key": "screenshotUrl",
+            "optional": false,
+            "type": "string | null",
+            "description": "With screenshot=true: a temporary JPEG URL that expires one hour after the crawl."
+          },
+          {
+            "key": "originalHeaders",
+            "optional": false,
+            "type": "Record<string, string> | null",
+            "description": "With get_headers=true and an html or md page: the target's response headers (original_header_*, prefix removed). With format=json they are in json.original_headers."
+          },
+          {
+            "key": "originalSetCookie",
+            "optional": false,
+            "type": "string | null",
+            "description": "With get_cookies=true: the target's Set-Cookie values."
+          },
+          {
+            "key": "storedAt",
+            "optional": false,
+            "type": "string | null",
+            "description": "For a page read from Cloud Storage: when it was stored."
+          },
+          {
+            "key": "remaining",
+            "optional": false,
+            "type": "number | null",
+            "description": "Concurrency left for the token (remaining header), when Crawlbase sends it."
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.getMany",
+      "shortPath": "storage.getMany",
+      "description": "Read up to 100 stored pages by rid, decoded. A rid that is not in storage is left out of the answer. Free. The auto_delete flag is left out: use storage.deleteMany.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Request ids to act on, at most 100 (Crawlbase silently drops any past 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ stored_at?: string | null, original_status?: number | null, cb_status?: number | null, pc_status?: number | null, rid?: string | null, url?: string | null, callback_headers?: string | null, body?: string | null }[]"
+      }
+    },
+    {
+      "path": "crawlbase.api.storage.list",
+      "shortPath": "storage.list",
+      "description": "Page through the rids in storage. Start with scroll=true and replay the returned scroll_id (without scroll) for the next page; a scroll_id expires after about 15 seconds of inactivity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum rids per call, at most 10000. There is no default; set it."
+          },
+          {
+            "key": "scroll",
+            "optional": true,
+            "type": "boolean",
+            "description": "On the first call: return a scroll_id for the next page."
+          },
+          {
+            "key": "scroll_id",
+            "optional": true,
+            "type": "string",
+            "description": "The scroll_id from the previous call, to fetch the next page."
+          },
+          {
+            "key": "scroll_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Order by stored time; desc (newest first) is the default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "scroll_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crawlbase.api.userAgents.getRandom",
+      "shortPath": "userAgents.getRandom",
+      "description": "Random User-Agent strings weighted to match real traffic. Free; limited to 1 request per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device",
+            "optional": true,
+            "type": "desktop | tablet | mobile",
+            "description": "Device class to pick from. Defaults to desktop."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, at most 10. Defaults to 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "string | string[] | null",
+            "description": "One User-Agent string (seen live with the default size), or a list of them."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "web"
+}

@@ -1,0 +1,2160 @@
+---
+title: "Front API: Conversations"
+sidebarTitle: "Conversations"
+description: "Front API reference for Conversations: 13 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Create a new [conversation](https://dev.frontapp.com/reference/conversations#creating-a-new-conversation) of type discussion or task. Both types only support comments. If you want to create a conversation that supports messages, use the [Create message](https://dev.frontapp.com/reference/post_channels-channel-id-messages) endpoint. If you want to add a comment to an existing conversation, use the [Add comment](https://dev.frontapp.com/reference/post_conversations-conversation-id-comments) endpoint. Required scope: `conversations:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.conversations.create({ type: 'discussion', subject: 'Invoice question' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `discussion \| task` | Yes | Conversation type |
+| `inbox_id` | `string` | No | Inbox ID for the conversation. Either `inbox_id` OR `teammate_ids` must be provided (not both). |
+| `teammate_ids` | `string[]` | No | Teammates to add to the conversation. Either `inbox_id` OR `teammate_ids` must be provided (not both). |
+| `subject` | `string` | Yes | Subject of the conversation. Used as the title for tasks. |
+| `comment` | `object` | No | Details for the starter comment. Required for discussions, optional for tasks. |
+| `description` | `string` | No | Description of the task. Only allowed when type is `task`. |
+| `due_at` | `number` | No | Unix timestamp in seconds when the task is due. Must be in the future and within 50 years. Only allowed when type is `task`. |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  author_id?: string,
+  body: string,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom)[]
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the conversation |
+| `type` | `string \| null` | No | Type of the conversation |
+| `subject` | `string \| null` | No | Subject of the message for email message |
+| `status` | `string \| null` | No | Status of the conversation |
+| `status_id` | `string \| null` | No | Unique identifier of the conversation status category, only present if ticketing is enabled |
+| `status_category` | `string \| null` | No | Status category of the conversation |
+| `ticket_ids` | `string[] \| null` | No | List of ticket ids associated with the conversation |
+| `assignee` | `object \| null` | No | A teammate is a user in Front. |
+| `recipient` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | List of the tags for this conversation |
+| `links` | `object[] \| null` | No | List of the links for this conversation |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `created_at` | `number \| null` | No | Timestamp at which the conversation was created. |
+| `updated_at` | `number \| null` | No | Timestamp at which the conversation was last updated. |
+| `waiting_since` | `number \| null` | No | Timestamp of the oldest unreplied message. |
+| `is_private` | `boolean \| null` | No | Whether or not the conversation is private |
+| `is_closed` | `boolean \| null` | No | Whether the conversation is closed. Closed conversations cannot be reopened, and replies or drafts on them are rejected. |
+| `scheduled_reminders` | `object[] \| null` | No | List of scheduled (non-expired and non-canceled) reminders for this conversation |
+| `description` | `string \| null \| null` | No | Description of the task. Only present on task conversations. |
+| `due_at` | `number \| null \| null` | No | Unix timestamp in seconds when the task is due. Only present on task conversations. |
+| `metadata` | `object \| null` | No | Optional metadata about the conversation |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    events?: string | null,
+    followers?: string | null,
+    messages?: string | null,
+    comments?: string | null,
+    inboxes?: string | null,
+    linked_conversations?: string | null,
+    original_conversation?: string | null,
+    last_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inboxes?: string | null,
+      conversations?: string | null,
+      botSource?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_blocked?: boolean | null,
+  type?: string | null,
+  custom_fields?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  _links?: {
+    related?: {
+      contact?: string | null | null
+    } | null
+  } | null,
+  name?: string | null | null,
+  handle?: string | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      conversations?: string | null,
+      owner?: string | null | null,
+      parent_tag?: string | null | null,
+      children?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  highlight?: string | null | null,
+  is_private?: boolean | null,
+  is_visible_in_conversation_lists?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  external_url?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduled_reminders full type">
+
+```text
+{
+  _links?: {
+    related?: {
+      owner?: string | null
+    } | null
+  } | null,
+  created_at?: number | null,
+  scheduled_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  external_conversation_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Permanently delete a conversation. The conversation must have status "trashed" (in the trash) before it can be permanently deleted. This action cannot be undone. Required scope: `conversations:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.conversations.delete({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Fetch a conversation. Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.get({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the conversation |
+| `type` | `string \| null` | No | Type of the conversation |
+| `subject` | `string \| null` | No | Subject of the message for email message |
+| `status` | `string \| null` | No | Status of the conversation |
+| `status_id` | `string \| null` | No | Unique identifier of the conversation status category, only present if ticketing is enabled |
+| `status_category` | `string \| null` | No | Status category of the conversation |
+| `ticket_ids` | `string[] \| null` | No | List of ticket ids associated with the conversation |
+| `assignee` | `object \| null` | No | A teammate is a user in Front. |
+| `recipient` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | List of the tags for this conversation |
+| `links` | `object[] \| null` | No | List of the links for this conversation |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `created_at` | `number \| null` | No | Timestamp at which the conversation was created. |
+| `updated_at` | `number \| null` | No | Timestamp at which the conversation was last updated. |
+| `waiting_since` | `number \| null` | No | Timestamp of the oldest unreplied message. |
+| `is_private` | `boolean \| null` | No | Whether or not the conversation is private |
+| `is_closed` | `boolean \| null` | No | Whether the conversation is closed. Closed conversations cannot be reopened, and replies or drafts on them are rejected. |
+| `scheduled_reminders` | `object[] \| null` | No | List of scheduled (non-expired and non-canceled) reminders for this conversation |
+| `description` | `string \| null \| null` | No | Description of the task. Only present on task conversations. |
+| `due_at` | `number \| null \| null` | No | Unix timestamp in seconds when the task is due. Only present on task conversations. |
+| `metadata` | `object \| null` | No | Optional metadata about the conversation |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    events?: string | null,
+    followers?: string | null,
+    messages?: string | null,
+    comments?: string | null,
+    inboxes?: string | null,
+    linked_conversations?: string | null,
+    original_conversation?: string | null,
+    last_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inboxes?: string | null,
+      conversations?: string | null,
+      botSource?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_blocked?: boolean | null,
+  type?: string | null,
+  custom_fields?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  _links?: {
+    related?: {
+      contact?: string | null | null
+    } | null
+  } | null,
+  name?: string | null | null,
+  handle?: string | null,
+  role?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      conversations?: string | null,
+      owner?: string | null | null,
+      parent_tag?: string | null | null,
+      children?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  highlight?: string | null | null,
+  is_private?: boolean | null,
+  is_visible_in_conversation_lists?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  external_url?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduled_reminders full type">
+
+```text
+{
+  _links?: {
+    related?: {
+      owner?: string | null
+    } | null
+  } | null,
+  created_at?: number | null,
+  scheduled_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  external_conversation_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List the conversations in the company in reverse chronological order (most recently updated first). The order will respect your company's [bump settings](https://help.front.com/t/y729th/customize-when-conversations-bump-up), which determine when conversations bump to the top. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the conversations. Only supports `date`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByContacts
+
+`conversations.listByContacts`
+
+List the conversations for a contact in reverse chronological order (newest first). For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listByContacts({ contact_id: 'crd_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The Contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByInboxes
+
+`conversations.listByInboxes`
+
+List the conversations in an inbox. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listByInboxes({ inbox_id: 'inb_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByLinks
+
+`conversations.listByLinks`
+
+List the conversations linked to a specific link. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). For more information on links, see the [Links](https://dev.frontapp.com/reference/links) topic. Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listByLinks({ link_id: 'top_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | The Link ID |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the conversations. Only supports `date`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTags
+
+`conversations.listByTags`
+
+List the conversations tagged with a tag. For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listByTags({ tag_id: 'tag_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The ID of the tag |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammates
+
+`conversations.listByTeammates`
+
+List the conversations assigned to a teammate in reverse chronological order (most recently updated first). For more advanced filtering, see the [search endpoint](https://dev.frontapp.com/reference/conversations#search-conversations). Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with a property `statuses`, whose value should be a list of conversation statuses (`assigned`, `unassigned`, `archived`, or `trashed`). If ticketing is enabled, this endpoint accepts either `status_categories` (`open`, `waiting`, `resolved`) or `status_ids` as an alternative. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`conversations.listCustomFields`
+
+Lists customer-managed custom fields that can be attached to a Conversation. Front-managed system fields are excluded. Required scope: `custom_fields:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`conversations.listEvents`
+
+List the events that occured for a conversation in reverse chronological order (newest first). The order will respect your company's [bump settings](https://help.front.com/t/y729th/customize-when-conversations-bump-up), which determine when conversations bump to the top. Required scope: `events:*:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.listEvents({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  emitted_at?: number | null,
+  source?: {
+    _meta?: {
+      type?: string | null
+    } | null,
+    data?: {
+      _links?: {
+        self?: string | null,
+        related?: {
+          owner?: string | null | null
+        } | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      actions?: string[] | null,
+      is_private?: boolean | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          inboxes?: string | null,
+          conversations?: string | null,
+          botSource?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      is_admin?: boolean | null,
+      is_available?: boolean | null,
+      is_blocked?: boolean | null,
+      type?: string | null,
+      custom_fields?: {
+      } | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          teammates?: string | null,
+          conversations?: string | null,
+          channels?: string | null,
+          owner?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      is_private?: boolean | null,
+      is_public?: boolean | null,
+      custom_fields?: {
+      } | null
+    }[] | null
+  } | null,
+  target?: {
+    _meta?: {
+      type?: string | null
+    } | null,
+    data?: {
+      _links?: {
+        self?: string | null,
+        related?: {
+          inboxes?: string | null,
+          conversations?: string | null,
+          botSource?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      is_admin?: boolean | null,
+      is_available?: boolean | null,
+      is_blocked?: boolean | null,
+      type?: string | null,
+      custom_fields?: {
+      } | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          teammates?: string | null,
+          conversations?: string | null,
+          channels?: string | null,
+          owner?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      is_private?: boolean | null,
+      is_public?: boolean | null,
+      custom_fields?: {
+      } | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          conversations?: string | null,
+          owner?: string | null | null,
+          parent_tag?: string | null | null,
+          children?: string | null | null
+        } | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      highlight?: string | null | null,
+      is_private?: boolean | null,
+      is_visible_in_conversation_lists?: boolean | null,
+      created_at?: number | null,
+      updated_at?: number | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          conversation?: string | null,
+          mentions?: string | null,
+          comment_replied_to?: string | null | null
+        } | null
+      } | null,
+      id?: string | null,
+      author?: {
+        _links?: {
+          self?: string | null,
+          related?: {
+            inboxes?: string | null,
+            conversations?: string | null,
+            botSource?: string | null
+          } | null
+        } | null,
+        id?: string | null,
+        email?: string | null,
+        username?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        is_admin?: boolean | null,
+        is_available?: boolean | null,
+        is_blocked?: boolean | null,
+        type?: string | null,
+        custom_fields?: {
+        } | null
+      } | null,
+      body?: string | null,
+      posted_at?: number | null,
+      attachments?: {
+        id?: string | null,
+        filename?: string | null,
+        url?: string | null,
+        content_type?: string | null,
+        size?: number | null,
+        metadata?: {
+          is_inline?: boolean | null,
+          cid?: string | null
+        } | null
+      }[] | null,
+      is_pinned?: boolean | null
+    } | {
+      _links?: {
+        self?: string | null,
+        related?: {
+          conversation?: string | null,
+          message_replied_to?: string | null,
+          message_seen?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      message_uid?: string | null,
+      type?: string | null,
+      is_inbound?: boolean | null,
+      draft_mode?: string | null | null,
+      error_type?: string | null,
+      version?: string | null,
+      created_at?: number | null,
+      subject?: string | null,
+      blurb?: string | null,
+      author?: {
+        _links?: {
+          self?: string | null,
+          related?: {
+            inboxes?: string | null,
+            conversations?: string | null,
+            botSource?: string | null
+          } | null
+        } | null,
+        id?: string | null,
+        email?: string | null,
+        username?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        is_admin?: boolean | null,
+        is_available?: boolean | null,
+        is_blocked?: boolean | null,
+        type?: string | null,
+        custom_fields?: {
+        } | null
+      } | null | null,
+      recipients?: {
+        _links?: {
+          related?: {
+            contact?: string | null | null
+          } | null
+        } | null,
+        name?: string | null | null,
+        handle?: string | null,
+        role?: string | null
+      }[] | null,
+      body?: string | null,
+      text?: string | null,
+      attachments?: {
+        id?: string | null,
+        filename?: string | null,
+        url?: string | null,
+        content_type?: string | null,
+        size?: number | null,
+        metadata?: {
+          is_inline?: boolean | null,
+          cid?: string | null
+        } | null
+      }[] | null,
+      signature?: {
+        _links?: {
+          self?: string | null,
+          related?: {
+            owner?: string | null
+          } | null
+        } | null,
+        id?: string | null,
+        name?: string | null | null,
+        body?: string | null,
+        sender_info?: string | null | null,
+        is_visible_for_all_teammate_channels?: boolean | null,
+        is_default?: boolean | null,
+        is_private?: boolean | null,
+        channel_ids?: string[] | null | null
+      } | null,
+      metadata?: {
+        intercom_url?: string | null,
+        duration?: number | null,
+        have_been_answered?: boolean | null,
+        external_id?: string | null,
+        rfc5322_message_id?: string | null | null,
+        twitter_url?: string | null,
+        is_retweet?: boolean | null,
+        have_been_retweeted?: boolean | null,
+        have_been_favorited?: boolean | null,
+        thread_ref?: string | null,
+        headers?: {
+        } | null,
+        chat_visitor_url?: string | null
+      } | null
+    } | {
+      _links?: {
+        self?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      external_url?: string | null,
+      custom_fields?: {
+      } | null
+    } | null
+  } | null,
+  conversation?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        events?: string | null,
+        followers?: string | null,
+        messages?: string | null,
+        comments?: string | null,
+        inboxes?: string | null,
+        linked_conversations?: string | null,
+        original_conversation?: string | null,
+        last_message?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    type?: string | null,
+    subject?: string | null,
+    status?: string | null,
+    status_id?: string | null,
+    status_category?: string | null,
+    ticket_ids?: string[] | null,
+    assignee?: {
+      _links?: {
+        self?: string | null,
+        related?: {
+          inboxes?: string | null,
+          conversations?: string | null,
+          botSource?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      is_admin?: boolean | null,
+      is_available?: boolean | null,
+      is_blocked?: boolean | null,
+      type?: string | null,
+      custom_fields?: {
+      } | null
+    } | null | null,
+    recipient?: {
+      _links?: {
+        related?: {
+          contact?: string | null | null
+        } | null
+      } | null,
+      name?: string | null | null,
+      handle?: string | null,
+      role?: string | null
+    } | null | null,
+    tags?: {
+      _links?: {
+        self?: string | null,
+        related?: {
+          conversations?: string | null,
+          owner?: string | null | null,
+          parent_tag?: string | null | null,
+          children?: string | null | null
+        } | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      highlight?: string | null | null,
+      is_private?: boolean | null,
+      is_visible_in_conversation_lists?: boolean | null,
+      created_at?: number | null,
+      updated_at?: number | null
+    }[] | null,
+    links?: {
+      _links?: {
+        self?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      external_url?: string | null,
+      custom_fields?: {
+      } | null
+    }[] | null,
+    custom_fields?: {
+    } | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    waiting_since?: number | null,
+    is_private?: boolean | null,
+    is_closed?: boolean | null,
+    scheduled_reminders?: {
+      _links?: {
+        related?: {
+          owner?: string | null
+        } | null
+      } | null,
+      created_at?: number | null,
+      scheduled_at?: number | null,
+      updated_at?: number | null
+    }[] | null,
+    description?: string | null | null,
+    due_at?: number | null | null,
+    metadata?: {
+      external_conversation_ids?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`conversations.search`
+
+Search for conversations. Response will include a count of total matches and an array of conversations in descending order by last activity. See the [search syntax documentation](https://dev.frontapp.com/docs/search-1) for usage examples. **Note:** This endpoint is subject to [proportional rate limiting](https://dev.frontapp.com/docs/rate-limiting#additional-proportional-limiting) at 40% of your company's rate limit. Required scope: `conversations:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.conversations.search({ query: 'tag:billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query string. See [Search](https://dev.frontapp.com/docs/search-1) topic for usage details. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_total` | `number \| null` | No | Total number of matching conversations |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      events?: string | null,
+      followers?: string | null,
+      messages?: string | null,
+      comments?: string | null,
+      inboxes?: string | null,
+      linked_conversations?: string | null,
+      original_conversation?: string | null,
+      last_message?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  status_id?: string | null,
+  status_category?: string | null,
+  ticket_ids?: string[] | null,
+  assignee?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null | null,
+  recipient?: {
+    _links?: {
+      related?: {
+        contact?: string | null | null
+      } | null
+    } | null,
+    name?: string | null | null,
+    handle?: string | null,
+    role?: string | null
+  } | null | null,
+  tags?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        conversations?: string | null,
+        owner?: string | null | null,
+        parent_tag?: string | null | null,
+        children?: string | null | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    highlight?: string | null | null,
+    is_private?: boolean | null,
+    is_visible_in_conversation_lists?: boolean | null,
+    created_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  links?: {
+    _links?: {
+      self?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    external_url?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  waiting_since?: number | null,
+  is_private?: boolean | null,
+  is_closed?: boolean | null,
+  scheduled_reminders?: {
+    _links?: {
+      related?: {
+        owner?: string | null
+      } | null
+    } | null,
+    created_at?: number | null,
+    scheduled_at?: number | null,
+    updated_at?: number | null
+  }[] | null,
+  description?: string | null | null,
+  due_at?: number | null | null,
+  metadata?: {
+    external_conversation_ids?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update a conversation. Required scope: `conversations:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.conversations.update({ conversation_id: 'cnv_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation ID |
+| `assignee_id` | `string \| null` | No | ID of the teammate to assign the conversation to. Set it to null to unassign. |
+| `inbox_id` | `string` | No | ID of the inbox to move the conversation to. |
+| `status` | `archived \| open \| deleted \| spam` | No | New status of the conversation |
+| `status_id` | `string` | No | Unique identifier of the status to set the conversation to. Only one of status and status_id should be provided. Ticketing must be enabled for the company to use this field. |
+| `tag_ids` | `string[]` | No | List of all the tag IDs replacing the old conversation tags |
+| `description` | `string \| null` | No | Description of the task. Only allowed on task conversations. Set to null to clear. |
+| `due_at` | `number \| null` | No | Unix timestamp in seconds when the task is due. Must be in the future and within 50 years. Only allowed on task conversations. Set to null to clear. |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,484 @@
+import type { CorsairInternalConfig } from '../core';
+import {
+	encryptConfig,
+	encryptDEK,
+	generateDEK,
+} from '../core/auth/encryption';
+import { revokeDeleted } from '../core/auth/revoke';
+import { disconnectConnection } from '../core/management/operations';
+
+const KEK = 'test-kek-with-at-least-32-characters!!';
+const REVOKE = 'https://oauth2.googleapis.com/revoke';
+
+function createTestDatabase() {
+	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	const Database = require('better-sqlite3') as typeof import('better-sqlite3');
+	const { Kysely, SqliteDialect } =
+		require('kysely') as typeof import('kysely');
+	const { SqliteDatePlugin } =
+		require('../db/kysely/sqlite-date-plugin.js') as {
+			SqliteDatePlugin: new () => import('kysely').KyselyPlugin;
+		};
+	const sqlite = new Database(':memory:');
+	sqlite.exec(`
+		CREATE TABLE corsair_integrations (
+			id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+			name TEXT NOT NULL, config TEXT NOT NULL, dek TEXT NULL
+		);
+		CREATE TABLE corsair_accounts (
+			id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+			tenant_id TEXT NOT NULL, integration_id TEXT NOT NULL,
+			config TEXT NOT NULL, dek TEXT NULL
+		);
+		CREATE TABLE corsair_entities (
+			id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+			account_id TEXT NOT NULL, entity_id TEXT NOT NULL, entity_type TEXT NOT NULL,
+			version TEXT NOT NULL, data TEXT NOT NULL
+		);
+		CREATE TABLE corsair_events (
+			id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+			account_id TEXT NOT NULL, event_type TEXT NOT NULL, payload TEXT NOT NULL, status TEXT
+		);
+	`);
+	const db = new Kysely({
+		dialect: new SqliteDialect({ database: sqlite }),
+		plugins: [new SqliteDatePlugin()],
+	});
+	return {
+		db,
+		destroy: async () => {
+			await db.destroy();
+			sqlite.close();
+		},
+	};
+}
+
+type Db = ReturnType<typeof createTestDatabase>['db'];
+
+async function seedIntegration(db: Db, name: string) {
+	const now = new Date();
+	await db
+		.insertInto('corsair_integrations')
+		.values({
+			id: `int-${name}`,
+			created_at: now,
+			updated_at: now,
+			name,
+			config: '{}',
+			dek: null,
+		})
+		.onConflict((oc) => oc.column('id').doNothing())
+		.execute();
+}
+
+async function seedAccount(
+	db: Db,
+	plugin: string,
+	id: string,
+	sealed: Record<string, string>,
+	tenantId = 't1',
+) {
+	await seedIntegration(db, plugin);
+	const now = new Date();
+	const dek = generateDEK();
+	await db
+		.insertInto('corsair_accounts')
+		.values({
+			id,
+			created_at: now,
+			updated_at: now,
+			tenant_id: tenantId,
+			integration_id: `int-${plugin}`,
+			config: JSON.stringify(encryptConfig(sealed, dek)),
+			dek: await encryptDEK(dek, KEK),
+		})
+		.execute();
+}
+
+// As the Google plugins declare it: only the token endpoint, from which core knows the revoke one.
+const google = (id: string) => ({
+	id,
+	oauthConfig: { tokenUrl: 'https://oauth2.googleapis.com/token' },
+});
+
+function internalFor(db: Db): CorsairInternalConfig {
+	// Disconnect reads only plugins, database and kek.
+	return {
+		plugins: [google('gmail'), google('googledrive'), { id: 'slack' }],
+		database: { db },
+		kek: KEK,
+	} as unknown as CorsairInternalConfig;
+}
+
+const remaining = (db: Db) =>
+	db
+		.selectFrom('corsair_accounts')
+		.select('id')
+		.execute()
+		.then((rows) => rows.map((r) => r.id).sort());
+
+describe('disconnect with revoke', () => {
+	let env: ReturnType<typeof createTestDatabase>;
+	let fetchSpy: jest.SpyInstance;
+	beforeEach(() => {
+		env = createTestDatabase();
+		fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response('', { status: 200 }));
+	});
+	afterEach(async () => {
+		fetchSpy.mockRestore();
+		await env.destroy();
+	});
+
+	const sent = () =>
+		fetchSpy.mock.calls.map(([url, init]) => ({
+			url,
+			body: String((init as RequestInit).body),
+		}));
+
+	test('revokes the refresh token of a login no other account uses', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			access_token: 'at-1',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result).toEqual({
+			ok: true,
+			disconnected: true,
+			revoke: { revoked: 1, shared: 0, failed: 0, noToken: 0 },
+		});
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-1' }]);
+		expect(await remaining(env.db)).toEqual([]);
+	});
+
+	test('skips the revoke while another Google plugin is signed in as the same login', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(env.db, 'googledrive', 'd1', {
+			account_ref: 'A@x.com',
+			refresh_token: 'rt-d',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke).toEqual({
+			revoked: 0,
+			shared: 1,
+			failed: 0,
+			noToken: 0,
+		});
+		expect(fetchSpy).not.toHaveBeenCalled();
+		// Drive keeps working: its row and the grant behind it are untouched.
+		expect(await remaining(env.db)).toEqual(['d1']);
+	});
+
+	test('revokes when the other Google plugin is a different login', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(env.db, 'googledrive', 'd1', {
+			account_ref: 'b@x.com',
+			refresh_token: 'rt-d',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-1' }]);
+	});
+
+	test('revokes only the named account, and only its login', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(env.db, 'gmail', 'g2', {
+			account_ref: 'b@x.com',
+			refresh_token: 'rt-2',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			account: 'b@x.com',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-2' }]);
+		expect(await remaining(env.db)).toEqual(['g1']);
+	});
+
+	test("a plugin's own revokeUrl is used where core knows none", async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			account_ref: 'u@acme.test',
+			refresh_token: 'rt-a',
+		});
+		const internal = {
+			plugins: [
+				{
+					id: 'acme',
+					oauthConfig: {
+						tokenUrl: 'https://acme.test/token',
+						revokeUrl: 'https://acme.test/revoke',
+					},
+				},
+			],
+			database: { db: env.db },
+			kek: KEK,
+		} as unknown as CorsairInternalConfig;
+		const result = await disconnectConnection(internal, {
+			plugin: 'acme',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([
+			{ url: 'https://acme.test/revoke', body: 'token=rt-a' },
+		]);
+	});
+
+	test('sends nothing without revoke: true', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+		});
+		expect(result).toEqual({ ok: true, disconnected: true });
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('sends nothing for a plugin with no revocation endpoint', async () => {
+		await seedAccount(env.db, 'slack', 's1', {
+			account_ref: 'U1',
+			access_token: 'xoxp',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'slack',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result).toEqual({ ok: true, disconnected: true });
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('a refused revoke is counted, and the account is still disconnected', async () => {
+		fetchSpy.mockResolvedValue(new Response('nope', { status: 503 }));
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.disconnected).toBe(true);
+		expect(result.revoke).toEqual({
+			revoked: 0,
+			shared: 0,
+			failed: 1,
+			noToken: 0,
+		});
+		expect(await remaining(env.db)).toEqual([]);
+	});
+
+	test('a network failure is counted, never thrown', async () => {
+		fetchSpy.mockRejectedValue(new Error('offline'));
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.failed).toBe(1);
+	});
+
+	test("Google's 400 invalid_token for a token it no longer knows counts as revoked", async () => {
+		fetchSpy.mockResolvedValue(
+			new Response('{"error":"invalid_token"}', { status: 400 }),
+		);
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+	});
+
+	test('falls back to the access token, and counts an account with no token', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			access_token: 'at-1',
+		});
+		await seedAccount(env.db, 'gmail', 'g2', { account_ref: 'b@x.com' });
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke).toEqual({
+			revoked: 1,
+			shared: 0,
+			failed: 0,
+			noToken: 1,
+		});
+		expect(sent()).toEqual([{ url: REVOKE, body: 'token=at-1' }]);
+	});
+
+	test('never revokes an account whose login Corsair made up (acct_…)', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'acct_Zq8xYw',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('a known login is kept while an account left in its tenant could be it (no recorded login)', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(env.db, 'googledrive', 'd1', { refresh_token: 'rt-d' });
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test("another tenant's accounts don't hold the revoke back: the caller checks across tenants", async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(
+			env.db,
+			'googledrive',
+			'd2',
+			{ refresh_token: 'rt-d' },
+			't2',
+		);
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+	});
+
+	test('without lockConnects, other queries run while the provider answers', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		let sideQuery: 'done' | 'blocked' | undefined;
+		fetchSpy.mockImplementation(async () => {
+			// An unrelated read on the same database, mid-request: it must not wait on the revoke.
+			sideQuery = await Promise.race([
+				env.db
+					.selectFrom('corsair_integrations')
+					.select('id')
+					.execute()
+					.then(() => 'done' as const),
+				new Promise<'blocked'>((r) => setTimeout(() => r('blocked'), 2_000)),
+			]);
+			return new Response('', { status: 200 });
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(sideQuery).toBe('done');
+		expect(result.revoke?.revoked).toBe(1);
+	});
+
+	test('with lockConnects, the request goes out only after the connect lock is held', async () => {
+		// SQLite has no FOR UPDATE, so taking the lock fails here: nothing may be sent without it.
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const deleted = await env.db
+			.selectFrom('corsair_accounts')
+			.select(['id', 'tenant_id as tenantId', 'config', 'dek'])
+			.execute();
+		const result = await revokeDeleted({
+			db: env.db,
+			kek: KEK,
+			plugins: internalFor(env.db).plugins,
+			revokeUrl: REVOKE,
+			deleted,
+			lockConnects: true,
+		});
+		expect(result.failed).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('an account that cannot be decrypted counts as failed, not as having no token', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await env.db
+			.updateTable('corsair_accounts')
+			.set({ dek: 'not-a-sealed-dek' })
+			.where('id', '=', 'g1')
+			.execute();
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.disconnected).toBe(true);
+		expect(result.revoke).toEqual({
+			revoked: 0,
+			shared: 0,
+			failed: 1,
+			noToken: 0,
+		});
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('a login saved before logins were recorded is not revoked while its tenant has another Google account', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', { refresh_token: 'rt-1' });
+		await seedAccount(env.db, 'googledrive', 'd1', { refresh_token: 'rt-d' });
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});

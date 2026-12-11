@@ -1,0 +1,63 @@
+---
+title: "Mindbody webhooks: Class Description"
+sidebarTitle: "Class Description"
+description: "Mindbody webhooks for Class Description: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Updated
+
+`classDescription.updated`
+
+Mindbody sends this event when a change is made to a class's name or description. When this event is sent, you should update all class names and descriptions for classes associated with class schedules that use this description. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `classDescription.updated` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  id?: number | null,
+  name?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        classDescription: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

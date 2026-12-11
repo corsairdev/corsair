@@ -1,0 +1,167 @@
+---
+title: "SimpleLocalize API: Auto Translation"
+sidebarTitle: "Auto Translation"
+description: "SimpleLocalize API reference for Auto Translation: 3 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## startJobs
+
+`autoTranslation.startJobs`
+
+Starts auto-translation jobs for the given languages (all target languages when omitted), with each language's configured provider, and returns the jobs (jobs.get follows them). Uses the project's auto-translation quota. options: FORCE_REPLACE overwrites existing translations, REPLACE_OUTDATED only outdated ones, AUTO_PUBLISH publishes when done, EXCLUDE_VARIABLES and USE_TRANSLATION_KEYS change what is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.startJobs({
+	languageKeys: ['de', 'fr'],
+	options: ['REPLACE_OUTDATED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageKeys` | `string[]` | No | Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job. |
+| `options` | `(FORCE_REPLACE \| AUTO_PUBLISH \| EXCLUDE_VARIABLES \| USE_TRANSLATION_KEYS \| REPLACE_OUTDATED)[]` | No | Options for auto-translation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null,
+  progress?: number | null,
+  state?: string | null,
+  type?: string | null,
+  message?: string | null,
+  started?: string | null,
+  metadata?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translateText
+
+`autoTranslation.translateText`
+
+Translates a text into one project language with that language's configured provider, without storing it; sourceLanguage and context are optional. Counts against the auto-translation quota, except a text translated in the last 7 days (cached).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.translateText({ text: 'Pay now', targetLanguage: 'de', context: 'Button label on a checkout page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Text to translate |
+| `targetLanguage` | `string` | Yes | Project language key to translate the text into. The translation provider is taken from the auto-translation settings of this language. |
+| `sourceLanguage` | `string` | No | Project language key of the text. The project default language is used when not provided. |
+| `context` | `string` | No | Context used by AI providers for a better translation, e.g. where the text is displayed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  translatedText?: string | null,
+  provider?: string | null,
+  cached?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translateTextWithProvider
+
+`autoTranslation.translateTextWithProvider`
+
+Translates a text with a provider you name (GOOGLE_TRANSLATE, DEEPL, OPEN_AI, OPEN_ROUTER, CUSTOM_AI, ANTHROPIC or GEMINI) into targetLanguage, without storing it. targetProjectLanguage and sourceProjectLanguage apply the project languages' settings; deeplFormality and description tune the result. Uses the auto-translation quota or the provider key in the project settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.translateTextWithProvider({
+	sourceText: 'Pay now',
+	sourceLanguage: 'en',
+	targetLanguage: 'de',
+	translationProvider: 'DEEPL',
+	deeplFormality: 'less',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetLanguage` | `string` | Yes | Provider target language key |
+| `targetProjectLanguage` | `string` | No | Project target language key (optional). It's required to load additional information about the target language (e.g. DeepL glossary). |
+| `deeplFormality` | `default \| more \| less` | No | DeepL formality |
+| `description` | `string` | No | Description that will be used as a context for translation. It's useful for better translation quality. |
+| `translationProvider` | `GOOGLE_TRANSLATE \| DEEPL \| OPEN_AI \| OPEN_ROUTER \| CUSTOM_AI \| ANTHROPIC \| GEMINI` | Yes | Provider for auto-translation |
+| `sourceText` | `string` | Yes | Source text to translate |
+| `sourceProjectLanguage` | `string` | No | Project source language key (optional). It's required to load additional information about the source language (e.g. DeepL glossary). |
+| `sourceLanguage` | `string` | No | Provider source language key (optional). If not provided, the source language will be detected automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  translatedText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

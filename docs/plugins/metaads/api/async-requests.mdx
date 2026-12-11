@@ -1,0 +1,184 @@
+---
+title: "Meta Ads API: Async Requests"
+sidebarTitle: "Async Requests"
+description: "Meta Ads API reference for Async Requests: 3 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`asyncRequests.cancel`
+
+Cancel one asynchronous request before processing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.asyncRequests.cancel({ requestId: '1234567899' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | — |
+
+Cancels one request only while it remains unprocessed and returns literal true; numeric or string request IDs are accepted and cancellation is marked destructive.
+
+
+
+**Output:** `true \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+true | {
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAdSet
+
+`asyncRequests.listForAdSet`
+
+List safe status fields for requests associated with an ad set
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.asyncRequests.listForAdSet({
+	adSetId: '120000000000002',
+	status: ['IN_PROGRESS'],
+	fields: ['id', 'scope_object_id', 'status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adSetId` | `string` | Yes | — |
+| `status` | `(INITIAL \| IN_PROGRESS \| SUCCESS \| ERROR \| CANCELED \| PENDING_DEPENDENCY \| CANCELED_DEPENDENCY \| ERROR_DEPENDENCY \| ERROR_CONFLICTS \| USER_CANCELED \| USER_CANCELED_DEPENDENCY \| PROCESS_BY_EVENT_PROCESSOR \| PROCESS_BY_AD_ASYNC_ENGINE \| Initial \| In_progress \| Success \| Error \| Canceled)[]` | No | — |
+| `fields` | `(id \| scope_object_id \| status)[]` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Only request IDs, parent IDs and statuses can be selected; use the documented statuses filter and cursor paging.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  scope_object_id?: string | number,
+  status?: INITIAL | IN_PROGRESS | SUCCESS | ERROR | CANCELED | PENDING_DEPENDENCY | CANCELED_DEPENDENCY | ERROR_DEPENDENCY | ERROR_CONFLICTS | USER_CANCELED | USER_CANCELED_DEPENDENCY | PROCESS_BY_EVENT_PROCESSOR | PROCESS_BY_AD_ASYNC_ENGINE | Initial | In_progress | Success | Error | Canceled | string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForSet
+
+`asyncRequests.listForSet`
+
+List safe status fields for requests in a set
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.asyncRequests.listForSet({
+	requestSetId: '1234567898',
+	status: ['SUCCESS', 'ERROR'],
+	fields: ['id', 'scope_object_id', 'status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestSetId` | `string \| number` | Yes | — |
+| `status` | `(INITIAL \| IN_PROGRESS \| SUCCESS \| ERROR \| CANCELED \| PENDING_DEPENDENCY \| CANCELED_DEPENDENCY \| ERROR_DEPENDENCY \| ERROR_CONFLICTS \| USER_CANCELED \| USER_CANCELED_DEPENDENCY \| PROCESS_BY_EVENT_PROCESSOR \| PROCESS_BY_AD_ASYNC_ENGINE \| Initial \| In_progress \| Success \| Error \| Canceled)[]` | No | — |
+| `fields` | `(id \| scope_object_id \| status)[]` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Accepts numeric or string requestSetId values and stringifies the Graph path. Only request IDs, parent IDs and statuses can be selected; raw request input and result/error content are excluded.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  scope_object_id?: string | number,
+  status?: INITIAL | IN_PROGRESS | SUCCESS | ERROR | CANCELED | PENDING_DEPENDENCY | CANCELED_DEPENDENCY | ERROR_DEPENDENCY | ERROR_CONFLICTS | USER_CANCELED | USER_CANCELED_DEPENDENCY | PROCESS_BY_EVENT_PROCESSOR | PROCESS_BY_AD_ASYNC_ENGINE | Initial | In_progress | Success | Error | Canceled | string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

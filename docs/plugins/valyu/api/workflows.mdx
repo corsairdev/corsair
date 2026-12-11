@@ -1,0 +1,787 @@
+---
+title: "Valyu API: Workflows"
+sidebarTitle: "Workflows"
+description: "Valyu API reference for Workflows: 8 `valyu.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Valyu API reference](/plugins/valyu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Beta. Create a private workflow owned by your organization. Subject to your org's workflow quota (default 100). Returns `409 workflow_quota_exceeded` when the quota is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.valyu.api.workflows.create({
+	slug: 'corsair-plugin-test',
+	title: 'Company snapshot',
+	version: {
+		prompt: 'Summarize {company}: products, customers and recent news.',
+		strategy: 'Read the company site and recent news coverage.',
+		report_format: 'A one-page brief with cited sources.',
+		variables: [{
+			key: 'company',
+			label: 'Company',
+			type: 'text',
+			required: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Unique slug within your org. |
+| `title` | `string` | Yes | — |
+| `subtitle` | `string` | No | — |
+| `description` | `string` | No | — |
+| `vertical` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `icon` | `string` | No | — |
+| `version` | `object` | Yes | A workflow version body. Supplied as `version` when creating a workflow or publishing a new version on update. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  prompt: string,
+  strategy: string,
+  report_format: string,
+  variables?: {
+    key: string,
+    label: string,
+    type?: text | textarea | number | date | enum,
+    required?: boolean,
+    placeholder?: string,
+    help?: string,
+    examples?: string[],
+    validation?: {
+      min_length?: number,
+      max_length?: number,
+      pattern?: string,
+      enum?: string[]
+    }
+  }[],
+  deliverables?: {
+    type: csv | xlsx | pptx | docx | pdf,
+    description: string
+  }[],
+  tools?: {
+    code_execution?: boolean,
+    screenshots?: boolean,
+    browser_use?: boolean,
+    charts?: boolean
+  },
+  recommended_mode?: fast | standard | heavy | max,
+  estimated_time?: string,
+  output_formats?: (markdown | pdf | toon | {
+  })[],
+  changelog?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Unique slug identifying the workflow within its scope. Used as `workflow_id` when running. |
+| `version` | `number \| null` | No | The current (floating) published version number. |
+| `vertical` | `string \| null \| null` | No | Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`). |
+| `tags` | `string[] \| null` | No | Tags for discovery. Up to 20. |
+| `title` | `string \| null` | No | Display title. |
+| `subtitle` | `string \| null \| null` | No | Short subtitle. |
+| `description` | `string \| null \| null` | No | Longer description of what the workflow does. |
+| `popular` | `boolean \| null` | No | Whether the workflow is flagged as popular. |
+| `recommended_mode` | `string \| null` | No | Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter. |
+| `estimated_time` | `string \| null \| null` | No | Human-readable estimate of how long a run takes. |
+| `is_valyu` | `boolean \| null` | No | Whether this is a Valyu-curated workflow (read-only to users). |
+| `owner_org_id` | `string \| null \| null` | No | Organization that owns the workflow. `null` for Valyu-curated workflows. |
+| `variables` | `object[] \| null` | No | Typed variables referenced by the prompt template. Up to 50. |
+| `deliverables` | `object[] \| null` | No | Deliverables the workflow produces. Up to 20. |
+| `created_at` | `string \| null` | No | When the workflow was created. |
+| `updated_at` | `string \| null` | No | When the workflow's current version was last published. |
+| `prompt` | `string \| null` | No | Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`. |
+| `strategy` | `string \| null \| null` | No | Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`. |
+| `report_format` | `string \| null \| null` | No | Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`. |
+| `tools` | `object \| null` | No | Optional tools the workflow's research agent may use. |
+| `changelog` | `string \| null \| null` | No | Changelog for the current version. Included on detail and on list with `?expand=true`. |
+| `output_formats` | `object[] \| null` | No | Output formats the workflow produces. Items are the strings `"markdown"`, `"pdf"`, or `"toon"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `"markdown"` or `"pdf"`; `"toon"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  placeholder?: string | null,
+  help?: string | null,
+  examples?: string[] | null,
+  validation?: {
+    min_length?: number | null,
+    max_length?: number | null,
+    pattern?: string | null,
+    enum?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  code_execution?: boolean | null,
+  screenshots?: boolean | null,
+  browser_use?: boolean | null,
+  charts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Beta. Soft-delete an organization workflow. Valyu-curated workflows cannot be deleted and return `403 cannot_delete_valyu_workflow`. Marked destructive: there is no operation to bring a deleted workflow back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.valyu.api.workflows.delete({ slug: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | When the workflow was soft-deleted. |
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Beta. Retrieve a single workflow with its resolved version. By default returns the current version; pass `version` to fetch a specific one.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.workflows.get({ slug: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+| `version` | `number` | No | Version to return. Defaults to the current version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Unique slug identifying the workflow within its scope. Used as `workflow_id` when running. |
+| `version` | `number \| null` | No | The current (floating) published version number. |
+| `vertical` | `string \| null \| null` | No | Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`). |
+| `tags` | `string[] \| null` | No | Tags for discovery. Up to 20. |
+| `title` | `string \| null` | No | Display title. |
+| `subtitle` | `string \| null \| null` | No | Short subtitle. |
+| `description` | `string \| null \| null` | No | Longer description of what the workflow does. |
+| `popular` | `boolean \| null` | No | Whether the workflow is flagged as popular. |
+| `recommended_mode` | `string \| null` | No | Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter. |
+| `estimated_time` | `string \| null \| null` | No | Human-readable estimate of how long a run takes. |
+| `is_valyu` | `boolean \| null` | No | Whether this is a Valyu-curated workflow (read-only to users). |
+| `owner_org_id` | `string \| null \| null` | No | Organization that owns the workflow. `null` for Valyu-curated workflows. |
+| `variables` | `object[] \| null` | No | Typed variables referenced by the prompt template. Up to 50. |
+| `deliverables` | `object[] \| null` | No | Deliverables the workflow produces. Up to 20. |
+| `created_at` | `string \| null` | No | When the workflow was created. |
+| `updated_at` | `string \| null` | No | When the workflow's current version was last published. |
+| `prompt` | `string \| null` | No | Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`. |
+| `strategy` | `string \| null \| null` | No | Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`. |
+| `report_format` | `string \| null \| null` | No | Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`. |
+| `tools` | `object \| null` | No | Optional tools the workflow's research agent may use. |
+| `changelog` | `string \| null \| null` | No | Changelog for the current version. Included on detail and on list with `?expand=true`. |
+| `output_formats` | `object[] \| null` | No | Output formats the workflow produces. Items are the strings `"markdown"`, `"pdf"`, or `"toon"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `"markdown"` or `"pdf"`; `"toon"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  placeholder?: string | null,
+  help?: string | null,
+  examples?: string[] | null,
+  validation?: {
+    min_length?: number | null,
+    max_length?: number | null,
+    pattern?: string | null,
+    enum?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  code_execution?: boolean | null,
+  screenshots?: boolean | null,
+  browser_use?: boolean | null,
+  charts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`workflows.getVersion`
+
+Beta. Retrieve a workflow resolved at a specific immutable version. Returns the same flat workflow object as workflows.get with `version` n.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.workflows.getVersion({ slug: 'corsair-plugin-test', n: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+| `n` | `number` | Yes | The version number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Unique slug identifying the workflow within its scope. Used as `workflow_id` when running. |
+| `version` | `number \| null` | No | The current (floating) published version number. |
+| `vertical` | `string \| null \| null` | No | Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`). |
+| `tags` | `string[] \| null` | No | Tags for discovery. Up to 20. |
+| `title` | `string \| null` | No | Display title. |
+| `subtitle` | `string \| null \| null` | No | Short subtitle. |
+| `description` | `string \| null \| null` | No | Longer description of what the workflow does. |
+| `popular` | `boolean \| null` | No | Whether the workflow is flagged as popular. |
+| `recommended_mode` | `string \| null` | No | Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter. |
+| `estimated_time` | `string \| null \| null` | No | Human-readable estimate of how long a run takes. |
+| `is_valyu` | `boolean \| null` | No | Whether this is a Valyu-curated workflow (read-only to users). |
+| `owner_org_id` | `string \| null \| null` | No | Organization that owns the workflow. `null` for Valyu-curated workflows. |
+| `variables` | `object[] \| null` | No | Typed variables referenced by the prompt template. Up to 50. |
+| `deliverables` | `object[] \| null` | No | Deliverables the workflow produces. Up to 20. |
+| `created_at` | `string \| null` | No | When the workflow was created. |
+| `updated_at` | `string \| null` | No | When the workflow's current version was last published. |
+| `prompt` | `string \| null` | No | Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`. |
+| `strategy` | `string \| null \| null` | No | Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`. |
+| `report_format` | `string \| null \| null` | No | Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`. |
+| `tools` | `object \| null` | No | Optional tools the workflow's research agent may use. |
+| `changelog` | `string \| null \| null` | No | Changelog for the current version. Included on detail and on list with `?expand=true`. |
+| `output_formats` | `object[] \| null` | No | Output formats the workflow produces. Items are the strings `"markdown"`, `"pdf"`, or `"toon"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `"markdown"` or `"pdf"`; `"toon"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  placeholder?: string | null,
+  help?: string | null,
+  examples?: string[] | null,
+  validation?: {
+    min_length?: number | null,
+    max_length?: number | null,
+    pattern?: string | null,
+    enum?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  code_execution?: boolean | null,
+  screenshots?: boolean | null,
+  browser_use?: boolean | null,
+  charts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Beta. List workflows visible to your organization. Includes both your org's private workflows and curated Valyu workflows. Run a workflow by passing its `slug` as `workflow_id` to deepResearch.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.workflows.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vertical` | `string` | No | Filter by vertical (e.g. `finance`, `life-sciences`). |
+| `scope` | `valyu \| org \| all` | No | Which workflows to return: `valyu` (curated only), `org` (your org only), or `all` (both, default). |
+| `q` | `string` | No | Free-text search across title, subtitle, and description. |
+| `tags` | `string` | No | Comma-separated tags to filter by. |
+| `limit` | `number` | No | Maximum number of workflows to return (max 100). |
+| `expand` | `string` | No | Comma-separated list of fields to expand. Pass `version` to include the full current version row for each workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of workflows matching the filter. |
+| `next_cursor` | `string \| null \| null` | No | Pagination cursor for the next page, or `null` when there are no more results. Valyu documents no request parameter that takes it back, so workflows.list returns one page; narrow it with `vertical`, `scope`, `q` or `tags`. |
+| `verticals` | `string[] \| null` | No | Distinct verticals present across the curated catalog. |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  slug?: string | null,
+  version?: number | null,
+  vertical?: string | null | null,
+  tags?: string[] | null,
+  title?: string | null,
+  subtitle?: string | null | null,
+  description?: string | null | null,
+  popular?: boolean | null,
+  recommended_mode?: string | null,
+  estimated_time?: string | null | null,
+  is_valyu?: boolean | null,
+  owner_org_id?: string | null | null,
+  variables?: {
+    key?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    placeholder?: string | null,
+    help?: string | null,
+    examples?: string[] | null,
+    validation?: {
+      min_length?: number | null,
+      max_length?: number | null,
+      pattern?: string | null,
+      enum?: string[] | null
+    } | null
+  }[] | null,
+  deliverables?: {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  prompt?: string | null,
+  strategy?: string | null | null,
+  report_format?: string | null | null,
+  tools?: {
+    code_execution?: boolean | null,
+    screenshots?: boolean | null,
+    browser_use?: boolean | null,
+    charts?: boolean | null
+  } | null,
+  changelog?: string | null | null,
+  output_formats?: (string | {
+  })[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`workflows.listVersions`
+
+Beta. List all immutable versions of a workflow, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.workflows.listVersions({ slug: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | null,
+  recommended_mode?: string | null,
+  estimated_time?: string | null | null,
+  changelog?: string | null | null,
+  created_at?: string | null,
+  is_current?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`workflows.preview`
+
+Beta. Resolve a workflow's prompt template against supplied `workflow_params` without running it. Returns the resolved prompt, research strategy, report format, deliverables, recommended mode, and tools - exactly what a run would use. Useful for validating parameters before incurring a DeepResearch cost. Runs nothing and costs nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.workflows.preview({
+	slug: 'corsair-plugin-test',
+	workflow_params: { company: 'Acme Corp' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+| `workflow_params` | `Record<string, string \| number \| boolean>` | No | Values for the workflow's template variables, keyed by variable `key`. |
+| `workflow_version` | `number` | No | Version to preview. Defaults to the current version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow` | `object \| null` | No | Which workflow and version were resolved. |
+| `resolved` | `object \| null` | No | The resolved DeepResearch configuration. |
+| `estimated_credits` | `number \| null \| null` | No | Estimated credit cost of a run, when available. |
+
+<AccordionGroup>
+<Accordion title="workflow full type">
+
+```text
+{
+  slug?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+  input?: string | null,
+  research_strategy?: string | null | null,
+  report_format?: string | null | null,
+  deliverables?: {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  mode?: string | null,
+  tools?: {
+    code_execution?: boolean | null,
+    screenshots?: boolean | null,
+    browser_use?: boolean | null,
+    charts?: boolean | null
+  } | null,
+  output_formats?: (string | {
+  })[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Beta. Edit an organization workflow, publishing a new immutable version. A new `version` body needs its `changelog` (`changelog_required` otherwise); an edit of the metadata only (title, description, tags) needs none. Valyu-curated workflows are read-only and return `403 cannot_edit_valyu_workflow`. Checked live 2026-12-08: a title-only edit without `changelog` succeeded and still published a new version (1 to 2); an edit with a new `version` body and its `changelog` published the next one. Earlier versions stay readable with workflows.getVersion.
+
+**Risk:** `write`
+
+```ts
+await corsair.valyu.api.workflows.update({ slug: 'corsair-plugin-test', title: 'Company snapshot (short)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The workflow slug. |
+| `title` | `string` | No | — |
+| `subtitle` | `string` | No | — |
+| `description` | `string` | No | — |
+| `vertical` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `icon` | `string` | No | — |
+| `version` | `object` | No | A workflow version body. Supplied as `version` when creating a workflow or publishing a new version on update. |
+| `set_current` | `boolean` | No | When publishing a new version, whether to point the workflow's current (floating) version at it. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  prompt: string,
+  strategy: string,
+  report_format: string,
+  variables?: {
+    key: string,
+    label: string,
+    type?: text | textarea | number | date | enum,
+    required?: boolean,
+    placeholder?: string,
+    help?: string,
+    examples?: string[],
+    validation?: {
+      min_length?: number,
+      max_length?: number,
+      pattern?: string,
+      enum?: string[]
+    }
+  }[],
+  deliverables?: {
+    type: csv | xlsx | pptx | docx | pdf,
+    description: string
+  }[],
+  tools?: {
+    code_execution?: boolean,
+    screenshots?: boolean,
+    browser_use?: boolean,
+    charts?: boolean
+  },
+  recommended_mode?: fast | standard | heavy | max,
+  estimated_time?: string,
+  output_formats?: (markdown | pdf | toon | {
+  })[],
+  changelog?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | Unique slug identifying the workflow within its scope. Used as `workflow_id` when running. |
+| `version` | `number \| null` | No | The current (floating) published version number. |
+| `vertical` | `string \| null \| null` | No | Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`). |
+| `tags` | `string[] \| null` | No | Tags for discovery. Up to 20. |
+| `title` | `string \| null` | No | Display title. |
+| `subtitle` | `string \| null \| null` | No | Short subtitle. |
+| `description` | `string \| null \| null` | No | Longer description of what the workflow does. |
+| `popular` | `boolean \| null` | No | Whether the workflow is flagged as popular. |
+| `recommended_mode` | `string \| null` | No | Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter. |
+| `estimated_time` | `string \| null \| null` | No | Human-readable estimate of how long a run takes. |
+| `is_valyu` | `boolean \| null` | No | Whether this is a Valyu-curated workflow (read-only to users). |
+| `owner_org_id` | `string \| null \| null` | No | Organization that owns the workflow. `null` for Valyu-curated workflows. |
+| `variables` | `object[] \| null` | No | Typed variables referenced by the prompt template. Up to 50. |
+| `deliverables` | `object[] \| null` | No | Deliverables the workflow produces. Up to 20. |
+| `created_at` | `string \| null` | No | When the workflow was created. |
+| `updated_at` | `string \| null` | No | When the workflow's current version was last published. |
+| `prompt` | `string \| null` | No | Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`. |
+| `strategy` | `string \| null \| null` | No | Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`. |
+| `report_format` | `string \| null \| null` | No | Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`. |
+| `tools` | `object \| null` | No | Optional tools the workflow's research agent may use. |
+| `changelog` | `string \| null \| null` | No | Changelog for the current version. Included on detail and on list with `?expand=true`. |
+| `output_formats` | `object[] \| null` | No | Output formats the workflow produces. Items are the strings `"markdown"`, `"pdf"`, or `"toon"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `"markdown"` or `"pdf"`; `"toon"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  placeholder?: string | null,
+  help?: string | null,
+  examples?: string[] | null,
+  validation?: {
+    min_length?: number | null,
+    max_length?: number | null,
+    pattern?: string | null,
+    enum?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliverables full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  code_execution?: boolean | null,
+  screenshots?: boolean | null,
+  browser_use?: boolean | null,
+  charts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="output_formats full type">
+
+```text
+(string | {
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,143 @@
+---
+title: "SimpleLocalize API: Tags"
+sidebarTitle: "Tags"
+description: "SimpleLocalize API reference for Tags: 4 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (6 hex digits without #, e.g. FF5733). Fails if the tag exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.tags.create({ name: 'checkout', color: 'FF5733' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Tag name: 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Deletes a tag and removes it from every translation key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.tags.delete({ tagName: 'checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists the project's tags with their name and color.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  color?: string | null,
+  usageCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Renames a tag: name is required and must differ from the current name (SimpleLocalize refuses the same name), and color (6 hex digits without #) can change with it. Keys keep the tag under its new name. Fails if the tag doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.tags.update({ tagName: 'checkout', name: 'checkout-v2', color: '1E88E5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | — |
+| `name` | `string` | Yes | The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+

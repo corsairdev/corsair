@@ -1,0 +1,281 @@
+---
+title: "Printful API: Mockups"
+sidebarTitle: "Mockups"
+description: "Printful API reference for Mockups: 2 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTasks
+
+`mockups.createTasks`
+
+Create Mockup Generator tasks. Printful POST /v2/mockup-tasks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.mockups.createTasks({
+	products: [{ source: 'catalog' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `format` | `jpg \| png` | No | Generated file format. PNG will have a transparent background, JPG will have a smaller file size. |
+| `mockup_width_px` | `number` | No | Width of the mockup image in pixels. If not specified, the default value will be used. The default value is 1000px. If the value is specified as 2000 that means that resulting mockups will be 2000x2000px. |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    source: string,
+    mockup_style_ids?: number[],
+    catalog_product_id?: number,
+    catalog_variant_ids?: number[],
+    orientation?: vertical | horizontal | null,
+    placements?: {
+      placement: string,
+      technique: string,
+      print_area_type?: simple | advanced,
+      layers: {
+        type: string,
+        url: string,
+        layer_options?: (
+          {
+            name: 3d_puff,
+            value: boolean
+          } | {
+            name: thread_colors,
+            value: string[]
+          } | {
+            name: yarn_colors,
+            value: (#090909 | #404040 | #563c33 | #d52213 | #6e5242 | #7f6a53 | #cd5e38 | #b57648 | #d1773b | #d68785 | #c6b5a7 | #d6c6b4 | #dcd3cc | #edd9d9 | #e2dfdc | #fdfafa | #999996 | #dda032 | #d1c6ae | #eddea4 | #48542e | #6e8c4b | #c0c1bd | #243f33 | #c5d1d0 | #175387 | #237d96 | #787979 | #343d55 | #4e59be | #566e99 | #504372 | #4c1c29 | #f66274 | #eda6b4 | #ddabc8)[]
+          }
+        )[],
+        position?: {
+          width: number,
+          height: number,
+          top: number,
+          left: number
+        }
+      }[],
+      placement_options?: (
+        {
+          name: unlimited_color,
+          value: boolean
+        } | {
+          name: inside_label_type,
+          value: native | custom
+        }
+      )[]
+    }[],
+    product_options?: (
+      {
+        name: inside_pocket,
+        value: boolean
+      } | {
+        name: stitch_color,
+        value: string
+      } | {
+        name: notes,
+        value: string
+      } | {
+        name: lifelike,
+        value: boolean
+      } | {
+        name: custom_border_color,
+        value: string
+      } | {
+        name: base_color,
+        value: #090909 | #404040 | #563c33 | #d52213 | #6e5242 | #7f6a53 | #cd5e38 | #b57648 | #d1773b | #d68785 | #c6b5a7 | #d6c6b4 | #dcd3cc | #edd9d9 | #e2dfdc | #fdfafa | #999996 | #dda032 | #d1c6ae | #eddea4 | #48542e | #6e8c4b | #c0c1bd | #243f33 | #c5d1d0 | #175387 | #237d96 | #787979 | #343d55 | #4e59be | #566e99 | #504372 | #4c1c29 | #f66274 | #eda6b4 | #ddabc8
+      } | {
+        name: trim_color,
+        value: #090909 | #404040 | #563c33 | #d52213 | #6e5242 | #7f6a53 | #cd5e38 | #b57648 | #d1773b | #d68785 | #c6b5a7 | #d6c6b4 | #dcd3cc | #edd9d9 | #e2dfdc | #fdfafa | #999996 | #dda032 | #d1c6ae | #eddea4 | #48542e | #6e8c4b | #c0c1bd | #243f33 | #c5d1d0 | #175387 | #237d96 | #787979 | #343d55 | #4e59be | #566e99 | #504372 | #4c1c29 | #f66274 | #eda6b4 | #ddabc8
+      } | {
+        name: color_reduction_mode,
+        value: solid | pixelated
+      } | {
+        name: license_type,
+        value: (CLC | AFFINITY | BR | EX | NCAA | FAN | BCOMPLY | TAG | DLH | CORE81)[]
+      }
+    )[]
+  } | {
+    source: string & string,
+    mockup_style_ids?: number[]& number[],
+    product_template_id?: number,
+    catalog_variant_ids?: number[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  catalog_variant_mockups?: {
+    catalog_variant_id?: number | null,
+    mockups?: {
+      placement?: string | null,
+      display_name?: string | null,
+      technique?: string | null,
+      style_id?: number | null,
+      mockup_url?: string | null
+    }[] | null
+  }[] | null,
+  failure_reasons?: {
+    type?: string | null,
+    detail?: string | null,
+    source?: {
+      header?: string | null
+    } | {
+      parameter?: string | null
+    } | {
+      pointer?: string | null
+    } | null,
+    valid_values?: string[] | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`mockups.listTasks`
+
+Retrieve Mockup Generator tasks. Printful GET /v2/mockup-tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.mockups.listTasks({
+	id: ['doc_8f2k1x9q'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | Yes | One or more mockup generator task IDs to return only specified tasks. The IDs can be found in the response of the operation _[Create mockup generator tasks](#operation/createMockupGeneratorTasks)_. |
+| `limit` | `number` | No | The number of results to return per page. |
+| `offset` | `number` | No | The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  catalog_variant_mockups?: {
+    catalog_variant_id?: number | null,
+    mockups?: {
+      placement?: string | null,
+      display_name?: string | null,
+      technique?: string | null,
+      style_id?: number | null,
+      mockup_url?: string | null
+    }[] | null
+  }[] | null,
+  failure_reasons?: {
+    type?: string | null,
+    detail?: string | null,
+    source?: {
+      header?: string | null
+    } | {
+      parameter?: string | null
+    } | {
+      pointer?: string | null
+    } | null,
+    valid_values?: string[] | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

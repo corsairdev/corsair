@@ -1,0 +1,547 @@
+---
+title: "DevCycle API: Change Requests"
+sidebarTitle: "Change Requests"
+description: "DevCycle API reference for Change Requests: 9 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`changeRequests.apply`
+
+Applies an approved change request to the feature (action applied, with a description). SDKs serve the change at once. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.changeRequests.apply({
+	id: '6745b2f1c3a8e90012d4f7a1',
+	feature: 'new-checkout-flow',
+	project: 'checkout-web',
+	description: 'Single-page checkout with saved cards',
+	action: 'applied',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `description` | `string` | Yes | — |
+| `action` | `applied` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## cancel
+
+`changeRequests.cancel`
+
+Cancels a pending change request; nothing is applied. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.changeRequests.cancel({ id: '6745b2f1c3a8e90012d4f7a1', feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`changeRequests.create`
+
+Drafts a change request for a feature under the approval workflow: the PATCH (method) to a feature route (path) and its body, applied only once approved. Returns the draft; changeRequests.submit sends it for review. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `write`
+
+```ts
+await corsair.devcycle.api.changeRequests.create({
+	project: 'checkout-web',
+	feature: 'new-checkout-flow',
+	path: '/v2/projects/checkout-web/features/new-checkout-flow',
+	method: 'PATCH',
+	body: { description: 'Single-page checkout with saved cards' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `path` | `string` | Yes | — |
+| `method` | `PATCH` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature Change Request |
+| `_baseFeatureSnapshot` | `string \| null` | No | Change Transaction model mongo _id. |
+| `_feature` | `string \| null` | No | The Feature with requested changes |
+| `status` | `string \| null` | No | Status of the Feature |
+| `changes` | `object[] \| null` | No | — |
+| `operation` | `string \| null` | No | Describes the type of requested change to a feature. example: 'featureUpdate' |
+| `description` | `string \| null` | No | Change Request Description |
+| `reviewers` | `object \| null` | No | a0 users who are requested to review the change |
+| `reviews` | `object[] \| null` | No | Current Reviewes for the change request |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `_updatedBy` | `string \| null` | No | ID of the User who last updated the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`changeRequests.get`
+
+Returns a feature change request by ID: its proposed change, status, reviewers, reviews and history. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.changeRequests.get({ id: '6745b2f1c3a8e90012d4f7a1', feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature Change Request |
+| `_baseFeatureSnapshot` | `string \| null` | No | Change Transaction model mongo _id. |
+| `_feature` | `string \| null` | No | The Feature with requested changes |
+| `status` | `string \| null` | No | Status of the Feature |
+| `changes` | `object[] \| null` | No | — |
+| `operation` | `string \| null` | No | Describes the type of requested change to a feature. example: 'featureUpdate' |
+| `description` | `string \| null` | No | Change Request Description |
+| `reviewers` | `object \| null` | No | a0 users who are requested to review the change |
+| `reviews` | `object[] \| null` | No | Current Reviewes for the change request |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `_updatedBy` | `string \| null` | No | ID of the User who last updated the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatest
+
+`changeRequests.getLatest`
+
+Returns a feature's latest pending change request. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.changeRequests.getLatest({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature Change Request |
+| `_baseFeatureSnapshot` | `string \| null` | No | Change Transaction model mongo _id. |
+| `_feature` | `string \| null` | No | The Feature with requested changes |
+| `status` | `string \| null` | No | Status of the Feature |
+| `changes` | `object[] \| null` | No | — |
+| `operation` | `string \| null` | No | Describes the type of requested change to a feature. example: 'featureUpdate' |
+| `description` | `string \| null` | No | Change Request Description |
+| `reviewers` | `object \| null` | No | a0 users who are requested to review the change |
+| `reviews` | `object[] \| null` | No | Current Reviewes for the change request |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `_updatedBy` | `string \| null` | No | ID of the User who last updated the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changeRequests.list`
+
+Lists a project's feature change requests (the approval workflow), filtered by search, status (draft, pending, approved, applied, rejected or cancelled), creator or reviewer. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.changeRequests.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `status` | `draft \| pending \| approved \| applied \| rejected \| cancelled` | No | — |
+| `reviewer` | `string` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _project?: string | null,
+  _feature?: string | null,
+  status?: string | null,
+  operation?: string | null,
+  description?: string | null,
+  reviewers?: {
+  } | null,
+  reviews?: {
+  }[] | null,
+  _createdBy?: string | null,
+  _updatedBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  feature?: {
+    key?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPending
+
+`changeRequests.listPending`
+
+Lists a feature's pending change requests. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `read`
+
+```ts
+await corsair.devcycle.api.changeRequests.listPending({ feature: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  _project?: string | null,
+  _baseFeatureSnapshot?: string | null,
+  _feature?: string | null,
+  status?: string | null,
+  changes?: {
+  }[] | null,
+  operation?: string | null,
+  description?: string | null,
+  reviewers?: {
+  } | null,
+  reviews?: {
+  }[] | null,
+  _createdBy?: string | null,
+  _updatedBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## review
+
+`changeRequests.review`
+
+Approves or rejects a pending change request with a comment (action approved or rejected). With apply set, an approval also applies the change, so SDKs serve it at once. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.changeRequests.review({
+	project: 'checkout-web',
+	feature: 'new-checkout-flow',
+	id: '6745b2f1c3a8e90012d4f7a1',
+	action: 'approved',
+	comment: 'Checked the rollout plan; OK to apply.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `apply` | `boolean` | No | Controls whether the review should also apply the change request to the feature |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `action` | `approved \| rejected` | Yes | — |
+| `comment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## submit
+
+`changeRequests.submit`
+
+Submits a draft change request for review with a description and the reviewers (user IDs). DevCycle notifies the reviewers. Needs Approval Workflows (a DevCycle Enterprise feature) turned on for the project; otherwise DevCycle answers 405 Method Not Allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.changeRequests.submit({
+	project: 'checkout-web',
+	feature: 'new-checkout-flow',
+	id: '6745b2f1c3a8e90012d4f7a1',
+	description: 'Single-page checkout with saved cards',
+	reviewers: ['auth0|64f1c2a9b3e7d10012ab34cd'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `feature` | `string` | Yes | A Feature key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `description` | `string` | Yes | — |
+| `reviewers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | A unique Feature ID |
+| `_project` | `string \| null` | No | The Project owning the Feature Change Request |
+| `_baseFeatureSnapshot` | `string \| null` | No | Change Transaction model mongo _id. |
+| `_feature` | `string \| null` | No | The Feature with requested changes |
+| `status` | `string \| null` | No | Status of the Feature |
+| `changes` | `object[] \| null` | No | — |
+| `operation` | `string \| null` | No | Describes the type of requested change to a feature. example: 'featureUpdate' |
+| `description` | `string \| null` | No | Change Request Description |
+| `reviewers` | `object \| null` | No | a0 users who are requested to review the change |
+| `reviews` | `object[] \| null` | No | Current Reviewes for the change request |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Feature |
+| `_updatedBy` | `string \| null` | No | ID of the User who last updated the Feature |
+| `createdAt` | `string \| null` | No | The date the Feature was created |
+| `updatedAt` | `string \| null` | No | The date the Feature was last updated |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,77 @@
+---
+title: "Cal.com API: Team Routing Form Responses"
+sidebarTitle: "Team Routing Form Responses"
+description: "Cal.com API reference for Team Routing Form Responses: 1 `cal.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAndListSlots
+
+`teamRoutingFormResponses.createAndListSlots`
+
+Create routing form response and get available slots of a team. Only available for teams that are not part of an organization - for a team within an organization use the organization team endpoint instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.teamRoutingFormResponses.createAndListSlots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routingFormId` | `string` | Yes | — |
+| `start` | `string` | Yes | Time starting from which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to start of day or specify hours: 2024-08-13 (will have hours 00:00:00 aka at very beginning of the date) or you can specify hours manually like 2024-08-13T09:00:00Z |
+| `end` | `string` | Yes | Time until which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to end of day or specify hours: 2024-08-20 (will have hours 23:59:59 aka at the very end of the date) or you can specify hours manually like 2024-08-20T18:00:00Z |
+| `timeZone` | `string` | No | Time zone in which the available slots should be returned. Defaults to UTC. |
+| `duration` | `number` | No | If event type has multiple possible durations then you can specify the desired duration here. Also, if you are fetching slots for a dynamic event then you can specify the duration her which defaults to 30, meaning that returned slots will be each 30 minutes long. |
+| `format` | `range \| time` | No | Format of slot times in response. Use 'range' to get start and end times. |
+| `bookingUidToReschedule` | `string` | No | The unique identifier of the booking being rescheduled. When provided will ensure that the original booking time appears within the returned available slots when rescheduling. |
+| `rescheduleWithSameHost` | `boolean` | No | Only for round robin event types that allow the person rescheduling to choose the host. True returns slots of the original host, false returns slots of any available host. Ignored for other event types. |
+| `queueResponse` | `boolean` | No | Whether to queue the form response. |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventTypeId?: number | null,
+  routing?: {
+    queuedResponseId?: string | null | null,
+    responseId?: number | null | null,
+    teamMemberIds?: (number | null)[] | null,
+    teamMemberEmail?: string | null,
+    skipContactOwner?: boolean | null,
+    crmAppSlug?: string | null,
+    crmOwnerRecordType?: string | null,
+    crmRecordOwnerFallbackTeamMemberIds?: (number | null)[] | null,
+    crmRecordOwnerFallbackMode?: relationship | attributeRules | string | null
+  } | null,
+  routingCustomMessage?: string | null,
+  routingExternalRedirectUrl?: string | null,
+  slots?: {
+  } | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

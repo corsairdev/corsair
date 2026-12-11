@@ -1,0 +1,786 @@
+---
+title: "incident.io API: Maintenance Windows"
+sidebarTitle: "Maintenance Windows"
+description: "incident.io API reference for Maintenance Windows: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`maintenanceWindows.create`
+
+Create MaintenanceWindows V1.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.maintenanceWindows.create({
+	alert_condition_groups: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	end_at: '2026-12-15T12:00:00Z',
+	lead: {},
+	name: 'Checkout API',
+	show_in_sidebar: true,
+	start_at: '2026-12-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_condition_groups` | `object[]` | Yes | Condition groups that determine which alerts this maintenance window applies to |
+| `end_at` | `string` | Yes | When the maintenance window should end |
+| `escalation_targets` | `object[]` | No | If set, alerts matching this window will be escalated to these targets |
+| `incident_id` | `string` | No | If set, alerts matching this window will be automatically attached to this incident |
+| `lead` | `object` | Yes | — |
+| `name` | `string` | Yes | Human readable name for the maintenance window |
+| `notification_message` | `string` | No | Custom message included in notifications about this maintenance window |
+| `notify_channels` | `object[]` | No | Channels to notify about the maintenance window starting and ending |
+| `notify_end_minutes_before` | `number` | No | Minutes before the end to send a notification to the configured channels |
+| `notify_start_minutes_before` | `number` | No | Minutes before the start to send a notification to the configured channels |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this maintenance window. Omit to leave ownership unchanged, or pass an empty list to clear it. |
+| `reroute_on_end` | `boolean` | No | Whether to retrigger firing alerts through alert routing when the window ends |
+| `resolve_on_end` | `boolean` | No | Whether to automatically resolve all firing alerts that matched this window when it ends |
+| `show_in_sidebar` | `boolean` | Yes | Whether to show this maintenance window in the dashboard sidebar when active |
+| `start_at` | `string` | Yes | When the maintenance window should start |
+
+<AccordionGroup>
+<Accordion title="alert_condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="escalation_targets full type">
+
+```text
+{
+  escalation_paths?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  users?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  email?: string,
+  id?: string,
+  slack_user_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="notify_channels full type">
+
+```text
+{
+  channel_id: string,
+  channel_name?: string,
+  channel_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenance_window` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="maintenance_window full type">
+
+```text
+{
+  alert_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  archived_at?: string | null,
+  created_at?: string | null,
+  end_at?: string | null,
+  escalation_targets?: {
+    escalation_paths?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    users?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  incident_id?: string | null,
+  lead?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  notification_message?: string | null,
+  notify_channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_type?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  notify_end_minutes_before?: number | null,
+  notify_start_minutes_before?: number | null,
+  owning_team_ids?: string[] | null,
+  reroute_on_end?: boolean | null,
+  resolve_on_end?: boolean | null,
+  show_in_sidebar?: boolean | null,
+  start_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`maintenanceWindows.delete`
+
+Delete MaintenanceWindows V1.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.maintenanceWindows.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | Archives the window even if it is active. This ends the window immediately. Its resolve_on_end and reroute_on_end actions do not run, so the alerts it is holding stay as they are. To run those actions, use Update to set end_at, then delete the window once it has ended. |
+| `id` | `string` | Yes | Unique identifier of the maintenance window |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`maintenanceWindows.get`
+
+Show MaintenanceWindows V1.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.maintenanceWindows.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the maintenance window |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenance_window` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="maintenance_window full type">
+
+```text
+{
+  alert_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  archived_at?: string | null,
+  created_at?: string | null,
+  end_at?: string | null,
+  escalation_targets?: {
+    escalation_paths?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    users?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  incident_id?: string | null,
+  lead?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  notification_message?: string | null,
+  notify_channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_type?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  notify_end_minutes_before?: number | null,
+  notify_start_minutes_before?: number | null,
+  owning_team_ids?: string[] | null,
+  reroute_on_end?: boolean | null,
+  resolve_on_end?: boolean | null,
+  show_in_sidebar?: boolean | null,
+  start_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`maintenanceWindows.list`
+
+List MaintenanceWindows V1.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.maintenanceWindows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of maintenance windows to return per page |
+| `after` | `string` | No | The ID of the last maintenance window on the previous page |
+| `status` | `active \| upcoming \| past` | No | Filter by window status: active (start_at &lt;= now &lt; end_at), upcoming (now &lt; start_at), or past (end_at &lt;= now) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenance_windows` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="maintenance_windows full type">
+
+```text
+{
+  alert_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  archived_at?: string | null,
+  created_at?: string | null,
+  end_at?: string | null,
+  escalation_targets?: {
+    escalation_paths?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    users?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  incident_id?: string | null,
+  lead?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  notification_message?: string | null,
+  notify_channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_type?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  notify_end_minutes_before?: number | null,
+  notify_start_minutes_before?: number | null,
+  owning_team_ids?: string[] | null,
+  reroute_on_end?: boolean | null,
+  resolve_on_end?: boolean | null,
+  show_in_sidebar?: boolean | null,
+  start_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`maintenanceWindows.replace`
+
+Update MaintenanceWindows V1.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.maintenanceWindows.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	alert_condition_groups: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	end_at: '2026-12-15T12:00:00Z',
+	lead: {},
+	name: 'Checkout API',
+	show_in_sidebar: true,
+	start_at: '2026-12-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the maintenance window |
+| `alert_condition_groups` | `object[]` | Yes | Condition groups that determine which alerts this maintenance window applies to |
+| `end_at` | `string` | Yes | When the maintenance window should end |
+| `escalation_targets` | `object[]` | No | If set, alerts matching this window will be escalated to these targets |
+| `incident_id` | `string` | No | If set, alerts matching this window will be automatically attached to this incident |
+| `lead` | `object` | Yes | — |
+| `name` | `string` | Yes | Human readable name for the maintenance window |
+| `notification_message` | `string` | No | Custom message included in notifications about this maintenance window |
+| `notify_channels` | `object[]` | No | Channels to notify about the maintenance window starting and ending |
+| `notify_end_minutes_before` | `number` | No | Minutes before the end to send a notification to the configured channels |
+| `notify_start_minutes_before` | `number` | No | Minutes before the start to send a notification to the configured channels |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this maintenance window. Omit to leave ownership unchanged, or pass an empty list to clear it. |
+| `reroute_on_end` | `boolean` | No | Whether to retrigger firing alerts through alert routing when the window ends |
+| `resolve_on_end` | `boolean` | No | Whether to automatically resolve all firing alerts that matched this window when it ends |
+| `show_in_sidebar` | `boolean` | Yes | Whether to show this maintenance window in the dashboard sidebar when active |
+| `start_at` | `string` | Yes | When the maintenance window should start |
+
+<AccordionGroup>
+<Accordion title="alert_condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="escalation_targets full type">
+
+```text
+{
+  escalation_paths?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  users?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  email?: string,
+  id?: string,
+  slack_user_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="notify_channels full type">
+
+```text
+{
+  channel_id: string,
+  channel_name?: string,
+  channel_type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenance_window` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="maintenance_window full type">
+
+```text
+{
+  alert_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  archived_at?: string | null,
+  created_at?: string | null,
+  end_at?: string | null,
+  escalation_targets?: {
+    escalation_paths?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    users?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  incident_id?: string | null,
+  lead?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  notification_message?: string | null,
+  notify_channels?: {
+    channel_id?: string | null,
+    channel_name?: string | null,
+    channel_type?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  notify_end_minutes_before?: number | null,
+  notify_start_minutes_before?: number | null,
+  owning_team_ids?: string[] | null,
+  reroute_on_end?: boolean | null,
+  resolve_on_end?: boolean | null,
+  show_in_sidebar?: boolean | null,
+  start_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

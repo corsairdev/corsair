@@ -1,0 +1,596 @@
+---
+title: "BigCommerce API: Trees"
+sidebarTitle: "Trees"
+description: "BigCommerce API reference for Trees: 8 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCategories
+
+`trees.createCategories`
+
+Create Categories. BigCommerce POST /v3/catalog/trees/categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.trees.createCategories({
+	body: [{ tree_id: 1, parent_id: 0, name: 'Bags' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    name: string,
+    url?: {
+      path?: string,
+      is_customized?: boolean
+    },
+    parent_id?: number,
+    tree_id?: number
+  }& {
+    description?: string,
+    views?: number,
+    sort_order?: number,
+    page_title?: string,
+    meta_keywords?: string[],
+    meta_description?: string,
+    layout_file?: string,
+    image_url?: string,
+    is_visible?: boolean,
+    search_keywords?: string,
+    default_product_sort?: use_store_settings | featured | newest | best_selling | alpha_asc | alpha_desc | avg_customer_review | price_asc | price_desc
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    name?: string | null,
+    category_id?: number | null,
+    category_uuid?: string | null,
+    tree_id?: number | null,
+    parent_id?: number | null,
+    description?: string | null,
+    views?: number | null,
+    sort_order?: number | null,
+    page_title?: string | null,
+    meta_keywords?: string[] | null,
+    meta_description?: string | null,
+    layout_file?: string | null,
+    image_url?: string | null,
+    is_visible?: boolean | null,
+    search_keywords?: string | null,
+    default_product_sort?: string | null,
+    url?: {
+      path?: string | null,
+      is_customized?: boolean | null
+    } | null
+  }[] | null,
+  meta?: {
+    total?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+} | {
+  data?: {
+    name?: string | null,
+    category_id?: number | null,
+    category_uuid?: string | null,
+    tree_id?: number | null,
+    parent_id?: number | null,
+    description?: string | null,
+    views?: number | null,
+    sort_order?: number | null,
+    page_title?: string | null,
+    meta_keywords?: string[] | null,
+    meta_description?: string | null,
+    layout_file?: string | null,
+    image_url?: string | null,
+    is_visible?: boolean | null,
+    search_keywords?: string | null,
+    default_product_sort?: string | null,
+    url?: {
+      path?: string | null,
+      is_customized?: boolean | null
+    } | null
+  }[] | null,
+  errors?: {
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    errors?: {
+    } | null
+  } | null,
+  meta?: {
+    total?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCategory
+
+`trees.deleteCategory`
+
+Delete Category Trees. BigCommerce DELETE /v3/catalog/trees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.trees.deleteCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | No | Filter by supplying a comma-separated list of category tree IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyCategories
+
+`trees.deleteManyCategories`
+
+Delete Categories. BigCommerce DELETE /v3/catalog/trees/categories.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.trees.deleteManyCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_uuid:in` | `string[]` | No | Filter using a comma-separated list of one or more category UUIDs. To use category IDs, use the `category_id:in` parameter. |
+| `category_id:in` | `number[]` | No | Filter using a comma-separated list of one or more category IDs. To use category UUIDs, use the `category_uuid:in` parameter. |
+| `tree_id:in` | `number[]` | No | Filter using a comma-separated list of one or more category tree IDs. |
+| `parent_id:in` | `number[]` | No | Filter results to those whose parent ID is in this list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHierarchy
+
+`trees.getHierarchy`
+
+Get Category Tree. BigCommerce GET /v3/catalog/trees/&#123;tree_id&#125;/categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.trees.getHierarchy({ tree_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tree_id` | `number` | Yes | The ID of the category tree. |
+| `depth` | `number` | No | Max depth for a tree of categories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  parent_id?: number | null,
+  depth?: number | null,
+  path?: number[] | null,
+  name?: string | null,
+  is_visible?: boolean | null,
+  children?: {
+    id?: number | null,
+    parent_id?: number | null,
+    depth?: number | null,
+    path?: number[] | null,
+    name?: string | null,
+    is_visible?: boolean | null,
+    children?: (recursive)[] | null,
+    url?: string | null
+  }[] | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trees.list`
+
+List Category Trees. BigCommerce GET /v3/catalog/trees.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.trees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number[]` | No | Filter by supplying a comma-separated list of category tree IDs. |
+| `channel_id:in` | `number[]` | No | Filter by supplying a comma-separated list of channel IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  channels?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      next?: string | null,
+      current?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllCategories
+
+`trees.listAllCategories`
+
+List Categories. BigCommerce GET /v3/catalog/trees/categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.trees.listAllCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_uuid:in` | `string[]` | No | Filter using a comma-separated list of one or more category UUIDs. To use category IDs, use the `category_id:in` parameter. |
+| `category_uuid:not_in` | `string[]` | No | Filter using a comma-separated list to exclude one or more category UUIDs. To exclude using category IDs, use the `category_id:not_in` parameter. |
+| `category_id:in` | `number[]` | No | Filter using a comma-separated list of one or more category IDs. To use category UUIDs, use the `category_uuid:in` parameter. |
+| `category_id:not_in` | `number[]` | No | Filter using a comma-separated list to exclude one or more category IDs. To exclude using category UUIDs, use the `category_uuid:not_in` parameter. |
+| `tree_id:in` | `number[]` | No | Filter using a comma-separated list of one or more category tree IDs. |
+| `tree_id:not_in` | `number[]` | No | Filter using a comma-separated list to exclude one or more category tree IDs. |
+| `parent_id:in` | `number[]` | No | Filter results to those whose parent ID is in this list. |
+| `parent_id:not_in` | `number[]` | No | Filter results to those whose parent ID is not in this list. |
+| `page_title` | `string` | No | Filter items by page_title. |
+| `page_title:like` | `string` | No | Filter items by substring in the page title property. `page_title:like=oil` returns both `Soil and mulch` and `Oil pastels`. |
+| `name` | `string` | No | Filter items by name. |
+| `name:like` | `string` | No | Filter items by substring in the name property. `name:like=stick` returns both `Stickers` and `Lipstick colors`. |
+| `keyword` | `string` | No | Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name. |
+| `is_visible` | `boolean` | No | Filter items based on whether the product is currently visible on the storefront. |
+| `include_fields` | `string[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `exclude_fields` | `string[]` | No | Fields to exclude, in a comma-separated list. The specified fields will be excluded from a response. The ID cannot be excluded. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  category_id?: number | null,
+  category_uuid?: string | null,
+  tree_id?: number | null,
+  parent_id?: number | null,
+  description?: string | null,
+  views?: number | null,
+  sort_order?: number | null,
+  page_title?: string | null,
+  meta_keywords?: string[] | null,
+  meta_description?: string | null,
+  layout_file?: string | null,
+  image_url?: string | null,
+  is_visible?: boolean | null,
+  search_keywords?: string | null,
+  default_product_sort?: string | null,
+  url?: {
+    path?: string | null,
+    is_customized?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategories
+
+`trees.updateCategories`
+
+Update Categories. BigCommerce PUT /v3/catalog/trees/categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.trees.updateCategories({
+	body: [{ category_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category_id: number,
+  name?: string,
+  tree_id?: number,
+  parent_id?: number,
+  description?: string,
+  views?: number,
+  sort_order?: number,
+  page_title?: string,
+  meta_keywords?: string[],
+  meta_description?: string,
+  layout_file?: string,
+  image_url?: string,
+  is_visible?: boolean,
+  search_keywords?: string,
+  default_product_sort?: use_store_settings | featured | newest | best_selling | alpha_asc | alpha_desc | avg_customer_review | price_asc | price_desc,
+  url?: {
+    path?: string,
+    is_customized?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    total?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+} | {
+  errors?: {
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    errors?: {
+    } | null
+  } | null,
+  meta?: {
+    total?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertCategory
+
+`trees.upsertCategory`
+
+Upsert Category Trees. BigCommerce PUT /v3/catalog/trees.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.trees.upsertCategory({
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  channels?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  channels?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

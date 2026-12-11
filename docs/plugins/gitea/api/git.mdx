@@ -1,0 +1,413 @@
+---
+title: "Gitea API: Git"
+sidebarTitle: "Git"
+description: "Gitea API reference for Git: 6 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blobs.get
+
+`git.blobs.get`
+
+Gets the blob of a repository
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.blobs.get({ owner: 'ada', repo: 'website', sha: '6e4269bf64d3ce786c4ca996916a43555eeddba4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `sha` | `string` | Yes | sha of the commit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The content of the git blob (may be base64 encoded) |
+| `encoding` | `string \| null` | No | The encoding used for the content (e.g., "base64") |
+| `lfs_oid` | `string \| null` | No | The LFS object ID if this blob is stored in LFS |
+| `lfs_size` | `number \| null` | No | The size of the LFS object if this blob is stored in LFS |
+| `sha` | `string \| null` | No | The SHA hash of the git blob |
+| `size` | `number \| null` | No | The size of the git blob in bytes |
+| `url` | `string \| null` | No | The URL to access this git blob |
+
+
+
+---
+
+## notes.get
+
+`git.notes.get`
+
+Get a note corresponding to a single commit from a repository
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.notes.get({ owner: 'ada', repo: 'website', sha: '6e4269bf64d3ce786c4ca996916a43555eeddba4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `sha` | `string` | Yes | a git ref or commit sha |
+| `verification` | `boolean` | No | include verification for every commit (disable for speedup, default 'true') |
+| `files` | `boolean` | No | include a list of affected files for every commit (disable for speedup, default 'true') |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `message` | `string \| null` | No | The content message of the git note |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  commit?: {
+    author?: {
+      date?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null,
+    committer?: {
+      date?: string | null,
+      email?: string | null,
+      name?: string | null
+    } | null,
+    message?: string | null,
+    tree?: {
+      created?: string | null,
+      sha?: string | null,
+      url?: string | null
+    } | null,
+    url?: string | null,
+    verification?: {
+      payload?: string | null,
+      reason?: string | null,
+      signature?: string | null,
+      signer?: {
+        email?: string | null,
+        name?: string | null,
+        username?: string | null
+      } | null,
+      verified?: boolean | null
+    } | null
+  } | null,
+  committer?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  created?: string | null,
+  files?: {
+    filename?: string | null,
+    status?: string | null
+  }[] | null,
+  html_url?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  stats?: {
+    additions?: number | null,
+    deletions?: number | null,
+    total?: number | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refs.list
+
+`git.refs.list`
+
+Get specified ref or filtered repository's refs
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.refs.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: {
+    sha?: string | null,
+    type?: string | null,
+    url?: string | null
+  } | null,
+  ref?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refs.listMatching
+
+`git.refs.listMatching`
+
+Get specified ref or filtered repository's refs
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.refs.listMatching({ owner: 'ada', repo: 'website', ref: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `ref` | `string` | Yes | part or full name of the ref |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: {
+    sha?: string | null,
+    type?: string | null,
+    url?: string | null
+  } | null,
+  ref?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tags.get
+
+`git.tags.get`
+
+Gets the tag object of an annotated tag (not lightweight tags)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.tags.get({ owner: 'ada', repo: 'website', sha: '6e4269bf64d3ce786c4ca996916a43555eeddba4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `sha` | `string` | Yes | sha of the tag. The Git tags API only supports annotated tag objects, not lightweight tags. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | The message associated with the annotated tag |
+| `object` | `object \| null` | No | AnnotatedTagObject contains meta information of the tag object |
+| `sha` | `string \| null` | No | The SHA hash of the annotated tag |
+| `tag` | `string \| null` | No | The name of the annotated tag |
+| `tagger` | `object \| null` | No | — |
+| `url` | `string \| null` | No | The URL to access the annotated tag |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  sha?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tagger full type">
+
+```text
+{
+  date?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trees.get
+
+`git.trees.get`
+
+Gets the tree of a repository
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.git.trees.get({ owner: 'ada', repo: 'website', sha: '6e4269bf64d3ce786c4ca996916a43555eeddba4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `sha` | `string` | Yes | sha of the commit |
+| `recursive` | `boolean` | No | show all directories and files |
+| `page` | `number` | No | page number; the 'truncated' field in the response will be true if there are still more items after this page, false if the last page |
+| `per_page` | `number` | No | number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Page is the current page number for pagination |
+| `sha` | `string \| null` | No | SHA is the tree object SHA |
+| `total_count` | `number \| null` | No | TotalCount is the total number of entries in the tree |
+| `tree` | `object[] \| null` | No | Entries contains the tree entries (files and directories) |
+| `truncated` | `boolean \| null` | No | Truncated indicates if the response was truncated due to size |
+| `url` | `string \| null` | No | URL is the API URL for this tree |
+
+<AccordionGroup>
+<Accordion title="tree full type">
+
+```text
+{
+  mode?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

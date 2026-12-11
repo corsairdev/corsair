@@ -1,0 +1,289 @@
+---
+title: "Pinterest API: Keywords"
+sidebarTitle: "Keywords"
+description: "Pinterest API reference for Keywords: 4 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keywords.create`
+
+Create keywords for the following entity types (advertiser, campaign, ad group, or ad). For more information, see Keyword targeting. Notes: - Advertisers and campaigns can only be assigned keywords with excluding (`_NEGATIVE`). - All keyword match types are available for ad groups. For more information on match types, see match type enums. Returns: - A successful call returns an object containing an array of new keyword objects and an empty `errors` object array.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.keywords.create({
+	ad_account_id: '549755885175',
+	parent_id: '383791336903426391',
+	keywords: [{ match_type: 'BROAD', value: '199.98' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `keywords` | `object[]` | Yes | Keywords |
+| `parent_id` | `string` | Yes | Keyword data |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  bid?: number | null,
+  match_type: BROAD | PHRASE | EXACT | EXACT_NEGATIVE | PHRASE_NEGATIVE | BROAD_NEGATIVE | null,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Keyword error |
+| `keywords` | `object[] \| null` | No | Keywords |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    base_keyword_id?: string | null,
+    bid?: number | null | null,
+    id?: string | null,
+    match_type?: string | null | null,
+    parent_id?: string | null,
+    parent_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  archived?: boolean | null,
+  base_keyword_id?: string | null,
+  bid?: number | null | null,
+  id?: string | null,
+  match_type?: string | null | null,
+  parent_id?: string | null,
+  parent_type?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCountryMetrics
+
+`keywords.getCountryMetrics`
+
+See keyword metrics for a specified country, aggregated across all of Pinterest. (Definitions are available from the "Get delivery metrics definitions" API endpoint).
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.keywords.getCountryMetrics({
+	ad_account_id: '549755885175',
+	country_code: 'US',
+	keywords: ['northwind-keywords'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `country_code` | `string` | Yes | Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. |
+| `keywords` | `string[]` | Yes | Comma-separated keywords |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | null,
+  metrics?: {
+    keyword_query_volume?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keywords.list`
+
+Get a list of keywords based on the filters provided. If no filter is provided, it will default to the `ad_account_id` filter, which means it will only return keywords that specifically have `parent_id` set to the `ad_account_id`. Note: Keywords can have `ad_account_ids`, `campaign_ids`, and `ad_group_ids` set as their `parent_ids`. Keywords created through Ads Manager will have their `parent_id` set to an `ad_group_id`, not `ad_account_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.keywords.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | No | Campaign Id to use to filter the results. |
+| `ad_group_id` | `string` | No | Ad group Id. |
+| `ad_group_ids` | `string[]` | No | List of Ad group Ids to retrieve keywords from. This feature is currently in BETA and is not available to all users. |
+| `match_types` | `(BROAD \| PHRASE \| EXACT \| EXACT_NEGATIVE \| PHRASE_NEGATIVE \| BROAD_NEGATIVE)[]` | No | Keyword [match type](/docs/api-features/targeting-overview/) |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  archived?: boolean | null,
+  base_keyword_id?: string | null,
+  bid?: number | null | null,
+  id?: string | null,
+  match_type?: string | null | null,
+  parent_id?: string | null,
+  parent_type?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keywords.update`
+
+Update one or more keywords' bid and archived fields. Archiving a keyword effectively deletes it - keywords no longer receive metrics and are no longer visible within the parent entity's keywords list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.keywords.update({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `keywords` | `object[]` | No | Keywords |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  archived?: boolean,
+  bid?: number | null,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Keyword error |
+| `keywords` | `object[] \| null` | No | Keywords |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    archived?: boolean | null,
+    base_keyword_id?: string | null,
+    bid?: number | null | null,
+    id?: string | null,
+    match_type?: string | null | null,
+    parent_id?: string | null,
+    parent_type?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  archived?: boolean | null,
+  base_keyword_id?: string | null,
+  bid?: number | null | null,
+  id?: string | null,
+  match_type?: string | null | null,
+  parent_id?: string | null,
+  parent_type?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

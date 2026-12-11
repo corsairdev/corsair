@@ -1,0 +1,336 @@
+---
+title: "Langfuse API: Scores"
+sidebarTitle: "Scores"
+description: "Langfuse API reference for Scores: 3 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scores.create`
+
+Create scores asynchronously from a list of scores.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scores.create({
+	body: [{ traceId: '550e8400-e29b-41d4-a716-446655440000', name: 'movie-critic', value: 0.9 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | null,
+  traceId?: string | null,
+  sessionId?: string | null,
+  observationId?: string | null,
+  datasetRunId?: string | null,
+  name: string,
+  value: number | string,
+  comment?: string | null,
+  metadata?: {
+  } | null,
+  environment?: string | null,
+  queueId?: string | null,
+  dataType?: NUMERIC | BOOLEAN | CATEGORICAL | CORRECTION | TEXT | null,
+  configId?: string | null,
+  source?: API | ANNOTATION | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accepted?: number | null,
+  rejected?: number | null,
+  errors?: {
+    message?: string | null
+  }[] | null
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`scores.delete`
+
+Delete a score (supports both trace and session scores).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.scores.delete({ scoreId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoreId` | `string` | Yes | The unique langfuse identifier of a score |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Langfuse accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`scores.list`
+
+Get a list of scores with a polymorphic `value` field (v3).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scores.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | Number of items per page. Maximum 100, default 50. Requests with a limit greater than 100 return HTTP 400. |
+| `cursor` | `string \| null` | No | URL-safe base64 (base64url) cursor for pagination. Use the cursor from the previous response to get the next page. Absent on the final page. |
+| `fields` | `string \| null` | No | Comma-separated field groups to include in addition to the always-returned core fields. Allowed: details, subject, annotation — see the endpoint description for the fields each group adds. Unknown names return HTTP 400. |
+| `id` | `string \| null` | No | Comma-separated list of score IDs to filter by (OR within, AND across filters). |
+| `name` | `string \| null` | No | Comma-separated list of score names to filter by. |
+| `source` | `string \| null` | No | Comma-separated list of score sources to filter by (e.g. API, ANNOTATION, EVAL). Case-insensitive — `api` and `API` are equivalent. |
+| `dataType` | `string \| null` | No | Comma-separated list of data types to filter by (NUMERIC, BOOLEAN, CATEGORICAL, TEXT, CORRECTION). Case-insensitive — `numeric` and `NUMERIC` are equivalent. Must be a single value when used with value, valueMin, or valueMax; otherwise the request returns HTTP 400. Must be NUMERIC when used with valueMin or valueMax. |
+| `environment` | `string \| null` | No | Comma-separated list of environments to filter by. |
+| `configId` | `string \| null` | No | Comma-separated list of score config IDs to filter by. |
+| `queueId` | `string \| null` | No | Comma-separated list of annotation queue IDs to filter by. |
+| `authorUserId` | `string \| null` | No | Comma-separated list of author user IDs to filter by. |
+| `value` | `string \| null` | No | Comma-separated list of exact values to filter by. Requires a single dataType from NUMERIC, BOOLEAN, or CATEGORICAL; any other dataType, multiple dataTypes, or omitting dataType returns HTTP 400. For BOOLEAN, each value must be "true" or "false"; for NUMERIC, each value must be a finite number. Otherwise the request returns HTTP 400. |
+| `valueMin` | `number \| null` | No | Inclusive lower bound on the numeric value. Requires dataType=NUMERIC as a single value; otherwise the request returns HTTP 400. |
+| `valueMax` | `number \| null` | No | Inclusive upper bound on the numeric value. Requires dataType=NUMERIC as a single value; otherwise the request returns HTTP 400. |
+| `traceId` | `string \| null` | No | Comma-separated list of trace IDs to filter by. Mutually exclusive with sessionId, experimentId. May be combined with observationId to scope the observation lookup to a specific trace. |
+| `sessionId` | `string \| null` | No | Comma-separated list of session IDs to filter by. Mutually exclusive with traceId, observationId, experimentId. |
+| `observationId` | `string \| null` | No | Comma-separated list of observation IDs to filter by. Requires traceId to be specified, because observation IDs are scoped to a trace. Mutually exclusive with sessionId, experimentId. Returns HTTP 400 when used without traceId. |
+| `experimentId` | `string \| null` | No | Comma-separated list of dataset run IDs (experiment IDs) to filter by. Mutually exclusive with traceId, sessionId, observationId. |
+| `fromTimestamp` | `string \| null` | No | Inclusive lower bound on the score timestamp. |
+| `toTimestamp` | `string \| null` | No | Exclusive upper bound on the score timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    dataType?: string | null,
+    id?: string | null,
+    projectId?: string | null,
+    name?: string | null,
+    source?: string | null,
+    timestamp?: string | null,
+    environment?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    comment?: string | null | null,
+    configId?: string | null | null,
+    metadata?: {
+    } | null | null,
+    authorUserId?: string | null | null,
+    queueId?: string | null | null,
+    subject?: {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      traceId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | null | null,
+    value?: number | null
+  } | {
+    dataType?: string | null,
+    id?: string | null,
+    projectId?: string | null,
+    name?: string | null,
+    source?: string | null,
+    timestamp?: string | null,
+    environment?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    comment?: string | null | null,
+    configId?: string | null | null,
+    metadata?: {
+    } | null | null,
+    authorUserId?: string | null | null,
+    queueId?: string | null | null,
+    subject?: {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      traceId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | null | null,
+    value?: boolean | null
+  } | {
+    dataType?: string | null,
+    id?: string | null,
+    projectId?: string | null,
+    name?: string | null,
+    source?: string | null,
+    timestamp?: string | null,
+    environment?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    comment?: string | null | null,
+    configId?: string | null | null,
+    metadata?: {
+    } | null | null,
+    authorUserId?: string | null | null,
+    queueId?: string | null | null,
+    subject?: {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      traceId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | null | null,
+    value?: string | null
+  } | {
+    dataType?: string | null,
+    id?: string | null,
+    projectId?: string | null,
+    name?: string | null,
+    source?: string | null,
+    timestamp?: string | null,
+    environment?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    comment?: string | null | null,
+    configId?: string | null | null,
+    metadata?: {
+    } | null | null,
+    authorUserId?: string | null | null,
+    queueId?: string | null | null,
+    subject?: {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      traceId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | null | null,
+    value?: string | null
+  } | {
+    dataType?: string | null,
+    id?: string | null,
+    projectId?: string | null,
+    name?: string | null,
+    source?: string | null,
+    timestamp?: string | null,
+    environment?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    comment?: string | null | null,
+    configId?: string | null | null,
+    metadata?: {
+    } | null | null,
+    authorUserId?: string | null | null,
+    queueId?: string | null | null,
+    subject?: {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      traceId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | {
+      kind?: string | null,
+      id?: string | null
+    } | null | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

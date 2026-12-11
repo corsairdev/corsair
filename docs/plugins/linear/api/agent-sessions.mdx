@@ -1,0 +1,656 @@
+---
+title: "Linear API: Agent Sessions"
+sidebarTitle: "Agent Sessions"
+description: "Linear API reference for Agent Sessions: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOnComment
+
+`agentSessions.createOnComment`
+
+Starts an active session for your authenticated agent app on an existing issue comment thread. Supply the UUID of an unarchived root comment; replies and threads that already have a session are rejected. The caller must have access to the issue. Use the returned session ID when publishing activities.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.agentSessions.createOnComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The agent session object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commentId: string,
+  externalLink?: string | null,
+  externalUrls?: {
+    label: string,
+    url: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentSession` | `object \| null` | No | The agent session that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="agentSession full type">
+
+```text
+{
+  appUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  context?: any | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  dismissedAt?: string | null,
+  dismissedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  endedAt?: string | null,
+  externalLinks?: {
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  plan?: any | null,
+  slugId?: string | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  startedAt?: string | null,
+  status?: string | null,
+  summary?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOnIssue
+
+`agentSessions.createOnIssue`
+
+Starts an active session for your authenticated agent app and creates its comment thread on the issue. The issue must be accessible and writable. Supply its UUID or identifier, then use the returned session ID to publish progress and results with agentActivityCreate.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.agentSessions.createOnIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The agent session object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  externalLink?: string | null,
+  externalUrls?: {
+    label: string,
+    url: string
+  }[] | null,
+  issueId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentSession` | `object \| null` | No | The agent session that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="agentSession full type">
+
+```text
+{
+  appUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  context?: any | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  dismissedAt?: string | null,
+  dismissedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  endedAt?: string | null,
+  externalLinks?: {
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  plan?: any | null,
+  slugId?: string | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  startedAt?: string | null,
+  status?: string | null,
+  summary?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentSessions.get`
+
+Retrieves an unarchived agent session by UUID or URL slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.agentSessions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | UUID or URL slug of the agent session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appUser` | `object \| null` | No | The app user that owns and runs this session. Its agent credentials are required to publish activities or update the session’s plan, title, and external links. This is distinct from creator, the human responsible for starting the session. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `comment` | `object \| null` | No | The root comment of the session's thread. Null for sessions without a comment thread. |
+| `context` | `any \| null` | No | JSON array of entity references supplied as context to the session, such as issues or projects referenced in chat. These provide additional context beyond the session's primary issue or comment. An empty array means no such entity context is recorded. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The human user responsible for the agent session. When a person starts the session, this is that person. When an automation such as a Loop or a triage rule delegates an issue to a third-party agent, this is the issue assignee, on whose behalf the agent works. Null when the session has no responsible human user, such as a session an automation starts for the Linear agent, or a session started by an agent user. |
+| `dismissedAt` | `string \| null` | No | The time the session was dismissed. Dismissal stops its work and removes the issue delegate if no other active session needs it. Null if not dismissed. |
+| `dismissedBy` | `object \| null` | No | The user who dismissed the agent session. Automatically set when dismissedAt is updated. Null if the session has not been dismissed. |
+| `endedAt` | `string \| null` | No | The time the session most recently became complete. Cleared when the status becomes active, pending, or stopping. Null if no completion is recorded or the timestamp has been cleared. |
+| `externalLinks` | `object[] \| null` | No | External links associated with this session. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `issue` | `object \| null` | No | The issue the agent is working on. Null for sessions not associated with an issue. |
+| `plan` | `any \| null` | No | The agent's current plan as a JSON object with entries and updatedAt. entries contains each step's content and status (pending, inProgress, completed, or canceled); updatedAt is the ISO timestamp when Linear accepted the plan. The owning app updates the entries through agentSessionUpdate. Null means no plan is stored. Entering error or stale status clears the plan. |
+| `slugId` | `string \| null` | No | The agent session's unique URL slug. |
+| `sourceComment` | `object \| null` | No | The comment in another thread that started this session. Use comment for the session’s own thread. Null means no separate source comment is recorded, or that comment is no longer available. |
+| `sourceMetadata` | `any \| null` | No | JSON object describing the integration, application, or automation that created this session. Available keys depend on the source type; agentSessionMetadata.sourceCommentId can identify the comment that converted an existing thread into a session. Null when no source metadata is recorded. |
+| `startedAt` | `string \| null` | No | The time this session most recently became active. A new user turn can make a completed session active again and replace this value, so it is not necessarily the session’s original start time. Null means the session has not started. |
+| `status` | `string \| null` | No | The current session status: pending, active, stopping, awaitingInput, complete, error, or stale. A completed session can become active again when a new turn starts. |
+| `summary` | `string \| null` | No | The session title, generated automatically, set by the owning OAuth application, or set by the session's creator. Null if no title is set. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The URL to the agent session page in the Linear app. Null when no issue is associated. |
+
+<AccordionGroup>
+<Accordion title="appUser full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dismissedBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalLinks full type">
+
+```text
+{
+  label?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceComment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentSessions.list`
+
+Accessible agent sessions, with cursor-based pagination. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.agentSessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  appUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  context?: any | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  dismissedAt?: string | null,
+  dismissedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  endedAt?: string | null,
+  externalLinks?: {
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  plan?: any | null,
+  slugId?: string | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  startedAt?: string | null,
+  status?: string | null,
+  summary?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agentSessions.update`
+
+Updates your agent’s session title, external links, or plan. Only the app user that owns the session can change these fields. Omitted fields remain unchanged, while each supplied plan or externalUrls list replaces that value.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.agentSessions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the agent session to update. |
+| `input` | `object` | Yes | A partial agent session object to update the agent session with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  addedExternalUrls?: {
+    label: string,
+    url: string
+  }[] | null,
+  externalLink?: string | null,
+  externalUrls?: {
+    label: string,
+    url: string
+  }[] | null,
+  plan?: any | null,
+  removedExternalUrls?: string[] | null,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentSession` | `object \| null` | No | The agent session that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="agentSession full type">
+
+```text
+{
+  appUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  context?: any | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  dismissedAt?: string | null,
+  dismissedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  endedAt?: string | null,
+  externalLinks?: {
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  plan?: any | null,
+  slugId?: string | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  startedAt?: string | null,
+  status?: string | null,
+  summary?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateExternalUrl
+
+`agentSessions.updateExternalUrl`
+
+Updates external links on a session owned by the authenticated agent app. A pending or stale session becomes active.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.agentSessions.updateExternalUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the agent session to update. |
+| `input` | `object` | Yes | The agent session object to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  addedExternalUrls?: {
+    label: string,
+    url: string
+  }[] | null,
+  externalLink?: string | null,
+  externalUrls?: {
+    label: string,
+    url: string
+  }[] | null,
+  removedExternalUrls?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentSession` | `object \| null` | No | The agent session that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="agentSession full type">
+
+```text
+{
+  appUser?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  context?: any | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  dismissedAt?: string | null,
+  dismissedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  endedAt?: string | null,
+  externalLinks?: {
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  plan?: any | null,
+  slugId?: string | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  startedAt?: string | null,
+  status?: string | null,
+  summary?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

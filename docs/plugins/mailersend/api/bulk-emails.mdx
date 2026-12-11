@@ -1,0 +1,160 @@
+---
+title: "MailerSend API: Bulk Emails"
+sidebarTitle: "Bulk Emails"
+description: "MailerSend API reference for Bulk Emails: 2 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`bulkEmails.getStatus`
+
+Get the bulk email information like validation errors, failed emails and more. Check the bulk email status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.bulkEmails.getStatus({ bulk_email_id: '614470d1588b866d0454f3e2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_email_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  total_recipients_count?: number | null,
+  suppressed_recipients_count?: number | null,
+  suppressed_recipients?: any | null,
+  validation_errors_count?: number | null,
+  validation_errors?: any | null,
+  messages_id?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`bulkEmails.send`
+
+This endpoint allows you to send multiple asynchronous emails. It returns the status of the request sent with a `bulk_email_id` that can be used to continuously query for the status using the Email API. Prevent long waiting periods for a response, each email validation is done after the request and then the result is stored. If there is any validation error, you can query it using the `bulk_email_id` provided. Send a bulk email. Needs a Hobby plan or higher; takes up to 500 emails per call (5 on Sandbox), each counting toward the plan's sending quota.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.bulkEmails.send({
+	emails: [{
+		from: { email: 'hello@example.com', name: 'Corsair' },
+		to: [{ email: 'john@mailersend.com', name: 'John Mailer' }],
+		subject: 'corsair-plugin-test',
+		text: 'corsair-plugin-test',
+	}, {
+		from: { email: 'hello@example.com', name: 'Corsair' },
+		to: [{ email: 'john@mailersend.com', name: 'John Mailer' }],
+		subject: 'corsair-plugin-test 2',
+		text: 'corsair-plugin-test',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | The emails to send, each an email object as for POST /email. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  from?: {
+    email?: string,
+    name?: string
+  },
+  to: {
+    email: string,
+    name?: string
+  }[],
+  cc?: {
+    email: string,
+    name?: string
+  }[],
+  bcc?: {
+    email: string,
+    name?: string
+  }[],
+  reply_to?: {
+    email?: string,
+    name?: string
+  },
+  subject?: string,
+  text?: string,
+  html?: string,
+  attachments?: {
+    content: string,
+    disposition?: inline | attachment,
+    filename: string,
+    id?: string
+  }[],
+  template_id?: string,
+  language?: de | en | es | fr | it | lt | nl | pl | pt-BR,
+  tags?: string[],
+  personalization?: {
+    email: string,
+    data: {
+    }
+  }[],
+  precedence_bulk?: boolean,
+  send_at?: number | string,
+  in_reply_to?: string,
+  references?: string[],
+  settings?: Record<string, boolean>,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  list_unsubscribe?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `bulk_email_id` | `string \| null` | No | — |
+
+
+
+---
+

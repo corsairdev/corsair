@@ -1,0 +1,334 @@
+---
+title: "HighLevel API: Proposals"
+sidebarTitle: "Proposals"
+description: "HighLevel API reference for Proposals: 4 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## document.list
+
+`proposals.document.list`
+
+List documents (GET /proposals/document).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.proposals.document.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `status` | `draft \| sent \| viewed \| completed \| accepted` | No | Document status, pass as comma separated values |
+| `paymentStatus` | `waiting_for_payment \| paid \| no_payment` | No | Payment status, pass as comma separated values |
+| `limit` | `number` | No | Limit to fetch number of records |
+| `skip` | `number` | No | Skip number of records |
+| `query` | `string` | No | Search string |
+| `dateFrom` | `string` | No | Date start from (ISO 8601), dateFrom & DateTo must be provided together |
+| `dateTo` | `string` | No | Date to (ISO 8601), dateFrom & DateTo must be provided together |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | List of documents |
+| `total` | `number \| null` | No | Total records available |
+| `whiteLabelBaseUrl` | `number \| null` | No | WhiteLabel url for document |
+| `whiteLabelBaseUrlForInvoice` | `number \| null` | No | WhiteLabel url for invoice |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  locationId?: string | null,
+  documentId?: string | null,
+  _id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  deleted?: boolean | null,
+  isExpired?: boolean | null,
+  documentRevision?: number | null,
+  fillableFields?: {
+    fieldId?: string | null,
+    isRequired?: boolean | null,
+    hasCompleted?: boolean | null,
+    recipient?: string | null,
+    entityType?: string | null,
+    id?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  grandTotal?: {
+    amount?: number | null,
+    currency?: string | null,
+    discountPercentage?: number | null,
+    discounts?: {
+      id?: string | null,
+      value?: number | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  locale?: string | null,
+  status?: string[] | null,
+  paymentStatus?: string[] | null,
+  recipients?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phoneNumber?: string | null,
+    phone?: string | null,
+    hasCompleted?: boolean | null,
+    role?: string | null,
+    isPrimary?: boolean | null,
+    signingOrder?: number | null,
+    imgUrl?: string | null,
+    ip?: string | null,
+    userAgent?: string | null,
+    signedDate?: string | null,
+    contactName?: string | null,
+    country?: string | null,
+    entityName?: string | null,
+    initialsImgUrl?: string | null,
+    lastViewedAt?: string | null,
+    shareLink?: string | null
+  }[] | null,
+  links?: {
+    referenceId?: string | null,
+    documentId?: string | null,
+    recipientId?: string | null,
+    entityName?: string | null,
+    recipientCategory?: string | null,
+    documentRevision?: number | null,
+    createdBy?: string | null,
+    deleted?: boolean | null
+  }[] | null,
+  updatedAt?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## document.send
+
+`proposals.document.send`
+
+Send document (POST /proposals/document/send).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.proposals.document.send({ locationId: '5DP41231LkQsiKESj6rh', documentId: 'c1e87a91-93b2-4b78-821f-85cf0e1f925b', sentBy: 'user@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `documentId` | `string` | Yes | Document Id |
+| `documentName` | `string` | No | Document Name |
+| `medium` | `link \| email` | No | Medium to be used for sending the document |
+| `ccRecipients` | `object[]` | No | CC Recipient |
+| `notificationSettings` | `object` | No | — |
+| `sentBy` | `string` | Yes | Sent ByUser Id |
+
+<AccordionGroup>
+<Accordion title="ccRecipients full type">
+
+```text
+{
+  email: string,
+  id: string,
+  imageUrl: string,
+  contactName: string,
+  firstName: string,
+  lastName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="notificationSettings full type">
+
+```text
+{
+  receive: {
+    templateId: string,
+    subject: string
+  },
+  sender: {
+    fromEmail: string,
+    fromName: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `links` | `object[] \| null` | No | Links for all recipients |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  referenceId?: string | null,
+  documentId?: string | null,
+  recipientId?: string | null,
+  entityName?: string | null,
+  recipientCategory?: string | null,
+  documentRevision?: number | null,
+  createdBy?: string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.list
+
+`proposals.templates.list`
+
+List templates (GET /proposals/templates).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.proposals.templates.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `dateFrom` | `string` | No | Date start from (ISO 8601) |
+| `dateTo` | `string` | No | Date to (ISO 8601) |
+| `type` | `string` | No | Comma-separated template types. Valid values: proposal, estimate, contentLibrary |
+| `name` | `string` | No | Template Name |
+| `isPublicDocument` | `boolean` | No | If the docForm is a DocForm |
+| `userId` | `string` | No | User Id, required when isPublicDocument is true |
+| `limit` | `string` | No | Limit |
+| `skip` | `string` | No | Skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of templates |
+| `total` | `number \| null` | No | Total number of templates |
+| `traceId` | `string \| null` | No | Trace ID for request tracking |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  deleted?: boolean | null,
+  version?: number | null,
+  name?: string | null,
+  locationId?: string | null,
+  type?: string | null,
+  updatedBy?: string | null,
+  isPublicDocument?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  id?: string | null,
+  documentCount?: number | null,
+  docFormUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.send
+
+`proposals.templates.send`
+
+Send template (POST /proposals/templates/send).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.proposals.templates.send({
+	templateId: 'zYy3YOUuHxgomU1uYJty',
+	userId: 'CVokAlI8fgw4WYWoCtQz',
+	locationId: '5DP41231LkQsiKESj6rh',
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Template Id |
+| `userId` | `string` | Yes | User Id |
+| `sendDocument` | `boolean` | No | Send Document |
+| `locationId` | `string` | Yes | Location Id |
+| `contactId` | `string` | Yes | Contact Id |
+| `opportunityId` | `string` | No | Opportunity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `links` | `object[] \| null` | No | Links for all recipients |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  referenceId?: string | null,
+  documentId?: string | null,
+  recipientId?: string | null,
+  entityName?: string | null,
+  recipientCategory?: string | null,
+  documentRevision?: number | null,
+  createdBy?: string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

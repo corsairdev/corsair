@@ -1,0 +1,974 @@
+---
+title: "Cal.com API: Insights"
+sidebarTitle: "Insights"
+description: "Cal.com API reference for Insights: 11 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAverageBookingDuration
+
+`insights.getAverageBookingDuration`
+
+Get average booking duration. Get average booking duration for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.getAverageBookingDuration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped insights |
+| `timeZone` | `string` | Yes | IANA timezone used to group time-series insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=startTime or id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Response status |
+| `data` | `object[] \| null` | No | Array of daily average duration data points |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    Date?: string | null,
+    formattedDateFull?: string | null,
+    isToday?: boolean | null,
+    Average?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBookingKpis
+
+`insights.getBookingKpis`
+
+Get booking KPI stats. Get booking KPI stats for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.getBookingKpis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped insights |
+| `timeZone` | `string` | Yes | IANA timezone used to group time-series insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=startTime or id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Response status |
+| `data` | `object \| null` | No | KPI statistics data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  empty?: boolean | null,
+  created?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  scheduled?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  completed?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  rescheduled?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  cancelled?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  no_show?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  no_show_guest?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  rating?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  csat?: {
+    count?: number | null,
+    deltaPrevious?: number | null
+  } | null,
+  previousRange?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBookingLimitUsage
+
+`insights.getBookingLimitUsage`
+
+Get booking limits usage. How much of each booking limit is used in the day, week, month and year containing `date` (default today), per user in scope. Counts come from the same queries booking-limit enforcement uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.getBookingLimitUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | `user`: the caller only. `team`: accepted members of `selectedTeamId`. `org`: the hosts of `eventTypeId`, which is then required. |
+| `selectedTeamId` | `number` | No | Required for team scope. |
+| `date` | `string` | No | Calendar day (YYYY-MM-DD). Reports the day, week, month and year containing it, each read in its limit's own time zone: the user's for the global limit, the event type's for the event-type limit. Defaults to today. |
+| `eventTypeId` | `number \| string` | No | Adds the event type's own booking limit. Accepts a numeric ID or UUID. Must be an event type inside the scope; required for org scope. |
+| `userUuids` | `string[]` | No | Only report these users. Every uuid must be inside the scope. |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null | null,
+  eventType?: {
+    perDay?: {
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      periodStart?: string | null,
+      periodEnd?: string | null
+    } | null | null,
+    perWeek?: {
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      periodStart?: string | null,
+      periodEnd?: string | null
+    } | null | null,
+    perMonth?: {
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      periodStart?: string | null,
+      periodEnd?: string | null
+    } | null | null,
+    perYear?: {
+      limit?: number | null,
+      used?: number | null,
+      remaining?: number | null,
+      periodStart?: string | null,
+      periodEnd?: string | null
+    } | null | null,
+    eventTypeId?: number | null,
+    timeZone?: string | null
+  } | null | null,
+  users?: (
+    {
+      userUuid?: string | null,
+      timeZone?: string | null,
+      user?: {
+        perDay?: {
+          limit?: number | null,
+          used?: number | null,
+          remaining?: number | null,
+          periodStart?: string | null,
+          periodEnd?: string | null
+        } | null | null,
+        perWeek?: {
+          limit?: number | null,
+          used?: number | null,
+          remaining?: number | null,
+          periodStart?: string | null,
+          periodEnd?: string | null
+        } | null | null,
+        perMonth?: {
+          limit?: number | null,
+          used?: number | null,
+          remaining?: number | null,
+          periodStart?: string | null,
+          periodEnd?: string | null
+        } | null | null,
+        perYear?: {
+          limit?: number | null,
+          used?: number | null,
+          remaining?: number | null,
+          periodStart?: string | null,
+          periodEnd?: string | null
+        } | null | null
+      } | null,
+      binding?: {
+        layer?: eventType | user | string | null,
+        limitKey?: perDay | perWeek | perMonth | perYear | string | null,
+        remaining?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBookingTrends
+
+`insights.getBookingTrends`
+
+Get booking event trends. Get booking trend stats for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.getBookingTrends({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped insights |
+| `timeZone` | `string` | Yes | IANA timezone used to group time-series insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=startTime or id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Response status |
+| `data` | `object[] \| null` | No | Array of daily event trend data points |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    formattedDateFull?: string | null,
+    isToday?: boolean | null,
+    Month?: string | null,
+    Created?: number | null,
+    Completed?: number | null,
+    Rescheduled?: number | null,
+    Cancelled?: number | null,
+    No-Show (Host)?: number | null,
+    No-Show (Guest)?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoutingTrends
+
+`insights.getRoutingTrends`
+
+Get routed-to users per period. Get routed-to booking counts by user and period for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.getRoutingTrends({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `startDate` | `string` | Yes | Inclusive start date for routing insights |
+| `endDate` | `string` | Yes | Inclusive end date for routing insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=createdAt. |
+| `period` | `perDay \| perWeek \| perMonth` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `searchQuery` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    data?: (
+      {
+        id?: number | null,
+        name?: string | null | null,
+        email?: {
+        } | null | null,
+        avatarUrl?: {
+        } | null | null,
+        performance?: string | null,
+        totalBookings?: number | null
+      } | null
+    )[] | null
+  } | null,
+  periodStats?: {
+    data?: (
+      {
+        userId?: number | null,
+        period_start?: string | null,
+        total?: number | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBookingMembers
+
+`insights.listBookingMembers`
+
+Get booking member stats. Get booking member stats for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listBookingMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped insights |
+| `timeZone` | `string` | Yes | IANA timezone used to group time-series insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=startTime or id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | Response status |
+| `data` | `object \| null` | No | Member statistics grouped by ranking category |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mostBookings?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  leastBookings?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  mostCancelled?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  mostCompleted?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  leastCompleted?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  mostNoShow?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  highestRatings?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null,
+  lowestRatings?: (
+    {
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null | null,
+        name?: string | null | null,
+        email?: string | null,
+        avatarUrl?: string | null | null
+      } | null,
+      emailMd5?: string | null,
+      count?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFailedBookingsByField
+
+`insights.listFailedBookingsByField`
+
+Get failed bookings by routing field. Get failed booking counts grouped by routing form field for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listFailedBookingsByField({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `startDate` | `string` | Yes | Inclusive start date for routing insights |
+| `endDate` | `string` | Yes | Inclusive end date for routing insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormFieldOptions
+
+`insights.listFormFieldOptions`
+
+Get routing form field options. Get routing form fields and options for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listFormFieldOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `routingFormId` | `string` | No | Routing form ID to filter fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    options?: (
+      {
+        id?: string | null | null,
+        label?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormResponseHeaders
+
+`insights.listFormResponseHeaders`
+
+Get routing form response headers. Get routing form response headers for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listFormResponseHeaders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `routingFormId` | `string` | No | Routing form ID to filter fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    options?: (
+      {
+        id?: string | null | null,
+        label?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormResponses
+
+`insights.listFormResponses`
+
+Get routing form responses. Get paginated routing form responses for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listFormResponses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `startDate` | `string` | Yes | Inclusive start date for routing insights |
+| `endDate` | `string` | Yes | Inclusive end date for routing insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=createdAt. |
+| `sorting` | `any[]` | No | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  data?: (
+    {
+      id?: number | null,
+      uuid?: string | null | null,
+      formId?: string | null,
+      formName?: string | null,
+      formTeamId?: number | null | null,
+      formUserId?: number | null | null,
+      bookingUid?: string | null | null,
+      bookingId?: number | null | null,
+      bookingStatus?: string | null | null,
+      bookingStatusOrder?: number | null | null,
+      bookingCreatedAt?: string | null | null,
+      bookingUserId?: number | null | null,
+      bookingUserName?: string | null | null,
+      bookingUserEmail?: string | null | null,
+      bookingUserAvatarUrl?: string | null | null,
+      bookingAssignmentReason?: string | null | null,
+      bookingStartTime?: string | null | null,
+      bookingEndTime?: string | null | null,
+      eventTypeId?: number | null | null,
+      eventTypeParentId?: number | null | null,
+      eventTypeSchedulingType?: string | null | null,
+      createdAt?: string | null,
+      utm_source?: string | null | null,
+      utm_medium?: string | null | null,
+      utm_campaign?: string | null | null,
+      utm_term?: string | null | null,
+      utm_content?: string | null | null,
+      bookingAttendees?: (
+        {
+          name?: string | null,
+          timeZone?: string | null,
+          email?: string | null,
+          phoneNumber?: string | null | null
+        } | null
+      )[] | null,
+      fields?: (
+        {
+          fieldId?: string | null | null,
+          valueString?: string | null | null,
+          valueNumber?: number | null | null,
+          valueStringArray?: (string | null)[] | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFormsByStatus
+
+`insights.listFormsByStatus`
+
+Get routing forms by status. Get routing form response counts by booking status for user, team, or organization insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.insights.listFormsByStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `user \| team \| org` | Yes | — |
+| `selectedTeamId` | `number` | No | Team ID for team-scoped routing insights |
+| `startDate` | `string` | Yes | Inclusive start date for routing insights |
+| `endDate` | `string` | Yes | Inclusive end date for routing insights |
+| `columnFilters` | `object[]` | No | Data-table column filters (discriminated union by type: ss, ms, t, n, dr). Date range filters use id=createdAt. |
+
+<AccordionGroup>
+<Accordion title="columnFilters full type">
+
+```text
+{
+  id?: string,
+  value?: {
+    type?: ss | ms | t | n | dr,
+    data?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  totalWithoutBooking?: number | null,
+  totalWithBooking?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

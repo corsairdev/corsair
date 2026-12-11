@@ -1,0 +1,297 @@
+---
+title: "Coinranking API: Indicators"
+sidebarTitle: "Indicators"
+description: "Coinranking API reference for Indicators: 6 `coinranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coinranking API reference](/plugins/coinranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAtr
+
+`indicators.getAtr`
+
+Get Coin ATR from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getAtr({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the ATR data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one ATR period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the ATR is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The returned atr is a price in this currency, so this choice sets both the calculation and the units it comes back in. The conversion happens before the calculation, so the ATR of a coin priced in Bitcoin is a genuinely different series from its ATR priced in US Dollars — not a rescaling of it. Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startingAt?: number | null,
+  atr?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFearAndGreed
+
+`indicators.getFearAndGreed`
+
+Get Fear and Greed Index.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getFearAndGreed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the Fear and Greed Index data is returned. The number of data points and the default interval are determined by the time period. Every time period up to all is available. Your plan’s historical window applies to both preview and production requests. Default value: 24h Allowed values: 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 24h hour 7d hour, day 30d hour, day 3m hour, day, week 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: number | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMacd
+
+`indicators.getMacd`
+
+Get Coin MACD from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getMacd({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the MACD data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one MACD length means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the MACD is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint All three values are expressed in the reference currency, and the conversion happens before the calculation rather than after — so a MACD priced in Bitcoin is a genuinely different series from one priced in US Dollars, not the same numbers rescaled. Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startingAt?: number | null,
+  macd?: string | null,
+  macdSignal?: string | null,
+  macdHistogram?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMovingAverages
+
+`indicators.getMovingAverages`
+
+Get Coin Moving Averages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getMovingAverages({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the moving average data is returned. The number of data points and the default interval are determined by the time period. Growth and higher plans can use every time period up to all. Preview requests follow your plan’s historical window: Free is limited to one year, Basic to five years, and Startup can use all available history. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the moving average values are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startingAt?: number | null,
+  ma20?: string | null,
+  ma50?: string | null,
+  ma100?: string | null,
+  ma200?: string | null,
+  ema20?: string | null,
+  ema50?: string | null,
+  ema100?: string | null,
+  ema200?: string | null,
+  bbUpper20?: string | null,
+  bbLower20?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRsi
+
+`indicators.getRsi`
+
+Get Coin RSI from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getRsi({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the RSI data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one RSI period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the RSI is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The RSI itself is a dimensionless 0-100 reading, but it is not independent of this choice: the conversion happens before the calculation, so the RSI of a coin priced in Bitcoin is a genuinely different series from its RSI priced in US Dollars. Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startingAt?: number | null,
+  rsi?: string | null,
+  rsiMa?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSupertrend
+
+`indicators.getSupertrend`
+
+Get Coin Supertrend from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.indicators.getSupertrend({ uuid: 'Qwsogvtv82FCd', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y \| 10y \| all` | No | The time period for which the Supertrend data is returned. The number of data points and the default interval are determined by the time period. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y 10y all |
+| `interval` | `string` | No | The interval determines the granularity of each data point, and therefore what one Supertrend period means. If not provided, a default interval is used based on the selected timePeriod. Only certain intervals are available per timePeriod — see the table below. timePeriod Available intervals (default in bold) 1h minute, 5minutes 3h minute, 5minutes, hour 12h minute, 5minutes, hour 24h minute, 5minutes, hour, 8hours 7d hour, 8hours, day 30d hour, 8hours, day, week 3m hour, 8hours, day, week, month 1y day, week, month 3y day, week, month 5y day, week, month 10y day, week, month all day, week, month |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in whose terms the price is measured before the Supertrend is calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint The returned supertrend is a price in this currency, and the conversion happens before the calculation — so this choice can change direction too, not just the units. A coin trending up against the US Dollar may be trending down against Bitcoin, and this endpoint will say so. Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startingAt?: number | null,
+  supertrend?: string | null,
+  direction?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

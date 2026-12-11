@@ -1,0 +1,296 @@
+---
+title: "Bland AI API: Web Agents"
+sidebarTitle: "Web Agents"
+description: "Bland AI API reference for Web Agents: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`webAgents.authorize`
+
+Create a single-use session token for a client to talk with your web agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.webAgents.authorize({ agent_id: '46f37229-7d12-44be-b343-6e68274cfbea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The web agent to authorize a call for. Special note: While in Beta, this request must be made to the `api.bland.ai` domain. |
+| `request_data` | `object` | No | Variables to be passed to this session. Example: |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The single-use session token that can be sent to the client. |
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | A message saying whether the token creation succeeded, or a helpful message describing why it failed. |
+
+
+
+---
+
+## create
+
+`webAgents.create`
+
+Configure all of the settings for a new web agent. Marked destructive (X63): `webhook` receives the data of every web call the agent takes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.webAgents.create({ prompt: 'You are the front desk of Northwind Dental. Answer questions about opening hours and book cleanings.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Provide instructions, relevant information, and examples of the ideal conversation flow. #### Out-of-the-Box Behaviors (Summarized): - Speech pattern: Direct, concise, casual - Spells out symbols, acronyms, abbreviations, percentages, etc. ($4,000,000 -&gt; "four million dollars") - Asks clarifying questions - Ends call when objective is complete or voicemail is detected #### Prompting Tips: - Want to easily test out exactly how your agent will behave? - [Try out Agent Testing!](https://app.bland.ai/home?page=testing) - Aim for less than &gt;2,000 characters where possible. - Simple, direct prompts are the most predictable and reliable. - Frame instructions positively: - `"Do this"` rather than `"Don't do this"`. - Ex. "Keep the conversation casual" rather than "Don't be too formal". - This gives concrete examples of what to do, instead of leaving expected behavior open to interpretation. |
+| `voice` | `string` | No | Set your agent's voice - all available voices can be found with the [List Voices](https://docs.bland.ai/api-v1/get/voices) endpoint. |
+| `webhook` | `string` | No | Set a webhook URL to receive call data after the web call completes. |
+| `metadata` | `object` | No | Add any additional information you want to associate with the call. This can be useful for tracking or categorizing calls. |
+| `pathway_id` | `string` | No | Set the pathway that your agent will follow. This will override the `prompt` field, so there is no need to pass the 'prompt' field if you are setting a pathway. Warning: Setting a pathway will set the following fields to `null` / their default value - `prompt`, `first_sentence`, `dynamic_data`, `tools`, `transfer_list` Set to `null` or an empty string to clear the pathway. |
+| `language` | `string` | No | Select a supported language of your choice. Optimizes every part of our API for that language - transcription, speech, and other inner workings. Supported Languages and their codes can be found [here](https://docs.bland.ai/api-v1/post/calls#param-language). |
+| `first_sentence` | `string` | No | A phrase that your call will start with instead of a generating one on the fly. This works both with and without `wait_for_greeting`. Can be more than one sentence, but must be less than 200 characters. To remove, set to `null` or an empty string. |
+| `tools` | `any[]` | No | Interact with the real world through API calls. Detailed tutorial here: [Custom Tools](https://docs.bland.ai/tutorials/custom-tools) |
+| `dynamic_data` | `object` | No | Integrate data from external APIs into your agent's knowledge. Set to `null` or an empty string to clear dynamic data settings. Detailed usage in the [Send Call](https://docs.bland.ai/api-v1/post/calls) endpoint. |
+| `interruptibility` | `number` | No | Controls how readily the AI stops speaking when the caller talks over it. A higher value yields more easily; a lower value holds the turn through more of the caller's speech. - `0`: Block. The AI ignores interruptions and finishes speaking (same as `block_interruptions: true`). - `1`: Difficult. Harder to interrupt. - `2`: Balanced (default). - `3`: Easy. The AI stops quickly when the caller begins speaking. - `4`: Always interrupt. Any caller speech stops the AI, including brief acknowledgments like "uh-huh". See [Agent Speech](https://docs.bland.ai/tutorials/agent-speech) for how each level behaves. |
+| `keywords` | `string[]` | No | These words will be boosted in the transcription engine - recommended for proper nouns or words that are frequently mis-transcribed. For example, if the word "Reece" is frequently transcribed as a homonym like "Reese" you could do this: For stronger keyword boosts, you can place a colon then a boost factor after the word. The default boost factor is 2. |
+| `max_duration` | `number` | No | The maximum duration that calls to your agent can last before being automatically terminated. Set to `null` to reset to default. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dynamic_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `call_id` | `string \| null` | No | A unique identifier for the call (present only if status is `success`). |
+| `agent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  agent_id?: string | null,
+  dynamic_data?: any | null | null,
+  interruption_threshold?: any | null | null,
+  first_sentence?: any | null | null,
+  voice_settings?: any | null | null,
+  voice?: string | null,
+  prompt?: string | null,
+  temperature?: any | null | null,
+  max_duration?: number | null,
+  language?: string | null,
+  tools?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webAgents.delete`
+
+Delete a web agent (v1). Web calls that use it stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.webAgents.delete({ agent_id: '46f37229-7d12-44be-b343-6e68274cfbea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The web agent to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `message` | `string \| null` | No | A message saying whether the deletion succeeded, or a helpful message describing why it failed. |
+
+
+
+---
+
+## list
+
+`webAgents.list`
+
+Retrieves each web agent you've created, along with their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.webAgents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | Each agent object, containing the following fields: - `agent_id` (string): The unique identifier for the agent. - `webhook` (string): The webhook URL for the agent. - `dynamic_data` (array): An array of dynamic data objects. - `interruption_threshold` (number): The threshold for agent interruption. - `first_sentence` (string): The first sentence the agent will say. - `model` (string): The model used by the agent. - `voice_settings` (object): The voice settings for the agent. - `voice` (string): The voice used by the agent. - `prompt` (string): The prompt for the agent. - `temperature` (number): The temperature setting for the agent. - `max_duration` (number): The maximum call duration for the agent. - `language` (string): The language used by the agent. - `tools` (array): An array of Custom Tools the agent can use. |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agent_id?: string | null,
+  webhook?: any | null | null,
+  dynamic_data?: any | null | null,
+  interruption_threshold?: any | null | null,
+  first_sentence?: any | null | null,
+  model?: string | null,
+  voice_settings?: any | null | null,
+  voice?: string | null,
+  prompt?: string | null,
+  temperature?: any | null | null,
+  max_duration?: number | null,
+  language?: string | null,
+  tools?: any | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webAgents.update`
+
+Update your web agent's settings, prompt and other details. Marked destructive (X63): `webhook` receives the data of every web call the agent takes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.webAgents.update({ agent_id: '46f37229-7d12-44be-b343-6e68274cfbea', prompt: 'You are the front desk of Northwind Dental. Answer questions about opening hours, book cleanings and take cancellations.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The web agent you'll be updating. |
+| `prompt` | `string` | Yes | Provide instructions, relevant information, and examples of the ideal conversation flow. #### Out-of-the-Box Behaviors (Summarized): - Speech pattern: Direct, concise, casual - Spells out symbols, acronyms, abbreviations, percentages, etc. ($4,000,000 -&gt; "four million dollars") - Asks clarifying questions #### Prompting Tips: - Want to easily test out exactly how your agent will behave? - [Try out Agent Testing!](https://app.bland.ai/home?page=testing) - Aim for less than &gt;2,000 characters where possible. - Simple, direct prompts are the most predictable and reliable. - Frame instructions positively: - `"Do this"` rather than `"Don't do this"`. - Ex. "Keep the conversation casual" rather than "Don't be too formal". - This gives concrete examples of what to do, instead of leaving expected behavior open to interpretation. |
+| `voice` | `string` | No | Set your agent's voice - all available voices can be found with the [List Voices](https://docs.bland.ai/api-v1/get/voices) endpoint. |
+| `webhook` | `string` | No | Set a webhook URL to receive call data after the web call completes. |
+| `metadata` | `object` | No | Add any additional information you want to associate with the call. This can be useful for tracking or categorizing calls. |
+| `pathway_id` | `string` | No | Set the pathway that your agent will follow. This will override the `prompt` field, so there is no need to pass the 'prompt' field if you are setting a pathway. Warning: Setting a pathway will set the following fields to `null` / their default value - `prompt`, `first_sentence`, `model`, `dynamic_data`, `tools`, `transfer_list` Set to `null` or an empty string to clear the pathway. |
+| `language` | `string` | No | Select a supported language of your choice. Optimizes every part of our API for that language - transcription, speech, and other inner workings. Supported Languages and their codes can be found [here](https://docs.bland.ai/api-v1/post/calls#param-language). |
+| `model` | `string` | No | Select a model to use for your call. Options: `base` or `turbo`. In nearly all cases, `base` is the best choice for now. There are two different ways to use Bland: - `model: base` - The original, follows scripts/procedures most effectively. - Supports all features and capabilities. - Best for Custom Tools - `model: turbo` - The absolute fastest latency possible, can be verbose at times - Limited capabilities currently (excludes Transferring, IVR navigation, Custom Tools) - Extremely realistic conversation capabilities |
+| `first_sentence` | `string` | No | A phrase that your call will start with instead of a generating one on the fly. This works both with and without `wait_for_greeting`. Can be more than one sentence, but must be less than 200 characters. To remove, set to `null` or an empty string. |
+| `tools` | `any[]` | No | Interact with the real world through API calls. Detailed tutorial here: [Custom Tools](https://docs.bland.ai/tutorials/custom-tools) |
+| `dynamic_data` | `object` | No | Integrate data from external APIs into your agent's knowledge. Set to `null` or an empty string to clear dynamic data settings. Detailed usage in the [Send Call](https://docs.bland.ai/api-v1/post/calls) endpoint. |
+| `interruptibility` | `number` | No | Controls how readily the AI stops speaking when the caller talks over it. A higher value yields more easily; a lower value holds the turn through more of the caller's speech. - `0`: Block. The AI ignores interruptions and finishes speaking (same as `block_interruptions: true`). - `1`: Difficult. Harder to interrupt. - `2`: Balanced (default). - `3`: Easy. The AI stops quickly when the caller begins speaking. - `4`: Always interrupt. Any caller speech stops the AI, including brief acknowledgments like "uh-huh". See [Agent Speech](https://docs.bland.ai/tutorials/agent-speech) for how each level behaves. |
+| `max_duration` | `number` | No | The maximum duration that calls to your agent can last before being automatically terminated. Set to `null` to reset to default. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="dynamic_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Whether the update was successful or not - will be `success` or `error`. |
+| `message` | `string \| null` | No | A message describing the status of the update. |
+| `updates` | `object \| null` | No | An object containing the updated settings for the agent. |
+| `failed_updates` | `object \| null` | No | If the update was unsuccessful, this will contain the settings that failed to update. Useful to determine how your request is being interpreted on our end. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  model?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failed_updates full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

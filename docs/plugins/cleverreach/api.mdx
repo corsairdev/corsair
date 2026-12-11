@@ -1,0 +1,259 @@
+---
+title: "CleverReach API reference"
+sidebarTitle: "API"
+description: "API reference for the CleverReach plugin in Corsair: every `cleverreach.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+CleverReach has 136 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/cleverreach/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/cleverreach/api/account#get) | `read` | Returns the CleverReach account the token belongs to: customer ID, company, contact name, email, address, phone and login domain. |
+
+## Attributes
+
+Reference: [Attributes](/plugins/cleverreach/api/attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`attributes.create`](/plugins/cleverreach/api/attributes#create) | `write` | Creates an attribute (custom receiver field): global, or local to the group in `group_id`. |
+| [`attributes.delete`](/plugins/cleverreach/api/attributes#delete) | `destructive` · irreversible | Deletes an attribute with its value on every receiver. |
+| [`attributes.get`](/plugins/cleverreach/api/attributes#get) | `read` | Returns one attribute: name, type, description, preview and default value, and its group for a local one. |
+| [`attributes.getLimits`](/plugins/cleverreach/api/attributes#getlimits) | `read` | Returns how many attributes the account has, the most it can have, how many are left and whether it can create more. |
+| [`attributes.list`](/plugins/cleverreach/api/attributes#list) | `read` | Lists attributes: the global ones shared by every group, or a group's local ones with `group_id`. |
+| [`attributes.update`](/plugins/cleverreach/api/attributes#update) | `write` | Changes an attribute's type, description, preview value or group. |
+
+## Blacklist
+
+Reference: [Blacklist](/plugins/cleverreach/api/blacklist)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blacklist.add`](/plugins/cleverreach/api/blacklist#add) | `write` | Adds an email address to the account-wide blacklist with an optional comment, so no mailing reaches it. |
+| [`blacklist.addMany`](/plugins/cleverreach/api/blacklist#addmany) | `write` | Adds several email addresses to the account-wide blacklist at once; `items` holds one object per address with `email` and an optional… |
+| [`blacklist.clear`](/plugins/cleverreach/api/blacklist#clear) | `destructive` · irreversible | Removes every entry from the account-wide blacklist, so mailings can reach all of those addresses again. |
+| [`blacklist.filterEmails`](/plugins/cleverreach/api/blacklist#filteremails) | `read` | Returns the emails from `emails` that are not blacklisted; with a `group_id`, the group's own blocklist counts too, and `invert` returns… |
+| [`blacklist.get`](/plugins/cleverreach/api/blacklist#get) | `read` | Returns one blacklisted email address with its comment and the time it was added; 404 when the address isn't on the blacklist. |
+| [`blacklist.list`](/plugins/cleverreach/api/blacklist#list) | `read` | Lists the account-wide blacklist: each email with its comment, the time it was added and whether CleverReach added it itself; `search`… |
+| [`blacklist.remove`](/plugins/cleverreach/api/blacklist#remove) | `destructive` · irreversible | Removes an email address from the account-wide blacklist, so mailings can reach it again. |
+| [`blacklist.removeMany`](/plugins/cleverreach/api/blacklist#removemany) | `destructive` · irreversible | Removes several email addresses from the account-wide blacklist at once, so mailings can reach them again; `list` holds the addresses. |
+| [`blacklist.update`](/plugins/cleverreach/api/blacklist#update) | `write` | Changes the comment of a blacklisted email address (the email identifies the entry). |
+
+## Bounces
+
+Reference: [Bounces](/plugins/cleverreach/api/bounces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bounces.list`](/plugins/cleverreach/api/bounces#list) | `read` | Lists the account's bounces with the email, category (hardbounce, softbounce, blocked, delayed or spam), whether a mailing or a double… |
+
+## Filters
+
+Reference: [Filters](/plugins/cleverreach/api/filters)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`filters.create`](/plugins/cleverreach/api/filters#create) | `write` | Creates a saved filter (segment) in a group. |
+| [`filters.delete`](/plugins/cleverreach/api/filters#delete) | `destructive` · irreversible | Deletes a saved filter (segment) from a group. |
+| [`filters.get`](/plugins/cleverreach/api/filters#get) | `read` | Returns one saved filter (segment) of a group with its rules and operator. |
+| [`filters.getCount`](/plugins/cleverreach/api/filters#getcount) | `read` | Returns how many receivers of the group a saved filter matches. |
+| [`filters.getStats`](/plugins/cleverreach/api/filters#getstats) | `read` | Returns a group's receiver statistics counted over the receivers a saved filter matches. |
+| [`filters.list`](/plugins/cleverreach/api/filters#list) | `read` | Lists a group's saved filters (segments) with their names, rules and operator. |
+| [`filters.listReceivers`](/plugins/cleverreach/api/filters#listreceivers) | `read` | Lists the receivers a saved filter matches, with paging (`pagesize`, zero-based `page`). |
+| [`filters.preview`](/plugins/cleverreach/api/filters#preview) | `read` | Returns the receivers of `groups` that match `rules` without saving a filter: the rules take the same `field`, `logic` and `condition` as… |
+| [`filters.previewStats`](/plugins/cleverreach/api/filters#previewstats) | `read` | Returns receiver statistics for `groups` filtered by `rules` without saving a filter (rules as in filters.create). |
+| [`filters.update`](/plugins/cleverreach/api/filters#update) | `write` | Changes a saved filter's name, description, rules or operator; rules take the same `field`, `logic` and `condition` as filters.create. |
+
+## Flows
+
+Reference: [Flows](/plugins/cleverreach/api/flows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`flows.create`](/plugins/cleverreach/api/flows#create) | `destructive` · irreversible | Creates a flow (a signup or unsubscribe form with its pages and double opt-in mail) from a `playbook` such as subscribe_embedded; `setup`… |
+| [`flows.delete`](/plugins/cleverreach/api/flows#delete) | `destructive` · irreversible | Deletes a flow; its form stops accepting signups. |
+| [`flows.get`](/plugins/cleverreach/api/flows#get) | `read` | Returns one flow: name, description, playbook, setup (group, sender, domain, language) and the settings of each step (form, confirmation… |
+| [`flows.getCaptchaDifficulty`](/plugins/cleverreach/api/flows#getcaptchadifficulty) | `read` | Returns the captcha difficulty a flow's form uses. |
+| [`flows.getEmbedCode`](/plugins/cleverreach/api/flows#getembedcode) | `read` | Returns the HTML code that embeds a flow's form on a website. |
+| [`flows.getSettings`](/plugins/cleverreach/api/flows#getsettings) | `read` | Returns the settings of one step of a flow (a form, page or email in its playbook). |
+| [`flows.list`](/plugins/cleverreach/api/flows#list) | `read` | Lists the account's flows: signup and unsubscribe forms with their landing pages and double opt-in emails, which replace the old forms. |
+| [`flows.listHistory`](/plugins/cleverreach/api/flows#listhistory) | `read` | Lists a flow's saved earlier versions, with the IDs flows.restoreVersion takes. |
+| [`flows.resetCaptchaDifficulty`](/plugins/cleverreach/api/flows#resetcaptchadifficulty) | `destructive` · irreversible | Removes a flow's custom captcha difficulty, so the form goes back to the default. |
+| [`flows.restoreVersion`](/plugins/cleverreach/api/flows#restoreversion) | `destructive` · irreversible | Restores a flow to one of its earlier versions from flows.listHistory, replacing its current settings. |
+| [`flows.setCaptchaDifficulty`](/plugins/cleverreach/api/flows#setcaptchadifficulty) | `destructive` · irreversible | Sets a custom captcha difficulty for a flow's public signup form. |
+
+## Groups
+
+Reference: [Groups](/plugins/cleverreach/api/groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`groups.addToBlacklist`](/plugins/cleverreach/api/groups#addtoblacklist) | `write` | Adds an email address to one group's blocklist, so that group's mailings skip it. |
+| [`groups.clear`](/plugins/cleverreach/api/groups#clear) | `destructive` · irreversible | Deletes every receiver in a group but keeps the group and its settings. |
+| [`groups.create`](/plugins/cleverreach/api/groups#create) | `write` | Creates a group (receiver list). |
+| [`groups.createAttribute`](/plugins/cleverreach/api/groups#createattribute) | `write` | Creates a local attribute (custom receiver field) in one group. |
+| [`groups.delete`](/plugins/cleverreach/api/groups#delete) | `destructive` · irreversible | Deletes a group (receiver list) with its receivers. |
+| [`groups.deleteAttribute`](/plugins/cleverreach/api/groups#deleteattribute) | `destructive` · irreversible | Deletes a local attribute from a group, with its value on every receiver there. |
+| [`groups.get`](/plugins/cleverreach/api/groups#get) | `read` | Returns one group (receiver list): name, receiver info, locked and backup flags, and its dates. |
+| [`groups.getAdvancedStats`](/plugins/cleverreach/api/groups#getadvancedstats) | `read` | Returns a group's detailed statistics, such as receiver growth and quality, beyond groups.getStats. |
+| [`groups.getStats`](/plugins/cleverreach/api/groups#getstats) | `read` | Returns a group's receiver counts (total, active, inactive, bounced), average points, quality and order count. |
+| [`groups.list`](/plugins/cleverreach/api/groups#list) | `read` | Lists the account's groups (receiver lists): name, receiver info, locked and backup flags, imprint, and the created, changed and… |
+| [`groups.listAttributes`](/plugins/cleverreach/api/groups#listattributes) | `read` | Lists a group's local attributes (custom receiver fields that exist only in that group) with their names, types and default values. |
+| [`groups.listBasic`](/plugins/cleverreach/api/groups#listbasic) | `read` | Lists the account's groups (receiver lists) with fewer fields than groups.list, for picking a group ID quickly. |
+| [`groups.listBlacklist`](/plugins/cleverreach/api/groups#listblacklist) | `read` | Lists the email addresses on one group's blocklist (a group-only blacklist, on top of the account-wide one). |
+| [`groups.removeFromBlacklist`](/plugins/cleverreach/api/groups#removefromblacklist) | `destructive` · irreversible | Removes an email address from one group's blocklist, so that group's mailings can reach it again. |
+| [`groups.update`](/plugins/cleverreach/api/groups#update) | `write` | Changes a group's name, receiver info, locked or backup flag, or imprint. |
+| [`groups.updateAttribute`](/plugins/cleverreach/api/groups#updateattribute) | `write` | Changes a group attribute's type, description or preview value. |
+
+## Imprints
+
+Reference: [Imprints](/plugins/cleverreach/api/imprints)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`imprints.list`](/plugins/cleverreach/api/imprints#list) | `read` | Lists the account's imprints (the sender address blocks a mailing footer shows), with the ID a group's `imprint` field takes. |
+
+## Mailings
+
+Reference: [Mailings](/plugins/cleverreach/api/mailings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mailings.create`](/plugins/cleverreach/api/mailings#create) | `write` | Creates a draft mailing: `name`, `subject`, `sender_name` and `sender_email` are required; `content` holds the type (html, text or… |
+| [`mailings.createTemplate`](/plugins/cleverreach/api/mailings#createtemplate) | `write` | Creates a mailing template from `name` and `html`, with optional `tags`. |
+| [`mailings.deleteChannel`](/plugins/cleverreach/api/mailings#deletechannel) | `destructive` · irreversible | Deletes a mailing channel (category). |
+| [`mailings.get`](/plugins/cleverreach/api/mailings#get) | `read` | Returns one mailing by ID: name, subject, sender, HTML and text bodies, groups, tags, and its created, changed, scheduled and sent times. |
+| [`mailings.getChannel`](/plugins/cleverreach/api/mailings#getchannel) | `read` | Returns one mailing channel (category) by ID. |
+| [`mailings.getRandomReceiver`](/plugins/cleverreach/api/mailings#getrandomreceiver) | `read` | Returns one random receiver from a mailing's recipients, for a preview with real data. |
+| [`mailings.list`](/plugins/cleverreach/api/mailings#list) | `read` | Lists mailings by `state` (all, finished, draft, waiting, running, automation); `start` and `end` filter by the time that fits the state… |
+| [`mailings.listAgencyTemplates`](/plugins/cleverreach/api/mailings#listagencytemplates) | `read` | Lists the templates the account's agency shares, with their categories. |
+| [`mailings.listChannels`](/plugins/cleverreach/api/mailings#listchannels) | `read` | Lists the account's mailing channels (categories that group mailings, used by mailings.list `channel_id`). |
+| [`mailings.listLinks`](/plugins/cleverreach/api/mailings#listlinks) | `read` | Lists the links in a mailing with their IDs, for click reports (reports.listReceivers with `linkid`). |
+| [`mailings.listOrders`](/plugins/cleverreach/api/mailings#listorders) | `read` | Lists the orders attributed to a mailing (conversion tracking). |
+| [`mailings.listUserTemplates`](/plugins/cleverreach/api/mailings#listusertemplates) | `read` | Lists the account's own mailing templates, with their categories. |
+| [`mailings.sendPreview`](/plugins/cleverreach/api/mailings#sendpreview) | `destructive` · irreversible | Sends a preview of a mailing to `receivers`, which must be email addresses of users of this CleverReach account; `previewText` is added to… |
+| [`mailings.update`](/plugins/cleverreach/api/mailings#update) | `destructive` · irreversible | Changes a mailing's name, subject, sender, content, receivers or settings. |
+
+## My Content
+
+Reference: [My Content](/plugins/cleverreach/api/my-content)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`myContent.create`](/plugins/cleverreach/api/my-content#create) | `destructive` · irreversible | Adds a My Content source: a `name` and the feed `url`, with an optional `type`, `icon`, `cors` flag and a `password` the feed needs. |
+| [`myContent.delete`](/plugins/cleverreach/api/my-content#delete) | `destructive` · irreversible | Deletes a My Content source. |
+| [`myContent.get`](/plugins/cleverreach/api/my-content#get) | `destructive` | Returns one My Content source by ID, with its feed `password` as stored, unmasked. |
+| [`myContent.list`](/plugins/cleverreach/api/my-content#list) | `destructive` | Lists the account's My Content sources (external feeds whose items the mailing editor can insert), each with its feed `password` as stored… |
+| [`myContent.update`](/plugins/cleverreach/api/my-content#update) | `destructive` · irreversible | Changes a My Content source's name, URL, type, icon, CORS flag or feed password. |
+
+## Playbooks
+
+Reference: [Playbooks](/plugins/cleverreach/api/playbooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`playbooks.get`](/plugins/cleverreach/api/playbooks#get) | `read` | Returns a playbook (a flow blueprint such as subscribe_embedded): its preset, required setup, routes and steps, to see what flows.create… |
+| [`playbooks.getStep`](/plugins/cleverreach/api/playbooks#getstep) | `read` | Returns one step of a playbook with its default settings. |
+
+## Receivers
+
+Reference: [Receivers](/plugins/cleverreach/api/receivers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`receivers.activate`](/plugins/cleverreach/api/receivers#activate) | `destructive` | Activates a receiver in a group at once, so its mailings reach them, without a double opt-in confirmation. |
+| [`receivers.addEvent`](/plugins/cleverreach/api/receivers#addevent) | `destructive` · irreversible | Adds a custom event to a receiver's history: `value` is the text, with an optional `type`, `type_id`, `mailing_id` and `group_id`. |
+| [`receivers.addEventInGroup`](/plugins/cleverreach/api/receivers#addeventingroup) | `destructive` · irreversible | Adds a custom event to a receiver's history in one group: `value` is the text, with an optional `type`, `type_id` and `mailing_id`. |
+| [`receivers.addOrder`](/plugins/cleverreach/api/receivers#addorder) | `destructive` · irreversible | Adds an order item to a receiver: `order_id` and `product` are required, with optional product ID, price, quantity, currency (default EUR)… |
+| [`receivers.addOrderInGroup`](/plugins/cleverreach/api/receivers#addorderingroup) | `destructive` · irreversible | Adds an order item to a receiver in one group: `order_id` and `product` are required, with the same optional fields as receivers.addOrder. |
+| [`receivers.addTags`](/plugins/cleverreach/api/receivers#addtags) | `write` | Adds tags to a receiver (by ID or email). |
+| [`receivers.addTagsInGroup`](/plugins/cleverreach/api/receivers#addtagsingroup) | `write` | Adds tags to a receiver in a given group, with the same tag rules as receivers.addTags. |
+| [`receivers.changeEmail`](/plugins/cleverreach/api/receivers#changeemail) | `destructive` · irreversible | Changes a receiver's email address in every group it's in; `overwrite` replaces a receiver that already has the new address. |
+| [`receivers.clone`](/plugins/cleverreach/api/receivers#clone) | `destructive` · irreversible | Copies a receiver with its data to another group under a new `email`; `overwrite` replaces a receiver that already has that email there. |
+| [`receivers.create`](/plugins/cleverreach/api/receivers#create) | `destructive` · irreversible | Adds one receiver to a group. |
+| [`receivers.deactivate`](/plugins/cleverreach/api/receivers#deactivate) | `destructive` | Deactivates a receiver in a group, so its mailings no longer reach them. |
+| [`receivers.delete`](/plugins/cleverreach/api/receivers#delete) | `destructive` · irreversible | Deletes a receiver by ID or email. |
+| [`receivers.deleteFromGroup`](/plugins/cleverreach/api/receivers#deletefromgroup) | `destructive` · irreversible | Deletes a receiver from one group; `pool_id` is the receiver's ID or email. |
+| [`receivers.deleteMany`](/plugins/cleverreach/api/receivers#deletemany) | `destructive` · irreversible | Deletes several receivers by ID or email (`receivers`), from every group or only the one in `group_id`. |
+| [`receivers.deleteManyFromGroup`](/plugins/cleverreach/api/receivers#deletemanyfromgroup) | `destructive` · irreversible | Deletes several receivers from one group by ID or email (`receivers`). |
+| [`receivers.deleteOrder`](/plugins/cleverreach/api/receivers#deleteorder) | `destructive` · irreversible | Deletes an order item from a receiver. |
+| [`receivers.deleteOrderInGroup`](/plugins/cleverreach/api/receivers#deleteorderingroup) | `destructive` · irreversible | Deletes an order item from a receiver in one group. |
+| [`receivers.get`](/plugins/cleverreach/api/receivers#get) | `read` | Returns a receiver by ID or email. |
+| [`receivers.getAttributes`](/plugins/cleverreach/api/receivers#getattributes) | `read` | Returns a receiver's attribute values by attribute name; `id` is the receiver's ID or email. |
+| [`receivers.getInGroup`](/plugins/cleverreach/api/receivers#getingroup) | `read` | Returns one receiver of a group with its group attributes; `pool_id` is the receiver's ID or email. |
+| [`receivers.getTags`](/plugins/cleverreach/api/receivers#gettags) | `read` | Lists the tags set on a receiver (by ID or email). |
+| [`receivers.insertMany`](/plugins/cleverreach/api/receivers#insertmany) | `destructive` · irreversible | Adds several receivers to a group in one call and returns each one's ID and status. |
+| [`receivers.list`](/plugins/cleverreach/api/receivers#list) | `read` | Lists a group's receivers. |
+| [`receivers.listBounced`](/plugins/cleverreach/api/receivers#listbounced) | `read` | Lists receivers whose mail bounced, across groups. |
+| [`receivers.listByPost`](/plugins/cleverreach/api/receivers#listbypost) | `read` | Lists a group's receivers like receivers.list but takes the filters as JSON, for long `email_list` or `id_list` filters that don't fit a… |
+| [`receivers.listEvents`](/plugins/cleverreach/api/receivers#listevents) | `read` | Lists a receiver's events (log entries such as custom events you added), each with its time, type, value and mailing. |
+| [`receivers.listEventsInGroup`](/plugins/cleverreach/api/receivers#listeventsingroup) | `read` | Lists a receiver's events in one group. |
+| [`receivers.listGroups`](/plugins/cleverreach/api/receivers#listgroups) | `read` | Lists the groups a receiver (by ID or email) belongs to. |
+| [`receivers.listOrders`](/plugins/cleverreach/api/receivers#listorders) | `read` | Lists a receiver's orders (purchases tracked for e-commerce reports and segments). |
+| [`receivers.listOrdersInGroup`](/plugins/cleverreach/api/receivers#listordersingroup) | `read` | Lists a receiver's orders in one group. |
+| [`receivers.listUsedTags`](/plugins/cleverreach/api/receivers#listusedtags) | `read` | Lists every tag set on any receiver of the account. |
+| [`receivers.removeFromGroups`](/plugins/cleverreach/api/receivers#removefromgroups) | `destructive` · irreversible | Removes one receiver (by ID or email) from each group in `group_ids`. |
+| [`receivers.removeTags`](/plugins/cleverreach/api/receivers#removetags) | `destructive` · irreversible | Removes one tag or a comma-separated list of tags from a receiver (by ID or email). |
+| [`receivers.removeTagsByOrigin`](/plugins/cleverreach/api/receivers#removetagsbyorigin) | `destructive` · irreversible | Removes every tag with the given origin from every receiver of the account. |
+| [`receivers.search`](/plugins/cleverreach/api/receivers#search) | `read` | Searches receivers across `groups` by `rules` (as in filters.create) without saving a filter; `activeonly`, `detail`, `orderby`, `pagesize`… |
+| [`receivers.setAttribute`](/plugins/cleverreach/api/receivers#setattribute) | `write` | Sets one attribute's value on a receiver; `id` is the attribute ID. |
+| [`receivers.setAttributeInGroup`](/plugins/cleverreach/api/receivers#setattributeingroup) | `write` | Sets one attribute's value on a receiver in a given group; `id` is the attribute ID. |
+| [`receivers.update`](/plugins/cleverreach/api/receivers#update) | `destructive` · irreversible | Changes a receiver in a group: attributes, global attributes, tags, source or activation dates. |
+| [`receivers.updateMany`](/plugins/cleverreach/api/receivers#updatemany) | `destructive` · irreversible | Updates the receivers whose email is already in the group and returns each one's ID and status. |
+| [`receivers.updateManyPlus`](/plugins/cleverreach/api/receivers#updatemanyplus) | `destructive` · irreversible | Like receivers.updateMany, but a numeric attribute value with a leading "+" or "-" adds to or subtracts from the stored one, and a tag with… |
+| [`receivers.updateOrder`](/plugins/cleverreach/api/receivers#updateorder) | `destructive` · irreversible | Changes an order item of a receiver: product, product ID, price, quantity, currency, time, source or mailing. |
+| [`receivers.updateOrderInGroup`](/plugins/cleverreach/api/receivers#updateorderingroup) | `destructive` · irreversible | Changes an order item of a receiver in one group. |
+| [`receivers.upsertMany`](/plugins/cleverreach/api/receivers#upsertmany) | `destructive` · irreversible | Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. |
+| [`receivers.upsertManyPlus`](/plugins/cleverreach/api/receivers#upsertmanyplus) | `destructive` · irreversible | Like receivers.upsertMany, but a numeric attribute value with a leading "+" or "-" adds to or subtracts from the stored one, and a tag with… |
+| [`receivers.validateEmails`](/plugins/cleverreach/api/receivers#validateemails) | `read` | Returns the emails from `emails` that are not blacklisted; with a `group_id`, also only those active in that group. |
+
+## Reports
+
+Reference: [Reports](/plugins/cleverreach/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.delete`](/plugins/cleverreach/api/reports#delete) | `destructive` · irreversible | Deletes a mailing report with its statistics. |
+| [`reports.get`](/plugins/cleverreach/api/reports#get) | `read` | Returns one mailing report. |
+| [`reports.getStats`](/plugins/cleverreach/api/reports#getstats) | `read` | Returns a report's statistics in one `mode`: full, clients, mediaclients, countries, quality, firsthours, traffic, daily (with `start` and… |
+| [`reports.list`](/plugins/cleverreach/api/reports#list) | `read` | Lists the reports of sent mailings; `channel_id`, `group_id`, `start` and `end` filter. |
+| [`reports.listReceivers`](/plugins/cleverreach/api/reports#listreceivers) | `read` | Lists a report's receivers in one `state`: sent, opened, clicked, notopened, notclicked, bounced or unsubscribed; `linkid` narrows clicks… |
+
+## Tags
+
+Reference: [Tags](/plugins/cleverreach/api/tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tags.countReceivers`](/plugins/cleverreach/api/tags#countreceivers) | `read` | Returns how many receivers have a given tag (`tag`), optionally in one group. |
+| [`tags.countReceiversMatching`](/plugins/cleverreach/api/tags#countreceiversmatching) | `read` | Returns how many receivers match a combination of tags (`tags`), optionally in one group. |
+| [`tags.list`](/plugins/cleverreach/api/tags#list) | `read` | Lists tags with how many receivers have each; `group_id` and `origin` filter ("*" for every origin), `order_by` sorts by tag, origin or… |
+| [`tags.listSuper`](/plugins/cleverreach/api/tags#listsuper) | `read` | Lists supertags (CleverReach's priority tags), optionally with how many receivers have each (`get_count`). |
+
+## Token
+
+Reference: [Token](/plugins/cleverreach/api/token)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`token.getTtl`](/plugins/cleverreach/api/token#getttl) | `read` | Returns how many seconds the calling access token has left before it expires (tokens last 30 days; refresh before then). |
+| [`token.validate`](/plugins/cleverreach/api/token#validate) | `read` | Checks whether the calling access token is still valid; CleverReach answers the string "true" when it is. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/cleverreach/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.delete`](/plugins/cleverreach/api/webhooks#delete) | `destructive` · irreversible | Deletes the webhook registration for an event or category. |
+| [`webhooks.deleteForCondition`](/plugins/cleverreach/api/webhooks#deleteforcondition) | `destructive` · irreversible | Deletes the webhook registration for an event or category with one condition (a group, flow or automation collection ID). |
+| [`webhooks.list`](/plugins/cleverreach/api/webhooks#list) | `read` | Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. |
+| [`webhooks.register`](/plugins/cleverreach/api/webhooks#register) | `destructive` · irreversible | Registers a webhook for an event or category on `url`. |

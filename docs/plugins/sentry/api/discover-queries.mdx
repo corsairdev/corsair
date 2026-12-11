@@ -1,0 +1,802 @@
+---
+title: "Sentry API: Discover Queries"
+sidebarTitle: "Discover Queries"
+description: "Sentry API reference for Discover Queries: 5 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discoverQueries.create`
+
+Create a New Saved Query. Create a new saved query for the given organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.discoverQueries.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `name` | `string` | Yes | The user-defined saved query name. |
+| `projects` | `number[]` | No | The saved projects filter for this query. |
+| `queryDataset` | `discover \| error-events \| transaction-like` | No | The dataset you would like to query. Note: `discover` is a **deprecated** value. The allowed values are: `error-events`, `transaction-like` * `discover` * `error-events` * `transaction-like` |
+| `start` | `string \| null` | No | The saved start time for this saved query. |
+| `end` | `string \| null` | No | The saved end time for this saved query. |
+| `range` | `string \| null` | No | The saved time range period for this saved query. |
+| `fields` | `string[] \| null` | No | The fields, functions, or equations that can be requested for the query. At most 20 fields can be selected per request. Each field can be one of the following types: - A built-in key field. See possible fields in the [properties table](/product/sentry-basics/search/searchable-properties/#properties-table), under any field that is an event property. - example: `field=transaction` - A tag. Tags... |
+| `orderby` | `string \| null` | No | How to order the query results. Must be something in the `field` list, excluding equations. |
+| `rollup` | `number \| null` | No | Time-bucket granularity in seconds for the saved query. |
+| `aggregations` | `any[][] \| null` | No | Aggregate functions to apply, each as a `[function, column, alias]` triple. |
+| `groupby` | `string[] \| null` | No | Columns to group results by. |
+| `conditions` | `any[][] \| null` | No | Filter conditions, each as a `[column, operator, value]` triple. |
+| `limit` | `number \| null` | No | Maximum number of rows to return, from `0` to `1000`. |
+| `version` | `number \| null` | No | Saved query schema version. `1` for the legacy shape, `2` for the current one. |
+| `environment` | `string[] \| null` | No | The name of environments to filter by. |
+| `query` | `string \| null` | No | Filters results by using [query syntax](/product/sentry-basics/search/). |
+| `widths` | `string[] \| null` | No | Rendered column widths, in the same order as the query's fields. |
+| `yAxis` | `string[] \| null` | No | Aggregate functions to be plotted on the chart. |
+| `display` | `string \| null` | No | Visualization type for saved query chart. Allowed values are: - default - previous - top5 - daily - dailytop5 - bar |
+| `topEvents` | `number \| null` | No | Number of top events' timeseries to be visualized. |
+| `interval` | `string \| null` | No | Resolution of the time series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Names of the environments the query filters by |
+| `query` | `string \| null` | No | Search query that filters the results |
+| `fields` | `(string \| null)[] \| null` | No | Fields, functions or equations the query requests |
+| `widths` | `(string \| null)[] \| null` | No | Rendered column widths, in the same order as the query's fields |
+| `conditions` | `(string \| null)[] \| null` | No | Filter conditions, each as a [column, operator, value] triple |
+| `aggregations` | `(string \| null)[] \| null` | No | Aggregate functions to apply, each as a [function, column, alias] triple |
+| `range` | `string \| null` | No | Saved relative time range, such as 14d |
+| `start` | `string \| null` | No | Saved start time (ISO 8601) |
+| `end` | `string \| null` | No | Saved end time (ISO 8601) |
+| `orderby` | `string \| null` | No | How the query results are ordered |
+| `limit` | `string \| null` | No | Maximum number of rows to return |
+| `yAxis` | `(string \| null)[] \| null` | No | Aggregate functions plotted on the chart |
+| `display` | `string \| null` | No | Chart type for the saved query, such as default, top5, daily or bar |
+| `topEvents` | `number \| null` | No | Number of top events' time series to show |
+| `interval` | `string \| null` | No | Resolution of the time series |
+| `exploreQuery` | `object \| null` | No | Explore query this saved query was migrated to. Null when there's none |
+| `lastVisited` | `string \| null \| null` | No | When the requesting user last viewed the query (ISO 8601) |
+| `starred` | `boolean \| null` | No | Whether the requesting user starred the query |
+| `position` | `number \| null \| null` | No | Position of the query in the requesting user's starred list. Null when it isn't starred |
+| `id` | `string \| null` | No | ID of the saved query |
+| `name` | `string \| null` | No | Name of the saved query |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the query filters by. [-1] means all projects |
+| `version` | `number \| null` | No | Schema version of the saved query: 1 for the legacy shape, 2 for the current one |
+| `queryDataset` | `string \| null` | No | Dataset the query runs on, such as error-events or transaction-like |
+| `datasetSource` | `string \| null` | No | How the dataset was chosen: unknown, inferred, user or forced |
+| `expired` | `boolean \| null` | No | Whether the saved time range is outside data retention |
+| `dateCreated` | `string \| null` | No | When the saved query was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the saved query was last updated (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the saved query |
+
+<AccordionGroup>
+<Accordion title="exploreQuery full type">
+
+```text
+{
+  environment?: (string | null)[] | null,
+  query?: (
+    {
+      fields?: (string | null)[] | null | null,
+      orderby?: string | null | null,
+      groupby?: (string | null)[] | null | null,
+      query?: string | null | null,
+      visualize?: (
+        {
+          chartType?: number | null,
+          transformations?: (string | null)[] | null,
+          yAxes?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateField?: (
+        {
+          chartType?: number | null,
+          yAxes?: (string | null)[] | null,
+          groupBy?: string | null,
+          transformations?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateOrderby?: string | null | null,
+      metric?: {
+        unit?: string | null | null,
+        name?: string | null,
+        type?: counter | gauge | distribution | string | null
+      } | null | null,
+      caseInsensitive?: boolean | null,
+      mode?: samples | aggregate | string | null
+    } | null
+  )[] | null,
+  statsPeriod?: string | null,
+  start?: string | null,
+  end?: string | null,
+  interval?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projects?: (number | null)[] | null,
+  dataset?: spans | logs | segment_spans | metrics | replays | ai_conversations | string | null,
+  expired?: boolean | null,
+  isPrebuilt?: boolean | null,
+  changedReason?: {
+    orderby?: (
+      {
+      } | null
+    )[] | null | null,
+    equations?: (
+      {
+      } | null
+    )[] | null | null,
+    columns?: (string | null)[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      organization?: {
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      provider?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      dateVerified?: string | null,
+      dateSynced?: string | null
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dateCreated?: string | null,
+      dateUsed?: string | null | null
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`discoverQueries.delete`
+
+Delete an Organization's Discover Saved Query. Delete a saved query. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.discoverQueries.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query_id` | `number \| string` | Yes | The ID of the Discover query you'd like to retrieve. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`discoverQueries.get`
+
+Retrieve an Organization's Discover Saved Query. Retrieve a saved query. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.discoverQueries.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query_id` | `number \| string` | Yes | The ID of the Discover query you'd like to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Names of the environments the query filters by |
+| `query` | `string \| null` | No | Search query that filters the results |
+| `fields` | `(string \| null)[] \| null` | No | Fields, functions or equations the query requests |
+| `widths` | `(string \| null)[] \| null` | No | Rendered column widths, in the same order as the query's fields |
+| `conditions` | `(string \| null)[] \| null` | No | Filter conditions, each as a [column, operator, value] triple |
+| `aggregations` | `(string \| null)[] \| null` | No | Aggregate functions to apply, each as a [function, column, alias] triple |
+| `range` | `string \| null` | No | Saved relative time range, such as 14d |
+| `start` | `string \| null` | No | Saved start time (ISO 8601) |
+| `end` | `string \| null` | No | Saved end time (ISO 8601) |
+| `orderby` | `string \| null` | No | How the query results are ordered |
+| `limit` | `string \| null` | No | Maximum number of rows to return |
+| `yAxis` | `(string \| null)[] \| null` | No | Aggregate functions plotted on the chart |
+| `display` | `string \| null` | No | Chart type for the saved query, such as default, top5, daily or bar |
+| `topEvents` | `number \| null` | No | Number of top events' time series to show |
+| `interval` | `string \| null` | No | Resolution of the time series |
+| `exploreQuery` | `object \| null` | No | Explore query this saved query was migrated to. Null when there's none |
+| `lastVisited` | `string \| null \| null` | No | When the requesting user last viewed the query (ISO 8601) |
+| `starred` | `boolean \| null` | No | Whether the requesting user starred the query |
+| `position` | `number \| null \| null` | No | Position of the query in the requesting user's starred list. Null when it isn't starred |
+| `id` | `string \| null` | No | ID of the saved query |
+| `name` | `string \| null` | No | Name of the saved query |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the query filters by. [-1] means all projects |
+| `version` | `number \| null` | No | Schema version of the saved query: 1 for the legacy shape, 2 for the current one |
+| `queryDataset` | `string \| null` | No | Dataset the query runs on, such as error-events or transaction-like |
+| `datasetSource` | `string \| null` | No | How the dataset was chosen: unknown, inferred, user or forced |
+| `expired` | `boolean \| null` | No | Whether the saved time range is outside data retention |
+| `dateCreated` | `string \| null` | No | When the saved query was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the saved query was last updated (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the saved query |
+
+<AccordionGroup>
+<Accordion title="exploreQuery full type">
+
+```text
+{
+  environment?: (string | null)[] | null,
+  query?: (
+    {
+      fields?: (string | null)[] | null | null,
+      orderby?: string | null | null,
+      groupby?: (string | null)[] | null | null,
+      query?: string | null | null,
+      visualize?: (
+        {
+          chartType?: number | null,
+          transformations?: (string | null)[] | null,
+          yAxes?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateField?: (
+        {
+          chartType?: number | null,
+          yAxes?: (string | null)[] | null,
+          groupBy?: string | null,
+          transformations?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateOrderby?: string | null | null,
+      metric?: {
+        unit?: string | null | null,
+        name?: string | null,
+        type?: counter | gauge | distribution | string | null
+      } | null | null,
+      caseInsensitive?: boolean | null,
+      mode?: samples | aggregate | string | null
+    } | null
+  )[] | null,
+  statsPeriod?: string | null,
+  start?: string | null,
+  end?: string | null,
+  interval?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projects?: (number | null)[] | null,
+  dataset?: spans | logs | segment_spans | metrics | replays | ai_conversations | string | null,
+  expired?: boolean | null,
+  isPrebuilt?: boolean | null,
+  changedReason?: {
+    orderby?: (
+      {
+      } | null
+    )[] | null | null,
+    equations?: (
+      {
+      } | null
+    )[] | null | null,
+    columns?: (string | null)[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      organization?: {
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      provider?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      dateVerified?: string | null,
+      dateSynced?: string | null
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dateCreated?: string | null,
+      dateUsed?: string | null | null
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discoverQueries.list`
+
+List an Organization's Discover Saved Queries. Retrieve a list of saved queries that are associated with the given organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.discoverQueries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `query` | `string` | No | The name of the Discover query you'd like to filter by. |
+| `sortBy` | `string` | No | The property to sort results by. If not specified, the results are sorted by query name. Available fields are: - `name` - `dateCreated` - `dateUpdated` - `mostPopular` - `recentlyViewed` - `myqueries` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    environment?: (string | null)[] | null,
+    query?: string | null,
+    fields?: (string | null)[] | null,
+    widths?: (string | null)[] | null,
+    conditions?: (string | null)[] | null,
+    aggregations?: (string | null)[] | null,
+    range?: string | null,
+    start?: string | null,
+    end?: string | null,
+    orderby?: string | null,
+    limit?: string | null,
+    yAxis?: (string | null)[] | null,
+    display?: string | null,
+    topEvents?: number | null,
+    interval?: string | null,
+    exploreQuery?: {
+      environment?: (string | null)[] | null,
+      query?: (
+        {
+          fields?: (string | null)[] | null | null,
+          orderby?: string | null | null,
+          groupby?: (string | null)[] | null | null,
+          query?: string | null | null,
+          visualize?: (
+            {
+              chartType?: number | null,
+              transformations?: (string | null)[] | null,
+              yAxes?: (string | null)[] | null
+            } | null
+          )[] | null | null,
+          aggregateField?: (
+            {
+              chartType?: number | null,
+              yAxes?: (string | null)[] | null,
+              groupBy?: string | null,
+              transformations?: (string | null)[] | null
+            } | null
+          )[] | null | null,
+          aggregateOrderby?: string | null | null,
+          metric?: {
+            unit?: string | null | null,
+            name?: string | null,
+            type?: counter | gauge | distribution | string | null
+          } | null | null,
+          caseInsensitive?: boolean | null,
+          mode?: samples | aggregate | string | null
+        } | null
+      )[] | null,
+      statsPeriod?: string | null,
+      start?: string | null,
+      end?: string | null,
+      interval?: string | null,
+      id?: string | null,
+      name?: string | null,
+      projects?: (number | null)[] | null,
+      dataset?: spans | logs | segment_spans | metrics | replays | ai_conversations | string | null,
+      expired?: boolean | null,
+      isPrebuilt?: boolean | null,
+      changedReason?: {
+        orderby?: (
+          {
+          } | null
+        )[] | null | null,
+        equations?: (
+          {
+          } | null
+        )[] | null | null,
+        columns?: (string | null)[] | null
+      } | null | null
+    } | null | null,
+    lastVisited?: string | null | null,
+    starred?: boolean | null,
+    position?: number | null | null,
+    id?: string | null,
+    name?: string | null,
+    projects?: (number | null)[] | null,
+    version?: number | null,
+    queryDataset?: string | null,
+    datasetSource?: string | null,
+    expired?: boolean | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    createdBy?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discoverQueries.update`
+
+Edit an Organization's Discover Saved Query. Modify a saved query. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.discoverQueries.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query_id` | `number \| string` | Yes | The ID of the Discover query you'd like to retrieve. |
+| `name` | `string` | Yes | The user-defined saved query name. |
+| `projects` | `number[]` | No | The saved projects filter for this query. |
+| `queryDataset` | `discover \| error-events \| transaction-like` | No | The dataset you would like to query. Note: `discover` is a **deprecated** value. The allowed values are: `error-events`, `transaction-like` * `discover` * `error-events` * `transaction-like` |
+| `start` | `string \| null` | No | The saved start time for this saved query. |
+| `end` | `string \| null` | No | The saved end time for this saved query. |
+| `range` | `string \| null` | No | The saved time range period for this saved query. |
+| `fields` | `string[] \| null` | No | The fields, functions, or equations that can be requested for the query. At most 20 fields can be selected per request. Each field can be one of the following types: - A built-in key field. See possible fields in the [properties table](/product/sentry-basics/search/searchable-properties/#properties-table), under any field that is an event property. - example: `field=transaction` - A tag. Tags... |
+| `orderby` | `string \| null` | No | How to order the query results. Must be something in the `field` list, excluding equations. |
+| `rollup` | `number \| null` | No | Time-bucket granularity in seconds for the saved query. |
+| `aggregations` | `any[][] \| null` | No | Aggregate functions to apply, each as a `[function, column, alias]` triple. |
+| `groupby` | `string[] \| null` | No | Columns to group results by. |
+| `conditions` | `any[][] \| null` | No | Filter conditions, each as a `[column, operator, value]` triple. |
+| `limit` | `number \| null` | No | Maximum number of rows to return, from `0` to `1000`. |
+| `version` | `number \| null` | No | Saved query schema version. `1` for the legacy shape, `2` for the current one. |
+| `environment` | `string[] \| null` | No | The name of environments to filter by. |
+| `query` | `string \| null` | No | Filters results by using [query syntax](/product/sentry-basics/search/). |
+| `widths` | `string[] \| null` | No | Rendered column widths, in the same order as the query's fields. |
+| `yAxis` | `string[] \| null` | No | Aggregate functions to be plotted on the chart. |
+| `display` | `string \| null` | No | Visualization type for saved query chart. Allowed values are: - default - previous - top5 - daily - dailytop5 - bar |
+| `topEvents` | `number \| null` | No | Number of top events' timeseries to be visualized. |
+| `interval` | `string \| null` | No | Resolution of the time series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `(string \| null)[] \| null` | No | Names of the environments the query filters by |
+| `query` | `string \| null` | No | Search query that filters the results |
+| `fields` | `(string \| null)[] \| null` | No | Fields, functions or equations the query requests |
+| `widths` | `(string \| null)[] \| null` | No | Rendered column widths, in the same order as the query's fields |
+| `conditions` | `(string \| null)[] \| null` | No | Filter conditions, each as a [column, operator, value] triple |
+| `aggregations` | `(string \| null)[] \| null` | No | Aggregate functions to apply, each as a [function, column, alias] triple |
+| `range` | `string \| null` | No | Saved relative time range, such as 14d |
+| `start` | `string \| null` | No | Saved start time (ISO 8601) |
+| `end` | `string \| null` | No | Saved end time (ISO 8601) |
+| `orderby` | `string \| null` | No | How the query results are ordered |
+| `limit` | `string \| null` | No | Maximum number of rows to return |
+| `yAxis` | `(string \| null)[] \| null` | No | Aggregate functions plotted on the chart |
+| `display` | `string \| null` | No | Chart type for the saved query, such as default, top5, daily or bar |
+| `topEvents` | `number \| null` | No | Number of top events' time series to show |
+| `interval` | `string \| null` | No | Resolution of the time series |
+| `exploreQuery` | `object \| null` | No | Explore query this saved query was migrated to. Null when there's none |
+| `lastVisited` | `string \| null \| null` | No | When the requesting user last viewed the query (ISO 8601) |
+| `starred` | `boolean \| null` | No | Whether the requesting user starred the query |
+| `position` | `number \| null \| null` | No | Position of the query in the requesting user's starred list. Null when it isn't starred |
+| `id` | `string \| null` | No | ID of the saved query |
+| `name` | `string \| null` | No | Name of the saved query |
+| `projects` | `(number \| null)[] \| null` | No | IDs of the projects the query filters by. [-1] means all projects |
+| `version` | `number \| null` | No | Schema version of the saved query: 1 for the legacy shape, 2 for the current one |
+| `queryDataset` | `string \| null` | No | Dataset the query runs on, such as error-events or transaction-like |
+| `datasetSource` | `string \| null` | No | How the dataset was chosen: unknown, inferred, user or forced |
+| `expired` | `boolean \| null` | No | Whether the saved time range is outside data retention |
+| `dateCreated` | `string \| null` | No | When the saved query was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the saved query was last updated (ISO 8601) |
+| `createdBy` | `object \| null` | No | User who created the saved query |
+
+<AccordionGroup>
+<Accordion title="exploreQuery full type">
+
+```text
+{
+  environment?: (string | null)[] | null,
+  query?: (
+    {
+      fields?: (string | null)[] | null | null,
+      orderby?: string | null | null,
+      groupby?: (string | null)[] | null | null,
+      query?: string | null | null,
+      visualize?: (
+        {
+          chartType?: number | null,
+          transformations?: (string | null)[] | null,
+          yAxes?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateField?: (
+        {
+          chartType?: number | null,
+          yAxes?: (string | null)[] | null,
+          groupBy?: string | null,
+          transformations?: (string | null)[] | null
+        } | null
+      )[] | null | null,
+      aggregateOrderby?: string | null | null,
+      metric?: {
+        unit?: string | null | null,
+        name?: string | null,
+        type?: counter | gauge | distribution | string | null
+      } | null | null,
+      caseInsensitive?: boolean | null,
+      mode?: samples | aggregate | string | null
+    } | null
+  )[] | null,
+  statsPeriod?: string | null,
+  start?: string | null,
+  end?: string | null,
+  interval?: string | null,
+  id?: string | null,
+  name?: string | null,
+  projects?: (number | null)[] | null,
+  dataset?: spans | logs | segment_spans | metrics | replays | ai_conversations | string | null,
+  expired?: boolean | null,
+  isPrebuilt?: boolean | null,
+  changedReason?: {
+    orderby?: (
+      {
+      } | null
+    )[] | null | null,
+    equations?: (
+      {
+      } | null
+    )[] | null | null,
+    columns?: (string | null)[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  identities?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      organization?: {
+        slug?: string | null,
+        name?: string | null
+      } | null,
+      provider?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      dateVerified?: string | null,
+      dateSynced?: string | null
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      dateCreated?: string | null,
+      dateUsed?: string | null | null
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

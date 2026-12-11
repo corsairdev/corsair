@@ -1,0 +1,961 @@
+---
+title: "Auth0 API: Log Streams"
+sidebarTitle: "Log Streams"
+description: "Auth0 API reference for Log Streams: 5 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`logStreams.create`
+
+Create a log stream (POST /log-streams).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.logStreams.create({
+	type: 'http',
+	sink: { httpEndpoint: 'https://mycompany.org/webhook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | log stream name |
+| `type` | `http \| eventbridge \| eventgrid \| datadog \| splunk \| sumo \| segment \| mixpanel` | Yes | — |
+| `isPriority` | `boolean` | No | True for priority log streams, false for non-priority |
+| `filters` | `object[]` | No | Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. |
+| `pii_config` | `object` | No | — |
+| `sink` | `object` | Yes | — |
+| `startFrom` | `string` | No | The optional datetime (ISO 8601) to start streaming logs from |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: category,
+  name?: auth.login.fail | auth.login.notification | auth.login.success | auth.logout.fail | auth.logout.success | auth.signup.fail | auth.signup.success | auth.silent_auth.fail | auth.silent_auth.success | auth.token_exchange.fail | auth.token_exchange.success | management.fail | management.success | scim.event | system.notification | user.fail | user.notification | user.success | actions | agent_gateway.authentication.fail | agent_gateway.operation.fail | agent_gateway.operation.success | other
+}[]
+```
+</Accordion>
+
+<Accordion title="pii_config full type">
+
+```text
+{
+  log_fields: (first_name | last_name | username | email | phone | address)[],
+  method?: mask | hash,
+  algorithm?: xxhash
+}
+```
+</Accordion>
+
+<Accordion title="sink full type">
+
+```text
+{
+  httpAuthorization?: string,
+  httpContentFormat?: JSONARRAY | JSONLINES | JSONOBJECT,
+  httpContentType?: string,
+  httpEndpoint: string,
+  httpCustomHeaders?: {
+    header?: string,
+    value?: string
+  }[]
+} | {
+  awsAccountId: string,
+  awsRegion: af-south-1 | ap-east-1 | ap-east-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-south-1 | ap-south-2 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ap-southeast-5 | ap-southeast-6 | ap-southeast-7 | ca-central-1 | ca-west-1 | eu-central-1 | eu-central-2 | eu-north-1 | eu-south-1 | eu-south-2 | eu-west-1 | eu-west-2 | eu-west-3 | il-central-1 | me-central-1 | me-south-1 | mx-central-1 | sa-east-1 | us-gov-east-1 | us-gov-west-1 | us-east-1 | us-east-2 | us-west-1 | us-west-2,
+  awsPartnerEventSource?: string
+} | {
+  azureSubscriptionId: string,
+  azureRegion: australiacentral | australiaeast | australiasoutheast | brazilsouth | canadacentral | canadaeast | centralindia | centralus | eastasia | eastus | eastus2 | francecentral | germanywestcentral | japaneast | japanwest | koreacentral | koreasouth | northcentralus | northeurope | norwayeast | southafricanorth | southcentralus | southeastasia | southindia | swedencentral | switzerlandnorth | uaenorth | uksouth | ukwest | westcentralus | westeurope | westindia | westus | westus2,
+  azureResourceGroup: string,
+  azurePartnerTopic?: string
+} | {
+  datadogApiKey: string,
+  datadogRegion: us | eu | us3 | us5
+} | {
+  splunkDomain: string,
+  splunkPort: string,
+  splunkToken: string,
+  splunkSecure: boolean
+} | {
+  sumoSourceAddress: string
+} | {
+  segmentWriteKey: string
+} | {
+  mixpanelRegion: us | eu,
+  mixpanelProjectId: string,
+  mixpanelServiceAccountUsername: string,
+  mixpanelServiceAccountPassword: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    httpAuthorization?: string | null,
+    httpContentFormat?: string | null,
+    httpContentType?: string | null,
+    httpEndpoint?: string | null,
+    httpCustomHeaders?: {
+      header?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    awsAccountId?: string | null,
+    awsRegion?: string | null,
+    awsPartnerEventSource?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    azureSubscriptionId?: string | null,
+    azureRegion?: string | null,
+    azureResourceGroup?: string | null,
+    azurePartnerTopic?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    datadogApiKey?: string | null,
+    datadogRegion?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    splunkDomain?: string | null,
+    splunkPort?: string | null,
+    splunkToken?: string | null,
+    splunkSecure?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    sumoSourceAddress?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    segmentWriteKey?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    mixpanelRegion?: string | null,
+    mixpanelProjectId?: string | null,
+    mixpanelServiceAccountUsername?: string | null,
+    mixpanelServiceAccountPassword?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`logStreams.delete`
+
+Delete log stream (DELETE /log-streams/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.logStreams.delete({ id: 'lst_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the log stream to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`logStreams.get`
+
+Get log stream by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.logStreams.get({ id: 'lst_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the log stream to get |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    httpAuthorization?: string | null,
+    httpContentFormat?: string | null,
+    httpContentType?: string | null,
+    httpEndpoint?: string | null,
+    httpCustomHeaders?: {
+      header?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    awsAccountId?: string | null,
+    awsRegion?: string | null,
+    awsPartnerEventSource?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    azureSubscriptionId?: string | null,
+    azureRegion?: string | null,
+    azureResourceGroup?: string | null,
+    azurePartnerTopic?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    datadogApiKey?: string | null,
+    datadogRegion?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    splunkDomain?: string | null,
+    splunkPort?: string | null,
+    splunkToken?: string | null,
+    splunkSecure?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    sumoSourceAddress?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    segmentWriteKey?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    mixpanelRegion?: string | null,
+    mixpanelProjectId?: string | null,
+    mixpanelServiceAccountUsername?: string | null,
+    mixpanelServiceAccountPassword?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`logStreams.list`
+
+Get log streams (GET /log-streams).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.logStreams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      httpAuthorization?: string | null,
+      httpContentFormat?: string | null,
+      httpContentType?: string | null,
+      httpEndpoint?: string | null,
+      httpCustomHeaders?: {
+        header?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      awsAccountId?: string | null,
+      awsRegion?: string | null,
+      awsPartnerEventSource?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      azureSubscriptionId?: string | null,
+      azureRegion?: string | null,
+      azureResourceGroup?: string | null,
+      azurePartnerTopic?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      datadogApiKey?: string | null,
+      datadogRegion?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      splunkDomain?: string | null,
+      splunkPort?: string | null,
+      splunkToken?: string | null,
+      splunkSecure?: boolean | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      sumoSourceAddress?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      segmentWriteKey?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    type?: string | null,
+    isPriority?: boolean | null,
+    filters?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    pii_config?: {
+      log_fields?: string[] | null,
+      method?: string | null,
+      algorithm?: string | null
+    } | null,
+    sink?: {
+      mixpanelRegion?: string | null,
+      mixpanelProjectId?: string | null,
+      mixpanelServiceAccountUsername?: string | null,
+      mixpanelServiceAccountPassword?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`logStreams.update`
+
+Update a log stream (PATCH /log-streams/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.logStreams.update({ id: 'lst_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the log stream to get |
+| `name` | `string` | No | log stream name |
+| `status` | `active \| paused \| suspended` | No | The status of the log stream. Possible values: `active`, `paused`, `suspended` |
+| `isPriority` | `boolean` | No | True for priority log streams, false for non-priority |
+| `filters` | `object[]` | No | Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. |
+| `pii_config` | `object` | No | — |
+| `sink` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: category,
+  name?: auth.login.fail | auth.login.notification | auth.login.success | auth.logout.fail | auth.logout.success | auth.signup.fail | auth.signup.success | auth.silent_auth.fail | auth.silent_auth.success | auth.token_exchange.fail | auth.token_exchange.success | management.fail | management.success | scim.event | system.notification | user.fail | user.notification | user.success | actions | agent_gateway.authentication.fail | agent_gateway.operation.fail | agent_gateway.operation.success | other
+}[]
+```
+</Accordion>
+
+<Accordion title="pii_config full type">
+
+```text
+{
+  log_fields: (first_name | last_name | username | email | phone | address)[],
+  method?: mask | hash,
+  algorithm?: xxhash
+}
+```
+</Accordion>
+
+<Accordion title="sink full type">
+
+```text
+{
+  httpAuthorization?: string,
+  httpContentFormat?: JSONARRAY | JSONLINES | JSONOBJECT,
+  httpContentType?: string,
+  httpEndpoint: string,
+  httpCustomHeaders?: {
+    header?: string,
+    value?: string
+  }[]
+} | {
+  datadogApiKey: string,
+  datadogRegion: us | eu | us3 | us5
+} | {
+  splunkDomain: string,
+  splunkPort: string,
+  splunkToken: string,
+  splunkSecure: boolean
+} | {
+  sumoSourceAddress: string
+} | {
+  segmentWriteKey?: string
+} | {
+  mixpanelRegion: us | eu,
+  mixpanelProjectId: string,
+  mixpanelServiceAccountUsername: string,
+  mixpanelServiceAccountPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    httpAuthorization?: string | null,
+    httpContentFormat?: string | null,
+    httpContentType?: string | null,
+    httpEndpoint?: string | null,
+    httpCustomHeaders?: {
+      header?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    awsAccountId?: string | null,
+    awsRegion?: string | null,
+    awsPartnerEventSource?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    azureSubscriptionId?: string | null,
+    azureRegion?: string | null,
+    azureResourceGroup?: string | null,
+    azurePartnerTopic?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    datadogApiKey?: string | null,
+    datadogRegion?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    splunkDomain?: string | null,
+    splunkPort?: string | null,
+    splunkToken?: string | null,
+    splunkSecure?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    sumoSourceAddress?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    segmentWriteKey?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  isPriority?: boolean | null,
+  filters?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  pii_config?: {
+    log_fields?: string[] | null,
+    method?: string | null,
+    algorithm?: string | null
+  } | null,
+  sink?: {
+    mixpanelRegion?: string | null,
+    mixpanelProjectId?: string | null,
+    mixpanelServiceAccountUsername?: string | null,
+    mixpanelServiceAccountPassword?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

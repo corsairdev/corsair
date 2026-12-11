@@ -1,0 +1,278 @@
+---
+title: "Lark API: Task Comments"
+sidebarTitle: "Task Comments"
+description: "Lark API reference for Task Comments: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskComments.create`
+
+Create Comment. The comment is shown to everyone on the task; mentioned people are notified. Scopes (any one): `task:comment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.taskComments.create({
+	content: '这是一条评论。',
+	reply_to_comment_id: '6937231762296684564',
+	resource_type: 'task',
+	resource_id: 'ccb55625-95d2-2e80-655f-0e40bf67953f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `content` | `string` | Yes | Comment content. Empty is not allowed. Supports up to 3000 utf8 characters. |
+| `reply_to_comment_id` | `string` | No | Reply to the comment ID of the comment. If not filled in it means creating a non-reply comment. |
+| `resource_type` | `string` | No | The resource type to which the comment belongs, currently only supports task "task", the default is "task". |
+| `resource_id` | `string` | No | The resource ID of the comment attribution. When the attributed resource type is "task", the GUID of the task should be filled in here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | Created comment details |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  reply_to_comment_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskComments.delete`
+
+Delete Comment. Scopes (any one): `task:comment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.taskComments.delete({ comment_id: '7198104824246747156' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | Comment id to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`taskComments.get`
+
+Get Comment. Scopes (any one): `task:comment:read`, `task:comment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskComments.get({ comment_id: '7198104824246747156' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `comment_id` | `string` | Yes | Comment ID to get comment details |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | Review details |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  reply_to_comment_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskComments.list`
+
+List Comments. Scopes (any one): `task:comment:read`, `task:comment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskComments.list({ resource_id: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size, default is 50. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `resource_type` | `string` | No | To get the resource type of the comment list, only "task" is currently supported, and the default is "task". |
+| `resource_id` | `string` | Yes | To get the resource ID of the comment. For example, to get the comment list of the task, the globally unique ID of the task should be filled in here |
+| `direction` | `asc \| desc` | No | Returns how the data is sorted. "Asc" means return from oldest to newest order; "desc" means return from newest to oldest order. Default is "asc". Values: `asc`: Comments posted in ascending order; `desc`: Comments posted in descending order |
+| `user_id_type` | `string` | No | User ID categories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Comment list data |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  reply_to_comment_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskComments.update`
+
+Patch Comment. Scopes (any one): `task:comment:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskComments.update({
+	comment_id: '7198104824246747156',
+	comment: { content: 'Raise a glass to invite the bright moon, face the shadow into three people' },
+	update_fields: ['Content'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `comment_id` | `string` | Yes | Comment ID to update |
+| `comment` | `object` | Yes | Comment data to update. |
+| `update_fields` | `string[]` | Yes | Fields to update, support &lt; Md-enum &gt; &lt; md-enum-item key = "content" &gt; Comment content |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | No | Updated comments |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  reply_to_comment_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

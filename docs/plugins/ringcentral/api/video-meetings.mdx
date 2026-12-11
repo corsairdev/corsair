@@ -1,0 +1,196 @@
+---
+title: "RingCentral API: Video Meetings"
+sidebarTitle: "Video Meetings"
+description: "RingCentral API reference for Video Meetings: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`videoMeetings.get`
+
+Get Video Meeting. Returns a user meeting by ID. Recording and chat links (`recordings[].url`, `chatUrl`) are media-host links that need the access token. App permission: Video. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.videoMeetings.get({ meetingId: '3f4e5d6c-7b8a-4c9d-8e1f-2a3b4c5d6e7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | Meeting id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Call id |
+| `bridgeId` | `string \| null` | No | Bridge id |
+| `shortId` | `string \| null` | No | Short bridge id |
+| `startTime` | `string \| null` | No | Start time ISO 8601 |
+| `duration` | `number \| null` | No | Duration second |
+| `displayName` | `string \| null` | No | Meetings name |
+| `type` | `string \| null` | No | Meeting type |
+| `status` | `string \| null` | No | Meeting status |
+| `hostInfo` | `object \| null` | No | Meeting host |
+| `rights` | `string[] \| null` | No | Describe access rights which has participants to meeting |
+| `longSummary` | `string \| null` | No | During meeting AI team analyze code and after meeting finished generates text summary about this meeting |
+| `shortSummary` | `string \| null` | No | During meeting AI team analyze code and after meeting finished generates text summary about this meeting |
+| `keywords` | `string[] \| null` | No | During meeting AI team analyze code and after meeting finished generates key words used in meeting |
+| `participants` | `object[] \| null` | No | List of the participants in the meeting |
+| `recordings` | `object[] \| null` | No | Recording information |
+| `chatUrl` | `string \| null` | No | Link to the meeting chat on the media host (`https://media.ringcentral.com/rcvideo/v1/chats/...`); it needs the access token, like other media links. |
+
+<AccordionGroup>
+<Accordion title="hostInfo full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null,
+  displayName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  accountId?: string | null,
+  extensionId?: string | null,
+  displayName?: string | null,
+  callerId?: string | null,
+  correlationId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  startTime?: number | null,
+  metadata?: {
+  } | null,
+  status?: string | null,
+  availabilityStatus?: string | null,
+  longSummary?: string | null,
+  shortSummary?: string | null,
+  keywords?: string[] | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`videoMeetings.list`
+
+List Video Meetings. Returns the list of user meetings. Recording and chat links (`recordings[].url`, `chatUrl`) are media-host links that need the access token. App permission: Video. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.videoMeetings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Search text |
+| `pageToken` | `string` | No | Token to get the next page |
+| `perPage` | `number` | No | Number of records returned |
+| `type` | `All \| My \| Deleted \| Shared` | No | Specify what kind of meeting should be returned. Possible values: All, My, Deleted, Shared Request type meaning in meeting search: `None` (not passed) - take meetings only where requested acc/ext is participant OR host OR deputy OR watcher. `ALL`- access rights of meeting is equal to Alive AND requested acc/ext is in watchers list OR host OR deputy `My`- access rights of meeting is equal to Alive AND requested acc/ext is host OR deputy `Shared` - access rights of meeting is equal to Alive AND requested acc/ext is in watcher list AND not HOST `Deleted` - access rights of meeting is equal to Delete and requested acc/ext is host OR deputy |
+| `startTime` | `number` | No | Unix timestamp in milliseconds (inclusive) indicates the start time of meetings which should be included in response |
+| `endTime` | `number` | No | Unix timestamp in milliseconds (inclusive) indicates the end time of meetings which should be included in response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[] \| null` | No | Meetings array |
+| `paging` | `object \| null` | No | Paging information |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  id?: string | null,
+  bridgeId?: string | null,
+  shortId?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  displayName?: string | null,
+  type?: string | null,
+  status?: string | null,
+  hostInfo?: {
+    accountId?: string | null,
+    extensionId?: string | null,
+    displayName?: string | null
+  } | null,
+  rights?: string[] | null,
+  longSummary?: string | null,
+  shortSummary?: string | null,
+  keywords?: string[] | null,
+  participants?: {
+    type?: string | null,
+    id?: string | null,
+    accountId?: string | null,
+    extensionId?: string | null,
+    displayName?: string | null,
+    callerId?: string | null,
+    correlationId?: string | null
+  }[] | null,
+  recordings?: {
+    id?: string | null,
+    startTime?: number | null,
+    metadata?: {
+    } | null,
+    status?: string | null,
+    availabilityStatus?: string | null,
+    longSummary?: string | null,
+    shortSummary?: string | null,
+    keywords?: string[] | null,
+    url?: string | null
+  }[] | null,
+  chatUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  currentPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3309 @@
+---
+title: "Outline API: Documents"
+sidebarTitle: "Documents"
+description: "Outline API reference for Documents: 30 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add_group
+
+`documents.add_group`
+
+Add a group to a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.add_group({ id: 'example', groupId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    sourceId?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## add_user
+
+`documents.add_user`
+
+Add a document user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.add_user({ id: 'example', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `permission` | `read \| read_write` | No | — |
+| `owner` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  memberships?: {
+    id?: string,
+    userId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    createdById?: string,
+    sourceId?: string | null,
+    index?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## answerQuestion
+
+`documents.answerQuestion`
+
+Query documents with natural language
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.answerQuestion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `collectionId` | `string` | No | — |
+| `documentId` | `string` | No | — |
+| `statusFilter` | `draft \| archived \| published` | No | — |
+| `dateFilter` | `day \| week \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `search` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  id?: string,
+  query?: string,
+  answer?: string,
+  source?: api | app | mcp,
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`documents.archive`
+
+Archive a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.archive({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archived
+
+`documents.archived`
+
+List all archived documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.archived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `collectionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `color` | `string \| null` | No | — |
+| `collectionId` | `string \| null` | No | — |
+| `parentDocumentId` | `string \| null` | No | — |
+| `templateId` | `string` | No | — |
+| `publish` | `boolean` | No | — |
+| `fullWidth` | `boolean` | No | — |
+| `preferences` | `object \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `dataAttributes` | `object[]` | No | — |
+| `ownerIds` | `string[]` | No | — |
+
+Publishing requires either `collectionId` or `parentDocumentId`.
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  headingPrefix?: none | numeric | alphanumeric | outline
+} | null
+```
+</Accordion>
+
+<Accordion title="dataAttributes full type">
+
+```text
+{
+  dataAttributeId: string,
+  value: string | boolean | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete a document
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.documents.delete({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `permanent` | `boolean` | No | — |
+| `reason` | `string \| null` | No | — |
+
+The route moves documents to trash by default. Setting `permanent: true` destroys the document without recovery; the endpoint is therefore marked destructive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## deleted
+
+`documents.deleted`
+
+List all deleted documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.deleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `filters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: deletedAt | deletedById,
+    operator: eq | neq | lt | lte | gt | gte | in | notIn | isNull | isNotNull,
+    value?: string | number | boolean | (string | number | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents
+
+`documents.documents`
+
+Retrieve a document's child structure
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.documents({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  url?: string,
+  children?: (recursive)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## drafts
+
+`documents.drafts`
+
+List all draft documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.drafts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `collectionId` | `string` | No | — |
+| `dateFilter` | `day \| week \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`documents.duplicate`
+
+Duplicate a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.duplicate({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `recursive` | `boolean` | No | — |
+| `publish` | `boolean` | No | — |
+| `collectionId` | `string` | No | — |
+| `parentDocumentId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documents?: {
+    id?: string,
+    collectionId?: string | null,
+    parentDocumentId?: string | null,
+    title?: string,
+    fullWidth?: boolean,
+    icon?: string | null,
+    color?: string | null,
+    text?: string,
+    data?: Record<string, JsonValue> | null,
+    url?: string,
+    path?: string,
+    urlId?: string,
+    collaboratorIds?: string[],
+    ownerIds?: string[],
+    tasks?: {
+      completed?: number,
+      total?: number
+    },
+    templateId?: string,
+    revision?: number,
+    createdAt?: string,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    updatedAt?: string,
+    updatedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    publishedAt?: string | null,
+    dataAttributes?: {
+      dataAttributeId?: string,
+      value?: string | boolean | number,
+      updatedAt?: string
+    }[] | null,
+    archivedAt?: string | null,
+    deletedAt?: string | null,
+    deletedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    } | null,
+    deprecatedReason?: string | null,
+    preferences?: {
+      headingPrefix?: none | numeric | alphanumeric | outline
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## empty_trash
+
+`documents.empty_trash`
+
+Empty trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.documents.empty_trash({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## export
+
+`documents.export`
+
+Export a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.export({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `paperSize` | `string` | No | — |
+| `signedUrls` | `number` | No | — |
+
+Returns Markdown document content directly; it does not create a FileOperation. Nested exports via `includeChildDocuments` are unsupported because the shared transport cannot set the required export-format Accept header.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | No | — |
+
+
+
+---
+
+## group_memberships
+
+`documents.group_memberships`
+
+List document group memberships
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.group_memberships({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[],
+  groupMemberships?: {
+    id?: string,
+    groupId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    sourceId?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`documents.import`
+
+Import a file as a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.import({
+	file: { base64: 'IyBFeGFtcGxl', filename: 'example.md', contentType: 'text/markdown' },
+	collectionId: 'personal',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | — |
+| `collectionId` | `string \| null` | No | — |
+| `parentDocumentId` | `string \| null` | No | — |
+| `publish` | `boolean` | No | — |
+
+Sends multipart data. At least one of collectionId or parentDocumentId is required; file accepts URL, base64 or Blob/File input.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info
+
+`documents.info`
+
+Retrieve a document
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `shareId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insights
+
+`documents.insights`
+
+Retrieve insights for a document
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.insights({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string,
+  period?: day | week,
+  viewCount?: number,
+  viewerCount?: number,
+  commentCount?: number,
+  reactionCount?: number,
+  revisionCount?: number,
+  editorCount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List all documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `filters` | `object[]` | No | — |
+| `collectionId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `backlinkDocumentId` | `string` | No | — |
+| `parentDocumentId` | `string` | No | — |
+| `statusFilter` | `(draft \| archived \| published)[]` | No | — |
+
+Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `parentDocumentId` or `statusFilter` fields.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: createdAt | updatedAt | publishedAt | archivedAt | title | templateId | collectionId | createdById | userId | ownerIds | documentId | parentDocumentId,
+    operator: eq | neq | lt | lte | gt | gte | contains | startsWith | endsWith | containsStrict | startsWithStrict | endsWithStrict | in | notIn | isNull | isNotNull,
+    value?: string | number | boolean | (string | number | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships
+
+`documents.memberships`
+
+List document memberships
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.memberships({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  memberships?: {
+    id?: string,
+    userId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    createdById?: string,
+    sourceId?: string | null,
+    index?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`documents.move`
+
+Move a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.move({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `collectionId` | `string` | No | — |
+| `parentDocumentId` | `string` | No | — |
+| `index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documents?: {
+    id?: string,
+    collectionId?: string | null,
+    parentDocumentId?: string | null,
+    title?: string,
+    fullWidth?: boolean,
+    icon?: string | null,
+    color?: string | null,
+    text?: string,
+    data?: Record<string, JsonValue> | null,
+    url?: string,
+    path?: string,
+    urlId?: string,
+    collaboratorIds?: string[],
+    ownerIds?: string[],
+    tasks?: {
+      completed?: number,
+      total?: number
+    },
+    templateId?: string,
+    revision?: number,
+    createdAt?: string,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    updatedAt?: string,
+    updatedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    publishedAt?: string | null,
+    dataAttributes?: {
+      dataAttributeId?: string,
+      value?: string | boolean | number,
+      updatedAt?: string
+    }[] | null,
+    archivedAt?: string | null,
+    deletedAt?: string | null,
+    deletedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    } | null,
+    deprecatedReason?: string | null,
+    preferences?: {
+      headingPrefix?: none | numeric | alphanumeric | outline
+    } | null
+  }[],
+  collections?: {
+    id?: string,
+    url?: string,
+    urlId?: string,
+    name?: string,
+    description?: string | null,
+    data?: Record<string, JsonValue> | null,
+    sort?: {
+      field?: string,
+      direction?: asc | desc
+    },
+    index?: string | null,
+    color?: string | null,
+    icon?: string | null,
+    ownerId?: string | null,
+    ownerIds?: string[],
+    permission?: read | read_write | null,
+    templateManagement?: read | read_write,
+    sharing?: boolean,
+    commenting?: boolean | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    archivedAt?: string | null,
+    archivedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    deprecatedReason?: string | null,
+    sourceMetadata?: {
+      externalId?: string,
+      externalName?: string,
+      createdByName?: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove_group
+
+`documents.remove_group`
+
+Remove a group from a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.remove_group({ id: 'example', groupId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## remove_user
+
+`documents.remove_user`
+
+Remove a document user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.remove_user({ id: 'example', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## restore
+
+`documents.restore`
+
+Restore a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.restore({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `collectionId` | `string` | No | — |
+| `revisionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Search all documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `userId` | `string` | No | — |
+| `collectionId` | `string` | No | — |
+| `documentId` | `string` | No | — |
+| `statusFilter` | `(draft \| archived \| published)[]` | No | — |
+| `dateFilter` | `day \| week \| month \| year` | No | — |
+| `shareId` | `string` | No | — |
+| `snippetMinWords` | `number` | No | — |
+| `snippetMaxWords` | `number` | No | — |
+| `sort` | `relevance \| createdAt \| updatedAt \| title` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+
+Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `documentId`, `dateFilter` or `statusFilter` fields.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: createdAt | updatedAt | publishedAt | archivedAt | title | templateId | collectionId | createdById | userId | ownerIds | documentId | parentDocumentId,
+    operator: eq | neq | lt | lte | gt | gte | contains | startsWith | endsWith | containsStrict | startsWithStrict | endsWithStrict | in | notIn | isNull | isNotNull,
+    value?: string | number | boolean | (string | number | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: string,
+  ranking?: number,
+  document?: {
+    id?: string,
+    collectionId?: string | null,
+    parentDocumentId?: string | null,
+    title?: string,
+    fullWidth?: boolean,
+    icon?: string | null,
+    color?: string | null,
+    text?: string,
+    data?: Record<string, JsonValue> | null,
+    url?: string,
+    path?: string,
+    urlId?: string,
+    collaboratorIds?: string[],
+    ownerIds?: string[],
+    tasks?: {
+      completed?: number,
+      total?: number
+    },
+    templateId?: string,
+    revision?: number,
+    createdAt?: string,
+    createdBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    updatedAt?: string,
+    updatedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    publishedAt?: string | null,
+    dataAttributes?: {
+      dataAttributeId?: string,
+      value?: string | boolean | number,
+      updatedAt?: string
+    }[] | null,
+    archivedAt?: string | null,
+    deletedAt?: string | null,
+    deletedBy?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    } | null,
+    deprecatedReason?: string | null,
+    preferences?: {
+      headingPrefix?: none | numeric | alphanumeric | outline
+    } | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search_titles
+
+`documents.search_titles`
+
+Search document titles
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.search_titles({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | Yes | — |
+| `filters` | `object[]` | No | — |
+| `collectionId` | `string` | No | — |
+| `userId` | `string` | No | — |
+| `documentId` | `string` | No | — |
+| `statusFilter` | `(draft \| archived \| published)[]` | No | — |
+| `dateFilter` | `day \| week \| month \| year` | No | — |
+| `shareId` | `string` | No | — |
+| `sort` | `relevance \| createdAt \| updatedAt \| title` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+
+Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `documentId`, `dateFilter` or `statusFilter` fields.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: createdAt | updatedAt | publishedAt | archivedAt | title | templateId | collectionId | createdById | userId | ownerIds | documentId | parentDocumentId,
+    operator: eq | neq | lt | lte | gt | gte | contains | startsWith | endsWith | containsStrict | startsWithStrict | endsWithStrict | in | notIn | isNull | isNotNull,
+    value?: string | number | boolean | (string | number | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatize
+
+`documents.templatize`
+
+Create a template from a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.templatize({ id: '00000000-0000-4000-8000-000000000001', publish: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `collectionId` | `string \| null` | No | — |
+| `publish` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  title?: string,
+  data?: Record<string, JsonValue>,
+  icon?: string | null,
+  color?: string | null,
+  fullWidth?: boolean,
+  collectionId?: string | null,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deletedAt?: string | null,
+  publishedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`documents.unpublish`
+
+Unpublish a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.unpublish({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `detach` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Update a document
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.documents.update({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `fullWidth` | `boolean` | No | — |
+| `preferences` | `object \| null` | No | — |
+| `templateId` | `string \| null` | No | — |
+| `collectionId` | `string \| null` | No | — |
+| `insightsEnabled` | `boolean` | No | — |
+| `editMode` | `append \| prepend \| replace \| patch` | No | — |
+| `findText` | `string` | No | — |
+| `publish` | `boolean` | No | — |
+| `lastRevision` | `number` | No | — |
+| `dataAttributes` | `object[] \| null` | No | — |
+| `deprecatedReason` | `string \| null` | No | — |
+| `ownerIds` | `string[]` | No | — |
+
+`findText` is required when `editMode` is `patch`.
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  headingPrefix?: none | numeric | alphanumeric | outline
+} | null
+```
+</Accordion>
+
+<Accordion title="dataAttributes full type">
+
+```text
+{
+  dataAttributeId: string,
+  value: string | boolean | number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users
+
+`documents.users`
+
+List document users
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.users({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+| `userId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## viewed
+
+`documents.viewed`
+
+List all recently viewed documents
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.documents.viewed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `updatedAt \| createdAt` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  collectionId?: string | null,
+  parentDocumentId?: string | null,
+  title?: string,
+  fullWidth?: boolean,
+  icon?: string | null,
+  color?: string | null,
+  text?: string,
+  data?: Record<string, JsonValue> | null,
+  url?: string,
+  path?: string,
+  urlId?: string,
+  collaboratorIds?: string[],
+  ownerIds?: string[],
+  tasks?: {
+    completed?: number,
+    total?: number
+  },
+  templateId?: string,
+  revision?: number,
+  createdAt?: string,
+  createdBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  publishedAt?: string | null,
+  dataAttributes?: {
+    dataAttributeId?: string,
+    value?: string | boolean | number,
+    updatedAt?: string
+  }[] | null,
+  archivedAt?: string | null,
+  deletedAt?: string | null,
+  deletedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  } | null,
+  deprecatedReason?: string | null,
+  preferences?: {
+    headingPrefix?: none | numeric | alphanumeric | outline
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1280 @@
+---
+title: "Auth0 API: Guardian"
+sidebarTitle: "Guardian"
+description: "Auth0 API reference for Guardian: 42 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrollments.createTicket
+
+`guardian.enrollments.createTicket`
+
+Create a multi-factor authentication enrollment ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.guardian.enrollments.createTicket({ user_id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `user_id` | `string` | Yes | user_id for the enrollment ticket |
+| `email` | `string` | No | alternate email to which the enrollment email will be sent. Optional - by default, the email will be sent to the user's default address |
+| `send_mail` | `boolean` | No | Send an email to the user to start the enrollment |
+| `email_locale` | `string` | No | Optional. Specify the locale of the enrollment email. Used with send_email. |
+| `factor` | `push-notification \| phone \| email \| otp \| webauthn-roaming \| webauthn-platform` | No | Optional. Specifies which factor the user must enroll with.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
+| `allow_multiple_enrollments` | `boolean` | No | Optional. Allows a user who has previously enrolled in MFA to enroll with additional factors.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| null` | No | The ticket_id used to identify the enrollment |
+| `ticket_url` | `string \| null` | No | The url you can use to start enrollment |
+
+
+
+---
+
+## enrollments.delete
+
+`guardian.enrollments.delete`
+
+Delete a multi-factor authentication enrollment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.guardian.enrollments.delete({ id: 'sms|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the enrollment to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## enrollments.get
+
+`guardian.enrollments.get`
+
+Get a multi-factor authentication enrollment.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.enrollments.get({ id: 'sms|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the enrollment to be retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for this enrollment. |
+| `status` | `string \| null` | No | Status of this enrollment. Can be `pending` or `confirmed`. |
+| `name` | `string \| null` | No | Device name (only for push notification). |
+| `identifier` | `string \| null` | No | Device identifier. This is usually the phone identifier. |
+| `phone_number` | `string \| null` | No | Phone number. |
+| `enrolled_at` | `string \| null` | No | Enrollment date and time. |
+| `last_auth` | `string \| null` | No | Enrollment date and time. |
+
+
+
+---
+
+## factors.get
+
+`guardian.factors.get`
+
+Get Factors and multi-factor authentication details.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factors.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  trial_expired?: boolean | null,
+  name?: string | null,
+  settings?: {
+    otp_length?: number | null,
+    otp_expiration_time?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factors.replace
+
+`guardian.factors.replace`
+
+Update multi-factor authentication type.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factors.replace({ name: 'push-notification', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `push-notification \| sms \| email \| duo \| otp \| webauthn-roaming \| webauthn-platform \| recovery-code \| passkey` | Yes | Factor name. Can be `sms`, `push-notification`, `email`, `duo`, `otp`, `webauthn-roaming`, `webauthn-platform`, `recovery-code`, or `passkey`. |
+| `enabled` | `boolean` | Yes | Whether this factor is enabled (true) or disabled (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether this factor is enabled (true) or disabled (false). |
+
+
+
+---
+
+## factorsDuoSettings.get
+
+`guardian.factorsDuoSettings.get`
+
+Get DUO Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsDuoSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsDuoSettings.replace
+
+`guardian.factorsDuoSettings.replace`
+
+Set the DUO Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsDuoSettings.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string` | No | — |
+| `skey` | `string` | No | — |
+| `host` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsDuoSettings.update
+
+`guardian.factorsDuoSettings.update`
+
+Update the DUO Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsDuoSettings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string` | No | — |
+| `skey` | `string` | No | — |
+| `host` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsEmailSettings.get
+
+`guardian.factorsEmailSettings.get`
+
+Get Email Factor Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsEmailSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+## factorsEmailSettings.replace
+
+`guardian.factorsEmailSettings.replace`
+
+Set the Email Factor Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.guardian.factorsEmailSettings.replace({ otp_length: 4, otp_expiration_time: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number` | Yes | The length of the OTP code. |
+| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+## factorsPhoneMessageTypes.get
+
+`guardian.factorsPhoneMessageTypes.get`
+
+Get Enabled Phone Factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneMessageTypes.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+---
+
+## factorsPhoneMessageTypes.replace
+
+`guardian.factorsPhoneMessageTypes.replace`
+
+Update the Enabled Phone Factors.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneMessageTypes.replace({
+	message_types: ['sms'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `(sms \| voice)[]` | Yes | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+---
+
+## factorsPhoneProvidersTwilio.get
+
+`guardian.factorsPhoneProvidersTwilio.get`
+
+Get Twilio configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneProvidersTwilio.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+## factorsPhoneProvidersTwilio.replace
+
+`guardian.factorsPhoneProvidersTwilio.replace`
+
+Update Twilio configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneProvidersTwilio.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | From number |
+| `messaging_service_sid` | `string \| null` | No | Copilot SID |
+| `auth_token` | `string \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null` | No | Twilio SID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+## factorsPhoneSelectedProvider.get
+
+`guardian.factorsPhoneSelectedProvider.get`
+
+Get phone provider configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSelectedProvider.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsPhoneSelectedProvider.replace
+
+`guardian.factorsPhoneSelectedProvider.replace`
+
+Update phone provider configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSelectedProvider.replace({ provider: 'auth0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `auth0 \| twilio \| phone-message-hook` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsPhoneSettings.get
+
+`guardian.factorsPhoneSettings.get`
+
+Get Phone Factor Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+## factorsPhoneSettings.replace
+
+`guardian.factorsPhoneSettings.replace`
+
+Set the Phone Factor Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSettings.replace({ otp_length: 4, otp_expiration_time: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number` | Yes | The length of the OTP code. |
+| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+## factorsPhoneTemplates.get
+
+`guardian.factorsPhoneTemplates.get`
+
+Get Enrollment and Verification Phone Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneTemplates.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
+
+
+
+---
+
+## factorsPhoneTemplates.replace
+
+`guardian.factorsPhoneTemplates.replace`
+
+Update Enrollment and Verification Phone Templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneTemplates.replace({ enrollment_message: '{{code}} is your verification code for {{tenant.friendly_name}}. Please enter this code to verify your enrollment.', verification_message: '{{code}} is your verification code for {{tenant.friendly_name}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string` | Yes | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string` | Yes | Message sent to the user when they are prompted to verify their account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
+
+
+
+---
+
+## factorsPushNotificationProvidersApns.get
+
+`guardian.factorsPushNotificationProvidersApns.get`
+
+Get APNS push notification configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle_id` | `string \| null \| null` | No | — |
+| `sandbox` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationProvidersApns.replace
+
+`guardian.factorsPushNotificationProvidersApns.replace`
+
+Update APNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean` | No | — |
+| `bundle_id` | `string \| null` | No | — |
+| `p12` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean \| null` | No | — |
+| `bundle_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationProvidersApns.update
+
+`guardian.factorsPushNotificationProvidersApns.update`
+
+Update APNs provider configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean` | No | — |
+| `bundle_id` | `string \| null` | No | — |
+| `p12` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean \| null` | No | — |
+| `bundle_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationProvidersFcm.replace
+
+`guardian.factorsPushNotificationProvidersFcm.replace`
+
+Overwrite FCM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcm.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_key` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## factorsPushNotificationProvidersFcm.update
+
+`guardian.factorsPushNotificationProvidersFcm.update`
+
+Updates FCM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcm.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_key` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## factorsPushNotificationProvidersFcmv1.replace
+
+`guardian.factorsPushNotificationProvidersFcmv1.replace`
+
+Overwrite FCMV1 configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcmv1.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_credentials` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## factorsPushNotificationProvidersFcmv1.update
+
+`guardian.factorsPushNotificationProvidersFcmv1.update`
+
+Updates FCMV1 configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcmv1.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_credentials` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## factorsPushNotificationProvidersSns.get
+
+`guardian.factorsPushNotificationProvidersSns.get`
+
+Get AWS SNS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationProvidersSns.replace
+
+`guardian.factorsPushNotificationProvidersSns.replace`
+
+Configure AWS SNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null` | No | — |
+| `aws_secret_access_key` | `string \| null` | No | — |
+| `aws_region` | `string \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationProvidersSns.update
+
+`guardian.factorsPushNotificationProvidersSns.update`
+
+Update AWS SNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null` | No | — |
+| `aws_secret_access_key` | `string \| null` | No | — |
+| `aws_region` | `string \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationSelectedProvider.get
+
+`guardian.factorsPushNotificationSelectedProvider.get`
+
+Get push notification provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationSelectedProvider.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsPushNotificationSelectedProvider.replace
+
+`guardian.factorsPushNotificationSelectedProvider.replace`
+
+Update Push Notification configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationSelectedProvider.replace({ provider: 'guardian' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `guardian \| sns \| direct` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsSmsProvidersTwilio.get
+
+`guardian.factorsSmsProvidersTwilio.get`
+
+Get Twilio SMS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsProvidersTwilio.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+## factorsSmsProvidersTwilio.replace
+
+`guardian.factorsSmsProvidersTwilio.replace`
+
+Update Twilio SMS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsProvidersTwilio.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | From number |
+| `messaging_service_sid` | `string \| null` | No | Copilot SID |
+| `auth_token` | `string \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null` | No | Twilio SID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+## factorsSmsSelectedProvider.get
+
+`guardian.factorsSmsSelectedProvider.get`
+
+Get SMS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsSelectedProvider.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsSmsSelectedProvider.replace
+
+`guardian.factorsSmsSelectedProvider.replace`
+
+Update SMS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsSelectedProvider.replace({ provider: 'auth0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `auth0 \| twilio \| phone-message-hook` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+## factorsSmsTemplates.get
+
+`guardian.factorsSmsTemplates.get`
+
+Get SMS enrollment and verification templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsTemplates.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enrollment_message?: string | null,
+  verification_message?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factorsSmsTemplates.replace
+
+`guardian.factorsSmsTemplates.replace`
+
+Update SMS enrollment and verification templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsTemplates.replace({ enrollment_message: '{{code}} is your verification code for {{tenant.friendly_name}}. Please enter this code to verify your enrollment.', verification_message: '{{code}} is your verification code for {{tenant.friendly_name}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string` | Yes | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string` | Yes | Message sent to the user when they are prompted to verify their account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
+
+
+
+---
+
+## policies.get
+
+`guardian.policies.get`
+
+Get multi-factor authentication policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.policies.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## policies.replace
+
+`guardian.policies.replace`
+
+Update multi-factor authentication policies.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.policies.replace({
+	body: ['all-applications'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `(all-applications \| confidence-score)[]` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## settings.get
+
+`guardian.settings.get`
+
+Get Guardian Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_remember_me_checkbox` | `boolean \| null` | No | Determines whether to display the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `remember_me_default_value` | `boolean \| null` | No | Determines the default state of the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `mfa_session_inactivity_timeout` | `number \| null` | No | Duration of inactivity after which the user will be prompted for MFA. Represented as seconds. Minimum duration is 1 hour, maximum is 30 days, and cannot exceed the overall timeout. |
+| `mfa_session_overall_timeout` | `number \| null` | No | Maximum duration after which the user will be prompted for MFA regardless of activity. Represented as seconds. Minimum duration is 1 hour, maximum is 90 days. |
+
+
+
+---
+
+## settings.replace
+
+`guardian.settings.replace`
+
+Set the Guardian Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.settings.replace({
+	display_remember_me_checkbox: true,
+	remember_me_default_value: true,
+	mfa_session_inactivity_timeout: 3600,
+	mfa_session_overall_timeout: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_remember_me_checkbox` | `boolean` | Yes | Determines whether to display the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `remember_me_default_value` | `boolean` | Yes | Determines the default state of the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `mfa_session_inactivity_timeout` | `number` | Yes | Duration of inactivity after which the user will be prompted for MFA. Represented as seconds. Minimum duration is 1 hour, maximum is 30 days, and cannot exceed the overall timeout. |
+| `mfa_session_overall_timeout` | `number` | Yes | Maximum duration after which the user will be prompted for MFA regardless of activity. Represented as seconds. Minimum duration is 1 hour, maximum is 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_remember_me_checkbox` | `boolean \| null` | No | Determines whether to display the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `remember_me_default_value` | `boolean \| null` | No | Determines the default state of the "Remember Me" checkbox on the MFA prompt in Universal Login. |
+| `mfa_session_inactivity_timeout` | `number \| null` | No | Duration of inactivity after which the user will be prompted for MFA. Represented as seconds. Minimum duration is 1 hour, maximum is 30 days, and cannot exceed the overall timeout. |
+| `mfa_session_overall_timeout` | `number \| null` | No | Maximum duration after which the user will be prompted for MFA regardless of activity. Represented as seconds. Minimum duration is 1 hour, maximum is 90 days. |
+
+
+
+---
+

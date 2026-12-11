@@ -1,0 +1,324 @@
+---
+title: "Vimeo API: Teams"
+sidebarTitle: "Teams"
+description: "Vimeo API reference for Teams: 8 `vimeo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vimeo API reference](/plugins/vimeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## backfillCustomMetadata
+
+`teams.backfillCustomMetadata`
+
+Backfill a custom metadata value across a team's videos.
+
+**Risk:** `write`
+
+```ts
+await corsair.vimeo.api.teams.backfillCustomMetadata({ user_id: 1, field_id: 1, field_value: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The ID of the team owner. |
+| `field_id` | `number` | Yes | The ID of the custom metadata field to populate. |
+| `field_value` | `string` | Yes | The value to assign to the field. Must match the field's data type. For `str` fields, the value can be up to 50 characters. |
+| `override_existing` | `boolean` | No | Whether to overwrite values that are already set. When `false` (the default), only videos that don't yet have a value are updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vimeo accepted the call; it answered with no body. |
+
+
+
+---
+
+## getByInvitationCode
+
+`teams.getByInvitationCode`
+
+Get membership information about a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.teams.getByInvitationCode({ code: 'sxsw2018' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The code corresponding to the desired team. This value appears under `TeamUser` &gt; `code`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vimeo accepted the call; it answered with no body. |
+
+
+
+---
+
+## getMember
+
+`teams.getMember`
+
+Get membership information about a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.teams.getMember({ team_user_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_user_id` | `number` | Yes | The ID of the team user. |
+| `user_id` | `number` | Yes | The ID of the team owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vimeo accepted the call; it answered with no body. |
+
+
+
+---
+
+## getRoleInformation
+
+`teams.getRoleInformation`
+
+Get information about the user's role on a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.teams.getRoleInformation({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The ID of the team owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vimeo accepted the call; it answered with no body. |
+
+
+
+---
+
+## listCustomMetadataIncompleteVideos
+
+`teams.listCustomMetadataIncompleteVideos`
+
+List videos missing mandatory custom metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.teams.listCustomMetadataIncompleteVideos({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number of the results to show. Defaults to `1`. |
+| `per_page` | `number` | No | The number of items to show on each page, up to a maximum of `100`. Defaults to `25`. |
+| `sort` | `modified_asc \| modified_desc \| title_asc \| title_desc` | No | — |
+| `user_id` | `number` | Yes | The ID of the team owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vimeo accepted the call; it answered with no body. |
+
+
+
+---
+
+## listCustomMetadataSettings
+
+`teams.listCustomMetadataSettings`
+
+Get a team's custom metadata fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.vimeo.api.teams.listCustomMetadataSettings({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The ID of the team owner. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default?: string | null | null,
+  description?: string | null | null,
+  id?: number | null,
+  mandatory?: boolean | null,
+  name?: string | null,
+  type?: string | null,
+  values?: any[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCustomMetadataFieldOptions
+
+`teams.updateCustomMetadataFieldOptions`
+
+Add, rename, or remove a custom metadata field's allowed values.
+
+**Risk:** `write`
+
+```ts
+await corsair.vimeo.api.teams.updateCustomMetadataFieldOptions({
+	user_id: 1,
+	field_id: 1,
+	options: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The ID of the team owner. |
+| `field_id` | `number` | Yes | The ID of the `select` or `multi-select` custom metadata field to modify. |
+| `options` | `object[]` | Yes | The list of changes to apply to the field's allowed values. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  new_value?: string | null,
+  old_value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default` | `string \| null \| null` | No | Default value for the metadata field. |
+| `description` | `string \| null \| null` | No | Optional description of the metadata field. |
+| `id` | `number \| null` | No | The unique identifier of the metadata field. |
+| `mandatory` | `boolean \| null` | No | Whether this metadata field is required. |
+| `name` | `string \| null` | No | The name of the metadata field. |
+| `type` | `string \| null` | No | — |
+| `values` | `any[] \| null \| null` | No | Allowed values for select/multi-select types. |
+
+
+
+---
+
+## upsertCustomMetadataSettings
+
+`teams.upsertCustomMetadataSettings`
+
+Create, update, or delete a team's custom metadata fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.vimeo.api.teams.upsertCustomMetadataSettings({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The ID of the team owner. |
+| `fields` | `object[]` | No | The custom metadata fields to create, update, or delete. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  default_value?: string | null,
+  delete?: boolean,
+  description?: string | null,
+  id?: number,
+  mandatory?: boolean,
+  name?: string,
+  type?: bool | date | int | multi-select | select | str,
+  values?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default?: string | null | null,
+  description?: string | null | null,
+  id?: number | null,
+  mandatory?: boolean | null,
+  name?: string | null,
+  type?: string | null,
+  values?: any[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

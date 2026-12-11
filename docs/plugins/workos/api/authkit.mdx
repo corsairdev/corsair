@@ -1,0 +1,77 @@
+---
+title: "WorkOS API: Authkit"
+sidebarTitle: "Authkit"
+description: "WorkOS API reference for Authkit: 1 `workos.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## oauth2Complete.create
+
+`authkit.oauth2Complete.create`
+
+Complete external authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.authkit.oauth2Complete.create({
+	external_auth_id: 'ext_auth_01HXYZ123456789ABCDEFGHIJ',
+	user: { id: 'doc_8f2k1x9q', email: 'ada@checkout.test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_auth_id` | `string` | Yes | Identifier provided when AuthKit redirected to your login page. |
+| `user` | `object` | Yes | — |
+| `user_consent_options` | `object[]` | No | Array of [User Consent Options](/reference/workos-connect/standalone/user-consent-options) to store with the session. |
+| `organization_id` | `string` | No | The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  name?: string,
+  metadata?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="user_consent_options full type">
+
+```text
+{
+  claim: string,
+  type: enum,
+  label: string,
+  choices: {
+    value?: string,
+    label?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirect_uri` | `string \| null` | No | URI to redirect the user back to AuthKit to complete the OAuth flow. |
+
+
+
+---
+

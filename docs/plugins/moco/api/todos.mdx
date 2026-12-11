@@ -1,0 +1,144 @@
+---
+title: "Moco API: Todos"
+sidebarTitle: "Todos"
+description: "Moco API reference for Todos: 2 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`todos.get`
+
+Get todo
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.todos.get({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `personal` | `boolean \| null` | No | — |
+| `todoable_id` | `number \| null` | No | — |
+| `todoable_type` | `string \| null` | No | — |
+| `todoable_description` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `assigned_to` | `object \| null` | No | Minimal user reference used in nested resources. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assigned_to full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`todos.list`
+
+List todos, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.todos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `responsible_user_id` | `number` | No | Filter by the responsible user ID |
+| `term` | `string` | No | Search term for todo title |
+| `assigned_to_user_id` | `number` | No | Filter by the assigned user ID |
+| `created_by_user_id` | `number` | No | Filter by the creating user ID |
+| `completed` | `boolean` | No | Filter by completion status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  due_date?: string | null | null,
+  completed_at?: string | null | null,
+  completed?: boolean | null,
+  personal?: boolean | null,
+  todoable_id?: number | null,
+  todoable_type?: string | null,
+  todoable_description?: string | null,
+  created_by?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  assigned_to?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

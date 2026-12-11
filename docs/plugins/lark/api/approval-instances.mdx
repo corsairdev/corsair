@@ -1,0 +1,968 @@
+---
+title: "Lark API: Approval Instances"
+sidebarTitle: "Approval Instances"
+description: "Lark API reference for Approval Instances: 15 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApprovers
+
+`approvalInstances.addApprovers`
+
+Add approvers. A single approval task can be signed. It adds approvers to the request, who are notified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.addApprovers({
+	approval_code: '3B68E280-CF10-4198-B4CD-2E3BB97981D8',
+	instance_code: '289330DE-FBF1-4A47-91F9-9EFCCF11BCAE',
+	user_id: 'b16g66e3',
+	task_id: '6955096766400167956',
+	comment: 'addSignComment',
+	add_sign_user_ids: ['d19b913b', '3313g62b'],
+	add_sign_type: 1,
+	approval_method: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | User who performed the action |
+| `task_id` | `string` | Yes | Task ID |
+| `comment` | `string` | No | Comments |
+| `add_sign_user_ids` | `string[]` | Yes | ID of added approver |
+| `add_sign_type` | `1 \| 2 \| 3` | Yes | 1: Pre-approver, 2: Post-approver, 3: Co-approver |
+| `approval_method` | `1 \| 2` | No | Required for pre-approvers and post-approvers, 1: Anyone assigned, 2: Everyone assigned |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancel
+
+`approvalInstances.cancel`
+
+Revoke approval instances. It withdraws the request; approvers are notified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.cancel({ approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85', instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71', user_id: 'f7cb567e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | Operation user, fill in according to user_id_type |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancelAsUser
+
+`approvalInstances.cancelAsUser`
+
+Revoke approval instances (user-scoped). It withdraws the request; approvers are notified. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:instance:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.cancelAsUser({ instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained by querying the task list interface |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cc
+
+`approvalInstances.cc`
+
+Notify someone of approval instances. Lark sends the request to the people copied. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.cc({
+	approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	instance_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	user_id: 'f7cb567e',
+	cc_user_ids: ['F7cb567e'],
+	comment: 'ok',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | Fill in the user id of the person who initiated the cc according to the user_id_type |
+| `cc_user_ids` | `string[]` | Yes | According to the user_id_type, fill in the user id list of the copied person |
+| `comment` | `string` | No | CC comment |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## ccAsUser
+
+`approvalInstances.ccAsUser`
+
+Notify someone of approval instances (user-scoped). Lark sends the request to the people copied. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:instance:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.ccAsUser({
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	cc_user_ids: ['ou_123456abc123'],
+	comment: 'approved',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained through the task list interface |
+| `cc_user_ids` | `string[]` | Yes | List of user IDs of the CC sender, cc_user_ids ID type must be consistent with the value of the user_id_type |
+| `comment` | `string` | No | CC message, no more than 500 words |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`approvalInstances.create`
+
+Create an approval instance. It submits the request and notifies its approvers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:instance`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.create({
+	approval_code: '4202AD96-9EC1-4284-9C48-B923CDC4F30B',
+	user_id: '59a92c4a',
+	open_id: 'ou_806a18fb5bdf525e38ba219733bdbd73',
+	form: '[{"id":"111","type":"input","value":"11111"},{"id":"222","required":true,"type":"dateInterval","value":{"start":"2019-10-01T08:12:01+08:00","end":"2019-10-02T08:12:01+08:00","interval": 2.0}},{"id":"333","type":"radioV2","value":"1"},{"id":"444","type":"number", "value":"4"},{"id":"555","type":"textarea","value":"fsafs"}]',
+	node_approver_user_id_list: [{
+		key: '46e6d96cfa756980907209209ec03b64',
+		value: ['59a92c4a'],
+	}, {
+		key: 'manager_node_id',
+		value: ['59a92c4a'],
+	}],
+	node_approver_open_id_list: [{
+		key: '46e6d96cfa756980907209209ec03b64',
+		value: ['ou_806a18fb5bdf525e38ba219733bdbd73'],
+	}, {
+		key: 'manager_node_id',
+		value: ['ou_806a18fb5bdf525e38ba219733bdbd73'],
+	}],
+	node_cc_user_id_list: [{
+		key: '46e6d96cfa756980907209209ec03b64',
+		value: ['59a92c4a'],
+	}, {
+		key: 'manager_node_id',
+		value: ['59a92c4a'],
+	}],
+	node_cc_open_id_list: [{
+		key: '46e6d96cfa756980907209209ec03b64',
+		value: ['ou_806a18fb5bdf525e38ba219733bdbd73'],
+	}, {
+		key: 'manager_node_id',
+		value: ['ou_806a18fb5bdf525e38ba219733bdbd73'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_code` | `string` | Yes | Approval definition Code. Acquisition methods: - Call the Create approval definition API, and get the approval_code from the response parameters. - Log in to the approval management backend, and retrieve it from the URL of the specified approval definition. For specific operations, refer to What is Approval Code. |
+| `user_id` | `string` | No | The initiator's user_id or open_id must be passed in, with priority given to user_id if both are provided. For the way to get it, refer to How to Obtain User ID. |
+| `open_id` | `string` | No | The initiator's open_id or user_id must be passed in, with priority given to user_id if both are provided. For the way to get it, refer to How to Obtain Open ID. |
+| `department_id` | `string` | No | The initiator's department ID. If the user belongs to only one department, this field can be left empty. If the user belongs to multiple departments and no value is provided, the first department in the list will be selected by default. For the way to get it, refer to Department ID. Notes: - Filling in the root department is not supported. - The department ID should be of department_id type. |
+| `form` | `string` | Yes | Values of filled approval form controls must be provided as a JSON array, which needs to be compressed and escaped into a string when passed. Parameter descriptions for each control value can be found in Approval Instance Form Control Parameters. |
+| `node_approver_user_id_list` | `object[]` | No | If the approval process definition includes a node where the initiator needs to select an approver, this parameter should be used to specify the approver for the corresponding node (by designating the approver using the user_id). Notes: If both node_approver_user_id_list and node_approver_open_id_list are provided, the approvers will be the union of both lists. |
+| `node_approver_open_id_list` | `object[]` | No | If the approval process definition includes a node where the initiator needs to select an approver, this parameter should be used to specify the approver for the corresponding node (by designating the approver using the open_id). Notes: If both node_approver_user_id_list and node_approver_open_id_list are provided, the approvers will be the union of both lists. |
+| `node_cc_user_id_list` | `object[]` | No | If the approval process definition includes a node where the initiator needs to select the CC recipient, this parameter should be used to specify the CC recipient for the corresponding node (by designating the recipient using the user_id). Notes: If both node_cc_user_id_list and node_cc_open_id_list are provided, the CC recipients will be the union of both lists. |
+| `node_cc_open_id_list` | `object[]` | No | If the approval process definition includes a node where the initiator needs to select the CC recipient, this parameter should be used to specify the CC recipient for the corresponding node (by designating the recipient using the open_id). Notes: If both node_cc_user_id_list and node_cc_open_id_list are provided, the CC recipients will be the union of both lists. |
+| `uuid` | `string` | No | Approval instance uuid, used for idempotent action. A single uuid can only be used to create 1 approval instance. In the case of a conflict, the error code 60012 will be returned. The format must be: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (case-insensitive). |
+| `allow_resubmit` | `boolean` | No | Whether the Submit button is configured is applicable when the approver of the task returns the approval document, allowing the approval submitter to click Submit within the same approval instance to submit the document again. |
+| `allow_submit_again` | `boolean` | No | Create an approval instance interface to support configuration whether to allow submit again or not, applicable to periodic bill of lading scenarios, where a new instance is launched again based on the current form content |
+| `cancel_bot_notification` | `string` | No | Configure the bot to suppress specified notification results. Optional values: - 1: Cancel push. - 2: Cancel rejection push. - 4: Cancel the instance and cancel the push. Supports canceling a single bot notification, and also supports canceling multiple bot notifications at the same time. Bit operation, that is, if you need to cancel the two notifications 1 and 2, you need to pass in the sum value 3. |
+| `forbid_revoke` | `boolean` | No | Configure whether revocation can be prohibited |
+| `i18n_resources` | `object[]` | No | Internationalized text. Only the value of input and textarea are supported. |
+| `title` | `string` | No | Display name of the approval instance. If this parameter is filled in, the approval name in the approval list will use this parameter. If this parameter is not filled in, the approval name will use the name defined by the approval. Explanation: The Key for the internationalized copywriting is passed here (i.e., the Key in the i18n_resources.texts parameter). It must start with @i18n@ and also needs to be assigned in the i18n_resources.texts parameter in the format of Key:Value. |
+| `title_display_method` | `0 \| 1` | No | Display mode for the title on the approval details page. Values: `0`: If both the approval definition and approval instance have a title, display both, separated by a vertical line.; `1`: If both the approval definition and approval instance have a title, only display the title of the approval instance. |
+| `node_auto_approval_list` | `object[]` | No | Set up auto-approval nodes. |
+
+<AccordionGroup>
+<Accordion title="node_approver_user_id_list full type">
+
+```text
+{
+  key?: string,
+  value?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="node_approver_open_id_list full type">
+
+```text
+{
+  key?: string,
+  value?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="node_cc_user_id_list full type">
+
+```text
+{
+  key?: string,
+  value?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="node_cc_open_id_list full type">
+
+```text
+{
+  key?: string,
+  value?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="i18n_resources full type">
+
+```text
+{
+  locale: zh-CN | en-US | ja-JP,
+  texts: {
+    key: string,
+    value: string
+  }[],
+  is_default: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="node_auto_approval_list full type">
+
+```text
+{
+  node_id_type?: CUSTOM | NON_CUSTOM,
+  node_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string \| null` | No | Approval Instance Code |
+
+
+
+---
+
+## get
+
+`approvalInstances.get`
+
+Obtain details of an approval instance. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`, `approval:instance`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.get({ instance_id: '81D31358-93AF-92D6-7425-01A5D67C4E71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | Approval instance code. If you pass in the uuid when creating the approval instance, you can also obtain the code by passing in the uuid. |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | Language Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+| `user_id` | `string` | No | Initiate review user id，Only self-built applications can return |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_name` | `string \| null` | No | Approval title |
+| `start_time` | `string \| null` | No | Approval creation time |
+| `end_time` | `string \| null` | No | Approval completion time. A value of 0 indicates that the approval is not completed. |
+| `user_id` | `string \| null` | No | Approval initiator |
+| `open_id` | `string \| null` | No | Open ID of the approval initiator |
+| `serial_number` | `string \| null` | No | Approval ticket number |
+| `department_id` | `string \| null` | No | Department of the approval initiator |
+| `status` | `string \| null` | No | Review instance status Values: `PENDING`: Under review; `APPROVED`: Pass; `REJECTED`: Reject; `CANCELED`: Withdraw; `DELETED`: Delete |
+| `uuid` | `string \| null` | No | Unique ID of the user |
+| `form` | `string \| null` | No | JSON string, widget value |
+| `task_list` | `object[] \| null` | No | Approval task list |
+| `comment_list` | `object[] \| null` | No | List of comments |
+| `timeline` | `object[] \| null` | No | Review dynamic |
+| `modified_instance_code` | `string \| null` | No | Modified original instance code, this field is only displayed when querying modified instances |
+| `reverted_instance_code` | `string \| null` | No | Revoked original instance code, this field is only displayed when querying revoked instances |
+| `approval_code` | `string \| null` | No | Review Definition Code |
+| `reverted` | `boolean \| null` | No | Whether the document has been revoked |
+| `instance_code` | `string \| null` | No | Approval instance code |
+
+<AccordionGroup>
+<Accordion title="task_list full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  status?: string | null,
+  node_id?: string | null,
+  node_name?: string | null,
+  custom_node_id?: string | null,
+  type?: string | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comment_list full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  comment?: string | null,
+  create_time?: string | null,
+  files?: {
+    url?: string | null,
+    file_size?: number | null,
+    title?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="timeline full type">
+
+```text
+{
+  type?: string | null,
+  create_time?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  user_id_list?: string[] | null,
+  open_id_list?: string[] | null,
+  task_id?: string | null,
+  comment?: string | null,
+  cc_user_list?: {
+    user_id?: string | null,
+    cc_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  ext?: string | null,
+  node_key?: string | null,
+  files?: {
+    url?: string | null,
+    file_size?: number | null,
+    title?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsUser
+
+`approvalInstances.getAsUser`
+
+Obtain details of an approval instance (user-scoped). Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:instance:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.getAsUser({ instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval Instance Code |
+| `locale` | `zh-CN \| en-US \| ja-JP \| zh-HK \| zh-TW \| de-DE \| es-ES \| fr-FR \| id-ID \| it-IT \| ko-KR \| pt-BR \| th-TH \| vi-VN \| ms-MY \| ru-RU` | No | language Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese; `zh-HK`: Traditional Chinese (Hong Kong, China); `zh-TW`: Traditional Chinese (Taiwan, China); `de-DE`: German; `es-ES`: Spanish; `fr-FR`: French; `id-ID`: Indonesian; `it-IT`: Italian; `ko-KR`: Korean; `pt-BR`: Portuguese; `th-TH`: Thai; `vi-VN`: Vietnamese; `ms-MY`: Malay; `ru-RU`: Russian |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_name` | `string \| null` | No | approval title |
+| `start_time` | `string \| null` | No | approval creation time |
+| `end_time` | `string \| null` | No | Approval completion time, not completed is 0 |
+| `user_id` | `string \| null` | No | Initiating approval user |
+| `serial_number` | `string \| null` | No | instance number |
+| `department_id` | `string \| null` | No | The department of user that initiated the approval |
+| `status` | `string \| null` | No | instance status Values: `PENDING`: Pending; `APPROVED`: Approved; `REJECTED`: Rejected; `CANCELED`: Canceled; `DELETED`: Deleted |
+| `form` | `string \| null` | No | json string, value of the form |
+| `tasks` | `object[] \| null` | No | task list |
+| `comments` | `object[] \| null` | No | List of comments |
+| `operation_records` | `object[] \| null` | No | Approval dynamic |
+| `definition_code` | `string \| null` | No | Approval definition code. |
+| `reverted` | `boolean \| null` | No | Whether the document has been revoked |
+| `instance_code` | `string \| null` | No | Approval Instance Code |
+| `current_nodes` | `object[] \| null` | No | current nod |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  status?: string | null,
+  node_id?: string | null,
+  node_name?: string | null,
+  type?: string | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  comment?: string | null,
+  create_time?: string | null,
+  files?: {
+    url?: string | null,
+    file_size?: number | null,
+    title?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operation_records full type">
+
+```text
+{
+  type?: string | null,
+  create_time?: string | null,
+  user_id?: string | null,
+  cc_user_ids?: string[] | null,
+  task_id?: string | null,
+  comment?: string | null,
+  node_id?: string | null,
+  files?: {
+    url?: string | null,
+    file_size?: number | null,
+    title?: string | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="current_nodes full type">
+
+```text
+{
+  node_id?: string | null,
+  node_name?: string | null,
+  type?: string | null,
+  approvers?: {
+    task_id?: string | null,
+    user_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIds
+
+`approvalInstances.listIds`
+
+Obtain IDs of multiple approval instances. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.listIds({ approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85', start_time: '1567690398020', end_time: '1567690398020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `approval_code` | `string` | Yes | Unique identifier of approval definition |
+| `start_time` | `string` | Yes | Approval instance creation time interval (in ms) |
+| `end_time` | `string` | Yes | Approval instance creation time interval (in ms) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code_list` | `string[] \| null` | No | Approval instance code |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+
+
+---
+
+## listInitiated
+
+`approvalInstances.listInitiated`
+
+Query the user's list of initiated approvals. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:instance:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.listInitiated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size, default 100, controlled between 1 and 100 |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | Language, default to zh-CN Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+| `definition_code` | `string` | No | Approval Definition Code, corresponding to the definition_code of the return value, and approval_code the same concept as other interfaces |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instances` | `object[] \| null` | No | task list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `count` | `number \| null` | No | List count, only returned on the first page of the page, 99 will be returned when there are 100 tasks or more. |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  instance_status?: string | null,
+  definition_code?: string | null,
+  initiator?: string | null,
+  initiator_name?: string | null,
+  instance_code?: string | null,
+  definition_group_id?: string | null,
+  definition_group_name?: string | null,
+  definition_name?: string | null,
+  summaries?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  instance_external_id?: string | null,
+  link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`approvalInstances.preview`
+
+Preview approval instances. You can preview the approval process before submitting an approval. Or you can preview the subsequent processe at current approval node after submitting an approval. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.preview({
+	approval_code: 'C2CAAA90-70D9-3214-906B-B6FFF947F00D',
+	user_id: 'f7cb567e',
+	department_id: '',
+	form: '[{"id":"widget16256287451710001", "type": "number", "value":"43"}]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID type - `open_id`: User's open id - `union_id`: User's union id - `user_id`: User's user id When the value is `user_id`, the required field scopes are: contact:user.employee_id:readonly |
+| `approval_code` | `string` | No | Approval definition code |
+| `user_id` | `string` | Yes | Approval initiator, employee ID or Open ID |
+| `department_id` | `string` | No | The department ID of the approval initiator. If the user only belongs to 1 department, this field can be left empty. If the user belongs to multiple departments, you must specify a department. |
+| `form` | `string` | No | Widget values as a JSON string, an array of &#123;"id", "type", "value"&#125; (the same format as approvalInstances.create). Required to preview before the request is submitted. |
+| `instance_code` | `string` | No | Approval instance code |
+| `task_id` | `string` | No | If the approval instance already exists, provide the task_id of the current approval task. The user_id of the task assignor also needs to be passed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_nodes` | `any[] \| null` | No | Preview node information |
+| `user_id_list` | `any[] \| null` | No | Approver ID list |
+| `end_cc_id_list` | `any[] \| null` | No | Approval end CC sender ID list |
+| `node_id` | `string \| null` | No | Node ID |
+| `node_name` | `string \| null` | No | Node name |
+| `node_type` | `string \| null` | No | Node type: AND: Everyone assigned OR: Anyone assigned |
+| `custom_node_id` | `string \| null` | No | Custom node ID |
+| `comments` | `any[] \| null` | No | Node description |
+| `is_empty_logic` | `boolean \| null` | No | Whether the approver field is empty. If empty, the user_id_list is used to get the approver ID list. |
+| `is_approver_type_free` | `boolean \| null` | No | Whether it is a node selected by the initiator |
+| `has_cc_type_free` | `boolean \| null` | No | Whether CC senders can select nodes |
+
+
+
+---
+
+## remind
+
+`approvalInstances.remind`
+
+approval urge. Lark reminds the approvers. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:instance:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.remind({
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	task_ids: ['123456789'],
+	comment: 'approved',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained through the "Get a single approval instance details interface", is the same concept as instance_code other series interfaces |
+| `task_ids` | `string[]` | Yes | The urged task ID is obtained through the "Get individual approval instance details interface" |
+| `comment` | `string` | No | Comments should be limited to 500 characters |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rollback
+
+`approvalInstances.rollback`
+
+Return approval task. It sends the request back to an earlier step. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalInstances.rollback({
+	user_id: '893g4c45',
+	task_id: '7026591166355210260',
+	reason: 'reason',
+	extra: '{}',
+	task_def_key_list: ['START', 'APPROVAL_27997_285502', 'APPROVAL_462205_2734554'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | The open_id of the approver in the current approval task, obtained from the task_list in the instance details. The status of the corresponding task must be PENDING. |
+| `task_id` | `string` | Yes | ID of current approval task, obtained from the task_list in the instance details. It must be the ID of a task with the status of PENDING. |
+| `reason` | `string` | No | Reason for rollback |
+| `extra` | `string` | No | extra info |
+| `task_def_key_list` | `string[]` | Yes | node_key of the specified rollback task, obtained from timeline in the instance details. The status of the corresponding task must be PASS. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`approvalInstances.search`
+
+List of instances. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval.list:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.search({
+	user_id: 'lwiu098wj',
+	approval_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED942',
+	instance_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED943',
+	instance_external_id: 'EB828003-9FFE-4B3F-AA50-2E199E2ED976',
+	group_external_id: '1234567',
+	instance_title: 'test',
+	instance_status: 'PENDING',
+	instance_start_time_from: '1547654251506',
+	instance_start_time_to: '1547654251506',
+	locale: 'zh-CN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size: If the current page contains revoked approval instances, the number of data entries per page in the query result might be less than the page_size value. For example, if page_size is set to 10, but the current page shows only 6 entries, it indicates that 4 entries are revoked approval instances. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | No | Fill in the user id according to the user_id_type |
+| `approval_code` | `string` | No | Approval Instance Code. Obtaining method: - Call the Create Approval Instance API and obtain the instance_code from the response parameters. - Call the Batch Get Approval Instance ID API to get the required approval instance code. Note: - user_id, approval_code, instance_code, instance_external_id, group_external_id cannot all be empty simultaneously. - Query results for instance_code and instance_external_id are a union set. |
+| `instance_code` | `string` | No | Approval Instance Code. Obtaining method: - Call the Create Approval Instance API and obtain the instance_code from the response parameters. - Call the Batch Get Approval Instance ID API to get the required approval instance code. Note: - user_id, approval_code, instance_code, instance_external_id, and group_external_id cannot all be empty simultaneously. - Query results for instance_code and instance_external_id are a union set. |
+| `instance_external_id` | `string` | No | Third-party ID of the approval instance. Note: - user_id, approval_code, instance_code, instance_external_id, and group_external_id cannot all be empty simultaneously. - Query results for instance_code and instance_external_id are a union set. |
+| `group_external_id` | `string` | No | Third-party ID of the approval definition group. Note: - user_id, approval_code, instance_code, instance_external_id, and group_external_id cannot all be empty simultaneously. - Query results for approval_code and group_external_id are a union set. |
+| `instance_title` | `string` | No | Approval instance title. Note: The approval instance title only exists for third-party approvals. |
+| `instance_status` | `PENDING \| RECALL \| REJECT \| DELETED \| APPROVED \| ALL` | No | Approval instance status. Default value: ALL Values: `PENDING`: Under review; `RECALL`: Withdraw; `REJECT`: Reject; `DELETED`: Deleted; `APPROVED`: Pass; `ALL`: All states |
+| `instance_start_time_from` | `string` | No | Instance query start time, Unix millisecond timestamp. Together with the `instance_start_time_to` parameter forms the time period query condition and will only return approval instances within this time period. Note: The query time span must not exceed 30 days, and the start and end times must either be both set or both unset. |
+| `instance_start_time_to` | `string` | No | Instance query end time, Unix millisecond timestamp. Together with the `instance_start_time_from` parameter forms the time period query condition and will only return approval instances within this time period. Note: The query time span must not exceed 30 days, and the start and end times must either be both set or both unset. |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | Language. Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items returned by the query |
+| `instance_list` | `object[] \| null` | No | List of review examples |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="instance_list full type">
+
+```text
+{
+  approval?: {
+    code?: string | null,
+    name?: string | null,
+    is_external?: boolean | null,
+    external?: {
+      batch_cc_read?: boolean | null
+    } | null,
+    approval_id?: string | null,
+    icon?: string | null
+  } | null,
+  group?: {
+    external_id?: string | null,
+    name?: string | null
+  } | null,
+  instance?: {
+    code?: string | null,
+    external_id?: string | null,
+    user_id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    status?: string | null,
+    title?: string | null,
+    extra?: string | null,
+    serial_id?: string | null,
+    link?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCc
+
+`approvalInstances.searchCc`
+
+List of cc information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval.list:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalInstances.searchCc({
+	user_id: 'lwiu098wj',
+	approval_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED942',
+	instance_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED943',
+	instance_external_id: 'EB828003-9FFE-4B3F-AA50-2E199E2ED976',
+	group_external_id: '1234567',
+	cc_title: 'test',
+	read_status: 'READ',
+	cc_create_time_from: '1547654251506',
+	cc_create_time_to: '1547654251506',
+	locale: 'zh-CN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Pagination mark, the first request is not filled, indicating that the traversal is started from the beginning; if there are more items in the paging query result, a new page_token will be returned at the same time, and the next traversal can use this page_token to obtain the query result |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | No | Fill in the user id according to the x_user_type |
+| `approval_code` | `string` | No | Review the code |
+| `instance_code` | `string` | No | Review example code |
+| `instance_external_id` | `string` | No | Review example third party id note: and approval_code and set |
+| `group_external_id` | `string` | No | Review Definition Group 3rd party id Note: and instance_code take union |
+| `cc_title` | `string` | No | Approval CC title (only for third-party reviews) |
+| `read_status` | `READ \| UNREAD \| ALL` | No | Approval CC status Note: if not in the collection, report an error Values: `READ`: Read; `UNREAD`: Unread; `ALL`: All states |
+| `cc_create_time_from` | `string` | No | CC query start time (unix millisecond timestamp) |
+| `cc_create_time_to` | `string` | No | CC query end time (unix millisecond timestamp) |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | Area Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Query return number |
+| `cc_list` | `object[] \| null` | No | List of review examples |
+| `page_token` | `string \| null` | No | Page Token |
+| `has_more` | `boolean \| null` | No | Are there more tasks to pull |
+
+<AccordionGroup>
+<Accordion title="cc_list full type">
+
+```text
+{
+  approval?: {
+    code?: string | null,
+    name?: string | null,
+    is_external?: boolean | null,
+    external?: {
+      batch_cc_read?: boolean | null
+    } | null
+  } | null,
+  group?: {
+    external_id?: string | null,
+    name?: string | null
+  } | null,
+  instance?: {
+    code?: string | null,
+    external_id?: string | null,
+    user_id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    status?: string | null,
+    title?: string | null,
+    extra?: string | null,
+    serial_id?: string | null,
+    link?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null
+  } | null,
+  cc?: {
+    user_id?: string | null,
+    create_time?: string | null,
+    read_status?: string | null,
+    title?: string | null,
+    extra?: string | null,
+    link?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

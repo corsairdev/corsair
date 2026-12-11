@@ -1,0 +1,265 @@
+---
+title: "Productlane API: Members"
+sidebarTitle: "Members"
+description: "Productlane API reference for Members: 6 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAPendingInvite
+
+`members.cancelAPendingInvite`
+
+Cancel a pending workspace invite. Accepted invites cannot be cancelled; remove the resulting member instead. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.members.cancelAPendingInvite({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## changeAMemberSRole
+
+`members.changeAMemberSRole`
+
+Change a member's role. Cannot demote the last admin and cannot change your own role. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.members.changeAMemberSRole({ user_id: 'sample-id', role: 'ADMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `role` | `ADMIN \| USER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `role` | `ADMIN \| USER \| VIEWER` | Yes | — |
+| `joined_at` | `string` | Yes | — |
+
+
+
+---
+
+## inviteAMember
+
+`members.inviteAMember`
+
+Create a workspace invite and send the invitation email. The API key must have been created by a workspace member because the invite is attributed to a user. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.members.inviteAMember({ email: 'agent@acme.invalid', name: 'sample-id', role: 'ADMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `role` | `ADMIN \| USER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `role` | `ADMIN \| USER \| VIEWER` | Yes | — |
+| `state` | `PENDING \| ACCEPTED` | Yes | — |
+| `invited_by_id` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## listMembers
+
+`members.listMembers`
+
+List workspace members. Cursor-paginated. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.members.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  name: string | null,
+  image_url: string | null,
+  role: ADMIN | USER | VIEWER,
+  joined_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPendingInvites
+
+`members.listPendingInvites`
+
+List pending workspace invites. Cursor-paginated. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.members.listPendingInvites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  name: string | null,
+  role: ADMIN | USER | VIEWER,
+  state: PENDING | ACCEPTED,
+  invited_by_id: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAMember
+
+`members.removeAMember`
+
+Remove a member from the workspace. Cannot remove yourself or the last admin. Threads assigned to the removed member become unassigned. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.members.removeAMember({ user_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+

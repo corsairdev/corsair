@@ -1,0 +1,482 @@
+---
+title: "Clover API: Order Types"
+sidebarTitle: "Order Types"
+description: "Clover API reference for Order Types: 6 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orderTypes.create`
+
+Create Order Type For Merchant. Clover POST /v3/merchants/&#123;mId&#125;/order_types.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.orderTypes.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `expand` | `string` | No | Expandable fields: [hours, attributes, categories] |
+| `id` | `string` | No | Unique identifier |
+| `labelKey` | `string` | No | Label Key |
+| `label` | `string` | No | Label Key |
+| `taxable` | `boolean` | No | If this order type is taxable |
+| `isDefault` | `boolean` | No | If this order type is the default |
+| `filterCategories` | `boolean` | No | If set to false, then this order type includes all of the merchant's categories. Otherwise, it only contains the categories defined in the "categories" field on this object. |
+| `isHidden` | `boolean` | No | If this order type is hidden on the register |
+| `fee` | `number` | No | The price of a fee added to this order type, not fully implemented at this time. |
+| `minOrderAmount` | `number` | No | The minimum amount required for an order to be placed |
+| `maxOrderAmount` | `number` | No | The maximum amount for an order allowed |
+| `maxRadius` | `number` | No | The maximum radius allowed for an order (i.e. delivery) |
+| `avgOrderTime` | `number` | No | The average time it takes to complete the order |
+| `hoursAvailable` | `ALL \| BUSINESS \| CUSTOM` | No | — |
+| `customerIdMethod` | `NAME \| TABLE \| NAME_TABLE` | No | — |
+| `isDeleted` | `boolean` | No | If this order type is deleted |
+| `systemOrderTypeId` | `string` | No | Optional system order type that this order type is associated with. |
+| `hours` | `object` | No | The hours this order type is available (if they differ from normal merchant hours) |
+| `categories` | `object[]` | No | The categories of items that can be assigned to this order type |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference?: {
+    id?: string
+  },
+  sunday?: {
+    start: number,
+    end: number
+  }[],
+  monday?: {
+    start: number,
+    end: number
+  }[],
+  tuesday?: {
+    start: number,
+    end: number
+  }[],
+  wednesday?: {
+    start: number,
+    end: number
+  }[],
+  thursday?: {
+    start: number,
+    end: number
+  }[],
+  friday?: {
+    start: number,
+    end: number
+  }[],
+  saturday?: {
+    start: number,
+    end: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`orderTypes.delete`
+
+Delete an order type. Clover DELETE /v3/merchants/&#123;mId&#125;/order_types/&#123;orderTypeId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.orderTypes.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderTypeId: '348c381c-19f1-522e-aac4-dc4b3031f8c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderTypeId` | `string` | Yes | Order Type Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orderTypes.get`
+
+Get a single order type. Clover GET /v3/merchants/&#123;mId&#125;/order_types/&#123;orderTypeId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orderTypes.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderTypeId: '348c381c-19f1-522e-aac4-dc4b3031f8c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderTypeId` | `string` | Yes | Order Type Id |
+| `expand` | `string` | No | Expandable fields: [hours, attributes, categories] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `labelKey` | `string \| null` | No | Label Key |
+| `label` | `string \| null` | No | Label Key |
+| `taxable` | `boolean \| null` | No | If this order type is taxable |
+| `isDefault` | `boolean \| null` | No | If this order type is the default |
+| `filterCategories` | `boolean \| null` | No | If set to false, then this order type includes all of the merchant's categories. Otherwise, it only contains the categories defined in the "categories" field on this object. |
+| `isHidden` | `boolean \| null` | No | If this order type is hidden on the register |
+| `fee` | `number \| null` | No | The price of a fee added to this order type, not fully implemented at this time. |
+| `minOrderAmount` | `number \| null` | No | The minimum amount required for an order to be placed |
+| `maxOrderAmount` | `number \| null` | No | The maximum amount for an order allowed |
+| `maxRadius` | `number \| null` | No | The maximum radius allowed for an order (i.e. delivery) |
+| `avgOrderTime` | `number \| null` | No | The average time it takes to complete the order |
+| `hoursAvailable` | `string \| null` | No | — |
+| `customerIdMethod` | `string \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | If this order type is deleted |
+| `systemOrderTypeId` | `string \| null` | No | Optional system order type that this order type is associated with. |
+| `hours` | `object \| null` | No | The hours this order type is available (if they differ from normal merchant hours) |
+| `categories` | `object[] \| null` | No | The categories of items that can be assigned to this order type |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference?: {
+    id?: string | null
+  } | null,
+  sunday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  monday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  tuesday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  wednesday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  thursday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  friday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  saturday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orderTypes.list`
+
+Get all order types for a merchant. Clover GET /v3/merchants/&#123;mId&#125;/order_types.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orderTypes.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [id, deletedTime] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [hours, attributes, categories] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the order. |
+| `labelKey` | `string \| null` | No | Internal name of the payment tender, for example: label_key value is com.clover.tender.check. |
+| `label` | `string \| null` | No | Payment tender name that displays to the merchant and customer. |
+| `taxable` | `boolean \| null` | No | Indicates whether the order type is taxable. |
+| `isDefault` | `boolean \| null` | No | Indicates whether the order type is set by default. |
+| `filterCategories` | `boolean \| null` | No | Indicates whether the order type includes all the merchant categories. Values: True - Order type includes the categories defined in the `categories` field on this object. False - Order type includes all of the merchant’s categories. |
+| `isHidden` | `boolean \| null` | No | Indicates whether the order type is hidden on the Register app. |
+| `fee` | `number \| null` | No | Fee amount added to the order type. |
+| `minOrderAmount` | `number \| null` | No | Minimum amount required to place an order. |
+| `maxOrderAmount` | `number \| null` | No | Maximum amount allowed for an order. |
+| `maxRadius` | `number \| null` | No | Maximum radius allowed for an order delivery. |
+| `avgOrderTime` | `number \| null` | No | Average time taken to complete an order. |
+| `hoursAvailable` | `string \| null` | No | Hours when the merchant is available, for example: business or custom. |
+| `customerIdMethod` | `string \| null` | No | Method to identify the customer. |
+| `isDeleted` | `boolean \| null` | No | Indicates if the order type is deleted. |
+| `systemOrderTypeId` | `string \| null` | No | Identifier of the optional system order type with which the order type is associated. |
+| `hours` | `object \| null` | No | Hours the order type is available, if different from the normal merchant hours. |
+| `categories` | `object[] \| null` | No | Categories of items that can be assigned to this order type. |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  reference?: {
+    id?: string | null
+  } | null,
+  sunday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  monday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  tuesday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  wednesday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  thursday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  friday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null,
+  saturday?: {
+    start?: number | null,
+    end?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSystem
+
+`orderTypes.listSystem`
+
+Return a list of system order types. Clover GET /v3/merchants/&#123;mId&#125;/system_order_types.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orderTypes.listSystem({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `labelKey` | `string \| null` | No | Label Key |
+| `isQsr` | `boolean \| null` | No | Is for quick service restraunts? |
+| `isFsr` | `boolean \| null` | No | Is for full service restraunts? |
+| `isRetail` | `boolean \| null` | No | Is for retail stores? |
+
+
+
+---
+
+## update
+
+`orderTypes.update`
+
+Update a single order type. Clover POST /v3/merchants/&#123;mId&#125;/order_types/&#123;orderTypeId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.orderTypes.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderTypeId: '348c381c-19f1-522e-aac4-dc4b3031f8c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderTypeId` | `string` | Yes | Order Type Id |
+| `expand` | `string` | No | Expandable fields: [hours, attributes, categories] |
+| `id` | `string` | No | Unique identifier |
+| `labelKey` | `string` | No | Label Key |
+| `label` | `string` | No | Label Key |
+| `taxable` | `boolean` | No | If this order type is taxable |
+| `isDefault` | `boolean` | No | If this order type is the default |
+| `filterCategories` | `boolean` | No | If set to false, then this order type includes all of the merchant's categories. Otherwise, it only contains the categories defined in the "categories" field on this object. |
+| `isHidden` | `boolean` | No | If this order type is hidden on the register |
+| `fee` | `number` | No | The price of a fee added to this order type, not fully implemented at this time. |
+| `minOrderAmount` | `number` | No | The minimum amount required for an order to be placed |
+| `maxOrderAmount` | `number` | No | The maximum amount for an order allowed |
+| `maxRadius` | `number` | No | The maximum radius allowed for an order (i.e. delivery) |
+| `avgOrderTime` | `number` | No | The average time it takes to complete the order |
+| `hoursAvailable` | `ALL \| BUSINESS \| CUSTOM` | No | — |
+| `customerIdMethod` | `NAME \| TABLE \| NAME_TABLE` | No | — |
+| `isDeleted` | `boolean` | No | If this order type is deleted |
+| `systemOrderTypeId` | `string` | No | Optional system order type that this order type is associated with. |
+| `hours` | `object` | No | The hours this order type is available (if they differ from normal merchant hours) |
+| `categories` | `object[]` | No | The categories of items that can be assigned to this order type |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  reference?: {
+    id?: string
+  },
+  sunday?: {
+    start: number,
+    end: number
+  }[],
+  monday?: {
+    start: number,
+    end: number
+  }[],
+  tuesday?: {
+    start: number,
+    end: number
+  }[],
+  wednesday?: {
+    start: number,
+    end: number
+  }[],
+  thursday?: {
+    start: number,
+    end: number
+  }[],
+  friday?: {
+    start: number,
+    end: number
+  }[],
+  saturday?: {
+    start: number,
+    end: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

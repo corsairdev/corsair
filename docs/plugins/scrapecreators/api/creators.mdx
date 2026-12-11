@@ -1,0 +1,160 @@
+---
+title: "ScrapeCreators API: Creators"
+sidebarTitle: "Creators"
+description: "ScrapeCreators API reference for Creators: 3 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## detectAgeGender
+
+`creators.detectAgeGender`
+
+Uses AI to analyze a creator's profile photo and estimate their age and gender
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.creators.detectAgeGender({ url: 'https://www.instagram.com/nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL to users social profile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `ageRange` | `Record<string, any> \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `confidence` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## findEmails
+
+`creators.findEmails`
+
+Accepts a supported platform and creator handle, using the same verified social-profile discovery flow as Find Social Profiles
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.creators.findEmails({ platform: 'instagram', handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube \| x \| twitter \| facebook` | Yes | Source social platform |
+| `handle` | `string` | Yes | Creator handle without a profile URL. A leading @ is optional. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit with no emails; 10 credits with any email (live lookups)). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `source` | `Record<string, any> \| null` | No | — |
+| `emails` | `any[] \| null` | No | — |
+| `scanned_profile_urls` | `any[] \| null` | No | — |
+| `failed_email_scan_urls` | `any[] \| null` | No | — |
+| `email_scan_limited` | `boolean \| null` | No | — |
+| `link_in_bio_urls` | `any[] \| null` | No | — |
+| `expanded_website_urls` | `any[] \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `failed_link_in_bio_urls` | `any[] \| null` | No | — |
+| `failed_website_urls` | `any[] \| null` | No | — |
+| `source_linked_profile_urls` | `any[] \| null` | No | — |
+| `failed_source_linked_profile_urls` | `any[] \| null` | No | — |
+| `same_handle_candidate_urls` | `any[] \| null` | No | — |
+| `same_handle_search_partial` | `boolean \| null` | No | — |
+| `google_search_used` | `boolean \| null` | No | — |
+| `google_search_failed` | `boolean \| null` | No | — |
+| `google_candidate_urls` | `any[] \| null` | No | — |
+| `google_candidate_link_in_bio_urls` | `any[] \| null` | No | — |
+| `failed_google_candidate_link_in_bio_urls` | `any[] \| null` | No | — |
+| `verified_google_candidate_urls` | `any[] \| null` | No | — |
+| `failed_google_candidate_urls` | `any[] \| null` | No | — |
+| `google_verification_partial` | `boolean \| null` | No | — |
+
+
+
+---
+
+## findSocialProfiles
+
+`creators.findSocialProfiles`
+
+Accepts a supported platform and creator handle, validates both using platform-specific rules, and constructs the canonical source profile URL internally
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.creators.findSocialProfiles({ platform: 'instagram', handle: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `instagram \| tiktok \| youtube \| x \| twitter \| facebook` | Yes | Source social platform |
+| `handle` | `string` | Yes | Creator handle without a profile URL. A leading @ is optional. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (10 credits). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `source` | `Record<string, any> \| null` | No | — |
+| `profiles` | `any[] \| null` | No | — |
+| `link_in_bio_urls` | `any[] \| null` | No | — |
+| `expanded_website_urls` | `any[] \| null` | No | — |
+| `source_linked_profile_urls` | `any[] \| null` | No | — |
+| `failed_source_linked_profile_urls` | `any[] \| null` | No | — |
+| `same_handle_candidate_urls` | `any[] \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `failed_link_in_bio_urls` | `any[] \| null` | No | — |
+| `failed_website_urls` | `any[] \| null` | No | — |
+| `same_handle_search_partial` | `boolean \| null` | No | — |
+| `google_search_used` | `boolean \| null` | No | — |
+| `google_search_failed` | `boolean \| null` | No | — |
+| `google_candidate_urls` | `any[] \| null` | No | — |
+| `google_candidate_link_in_bio_urls` | `any[] \| null` | No | — |
+| `failed_google_candidate_link_in_bio_urls` | `any[] \| null` | No | — |
+| `verified_google_candidate_urls` | `any[] \| null` | No | — |
+| `failed_google_candidate_urls` | `any[] \| null` | No | — |
+| `google_verification_partial` | `boolean \| null` | No | — |
+
+
+
+---
+

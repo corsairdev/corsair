@@ -1,0 +1,333 @@
+---
+title: "Bitly API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Bitly API reference for Webhooks: 6 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a webhook for an organization, optionally limited to one group. Bitly POSTs a JSON event to `url` for each engagement (link clicks, QR code scans and Link-in-bio button clicks). To authenticate deliveries, put a key or basic auth in `url`, or set `oauth_url`, `client_id` and `client_secret` for Bitly to get a client-credentials token from your server. `fetch_tags` adds the link's tags to each event. Organization admins only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.webhooks.create({
+	is_active: true,
+	organization_guid: 'Oa1bcd234eF',
+	group_guid: 'Ba1bc23dE4F',
+	name: 'My Webhook',
+	event: 'decodes',
+	url: 'https://bitly.com/webhooks',
+	oauth_url: 'https://fake.com/oauth',
+	client_id: 'fakeclientid123',
+	client_secret: 'itsasecreticanttellyou',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_active` | `boolean` | No | — |
+| `organization_guid` | `string` | Yes | — |
+| `group_guid` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `oauth_url` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `client_secret` | `string` | No | — |
+| `fetch_tags` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `modified_by` | `string \| null` | No | — |
+| `alerted` | `string \| null` | No | — |
+| `deactivated` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_alert` | `boolean \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `group_guid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `oauth_url` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `client_secret` | `string \| null` | No | — |
+| `fetch_tags` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook by its `webhook_guid`; Bitly stops sending its events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.webhooks.delete({ webhook_guid: 'Wa1bcDefG23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_guid` | `string` | Yes | A GUID for a Bitly webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bitly accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns one webhook: its URL, event, organization and group, whether it is active or in alert status, and the `oauth_url`, `client_id` and `client_secret` Bitly uses for deliveries. Bitly sets a webhook to alert after two failed deliveries of one event and deactivates it if deliveries still fail 24 hours later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitly.api.webhooks.get({ webhook_guid: 'Wa1bcDefG23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_guid` | `string` | Yes | A GUID for a Bitly webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `modified_by` | `string \| null` | No | — |
+| `alerted` | `string \| null` | No | — |
+| `deactivated` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_alert` | `boolean \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `group_guid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `oauth_url` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `client_secret` | `string \| null` | No | — |
+| `fetch_tags` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Fetch all webhooks available for an Organization. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitly.api.webhooks.list({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  guid?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  modified_by?: string | null,
+  alerted?: string | null,
+  deactivated?: string | null,
+  is_active?: boolean | null,
+  is_alert?: boolean | null,
+  organization_guid?: string | null,
+  group_guid?: string | null,
+  name?: string | null,
+  event?: string | null,
+  url?: string | null,
+  status?: string | null,
+  oauth_url?: string | null,
+  client_id?: string | null,
+  client_secret?: string | null,
+  fetch_tags?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Updates a webhook's name, URL, event, group, OAuth settings or `fetch_tags`. Set `is_active` to true to turn a webhook back on after Bitly deactivated it for failed deliveries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.webhooks.update({
+	webhook_guid: 'Wa1bcDefG23',
+	guid: 'Wa1bcDefG23',
+	is_active: true,
+	organization_guid: 'Oa1bcd234eF',
+	group_guid: 'Ba1bc23dE4F',
+	name: 'My Webhook',
+	event: 'decodes',
+	url: 'https://bitly.com/webhooks',
+	oauth_url: 'https://fake.com/oauth',
+	client_id: 'fakeclientid123',
+	client_secret: 'itsasecreticanttellyou',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_guid` | `string` | Yes | A GUID for a Bitly webhook |
+| `guid` | `string` | Yes | — |
+| `is_active` | `boolean` | No | — |
+| `organization_guid` | `string` | No | — |
+| `group_guid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `event` | `string` | No | — |
+| `url` | `string` | No | — |
+| `oauth_url` | `string` | No | — |
+| `client_id` | `string` | No | — |
+| `client_secret` | `string` | No | — |
+| `fetch_tags` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `modified_by` | `string \| null` | No | — |
+| `alerted` | `string \| null` | No | — |
+| `deactivated` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_alert` | `boolean \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `group_guid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `oauth_url` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `client_secret` | `string \| null` | No | — |
+| `fetch_tags` | `boolean \| null` | No | — |
+
+
+
+---
+
+## verify
+
+`webhooks.verify`
+
+Sends ping event to test webhook configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.webhooks.verify({ webhook_guid: 'Wa1bcDefG23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_guid` | `string` | Yes | A GUID for a Bitly webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `modified_by` | `string \| null` | No | — |
+| `alerted` | `string \| null` | No | — |
+| `deactivated` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_alert` | `boolean \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `group_guid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `oauth_url` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `client_secret` | `string \| null` | No | — |
+| `fetch_tags` | `boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,158 @@
+---
+title: "LeadMagic API: Client Webhooks"
+sidebarTitle: "Client Webhooks"
+description: "LeadMagic API reference for Client Webhooks: 4 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clientWebhooks.create`
+
+Create a Batch Client Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.clientWebhooks.create({
+	clientId: 'client_abc123',
+	url: 'https://hooks.example.org/batch-events',
+	event_types: ['batch.completed', 'batch.failed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | UUID of the client record, returned when the client was created. |
+| `url` | `string` | Yes | — |
+| `event_types` | `(batch.completed \| batch.failed)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`clientWebhooks.delete`
+
+Delete a client webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.clientWebhooks.delete({ clientId: 'client_abc123', webhookId: 'wh_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`clientWebhooks.list`
+
+List Batch Client Webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.clientWebhooks.list({ clientId: 'client_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | UUID of the client record, returned when the client was created. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhook_id?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  secret?: string | null,
+  is_active?: boolean | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`clientWebhooks.sendTest`
+
+Send a client webhook test delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.clientWebhooks.sendTest({ clientId: 'client_abc123', webhookId: 'wh_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `sent` | `boolean \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `ok` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+

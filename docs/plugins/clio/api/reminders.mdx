@@ -1,0 +1,364 @@
+---
+title: "Clio API: Reminders"
+sidebarTitle: "Reminders"
+description: "Clio API reference for Reminders: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Create a new Reminder. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, duration, next_delivery_at, state, created_at, updated_at, notification_method, subject. Needs approval: it can email or notify people (notification_method).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.reminders.create({
+	data: {
+		subject: { id: 1, type: 'CalendarEntry' },
+		notification_method: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  duration_unit?: weeks | days | hours | minutes,
+  duration_value?: number,
+  notification_method: {
+    id: number
+  },
+  subject: {
+    id: number,
+    type: CalendarEntry | Task
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  duration?: number | string | null,
+  next_delivery_at?: string | number | null,
+  state?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  notification_method?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  subject?: {
+    id?: number | string | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    tertiary_identifier?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reminders.delete`
+
+Delete a single Reminder. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.reminders.delete({ id: 12728 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Reminder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`reminders.get`
+
+Return the data for a single Reminder. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, duration, next_delivery_at, state, created_at, updated_at, notification_method, subject.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.reminders.get({ id: 12728, fields: 'id,duration,next_delivery_at,state' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Reminder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  duration?: number | string | null,
+  next_delivery_at?: string | number | null,
+  state?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  notification_method?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  subject?: {
+    id?: number | string | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    tertiary_identifier?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reminders.list`
+
+Return the data for all Reminders. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, duration, next_delivery_at, state, created_at, updated_at, notification_method, subject.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.reminders.list({ fields: 'id,duration,next_delivery_at,state' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter Reminder records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter Reminder records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of Reminder records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `notification_method_id` | `number` | No | The unique identifier for a single NotificationMethod. The keyword `null` is not valid for this field. The list will be filtered to include only the Reminder records with the matching property. |
+| `order` | `next_delivery_at(asc) \| next_delivery_at(desc) \| id(asc) \| id(desc)` | No | Orders the Reminder records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `state` | `initializing \| scheduling \| rescheduling \| scheduled \| attempting_delivery \| delivery_failed \| delivered \| delivery_skipped \| invalid_user` | No | Filter Reminder records to those with a given state. |
+| `subject_id` | `number` | No | The unique identifier for a single CalendarEntry or Task. The keyword `null` is not valid for this field. The list will be filtered to include only the Reminder records with the matching property. |
+| `subject_type` | `calendar_entry \| task` | No | Filter Reminder records to those of a given subject type, required if using subject_id. |
+| `updated_since` | `string` | No | Filter Reminder records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `user_id` | `number` | No | The unique identifier for a single User. The keyword `null` is not valid for this field. The list will be filtered to include only the Reminder records with the matching property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Reminder List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  duration?: number | string | null,
+  next_delivery_at?: string | number | null,
+  state?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  notification_method?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  subject?: {
+    id?: number | string | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    tertiary_identifier?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reminders.update`
+
+Update a single Reminder. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, duration, next_delivery_at, state, created_at, updated_at, notification_method, subject. Needs approval: it can email or notify people (notification_method).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.reminders.update({
+	id: 12728,
+	data: { duration_unit: 'weeks' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Reminder. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  duration_unit?: weeks | days | hours | minutes,
+  duration_value?: number,
+  notification_method?: {
+    id?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  duration?: number | string | null,
+  next_delivery_at?: string | number | null,
+  state?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  notification_method?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  subject?: {
+    id?: number | string | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    tertiary_identifier?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,69 @@
+---
+title: "Procore API: Company Level Direct Cost Mark As Paid"
+sidebarTitle: "Company Level Direct Cost Mark As Paid"
+description: "Procore API reference for Company Level Direct Cost Mark As Paid: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## mark
+
+`companyLevelDirectCostMarkAsPaid.mark`
+
+Mark Direct Costs as Paid. Creates one manual payment record for the remaining unpaid amount of each Direct Cost, dated today. The remaining amount is the billed amount minus the payment records already on the Direct Cost. Each Direct Cost is paid independently. When every Direct Cost is paid the response is 200. When any Direct Cost has nothing left to pay or cannot be paid, for example because it has no project, the response is 422 with one `details` entry per such Direct Cost; every Direct Cost not listed in `details` was paid. Payment status is not changed by this request. It is recalculated from the payment records shortly after the request completes. Needs approval: it records a payment, exports to the ERP, or holds or releases a payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostMarkAsPaid.mark({
+	company_id: '8',
+	data: [{ id: '100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `data` | `object[]` | Yes | The Direct Costs to mark as paid |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  payment_record_id?: string | number | null,
+  payment_amount?: string | number | null,
+  date_paid?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

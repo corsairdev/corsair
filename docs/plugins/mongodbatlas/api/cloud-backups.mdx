@@ -1,0 +1,2841 @@
+---
+title: "MongoDB Atlas API: Cloud Backups"
+sidebarTitle: "Cloud Backups"
+description: "MongoDB Atlas API reference for Cloud Backups: 39 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelBackupRestoreJob
+
+`cloudBackups.cancelBackupRestoreJob`
+
+Cancel One Restore Job for One Cluster: cancels one cloud backup restore job of one cluster from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.cancelBackupRestoreJob({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', restoreJobId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `restoreJobId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the restore job to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## createBackupExport
+
+`cloudBackups.createBackupExport`
+
+Create One Snapshot Export Job: exports one backup Snapshot for dedicated Atlas cluster using Cloud Backups to an Export Bucket
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.createBackupExport({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	exportBucketId: '5f43e7f0a1b2c3d4e5f60718',
+	snapshotId: '5f43e7f0a1b2c3d4e5f60718',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `customData` | `object[]` | No | Collection of key-value pairs that represent custom data to add to the metadata file that MongoDB Cloud uploads to the bucket when the export job finishes. |
+| `exportBucketId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the Cloud Backup Snapshot to export. |
+
+<AccordionGroup>
+<Accordion title="customData full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `components` | `object[] \| null` | No | Information on the export job for each replica set in the sharded cluster. |
+| `createdAt` | `string \| null` | No | Date and time when a user or Atlas created the Export Job. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `customData` | `object[] \| null` | No | Collection of key-value pairs that represent custom data for the metadata file that MongoDB Cloud uploads when the Export Job finishes. |
+| `exportBucketId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `exportStatus` | `object \| null` | No | State of the Export Job. |
+| `finishedAt` | `string \| null` | No | Date and time when this Export Job completed. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the restore job. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `prefix` | `string \| null` | No | Prefix used for all blob storage objects uploaded as part of the Export Job. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the snapshot. |
+| `state` | `string \| null` | No | State of the Export Job. |
+| `stateReason` | `object \| null` | No | State reason of the Job. This is set when the job state is "Failed". |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  exportId?: string | null,
+  replicaSetName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exportStatus full type">
+
+```text
+{
+  exportedCollections?: number | null,
+  totalCollections?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stateReason full type">
+
+```text
+{
+  errorCode?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBackupPrivateEndpoint
+
+`cloudBackups.createBackupPrivateEndpoint`
+
+Create One Object Storage Private Endpoint for Cloud Backups for One Cloud Provider in One Project: creates a private endpoint in the specified region for secure, private connectivity between Atlas and cloud provider object storage services for backup operations
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.createBackupPrivateEndpoint({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS` | Yes | Human-readable label that identifies the cloud provider for the private endpoint to create. |
+| `regionName` | `US_GOV_WEST_1 \| US_GOV_EAST_1 \| US_EAST_1 \| US_EAST_2 \| US_WEST_1 \| US_WEST_2 \| CA_CENTRAL_1 \| EU_NORTH_1 \| EU_WEST_1 \| EU_WEST_2 \| EU_WEST_3 \| EU_CENTRAL_1 \| AP_EAST_1 \| AP_NORTHEAST_1 \| AP_NORTHEAST_2 \| AP_NORTHEAST_3 \| AP_SOUTHEAST_1 \| AP_SOUTHEAST_2 \| AP_SOUTHEAST_3 \| AP_SOUTH_1 \| SA_EAST_1 \| CN_NORTH_1 \| CN_NORTHWEST_1 \| ME_SOUTH_1 \| AF_SOUTH_1 \| EU_SOUTH_1 \| GLOBAL` | No | Cloud provider region of the S3 bucket that the Object Storage private endpoint accesses. For same-region endpoints, this is also the region where the VPC interface endpoint is deployed. |
+| `vpcRegionName` | `US_GOV_WEST_1 \| US_GOV_EAST_1 \| US_EAST_1 \| US_EAST_2 \| US_WEST_1 \| US_WEST_2 \| CA_CENTRAL_1 \| EU_NORTH_1 \| EU_WEST_1 \| EU_WEST_2 \| EU_WEST_3 \| EU_CENTRAL_1 \| AP_EAST_1 \| AP_NORTHEAST_1 \| AP_NORTHEAST_2 \| AP_NORTHEAST_3 \| AP_SOUTHEAST_1 \| AP_SOUTHEAST_2 \| AP_SOUTHEAST_3 \| AP_SOUTH_1 \| SA_EAST_1 \| CN_NORTH_1 \| CN_NORTHWEST_1 \| ME_SOUTH_1 \| AF_SOUTH_1 \| EU_SOUTH_1 \| GLOBAL` | No | Cloud provider region in which the VPC interface endpoint is deployed. Omit to deploy the interface endpoint in the same region as the S3 bucket (same-region endpoint). Set to a region different from `regionName` to create a cross-region endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `errorMessage` | `string \| null` | No | Error message for failures associated with the Object Storage private endpoint. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the Private Endpoint Service. |
+| `privateEndpointConnectionName` | `string \| null` | No | Connection name of the Private Endpoint. |
+| `regionName` | `string \| null` | No | Cloud provider region in which the Object Storage bucket is located. For cross-region endpoints, this differs from `vpcRegionName`, which is the region in which the VPC interface endpoint is deployed. |
+| `status` | `string \| null` | No | State of the Object Storage private endpoint. |
+| `vpcRegionName` | `string \| null` | No | Cloud provider region in which the VPC interface endpoint is deployed. Echoes `regionName` for same-region endpoints. |
+
+
+
+---
+
+## createBackupRestoreJob
+
+`cloudBackups.createBackupRestoreJob`
+
+Create One Restore Job of One Cluster: restores one snapshot of one cluster from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.createBackupRestoreJob({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', deliveryType: 'automated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `deliveryType` | `automated \| download \| pointInTime` | Yes | Human-readable label that categorizes the restore job to create. |
+| `oplogInc` | `number` | No | Oplog operation number from which you want to restore this snapshot. This number represents the second part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `oplogTs` | `number` | No | Date and time from which you want to restore this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. This number represents the first part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `pointInTimeUTCSeconds` | `number` | No | Date and time from which MongoDB Cloud restored this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `pointInTimeUTCSeconds` exceeds `0`. |
+| `snapshotId` | `string` | No | Unique 24-hexadecimal character string that identifies the snapshot. |
+| `targetClusterName` | `string` | No | Human-readable label that identifies the target cluster to which the restore job restores the snapshot. The resource returns this parameter when `"deliveryType":` `"automated"`. Required for `automated` and `pointInTime` restore types. |
+| `targetGroupId` | `string` | No | Unique 24-hexadecimal digit string that identifies the target project for the specified `targetClusterName`. Required for `automated` and `pointInTime` restore types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `boolean \| null` | No | Flag that indicates whether someone canceled this restore job. |
+| `components` | `object[] \| null` | No | Information on the restore job for each replica set in the sharded cluster. |
+| `deliveryType` | `string \| null` | No | Human-readable label that categorizes the restore job to create. |
+| `deliveryUrl` | `string[] \| null` | No | One or more Uniform Resource Locators (URLs) that point to the compressed snapshot files for manual download. MongoDB Cloud returns this parameter when `"deliveryType" : "download"`. |
+| `desiredTimestamp` | `object \| null` | No | BSON timestamp that indicates when the checkpoint token entry in the oplog occurred. |
+| `expired` | `boolean \| null` | No | Flag that indicates whether the restore job expired. |
+| `expiresAt` | `string \| null` | No | Date and time when the restore job expires. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `failed` | `boolean \| null` | No | Flag that indicates whether the restore job failed. |
+| `finishedAt` | `string \| null` | No | Date and time when the restore job completed. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the restore job. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `oplogInc` | `number \| null` | No | Oplog operation number from which you want to restore this snapshot. This number represents the second part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `oplogTs` | `number \| null` | No | Date and time from which you want to restore this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. This number represents the first part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `pointInTimeUTCSeconds` | `number \| null` | No | Date and time from which MongoDB Cloud restored this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `pointInTimeUTCSeconds` exceeds `0`. |
+| `privateDownloadDeliveryUrls` | `object[] \| null` | No | One or more Uniform Resource Locators (URLs) that point to the compressed snapshot files for manual download and the corresponding private endpoint(s). MongoDB Cloud returns this parameter when `"deliveryType" : "download"` and the download can be performed privately. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the snapshot. |
+| `targetClusterName` | `string \| null` | No | Human-readable label that identifies the target cluster to which the restore job restores the snapshot. The resource returns this parameter when `"deliveryType":` `"automated"`. Required for `automated` and `pointInTime` restore types. |
+| `targetGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the target project for the specified `targetClusterName`. Required for `automated` and `pointInTime` restore types. |
+| `timestamp` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot associated with `snapshotId`. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  downloadUrl?: string | null,
+  privateDownloadDeliveryUrls?: {
+    deliveryUrl?: string | null,
+    endpointId?: string | null
+  }[] | null,
+  replicaSetName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="desiredTimestamp full type">
+
+```text
+{
+  date?: string | null,
+  increment?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privateDownloadDeliveryUrls full type">
+
+```text
+{
+  deliveryUrl?: string | null,
+  endpointId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCollectionRestoreJob
+
+`cloudBackups.createCollectionRestoreJob`
+
+Create One Collection Restore Job: creates one collection-level restore job for one cluster from the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.createCollectionRestoreJob({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	indexStrategy: 'ALL',
+	targetClusterName: 'example',
+	targetGroupId: '5f43e7f0a1b2c3d4e5f60718',
+	writeStrategy: 'CREATE_NEW',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the source cluster for the restore. |
+| `collectionSuffix` | `string \| null` | No | Optional suffix applied to restored collection names. |
+| `collections` | `object[]` | No | List of collections to restore (up to 100 items). |
+| `databaseSuffix` | `string \| null` | No | Optional suffix applied to restored database names. |
+| `databases` | `object[]` | No | List of databases to restore (up to 100 items). |
+| `indexStrategy` | `ALL \| NONE \| ALL_EXCEPT_TTL` | Yes | Strategy for restoring indexes (all, none, or all except TTL). |
+| `oplogInc` | `number \| null` | No | Oplog increment for point-in-time restore. |
+| `oplogTs` | `number \| null` | No | Oplog timestamp (seconds part) for point-in-time restore. |
+| `pointInTimeUtcSeconds` | `number \| null` | No | Point-in-time restore time in seconds since UNIX epoch. |
+| `snapshotId` | `string` | No | ID of the snapshot to restore. |
+| `targetClusterName` | `string` | Yes | Target cluster name. |
+| `targetGroupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the target group. |
+| `writeStrategy` | `CREATE_NEW \| OVERWRITE_EXISTING` | Yes | Strategy for writing data on the target (create as new or overwrite existing). With `OVERWRITE_EXISTING`, any writes to the affected databases or collections during the restore will be lost when the existing namespaces are dropped and replaced. To avoid data loss, stop writes to the affected namespaces before starting the restore. |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  sourceNamespace: string,
+  targetNamespace?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+{
+  sourceNamespace: string,
+  targetNamespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionSuffix` | `string \| null` | No | Suffix applied to restored collection names. |
+| `collections` | `object[] \| null` | No | List of collections in the restore scope (up to 100 items). |
+| `createdAt` | `string \| null` | No | Date and time when the restore job was created (ISO 8601 format in UTC). |
+| `databaseSuffix` | `string \| null` | No | Suffix applied to restored database names. |
+| `databases` | `object[] \| null` | No | List of databases in the restore scope (up to 100 items). |
+| `errorMessage` | `string \| null` | No | Error message when the job has failed or been canceled. |
+| `finishedAt` | `string \| null` | No | Date and time when the restore job finished (ISO 8601 format in UTC). |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the collection restore job. |
+| `indexStatus` | `object \| null` | No | Overall index build status for a collection restore job. |
+| `indexStrategy` | `string \| null` | No | Strategy for restoring indexes (all, none, or all except TTL). |
+| `oplogInc` | `number \| null` | No | Oplog increment for point-in-time restore. |
+| `oplogTs` | `number \| null` | No | Oplog timestamp (seconds part) for point-in-time restore. |
+| `pointInTimeUtcSeconds` | `number \| null` | No | Point-in-time restore time in seconds since UNIX epoch. |
+| `restoredDocuments` | `number \| null` | No | Number of documents restored so far across all supported collections. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot being restored. |
+| `state` | `string \| null` | No | Current state of the collection restore job. A `SUCCESSFUL` job can include individual `UNSUPPORTED` collection restores. Use the restore job collections endpoint to get per-collection detailed states. |
+| `targetClusterName` | `string \| null` | No | Human-readable label that identifies the target cluster. |
+| `targetGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the target group. |
+| `totalDocuments` | `number \| null` | No | Total number of documents across all supported collections in the restore job. This value may initially reflect an estimate based on collection metadata and can change as accurate document counts become available during the restore. |
+| `writeStrategy` | `string \| null` | No | Strategy for writing data on the target (create as new or overwrite existing). With `OVERWRITE_EXISTING`, any writes to the affected databases or collections during the restore will be lost when the existing namespaces are dropped and replaced. To avoid data loss, stop writes to the affected namespaces before starting the restore. |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  sourceNamespace?: string | null,
+  targetNamespace?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+{
+  sourceNamespace?: string | null,
+  targetNamespace?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="indexStatus full type">
+
+```text
+{
+  failedCollectionCount?: number | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExportBucket
+
+`cloudBackups.createExportBucket`
+
+Create One Snapshot Export Bucket: creates a Snapshot Export Bucket for an AWS S3 Bucket, Azure Blob Storage Container, or Google Cloud Storage Bucket
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.createExportBucket({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS \| AZURE \| GCP` | Yes | Human-readable label that identifies the cloud provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `bucketName` | `string \| null` | No | The name of the AWS S3 Bucket, Azure Storage Container, or Google Cloud Storage Bucket that Snapshots are exported to. |
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBackupPrivateEndpoint
+
+`cloudBackups.deleteBackupPrivateEndpoint`
+
+Delete One Object Storage Private Endpoint for Cloud Backups for One Cloud Provider from One Project: deletes one private endpoint, identified by its ID, for object storage backup operations
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.deleteBackupPrivateEndpoint({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS', endpointId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS` | Yes | Human-readable label that identifies the cloud provider of the private endpoint to delete. |
+| `endpointId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteBackupShardedCluster
+
+`cloudBackups.deleteBackupShardedCluster`
+
+Remove One Sharded Cluster Cloud Backup: removes one snapshot of one sharded cluster from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.deleteBackupShardedCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', snapshotId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteClusterBackupSchedule
+
+`cloudBackups.deleteClusterBackupSchedule`
+
+Remove All Cloud Backup Schedules: removes all cloud backup schedules for the specified cluster
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.deleteClusterBackupSchedule({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoCopySettingsEnabled` | `boolean \| null` | No | Flag that indicates whether the copy settings are automatically managed by MongoDB Cloud and sync to the cluster topology. |
+| `autoExportEnabled` | `boolean \| null` | No | Flag that indicates whether MongoDB Cloud automatically exports Cloud Backup Snapshots to the Export Bucket. |
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster with the Snapshot you want to return. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster with the Snapshot you want to return. |
+| `copyPolicyItemsEnabled` | `boolean \| null` | No | Flag that indicates whether copy settings use `copyPolicyItems` instead of `frequencies`. When true, requests must supply `copyPolicyItems` and responses return `copyPolicyItems` only. When false or omitted, requests must supply `frequencies` and responses return `frequencies` only. |
+| `copySettings` | `object[] \| null` | No | List that contains a document for each copy setting item in the desired backup policy. |
+| `deleteCopiedBackups` | `object[] \| null` | No | List that contains a document for each deleted copy setting whose backup copies you want to delete. |
+| `deleteCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshot copies that MongoDB Cloud took previously when their associated `copyPolicyItems` are removed from a `copySetting`. This option requires `copyPolicyItemsEnabled` to be true. |
+| `deleteSnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshots that MongoDB Cloud took previously when deleting the associated backup policy. |
+| `export` | `object \| null` | No | Policy for automatically exporting Cloud Backup Snapshots. |
+| `extraRetentionSettings` | `object[] \| null` | No | List that contains a document for each extra retention setting item in the desired backup policy. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `nextSnapshot` | `string \| null` | No | Date and time when MongoDB Cloud takes the next Snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `policies` | `object[] \| null` | No | Rules set for this backup schedule. |
+| `referenceHourOfDay` | `number \| null` | No | Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot. |
+| `referenceMinuteOfHour` | `number \| null` | No | Minute of the `referenceHourOfDay` that represents when MongoDB Cloud takes the Snapshot. |
+| `restoreWindowDays` | `number \| null` | No | Number of previous days that you can restore back to with Continuous Cloud Backup accuracy. You must specify a positive, non-zero integer. This parameter applies to continuous Cloud Backups only. |
+| `updateCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes for updated copy policy items to Snapshot copies that MongoDB Cloud took previously. |
+| `updateSnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes in the updated backup policy to Snapshots that MongoDB Cloud took previously. |
+| `useOrgAndGroupNamesInExportPrefix` | `boolean \| null` | No | Flag that indicates whether to use organization and project names instead of organization and project UUIDs in the path to the metadata files that MongoDB Cloud uploads to your Export Bucket. |
+
+<AccordionGroup>
+<Accordion title="copySettings full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  copyPolicyItems?: {
+    frequencyType?: string | null,
+    id?: string | null
+  }[] | null,
+  frequencies?: string[] | null,
+  lastNumberOfSnapshots?: number | null,
+  regionName?: string | null,
+  shouldCopyOplogs?: boolean | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deleteCopiedBackups full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  regionName?: string | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="export full type">
+
+```text
+{
+  exportBucketId?: string | null,
+  frequencyType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extraRetentionSettings full type">
+
+```text
+{
+  frequencyType?: string | null,
+  retentionDays?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string | null,
+  policyItems?: {
+    frequencyInterval?: number | null,
+    frequencyType?: string | null,
+    id?: string | null,
+    retentionUnit?: string | null,
+    retentionValue?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteClusterBackupSnapshot
+
+`cloudBackups.deleteClusterBackupSnapshot`
+
+Remove One Replica Set Cloud Backup: removes the specified snapshot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.deleteClusterBackupSnapshot({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', snapshotId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteExportBucket
+
+`cloudBackups.deleteExportBucket`
+
+Delete One Snapshot Export Bucket: deletes an Export Bucket
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.deleteExportBucket({ groupId: '5f43e7f0a1b2c3d4e5f60718', exportBucketId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `exportBucketId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## disableCompliancePolicy
+
+`cloudBackups.disableCompliancePolicy`
+
+Disable Backup Compliance Policy Settings: disables the Backup Compliance Policy settings with the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.disableCompliancePolicy({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getBackupExport
+
+`cloudBackups.getBackupExport`
+
+Return One Snapshot Export Job: returns one Cloud Backup Snapshot Export Job associated with the specified Atlas cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupExport({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', exportId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `exportId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the Export Job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `components` | `object[] \| null` | No | Information on the export job for each replica set in the sharded cluster. |
+| `createdAt` | `string \| null` | No | Date and time when a user or Atlas created the Export Job. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `customData` | `object[] \| null` | No | Collection of key-value pairs that represent custom data for the metadata file that MongoDB Cloud uploads when the Export Job finishes. |
+| `exportBucketId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `exportStatus` | `object \| null` | No | State of the Export Job. |
+| `finishedAt` | `string \| null` | No | Date and time when this Export Job completed. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the restore job. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `prefix` | `string \| null` | No | Prefix used for all blob storage objects uploaded as part of the Export Job. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the snapshot. |
+| `state` | `string \| null` | No | State of the Export Job. |
+| `stateReason` | `object \| null` | No | State reason of the Job. This is set when the job state is "Failed". |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  exportId?: string | null,
+  replicaSetName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customData full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exportStatus full type">
+
+```text
+{
+  exportedCollections?: number | null,
+  totalCollections?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stateReason full type">
+
+```text
+{
+  errorCode?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackupPrivateEndpoint
+
+`cloudBackups.getBackupPrivateEndpoint`
+
+Return One Object Storage Private Endpoint for Cloud Backups for One Cloud Provider in One Project: returns one private endpoint, identified by its ID, for object storage backup operations
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupPrivateEndpoint({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS', endpointId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `AWS` | Yes | Human-readable label that identifies the cloud provider of the private endpoint. |
+| `endpointId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the private endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `errorMessage` | `string \| null` | No | Error message for failures associated with the Object Storage private endpoint. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the Private Endpoint Service. |
+| `privateEndpointConnectionName` | `string \| null` | No | Connection name of the Private Endpoint. |
+| `regionName` | `string \| null` | No | Cloud provider region in which the Object Storage bucket is located. For cross-region endpoints, this differs from `vpcRegionName`, which is the region in which the VPC interface endpoint is deployed. |
+| `status` | `string \| null` | No | State of the Object Storage private endpoint. |
+| `vpcRegionName` | `string \| null` | No | Cloud provider region in which the VPC interface endpoint is deployed. Echoes `regionName` for same-region endpoints. |
+
+
+
+---
+
+## getBackupRestoreJob
+
+`cloudBackups.getBackupRestoreJob`
+
+Return One Restore Job for One Cluster: returns one cloud backup restore job for one cluster from the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupRestoreJob({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', restoreJobId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the restore jobs you want to return. |
+| `restoreJobId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the restore job to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `boolean \| null` | No | Flag that indicates whether someone canceled this restore job. |
+| `components` | `object[] \| null` | No | Information on the restore job for each replica set in the sharded cluster. |
+| `deliveryType` | `string \| null` | No | Human-readable label that categorizes the restore job to create. |
+| `deliveryUrl` | `string[] \| null` | No | One or more Uniform Resource Locators (URLs) that point to the compressed snapshot files for manual download. MongoDB Cloud returns this parameter when `"deliveryType" : "download"`. |
+| `desiredTimestamp` | `object \| null` | No | BSON timestamp that indicates when the checkpoint token entry in the oplog occurred. |
+| `expired` | `boolean \| null` | No | Flag that indicates whether the restore job expired. |
+| `expiresAt` | `string \| null` | No | Date and time when the restore job expires. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `failed` | `boolean \| null` | No | Flag that indicates whether the restore job failed. |
+| `finishedAt` | `string \| null` | No | Date and time when the restore job completed. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the restore job. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `oplogInc` | `number \| null` | No | Oplog operation number from which you want to restore this snapshot. This number represents the second part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `oplogTs` | `number \| null` | No | Date and time from which you want to restore this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. This number represents the first part of an Oplog timestamp. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `oplogTs` exceeds `0`. |
+| `pointInTimeUTCSeconds` | `number \| null` | No | Date and time from which MongoDB Cloud restored this snapshot. This parameter expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. The resource returns this parameter when `"deliveryType" : "pointInTime"` and `pointInTimeUTCSeconds` exceeds `0`. |
+| `privateDownloadDeliveryUrls` | `object[] \| null` | No | One or more Uniform Resource Locators (URLs) that point to the compressed snapshot files for manual download and the corresponding private endpoint(s). MongoDB Cloud returns this parameter when `"deliveryType" : "download"` and the download can be performed privately. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the snapshot. |
+| `targetClusterName` | `string \| null` | No | Human-readable label that identifies the target cluster to which the restore job restores the snapshot. The resource returns this parameter when `"deliveryType":` `"automated"`. Required for `automated` and `pointInTime` restore types. |
+| `targetGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the target project for the specified `targetClusterName`. Required for `automated` and `pointInTime` restore types. |
+| `timestamp` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot associated with `snapshotId`. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  downloadUrl?: string | null,
+  privateDownloadDeliveryUrls?: {
+    deliveryUrl?: string | null,
+    endpointId?: string | null
+  }[] | null,
+  replicaSetName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="desiredTimestamp full type">
+
+```text
+{
+  date?: string | null,
+  increment?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privateDownloadDeliveryUrls full type">
+
+```text
+{
+  deliveryUrl?: string | null,
+  endpointId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackupSchedule
+
+`cloudBackups.getBackupSchedule`
+
+Return One Cloud Backup Schedule: returns the cloud backup schedule for the specified cluster within the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupSchedule({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoCopySettingsEnabled` | `boolean \| null` | No | Flag that indicates whether the copy settings are automatically managed by MongoDB Cloud and sync to the cluster topology. |
+| `autoExportEnabled` | `boolean \| null` | No | Flag that indicates whether MongoDB Cloud automatically exports Cloud Backup Snapshots to the Export Bucket. |
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster with the Snapshot you want to return. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster with the Snapshot you want to return. |
+| `copyPolicyItemsEnabled` | `boolean \| null` | No | Flag that indicates whether copy settings use `copyPolicyItems` instead of `frequencies`. When true, requests must supply `copyPolicyItems` and responses return `copyPolicyItems` only. When false or omitted, requests must supply `frequencies` and responses return `frequencies` only. |
+| `copySettings` | `object[] \| null` | No | List that contains a document for each copy setting item in the desired backup policy. |
+| `deleteCopiedBackups` | `object[] \| null` | No | List that contains a document for each deleted copy setting whose backup copies you want to delete. |
+| `deleteCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshot copies that MongoDB Cloud took previously when their associated `copyPolicyItems` are removed from a `copySetting`. This option requires `copyPolicyItemsEnabled` to be true. |
+| `deleteSnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshots that MongoDB Cloud took previously when deleting the associated backup policy. |
+| `export` | `object \| null` | No | Policy for automatically exporting Cloud Backup Snapshots. |
+| `extraRetentionSettings` | `object[] \| null` | No | List that contains a document for each extra retention setting item in the desired backup policy. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `nextSnapshot` | `string \| null` | No | Date and time when MongoDB Cloud takes the next Snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `policies` | `object[] \| null` | No | Rules set for this backup schedule. |
+| `referenceHourOfDay` | `number \| null` | No | Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot. |
+| `referenceMinuteOfHour` | `number \| null` | No | Minute of the `referenceHourOfDay` that represents when MongoDB Cloud takes the Snapshot. |
+| `restoreWindowDays` | `number \| null` | No | Number of previous days that you can restore back to with Continuous Cloud Backup accuracy. You must specify a positive, non-zero integer. This parameter applies to continuous Cloud Backups only. |
+| `updateCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes for updated copy policy items to Snapshot copies that MongoDB Cloud took previously. |
+| `updateSnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes in the updated backup policy to Snapshots that MongoDB Cloud took previously. |
+| `useOrgAndGroupNamesInExportPrefix` | `boolean \| null` | No | Flag that indicates whether to use organization and project names instead of organization and project UUIDs in the path to the metadata files that MongoDB Cloud uploads to your Export Bucket. |
+
+<AccordionGroup>
+<Accordion title="copySettings full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  copyPolicyItems?: {
+    frequencyType?: string | null,
+    id?: string | null
+  }[] | null,
+  frequencies?: string[] | null,
+  lastNumberOfSnapshots?: number | null,
+  regionName?: string | null,
+  shouldCopyOplogs?: boolean | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deleteCopiedBackups full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  regionName?: string | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="export full type">
+
+```text
+{
+  exportBucketId?: string | null,
+  frequencyType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extraRetentionSettings full type">
+
+```text
+{
+  frequencyType?: string | null,
+  retentionDays?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string | null,
+  policyItems?: {
+    frequencyInterval?: number | null,
+    frequencyType?: string | null,
+    id?: string | null,
+    retentionUnit?: string | null,
+    retentionValue?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackupShardedCluster
+
+`cloudBackups.getBackupShardedCluster`
+
+Return One Sharded Cluster Cloud Backup: returns one snapshot of one sharded cluster from the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupShardedCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', snapshotId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configServerType` | `string \| null` | No | Describes a sharded cluster's config server type. |
+| `createdAt` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `description` | `string \| null` | No | Human-readable phrase or sentence that explains the purpose of the snapshot. The resource returns this parameter when `"status": "onDemand"`. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud deletes the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `frequencyType` | `string \| null` | No | Human-readable label that identifies how often this snapshot triggers. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `masterKeyUUID` | `string \| null` | No | Unique string that identifies the Amazon Web Services (AWS) Key Management Service (KMS) Customer Master Key (CMK) used to encrypt the snapshot. The resource returns this value when `"encryptionEnabled" : true`. |
+| `members` | `object[] \| null` | No | List that includes the snapshots and the cloud provider that stores the snapshots. The resource returns this parameter when `"type" : "SHARDED_CLUSTER"`. |
+| `mongodVersion` | `string \| null` | No | Version of the MongoDB host that this snapshot backs up. |
+| `policyItems` | `string[] \| null` | No | List that contains unique identifiers for the policy items. |
+| `snapshotIds` | `string[] \| null` | No | List that contains the unique identifiers of the snapshots created for the shards and config host for a sharded cluster. The resource returns this parameter when `"type": "SHARDED_CLUSTER"`. These identifiers should match the ones specified in the **members[n].id** parameters. This allows you to map a snapshot to its shard or config host name. |
+| `snapshotType` | `string \| null` | No | Human-readable label that identifies when this snapshot triggers. |
+| `status` | `string \| null` | No | Human-readable label that indicates the stage of the backup process for this snapshot. |
+| `storageSizeBytes` | `number \| null` | No | Number of bytes taken to store the backup at time of snapshot. |
+| `type` | `string \| null` | No | Human-readable label that categorizes the cluster as a replica set or sharded cluster. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  id?: string | null,
+  replicaSetName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBackupSnapshotDatabase
+
+`cloudBackups.getBackupSnapshotDatabase`
+
+Return One Database in One Snapshot: returns one database that exists in the specified snapshot
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getBackupSnapshotDatabase({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	snapshotId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'sample_mflix',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the database within the snapshot. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterBackupSnapshot
+
+`cloudBackups.getClusterBackupSnapshot`
+
+Return One Replica Set Cloud Backup: returns one snapshot from the specified cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getClusterBackupSnapshot({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', snapshotId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `copyRegions` | `string[] \| null` | No | List that identifies the regions to which MongoDB Cloud copies the snapshot. |
+| `createdAt` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `description` | `string \| null` | No | Human-readable phrase or sentence that explains the purpose of the snapshot. The resource returns this parameter when `"status": "onDemand"`. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud deletes the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `frequencyType` | `string \| null` | No | Human-readable label that identifies how often this snapshot triggers. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `masterKeyUUID` | `string \| null` | No | Unique string that identifies the Amazon Web Services (AWS) Key Management Service (KMS) Customer Master Key (CMK) used to encrypt the snapshot. The resource returns this value when `"encryptionEnabled" : true`. |
+| `mongodVersion` | `string \| null` | No | Version of the MongoDB host that this snapshot backs up. |
+| `policyItems` | `string[] \| null` | No | List that contains unique identifiers for the policy items. |
+| `replicaSetName` | `string \| null` | No | Human-readable label that identifies the replica set from which MongoDB Cloud took this snapshot. The resource returns this parameter when `"type": "replicaSet"`. |
+| `snapshotType` | `string \| null` | No | Human-readable label that identifies when this snapshot triggers. |
+| `status` | `string \| null` | No | Human-readable label that indicates the stage of the backup process for this snapshot. |
+| `storageSizeBytes` | `number \| null` | No | Number of bytes taken to store the backup at time of snapshot. |
+| `type` | `string \| null` | No | Human-readable label that categorizes the cluster as a replica set or sharded cluster. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCollectionRestoreJob
+
+`cloudBackups.getCollectionRestoreJob`
+
+Return One Collection Restore Job for One Cluster: returns one collection restore job for one cluster from the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getCollectionRestoreJob({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', jobId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the collection restore jobs you want to return. |
+| `jobId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the collection restore job to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionSuffix` | `string \| null` | No | Suffix applied to restored collection names. |
+| `collections` | `object[] \| null` | No | List of collections in the restore scope (up to 100 items). |
+| `createdAt` | `string \| null` | No | Date and time when the restore job was created (ISO 8601 format in UTC). |
+| `databaseSuffix` | `string \| null` | No | Suffix applied to restored database names. |
+| `databases` | `object[] \| null` | No | List of databases in the restore scope (up to 100 items). |
+| `errorMessage` | `string \| null` | No | Error message when the job has failed or been canceled. |
+| `finishedAt` | `string \| null` | No | Date and time when the restore job finished (ISO 8601 format in UTC). |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the collection restore job. |
+| `indexStatus` | `object \| null` | No | Overall index build status for a collection restore job. |
+| `indexStrategy` | `string \| null` | No | Strategy for restoring indexes (all, none, or all except TTL). |
+| `oplogInc` | `number \| null` | No | Oplog increment for point-in-time restore. |
+| `oplogTs` | `number \| null` | No | Oplog timestamp (seconds part) for point-in-time restore. |
+| `pointInTimeUtcSeconds` | `number \| null` | No | Point-in-time restore time in seconds since UNIX epoch. |
+| `restoredDocuments` | `number \| null` | No | Number of documents restored so far across all supported collections. |
+| `snapshotId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot being restored. |
+| `state` | `string \| null` | No | Current state of the collection restore job. A `SUCCESSFUL` job can include individual `UNSUPPORTED` collection restores. Use the restore job collections endpoint to get per-collection detailed states. |
+| `targetClusterName` | `string \| null` | No | Human-readable label that identifies the target cluster. |
+| `targetGroupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the target group. |
+| `totalDocuments` | `number \| null` | No | Total number of documents across all supported collections in the restore job. This value may initially reflect an estimate based on collection metadata and can change as accurate document counts become available during the restore. |
+| `writeStrategy` | `string \| null` | No | Strategy for writing data on the target (create as new or overwrite existing). With `OVERWRITE_EXISTING`, any writes to the affected databases or collections during the restore will be lost when the existing namespaces are dropped and replaced. To avoid data loss, stop writes to the affected namespaces before starting the restore. |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  sourceNamespace?: string | null,
+  targetNamespace?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+{
+  sourceNamespace?: string | null,
+  targetNamespace?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="indexStatus full type">
+
+```text
+{
+  failedCollectionCount?: number | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompliancePolicy
+
+`cloudBackups.getCompliancePolicy`
+
+Return Backup Compliance Policy Settings: returns the Backup Compliance Policy settings with the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getCompliancePolicy({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorizedEmail` | `string \| null` | No | Email address of the user who authorized to update the Backup Compliance Policy settings. |
+| `authorizedUserFirstName` | `string \| null` | No | First name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `authorizedUserLastName` | `string \| null` | No | Last name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `copyProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether to prevent cluster users from deleting backups copied to other regions, even if those additional snapshot regions are removed. If unspecified, this value defaults to false. |
+| `deletable` | `boolean \| null` | No | Flag that indicates whether the Backup Compliance Policy is allowed to be disabled. It is default to false and a support ticket needs to be filed to request setting to true. |
+| `encryptionAtRestEnabled` | `boolean \| null` | No | Flag that indicates whether Encryption at Rest using Customer Key Management is required for all clusters with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `onDemandPolicyItem` | `object \| null` | No | Specifications for on-demand policy. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses Continuous Cloud Backups with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `projectId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project for the Backup Compliance Policy. |
+| `restoreWindowDays` | `number \| null` | No | Number of previous days that you can restore back to with Continuous Cloud Backup with a Backup Compliance Policy. You must specify a positive, non-zero integer, and the maximum retention window can't exceed the hourly retention time. This parameter applies only to Continuous Cloud Backups with a Backup Compliance Policy. |
+| `scheduledPolicyItems` | `object[] \| null` | No | List that contains the specifications for one scheduled policy. |
+| `state` | `string \| null` | No | Label that indicates the state of the Backup Compliance Policy settings. MongoDB Cloud ignores this setting when you enable or update the Backup Compliance Policy settings. |
+| `updatedDate` | `string \| null` | No | ISO 8601 timestamp format in UTC that indicates when the user updated the Data Protection Policy settings. MongoDB Cloud ignores this setting when you enable or update the Backup Compliance Policy settings. |
+| `updatedUser` | `string \| null` | No | Email address that identifies the user who updated the Backup Compliance Policy settings. MongoDB Cloud ignores this email setting when you enable or update the Backup Compliance Policy settings. |
+
+<AccordionGroup>
+<Accordion title="onDemandPolicyItem full type">
+
+```text
+{
+  frequencyInterval?: number | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  retentionUnit?: string | null,
+  retentionValue?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduledPolicyItems full type">
+
+```text
+{
+  frequencyInterval?: number | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  retentionUnit?: string | null,
+  retentionValue?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportBucket
+
+`cloudBackups.getExportBucket`
+
+Return One Snapshot Export Bucket: returns one Export Bucket associated with the specified Project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getExportBucket({ groupId: '5f43e7f0a1b2c3d4e5f60718', exportBucketId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `exportBucketId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `bucketName` | `string \| null` | No | The name of the AWS S3 Bucket, Azure Storage Container, or Google Cloud Storage Bucket that Snapshots are exported to. |
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRestoreJobCollection
+
+`cloudBackups.getRestoreJobCollection`
+
+Return One Collection State for One Collection Restore Job: returns one collection-level restore state for one collection restore job from the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getRestoreJobCollection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	jobId: '5f43e7f0a1b2c3d4e5f60718',
+	sourceNamespace: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the collection restore job you want to return. |
+| `jobId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the collection restore job. |
+| `sourceNamespace` | `string` | Yes | Source namespace that identifies the collection to return (e.g. `db.collection`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effectiveTargetNamespace` | `string \| null` | No | Actual target namespace after restore (e.g. after conflict rename). |
+| `indexStatus` | `object \| null` | No | Index build status for a collection within a restore job. |
+| `restoredDocuments` | `number \| null` | No | Number of documents restored so far. |
+| `sourceNamespace` | `string \| null` | No | Source namespace that was requested to restore. |
+| `state` | `string \| null` | No | Current state of this collection within the restore job. |
+| `targetNamespace` | `string \| null` | No | Requested target namespace for the restored collection. |
+| `totalDocuments` | `number \| null` | No | Total document count for this collection. |
+
+<AccordionGroup>
+<Accordion title="indexStatus full type">
+
+```text
+{
+  errorMessage?: string | null,
+  failedIndexes?: {
+  }[] | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshotDatabaseCollection
+
+`cloudBackups.getSnapshotDatabaseCollection`
+
+Return One Collection in One Database in One Snapshot: returns one collection that exists in the specified database in the snapshot
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.getSnapshotDatabaseCollection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	snapshotId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'sample_mflix',
+	collectionName: 'movies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+| `collectionName` | `string` | Yes | Human-readable label that identifies the collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the collection in the database within the snapshot. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupExports
+
+`cloudBackups.listBackupExports`
+
+Return All Snapshot Export Jobs: returns all Cloud Backup Snapshot Export Jobs associated with the specified Atlas cluster (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupExports({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  components?: {
+    exportId?: string | null,
+    replicaSetName?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  customData?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  exportBucketId?: string | null,
+  exportStatus?: {
+    exportedCollections?: number | null,
+    totalCollections?: number | null
+  } | null,
+  finishedAt?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  prefix?: string | null,
+  snapshotId?: string | null,
+  state?: string | null,
+  stateReason?: {
+    errorCode?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupPrivateEndpoints
+
+`cloudBackups.listBackupPrivateEndpoints`
+
+Return Object Storage Private Endpoints for Cloud Backups for One Cloud Provider in One Project: returns the private endpoints of the specified cloud provider for object storage backup operations (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupPrivateEndpoints({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `cloudProvider` | `AWS` | Yes | Human-readable label that identifies the cloud provider for the private endpoints to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  errorMessage?: string | null,
+  id?: string | null,
+  privateEndpointConnectionName?: string | null,
+  regionName?: string | null,
+  status?: string | null,
+  vpcRegionName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupRestoreJobs
+
+`cloudBackups.listBackupRestoreJobs`
+
+Return All Restore Jobs for One Cluster: returns all cloud backup restore jobs for one cluster from the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupRestoreJobs({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the restore jobs you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cancelled?: boolean | null,
+  components?: {
+    downloadUrl?: string | null,
+    privateDownloadDeliveryUrls?: {
+      deliveryUrl?: string | null,
+      endpointId?: string | null
+    }[] | null,
+    replicaSetName?: string | null
+  }[] | null,
+  deliveryType?: string | null,
+  deliveryUrl?: string[] | null,
+  desiredTimestamp?: {
+    date?: string | null,
+    increment?: number | null
+  } | null,
+  expired?: boolean | null,
+  expiresAt?: string | null,
+  failed?: boolean | null,
+  finishedAt?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  oplogInc?: number | null,
+  oplogTs?: number | null,
+  pointInTimeUTCSeconds?: number | null,
+  privateDownloadDeliveryUrls?: {
+    deliveryUrl?: string | null,
+    endpointId?: string | null
+  }[] | null,
+  snapshotId?: string | null,
+  targetClusterName?: string | null,
+  targetGroupId?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupShardedClusters
+
+`cloudBackups.listBackupShardedClusters`
+
+Return All Sharded Cluster Cloud Backups: returns all snapshots of one sharded cluster from the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupShardedClusters({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  configServerType?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  expiresAt?: string | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  masterKeyUUID?: string | null,
+  members?: {
+    cloudProvider?: string | null,
+    id?: string | null,
+    replicaSetName?: string | null
+  }[] | null,
+  mongodVersion?: string | null,
+  policyItems?: string[] | null,
+  snapshotIds?: string[] | null,
+  snapshotType?: string | null,
+  status?: string | null,
+  storageSizeBytes?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupSnapshotDatabases
+
+`cloudBackups.listBackupSnapshotDatabases`
+
+Return Databases in One Snapshot: returns the list of databases that exist in the specified snapshot (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupSnapshotDatabases({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', snapshotId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackupSnapshots
+
+`cloudBackups.listBackupSnapshots`
+
+Return All Replica Set Cloud Backups: returns all snapshots of one cluster from the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listBackupSnapshots({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `pointInTimeUtcSeconds` | `number` | No | Desired point in time, expressed as the number of seconds that have elapsed since the UNIX epoch. If specified, returns the closest snapshot created before that point in time. Mutually exclusive with `oplogTs` and `oplogInc`. |
+| `oplogTs` | `number` | No | Oplog timestamp that represents the desired point in time. This is the first part of an Oplog timestamp. Must be used with `oplogInc`. Mutually exclusive with `pointInTimeUtcSeconds`. |
+| `oplogInc` | `number` | No | Oplog operation number that represents the desired point in time. This is the second part of an Oplog timestamp. Must be used with `oplogTs`. Mutually exclusive with `pointInTimeUtcSeconds`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  copyRegions?: string[] | null,
+  createdAt?: string | null,
+  description?: string | null,
+  expiresAt?: string | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  masterKeyUUID?: string | null,
+  mongodVersion?: string | null,
+  policyItems?: string[] | null,
+  replicaSetName?: string | null,
+  snapshotType?: string | null,
+  status?: string | null,
+  storageSizeBytes?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollectionRestoreJobs
+
+`cloudBackups.listCollectionRestoreJobs`
+
+Return All Collection Restore Jobs for One Cluster: returns all collection restore jobs for one cluster from the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listCollectionRestoreJobs({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the collection restore jobs you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  collectionSuffix?: string | null,
+  collections?: {
+    sourceNamespace?: string | null,
+    targetNamespace?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  databaseSuffix?: string | null,
+  databases?: {
+    sourceNamespace?: string | null,
+    targetNamespace?: string | null
+  }[] | null,
+  errorMessage?: string | null,
+  finishedAt?: string | null,
+  id?: string | null,
+  indexStatus?: {
+    failedCollectionCount?: number | null,
+    state?: string | null
+  } | null,
+  indexStrategy?: string | null,
+  oplogInc?: number | null,
+  oplogTs?: number | null,
+  pointInTimeUtcSeconds?: number | null,
+  restoredDocuments?: number | null,
+  snapshotId?: string | null,
+  state?: string | null,
+  targetClusterName?: string | null,
+  targetGroupId?: string | null,
+  totalDocuments?: number | null,
+  writeStrategy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExportBuckets
+
+`cloudBackups.listExportBuckets`
+
+Return All Snapshot Export Buckets: returns all Export Buckets associated with the specified Project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listExportBuckets({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  bucketName?: string | null,
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRestoreJobCollections
+
+`cloudBackups.listRestoreJobCollections`
+
+Return All Collection States for One Collection Restore Job: returns all collection-level restore states for one collection restore job from the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listRestoreJobCollections({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', jobId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the collection restore job you want to return. |
+| `jobId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the collection restore job. |
+| `state` | `NOT_STARTED \| IN_PROGRESS \| FINALIZING \| NOT_FOUND \| UNSUPPORTED \| SUCCESSFUL \| ROLLBACK \| NOT_RESTORED \| FAILED` | No | Collection-level state to filter by. |
+| `sourceNamespace` | `string` | No | Source namespace to filter by (e.g. `db.collection`). |
+| `targetNamespace` | `string` | No | Target namespace to filter by (e.g. `db.collection`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  effectiveTargetNamespace?: string | null,
+  indexStatus?: {
+    errorMessage?: string | null,
+    failedIndexes?: {
+    }[] | null,
+    state?: string | null
+  } | null,
+  restoredDocuments?: number | null,
+  sourceNamespace?: string | null,
+  state?: string | null,
+  targetNamespace?: string | null,
+  totalDocuments?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshotDatabaseCollections
+
+`cloudBackups.listSnapshotDatabaseCollections`
+
+Return Collections in One Database in One Snapshot: returns the list of collections in the specified database that exist in the snapshot (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.listSnapshotDatabaseCollections({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	snapshotId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'sample_mflix',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## takeSnapshots
+
+`cloudBackups.takeSnapshots`
+
+Take One On-Demand Snapshot: takes one on-demand snapshot for the specified cluster
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.takeSnapshots({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `description` | `string` | No | Human-readable phrase or sentence that explains the purpose of the snapshot. The resource returns this parameter when `"status" : "onDemand"`. |
+| `retentionInDays` | `number` | No | Number of days that MongoDB Cloud should retain the on-demand snapshot. Must be at least **1**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `description` | `string \| null` | No | Human-readable phrase or sentence that explains the purpose of the snapshot. The resource returns this parameter when `"status": "onDemand"`. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud deletes the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `frequencyType` | `string \| null` | No | Human-readable label that identifies how often this snapshot triggers. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `masterKeyUUID` | `string \| null` | No | Unique string that identifies the Amazon Web Services (AWS) Key Management Service (KMS) Customer Master Key (CMK) used to encrypt the snapshot. The resource returns this value when `"encryptionEnabled" : true`. |
+| `mongodVersion` | `string \| null` | No | Version of the MongoDB host that this snapshot backs up. |
+| `policyItems` | `string[] \| null` | No | List that contains unique identifiers for the policy items. |
+| `snapshotType` | `string \| null` | No | Human-readable label that identifies when this snapshot triggers. |
+| `status` | `string \| null` | No | Human-readable label that indicates the stage of the backup process for this snapshot. |
+| `storageSizeBytes` | `number \| null` | No | Number of bytes taken to store the backup at time of snapshot. |
+| `type` | `string \| null` | No | Human-readable label that categorizes the cluster as a replica set or sharded cluster. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBackupExportBucket
+
+`cloudBackups.updateBackupExportBucket`
+
+Update One Export Bucket Private Networking Settings: updates the private networking settings for one snapshot export bucket in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.updateBackupExportBucket({ groupId: '5f43e7f0a1b2c3d4e5f60718', exportBucketId: '5f43e7f0a1b2c3d4e5f60718', requirePrivateNetworking: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `exportBucketId` | `string` | Yes | Unique 24-hexadecimal character string that identifies the snapshot export bucket. |
+| `requirePrivateNetworking` | `boolean` | Yes | True to require private networking; false to disable it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Export Bucket. |
+| `bucketName` | `string \| null` | No | The name of the AWS S3 Bucket, Azure Storage Container, or Google Cloud Storage Bucket that Snapshots are exported to. |
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `iamRoleId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the Unified AWS Access role ID that MongoDB Cloud uses to access the AWS S3 bucket. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `region` | `string \| null` | No | AWS region for the export bucket. This is set by Atlas and is never user-supplied. |
+| `requirePrivateNetworking` | `boolean \| null` | No | Indicates whether to use private link. User supplied. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBackupSchedule
+
+`cloudBackups.updateBackupSchedule`
+
+Update Cloud Backup Schedule for One Cluster: updates the cloud backup schedule for one cluster within the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.updateBackupSchedule({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	policies: [{
+		policyItems: [{
+			frequencyInterval: 1,
+			frequencyType: 'daily',
+			retentionUnit: 'days',
+			retentionValue: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `autoCopySettingsEnabled` | `boolean` | No | Flag that indicates whether the copy settings are automatically managed by MongoDB Cloud and sync to the cluster topology. |
+| `autoExportEnabled` | `boolean` | No | Flag that indicates whether MongoDB Cloud automatically exports Cloud Backup Snapshots to the Export Bucket. |
+| `copyPolicyItemsEnabled` | `boolean` | No | Flag that indicates whether copy settings use `copyPolicyItems` instead of `frequencies`. When true, requests must supply `copyPolicyItems` and responses return `copyPolicyItems` only. When false or omitted, requests must supply `frequencies` and responses return `frequencies` only. |
+| `copySettings` | `object[]` | No | List that contains a document for each copy setting item in the desired backup policy. |
+| `deleteCopiedBackups` | `object[]` | No | List that contains a document for each deleted copy setting whose backup copies you want to delete. |
+| `deleteCopySnapshots` | `boolean` | No | Flag that indicates whether to delete Snapshot copies that MongoDB Cloud took previously when their associated `copyPolicyItems` are removed from a `copySetting`. This option requires `copyPolicyItemsEnabled` to be true. |
+| `deleteSnapshots` | `boolean` | No | Flag that indicates whether to delete Snapshots that MongoDB Cloud took previously when deleting the associated backup policy. |
+| `export` | `object` | No | Policy for automatically exporting Cloud Backup Snapshots. |
+| `extraRetentionSettings` | `object[]` | No | List that contains a document for each extra retention setting item in the desired backup policy. |
+| `policies` | `object[]` | Yes | Rules set for this backup schedule. |
+| `referenceHourOfDay` | `number` | No | Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot. |
+| `referenceMinuteOfHour` | `number` | No | Minute of the `referenceHourOfDay` that represents when MongoDB Cloud takes the Snapshot. |
+| `restoreWindowDays` | `number` | No | Number of previous days that you can restore back to with Continuous Cloud Backup accuracy. You must specify a positive, non-zero integer. This parameter applies to continuous Cloud Backups only. |
+| `updateCopySnapshots` | `boolean` | No | Flag that indicates whether to apply the retention changes for updated copy policy items to Snapshot copies that MongoDB Cloud took previously. |
+| `updateSnapshots` | `boolean` | No | Flag that indicates whether to apply the retention changes in the updated backup policy to Snapshots that MongoDB Cloud took previously. |
+| `useOrgAndGroupNamesInExportPrefix` | `boolean` | No | Flag that indicates whether to use organization and project names instead of organization and project UUIDs in the path to the metadata files that MongoDB Cloud uploads to your Export Bucket. |
+
+<AccordionGroup>
+<Accordion title="copySettings full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP,
+  copyPolicyItems?: {
+    frequencyType: daily | hourly | weekly | monthly | yearly | ondemand
+  }[],
+  frequencies?: (HOURLY | DAILY | WEEKLY | MONTHLY | YEARLY | ON_DEMAND)[],
+  lastNumberOfSnapshots?: number,
+  regionName?: string,
+  shouldCopyOplogs?: boolean,
+  zoneId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deleteCopiedBackups full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP,
+  regionName?: string,
+  zoneId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="export full type">
+
+```text
+{
+  exportBucketId?: string,
+  frequencyType?: monthly | yearly
+}
+```
+</Accordion>
+
+<Accordion title="extraRetentionSettings full type">
+
+```text
+{
+  frequencyType?: HOURLY | DAILY | WEEKLY | MONTHLY | YEARLY | ON_DEMAND,
+  retentionDays?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  policyItems: {
+    frequencyInterval: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 40,
+    frequencyType: daily | hourly | weekly | monthly | yearly | ondemand,
+    retentionUnit: days | weeks | months | years,
+    retentionValue: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoCopySettingsEnabled` | `boolean \| null` | No | Flag that indicates whether the copy settings are automatically managed by MongoDB Cloud and sync to the cluster topology. |
+| `autoExportEnabled` | `boolean \| null` | No | Flag that indicates whether MongoDB Cloud automatically exports Cloud Backup Snapshots to the Export Bucket. |
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster with the Snapshot you want to return. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster with the Snapshot you want to return. |
+| `copyPolicyItemsEnabled` | `boolean \| null` | No | Flag that indicates whether copy settings use `copyPolicyItems` instead of `frequencies`. When true, requests must supply `copyPolicyItems` and responses return `copyPolicyItems` only. When false or omitted, requests must supply `frequencies` and responses return `frequencies` only. |
+| `copySettings` | `object[] \| null` | No | List that contains a document for each copy setting item in the desired backup policy. |
+| `deleteCopiedBackups` | `object[] \| null` | No | List that contains a document for each deleted copy setting whose backup copies you want to delete. |
+| `deleteCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshot copies that MongoDB Cloud took previously when their associated `copyPolicyItems` are removed from a `copySetting`. This option requires `copyPolicyItemsEnabled` to be true. |
+| `deleteSnapshots` | `boolean \| null` | No | Flag that indicates whether to delete Snapshots that MongoDB Cloud took previously when deleting the associated backup policy. |
+| `export` | `object \| null` | No | Policy for automatically exporting Cloud Backup Snapshots. |
+| `extraRetentionSettings` | `object[] \| null` | No | List that contains a document for each extra retention setting item in the desired backup policy. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `nextSnapshot` | `string \| null` | No | Date and time when MongoDB Cloud takes the next Snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `policies` | `object[] \| null` | No | Rules set for this backup schedule. |
+| `referenceHourOfDay` | `number \| null` | No | Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot. |
+| `referenceMinuteOfHour` | `number \| null` | No | Minute of the `referenceHourOfDay` that represents when MongoDB Cloud takes the Snapshot. |
+| `restoreWindowDays` | `number \| null` | No | Number of previous days that you can restore back to with Continuous Cloud Backup accuracy. You must specify a positive, non-zero integer. This parameter applies to continuous Cloud Backups only. |
+| `updateCopySnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes for updated copy policy items to Snapshot copies that MongoDB Cloud took previously. |
+| `updateSnapshots` | `boolean \| null` | No | Flag that indicates whether to apply the retention changes in the updated backup policy to Snapshots that MongoDB Cloud took previously. |
+| `useOrgAndGroupNamesInExportPrefix` | `boolean \| null` | No | Flag that indicates whether to use organization and project names instead of organization and project UUIDs in the path to the metadata files that MongoDB Cloud uploads to your Export Bucket. |
+
+<AccordionGroup>
+<Accordion title="copySettings full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  copyPolicyItems?: {
+    frequencyType?: string | null,
+    id?: string | null
+  }[] | null,
+  frequencies?: string[] | null,
+  lastNumberOfSnapshots?: number | null,
+  regionName?: string | null,
+  shouldCopyOplogs?: boolean | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deleteCopiedBackups full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  regionName?: string | null,
+  zoneId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="export full type">
+
+```text
+{
+  exportBucketId?: string | null,
+  frequencyType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extraRetentionSettings full type">
+
+```text
+{
+  frequencyType?: string | null,
+  retentionDays?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string | null,
+  policyItems?: {
+    frequencyInterval?: number | null,
+    frequencyType?: string | null,
+    id?: string | null,
+    retentionUnit?: string | null,
+    retentionValue?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBackupSnapshot
+
+`cloudBackups.updateBackupSnapshot`
+
+Update Expiration Date for One Cloud Backup: changes the expiration date for one cloud backup snapshot for one cluster in the specified project, the requesting Service Account or API Key must have the Project Backup Manager role
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.updateBackupSnapshot({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	snapshotId: '5f43e7f0a1b2c3d4e5f60718',
+	retentionUnit: 'DAYS',
+	retentionValue: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `snapshotId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the desired snapshot. |
+| `retentionUnit` | `DAYS \| WEEKS \| MONTHS \| YEARS` | Yes | Quantity of time in which MongoDB Cloud measures snapshot retention. |
+| `retentionValue` | `number` | Yes | Number that indicates the amount of days, weeks, months, or years that MongoDB Cloud retains the snapshot. For less frequent policy items, MongoDB Cloud requires that you specify a value greater than or equal to the value specified for more frequent policy items. If the hourly policy item specifies a retention of two days, specify two days or greater for the retention of the weekly policy item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudProvider` | `string \| null` | No | Human-readable label that identifies the cloud provider. |
+| `copyRegions` | `string[] \| null` | No | List that identifies the regions to which MongoDB Cloud copies the snapshot. |
+| `createdAt` | `string \| null` | No | Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `description` | `string \| null` | No | Human-readable phrase or sentence that explains the purpose of the snapshot. The resource returns this parameter when `"status": "onDemand"`. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud deletes the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `frequencyType` | `string \| null` | No | Human-readable label that identifies how often this snapshot triggers. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the snapshot. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `masterKeyUUID` | `string \| null` | No | Unique string that identifies the Amazon Web Services (AWS) Key Management Service (KMS) Customer Master Key (CMK) used to encrypt the snapshot. The resource returns this value when `"encryptionEnabled" : true`. |
+| `mongodVersion` | `string \| null` | No | Version of the MongoDB host that this snapshot backs up. |
+| `policyItems` | `string[] \| null` | No | List that contains unique identifiers for the policy items. |
+| `replicaSetName` | `string \| null` | No | Human-readable label that identifies the replica set from which MongoDB Cloud took this snapshot. The resource returns this parameter when `"type": "replicaSet"`. |
+| `snapshotType` | `string \| null` | No | Human-readable label that identifies when this snapshot triggers. |
+| `status` | `string \| null` | No | Human-readable label that indicates the stage of the backup process for this snapshot. |
+| `storageSizeBytes` | `number \| null` | No | Number of bytes taken to store the backup at time of snapshot. |
+| `type` | `string \| null` | No | Human-readable label that categorizes the cluster as a replica set or sharded cluster. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompliancePolicy
+
+`cloudBackups.updateCompliancePolicy`
+
+Update Backup Compliance Policy Settings: updates the Backup Compliance Policy settings for the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.cloudBackups.updateCompliancePolicy({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	authorizedEmail: 'ada@example.com',
+	authorizedUserFirstName: 'example',
+	authorizedUserLastName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `overwriteBackupPolicies` | `boolean` | No | Flag that indicates whether to overwrite non complying backup policies with the new data protection settings or not. |
+| `authorizedEmail` | `string` | Yes | Email address of the user who authorized to update the Backup Compliance Policy settings. |
+| `authorizedUserFirstName` | `string` | Yes | First name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `authorizedUserLastName` | `string` | Yes | Last name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `copyProtectionEnabled` | `boolean` | No | Flag that indicates whether to prevent cluster users from deleting backups copied to other regions, even if those additional snapshot regions are removed. If unspecified, this value defaults to false. |
+| `encryptionAtRestEnabled` | `boolean` | No | Flag that indicates whether Encryption at Rest using Customer Key Management is required for all clusters with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `onDemandPolicyItem` | `object` | No | Specifications for on-demand policy. |
+| `pitEnabled` | `boolean` | No | Flag that indicates whether the cluster uses Continuous Cloud Backups with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `projectId` | `string` | No | Unique 24-hexadecimal digit string that identifies the project for the Backup Compliance Policy. |
+| `restoreWindowDays` | `number` | No | Number of previous days that you can restore back to with Continuous Cloud Backup with a Backup Compliance Policy. You must specify a positive, non-zero integer, and the maximum retention window can't exceed the hourly retention time. This parameter applies only to Continuous Cloud Backups with a Backup Compliance Policy. |
+| `scheduledPolicyItems` | `object[]` | No | List that contains the specifications for one scheduled policy. |
+
+<AccordionGroup>
+<Accordion title="onDemandPolicyItem full type">
+
+```text
+{
+  frequencyInterval: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 40,
+  frequencyType: ondemand,
+  retentionUnit: days | weeks | months | years,
+  retentionValue: number
+}
+```
+</Accordion>
+
+<Accordion title="scheduledPolicyItems full type">
+
+```text
+{
+  frequencyInterval: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 40,
+  frequencyType: daily | hourly | weekly | monthly | yearly,
+  retentionUnit: days | weeks | months | years,
+  retentionValue: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorizedEmail` | `string \| null` | No | Email address of the user who authorized to update the Backup Compliance Policy settings. |
+| `authorizedUserFirstName` | `string \| null` | No | First name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `authorizedUserLastName` | `string \| null` | No | Last name of the user who authorized to updated the Backup Compliance Policy settings. |
+| `copyProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether to prevent cluster users from deleting backups copied to other regions, even if those additional snapshot regions are removed. If unspecified, this value defaults to false. |
+| `deletable` | `boolean \| null` | No | Flag that indicates whether the Backup Compliance Policy is allowed to be disabled. It is default to false and a support ticket needs to be filed to request setting to true. |
+| `encryptionAtRestEnabled` | `boolean \| null` | No | Flag that indicates whether Encryption at Rest using Customer Key Management is required for all clusters with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `onDemandPolicyItem` | `object \| null` | No | Specifications for on-demand policy. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses Continuous Cloud Backups with a Backup Compliance Policy. If unspecified, this value defaults to false. |
+| `projectId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project for the Backup Compliance Policy. |
+| `restoreWindowDays` | `number \| null` | No | Number of previous days that you can restore back to with Continuous Cloud Backup with a Backup Compliance Policy. You must specify a positive, non-zero integer, and the maximum retention window can't exceed the hourly retention time. This parameter applies only to Continuous Cloud Backups with a Backup Compliance Policy. |
+| `scheduledPolicyItems` | `object[] \| null` | No | List that contains the specifications for one scheduled policy. |
+| `state` | `string \| null` | No | Label that indicates the state of the Backup Compliance Policy settings. MongoDB Cloud ignores this setting when you enable or update the Backup Compliance Policy settings. |
+| `updatedDate` | `string \| null` | No | ISO 8601 timestamp format in UTC that indicates when the user updated the Data Protection Policy settings. MongoDB Cloud ignores this setting when you enable or update the Backup Compliance Policy settings. |
+| `updatedUser` | `string \| null` | No | Email address that identifies the user who updated the Backup Compliance Policy settings. MongoDB Cloud ignores this email setting when you enable or update the Backup Compliance Policy settings. |
+
+<AccordionGroup>
+<Accordion title="onDemandPolicyItem full type">
+
+```text
+{
+  frequencyInterval?: number | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  retentionUnit?: string | null,
+  retentionValue?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduledPolicyItems full type">
+
+```text
+{
+  frequencyInterval?: number | null,
+  frequencyType?: string | null,
+  id?: string | null,
+  retentionUnit?: string | null,
+  retentionValue?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,275 @@
+---
+title: "Alpaca API: Whitelisted Addresses"
+sidebarTitle: "Whitelisted Addresses"
+description: "Alpaca API reference for Whitelisted Addresses: 4 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`whitelistedAddresses.create`
+
+Submits a new whitelisted withdrawal address for your account. The chain is derived from the supplied asset symbol and address, and the same address cannot be whitelisted twice on the same chain. Where travel rule reporting applies to your account, supply travel rule information for the destination wallet. Use the `Search VASPs` endpoint to find the VASP DID for the destination exchange. For a self-hosted wallet, set `beneficiary_is_self_hosted` to true. If the exchange is not in the directory, provide its information in `beneficiary_manual_entry`. Note that whitelisted addresses must wait at least 24 hours before they can be used as a withdrawal destination. Adds a crypto wallet address withdrawals may go to; once approved, funds can leave the account to it, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.whitelistedAddresses.create({
+	address: '5dXY1aH2tQpV3wXmJg6Z7c8B4nKvF9bA1pQrSt2uVwYxXz',
+	asset: 'USDT',
+	chain: 'ETH',
+	travel_rule_info: {
+		beneficiary_country_of_residence: 'US',
+		beneficiary_entity_name: 'Alpaca Crypto LLC',
+		beneficiary_family_name: 'Doe',
+		beneficiary_geographic_address_building_number: '1',
+		beneficiary_geographic_address_country: 'US',
+		beneficiary_geographic_address_post_code: '10001',
+		beneficiary_geographic_address_street_name: 'Main Street',
+		beneficiary_geographic_address_town_name: 'New York',
+		beneficiary_given_name: 'John',
+		beneficiary_is_self_hosted: true,
+		beneficiary_manual_entry: { vasp_name: 'Alpaca', vasp_website: 'https://alpaca.markets' },
+		beneficiary_vasp_id: 'did:ethr:0xf1c002f9e7ca88018d6dcf1e86403fb2f5f055f4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | The address to be whitelisted |
+| `asset` | `string` | No | Symbol of underlying asset for the whitelisted address |
+| `chain` | `SOL \| ETH \| BTC \| XRP \| ARB` | No | Chain identifier for multi-chain crypto assets. |
+| `travel_rule_info` | `object` | No | Travel rule information pertaining to the wallet being whitelisted. Identify the destination by providing beneficiary_vasp_id, setting beneficiary_is_self_hosted to true, or providing beneficiary_manual_entry. Either beneficiary_entity_name (for legal entities) or beneficiary_given_name and beneficiary_family_name (for natural persons) must be provided. |
+
+<AccordionGroup>
+<Accordion title="travel_rule_info full type">
+
+```text
+{
+  beneficiary_country_of_residence?: string,
+  beneficiary_entity_name?: string,
+  beneficiary_family_name?: string,
+  beneficiary_geographic_address_building_number?: string,
+  beneficiary_geographic_address_country?: string,
+  beneficiary_geographic_address_post_code?: string,
+  beneficiary_geographic_address_street_name?: string,
+  beneficiary_geographic_address_town_name?: string,
+  beneficiary_given_name?: string,
+  beneficiary_is_self_hosted?: boolean,
+  beneficiary_manual_entry?: {
+    vasp_name: string,
+    vasp_website: string
+  },
+  beneficiary_vasp_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The whitelisted address |
+| `asset` | `string \| null` | No | Symbol of underlying asset for the whitelisted address |
+| `chain` | `string \| null` | No | Underlying network this address represents |
+| `created_at` | `string \| null` | No | Timestamp (RFC3339) of account creation. |
+| `id` | `string \| null` | No | Unique ID for whitelisted address |
+| `status` | `string \| null` | No | Status of whitelisted address which is either APPROVED or PENDING. Whitelisted addresses will be subjected to a 24 waiting period. After the waiting period is over the status will become APPROVED. |
+| `travel_rule_info` | `object \| null` | No | Travel rule information associated with the whitelisted address. |
+
+<AccordionGroup>
+<Accordion title="travel_rule_info full type">
+
+```text
+{
+  beneficiary_country_of_residence?: string | null,
+  beneficiary_entity_name?: string | null,
+  beneficiary_family_name?: string | null,
+  beneficiary_geographic_address_building_number?: string | null,
+  beneficiary_geographic_address_country?: string | null,
+  beneficiary_geographic_address_post_code?: string | null,
+  beneficiary_geographic_address_street_name?: string | null,
+  beneficiary_geographic_address_town_name?: string | null,
+  beneficiary_given_name?: string | null,
+  beneficiary_is_self_hosted?: boolean | null,
+  beneficiary_manual_entry?: {
+    vasp_name?: string | null,
+    vasp_website?: string | null
+  } | null,
+  beneficiary_vasp_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`whitelistedAddresses.delete`
+
+Deletes a whitelisted withdrawal address by ID. Subsequent withdrawals targeting the deleted address will be rejected. Removes a crypto withdrawal address from the allowlist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.whitelistedAddresses.delete({ whitelisted_address_id: 'c5bd4b4e-8f0a-4c1a-9d3e-1f2a3b4c5d6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whitelisted_address_id` | `string` | Yes | The whitelisted address to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Alpaca accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`whitelistedAddresses.list`
+
+Returns the list of whitelisted withdrawal addresses for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.whitelistedAddresses.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The whitelisted address |
+| `asset` | `string \| null` | No | Symbol of underlying asset for the whitelisted address |
+| `chain` | `string \| null` | No | Underlying network this address represents |
+| `created_at` | `string \| null` | No | Timestamp (RFC3339) of account creation. |
+| `id` | `string \| null` | No | Unique ID for whitelisted address |
+| `status` | `string \| null` | No | Status of whitelisted address which is either APPROVED or PENDING. Whitelisted addresses will be subjected to a 24 waiting period. After the waiting period is over the status will become APPROVED. |
+| `travel_rule_info` | `object \| null` | No | Travel rule information associated with the whitelisted address. |
+
+<AccordionGroup>
+<Accordion title="travel_rule_info full type">
+
+```text
+{
+  beneficiary_country_of_residence?: string | null,
+  beneficiary_entity_name?: string | null,
+  beneficiary_family_name?: string | null,
+  beneficiary_geographic_address_building_number?: string | null,
+  beneficiary_geographic_address_country?: string | null,
+  beneficiary_geographic_address_post_code?: string | null,
+  beneficiary_geographic_address_street_name?: string | null,
+  beneficiary_geographic_address_town_name?: string | null,
+  beneficiary_given_name?: string | null,
+  beneficiary_is_self_hosted?: boolean | null,
+  beneficiary_manual_entry?: {
+    vasp_name?: string | null,
+    vasp_website?: string | null
+  } | null,
+  beneficiary_vasp_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTravelRule
+
+`whitelistedAddresses.updateTravelRule`
+
+You are required to supply travel rule information for the crypto wallets you're withdrawing to. It is preferred that you use the `Search VASPs` endpoint to find the VASP DID for the exchange you are withdrawing to, otherwise, if it's a self-hosted wallet, please set `beneficiary_is_self_hosted` to true. If the exchange cannot be found in our directory, please supply the information manually using the `beneficiary_manual_entry` object. Sets the travel rule information (beneficiary, VASP) Alpaca needs before withdrawing to the address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.whitelistedAddresses.updateTravelRule({
+	whitelisted_address_id: 'c5bd4b4e-8f0a-4c1a-9d3e-1f2a3b4c5d6e',
+	travel_rule_info: {
+		beneficiary_country_of_residence: 'US',
+		beneficiary_entity_name: 'Alpaca Crypto LLC',
+		beneficiary_family_name: 'Doe',
+		beneficiary_geographic_address_building_number: '1',
+		beneficiary_geographic_address_country: 'US',
+		beneficiary_geographic_address_post_code: '10001',
+		beneficiary_geographic_address_street_name: 'Main Street',
+		beneficiary_geographic_address_town_name: 'New York',
+		beneficiary_given_name: 'John',
+		beneficiary_is_self_hosted: true,
+		beneficiary_manual_entry: { vasp_name: 'Alpaca', vasp_website: 'https://alpaca.markets' },
+		beneficiary_vasp_id: 'did:ethr:0xf1c002f9e7ca88018d6dcf1e86403fb2f5f055f4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whitelisted_address_id` | `string` | Yes | The whitelisted address update travel rule information for |
+| `travel_rule_info` | `object` | Yes | Travel rule information pertaining to the wallet being whitelisted. Identify the destination by providing beneficiary_vasp_id, setting beneficiary_is_self_hosted to true, or providing beneficiary_manual_entry. Either beneficiary_entity_name (for legal entities) or beneficiary_given_name and beneficiary_family_name (for natural persons) must be provided. |
+
+<AccordionGroup>
+<Accordion title="travel_rule_info full type">
+
+```text
+{
+  beneficiary_country_of_residence?: string,
+  beneficiary_entity_name?: string,
+  beneficiary_family_name?: string,
+  beneficiary_geographic_address_building_number?: string,
+  beneficiary_geographic_address_country?: string,
+  beneficiary_geographic_address_post_code?: string,
+  beneficiary_geographic_address_street_name?: string,
+  beneficiary_geographic_address_town_name?: string,
+  beneficiary_given_name?: string,
+  beneficiary_is_self_hosted?: boolean,
+  beneficiary_manual_entry?: {
+    vasp_name: string,
+    vasp_website: string
+  },
+  beneficiary_vasp_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Alpaca accepted the call; it answered with no body. |
+
+
+
+---
+

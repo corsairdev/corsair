@@ -1,0 +1,367 @@
+---
+title: "Voiceflow API: Widget"
+sidebarTitle: "Widget"
+description: "Voiceflow API reference for Widget: 3 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`widget.get`
+
+Returns the widget configuration stored on the environment's draft version: which surface the embed runs and the settings of each surface. Visitors see the published version, so this can differ from the live site until the environment is published.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.widget.get({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget` | `object \| null` | No | The widget configuration stored on the environment's draft version. |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  type?: string | null,
+  chat?: {
+    renderMode?: string | null,
+    headerImage?: {
+      enabled?: boolean | null,
+      url?: string | null | null
+    } | null,
+    agentImage?: {
+      enabled?: boolean | null,
+      url?: string | null | null
+    } | null,
+    banner?: {
+      title?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      imageURL?: string | null | null
+    } | null,
+    placeholderText?: string | null,
+    disclaimer?: {
+      enabled?: boolean | null,
+      title?: string | null,
+      description?: string | null,
+      primaryButtonText?: string | null,
+      secondaryButtonText?: string | null,
+      secondaryButtonURL?: string | null
+    } | null,
+    aiDisclaimer?: {
+      text?: string | null,
+      enabled?: boolean | null
+    } | null,
+    handoffToAgentImageURL?: string | null | null,
+    streamingDisabled?: boolean | null,
+    responseLoader?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      text?: string | null
+    } | null,
+    voiceInput?: boolean | null,
+    voiceOutput?: boolean | null,
+    voiceOutputMuted?: boolean | null,
+    voiceMode?: boolean | null,
+    notificationSound?: boolean | null,
+    fileUpload?: {
+      enabled?: boolean | null,
+      maxFilesPerConversation?: number | null | null,
+      model?: string | null
+    } | null,
+    csat?: {
+      enabled?: boolean | null,
+      promptText?: string | null,
+      includeFreetextFeedback?: boolean | null
+    } | null
+  } | null,
+  voice?: {
+    renderMode?: string | null,
+    content?: {
+      imageURL?: string | null | null,
+      talkingText?: string | null,
+      endButtonText?: string | null,
+      listeningText?: string | null,
+      startButtonText?: string | null,
+      callToActionText?: string | null
+    } | null
+  } | null,
+  common?: {
+    sideSpacing?: string | null,
+    bottomSpacing?: string | null,
+    width?: string | null,
+    position?: string | null,
+    fontFamily?: string | null,
+    primaryColor?: {
+      color?: string | null,
+      palette?: {
+        50?: string | null,
+        100?: string | null,
+        200?: string | null,
+        300?: string | null,
+        400?: string | null,
+        500?: string | null,
+        600?: string | null,
+        700?: string | null,
+        800?: string | null,
+        900?: string | null
+      } | null
+    } | null,
+    poweredBy?: boolean | null,
+    launcher?: {
+      type?: string | null,
+      text?: string | null,
+      imageURL?: string | null | null
+    } | null,
+    footerLink?: {
+      enabled?: boolean | null,
+      text?: string | null,
+      url?: string | null
+    } | null,
+    persistence?: string | null,
+    featureFlags?: {
+    } | null
+  } | null,
+  security?: {
+    approvedDomains?: {
+      enabled?: boolean | null,
+      domains?: string | null
+    } | null,
+    disableTranscript?: boolean | null,
+    isTranscriptDownloadEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnippet
+
+`widget.getSnippet`
+
+Returns the script tag that embeds the chat widget on a website, filled in for this project and environment, to place before each page's closing body tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.widget.getSnippet({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | No | Pins the embed to one version of the environment: `draft`, the version used when testing, or `published`, the version serving live traffic. Omit it to pin the snippet to `published`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippet` | `string \| null` | No | The complete `<script>` tag to paste into the website, just before the closing `</body>` of every page the widget should appear on. Already filled in with the right verification key, runtime endpoints and render block — it is meant to be copied verbatim, not edited. |
+
+
+
+---
+
+## update
+
+`widget.update`
+
+Changes the widget configuration on the environment's draft version, such as its surface, colors, launcher, disclaimers, or approved domains. The change reaches visitors once the environment is published.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.widget.update({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'chat',
+	chat: { placeholderText: 'Ask about your order' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `chat \| voice` | No | Switches the embed between the text `chat` surface and the click-to-call `voice` surface. The surface you switch away from is kept as it was, so switching back later restores it. |
+| `chat` | `object` | No | Chat-surface fields to change, merged one level deep into the stored `chat` block: what you send replaces its stored counterpart and everything else is kept. A nested object (`banner`, `headerImage`, `disclaimer`, `csat`, …) replaces the stored one outright, so send it complete. `placeholderText` and `aiDisclaimer` need the Webchat Premium entitlement and `disclaimer` the widget-security one: without it the whole request is refused with 403 and nothing is written, including the other fields sent alongside it. |
+| `voice` | `object` | No | Voice-surface fields to change, merged one level deep into the stored `voice` block. `content` is a nested object: it replaces the stored one outright, so send every line of call-screen copy, not just the one you are changing. |
+| `common` | `object` | No | Shared-chrome fields to change, merged one level deep into the stored `common` block. A nested object (`launcher`, `footerLink`) replaces the stored one outright, so send it complete. `primaryColor` is the exception and merges too: send `color` on its own to recolor the widget and the shade palette is regenerated from it, send `palette` on its own to hand-tune the shades against the stored color, or send both together. `poweredBy`, `fontFamily`, `footerLink` and `primaryColor.palette` need the Webchat Premium entitlement — `primaryColor.color` on its own does not — and without it the whole request is refused with 403 and nothing is written, including the other fields sent alongside it. |
+| `security` | `object` | No | Replaces the stored security block in full — unlike the other blocks it has no partial form. Requires a plan entitlement: without one the whole request is refused with 403 and nothing is written, including the other fields sent alongside it. |
+
+<AccordionGroup>
+<Accordion title="chat full type">
+
+```text
+{
+  renderMode?: embed | widget | popover,
+  headerImage?: {
+    enabled: boolean,
+    url?: string | null
+  },
+  agentImage?: {
+    enabled: boolean,
+    url?: string | null
+  },
+  banner?: {
+    title: string,
+    description: string,
+    enabled: boolean,
+    imageURL?: string | null
+  },
+  placeholderText?: string,
+  disclaimer?: {
+    enabled: boolean,
+    title: string,
+    description: string,
+    primaryButtonText: string,
+    secondaryButtonText: string,
+    secondaryButtonURL: string
+  },
+  aiDisclaimer?: {
+    text: string,
+    enabled: boolean
+  },
+  handoffToAgentImageURL?: string | null,
+  streamingDisabled?: boolean,
+  responseLoader?: {
+    type: dots
+  } | {
+    type: spinner-with-text,
+    text: string
+  },
+  voiceInput?: boolean,
+  voiceOutput?: boolean,
+  voiceOutputMuted?: boolean,
+  voiceMode?: boolean,
+  notificationSound?: boolean,
+  fileUpload?: {
+    enabled: boolean,
+    maxFilesPerConversation?: number | null,
+    model?: string
+  },
+  csat?: {
+    enabled: boolean,
+    promptText?: string,
+    includeFreetextFeedback: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  renderMode?: full | compact | expand,
+  content?: {
+    imageURL?: string | null,
+    talkingText: string,
+    endButtonText: string,
+    listeningText: string,
+    startButtonText: string,
+    callToActionText: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="common full type">
+
+```text
+{
+  sideSpacing?: string,
+  bottomSpacing?: string,
+  width?: string,
+  position?: right | left,
+  fontFamily?: string,
+  primaryColor?: {
+    color?: string,
+    palette?: {
+      50: string,
+      100: string,
+      200: string,
+      300: string,
+      400: string,
+      500: string,
+      600: string,
+      700: string,
+      800: string,
+      900: string
+    }
+  },
+  poweredBy?: boolean,
+  launcher?: {
+    type: icon | label | both,
+    text?: string,
+    imageURL?: string | null
+  },
+  footerLink?: {
+    enabled: boolean,
+    text?: string,
+    url?: string
+  },
+  persistence?: memory | localStorage | sessionStorage,
+  featureFlags?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="security full type">
+
+```text
+{
+  approvedDomains: {
+    enabled: boolean,
+    domains: string
+  },
+  disableTranscript: boolean,
+  isTranscriptDownloadEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

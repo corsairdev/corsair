@@ -1,0 +1,209 @@
+---
+title: "SimpleLocalize API: Translations"
+sidebarTitle: "Translations"
+description: "SimpleLocalize API reference for Translations: 3 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`translations.list`
+
+Lists translations (key, namespace, language, text, review status, last change), filtered by key, namespace, language, text status, review status or customer, or searched by text or text-and-key (3 characters at least; a search returns at most 10). version REVIEWED returns each translation's last reviewed text. Customer filters need the Business plan. Paged with page (from 0) and size. Page size defaults to 100, at most 2,500.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translations.list({ language: 'de', reviewStatus: 'NOT_REVIEWED', size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | No | Filter by translation key |
+| `namespace` | `string` | No | Filter by namespace |
+| `language` | `string` | No | Filter by language key |
+| `text` | `string` | No | Search by translation text (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10. |
+| `query` | `string` | No | Search by translation text or translation key (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10. |
+| `textStatus` | `EMPTY \| NOT_EMPTY \| ""` | No | Filter by translation text status |
+| `customerId` | `string` | No | Filter by customer id (Business plan only) |
+| `baseOnly` | `boolean` | No | Use `true` to get translations without customer translations, default value is `false` (Business plan only) |
+| `reviewStatus` | `REVIEWED \| NOT_REVIEWED \| ""` | No | Filter by review status |
+| `page` | `number` | No | Page number |
+| `size` | `number` | No | Page size |
+| `sortBy` | `"" \| lastModifiedAt` | No | Sort by field |
+| `sortOrder` | `asc \| desc` | No | Sort order |
+| `version` | `REVIEWED` | No | Use `REVIEWED` to get last reviewed version of translations if exists, otherwise it returns empty text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  namespace?: string | null,
+  language?: string | null,
+  customerId?: string | null,
+  text?: string | null,
+  reviewStatus?: string | null,
+  review?: {
+    by?: string | null,
+    at?: string | null
+  } | null,
+  lastModifiedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```text
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`translations.update`
+
+Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). text is required: to change only the review status, send the current text. Without reviewStatus the translation becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translations.update({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	language: 'de',
+	text: 'Jetzt bezahlen',
+	reviewStatus: 'REVIEWED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `reviewStatus` | `REVIEWED \| NOT_REVIEWED \| ""` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateMany
+
+`translations.updateMany`
+
+Updates up to 100 translations in one call, each as in translations.update (text is required; an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translations.updateMany({
+	translations: [{
+		key: 'checkout.pay_button',
+		namespace: 'checkout',
+		language: 'de',
+		text: 'Jetzt bezahlen',
+		reviewStatus: 'REVIEWED',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  key: string,
+  language: string,
+  text: string,
+  customerId?: string,
+  namespace?: string,
+  reviewStatus?: REVIEWED | NOT_REVIEWED | ""
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

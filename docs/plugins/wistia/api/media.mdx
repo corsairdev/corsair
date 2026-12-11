@@ -1,0 +1,898 @@
+---
+title: "Wistia API: Media"
+sidebarTitle: "Media"
+description: "Wistia API reference for Media: 13 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveMany
+
+`media.archiveMany`
+
+This method accepts a list of up to 100 medias to archive per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.media.archiveMany({
+	hashed_ids: ['northwind-hashedids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids` | `string[]` | Yes | An array of the media hashed IDs to be archived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`media.copy`
+
+This endpoint copies a media and its assets to a destination folder (defaults to source media).
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.copy({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media. |
+| `folder_id` | `number` | No | The ID of the folder where you want the new copy placed. Defaults to the source media’s current folder if omitted or invalid. |
+| `owner` | `string` | No | An email address specifying the owner of the new media. Defaults to the source media’s current owner if omitted or invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the media within the system. |
+| `name` | `string \| null` | No | The display name of the media. |
+| `type` | `string \| null` | No | A string representing what type of media this is. |
+| `archived` | `boolean \| null` | No | Whether or not the media is archived, either true or false. |
+| `created` | `string \| null` | No | The date when the media was originally uploaded. |
+| `updated` | `string \| null` | No | The date when the media was last changed. |
+| `duration` | `number \| null \| null` | No | Specifies the length (in seconds) for audio and video files. Specifies number of pages in the document. Omitted for other types of media. |
+| `embedCode` | `string \| null` | No | DEPRECATED: If you want to programmatically embed videos, follow the construct an embed code guide. |
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this media. |
+| `description` | `string \| null` | No | A description for the media which usually appears near the top of the sidebar on the media's page. |
+| `progress` | `number \| null` | No | A floating point value between 0 and 1 that indicates the progress of the processing for this file. |
+| `status` | `string \| null` | No | Post upload processing status. - `queued`: the file is waiting in the queue to be processed. - `processing`: the file is actively being processed. - `ready`: the file has been fully processed and is ready for embedding and viewing. - `failed`: the file was unable to be processed (usually a format or size error). |
+| `section` | `string \| null \| null` | No | The title of the section in which the media appears. This attribute is omitted if the media is not in a section (default). |
+| `thumbnail` | `object \| null` | No | — |
+| `protected` | `boolean \| null \| null` | No | Whether the media is protected by Private Video, which keeps its video files off the public delivery path. Null if the media is not protected. |
+| `folder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  hashed_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copyMany
+
+`media.copyMany`
+
+This method accepts a list of medias to copy to a destination folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.copyMany({
+	hashed_ids: ['northwind-hashedids'],
+	folder_id: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids` | `string[]` | Yes | An array of the media hashed IDs to be copied. |
+| `folder_id` | `string` | Yes | The hashed ID of the destination folder where the copies will be placed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  hashedId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete Media in Wistia.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.media.delete({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the media within the system. |
+| `name` | `string \| null` | No | The display name of the media. |
+| `type` | `string \| null` | No | A string representing what type of media this is. |
+| `archived` | `boolean \| null` | No | Whether or not the media is archived, either true or false. |
+| `created` | `string \| null` | No | The date when the media was originally uploaded. |
+| `updated` | `string \| null` | No | The date when the media was last changed. |
+| `duration` | `number \| null \| null` | No | Specifies the length (in seconds) for audio and video files. Specifies number of pages in the document. Omitted for other types of media. |
+| `embedCode` | `string \| null` | No | DEPRECATED: If you want to programmatically embed videos, follow the construct an embed code guide. |
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this media. |
+| `description` | `string \| null` | No | A description for the media which usually appears near the top of the sidebar on the media's page. |
+| `progress` | `number \| null` | No | A floating point value between 0 and 1 that indicates the progress of the processing for this file. |
+| `status` | `string \| null` | No | Post upload processing status. - `queued`: the file is waiting in the queue to be processed. - `processing`: the file is actively being processed. - `ready`: the file has been fully processed and is ready for embedding and viewing. - `failed`: the file was unable to be processed (usually a format or size error). |
+| `section` | `string \| null \| null` | No | The title of the section in which the media appears. This attribute is omitted if the media is not in a section (default). |
+| `thumbnail` | `object \| null` | No | — |
+| `protected` | `boolean \| null \| null` | No | Whether the media is protected by Private Video, which keeps its video files off the public delivery path. Null if the media is not protected. |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`media.get`
+
+Fetches a single media by its hashed id.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.media.get({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media. |
+| `description_format` | `markdown` | No | Format for media descriptions |
+| `include` | `speakers` | No | Set to `speakers` to include active transcript speaker assignments used for diarization. Webinar hosts and panelists are not included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the media within the system. |
+| `name` | `string \| null` | No | The display name of the media. |
+| `type` | `string \| null` | No | A string representing what type of media this is. |
+| `archived` | `boolean \| null` | No | Whether or not the media is archived, either true or false. |
+| `created` | `string \| null` | No | The date when the media was originally uploaded. |
+| `updated` | `string \| null` | No | The date when the media was last changed. |
+| `duration` | `number \| null \| null` | No | Specifies the length (in seconds) for audio and video files. Specifies number of pages in the document. Omitted for other types of media. |
+| `embedCode` | `string \| null` | No | DEPRECATED: If you want to programmatically embed videos, follow the construct an embed code guide. |
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this media. |
+| `description` | `string \| null` | No | A description for the media which usually appears near the top of the sidebar on the media's page. |
+| `progress` | `number \| null` | No | A floating point value between 0 and 1 that indicates the progress of the processing for this file. |
+| `status` | `string \| null` | No | Post upload processing status. - `queued`: the file is waiting in the queue to be processed. - `processing`: the file is actively being processed. - `ready`: the file has been fully processed and is ready for embedding and viewing. - `failed`: the file was unable to be processed (usually a format or size error). |
+| `section` | `string \| null \| null` | No | The title of the section in which the media appears. This attribute is omitted if the media is not in a section (default). |
+| `thumbnail` | `object \| null` | No | — |
+| `protected` | `boolean \| null \| null` | No | Whether the media is protected by Private Video, which keeps its video files off the public delivery path. Null if the media is not protected. |
+| `transcript_status` | `string \| null` | No | Whether the media has a transcript to read. - `ready`: a transcript can be read now in at least one language. - `generating`: none can be read yet, but one is being generated. - `failed`: an English transcript was ordered but none can be read or is being generated, and another order would be refused. - `none`: none can be read and none is being generated. Media without audio, such as images and PDFs, are always `none`. |
+| `folder` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | An array of the assets available for this media. |
+| `subfolder` | `object \| null` | No | The subfolder (media group) in which the media appears. Null if the media is not in a subfolder. |
+| `tags` | `object[] \| null` | No | Tags associated with this media. |
+| `speakers` | `object[] \| null` | No | Active transcript speaker assignments used for diarization. Webinar hosts and panelists are not included. Present when `include=speakers` is requested. |
+| `mochine_edit_id` | `string \| null \| null` | No | For a media a Mochine edit produced, the hashed ID of the edit revision that produced it. Null for other medias. |
+| `composite_type` | `string \| null \| null` | No | Set when the media is assembled from separate feeds: `recording` for a Wistia Record take, `live_vod` for the recording of a live event. Null for other medias, including a single feed of a take and Mochine edit outputs (see `mochine_edit_id`). |
+| `recorder` | `string \| null \| null` | No | Set when `composite_type` is `recording`: the recorder that made the take. `group_record` for Group Record, `quick_record` for Quick Record in the browser, `desktop` for the desktop app, `anonymous_record` for a recording made without signing in and imported into the account, and `legacy_record` for the original single-person web recorder. Null for other medias. |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  hashed_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  file_size?: number | null | null,
+  content_type?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subfolder full type">
+
+```text
+{
+  hashed_id?: string | null | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  position?: number | null | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="speakers full type">
+
+```text
+{
+  media_speaker_id?: string | null,
+  speaker_profile_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`media.getStats`
+
+Show Media Aggregated Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.media.getStats({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the video. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the video within the system. |
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for the video within the system. |
+| `name` | `string \| null` | No | The display name of the video. |
+| `stats` | `object \| null` | No | An object representing the aggregated embed statistics for this video. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  pageLoads?: number | null,
+  visitors?: number | null,
+  percentOfVisitorsClickingPlay?: number | null,
+  plays?: number | null,
+  averagePercentWatched?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFromUrl
+
+`media.importFromUrl`
+
+Import Media from URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.importFromUrl({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The publicly accessible URL of the media file to import. |
+| `folder_id` | `string` | No | The hashed ID of the folder (project) to import the media into. If not provided, a new folder will be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`media.list`
+
+Lists the media belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.media.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `name \| created \| updated \| position` | No | Ordering. When using cursor pagination (see cursor param), only `id` and `created` are supported. All other sort_by options (`name`, `updated`, `position`) require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc; default is 1) |
+| `folder_id` | `string` | No | A hashed ID specifying the folder from which you would like to get results. |
+| `name` | `string` | No | Find a media or medias whose name exactly matches this parameter. |
+| `description_format` | `markdown` | No | Format for media descriptions |
+| `include` | `speakers` | No | Set to `speakers` to add each media's `speakers` array, its active transcript speaker assignments used for diarization. Webinar hosts and panelists are not included. |
+| `type` | `Video \| Audio \| Image \| PdfDocument \| MicrosoftOfficeDocument \| Swf \| UnknownType` | No | A string specifying which type of media you would like to get. |
+| `hashed_ids[]` | `string[]` | No | Find all of the medias by these hashed_ids. |
+| `tags[]` | `string[]` | No | Find all of the medias that match all of these tag names. |
+| `speaker_profile_ids[]` | `string[]` | No | Filter media assigned to any of these reusable speaker profiles. Blank IDs are ignored; a list with no ID returns 400. |
+| `archived` | `boolean` | No | Filter by archived status. True will return only archived medias, while false will return only active medias. |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  archived?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  duration?: number | null | null,
+  embedCode?: string | null,
+  hashed_id?: string | null,
+  description?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  section?: string | null | null,
+  thumbnail?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  protected?: boolean | null | null,
+  transcript_status?: string | null,
+  folder?: {
+    id?: number | null,
+    name?: string | null,
+    hashed_id?: string | null
+  } | null | null,
+  assets?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null,
+    file_size?: number | null | null,
+    content_type?: string | null | null,
+    type?: string | null
+  }[] | null,
+  subfolder?: {
+    hashed_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    position?: number | null | null,
+    created?: string | null | null,
+    updated?: string | null | null,
+    cursor?: string | null | null
+  } | null,
+  tags?: {
+    name?: string | null
+  }[] | null,
+  speakers?: {
+    media_speaker_id?: string | null,
+    speaker_profile_id?: string | null,
+    name?: string | null
+  }[] | null,
+  mochine_edit_id?: string | null | null,
+  composite_type?: string | null | null,
+  recorder?: string | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveMany
+
+`media.moveMany`
+
+Moves up to 100 media to a folder and optional subfolder.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.moveMany({
+	hashed_ids: ['northwind-hashedids'],
+	folder_id: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids` | `string[]` | Yes | An array of the media hashed IDs to be moved. |
+| `folder_id` | `string` | Yes | The hashed ID of the folder where you want the media moved. |
+| `subfolder_id` | `string` | No | Optional. The hashed ID of the subfolder where you want the media moved. If not provided, media will be moved to the folder's default subfolder. The subfolder must belong to the specified folder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  background_job_status?: {
+    id?: number | null,
+    hashed_id?: string | null,
+    status?: string | null
+  } | null
+} | {
+  message?: string | null,
+  background_job_status?: {
+    id?: number | null,
+    hashed_id?: string | null,
+    status?: string | null
+  } | null,
+  partial_errors?: {
+    media_id?: string | null,
+    error?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreMany
+
+`media.restoreMany`
+
+Restores archived medias to your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.restoreMany({
+	hashed_ids: ['northwind-hashedids'],
+	folder_id: 'c76994e2-1df1-5cfa-8b0a-8ac5fa50c592',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashed_ids` | `string[]` | Yes | An array of the media hashed IDs to be restored. |
+| `folder_id` | `string` | Yes | The hashed ID of the folder to restore the medias to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+| `container` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  hashedId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## swap
+
+`media.swap`
+
+Swap one media with another media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.swap({ mediaHashedId: '4d23503f70', replacement_media_id: '71f9a3e7-34f0-55b8-aa51-1f172f38721b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media to be replaced. |
+| `replacement_media_id` | `string` | Yes | The hashed ID of the media that will replace the original media. Must be the same media type as the original. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+| `media` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  archived?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  duration?: number | null | null,
+  embedCode?: string | null,
+  hashed_id?: string | null,
+  description?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  section?: string | null | null,
+  thumbnail?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  protected?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translate
+
+`media.translate`
+
+Translates the transcript for a media.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.media.translate({ mediaHashedId: '4d23503f70', target_language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media. |
+| `target_language` | `string` | Yes | The language to translate the transcript to. Use the bibliographic ISO 639-2 form or a supported regional or script IETF tag. |
+| `source_language` | `string` | No | The language of the source transcript. Use the bibliographic ISO 639-2 form or a supported regional or script IETF tag. If not provided, the media's default transcript language will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`media.update`
+
+Updates the attributes on a media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.media.update({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media. |
+| `name` | `string` | No | The media’s new name. |
+| `new_still_media_id` | `string` | No | The Wistia hashed ID of an image that will replace the still that’s displayed before the player starts playing. |
+| `description` | `string` | No | A new description for this media. Accepts plain text or markdown. |
+| `tags` | `string[]` | No | An array of tag names to apply to the media. This replaces any existing tags. To add tags without replacing existing tags, use bulk-tag-media. |
+| `custom_metadata` | `object` | No | Custom metadata field values to set, keyed by field key. Values take the same shapes as the Set Custom Metadata Field Value endpoint; a null value clears that field and omitted fields are untouched. Requires the custom metadata feature on the account. |
+
+<AccordionGroup>
+<Accordion title="custom_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique numeric identifier for the media within the system. |
+| `name` | `string \| null` | No | The display name of the media. |
+| `type` | `string \| null` | No | A string representing what type of media this is. |
+| `archived` | `boolean \| null` | No | Whether or not the media is archived, either true or false. |
+| `created` | `string \| null` | No | The date when the media was originally uploaded. |
+| `updated` | `string \| null` | No | The date when the media was last changed. |
+| `duration` | `number \| null \| null` | No | Specifies the length (in seconds) for audio and video files. Specifies number of pages in the document. Omitted for other types of media. |
+| `embedCode` | `string \| null` | No | DEPRECATED: If you want to programmatically embed videos, follow the construct an embed code guide. |
+| `hashed_id` | `string \| null` | No | A unique alphanumeric identifier for this media. |
+| `description` | `string \| null` | No | A description for the media which usually appears near the top of the sidebar on the media's page. |
+| `progress` | `number \| null` | No | A floating point value between 0 and 1 that indicates the progress of the processing for this file. |
+| `status` | `string \| null` | No | Post upload processing status. - `queued`: the file is waiting in the queue to be processed. - `processing`: the file is actively being processed. - `ready`: the file has been fully processed and is ready for embedding and viewing. - `failed`: the file was unable to be processed (usually a format or size error). |
+| `section` | `string \| null \| null` | No | The title of the section in which the media appears. This attribute is omitted if the media is not in a section (default). |
+| `thumbnail` | `object \| null` | No | — |
+| `protected` | `boolean \| null \| null` | No | Whether the media is protected by Private Video, which keeps its video files off the public delivery path. Null if the media is not protected. |
+| `tags` | `object[] \| null` | No | Tags associated with this media. |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | null,
+  height?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

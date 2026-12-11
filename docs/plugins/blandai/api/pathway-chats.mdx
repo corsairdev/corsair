@@ -1,0 +1,160 @@
+---
+title: "Bland AI API: Pathway Chats"
+sidebarTitle: "Pathway Chats"
+description: "Bland AI API reference for Pathway Chats: 3 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pathwayChats.create`
+
+Create an instance of a pathway chat, which can be used to send and receive messages to the pathway.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayChats.create({ pathway_id: '87654321-4321-4321-4321-210987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | Pathway ID of the pathway to create a chat instance for. |
+| `start_node_id` | `string` | No | The start node ID of the pathway. If not provided, the pathway will start from the node marked as the start node in the pathway configuration. |
+| `request_data` | `object` | No | Custom key-value data to initialize the pathway chat with. This object will be stored as the pathway's initial variables and can be referenced within pathway nodes. The `request_data` must be a valid JSON object (not an array or null). This works the same as [request_data in v1/calls](https://docs.bland.ai/api-v1/post/calls#param-request-data) where variables can be accessed using `{{variable_name}}` syntax within your pathway nodes. |
+| `use_candidate_model` | `boolean` | No | Whether to use the candidate model for this pathway chat. When enabled, the pathway will use an experimental model version for enhanced performance and capabilities. |
+| `pathway_version` | `number` | No | The specific version number of the pathway to use for this chat instance. If not provided, the production version will be used. |
+
+<AccordionGroup>
+<Accordion title="request_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the response data for the created pathway chat instance. |
+| `errors` | `any[] \| null \| null` | No | Will be `null` on success. Contains error details if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  message?: string | null,
+  variables?: {
+    user_name?: string | null,
+    account_id?: string | null,
+    preference?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pathwayChats.get`
+
+Get conversation history for a pathway chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathwayChats.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The chat ID created from the /pathway/chat/create endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null` | No | List of errors or null. |
+| `data` | `any[] \| null` | No | Message objects for the conversation history. |
+
+
+
+---
+
+## send
+
+`pathwayChats.send`
+
+Send a message to a pathway and receive a response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathwayChats.send({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The chat ID created from the /pathway/chat/create endpoint. |
+| `message` | `string` | No | The message to send to the pathway (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the response data for the pathway chat message. |
+| `errors` | `any[] \| null \| null` | No | Will be `null` on success. Contains error details if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  assistant_responses?: string[] | null,
+  current_node_id?: string | null,
+  current_node_name?: string | null,
+  chat_history?: {
+    role?: string | null,
+    content?: string | null
+  }[] | null,
+  pathway_id?: string | null,
+  pathway_version?: string | null | null,
+  use_candidate_model?: boolean | null,
+  variables?: {
+    callID?: string | null
+  } | null,
+  completed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

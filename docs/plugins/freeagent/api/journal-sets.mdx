@@ -1,0 +1,490 @@
+---
+title: "FreeAgent API: Journal Sets"
+sidebarTitle: "Journal Sets"
+description: "FreeAgent API reference for Journal Sets: 6 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journalSets.create`
+
+Create a balanced journal set
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.journalSets.create({
+	journal_set: {
+		dated_on: '2026-10-01',
+		description: 'Adjustment',
+		journal_entries: [{ category: 'https://api.freeagent.com/v2/categories/001', debit_value: '10.0' }, { category: 'https://api.freeagent.com/v2/categories/002', debit_value: '-10.0' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  dated_on: string,
+  description: string,
+  tag?: string,
+  journal_entries: {
+    category: string,
+    debit_value: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  description?: string,
+  updated_at?: string,
+  tag?: string,
+  journal_entries?: {
+    url?: string,
+    category?: string,
+    debit_value?: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[],
+  bank_accounts?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[],
+  stock_items?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`journalSets.delete`
+
+Delete a journal set
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.journalSets.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`journalSets.get`
+
+Get a journal set and its entries
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.journalSets.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  description?: string,
+  updated_at?: string,
+  tag?: string,
+  journal_entries?: {
+    url?: string,
+    category?: string,
+    debit_value?: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[],
+  bank_accounts?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[],
+  stock_items?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`journalSets.list`
+
+List journal sets with date, tag and pagination filters
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.journalSets.list({
+	query: { page: 1, per_page: 25, tag: 'app-run' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  updated_since?: string,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_sets` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_sets full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  description?: string,
+  updated_at?: string,
+  tag?: string,
+  journal_entries?: {
+    url?: string,
+    category?: string,
+    debit_value?: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[],
+  bank_accounts?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[],
+  stock_items?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## openingBalances
+
+`journalSets.openingBalances`
+
+Get opening-balance journal entries
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.journalSets.openingBalances({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  description?: string,
+  updated_at?: string,
+  tag?: string,
+  journal_entries?: {
+    url?: string,
+    category?: string,
+    debit_value?: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[],
+  bank_accounts?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[],
+  stock_items?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`journalSets.update`
+
+Update a journal set, including irreversible entry deletion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.journalSets.update({
+	id: '37',
+	journal_set: {
+		journal_entries: [{ url: 'https://api.freeagent.com/v2/journal_sets/37/journal_entries/17', _destroy: true }, { url: 'https://api.freeagent.com/v2/journal_sets/37/journal_entries/18', debit_value: '-20.0' }, { category: 'https://api.freeagent.com/v2/categories/001', debit_value: '-20.0' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `journal_set` | `object` | Yes | — |
+
+Updates can omit unchanged journal-set fields. Existing journal entries are updated by URL, deleted with _destroy: true, or added without a URL. Creation remains a separate operation that requires at least two entries. This update is destructive because entry deletion cannot be undone through this API.
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  dated_on?: string,
+  description?: string,
+  tag?: string,
+  journal_entries?: (
+    {
+      url: string,
+      _destroy: true
+    } | {
+      category?: string,
+      debit_value?: string | number,
+      description?: string,
+      capital_asset_type?: string,
+      user?: string,
+      stock_item?: string,
+      stock_altering_quantity?: number,
+      bank_account?: string,
+      property?: string,
+      contact?: string,
+      url: string
+    } | {
+      category: string,
+      debit_value: string | number,
+      description?: string,
+      capital_asset_type?: string,
+      user?: string,
+      stock_item?: string,
+      stock_altering_quantity?: number,
+      bank_account?: string,
+      property?: string,
+      contact?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journal_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journal_set full type">
+
+```text
+{
+  url?: string,
+  dated_on?: string,
+  description?: string,
+  updated_at?: string,
+  tag?: string,
+  journal_entries?: {
+    url?: string,
+    category?: string,
+    debit_value?: string | number,
+    description?: string,
+    capital_asset_type?: string,
+    user?: string,
+    stock_item?: string,
+    stock_altering_quantity?: number,
+    bank_account?: string,
+    property?: string,
+    contact?: string
+  }[],
+  bank_accounts?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[],
+  stock_items?: {
+    url: string,
+    description: string,
+    debit_value: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

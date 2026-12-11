@@ -1,0 +1,133 @@
+---
+title: "HeyReach API: Organization Senders"
+sidebarTitle: "Organization Senders"
+description: "HeyReach API reference for Organization Senders: 3 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`organizationSenders.delete`
+
+Delete a LinkedIn account by its ID. This soft-deletes the LinkedIn account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heyreach.api.organizationSenders.delete({ linkedInAccountId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedInAccountId` | `string \| number` | Yes | — |
+| `forceDelete` | `boolean` | No | false: deletion fails if the account belongs to an active campaign. true: the account is removed from active campaigns and then deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`organizationSenders.list`
+
+Retrieve LinkedIn accounts across your organization. Supports pagination, optional `keyword` search and filtering by `workspaceIds` (empty/omitted returns all workspaces). Requires the Master (Organization) API Key.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.organizationSenders.list({
+	keyword: '',
+	workspaceIds: [42],
+	offset: 0,
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | — |
+| `workspaceIds` | `number[]` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  emailAddress?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  isActive?: boolean | null,
+  activeCampaigns?: number | null,
+  authIsValid?: boolean | null,
+  isValidNavigator?: boolean | null,
+  isValidRecruiter?: boolean | null,
+  profileUrl?: string | null,
+  workspaceId?: number | null,
+  workspaceName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToWorkspace
+
+`organizationSenders.moveToWorkspace`
+
+Move a LinkedIn account from its current workspace to another workspace. Requires the Master (Organization) API Key.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.organizationSenders.moveToWorkspace({ linkedInAccountId: 1, workspaceId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedInAccountId` | `number` | Yes | — |
+| `workspaceId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

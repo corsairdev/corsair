@@ -1,0 +1,1582 @@
+---
+title: "Eventbrite API: Orders"
+sidebarTitle: "Orders"
+description: "Eventbrite API reference for Orders: 4 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orders.get`
+
+Read one order with its buyer details and cost breakdown
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.orders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | The order to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `changed` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `started`, `pending`, `placed` or `abandoned`. |
+| `time_remaining` | `number \| null` | No | — |
+| `costs` | `object \| null` | No | — |
+| `attendees` | `object[] \| null` | No | — |
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="costs full type">
+
+```text
+{
+  base_price?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  display_price?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  display_fee?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  gross?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  eventbrite_fee?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  payment_fee?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  tax?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null,
+  discount_amount?: {
+    currency?: string | null,
+    value?: number | null,
+    major_value?: string | null,
+    display?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  event_id?: string | null,
+  order_id?: string | null,
+  ticket_class_id?: string | null,
+  ticket_class_name?: string | null,
+  variant_id?: string | null,
+  quantity?: number | null,
+  created?: string | null,
+  changed?: string | null,
+  checked_in?: boolean | null,
+  cancelled?: boolean | null,
+  refunded?: boolean | null,
+  status?: string | null,
+  delivery_method?: string | null,
+  guestlist_id?: string | null,
+  invited_by?: string | null,
+  affiliate?: string | null,
+  profile?: {
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    age?: number | null,
+    job_title?: string | null,
+    company?: string | null,
+    website?: string | null,
+    blog?: string | null,
+    gender?: string | null,
+    birth_date?: string | null,
+    cell_phone?: string | null,
+    work_phone?: string | null
+  } | null,
+  barcodes?: {
+    barcode?: string | null,
+    status?: string | null,
+    created?: string | null,
+    changed?: string | null,
+    checkin_type?: number | null,
+    is_printed?: boolean | null
+  }[] | null,
+  costs?: {
+    base_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    gross?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    eventbrite_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    payment_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    tax?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null
+  } | null,
+  answers?: {
+    question_id?: string | null,
+    question?: string | null,
+    type?: string | null,
+    answer?: string | number | boolean | {
+      address_1?: string | null,
+      address_2?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      localized_address_display?: string | null,
+      localized_area_display?: string | null,
+      localized_multi_line_address_display?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  name?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  summary?: string | null,
+  description?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  url?: string | null,
+  vanity_url?: string | null,
+  start?: {
+    timezone?: string | null,
+    utc?: string | null,
+    local?: string | null
+  } | null,
+  end?: {
+    timezone?: string | null,
+    utc?: string | null,
+    local?: string | null
+  } | null,
+  created?: string | null,
+  changed?: string | null,
+  published?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  online_event?: boolean | null,
+  organization_id?: string | null,
+  organizer_id?: string | null,
+  venue_id?: string | null,
+  format_id?: string | null,
+  category_id?: string | null,
+  subcategory_id?: string | null,
+  logo_id?: string | null,
+  logo?: {
+    id?: string | null,
+    url?: string | null,
+    aspect_ratio?: string | null,
+    edge_color?: string | null,
+    edge_color_set?: boolean | null,
+    original?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null
+  } | null,
+  organizer?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: string | null,
+    description?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    long_description?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    url?: string | null,
+    vanity_url?: string | null,
+    website?: string | null,
+    twitter?: string | null,
+    facebook?: string | null,
+    organization_id?: string | null,
+    num_past_events?: number | null,
+    num_future_events?: number | null,
+    logo_id?: string | null,
+    disable_marketing_opt_in?: boolean | null,
+    follow_status?: {
+      followed_by_you?: boolean | null,
+      followed_at?: string | null,
+      num_followers?: number | null
+    } | null
+  } | null,
+  venue?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: string | null,
+    age_restriction?: string | null,
+    capacity?: number | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    address?: {
+      address_1?: string | null,
+      address_2?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      localized_address_display?: string | null,
+      localized_area_display?: string | null,
+      localized_multi_line_address_display?: string[] | null
+    } | null
+  } | null,
+  format?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: string | null,
+    name_localized?: string | null,
+    short_name?: string | null,
+    short_name_localized?: string | null
+  } | null,
+  category?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: string | null,
+    name_localized?: string | null,
+    short_name?: string | null,
+    short_name_localized?: string | null
+  } | null,
+  subcategory?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: string | null,
+    name_localized?: string | null,
+    parent_category?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null
+  } | null,
+  ticket_availability?: {
+    has_available_tickets?: boolean | null,
+    is_sold_out?: boolean | null,
+    waitlist_available?: boolean | null,
+    minimum_ticket_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    maximum_ticket_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    start_sales_date?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null
+  } | null,
+  listed?: boolean | null,
+  shareable?: boolean | null,
+  invite_only?: boolean | null,
+  show_remaining?: boolean | null,
+  password?: string | null,
+  capacity?: number | null,
+  capacity_is_custom?: boolean | null,
+  tx_time_limit?: number | null,
+  hide_start_date?: boolean | null,
+  hide_end_date?: boolean | null,
+  locale?: string | null,
+  is_locked?: boolean | null,
+  privacy_setting?: string | null,
+  is_series?: boolean | null,
+  is_series_parent?: boolean | null,
+  series_id?: string | null,
+  is_reserved_seating?: boolean | null,
+  show_pick_a_seat?: boolean | null,
+  show_seatmap_thumbnail?: boolean | null,
+  show_colors_in_seatmap_thumbnail?: boolean | null,
+  is_free?: boolean | null,
+  is_externally_ticketed?: boolean | null,
+  inventory_type?: string | null,
+  source?: string | null,
+  version?: string | null,
+  facebook_event_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByEvent
+
+`orders.listByEvent`
+
+List the orders of one event, filtered by status, change time, buyer email or refund request status
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.orders.listByEvent({ event_id: '2000937221092', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event whose orders to list. |
+| `status` | `active \| inactive \| both \| all_not_deleted` | No | `active` is attending orders; `inactive` not attending; `both` every order; `all_not_deleted` excludes deleted ones. |
+| `changed_since` | `string` | No | — |
+| `last_item_seen` | `string` | No | With `changed_since`, only orders with a larger ID. |
+| `only_emails` | `string[]` | No | — |
+| `exclude_emails` | `string[]` | No | — |
+| `refund_request_statuses` | `(completed \| pending \| outside_policy \| disputed \| denied)[]` | No | Only orders whose refund request is in one of these states. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  created?: string | null,
+  changed?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  event_id?: string | null,
+  status?: string | null,
+  time_remaining?: number | null,
+  costs?: {
+    base_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    gross?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    eventbrite_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    payment_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    tax?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    discount_amount?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null
+  } | null,
+  attendees?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    event_id?: string | null,
+    order_id?: string | null,
+    ticket_class_id?: string | null,
+    ticket_class_name?: string | null,
+    variant_id?: string | null,
+    quantity?: number | null,
+    created?: string | null,
+    changed?: string | null,
+    checked_in?: boolean | null,
+    cancelled?: boolean | null,
+    refunded?: boolean | null,
+    status?: string | null,
+    delivery_method?: string | null,
+    guestlist_id?: string | null,
+    invited_by?: string | null,
+    affiliate?: string | null,
+    profile?: {
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      prefix?: string | null,
+      suffix?: string | null,
+      age?: number | null,
+      job_title?: string | null,
+      company?: string | null,
+      website?: string | null,
+      blog?: string | null,
+      gender?: string | null,
+      birth_date?: string | null,
+      cell_phone?: string | null,
+      work_phone?: string | null
+    } | null,
+    barcodes?: {
+      barcode?: string | null,
+      status?: string | null,
+      created?: string | null,
+      changed?: string | null,
+      checkin_type?: number | null,
+      is_printed?: boolean | null
+    }[] | null,
+    costs?: {
+      base_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      gross?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      eventbrite_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      payment_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      tax?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null
+    } | null,
+    answers?: {
+      question_id?: string | null,
+      question?: string | null,
+      type?: string | null,
+      answer?: string | number | boolean | {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  event?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    summary?: string | null,
+    description?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    url?: string | null,
+    vanity_url?: string | null,
+    start?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    end?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    created?: string | null,
+    changed?: string | null,
+    published?: string | null,
+    status?: string | null,
+    currency?: string | null,
+    online_event?: boolean | null,
+    organization_id?: string | null,
+    organizer_id?: string | null,
+    venue_id?: string | null,
+    format_id?: string | null,
+    category_id?: string | null,
+    subcategory_id?: string | null,
+    logo_id?: string | null,
+    logo?: {
+      id?: string | null,
+      url?: string | null,
+      aspect_ratio?: string | null,
+      edge_color?: string | null,
+      edge_color_set?: boolean | null,
+      original?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    organizer?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      long_description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      url?: string | null,
+      vanity_url?: string | null,
+      website?: string | null,
+      twitter?: string | null,
+      facebook?: string | null,
+      organization_id?: string | null,
+      num_past_events?: number | null,
+      num_future_events?: number | null,
+      logo_id?: string | null,
+      disable_marketing_opt_in?: boolean | null,
+      follow_status?: {
+        followed_by_you?: boolean | null,
+        followed_at?: string | null,
+        num_followers?: number | null
+      } | null
+    } | null,
+    venue?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      age_restriction?: string | null,
+      capacity?: number | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      address?: {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    } | null,
+    format?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    subcategory?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      parent_category?: {
+        id?: string | null,
+        resource_uri?: string | null,
+        name?: string | null,
+        name_localized?: string | null,
+        short_name?: string | null,
+        short_name_localized?: string | null
+      } | null
+    } | null,
+    ticket_availability?: {
+      has_available_tickets?: boolean | null,
+      is_sold_out?: boolean | null,
+      waitlist_available?: boolean | null,
+      minimum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      maximum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      start_sales_date?: {
+        timezone?: string | null,
+        utc?: string | null,
+        local?: string | null
+      } | null
+    } | null,
+    listed?: boolean | null,
+    shareable?: boolean | null,
+    invite_only?: boolean | null,
+    show_remaining?: boolean | null,
+    password?: string | null,
+    capacity?: number | null,
+    capacity_is_custom?: boolean | null,
+    tx_time_limit?: number | null,
+    hide_start_date?: boolean | null,
+    hide_end_date?: boolean | null,
+    locale?: string | null,
+    is_locked?: boolean | null,
+    privacy_setting?: string | null,
+    is_series?: boolean | null,
+    is_series_parent?: boolean | null,
+    series_id?: string | null,
+    is_reserved_seating?: boolean | null,
+    show_pick_a_seat?: boolean | null,
+    show_seatmap_thumbnail?: boolean | null,
+    show_colors_in_seatmap_thumbnail?: boolean | null,
+    is_free?: boolean | null,
+    is_externally_ticketed?: boolean | null,
+    inventory_type?: string | null,
+    source?: string | null,
+    version?: string | null,
+    facebook_event_id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`orders.listByOrganization`
+
+List the orders placed against an organization's events
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.orders.listByOrganization({ organization_id: '154830740213' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization whose orders to list. |
+| `status` | `active \| inactive \| both \| all_not_deleted` | No | `active` is attending orders; `inactive` not attending; `both` every order; `all_not_deleted` excludes deleted ones. |
+| `changed_since` | `string` | No | Only orders changed at or after this instant. |
+| `only_emails` | `string[]` | No | Only orders placed by these email addresses. |
+| `exclude_emails` | `string[]` | No | Skip orders placed by these email addresses. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  created?: string | null,
+  changed?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  event_id?: string | null,
+  status?: string | null,
+  time_remaining?: number | null,
+  costs?: {
+    base_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    gross?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    eventbrite_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    payment_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    tax?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    discount_amount?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null
+  } | null,
+  attendees?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    event_id?: string | null,
+    order_id?: string | null,
+    ticket_class_id?: string | null,
+    ticket_class_name?: string | null,
+    variant_id?: string | null,
+    quantity?: number | null,
+    created?: string | null,
+    changed?: string | null,
+    checked_in?: boolean | null,
+    cancelled?: boolean | null,
+    refunded?: boolean | null,
+    status?: string | null,
+    delivery_method?: string | null,
+    guestlist_id?: string | null,
+    invited_by?: string | null,
+    affiliate?: string | null,
+    profile?: {
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      prefix?: string | null,
+      suffix?: string | null,
+      age?: number | null,
+      job_title?: string | null,
+      company?: string | null,
+      website?: string | null,
+      blog?: string | null,
+      gender?: string | null,
+      birth_date?: string | null,
+      cell_phone?: string | null,
+      work_phone?: string | null
+    } | null,
+    barcodes?: {
+      barcode?: string | null,
+      status?: string | null,
+      created?: string | null,
+      changed?: string | null,
+      checkin_type?: number | null,
+      is_printed?: boolean | null
+    }[] | null,
+    costs?: {
+      base_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      gross?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      eventbrite_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      payment_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      tax?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null
+    } | null,
+    answers?: {
+      question_id?: string | null,
+      question?: string | null,
+      type?: string | null,
+      answer?: string | number | boolean | {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  event?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    summary?: string | null,
+    description?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    url?: string | null,
+    vanity_url?: string | null,
+    start?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    end?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    created?: string | null,
+    changed?: string | null,
+    published?: string | null,
+    status?: string | null,
+    currency?: string | null,
+    online_event?: boolean | null,
+    organization_id?: string | null,
+    organizer_id?: string | null,
+    venue_id?: string | null,
+    format_id?: string | null,
+    category_id?: string | null,
+    subcategory_id?: string | null,
+    logo_id?: string | null,
+    logo?: {
+      id?: string | null,
+      url?: string | null,
+      aspect_ratio?: string | null,
+      edge_color?: string | null,
+      edge_color_set?: boolean | null,
+      original?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    organizer?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      long_description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      url?: string | null,
+      vanity_url?: string | null,
+      website?: string | null,
+      twitter?: string | null,
+      facebook?: string | null,
+      organization_id?: string | null,
+      num_past_events?: number | null,
+      num_future_events?: number | null,
+      logo_id?: string | null,
+      disable_marketing_opt_in?: boolean | null,
+      follow_status?: {
+        followed_by_you?: boolean | null,
+        followed_at?: string | null,
+        num_followers?: number | null
+      } | null
+    } | null,
+    venue?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      age_restriction?: string | null,
+      capacity?: number | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      address?: {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    } | null,
+    format?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    subcategory?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      parent_category?: {
+        id?: string | null,
+        resource_uri?: string | null,
+        name?: string | null,
+        name_localized?: string | null,
+        short_name?: string | null,
+        short_name_localized?: string | null
+      } | null
+    } | null,
+    ticket_availability?: {
+      has_available_tickets?: boolean | null,
+      is_sold_out?: boolean | null,
+      waitlist_available?: boolean | null,
+      minimum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      maximum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      start_sales_date?: {
+        timezone?: string | null,
+        utc?: string | null,
+        local?: string | null
+      } | null
+    } | null,
+    listed?: boolean | null,
+    shareable?: boolean | null,
+    invite_only?: boolean | null,
+    show_remaining?: boolean | null,
+    password?: string | null,
+    capacity?: number | null,
+    capacity_is_custom?: boolean | null,
+    tx_time_limit?: number | null,
+    hide_start_date?: boolean | null,
+    hide_end_date?: boolean | null,
+    locale?: string | null,
+    is_locked?: boolean | null,
+    privacy_setting?: string | null,
+    is_series?: boolean | null,
+    is_series_parent?: boolean | null,
+    series_id?: string | null,
+    is_reserved_seating?: boolean | null,
+    show_pick_a_seat?: boolean | null,
+    show_seatmap_thumbnail?: boolean | null,
+    show_colors_in_seatmap_thumbnail?: boolean | null,
+    is_free?: boolean | null,
+    is_externally_ticketed?: boolean | null,
+    inventory_type?: string | null,
+    source?: string | null,
+    version?: string | null,
+    facebook_event_id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByUser
+
+`orders.listByUser`
+
+List the orders one user placed. `me` reads the authenticated user’s
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.orders.listByUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | The user whose purchases to list. `me` is accepted. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  created?: string | null,
+  changed?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  event_id?: string | null,
+  status?: string | null,
+  time_remaining?: number | null,
+  costs?: {
+    base_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_price?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    display_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    gross?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    eventbrite_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    payment_fee?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    tax?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null,
+    discount_amount?: {
+      currency?: string | null,
+      value?: number | null,
+      major_value?: string | null,
+      display?: string | null
+    } | null
+  } | null,
+  attendees?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    event_id?: string | null,
+    order_id?: string | null,
+    ticket_class_id?: string | null,
+    ticket_class_name?: string | null,
+    variant_id?: string | null,
+    quantity?: number | null,
+    created?: string | null,
+    changed?: string | null,
+    checked_in?: boolean | null,
+    cancelled?: boolean | null,
+    refunded?: boolean | null,
+    status?: string | null,
+    delivery_method?: string | null,
+    guestlist_id?: string | null,
+    invited_by?: string | null,
+    affiliate?: string | null,
+    profile?: {
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      prefix?: string | null,
+      suffix?: string | null,
+      age?: number | null,
+      job_title?: string | null,
+      company?: string | null,
+      website?: string | null,
+      blog?: string | null,
+      gender?: string | null,
+      birth_date?: string | null,
+      cell_phone?: string | null,
+      work_phone?: string | null
+    } | null,
+    barcodes?: {
+      barcode?: string | null,
+      status?: string | null,
+      created?: string | null,
+      changed?: string | null,
+      checkin_type?: number | null,
+      is_printed?: boolean | null
+    }[] | null,
+    costs?: {
+      base_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      gross?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      eventbrite_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      payment_fee?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      tax?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null
+    } | null,
+    answers?: {
+      question_id?: string | null,
+      question?: string | null,
+      type?: string | null,
+      answer?: string | number | boolean | {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  event?: {
+    id?: string | null,
+    resource_uri?: string | null,
+    name?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    summary?: string | null,
+    description?: {
+      text?: string | null,
+      html?: string | null
+    } | null,
+    url?: string | null,
+    vanity_url?: string | null,
+    start?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    end?: {
+      timezone?: string | null,
+      utc?: string | null,
+      local?: string | null
+    } | null,
+    created?: string | null,
+    changed?: string | null,
+    published?: string | null,
+    status?: string | null,
+    currency?: string | null,
+    online_event?: boolean | null,
+    organization_id?: string | null,
+    organizer_id?: string | null,
+    venue_id?: string | null,
+    format_id?: string | null,
+    category_id?: string | null,
+    subcategory_id?: string | null,
+    logo_id?: string | null,
+    logo?: {
+      id?: string | null,
+      url?: string | null,
+      aspect_ratio?: string | null,
+      edge_color?: string | null,
+      edge_color_set?: boolean | null,
+      original?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    organizer?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      long_description?: {
+        text?: string | null,
+        html?: string | null
+      } | null,
+      url?: string | null,
+      vanity_url?: string | null,
+      website?: string | null,
+      twitter?: string | null,
+      facebook?: string | null,
+      organization_id?: string | null,
+      num_past_events?: number | null,
+      num_future_events?: number | null,
+      logo_id?: string | null,
+      disable_marketing_opt_in?: boolean | null,
+      follow_status?: {
+        followed_by_you?: boolean | null,
+        followed_at?: string | null,
+        num_followers?: number | null
+      } | null
+    } | null,
+    venue?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      age_restriction?: string | null,
+      capacity?: number | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      address?: {
+        address_1?: string | null,
+        address_2?: string | null,
+        city?: string | null,
+        region?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        localized_address_display?: string | null,
+        localized_area_display?: string | null,
+        localized_multi_line_address_display?: string[] | null
+      } | null
+    } | null,
+    format?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      short_name?: string | null,
+      short_name_localized?: string | null
+    } | null,
+    subcategory?: {
+      id?: string | null,
+      resource_uri?: string | null,
+      name?: string | null,
+      name_localized?: string | null,
+      parent_category?: {
+        id?: string | null,
+        resource_uri?: string | null,
+        name?: string | null,
+        name_localized?: string | null,
+        short_name?: string | null,
+        short_name_localized?: string | null
+      } | null
+    } | null,
+    ticket_availability?: {
+      has_available_tickets?: boolean | null,
+      is_sold_out?: boolean | null,
+      waitlist_available?: boolean | null,
+      minimum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      maximum_ticket_price?: {
+        currency?: string | null,
+        value?: number | null,
+        major_value?: string | null,
+        display?: string | null
+      } | null,
+      start_sales_date?: {
+        timezone?: string | null,
+        utc?: string | null,
+        local?: string | null
+      } | null
+    } | null,
+    listed?: boolean | null,
+    shareable?: boolean | null,
+    invite_only?: boolean | null,
+    show_remaining?: boolean | null,
+    password?: string | null,
+    capacity?: number | null,
+    capacity_is_custom?: boolean | null,
+    tx_time_limit?: number | null,
+    hide_start_date?: boolean | null,
+    hide_end_date?: boolean | null,
+    locale?: string | null,
+    is_locked?: boolean | null,
+    privacy_setting?: string | null,
+    is_series?: boolean | null,
+    is_series_parent?: boolean | null,
+    series_id?: string | null,
+    is_reserved_seating?: boolean | null,
+    show_pick_a_seat?: boolean | null,
+    show_seatmap_thumbnail?: boolean | null,
+    show_colors_in_seatmap_thumbnail?: boolean | null,
+    is_free?: boolean | null,
+    is_externally_ticketed?: boolean | null,
+    inventory_type?: string | null,
+    source?: string | null,
+    version?: string | null,
+    facebook_event_id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3428 @@
+---
+title: "TikTok Ads API: Business Centers"
+sidebarTitle: "Business Centers"
+description: "TikTok Ads API reference for Business Centers: 53 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPartner
+
+`businessCenters.addPartner`
+
+Use this endpoint to add a partner and optionally share your assets to a Business Center. A Business Center can only share assets it owns. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Partner Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.addPartner({ bc_id: '7023456789012345678', partner_id: '23ac36d7-6c0c-56db-bb42-e0b39fa456e8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | ID of your Business Center. |
+| `partner_id` | `string` | Yes | ID of the Business Center to add as a partner Business Center. |
+| `asset_type` | `string` | No | The type of asset to share with the partner Business Center. Enum value: `ADVERTISER` (ad account). |
+| `asset_ids` | `string[]` | No | The list of asset IDs to share with the partner Business Center. Max size: 50. |
+| `advertiser_role` | `string` | No | Valid only when `asset_type` is `ADVERTISER`. Ad account role assigned to the partner Business Center. Enum values: - `ADMIN`: Admin. Manage ad account finances, settings, and permissions. Create and edit ad campaigns and view performance data. - `OPERATOR`: Operator. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignAsset
+
+`businessCenters.assignAsset`
+
+Use this endpoint to assign an asset in the Business Center to a TikTok For Business user that is already in the Business Center. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.assignAsset({
+	bc_id: '7023456789012345678',
+	user_id: '3dd007e1-a5bb-5762-887c-28a8deb619a6',
+	asset_type: 'ADVERTISER',
+	asset_id: 'bee98035-a965-518d-9104-0e244af9d688',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `user_id` | `string` | Yes | The ID of the Business Center user that you want to assign the asset to. You can obtain the Business Center user ID via `user_id` returned by /bc/member/get/. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `ADVERTISER`: ad account (advertiser account). - `CATALOG`: catalog. - `TIKTOK_SHOP`: TikTok Shop. - `LEAD`: Leads. - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. |
+| `asset_id` | `string` | Yes | Asset ID. - If `asset_type` is `ADVERTISER`, this field is the advertiser ID. - If `asset_type` is `CATALOG`, this field is the catalog ID. - If `asset_type` is `TIKTOK_SHOP`, this field is the TikTok Shop ID. - If `asset_type` is `LEAD`, this field is the form library ID. |
+| `advertiser_role` | `string` | No | Required when `asset_type` is `ADVERTISER`. Advertiser role. This is equivalent to Layer 2 of Ad Account Permissions. Enum values: `ADMIN`, `OPERATOR`, `ANALYST`. For details about these permissions, see Manage Permissions on TikTok Business Center. |
+| `catalog_role` | `string` | No | Required when `asset_type` is `CATALOG`. Business Center user's permissions to the catalog. Enum values: - `ADMIN`: The Business Center user has Admin permissions to the catalog. - `AD_PROMOTE`: The Business Center user can only use the catalog for promotions. |
+| `form_library_role` | `string` | No | Required when `asset_type` is `LEAD`. Form library role assigned to the user. Currently, only `ADMIN` is supported. |
+| `tt_account_roles` | `string[]` | No | Required when `asset_type` is `TT_ACCOUNT`. Business Center user's ad delivery permission to the TikTok account. Enum values: - `POST`: Existing posts permissions, including accessing your own profile info, accessing your own public videos, and accessing your own ad-authorized videos. |
+| `business_account_roles` | `string[]` | No | Required only when `asset_type` is `MANAGED_BUSINESS_ACCOUNT`. Business Center user's Business Account management permission to the TikTok account. Enum values: - `BUSINESS_ACCOUNT_ADMIN`: Business Account admin. |
+| `store_role` | `string` | No | Required when `asset_type` is `TIKTOK_SHOP`. Business Center user's permission to a TikTok Shop. Enum values: - `AD_PROMOTION`: The Business Center user can only use the TikTok Shop for promotions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignAssetAdvertiser
+
+`businessCenters.assignAssetAdvertiser`
+
+Use this endpoint to link a TikTok account to an ad account in a Business Center. Once the linkage is completed, Business Center members with access to the linked ad accounts can use the TikTok account for ad delivery across these ad accounts. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.assignAssetAdvertiser({ bc_id: '7023456789012345678', asset_id: '7012345678901230000', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `asset_type` | `string` | No | Asset type. Enum values: - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. - `MANAGED_BUSINESS_ACCOUNT`: TikTok account for Business Account management. |
+| `asset_id` | `string` | Yes | The ID of a TikTok account in a Business Center. To obtain the list of TikTok accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `TT_ACCOUNT` or `MANAGED_BUSINESS_ACCOUNT`. |
+| `advertiser_id` | `string` | Yes | The ID of an ad account within the same Business Center to link the TikTok account to. To obtain the list of ad accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `ADVERTISER`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAdvertiserUnionpayInfo
+
+`businessCenters.checkAdvertiserUnionpayInfo`
+
+Use this endpoint to check whether UnionPay verification is required for your business license. For ad accounts registered in the Chinese Mainland and belonging to one of the following types, you need to complete UnionPay verification for the associated business licenses after creating an ad account with the same business license using /bc/advertiser/create/... Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.checkAdvertiserUnionpayInfo({ license_no: '91310000MA1FL8XQ30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_no` | `string` | Yes | Business license number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unionpay_verification_required?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAdvertiser
+
+`businessCenters.createAdvertiser`
+
+Use this endpoint to create an auction ad account in the Agency or Direct Business Center. You need to be an Admin user of the Business Center. To create auction ad accounts, fill in `AUCTION` in the `type` field under `advertiser_info`. Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.createAdvertiser({
+	bc_id: '7023456789012345678',
+	advertiser_info: { currency: 'USD', name: 'Trail gear spring push', timezone: 'America/Los_Angeles' },
+	customer_info: { company: 'Northwind Outfitters', industry: 290501, registered_area: 'US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `tied_to_billing_group` | `boolean` | No | Whether to add the ad account to a billing group. Default value: `False`. Note : This field is an allowlist-only feature. If you would like to access it, please contact your TikTok representative. |
+| `advertiser_info` | `object` | Yes | Ad Account information. |
+| `customer_info` | `object` | Yes | Business Information. |
+| `qualification_info` | `object` | No | Required when your Business Center type is `AGENCY` or `SELF_SERVICE_AGENCY`. Qualification information. Note : Don't specify this object when your Business Center type is `DIRECT`, or an error will occur. |
+| `contact_info` | `object` | No | Contact Information. |
+| `billing_info` | `object` | No | Billing information. Required if the place of registration of the ad account or the agency that owns the Business Center is France, Brazil, or Mexico. Code example for Mexican ad account creation: `"billing_info":{"address":"xxxx","tax_field_dict": {"tax_id": "xxxx", "tax_regime": "xxxx"}}` |
+| `billing_group_info` | `object` | No | Billing group information. |
+| `payment_info` | `object` | No | Payment information. |
+
+<AccordionGroup>
+<Accordion title="advertiser_info full type">
+
+```text
+{
+  name: string,
+  currency: string,
+  timezone: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_info full type">
+
+```text
+{
+  company: string,
+  industry?: number,
+  industry_id?: string,
+  registered_area: string
+}
+```
+</Accordion>
+
+<Accordion title="qualification_info full type">
+
+```text
+{
+  promotion_link?: string,
+  license_no?: string,
+  license_image_id?: string,
+  qualification_image_ids?: string[],
+  qualification_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="contact_info full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  number?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_info full type">
+
+```text
+{
+  address?: string,
+  tax_field_dict?: any
+}
+```
+</Accordion>
+
+<Accordion title="billing_group_info full type">
+
+```text
+{
+  invoice_group_by: string,
+  billing_group_id?: string,
+  invoice_payer?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_info full type">
+
+```text
+{
+  payment_portfolio_id?: string,
+  budget_info?: {
+    budget_mode?: string,
+    budget?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  payment_portfolio_binding_result?: {
+    status?: any | null,
+    error_msg?: any | null
+  } | null | null,
+  budget_setup_result?: {
+    status?: any | null,
+    error_msg?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAssetGroup
+
+`businessCenters.createAssetGroup`
+
+Use this endpoint to create an Asset Group in your Business Center. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Asset Group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.createAssetGroup({
+	bc_id: '7023456789012345678',
+	asset_group_name: 'Spring campaign accounts',
+	assets: [{ asset_id: 'bee98035-a965-518d-9104-0e244af9d688' }],
+	members: [{ member_id: '4faf0d0e-7b3c-54f4-aa70-a3538d4add31' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_group_name` | `string` | Yes | Asset Group name. |
+| `assets` | `object[]` | Yes | Assets you want to add to the Asset Group. Max size is 200. |
+| `members` | `object[]` | Yes | Business Center members you want to grant access to your Asset Group. Max size is 50. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id: string,
+  asset_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  member_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_group_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBillingGroup
+
+`businessCenters.createBillingGroup`
+
+Use this endpoint to create a Billing Group in a Business Center. Both Agency and Direct Business Centers are able to perform billing group related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Billing Group Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.createBillingGroup({ bc_id: '7023456789012345678', billing_group_name: 'Northwind US billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `billing_group_name` | `string` | Yes | Billing group name. |
+| `billing_group_emails` | `string[]` | No | Billing group emails |
+| `is_primary` | `boolean` | No | Whether to set this billing group as the default billing group for the Business Center. |
+| `billing_group_type` | `string` | No | The advertising type of all ad accounts in the billing group. This setting can not be edited. Enum values: `AUCTION`, `RESERVATION`(to be deprecated) Note : Starting March 31st, 2024, we're making all brand relevant campaign management processes fulfilled directly on TikTok Ads Manager. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billing_group_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInvoiceTask
+
+`businessCenters.createInvoiceTask`
+
+Use this endpoint to create an asynchronous download task. Both Agency and Direct Business Centers are able to perform invoice related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.businessCenters.createInvoiceTask({ bc_id: '7023456789012345678', download_type: 'INVOICE_BATCH', invoice_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `download_type` | `string` | Yes | Download type. Enum values: - `INVOICE_LIST`: Invoice list in Excel format, with up to 100 invoices. - `INVOICE_BATCH`: Invoice batch download in ZIP format, with uncompressed invoices in PDF format. - `BILLING_REPORT`: Detailed transaction report in Excel format. |
+| `invoice_id` | `string` | No | - When `download_type` is `BILLING_REPORT`, this field is required. - When `download_type` is `INVOICE_LIST` or `INVOICE_BATCH`, this field is optional and can be specified as a filter. Invoice ID. To retrieve the IDs of invoices within a Business Center, use /bc/invoice/get/. |
+| `filtering` | `object` | No | Filtering conditions. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  invoice_title?: string,
+  serial_number?: string,
+  billing_group_id?: string,
+  pay_statuses?: string[],
+  start_time?: string,
+  end_time?: string,
+  campaign_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOa
+
+`businessCenters.createOa`
+
+Use this endpoint to create an Organization Account in a Business Center. Note: Creating Organization Accounts in a Business Center through API is currently an allowlist-only feature. If you would like to access it, please contact your TikTok representative. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.businessCenters.createOa({ bc_id: '7023456789012345678', display_name: 'Northwind Outfitters', operating_region_code: 'operating_region_code' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | The ID of the Business Center. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `display_name` | `string` | Yes | The display name (username) for the Organization Account. Length limit: 30 characters. |
+| `handle` | `string` | No | The handle (name) for the Organization Account. Length limit: 24 characters. The handle cannot consist solely of numbers. If the handle is already taken, an error will occur. |
+| `profile_image` | `string \| object \| custom` | No | The file to be used as the profile image for the Organization Account. |
+| `operating_region_code` | `string` | Yes | The code representing the country or region where you would like to run your business. For enum values, see List of values for `operating_region_code` . |
+| `qualification_info` | `object` | No | Required when the `type` of your Business Center is `AGENCY` or `SELF_SERVICE_AGENCY`. Qualification information. To obtain the type of your Business Center, use /bc/get/ and check the returned `type`. If the `type` of your Business Center is `DIRECT` or `SELF_SERVICE`, an error will occur. |
+
+<AccordionGroup>
+<Accordion title="profile_image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="qualification_info full type">
+
+```text
+{
+  qualification_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id?: any | null,
+  asset_name?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAssetAdmin
+
+`businessCenters.deleteAssetAdmin`
+
+Use this endpoint to delete assets from a Business Center. You need to be an Admin user of the Business Center. The type of assets that you can delete includes leads, and TikTok accounts. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.deleteAssetAdmin({
+	bc_id: '7023456789012345678',
+	asset_ids: ['7012345678901234567'],
+	asset_type: 'LEAD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_ids` | `string[]` | Yes | List of asset IDs that you want to delete. Currently, only one ID is allowed. - `library_id` when `asset_type` is `LEAD`, and - ID of a TikTok account in a Business Center when `asset_type` is `TT_ACCOUNT`. |
+| `asset_type` | `string` | Yes | Type of asset you want to delete. Enum values: `LEAD`, `TT_ACCOUNT`(corresponds to `BC_AUTH_TT`, and learn more from Identities). Note When the `asset_type` is `LEAD`, you can only delete a single lead at a time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAssetGroup
+
+`businessCenters.deleteAssetGroup`
+
+Use this endpoint to delete Asset Groups from your Business Center. You need to be an Admin user of the Business Center. Please note that the deletion will remove members' access to assets in an Asset Group, and these assets and members will not be deleted. Permission scope: Ad Account Management &gt; Business Center &gt; Asset Group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.deleteAssetGroup({
+	bc_id: '7023456789012345678',
+	asset_group_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_group_ids` | `string[]` | Yes | ID of the Asset Group that you want to delete. Currently, only one ID is allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMember
+
+`businessCenters.deleteMember`
+
+Use this endpoint to delete a member in a Business Center or revoke a member invitation. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Member Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.deleteMember({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `user_id` | `string` | No | Required when you want to remove existing members. User ID. To obtain the user IDs of existing members in a Business Center, use /bc/member/get/ and check the returned `user_id`. |
+| `user_email` | `string` | No | Required when you want to revoke the member invitation for a user. User email. To obtain the user emails of invited members for a Business Center, use /bc/member/get/ and check the returned `user_email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePartner
+
+`businessCenters.deletePartner`
+
+Use this endpoint to delete a partner in the Business Center. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Partner Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.deletePartner({ bc_id: '7023456789012345678', partner_id: '23ac36d7-6c0c-56db-bb42-e0b39fa456e8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `partner_id` | `string` | Yes | Partner Business Center ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePartnerAsset
+
+`businessCenters.deletePartnerAsset`
+
+Use this endpoint to cancel the sharing of assets with a partner. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Partner Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.deletePartnerAsset({
+	bc_id: '7023456789012345678',
+	partner_id: '23ac36d7-6c0c-56db-bb42-e0b39fa456e8',
+	asset_type: 'ADVERTISER',
+	asset_ids: ['7012345678901234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `partner_id` | `string` | Yes | Partner Business Center ID |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `ADVERTISER`: ad account (advertiser account). - `TT_ACCOUNT`: TikTok account. This asset type corresponds to the identity type `BC_AUTH_TT`. Learn more from Identities. - `TIKTOK_SHOP`: TikTok Shop. - `CATALOG`: catalog. - `LEAD`: Leads. - `PIXEL`: Pixel. |
+| `asset_ids` | `string[]` | Yes | List of asset IDs that you want to cancel the sharing of. - If `asset_type` is `ADVERTISER`, this field is the list of advertiser IDs. - If `asset_type` is `TT_ACCOUNT`, this field is the list of IDs of TikTok accounts in a Business Center. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableAdvertiser
+
+`businessCenters.disableAdvertiser`
+
+Use this endpoint to disable an ad account in the Business Center. You need to be an Admin user of the Business Center. Please disable an ad account only when you no longer want to use the account, because once disabled, the ad account will be closed and you cannot restore the account to normal status ("Approved" status). Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.disableAdvertiser({
+	bc_id: '7023456789012345678',
+	advertiser_ids: ['7012345678901234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `advertiser_ids` | `string[]` | Yes | IDs of the ad accounts in the Business Center that you want to disable. Max size =1. Important : If an account in the Business Center is disabled, the balance of the ad account will be transferred to the Business Center that the ad account belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  disabled_advertiser_ids?: any[] | null | null,
+  failed_infos?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadInvoice
+
+`businessCenters.downloadInvoice`
+
+Use this endpoint to download an individual invoice synchronously. Both Agency and Direct Business Centers are able to perform invoice related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.downloadInvoice({ bc_id: '7023456789012345678', invoice_id: '7f9a6922-31c2-5578-979f-6e8abf0f7bb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `invoice_id` | `string` | Yes | Invoice ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getAccountAuthorizationUrl
+
+`businessCenters.getAccountAuthorizationUrl`
+
+Use this endpoint to generate an authorization URL for requesting ad delivery permissions from a TikTok account. Once you obtain the authorization URL, generate a QR code from it using a QR code generator and share the QR code with a TikTok account owner. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAccountAuthorizationUrl({ bc_id: '7023456789012345678', is_ads_only_mode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `is_ads_only_mode` | `boolean` | No | Whether to enable "Show through ads only" permission. You can enable this permission to prevent members from publishing posts that appear on the TikTok account profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bc_auth_qr_code?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountBudgetChangelog
+
+`businessCenters.getAccountBudgetChangelog`
+
+Use this endpoint to retrieve the budget change history of an ad account within a Business Center. Note: Only members with Finance Manager or Finance Analyst role can retrieve the budget change history of ad accounts within the Business Center. To configure or update the Finance roles for members, use /bc/member/invite/ and /bc/member/update/. Permission scope: Ad Account Management &gt; Business Center &gt; Ad Account Balance and Transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAccountBudgetChangelog({
+	bc_id: '7023456789012345678',
+	advertiser_id: '7012345678901234567',
+	filtering: { start_date: '2024-04-22', end_date: '2025-04-22' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you have access to, use /bc/get/. |
+| `advertiser_id` | `string` | Yes | Ad account ID. To obtain the list of ad accounts that you have access to, use /bc/asset/get/. Set `asset_type` to `ADVERTISER` and select ad accounts with the returned `advertiser_role` as `ADMIN`, `OPERATOR`, or `ANALYST`. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changelog_list?: (
+    {
+      operation_time?: any | null,
+      activity_type?: any | null,
+      previous_budget?: any | null,
+      previous_budget_mode?: any | null,
+      current_budget?: any | null,
+      current_budget_mode?: any | null,
+      currency?: any | null,
+      operator_id?: any | null,
+      operator_name?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountCost
+
+`businessCenters.getAccountCost`
+
+Use this endpoint to retrieve the cost records at the ad account and Business Center levels. Note: - Only members with Finance Manager or Finance Analyst role can retrieve the cost records of a Business Center. To configure or update the Finance roles for members, use /bc/member/invite/ and /bc/member/update/. Permission scope: Ad Account Management &gt; Business Center &gt; Ad Account Balance and Transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAccountCost({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you have access to, use /bc/get/. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current page number. Value range : ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string,
+  start_date?: string,
+  end_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cost_list?: (
+    {
+      advertiser_id?: any | null,
+      advertiser_name?: any | null,
+      amount?: any | null,
+      cash_amount?: any | null,
+      grant_amount?: any | null,
+      tax_amount?: any | null,
+      currency?: any | null
+    } | null
+  )[] | null | null,
+  transaction_summary?: {
+    amount?: any | null,
+    cash_amount?: any | null,
+    grant_amount?: any | null,
+    tax_amount?: any | null,
+    currency?: any | null
+  } | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountTransaction
+
+`businessCenters.getAccountTransaction`
+
+Use this endpoint to retrieve the transaction records of your Business Center (BC) or ad accounts within the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Ad Account Balance and Transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAccountTransaction({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you have access to, use /bc/get/. |
+| `transaction_level` | `string` | No | The transaction level that the transaction records will be retrieved at. Enum values: - `BC`: The Business Center (`bc_id`). - `ADVERTISER`: The ad accounts within the Business Center (`bc_id`). - `PAYMENT_PORTFOLIO`: The Payment Portfolio. Default value: `ADVERTISER`. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current number of pages. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  transaction_types?: string[],
+  owner_of_account?: string[],
+  account_ids?: string[],
+  account_name?: string,
+  start_time?: string,
+  end_time?: string,
+  billing_types?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transaction_list?: (
+    {
+      transaction_id?: any | null,
+      payment_portfolio_id?: any | null,
+      payment_portfolio_name?: any | null,
+      account_id?: any | null,
+      account_name?: any | null,
+      bc_id?: any | null,
+      bc_name?: any | null,
+      amount?: any | null,
+      subtotal?: any | null,
+      tax_amount?: any | null,
+      currency?: any | null,
+      amount_type?: any | null,
+      transaction_type?: any | null,
+      billing_type?: any | null,
+      timezone?: any | null,
+      create_time?: any | null,
+      invoice_id?: any | null,
+      serial_number?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdvertiserAttribute
+
+`businessCenters.getAdvertiserAttribute`
+
+Use this endpoint to retrieve the currencies and places of registration for ad accounts within a Business Center. You can pass the returned currencies and places of registration to the filter fields `registered_area` and `currency_of_account` in a Business Center report. Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAdvertiserAttribute({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To get a list of Business Centers that you have access to, use /bc/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currencies?: any[] | null | null,
+  region_codes?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdvertiserQualification
+
+`businessCenters.getAdvertiserQualification`
+
+Use this endpoint to retrieve existing qualifications within a Business Center. Once you obtain the `qualification_id` from the response, you can reuse the qualification for ad account creation by passing it to the `qualification_id` parameter in /bc/advertiser/create/. Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAdvertiserQualification({
+	bc_id: '7023456789012345678',
+	filtering: { verified: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you have access to, use /bc/get/. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current number of pages. Default value: `1`. Value range : ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: `10`. Value range: 1-100. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  verified?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  qualifications?: (
+    {
+      qualification_id?: any | null,
+      company_name?: any | null,
+      status?: any | null,
+      owner_advertiser_id?: any | null,
+      linked_advertiser_count?: any | null,
+      region_code?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsset
+
+`businessCenters.getAsset`
+
+Use this endpoint to get assets that you or a particular user has access to. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAsset({ bc_id: '7023456789012345678', asset_type: 'ADVERTISER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_type` | `string` | Yes | Type of asset that you want to get. Enum values: - `ADVERTISER`: ad account (advertiser account). - `CATALOG`: catalog. - `TIKTOK_SHOP`: TikTok Shop. - `PIXEL`: Pixel. - `LEAD`: Leads. - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. |
+| `filtering` | `object` | No | Filtering conditions. Note : - You cannot use `user_id` and `user_email` at the same time. - If you don't specify any filter values, the system will pass in to the `user_id` field the user ID of the TikTok for Business account that gives you the authorization code (`auth_code`). |
+| `page` | `number` | No | Current page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  user_id?: string,
+  user_email?: string,
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      asset_type?: any | null,
+      asset_id?: any | null,
+      asset_name?: any | null,
+      advertiser_account_type?: any | null,
+      advertiser_role?: any | null,
+      catalog_role?: any | null,
+      ad_creation_eligible?: any | null,
+      store_role?: any | null,
+      tt_account_roles?: any[] | null | null,
+      business_account_roles?: any[] | null | null,
+      owner_bc_name?: any | null,
+      is_business_verified?: any | null,
+      operating_region_code?: any | null,
+      tt_asset_handle?: any | null,
+      tt_asset_profile_image?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetAdmin
+
+`businessCenters.getAssetAdmin`
+
+Use this endpoint to get additional information about assets in a Business Center. You need to be an Admin user of the Business Center. The additional information that you can get and filter results by includes ad account status, the relation type between the Business Center and the asset, and the relation status. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAssetAdmin({ bc_id: '7023456789012345678', asset_type: 'ADVERTISER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_type` | `string` | Yes | The type of asset that you want to get. Enum values: - `ADVERTISER`: ad account (advertiser account). - `CATALOG`: catalog. - `TIKTOK_SHOP`: TikTok Shop. - `PIXEL`: Pixel. - `LEAD`: Leads. - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  advertiser_show_status?: string,
+  relation_type?: string,
+  relation_status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      asset_type?: any | null,
+      asset_id?: any | null,
+      relation_type?: any | null,
+      relation_status?: any | null,
+      advertiser_status?: any | null,
+      advertiser_account_type?: any | null,
+      advertiser_role?: any | null,
+      catalog_role?: any | null,
+      ad_creation_eligible?: any | null,
+      store_role?: any | null,
+      pixel_code?: any | null,
+      tt_account_roles?: any[] | null | null,
+      business_account_roles?: any[] | null | null,
+      owner_bc_name?: any | null,
+      is_business_verified?: any | null,
+      operating_region_code?: any | null,
+      tt_asset_handle?: any | null,
+      tt_asset_profile_image?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetAdvertiserAssigned
+
+`businessCenters.getAssetAdvertiserAssigned`
+
+Use this endpoint to retrieve the list of ad accounts linked to a TikTok account in a Business Center. Once an ad account is linked to a TikTok account in a Business Center, Business Center members with access to the linked ad account can use the TikTok account for ad delivery from the ad account. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAssetAdvertiserAssigned({ bc_id: '7023456789012345678', asset_id: 'bee98035-a965-518d-9104-0e244af9d688', asset_type: 'TT_ACCOUNT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `asset_id` | `string` | Yes | The ID of a TikTok account in a Business Center. To obtain the list of TikTok accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `TT_ACCOUNT` or `MANAGED_BUSINESS_ACCOUNT`. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. - `MANAGED_BUSINESS_ACCOUNT`: TikTok account for Business Account management. |
+| `page` | `number` | No | Current page number. Value range: ≥1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      advertiser_name?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetGroup
+
+`businessCenters.getAssetGroup`
+
+Use this endpoint to get the assets or members of an Asset Group in a Business Center. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Asset Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAssetGroup({ bc_id: '7023456789012345678', asset_group_id: 'af4f7ddf-35b7-5092-a6ab-fb8c880dda84', query_entity: 'ASSET' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_group_id` | `string` | Yes | Asset Group ID. |
+| `query_entity` | `string` | Yes | The entity that you want to query. Enum values: `ASSET`, `MEMBER`. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_group?: (
+    {
+      asset_group_name?: any | null,
+      asset_group_id?: any | null,
+      assets?: (
+        {
+          asset_type?: any | null,
+          asset_id?: any | null
+        } | null
+      )[] | null | null,
+      members?: (
+        {
+          asset_roles?: any | null,
+          member_id?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetMember
+
+`businessCenters.getAssetMember`
+
+Use this endpoint to get members that have access to an asset. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAssetMember({ bc_id: '7023456789012345678', asset_type: 'ADVERTISER', asset_id: 'bee98035-a965-518d-9104-0e244af9d688' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `ADVERTISER`: ad account (advertiser account). - `CATALOG`: catalog. - `LEAD`: leads. - `MANAGED_BUSINESS_ACCOUNT`: TikTok account for Business Account management. |
+| `asset_id` | `string` | Yes | Asset ID. - If `asset_type` is `ADVERTISER`, this field is the advertiser ID. - If `asset_type` is `CATALOG`, this field is the catalog ID. - If `asset_type` is `LEAD`, this field is the form library ID. To obtain more details about form libraries that you have access to, use /page/library/get/. |
+| `page` | `number` | No | Current page number. |
+| `page_size` | `number` | No | Page size. |
+| `filtering` | `object` | No | Filtering conditions |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      user_id?: any | null,
+      user_name?: any | null,
+      user_email?: any | null,
+      advertiser_role?: any | null,
+      catalog_role?: any | null,
+      business_account_roles?: any[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    total_number?: any | null,
+    total_page?: any | null,
+    page_size?: any | null,
+    page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssetPartner
+
+`businessCenters.getAssetPartner`
+
+Use this endpoint to get the partners that you have shared a particular asset with. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getAssetPartner({ bc_id: '7023456789012345678', asset_type: 'ADVERTISER', asset_id: 'bee98035-a965-518d-9104-0e244af9d688' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: `ADVERTISER`, `CATALOG`. |
+| `asset_id` | `string` | Yes | Asset ID. Ad account ID when `asset_type` is `ADVERTISER`. Catalog ID when `asset_type` is` CATALOG`. |
+| `filtering` | `object` | No | Filtering object |
+| `page` | `number` | No | Current page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      bc_name?: any | null,
+      bc_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`businessCenters.getBalance`
+
+Use this endpoint to obtain the balance of a Business Center. Both Agency and Direct Business Centers are able to perform payment-related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Read Business Center.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getBalance({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID。 |
+| `payment_portfolio_id` | `string` | No | The ID of the Payment Portfolio. To retrieve the list of Payment Portfolios that belong to the same client as the Business Center, use /payment_portfolio/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bc_id?: any | null,
+  currency?: any | null,
+  account_balance?: any | null,
+  valid_account_balance?: any | null,
+  frozen_balance?: any | null,
+  tax?: any | null,
+  cash_balance?: any | null,
+  valid_cash_balance?: any | null,
+  grant_balance?: any | null,
+  valid_grant_balance?: any | null,
+  payment_portfolio_type?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillingGroup
+
+`businessCenters.getBillingGroup`
+
+Use this endpoint to get all Billing Groups in a Business Center. Both Agency and Direct Business Centers are able to perform billing group related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Billing Group Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getBillingGroup({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `filtering` | `object` | No | Filtering conditions |
+| `page` | `number` | No | Page number. Default value: 1 |
+| `page_size` | `number` | No | Page size, in the range of 1-50. The default value is 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  status?: string,
+  invoice_group_by?: string,
+  billed_to_type?: string,
+  billing_group_id?: string,
+  billing_group_name?: string,
+  billing_group_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      status?: any | null,
+      billing_group_id?: any | null,
+      billing_group_name?: any | null,
+      invoice_object_name?: any | null,
+      is_primary?: any | null,
+      advertisers?: (
+        {
+          advertiser_id?: any | null,
+          advertiser_name?: any | null
+        } | null
+      )[] | null | null,
+      billing_group_emails?: any[] | null | null,
+      invoice_group_by?: any | null,
+      billed_to_type?: any | null,
+      billing_group_type?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoice
+
+`businessCenters.getInvoice`
+
+Use this endpoint to get invoices of a Business Center account. Both Agency and Direct Business Centers are able to perform invoice related operations. &gt; Note Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getInvoice({
+	bc_id: '7023456789012345678',
+	invoice_types: ['RECON'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `invoice_id` | `string` | No | Invoice ID. |
+| `invoice_title` | `string` | No | Invoice title. |
+| `invoice_types` | `string[]` | Yes | Invoice types. Enum values: - `RECON`: Reconciliation Invoice. - `CREDIT`: Credit Invoice. - `AUTO_PAY`: Automatic Payment Invoice. Note : `AUTO_PAY` cannot be used with other invoice types. To filter Automatic Payment Invoices, set `invoice_types` to `["AUTO_PAY"]`. |
+| `pay_statuses` | `string[]` | No | Payment statuses of the invoices. Enum values: `UNPAID`, `PAID`, `PARTIAL_PAID`, `NO_NEED`(No need to pay). |
+| `start_time` | `string` | No | The start time for the invoice issuance, in the format of `YYYY-MM-DD HH:MM:SS`. Example: `2024-01-01 00:00:00`. You must specify both `start_time` and `end_time` or neither. |
+| `end_time` | `string` | No | The end time for the invoice issuance, in the format of `YYYY-MM-DD HH:MM:SS`. Example: `2024-02-01 00:00:00`. You must specify both `start_time` and `end_time` or neither. |
+| `page` | `number` | No | Page number. Default value: 1. |
+| `page_size` | `number` | No | Page size, in the range of 1-50. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      invoice_id?: any | null,
+      serial_number?: any | null,
+      subject_id?: any | null,
+      send_date?: any | null,
+      currency_code?: any | null,
+      status?: any | null,
+      due_date?: any | null,
+      invoice_type?: any | null,
+      entity_serials?: any[] | null | null,
+      negative_invoice_ids?: (
+        {
+          invoice_id?: any | null,
+          serial_number?: any | null
+        } | null
+      )[] | null | null,
+      positive_invoice_ids?: (
+        {
+          invoice_id?: any | null,
+          serial_number?: any | null
+        } | null
+      )[] | null | null,
+      billing_group_id?: any | null,
+      account_name?: any | null,
+      invoice_title?: any | null,
+      country_code?: any | null,
+      address?: any | null,
+      emails?: any[] | null | null,
+      tax_id1?: any | null,
+      tax_id2?: any | null,
+      amount?: any | null,
+      amount_excluding_tax?: any | null,
+      total_tax_amount?: any | null,
+      tax_type1?: any | null,
+      tax_rate1?: any | null,
+      tax_amount1?: any | null,
+      tax_type2?: any | null,
+      tax_rate2?: any | null,
+      tax_amount2?: any | null,
+      pay_status?: any | null,
+      overdue_status?: any | null,
+      unpaid_amount?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoiceTask
+
+`businessCenters.getInvoiceTask`
+
+Use this endpoint to check whether the `BILLING_REPORT` task has completed. If the tasks have been completed, you will get the Excel file stream. Both Agency and Direct Business Centers are able to perform invoice related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getInvoiceTask({ bc_id: '7023456789012345678', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `task_id` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  download_url?: any | null,
+  status?: any | null,
+  error_msg?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoiceUnpaid
+
+`businessCenters.getInvoiceUnpaid`
+
+Use this endpoint to get total unpaid amount of your Business Center account. Both Agency and Direct Business Centers are able to perform invoice related operations. &gt; Note Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getInvoiceUnpaid({ bc_id: '7023456789012345678', invoice_type: 'RECON' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `invoice_type` | `string` | Yes | Invoice type. Enum values: `RECON` (Reconciliation Invoice). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  result?: {
+    currency_code?: any | null,
+    amount?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMember
+
+`businessCenters.getMember`
+
+Use this endpoint to get members in a Business Center. You need to be an Admin of the Business Center. If you need to get assets for a member, use the /bc/asset/get/ endpoint. You need to pass in either `user_id` or `user_email`. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Member Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getMember({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `page` | `number` | No | Current page. |
+| `page_size` | `number` | No | Page size. The maximum page size is 20. |
+| `filtering` | `object` | No | Filtering conditions |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string,
+  user_role?: string,
+  relation_status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      user_id?: any | null,
+      user_name?: any | null,
+      user_role?: any | null,
+      relation_status?: any | null,
+      user_email?: any | null,
+      ext_user_role?: {
+        finance_role?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    total_number?: any | null,
+    total_page?: any | null,
+    page_size?: any | null,
+    page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPartner
+
+`businessCenters.getPartner`
+
+Use this endpoint to get the list of partners of a Business Center. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Partner Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getPartner({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `page` | `number` | No | Current page number. |
+| `page_size` | `number` | No | Page size. |
+| `filtering` | `object` | No | Filtering by names. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      bc_name?: any | null,
+      bc_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPartnerAsset
+
+`businessCenters.getPartnerAsset`
+
+Use this endpoint to get assets that you have shared with a partner, or assets that are shared by a partner. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Partner Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getPartnerAsset({
+	bc_id: '7023456789012345678',
+	partner_id: '23ac36d7-6c0c-56db-bb42-e0b39fa456e8',
+	asset_type: 'ADVERTISER',
+	share_type: 'SHARED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `partner_id` | `string` | Yes | Partner Business Center ID |
+| `asset_type` | `string` | Yes | Asset type. Enum values: `ADVERTISER`, `CATALOG`. |
+| `share_type` | `string` | Yes | Share type. Enum values: - `SHARED`: Assets that are shared with you by a partner - `SHARING`: Assets that you share with a partner |
+| `filtering` | `object` | No | Filtering by keyword |
+| `page` | `number` | No | Current page number. Default value: 1 |
+| `page_size` | `number` | No | Page size. Default value: 10 |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      asset_id?: any | null,
+      asset_type?: any | null,
+      asset_name?: any | null,
+      advertiser_role?: any | null,
+      advertiser_account_type?: any | null,
+      catalog_role?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPixelLink
+
+`businessCenters.getPixelLink`
+
+Use this endpoint to get a list of ad accounts that have been linked to the pixel that you specify in the request. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getPixelLink({ bc_id: '7023456789012345678', pixel_code: 'BU35TSQHT2A1QT375GMG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `pixel_code` | `string` | Yes | Pixel Code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransaction
+
+`businessCenters.getTransaction`
+
+Use this endpoint to get the transaction records of your Business Centers. Both Agency and Direct Business Centers are able to perform payment-related operations. Note: Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Read Business Center.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.getTransaction({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `start_date` | `string` | No | Start date of transaction records that you want to get, in the format of "YYYY-MM-DD". The default value is the date 90 days earlier. |
+| `end_date` | `string` | No | End date of transaction records that you want to get, in the format of "YYYY-MM-DD". The default value is the date today. |
+| `page` | `number` | No | Page number. |
+| `page_size` | `number` | No | Page size. Value range: 1-50. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  funds_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page_info?: {
+    page?: any | null,
+    total_number?: any | null,
+    page_size?: any | null,
+    total_page?: any | null
+  } | null | null,
+  list?: (
+    {
+      date?: any | null,
+      amount?: any | null,
+      timezone?: any | null,
+      currency?: any | null,
+      funds_type?: any | null,
+      invoice_id?: any | null,
+      invoice_serial_number?: any | null
+    } | null
+  )[] | null | null,
+  transaction_summary?: {
+    amount_charged?: any | null,
+    amount_paid?: any | null,
+    currency?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteMember
+
+`businessCenters.inviteMember`
+
+Use this endpoint to invite members to a Business Center and assign roles and assets to members. You need to be an Admin of the Business Center. For each Business Center, the maximum number of members is 4000, and the maximum number of admins online is 20. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Member Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.inviteMember({
+	bc_id: '7023456789012345678',
+	emails: ['ada@northwind-outfitters.com'],
+	user_role: 'ADMIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `emails` | `string[]` | Yes | A list of user emails. User emails that have been invited earlier will be ignored. Max size: 50. |
+| `user_role` | `string` | Yes | Basic role within the Business Center. Enum values: - `ADMIN`: Admins have full access to all features in Business Center. - `STANDARD`: Standard members can only work on accounts or assets they've been assigned to. |
+| `asset_ids` | `string[]` | No | List of ad account IDs assigned to the invited users. Max size: 50. To obtain ad accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `ADVERTISER`. |
+| `advertiser_role` | `string` | No | Ad account role assigned to the invited users. Enum values: - `ADMIN`: Admin. Manage ad account finances, settings, and permissions. Create and edit ad campaigns and view performance data. - `OPERATOR`: Operator. |
+| `ext_user_role` | `object` | No | Advanced role within the Business Center. |
+
+<AccordionGroup>
+<Accordion title="ext_user_role full type">
+
+```text
+{
+  finance_role?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessCenters.list`
+
+Use this endpoint to obtain the list of Business Centers that a user has access to. Permission scope: Ad Account Management &gt; Business Center &gt; Read Business Center.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | No | The Business Center ID. When not passed, returns the user's entire list of Business Centers by default, and returns the specified Business Center account when passed in. |
+| `page` | `number` | No | Current number of pages. Default value: 1. Value range : ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      bc_info?: {
+        bc_id?: any | null,
+        verification_status?: any | null,
+        name?: any | null,
+        company?: any | null,
+        currency?: any | null,
+        registered_area?: any | null,
+        status?: any | null,
+        timezone?: any | null,
+        type?: any | null
+      } | null | null,
+      user_role?: any | null,
+      ext_user_role?: {
+        finance_role?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssetGroup
+
+`businessCenters.listAssetGroup`
+
+Use this endpoint to get all Asset Groups in your Business Center. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Asset Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.listAssetGroup({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Page number. Default value: 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  keyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_groups?: (
+    {
+      asset_group_id?: any | null,
+      asset_group_name?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBillingGroupAdvertiser
+
+`businessCenters.listBillingGroupAdvertiser`
+
+Use this endpoint to get the list of advertisers that are bound to a Billing Group. Both Agency and Direct Business Centers are able to perform billing group related operations. Note: Only users with Finance Manager or Finance Analyst permission are authorized to get the Billing Group advertiser list. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Billing Group Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.listBillingGroupAdvertiser({ bc_id: '7023456789012345678', billing_group_id: '711eb8fd-c599-5731-bea2-552b78ec47a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `billing_group_id` | `string` | Yes | Billing Group ID |
+| `page` | `number` | No | Page number. Default value: 1 |
+| `page_size` | `number` | No | Page size, in the range of 1-50. The default value is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceTask
+
+`businessCenters.listInvoiceTask`
+
+Use this endpoint to get `BILLING_REPORT`, `INVOICE_LIST` and `INVOICE_BATCH` tasks. If the tasks have been completed, you can download files via the URL in the response. Both Agency and Direct Business Centers are able to perform invoice related operations. Permission scope: Ad Account Management &gt; Business Center &gt; Invoice Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.businessCenters.listInvoiceTask({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `page` | `number` | No | Page number. Default value: 1. |
+| `page_size` | `number` | No | Page size, in the range of 1-50. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      bc_id?: any | null,
+      task_id?: any | null,
+      status?: any | null,
+      create_time?: any | null,
+      update_time?: any | null,
+      download_url?: any | null,
+      download_type?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitAdvertiserUnionpayInfo
+
+`businessCenters.submitAdvertiserUnionpayInfo`
+
+Use this endpoint to submit UnionPay verification for a business license. Once you submit UnionPay verification, wait for around 20 seconds and use /advertiser/info/ to confirm the status of the ad account. Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.submitAdvertiserUnionpayInfo({
+	bc_id: '7023456789012345678',
+	advertiser_id: '7012345678901234567',
+	representative_name: 'Dana Whitfield',
+	representative_id: 'EF1234567',
+	unionpay_account: '6222020200000000000',
+	representative_phone_number: '+1 415 555 0134',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. You need to have Admin permission for the Business Center. To obtain the list of Business Centers where you have Admin permission, use /bc/get/ and ensure the returned `user_role` is `ADMIN`. |
+| `advertiser_id` | `string` | Yes | Ad account ID. You need to specify the ID of the ad account associated with the business license that requires UnionPay verification and have Admin permission for the ad account. |
+| `representative_name` | `string` | Yes | The Chinese name of the legal representative as it appears on the business license. |
+| `representative_document_type` | `string` | No | The type of the representative document. Enum values: - `ID_CARD`: ID card. - `PASSPORT`: Passport. - `HK_MACAO_EXIT_ENTRY_PERMIT`: Exit-Entry Permit for Travelling to and from Hong Kong and Macao. - `TAIWAN_MAINLAND_TRAVEL_PERMIT`: Mainland Travel Permit for Taiwan Residents. |
+| `representative_id` | `string` | Yes | The ID of the representative document. - When `representative_document_type` is `ID_CARD` or not passed, specify the ID card number of the legal representative in 18 digits. - Example: `234123190101012345`. |
+| `unionpay_account` | `string` | Yes | The UnionPay account number in 12 to 19 digits. |
+| `representative_phone_number` | `string` | Yes | The phone number of the legal representative in 11 digits. Example: `13812345678`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`businessCenters.transfer`
+
+Use this endpoint to recharge money to or deduct money from an ad account in a Business Center, or to increase or decrease the credit balance of a Business Center. Both Agency and Direct Business Centers are able to perform payment-related operations. Note: Only users with Finance Manager permission can process a payment in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Ad Account Balance and Transaction.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.transfer({
+	bc_id: '7023456789012345678',
+	transfer_level: 'ADVERTISER',
+	advertiser_id: '7012345678901234567',
+	transfer_type: 'REFUND',
+	cash_amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `transfer_level` | `string` | No | Transfer level. Enum values: - `ADVERTISER`: Recharge money to or deduct money from an ad account. - `BC`: Increase or decrease the credit balance of the Business Center. |
+| `advertiser_id` | `string` | No | Required when `transfer_level` is set to `ADVERTISER` or not specified. Ad account ID. |
+| `payment_portfolio_id` | `string` | No | Required if multiple Payment Portfolios belong to the same client as the Business Center (`bc_id`). The ID of the Payment Portfolio. To retrieve the list of Payment Portfolios that belong to the same client as the Business Center, use /payment_portfolio/get/. |
+| `transfer_type` | `string` | Yes | How you'd like to process payments for an ad account or the Business Center. Enum values: - `RECHARGE`: Recharge money to an ad account or increase the credit balance of a Business Center. - `REFUND`: Deduct money from an ad account or decrease the credit balance of a Business Center. |
+| `amount_info` | `object` | No | - Valid only when `transfer_level` is `ADVERTISER`. - You need to specify one of `amount_info`, `cash_amount`, or `grant_amount`. Details of the amount to process. When you specify `amount_info`, `cash_amount` and `grant_amount` outside of `amoumt_info` will be ignored. |
+| `cash_amount` | `number` | No | - You need to specify one of `amount_info`, `cash_amount`, or `grant_amount`. - If Balance Sharing is enabled and `transfer_level` is `ADVERTISER`, this parameter is not supported. The cash or credit amount to process, rounded to two decimal places. |
+| `grant_amount` | `number` | No | - You need to specify one of `amount_info`, `cash_amount`, or `grant_amount`. - When `transfer_level` is `BC`, this parameter is not supported. Voucher amount to process, rounded to two decimal places. Value range: &gt; 0. |
+| `request_id` | `string` | No | Valid only when `transfer_level` is `BC` or `ADVERTISER`. Request ID. This field supports idempotency to prevent you from sending the same request twice. If you retry requests with the same request ID multiple times, then only one will succeed. |
+
+<AccordionGroup>
+<Accordion title="amount_info full type">
+
+```text
+{
+  cash_amount?: number,
+  grant_amount?: number,
+  credit_amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bc_id?: any | null,
+  advertiser_id?: any | null,
+  transaction_infos?: (
+    {
+      transaction_id?: any | null,
+      transaction_type?: any | null,
+      payee_account?: {
+        account_type?: any | null,
+        account_id?: any | null
+      } | null | null,
+      remitter_account?: {
+        account_type?: any | null,
+        account_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferPixel
+
+`businessCenters.transferPixel`
+
+Use this endpoint to transfer a pixel to a BC. To successfully transfer a pixel, the following two requirements need to be met: 1. If the pixel is being transferred to an Agency BC, the transfer has to be done by the admin user of the Agency BC. Meanwhile, the ad account this pixel was originally tied to has to be owned by the Agency BC. 2. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.transferPixel({ bc_id: '7023456789012345678', pixel_code: 'BU35TSQHT2A1QT375GMG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | The BC id that you would like to transfer the pixel to. |
+| `pixel_code` | `string` | Yes | The pixel code that you would like to transfer to BC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignAsset
+
+`businessCenters.unassignAsset`
+
+Use this endpoint to revoke the access to an asset from a user. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.unassignAsset({
+	bc_id: '7023456789012345678',
+	user_id: '3dd007e1-a5bb-5762-887c-28a8deb619a6',
+	asset_type: 'ADVERTISER',
+	asset_id: 'bee98035-a965-518d-9104-0e244af9d688',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `user_id` | `string` | Yes | The ID of the Business Center user that you want to revoke the access to the asset from. You can obtain the Business Center user ID via `user_id` returned by /bc/member/get/. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `ADVERTISER`: ad account (advertiser account). - `CATALOG`: catalog. - `LEAD`: Leads. - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. This asset type corresponds to the identity type `BC_AUTH_TT`. |
+| `asset_id` | `string` | Yes | Asset ID. - If `asset_type` is `ADVERTISER`, this field is the advertiser ID. - If `asset_type` is `CATALOG`, this field is the catalog ID. - If `asset_type` is `LEAD`, this field is the form library ID. To obtain more details about form libraries that you have access to, use /page/library/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignAssetAdvertiser
+
+`businessCenters.unassignAssetAdvertiser`
+
+Use this endpoint to unlink a TikTok account from an ad account in a Business Center. Once the linkage is removed, Business Center members with access to the ad account that is previously linked to the TikTok account can no longer use the TikTok account for ad delivery from the ad account. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.unassignAssetAdvertiser({
+	bc_id: '7023456789012345678',
+	asset_type: 'MANAGED_BUSINESS_ACCOUNT',
+	asset_id: '7012345678901230000',
+	advertiser_id: '7012345678901234567',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To obtain the list of Business Centers that you can access, use /bc/get/. |
+| `asset_id` | `string` | Yes | The ID of a TikTok account in a Business Center. To obtain the list of TikTok accounts within a Business Center, use /bc/asset/get/ and set `asset_type` to `TT_ACCOUNT` or `MANAGED_BUSINESS_ACCOUNT`. |
+| `asset_type` | `string` | Yes | Asset type. Enum values: - `TT_ACCOUNT`: TikTok account as an ad delivery asset. You can run ads from these TikTok accounts. - `MANAGED_BUSINESS_ACCOUNT`: TikTok account for Business Account management. |
+| `advertiser_id` | `string` | Yes | The ID of an ad account within the same Business Center to unlink the TikTok account from. To obtain the list of ad accounts already linked to a TikTok account within a Business Center, use /bc/asset/advertiser/assigned/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssetGroup
+
+`businessCenters.updateAssetGroup`
+
+Use this endpoint to update assets, members or the name of an Asset Group. You need to be an Admin user of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Asset Group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.updateAssetGroup({ bc_id: '7023456789012345678', asset_group_id: 'af4f7ddf-35b7-5092-a6ab-fb8c880dda84', update_entity: 'ASSET' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. |
+| `asset_group_id` | `string` | Yes | ID of the Asset Group you want to update. |
+| `update_entity` | `string` | Yes | The entity that you want to update. Enum values: `ASSET`, `MEMBER`, `NAME`. |
+| `asset_group_name` | `string` | No | Asset Group name. Required when the `update_entity` is `NAME`. |
+| `action` | `string` | No | Type of action to be performed. Enum values: `ADD`, `DELETE`. Required when the `update_entity` is `ASSET` or `MEMBER`. |
+| `assets` | `object[]` | No | Asset information. Max size is 200. Required when the `update_entity` is `ASSET`. |
+| `members` | `object[]` | No | Member information. Max size is 50. Required when the `update_entity` is `MEMBER`. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_id?: string,
+  asset_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  member_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBillingGroup
+
+`businessCenters.updateBillingGroup`
+
+Use this endpoint to update the settings of a Billing Group. Both Agency and Direct Business Centers are able to perform billing group related operations. &gt; Note Only users with Finance Manager or Finance Analyst permission can manage payments and invoices in a Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Billing Group Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.updateBillingGroup({ bc_id: '7023456789012345678', billing_group_id: '711eb8fd-c599-5731-bea2-552b78ec47a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `billing_group_id` | `string` | Yes | ID of the billing group you'd like to edit |
+| `new_billing_group_name` | `string` | No | New billing group name |
+| `new_billing_group_emails` | `string[]` | No | List of emails for the billing group. If this field is provided, this new list of emails will overwrite the billing group's existing emails |
+| `add_advertiser_ids` | `string[]` | No | List of ad account IDs you want to add to this billing group |
+| `delete_advertiser_ids` | `string[]` | No | List of ad account IDs you want to remove from this billing group |
+| `is_primary` | `boolean` | No | Whether to set this billing group as the default billing group for the Business Center |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMember
+
+`businessCenters.updateMember`
+
+Use this endpoint to update a member's user name and their role in the Business Center. You need to be an Admin of the Business Center. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Member Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.updateMember({ bc_id: '7023456789012345678', user_id: '3dd007e1-a5bb-5762-887c-28a8deb619a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `user_id` | `string` | Yes | User ID of the Business Center's member. |
+| `user_role` | `string` | No | New basic role for the user in this Business Center. Enum values: - `ADMIN`: Admins can manage the Business Center's members and assets. - `STANDARD`: Standard members can only work on the ad accounts they've been assigned to. |
+| `user_name` | `string` | No | New name of the user |
+| `ext_user_role` | `object` | No | Advanced role of the user in the Business Center other than basic role, this is optional. |
+
+<AccordionGroup>
+<Accordion title="ext_user_role full type">
+
+```text
+{
+  finance_role?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePixelLink
+
+`businessCenters.updatePixelLink`
+
+Use this endpoint to link a pixel to ad accounts, or to unlink a pixel from ad accounts. Permission scope: Ad Account Management &gt; Business Center &gt; Business Center Asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.businessCenters.updatePixelLink({
+	bc_id: '7023456789012345678',
+	pixel_code: 'BU35TSQHT2A1QT375GMG',
+	advertiser_ids: ['7012345678901234567'],
+	relation_status: 'LINK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `pixel_code` | `string` | Yes | Pixel Code |
+| `advertiser_ids` | `string[]` | Yes | Advertiser ID list |
+| `relation_status` | `string` | Yes | Enum values: `LINK`, `UNLINK`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImage
+
+`businessCenters.uploadImage`
+
+Use this endpoint to upload a business certificate. You need to be an Admin user of the Business Center. If you want to create an ad account in the Business Center for advertisers that are registered in the Chinese Mainland, Hong Kong, France, Brazil, or Mexico, you need to upload images of business licenses or other qualification documents. Permission scope: Ad Account Management &gt; Business Center &gt; Create Ad Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.businessCenters.uploadImage({
+	bc_id: '7023456789012345678',
+	image_file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID |
+| `image_file` | `string \| object \| custom` | Yes | The certificate image file to be uploaded. Supported picture format: JPG/JPEG/PNG. The maximum file size is 10 MB. |
+
+<AccordionGroup>
+<Accordion title="image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  image_id?: any | null,
+  image_url?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

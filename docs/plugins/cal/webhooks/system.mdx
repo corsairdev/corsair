@@ -1,0 +1,163 @@
+---
+title: "Cal.com webhooks: System"
+sidebarTitle: "System"
+description: "Cal.com webhooks for System: 2 events with payload and response types."
+---
+
+<Info>
+Part of the [Cal.com webhooks reference](/plugins/cal/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Ooo Created
+
+`system.oooCreated`
+
+An out-of-office entry was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `OOO_CREATED` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  oooEntry?: {
+    id?: number | null,
+    start?: string | null,
+    end?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    notes?: string | null,
+    reason?: {
+      emoji?: string | null,
+      reason?: string | null
+    } | null,
+    reasonId?: number | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      timeZone?: string | null
+    } | null,
+    toUser?: any | null,
+    uuid?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: OOO_CREATED,
+  createdAt: string,
+  payload: {
+    oooEntry?: {
+      id?: number | null,
+      start?: string | null,
+      end?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      notes?: string | null,
+      reason?: {
+        emoji?: string | null,
+        reason?: string | null
+      } | null,
+      reasonId?: number | null,
+      user?: {
+        id?: number | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        timeZone?: string | null
+      } | null,
+      toUser?: any | null,
+      uuid?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        system: {
+            oooCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ping
+
+`system.ping`
+
+A test delivery sent from the webhook settings page.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerEvent` | `PING` | Yes | — |
+| `createdAt` | `string` | No | — |
+| `payload` | `Record<string, any>` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  triggerEvent: PING,
+  createdAt?: string,
+  payload?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cal({
+    webhookHooks: {
+        system: {
+            ping: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

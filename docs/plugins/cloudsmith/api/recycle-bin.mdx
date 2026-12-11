@@ -1,0 +1,122 @@
+---
+title: "Cloudsmith API: Recycle Bin"
+sidebarTitle: "Recycle Bin"
+description: "Cloudsmith API reference for Recycle Bin: 2 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## action
+
+`recycleBin.action`
+
+Acts on soft-deleted packages in the recycle bin: restore them, or delete them permanently (no undo). Returns the packages actioned and those that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.recycleBin.action({
+	owner: 'acme-corp',
+	action: 'hard_delete',
+	identifiers: ['packages'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `action` | `hard_delete \| restore` | Yes | The action to perform on soft-deleted packages. |
+| `identifiers` | `string[]` | Yes | A list of soft-deleted package identifiers to action. |
+| `repository` | `string` | No | The repository name to filter packages to. If not provided, the action will be performed across all accessible repositories in the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | The action that was performed. |
+| `packages_actioned` | `string[] \| null` | No | List of package identifiers that were successfully actioned. |
+| `packages_failed_to_action` | `Record<string, Record<string, string \| null>> \| null` | No | Dictionary of package identifiers that failed with their error details. |
+
+
+
+---
+
+## list
+
+`recycleBin.list`
+
+Lists soft-deleted packages in the workspace's recycle bin (deleted packages stay there for a while before they are removed for good), filterable by repository. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.recycleBin.list({ owner: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `repository` | `string` | No | Filter packages by repository slug |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_by?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  format?: string | null,
+  fully_qualified_name?: string | null | null,
+  identifiers?: Record<string, string | null> | null,
+  invoked_retention_rule?: Record<string, string | null> | null | null,
+  is_deleteable?: boolean | null,
+  is_malware_detected?: boolean | null | null,
+  is_quarantined?: boolean | null,
+  is_restorable?: boolean | null,
+  name?: string | null | null,
+  policy_violated?: boolean | null,
+  repository?: string | null,
+  security_scan_completed_at?: string | null | null,
+  security_scan_status?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  status?: number | null,
+  status_updated_at?: string | null,
+  tags?: {
+  } | null,
+  type_display?: string | null,
+  uploaded_at?: string | null,
+  uploader?: string | null,
+  version?: string | null | null,
+  vulnerability_counts?: {
+    critical?: number | null,
+    high?: number | null,
+    low?: number | null,
+    malware?: number | null,
+    medium?: number | null,
+    total?: number | null,
+    unknown?: number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

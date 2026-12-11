@@ -1,0 +1,1051 @@
+---
+title: "Mistral AI API: Agents"
+sidebarTitle: "Agents"
+description: "Mistral AI API reference for Agents: 12 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`agents.complete`
+
+Run an agent on a list of messages with the agent's instructions and tools; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.agents.complete({ agent_id: '<agent id>', messages: [{ role: 'user', content: 'Summarize ticket #4521' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Id of the agent to run. |
+| `max_tokens` | `number` | No | — |
+| `min_tokens` | `number` | No | — |
+| `stop` | `string \| string[]` | No | — |
+| `random_seed` | `number` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `messages` | `object[]` | Yes | Conversation so far: &#123; role: "system" \| "user" \| "assistant" \| "tool", content &#125;. |
+| `response_format` | `object` | No | — |
+| `tools` | `object[]` | No | — |
+| `tool_choice` | `auto \| none \| any \| required \| object` | No | — |
+| `presence_penalty` | `number` | No | — |
+| `frequency_penalty` | `number` | No | — |
+| `repetition_penalty` | `number` | No | — |
+| `top_k` | `number` | No | — |
+| `n` | `number` | No | — |
+| `logprobs` | `boolean` | No | — |
+| `top_logprobs` | `number` | No | — |
+| `prediction` | `object` | No | — |
+| `parallel_tool_calls` | `boolean` | No | — |
+| `reasoning_effort` | `none \| minimal \| low \| medium \| high \| xhigh \| max` | No | — |
+| `prompt_mode` | `reasoning` | No | — |
+| `guardrails` | `object[]` | No | — |
+| `prompt_cache_key` | `string` | No | — |
+| `service_tier` | `auto \| standard_only` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    role: system,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[]
+  } | {
+    role: user,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null
+  } | {
+    role: assistant,
+    content?: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_calls?: {
+      id?: string,
+      type?: function,
+      function: {
+        name: string,
+        arguments: string | Record<string, any>
+      },
+      index?: number
+    }[] | null,
+    prefix?: boolean | null
+  } | {
+    role: tool,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_call_id?: string | null,
+    name?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type: text | json_object | json_schema,
+  json_schema?: {
+    name: string,
+    description?: string,
+    schema: Record<string, any>,
+    strict?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      strict?: boolean,
+      parameters: Record<string, any>
+    }
+  } | {
+    type: image_generation,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: document_library,
+    library_ids: string[],
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: connector,
+    connector_id: string,
+    authorization?: Record<string, any>,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+auto | none | any | required | {
+  type: function,
+  function: {
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="prediction full type">
+
+```text
+{
+  type: content,
+  content: string
+}
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  block_on_error?: boolean,
+  moderation_llm_v1?: Record<string, any>,
+  moderation_llm_v2?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `created` | `number \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `choices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_audio_seconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  index: number,
+  message?: {
+    role?: string | null,
+    content?: string | any[] | null,
+    tool_calls?: {
+      id?: string,
+      type?: function,
+      function: {
+        name: string,
+        arguments: string | Record<string, any>
+      },
+      index?: number
+    }[] | null,
+    prefix?: boolean | null
+  } | null,
+  finish_reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create an agent: a model with instructions, tools and default settings (beta). Mistral refuses agent creation for some organizations with 403 "Use Managed Agents instead"; existing agents can still be listed, read, versioned and deleted
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.agents.create({ model: 'mistral-medium-latest', name: 'Support triage', instructions: 'Classify each ticket and answer in one sentence.', tools: [{ type: 'web_search' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model id, for example mistral-small-latest. models.list lists the ones this key can use. |
+| `name` | `string` | Yes | — |
+| `instructions` | `string` | No | — |
+| `tools` | `object[]` | No | — |
+| `completion_args` | `object` | No | — |
+| `guardrails` | `object[]` | No | — |
+| `description` | `string` | No | — |
+| `handoffs` | `string[]` | No | Ids of agents this one can hand the conversation to. |
+| `metadata` | `Record<string, any>` | No | — |
+| `version_message` | `string` | No | — |
+
+Mistral refuses agent creation for some organizations with 403 "Use Managed Agents instead"; existing agents can still be listed, read, versioned and deleted.
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      strict?: boolean,
+      parameters: Record<string, any>
+    }
+  } | {
+    type: web_search,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: web_search_premium,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: code_interpreter,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: image_generation,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: document_library,
+    library_ids: string[],
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: connector,
+    connector_id: string,
+    authorization?: Record<string, any>,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="completion_args full type">
+
+```text
+{
+  stop?: string | string[],
+  presence_penalty?: number,
+  frequency_penalty?: number,
+  temperature?: number,
+  top_p?: number,
+  max_tokens?: number,
+  random_seed?: number,
+  prediction?: {
+    type: content,
+    content: string
+  },
+  response_format?: {
+    type: text | json_object | json_schema,
+    json_schema?: {
+      name: string,
+      description?: string,
+      schema: Record<string, any>,
+      strict?: boolean
+    }
+  },
+  tool_choice?: auto | none | any | required,
+  reasoning_effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  block_on_error?: boolean,
+  moderation_llm_v1?: Record<string, any>,
+  moderation_llm_v2?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `Record<string, any>[] \| null` | No | — |
+| `completion_args` | `Record<string, any> \| null` | No | — |
+| `handoffs` | `string[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `version` | `number` | Yes | — |
+| `versions` | `number[] \| null` | No | — |
+| `version_message` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `deployment_chat` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an agent; cannot be undone (beta)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.agents.delete({ agent_id: '<agent id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## deleteAlias
+
+`agents.deleteAlias`
+
+Remove a version alias from an agent; the version itself stays (beta)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.agents.deleteAlias({ agent_id: '<agent id>', alias: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Get an agent, at its current version or at a given version or alias (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.agents.get({ agent_id: '<agent id>', agent_version: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `agent_version` | `number \| string` | No | A version number or an alias; the current version if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `Record<string, any>[] \| null` | No | — |
+| `completion_args` | `Record<string, any> \| null` | No | — |
+| `handoffs` | `string[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `version` | `number` | Yes | — |
+| `versions` | `number[] \| null` | No | — |
+| `version_message` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `deployment_chat` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## getVersion
+
+`agents.getVersion`
+
+Get one version of an agent by number or alias (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.agents.getVersion({ agent_id: '<agent id>', version: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `version` | `string` | Yes | A version number or an alias, as a string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `Record<string, any>[] \| null` | No | — |
+| `completion_args` | `Record<string, any> \| null` | No | — |
+| `handoffs` | `string[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `version` | `number` | Yes | — |
+| `versions` | `number[] \| null` | No | — |
+| `version_message` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `deployment_chat` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List agents, filtered by name, search text or metadata; page with page_token (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.agents.list({ page_size: 20, search: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | next_page_token from the previous page. |
+| `name` | `string` | No | — |
+| `search` | `string` | No | — |
+| `id` | `string` | No | — |
+| `deployment_chat` | `boolean` | No | — |
+| `sources` | `(api \| playground \| agent_builder_v1)[]` | No | — |
+| `metadata` | `Record<string, any>` | No | Only agents whose metadata has these key/values. |
+
+Page with `page_token`, the `next_page_token` of the previous page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  name: string,
+  model: string,
+  description?: string | null,
+  instructions?: string | null,
+  tools?: Record<string, any>[] | null,
+  completion_args?: Record<string, any> | null,
+  handoffs?: string[] | null,
+  metadata?: Record<string, any> | null,
+  version: number,
+  versions?: number[] | null,
+  version_message?: string | null,
+  owner_id?: string | null,
+  created_at: string,
+  updated_at: string,
+  deployment_chat?: boolean | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAliases
+
+`agents.listAliases`
+
+List an agent's version aliases (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.agents.listAliases({ agent_id: '<agent id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alias: string,
+  version: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVersions
+
+`agents.listVersions`
+
+List an agent's versions; page with page and page_size (beta)
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.agents.listVersions({ agent_id: '<agent id>', page: 0, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  name: string,
+  model: string,
+  description?: string | null,
+  instructions?: string | null,
+  tools?: Record<string, any>[] | null,
+  completion_args?: Record<string, any> | null,
+  handoffs?: string[] | null,
+  metadata?: Record<string, any> | null,
+  version: number,
+  versions?: number[] | null,
+  version_message?: string | null,
+  owner_id?: string | null,
+  created_at: string,
+  updated_at: string,
+  deployment_chat?: boolean | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVersion
+
+`agents.setVersion`
+
+Switch an agent to another of its versions (beta)
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.agents.setVersion({ agent_id: '<agent id>', version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `version` | `number` | Yes | The version to make current. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `Record<string, any>[] \| null` | No | — |
+| `completion_args` | `Record<string, any> \| null` | No | — |
+| `handoffs` | `string[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `version` | `number` | Yes | — |
+| `versions` | `number[] \| null` | No | — |
+| `version_message` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `deployment_chat` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Change an agent; each update creates a new version (beta)
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.agents.update({ agent_id: '<agent id>', instructions: 'Answer in two sentences at most.', version_message: 'Shorter answers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `model` | `string` | No | — |
+| `name` | `string` | No | — |
+| `deployment_chat` | `boolean` | No | — |
+| `instructions` | `string` | No | — |
+| `tools` | `object[]` | No | — |
+| `completion_args` | `object` | No | — |
+| `guardrails` | `object[]` | No | — |
+| `description` | `string` | No | — |
+| `handoffs` | `string[]` | No | Ids of agents this one can hand the conversation to. |
+| `metadata` | `Record<string, any>` | No | — |
+| `version_message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      strict?: boolean,
+      parameters: Record<string, any>
+    }
+  } | {
+    type: web_search,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: web_search_premium,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: code_interpreter,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: image_generation,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: document_library,
+    library_ids: string[],
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  } | {
+    type: connector,
+    connector_id: string,
+    authorization?: Record<string, any>,
+    tool_configuration?: {
+      exclude?: string[],
+      include?: string[],
+      requires_confirmation?: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="completion_args full type">
+
+```text
+{
+  stop?: string | string[],
+  presence_penalty?: number,
+  frequency_penalty?: number,
+  temperature?: number,
+  top_p?: number,
+  max_tokens?: number,
+  random_seed?: number,
+  prediction?: {
+    type: content,
+    content: string
+  },
+  response_format?: {
+    type: text | json_object | json_schema,
+    json_schema?: {
+      name: string,
+      description?: string,
+      schema: Record<string, any>,
+      strict?: boolean
+    }
+  },
+  tool_choice?: auto | none | any | required,
+  reasoning_effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  block_on_error?: boolean,
+  moderation_llm_v1?: Record<string, any>,
+  moderation_llm_v2?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `Record<string, any>[] \| null` | No | — |
+| `completion_args` | `Record<string, any> \| null` | No | — |
+| `handoffs` | `string[] \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `version` | `number` | Yes | — |
+| `versions` | `number[] \| null` | No | — |
+| `version_message` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `deployment_chat` | `boolean \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## upsertAlias
+
+`agents.upsertAlias`
+
+Point a version alias such as production at an agent version, creating it if needed (beta)
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.agents.upsertAlias({ agent_id: '<agent id>', alias: 'production', version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Agent id, from agents.create or agents.list. |
+| `alias` | `string` | Yes | Alias name, for example production. |
+| `version` | `number` | Yes | The version the alias points to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+

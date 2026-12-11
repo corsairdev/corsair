@@ -1,0 +1,450 @@
+---
+title: "Sauce Labs API: Teams"
+sidebarTitle: "Teams"
+description: "Sauce Labs API reference for Teams: 8 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Creates a team in your organization: name, settings.virtual_machines (its share of the organization's virtual machine concurrency) and an optional description. Needs an organization admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.teams.create({
+	name: 'corsair-plugin-test',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for the new team. |
+| `settings` | `object` | Yes | The settings object specifies the concurrency allocations for the team within the organization. The available attributes are: - virtual_machines - INTEGERThe settings parameter is required, but you only need to include the applicable concurrency attribute(s) for the team. |
+| `description` | `string` | No | A description to distinguish the team in the organization. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_uuid` | `string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  virtual_machines?: number | null,
+  real_devices?: number | null,
+  live_only?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Deletes a team from your organization. Its members move to the organization's default team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.teams.delete({ team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The unique identifier of the team. You can look up the IDs of teams in your organization using the Lookup Teams endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Returns the full profile of the specified team. The `ID` of the team is the only valid unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.teams.get({ team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The unique identifier of the team. You can look up the IDs of teams in your organization using the Lookup Teams endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_uuid` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="org_uuid full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  total_vm_concurrency?: number | null,
+  settings?: {
+    virtual_machines?: number | null,
+    real_devices?: number | null,
+    live_only?: boolean | null
+  } | null,
+  group?: {
+  } | null,
+  description?: string | null,
+  is_default?: boolean | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Queries the organization of the requesting account and returns the number of teams matching the query and a summary of each team, including the `ID` value, which may be a required parameter of other API calls related to a specific team. You can filter the results of your query using the `name` parameter below.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Comma-separated team IDs. Allows to receive details of multiple teams at once. For example, id=3d60780314724ab8ac688b50aadd9ff9,f9acc7c5b1da4fd0902b184c4f0b6324 would return details of teams with IDs included in the provided list. |
+| `name` | `string` | No | Returns the set of teams that begin with the specified name value. For example, name=sauce would return all teams in the organization with names beginning with "sauce". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  settings?: {
+    virtual_machines?: number | null,
+    real_devices?: number | null,
+    live_only?: boolean | null
+  } | null,
+  group?: {
+  } | null,
+  is_default?: boolean | null,
+  org_uuid?: string | null,
+  user_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+Lists the members of a team: user id, username, name, email and role, with the member count.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.teams.listMembers({ team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Identifies the team for which you are requesting the list of members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`teams.replace`
+
+Replaces all values of the specified team with the new set of parameters passed in the request. To update only certain parameters, see Partially Update Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.teams.replace({
+	team_id: '9d3460738c28491a81d7ea16704a9edd',
+	name: 'corsair-plugin-test',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The unique identifier of the team. You can look up the IDs of teams in your organization using the Lookup Teams endpoint. |
+| `name` | `string` | Yes | The name of the team as it will be after the update. Pass the current value to keep the name unchanged. |
+| `settings` | `object` | Yes | The updated concurrency allocations for the team. The available attributes are: - virtual_machines - INTEGERThe settings parameter is required, but you only need to include the applicable concurrency attribute(s) for the team. |
+| `description` | `string` | No | A description to distinguish the team in the organization. If the previous team definition included a description, omitting the parameter in the update will delete it from the team record. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_uuid` | `string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  virtual_machines?: number | null,
+  real_devices?: number | null,
+  live_only?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetAccessKeys
+
+`teams.resetAccessKeys`
+
+Resets the access key of every member of a team. Each old key stops working at once, so their tests and tools fail until they use the new key; the new keys are not returned here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.teams.resetAccessKeys({ team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Identifies the team for which you are resetting member access keys. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## update
+
+`teams.update`
+
+Updates one or more individual editable parameters (such as the concurrency allocation) of the specified team without requiring a full profile update.
+
+**Risk:** `write`
+
+```ts
+await corsair.saucelabs.api.teams.update({ team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The unique identifier of the team. You can look up the ID of teams in your organization using the Lookup Teams endpoint. |
+| `name` | `string` | No | An updated name for the team. |
+| `settings` | `object` | No | The updated concurrency allocations for the team. The available attributes are: - virtual_machines - INTEGER |
+| `description` | `string` | No | An updated description. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_uuid` | `string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  virtual_machines?: number | null,
+  real_devices?: number | null,
+  live_only?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

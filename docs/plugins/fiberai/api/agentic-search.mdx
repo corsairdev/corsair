@@ -1,0 +1,2226 @@
+---
+title: "Fiber AI API: Agentic Search"
+sidebarTitle: "Agentic Search"
+description: "Fiber AI API reference for Agentic Search: 3 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## multiSourceSearch
+
+`agenticSearch.multiSourceSearch`
+
+AI-powered natural language search across multiple sources (LinkedIn, Google Maps, web, and more). Ideal for local business search where companies/employees have spotty web or LinkedIn presence.
+
+**Pagination flow:**
+
+1. **First page** — send `{ search: { request: "initial", query: "...", pageSize: 10 } }`. The `pageSize` you choose here is locked for the entire session.
+2. **Subsequent pages** — send `{ search: { request: "subsequent", cursor: "<nextCursor>" } }`.
+3. When `nextCursor` is `null` in the response, there are no more results. Credits are charged after the search completes based on results: 2 credits per company found and 2 credits per prospect found. Each query resolves to either companies or prospects, so only one rate applies per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.agenticSearch.multiSourceSearch({
+	search: { request: 'initial', query: 'Series A SaaS founders in London' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  request: initial,
+  query: string,
+  pageSize: number,
+  companyFilters?: {
+    country_codes?: string[] | null,
+    min_relevance?: number | null,
+    funding_stages?: (no_funding_yet | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | venture_other | private_equity)[] | null,
+    employee_growth?: (high | growing | stable | declining)[] | null,
+    website_traffic?: <1K | 1K-10K | 10K-100K | 100K-1M | 1M+ | unknown[] | null, employee_count?: {
+      min?: number | null,
+      max?: number | null
+    } | null, founded_year?: {
+      min?: number | null,
+      max?: number | null
+    } | null, revenue?: {
+      min?: number | null,
+      max?: number | null
+    } | null, is_b2b?: boolean | null, is_tech?: boolean | null, is_saas?: boolean | null, is_startup?: boolean | null, website_traffic_growth?: (high | growing | stable | declining | unknown)[] | null, has_linkedin_page?: boolean | null, has_employees_on_linkedin?: boolean | null, has_public_emails?: boolean | null, has_company_phone?: boolean | null, hiring_is?: boolean | null, is_ai?: boolean | null} | null,
+    peopleFilters?: {
+      country_codes?: string[] | null,
+      min_relevance?: number | null,
+      job_titles?: {
+        include?: string[] | null,
+        exclude?: string[] | null
+      } | null,
+      max_people_per_company?: number | null,
+      company_linkedin_ids?: string[] | null
+    } | null
+  } | {
+    request: subsequent,
+    cursor: string
+  }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    results?: {
+      name?: string | null | null,
+      domain?: string | null | null,
+      websiteUrl?: string | null | null,
+      linkedinUrl?: string | null | null,
+      industry?: string | null | null,
+      employeeCount?: number | null | null,
+      city?: string | null | null,
+      countryCode?: string | null | null,
+      foundedYear?: number | null | null,
+      description?: string | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    results?: {
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      jobTitle?: string | null | null,
+      headline?: string | null | null,
+      linkedinUrl?: string | null | null,
+      countryCode?: string | null | null,
+      companyName?: string | null | null,
+      companyDomain?: string | null | null,
+      companyLinkedinUrl?: string | null | null,
+      companyCity?: string | null | null,
+      companyCountryCode?: string | null | null
+    }[] | null
+  } | null,
+  message?: string | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nlpSearchParse
+
+`agenticSearch.nlpSearchParse`
+
+Parses a natural language query into structured search parameters without executing the search.
+
+Use the returned `suggestedAction` to determine your next step:
+- `combinedSearch`: pass `parsedParams.companySearchParams` and `parsedParams.profileSearchParams` to POST /v1/combined-search/paginated
+- `companySearch`: pass `parsedParams.companySearchParams` to POST /v1/company-search
+- `profileSearch`: pass `parsedParams.profileSearchParams` to POST /v1/combined-search/paginated (with only profileConfig)
+- `personLookup`: use the `parsedParams.persons` array with POST /v1/person-lookup/enrich (one call per person)
+- `companyLookup`: use the `parsedParams.companies` array with POST /v1/company-lookup/enrich (one call per company)
+- `none`: query could not be interpreted
+
+Alternatively, use POST /v1/nlp-search/run to parse and execute in a single call. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.agenticSearch.nlpSearchParse({ query: 'Series A SaaS companies in London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Natural language search query to parse into structured filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  searchId?: string | null,
+  parsedParams?: {
+    queryType?: string | null,
+    companySearchParams?: {
+      exactCompanyV2?: {
+        anyOf?: (
+          {
+            identifier?: string | null,
+            domain?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_url?: string | null
+          } | {
+            identifier?: string | null,
+            org_id?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_id?: string | null | null,
+            li_org_id?: string | null,
+            preferred_name?: string | null | null,
+            names?: string[] | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            logo_url?: string | null | null,
+            source?: string | null | null
+          }
+        )[] | null | null,
+        noneOf?: (
+          {
+            identifier?: string | null,
+            domain?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_url?: string | null
+          } | {
+            identifier?: string | null,
+            org_id?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_id?: string | null | null,
+            li_org_id?: string | null,
+            preferred_name?: string | null | null,
+            names?: string[] | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            logo_url?: string | null | null,
+            source?: string | null | null
+          }
+        )[] | null | null
+      } | null | null,
+      domains?: string[] | null | null,
+      headquartersCountryCode?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      headquartersStateName?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      employeeCountV2?: {
+        lowerBoundExclusive?: number | null | null,
+        upperBoundInclusive?: number | null | null
+      } | null | null,
+      employeeCountRanges?: {
+        anyOf?: {
+          lowerBoundExclusive?: number | null | null,
+          upperBoundInclusive?: number | null | null
+        }[] | null | null,
+        noneOf?: {
+          lowerBoundExclusive?: number | null | null,
+          upperBoundInclusive?: number | null | null
+        }[] | null | null
+      } | null | null,
+      keywords?: {
+        containsAll?: string[] | null | null,
+        containsAny?: string[] | null | null,
+        containsNone?: string[] | null | null
+      } | null | null,
+      industriesV2?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null,
+        allOf?: string[] | null | null
+      } | null | null,
+      stage?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      totalFundingUSD?: {
+        lowerBound?: number | null | null,
+        upperBound?: number | null | null
+      } | null | null,
+      lastFundingUSD?: {
+        lowerBound?: number | null | null,
+        upperBound?: number | null | null
+      } | null | null,
+      lastFundedOn?: {
+        strategy?: string | null,
+        range?: {
+          lowerBound?: string | null | null,
+          upperBound?: string | null | null
+        } | null | null
+      } | {
+        strategy?: string | null,
+        window?: {
+          method?: string | null,
+          period?: string | null,
+          quantity?: number | null
+        } | {
+          method?: string | null,
+          period?: string | null,
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | {
+          method?: string | null,
+          which?: string | null,
+          period?: string | null
+        } | null | null
+      } | null | null,
+      foundedOn?: {
+        strategy?: string | null,
+        range?: {
+          lowerBound?: string | null | null,
+          upperBound?: string | null | null
+        } | null | null
+      } | {
+        strategy?: string | null,
+        window?: {
+          method?: string | null,
+          period?: string | null,
+          quantity?: number | null
+        } | {
+          method?: string | null,
+          period?: string | null,
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | {
+          method?: string | null,
+          which?: string | null,
+          period?: string | null
+        } | null | null
+      } | null | null,
+      nameLike?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      exactCompany?: {
+        anyOf?: {
+          linkedin_id?: string | null | null,
+          li_org_id?: string | null,
+          preferred_name?: string | null | null,
+          names?: string[] | null | null,
+          linkedin_primary_slug?: string | null | null,
+          domains?: string[] | null | null,
+          logo_url?: string | null | null,
+          source?: string | null | null
+        }[] | null | null,
+        noneOf?: {
+          linkedin_id?: string | null | null,
+          li_org_id?: string | null,
+          preferred_name?: string | null | null,
+          names?: string[] | null | null,
+          linkedin_primary_slug?: string | null | null,
+          domains?: string[] | null | null,
+          logo_url?: string | null | null,
+          source?: string | null | null
+        }[] | null | null
+      } | null | null,
+      acceleratorsV2?: {
+        anyOf?: {
+          acceleratorName?: string | null,
+          batchSelection?: {
+            strategy?: string | null
+          } | {
+            strategy?: string | null,
+            batches?: string[] | null
+          } | null | null,
+          years?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null
+        }[] | null | null,
+        noneOf?: {
+          acceleratorName?: string | null,
+          batchSelection?: {
+            strategy?: string | null
+          } | {
+            strategy?: string | null,
+            batches?: string[] | null
+          } | null | null,
+          years?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      headquartersLocation?: {
+        unionAll?: (
+          {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          }
+        )[] | null | null,
+        subtractAll?: (
+          {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          }
+        )[] | null | null
+      } | null | null,
+      linkedinSlugs?: string[] | null | null,
+      specialFlags?: {
+        excludeYcCompanies?: boolean | null | null
+      } | null | null,
+      employees?: {
+        rules?: {
+          employeesToMatch?: {
+            tag?: string | null
+          } | {
+            tag?: string | null,
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null,
+          employeeFilters?: {
+            countryCode?: string[] | null | null,
+            jobTitle?: string[] | null | null,
+            recentlyHired?: {
+              hiredAt?: {
+                strategy?: string | null,
+                range?: {
+                  lowerBound?: string | null | null,
+                  upperBound?: string | null | null
+                } | null | null
+              } | {
+                strategy?: string | null,
+                window?: {
+                  method?: string | null,
+                  period?: string | null,
+                  quantity?: number | null
+                } | {
+                  method?: string | null,
+                  period?: string | null,
+                  lowerBound?: number | null | null,
+                  upperBound?: number | null | null
+                } | {
+                  method?: string | null,
+                  which?: string | null,
+                  period?: string | null
+                } | null | null
+              } | null | null,
+              jobTitle?: string[] | null | null
+            }[] | null | null
+          } | null | null,
+          jobStatus?: {
+            status?: string | null
+          } | {
+            status?: string | null,
+            leftAt?: {
+              strategy?: string | null,
+              range?: {
+                lowerBound?: string | null | null,
+                upperBound?: string | null | null
+              } | null | null
+            } | {
+              strategy?: string | null,
+              window?: {
+                method?: string | null,
+                period?: string | null,
+                quantity?: number | null
+              } | {
+                method?: string | null,
+                period?: string | null,
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | {
+                method?: string | null,
+                which?: string | null,
+                period?: string | null
+              } | null | null
+            } | null | null
+          } | {
+            status?: string | null
+          } | null | null
+        }[] | null,
+        joiner?: string | null
+      } | null | null,
+      naicsCodes?: {
+        anyOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null,
+        allOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null,
+        noneOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null
+      } | null | null,
+      fortuneRankings?: {
+        anyOf?: {
+          list?: string | null,
+          range?: {
+            low?: number | null,
+            high?: number | null,
+            name?: string | null | null
+          } | null,
+          year?: number | null
+        }[] | null | null,
+        noneOf?: {
+          list?: string | null,
+          range?: {
+            low?: number | null,
+            high?: number | null,
+            name?: string | null | null
+          } | null,
+          year?: number | null
+        }[] | null | null
+      } | null | null,
+      vestingSchedule?: {
+        scope?: string | null | null,
+        shapes?: string[] | null | null,
+        totalYears?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        cadences?: string[] | null | null,
+        hasOneYearCliff?: boolean | null | null
+      } | null | null,
+      salaries?: {
+        jobFamilySlugs?: string[] | null | null,
+        medianTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        maxLevelTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        minLevelTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null
+      } | null | null,
+      jobPostingsV2?: {
+        anyOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null,
+        allOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null,
+        noneOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null
+      } | null | null,
+      jobPostingStats?: {
+        anyOf?: (
+          {
+            rule?: string | null,
+            count?: {
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | null
+          } | {
+            rule?: string | null,
+            countryCode?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            seniority?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            employmentType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            jobFunction?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            locationType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            modality?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            industry?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          }
+        )[] | null | null,
+        allOf?: (
+          {
+            rule?: string | null,
+            count?: {
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | null
+          } | {
+            rule?: string | null,
+            countryCode?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            seniority?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            employmentType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            jobFunction?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            locationType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            modality?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            industry?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          }
+        )[] | null | null,
+        noneOf?: (
+          {
+… 2,172 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## slushieRun
+
+`agenticSearch.slushieRun`
+
+Takes free-form text (e.g., 'Senior Product Managers at Series A FinTech startups in New York') and returns matching companies or people. The API determines the result type based on query interpretation — company-specific queries return companies, everything else returns people. Supports cursor-based pagination via a single pageToken. Fixed costs per request (first page only):
+• 2 credits for AI search interpretation
+
+Variable costs per result:
+• 1 credits per company returned
+• 1 credits per profile returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.agenticSearch.slushieRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | Natural language search query. Required on the first request. Ignored when pageToken is provided. |
+| `pageSize` | `number` | No | Number of results per page. Applied to whichever result type is returned. Defaults to 25. |
+| `companyExclusionListIDs` | `string[] \| null` | No | IDs of exclusion lists to filter out companies. Applied when returning companies, or to narrow company-based profile filtering. |
+| `peopleExclusionListIDs` | `string[] \| null` | No | IDs of exclusion lists to filter out people. |
+| `pageToken` | `string \| null` | No | Pagination token from a previous response. Pass the value of nextPageToken from the prior response. |
+| `getDetailedEducation` | `boolean \| null` | No | Whether to include deep details about each educational item, like the school's LinkedIn URL, website, location, etc. That'll be put in the detailedEducation array. This slows down the API call, so only enable this if you need it. Only applies when the result type is people; ignored for company results. |
+| `getDetailedWorkExperience` | `boolean \| null` | No | Whether to include deep details about each work experience item, like the company's LinkedIn URL, website, location, etc. That'll be put in the detailedWorkExperience array. This slows down the API call, so only enable this if you need it. Only applies when the result type is people; ignored for company results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  searchId?: string | null,
+  parsedParams?: {
+    queryType?: string | null,
+    companySearchParams?: {
+      exactCompanyV2?: {
+        anyOf?: (
+          {
+            identifier?: string | null,
+            domain?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_url?: string | null
+          } | {
+            identifier?: string | null,
+            org_id?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_id?: string | null | null,
+            li_org_id?: string | null,
+            preferred_name?: string | null | null,
+            names?: string[] | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            logo_url?: string | null | null,
+            source?: string | null | null
+          }
+        )[] | null | null,
+        noneOf?: (
+          {
+            identifier?: string | null,
+            domain?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_url?: string | null
+          } | {
+            identifier?: string | null,
+            org_id?: string | null
+          } | {
+            identifier?: string | null,
+            linkedin_id?: string | null | null,
+            li_org_id?: string | null,
+            preferred_name?: string | null | null,
+            names?: string[] | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            logo_url?: string | null | null,
+            source?: string | null | null
+          }
+        )[] | null | null
+      } | null | null,
+      domains?: string[] | null | null,
+      headquartersCountryCode?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      headquartersStateName?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      employeeCountV2?: {
+        lowerBoundExclusive?: number | null | null,
+        upperBoundInclusive?: number | null | null
+      } | null | null,
+      employeeCountRanges?: {
+        anyOf?: {
+          lowerBoundExclusive?: number | null | null,
+          upperBoundInclusive?: number | null | null
+        }[] | null | null,
+        noneOf?: {
+          lowerBoundExclusive?: number | null | null,
+          upperBoundInclusive?: number | null | null
+        }[] | null | null
+      } | null | null,
+      keywords?: {
+        containsAll?: string[] | null | null,
+        containsAny?: string[] | null | null,
+        containsNone?: string[] | null | null
+      } | null | null,
+      industriesV2?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null,
+        allOf?: string[] | null | null
+      } | null | null,
+      stage?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      totalFundingUSD?: {
+        lowerBound?: number | null | null,
+        upperBound?: number | null | null
+      } | null | null,
+      lastFundingUSD?: {
+        lowerBound?: number | null | null,
+        upperBound?: number | null | null
+      } | null | null,
+      lastFundedOn?: {
+        strategy?: string | null,
+        range?: {
+          lowerBound?: string | null | null,
+          upperBound?: string | null | null
+        } | null | null
+      } | {
+        strategy?: string | null,
+        window?: {
+          method?: string | null,
+          period?: string | null,
+          quantity?: number | null
+        } | {
+          method?: string | null,
+          period?: string | null,
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | {
+          method?: string | null,
+          which?: string | null,
+          period?: string | null
+        } | null | null
+      } | null | null,
+      foundedOn?: {
+        strategy?: string | null,
+        range?: {
+          lowerBound?: string | null | null,
+          upperBound?: string | null | null
+        } | null | null
+      } | {
+        strategy?: string | null,
+        window?: {
+          method?: string | null,
+          period?: string | null,
+          quantity?: number | null
+        } | {
+          method?: string | null,
+          period?: string | null,
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | {
+          method?: string | null,
+          which?: string | null,
+          period?: string | null
+        } | null | null
+      } | null | null,
+      nameLike?: {
+        anyOf?: string[] | null | null,
+        noneOf?: string[] | null | null
+      } | null | null,
+      exactCompany?: {
+        anyOf?: {
+          linkedin_id?: string | null | null,
+          li_org_id?: string | null,
+          preferred_name?: string | null | null,
+          names?: string[] | null | null,
+          linkedin_primary_slug?: string | null | null,
+          domains?: string[] | null | null,
+          logo_url?: string | null | null,
+          source?: string | null | null
+        }[] | null | null,
+        noneOf?: {
+          linkedin_id?: string | null | null,
+          li_org_id?: string | null,
+          preferred_name?: string | null | null,
+          names?: string[] | null | null,
+          linkedin_primary_slug?: string | null | null,
+          domains?: string[] | null | null,
+          logo_url?: string | null | null,
+          source?: string | null | null
+        }[] | null | null
+      } | null | null,
+      acceleratorsV2?: {
+        anyOf?: {
+          acceleratorName?: string | null,
+          batchSelection?: {
+            strategy?: string | null
+          } | {
+            strategy?: string | null,
+            batches?: string[] | null
+          } | null | null,
+          years?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null
+        }[] | null | null,
+        noneOf?: {
+          acceleratorName?: string | null,
+          batchSelection?: {
+            strategy?: string | null
+          } | {
+            strategy?: string | null,
+            batches?: string[] | null
+          } | null | null,
+          years?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null
+        }[] | null | null
+      } | null | null,
+      headquartersLocation?: {
+        unionAll?: (
+          {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          }
+        )[] | null | null,
+        subtractAll?: (
+          {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          }
+        )[] | null | null
+      } | null | null,
+      linkedinSlugs?: string[] | null | null,
+      specialFlags?: {
+        excludeYcCompanies?: boolean | null | null
+      } | null | null,
+      employees?: {
+        rules?: {
+          employeesToMatch?: {
+            tag?: string | null
+          } | {
+            tag?: string | null,
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null,
+          employeeFilters?: {
+            countryCode?: string[] | null | null,
+            jobTitle?: string[] | null | null,
+            recentlyHired?: {
+              hiredAt?: {
+                strategy?: string | null,
+                range?: {
+                  lowerBound?: string | null | null,
+                  upperBound?: string | null | null
+                } | null | null
+              } | {
+                strategy?: string | null,
+                window?: {
+                  method?: string | null,
+                  period?: string | null,
+                  quantity?: number | null
+                } | {
+                  method?: string | null,
+                  period?: string | null,
+                  lowerBound?: number | null | null,
+                  upperBound?: number | null | null
+                } | {
+                  method?: string | null,
+                  which?: string | null,
+                  period?: string | null
+                } | null | null
+              } | null | null,
+              jobTitle?: string[] | null | null
+            }[] | null | null
+          } | null | null,
+          jobStatus?: {
+            status?: string | null
+          } | {
+            status?: string | null,
+            leftAt?: {
+              strategy?: string | null,
+              range?: {
+                lowerBound?: string | null | null,
+                upperBound?: string | null | null
+              } | null | null
+            } | {
+              strategy?: string | null,
+              window?: {
+                method?: string | null,
+                period?: string | null,
+                quantity?: number | null
+              } | {
+                method?: string | null,
+                period?: string | null,
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | {
+                method?: string | null,
+                which?: string | null,
+                period?: string | null
+              } | null | null
+            } | null | null
+          } | {
+            status?: string | null
+          } | null | null
+        }[] | null,
+        joiner?: string | null
+      } | null | null,
+      naicsCodes?: {
+        anyOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null,
+        allOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null,
+        noneOf?: {
+          code?: string | null,
+          title?: string | null
+        }[] | null | null
+      } | null | null,
+      fortuneRankings?: {
+        anyOf?: {
+          list?: string | null,
+          range?: {
+            low?: number | null,
+            high?: number | null,
+            name?: string | null | null
+          } | null,
+          year?: number | null
+        }[] | null | null,
+        noneOf?: {
+          list?: string | null,
+          range?: {
+            low?: number | null,
+            high?: number | null,
+            name?: string | null | null
+          } | null,
+          year?: number | null
+        }[] | null | null
+      } | null | null,
+      vestingSchedule?: {
+        scope?: string | null | null,
+        shapes?: string[] | null | null,
+        totalYears?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        cadences?: string[] | null | null,
+        hasOneYearCliff?: boolean | null | null
+      } | null | null,
+      salaries?: {
+        jobFamilySlugs?: string[] | null | null,
+        medianTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        maxLevelTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null,
+        minLevelTotalCompensationUsd?: {
+          lowerBound?: number | null | null,
+          upperBound?: number | null | null
+        } | null | null
+      } | null | null,
+      jobPostingsV2?: {
+        anyOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null,
+        allOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null,
+        noneOf?: {
+          jobPostingStatus?: string | null | null,
+          jobTitle?: string[] | null | null,
+          keywords?: string[] | null | null,
+          postedAt?: {
+            strategy?: string | null,
+            range?: {
+              lowerBound?: string | null | null,
+              upperBound?: string | null | null
+            } | null | null
+          } | {
+            strategy?: string | null,
+            window?: {
+              method?: string | null,
+              period?: string | null,
+              quantity?: number | null
+            } | {
+              method?: string | null,
+              period?: string | null,
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | {
+              method?: string | null,
+              which?: string | null,
+              period?: string | null
+            } | null | null
+          } | null | null,
+          numApplicants?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          annualPayUSD?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          yearsOfExperience?: {
+            lowerBound?: number | null | null,
+            upperBound?: number | null | null
+          } | null | null,
+          geoLocation?: {
+            strategy?: string | null,
+            center?: {
+              name?: string | null | null,
+              address?: string | null | null,
+              latitude?: number | null,
+              longitude?: number | null
+            } | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            city?: string | null,
+            countryCode?: string | null | null,
+            radius?: {
+              unit?: string | null,
+              quantity?: number | null
+            } | {
+              unit?: string | null,
+              quantity?: number | null
+            } | null
+          } | {
+            strategy?: string | null,
+            vertices?: {
+              latitude?: number | null,
+              longitude?: number | null
+            }[] | null
+          } | {
+            strategy?: string | null,
+            region?: string | null
+          } | null | null,
+          countryOrRegionCode?: string[] | null | null,
+          seniority?: string[] | null | null,
+          employmentType?: string[] | null | null,
+          jobFunction?: string[] | null | null,
+          industry?: string[] | null | null,
+          jobLocationType?: string[] | null | null,
+          jobModality?: string[] | null | null
+        }[] | null | null
+      } | null | null,
+      jobPostingStats?: {
+        anyOf?: (
+          {
+            rule?: string | null,
+            count?: {
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | null
+          } | {
+            rule?: string | null,
+            countryCode?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            seniority?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            employmentType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            jobFunction?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            locationType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            modality?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            industry?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          }
+        )[] | null | null,
+        allOf?: (
+          {
+            rule?: string | null,
+            count?: {
+              lowerBound?: number | null | null,
+              upperBound?: number | null | null
+            } | null
+          } | {
+            rule?: string | null,
+            countryCode?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            seniority?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            employmentType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            jobFunction?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            locationType?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            modality?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          } | {
+            rule?: string | null,
+            industry?: string | null,
+            range?: {
+              type?: string | null,
+              range?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | {
+              type?: string | null,
+              rangeInHundredths?: {
+                lowerBound?: number | null | null,
+                upperBound?: number | null | null
+              } | null
+            } | null
+          }
+        )[] | null | null,
+        noneOf?: (
+          {
+… 4,607 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

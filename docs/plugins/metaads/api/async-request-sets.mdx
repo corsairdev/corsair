@@ -1,0 +1,249 @@
+---
+title: "Meta Ads API: Async Request Sets"
+sidebarTitle: "Async Request Sets"
+description: "Meta Ads API reference for Async Request Sets: 5 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`asyncRequestSets.cancel`
+
+Cancel an asynchronous request set before processing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.asyncRequestSets.cancel({ requestSetId: '1234567898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestSetId` | `string \| number` | Yes | — |
+
+Cancels a request set only while it remains unprocessed and returns literal true; numeric or string IDs are accepted and cancellation is marked destructive.
+
+
+
+**Output:** `true \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+true | {
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`asyncRequestSets.create`
+
+Start ad creation requests that may lead to delivery and spend
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.asyncRequestSets.create({
+  accountId: "1234567890",
+  name: "Ad request set",
+  adSpecs: [
+    {
+      name: "Paused ad",
+      adset_id: "120000000000002",
+      creative: '{"creative_id":"120000000000004"}',
+      status: "PAUSED",
+    },
+  ],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `adSpecs` | `Record<string, string>[]` | Yes | — |
+
+Starts potentially deliverable ad creation from documented string-valued ad spec maps; notifications are fixed to OFF, request data is removed from propagated errors, and the write is not retried.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`asyncRequestSets.get`
+
+Read safe status and count fields for an async request set
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.asyncRequestSets.get({
+	requestSetId: '1234567898',
+	fields: ['id', 'name', 'is_completed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestSetId` | `string \| number` | Yes | — |
+| `fields` | `(id \| owner_id \| name \| is_completed \| total_count \| initial_count \| in_progress_count \| success_count \| error_count \| canceled_count \| notification_mode)[]` | No | — |
+
+Accepts numeric or string requestSetId values and stringifies the Graph path. Only documented status/count fields are selectable; notification_uri is omitted to avoid exposing callback URLs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `owner_id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `is_completed` | `boolean` | No | — |
+| `total_count` | `number` | No | — |
+| `initial_count` | `number` | No | — |
+| `in_progress_count` | `number` | No | — |
+| `success_count` | `number` | No | — |
+| `error_count` | `number` | No | — |
+| `canceled_count` | `number` | No | — |
+| `notification_mode` | `OFF \| ON_COMPLETE \| string` | No | — |
+
+
+
+---
+
+## list
+
+`asyncRequestSets.list`
+
+List asynchronous ad request sets for an account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.asyncRequestSets.list({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `isCompleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists safe status/count fields and supports Graph cursor pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  owner_id?: string | number,
+  name?: string,
+  is_completed?: boolean,
+  total_count?: number,
+  initial_count?: number,
+  in_progress_count?: number,
+  success_count?: number,
+  error_count?: number,
+  canceled_count?: number,
+  notification_mode?: OFF | ON_COMPLETE | string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`asyncRequestSets.update`
+
+Rename an asynchronous ad request set
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.asyncRequestSets.update({ requestSetId: '1234567898', name: 'Renamed request set' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestSetId` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+Renames a request set and returns literal true on success. Numeric or string IDs are accepted; notification_uri and notification_mode are omitted because outbound callback handling is outside this plugin.
+
+
+
+**Output:** `true \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+true | {
+  success: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

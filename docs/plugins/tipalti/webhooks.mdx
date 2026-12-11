@@ -1,0 +1,716 @@
+---
+title: "Tipalti webhooks"
+sidebarTitle: "Webhooks"
+description: "Tipalti incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Tipalti plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tipalti/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bill`
+  - `syncRequested` (`bill.syncRequested`)
+  - `updated` (`bill.updated`)
+- `other`
+  - `event` (`other.event`)
+- `payee`
+  - `complianceDocumentRequestClosed` (`payee.complianceDocumentRequestClosed`)
+  - `detailsChanged` (`payee.detailsChanged`)
+  - `registrationScreeningStatus` (`payee.registrationScreeningStatus`)
+  - `requestedComplianceDocument` (`payee.requestedComplianceDocument`)
+- `payer`
+  - `depositCompleted` (`payer.depositCompleted`)
+- `payment`
+  - `canceled` (`payment.canceled`)
+  - `completed` (`payment.completed`)
+  - `deferred` (`payment.deferred`)
+  - `error` (`payment.error`)
+  - `feesCollected` (`payment.feesCollected`)
+  - `submitted` (`payment.submitted`)
+- `paymentGroup`
+  - `approved` (`paymentGroup.approved`)
+  - `declined` (`paymentGroup.declined`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Bill
+
+### Sync Requested
+
+`bill.syncRequested`
+
+Tipalti `syncPayeeInvoices` event: A Tipalti Hub user asked the ERP to sync payee invoices (Bills &gt; Refresh). It carries no event data.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        bill: {
+            syncRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`bill.updated`
+
+Tipalti `billUpdated` event: A bill (payable) was created or changed: its status, amounts, lines and approvers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        bill: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Other
+
+### Event
+
+`other.event`
+
+Any other Tipalti event type (one added after this plugin was built): checked like the others and answered 200, handing over the type, id and date only, since its event data could hold fields this plugin does not mask.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unhandled` | `string` | Yes | The event's type, which this plugin has no schema for. |
+| `id` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        other: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payee
+
+### Compliance Document Request Closed
+
+`payee.complianceDocumentRequestClosed`
+
+Tipalti `payeeComplianceDocumentRequestClosed` event: A compliance document request to a payee was closed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payee: {
+            complianceDocumentRequestClosed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Details Changed
+
+`payee.detailsChanged`
+
+Tipalti `payeeDetailsChanged` event: A payee changed their details or payment method (bank, routing and tax ID numbers masked to the last 4, payment method token dropped).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payee: {
+            detailsChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registration Screening Status
+
+`payee.registrationScreeningStatus`
+
+Tipalti `payeeRegistrationScreeningStatus` event: A payee's registration screening status changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payee: {
+            registrationScreeningStatus: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Requested Compliance Document
+
+`payee.requestedComplianceDocument`
+
+Tipalti `payeeRequestedComplianceDocument` event: A payee was asked for a compliance document.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payee: {
+            requestedComplianceDocument: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payer
+
+### Deposit Completed
+
+`payer.depositCompleted`
+
+Tipalti `payerDepositCompleted` event: A deposit to the payer's Tipalti account completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payer: {
+            depositCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Canceled
+
+`payment.canceled`
+
+Tipalti `paymentCanceled` event: A payment was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`payment.completed`
+
+Tipalti `paymentCompleted` event: A payment was completed (bank, routing, tax ID and beneficiary ID numbers masked to the last 4, payment method token dropped).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deferred
+
+`payment.deferred`
+
+Tipalti `paymentDeferred` event: A payment was deferred, with the reason.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            deferred: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`payment.error`
+
+Tipalti `paymentError` event: A payment failed, with the error.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fees Collected
+
+`payment.feesCollected`
+
+Tipalti `paymentFeesCollected` event: Fees for a payment were collected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            feesCollected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`payment.submitted`
+
+Tipalti `paymentSubmitted` event: A payment was submitted for processing (bank and routing numbers masked, payment method token dropped).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        payment: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment Group
+
+### Approved
+
+`paymentGroup.approved`
+
+Tipalti `paymentGroupApproved` event: A group of payments was approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        paymentGroup: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Declined
+
+`paymentGroup.declined`
+
+Tipalti `paymentGroupDeclined` event: A group of payments was declined.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+| `version` | `string` | No | — |
+| `traceId` | `string \| null` | No | — |
+| `eventData` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        paymentGroup: {
+            declined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

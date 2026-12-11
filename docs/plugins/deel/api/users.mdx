@@ -1,0 +1,363 @@
+---
+title: "Deel API: Users"
+sidebarTitle: "Users"
+description: "Deel API reference for Users: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Fetch one worker's SCIM-formatted user profile by their HRIS profile ID. Reach for this when an identity provider or other SCIM client already holds the profile ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.users.get({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hris_profile_id` | `string` | Yes | The unique identifier (OID) of the HRIS profile to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `schemas` | `string[] \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `userType` | `string \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | — |
+| `urn:ietf:params:scim:schemas:extension:2.0:User` | `object \| null` | No | — |
+| `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  created?: string | null,
+  location?: string | null,
+  lastModified?: string | null,
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  givenName?: string | null,
+  familyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  region?: string | null,
+  country?: string | null | null,
+  locality?: string | null,
+  postalCode?: string | null,
+  streetAddress?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:2.0:User full type">
+
+```text
+{
+  state?: string | null | null,
+  country?: string | null | null,
+  endDate?: string | string | null,
+  isManager?: boolean | null,
+  leaveType?: string | null | null,
+  startDate?: string | null | null,
+  jobProfile?: {
+    id?: string | null,
+    name?: string | null,
+    level?: number | null | null,
+    track?: string | null | null,
+    jobFamily?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    jobFamilyGroup?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  } | null | null,
+  employments?: {
+    team?: {
+      name?: string | null
+    } | null,
+    state?: string | null | null,
+    title?: string | null | null,
+    active?: boolean | null,
+    country?: string | null | null,
+    startDate?: string | null | null,
+    contractId?: string | null,
+    contractType?: string | null | null,
+    customFields?: {
+      id?: string | null,
+      data?: {
+      } | null | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    employeeNumber?: string | null | null
+  }[] | null | null,
+  customFields?: {
+    id?: string | null,
+    name?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  hiringStatus?: string | null,
+  leaveEndDate?: string | null | null,
+  workLocation?: string | null | null,
+  leaveStartDate?: string | null | null,
+  departmentHierarchy?: string | null | null,
+  departmentExternalId?: string | null | null,
+  customFieldsFlattened?: Record<string, {
+    name?: string | null,
+    value?: string | null | null
+  }> | null | null,
+  departmentCustomFields?: Record<string, string> | null | null,
+  departmentExternalIdHierarchy?: string | null | null,
+  organizationalStructuresFlattened?: Record<string, {
+    names?: string[] | null,
+    externalIds?: string[] | null,
+    nameHierarchies?: string[] | null,
+    orgStructureName?: string | null,
+    externalIdHierarchies?: string[] | null
+  }> | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:enterprise:2.0:User full type">
+
+```text
+{
+  manager?: {
+    value?: string | null,
+    displayName?: string | null
+  } | null,
+  costCenter?: string | null,
+  department?: string | null,
+  organization?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists users in the Deel HRIS using the SCIM user format. Use it to read the list of users through the SCIM interface or to search users by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| string[]` | No | — |
+| `startIndex` | `string` | No | The 1-based index of the first result to return. Used for pagination. Minimum value is 1. Defaults to 1 if not provided. |
+| `count` | `string` | No | The maximum number of results to return per page. Used for pagination. A value of 0 is treated as a special case and returns 1 result. Typically should be a positive integer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `Resources` | `object[] \| null` | No | — |
+| `startIndex` | `number \| null` | No | — |
+| `itemsPerPage` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  id?: string | null,
+  meta?: {
+    created?: string | null,
+    location?: string | null,
+    lastModified?: string | null,
+    resourceType?: string | null
+  } | null,
+  name?: {
+    givenName?: string | null | null,
+    familyName?: string | null | null
+  } | null,
+  title?: string | null,
+  active?: boolean | null,
+  emails?: {
+    type?: string | null,
+    value?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  schemas?: string[] | null,
+  userName?: string | null,
+  userType?: string | null,
+  addresses?: {
+    type?: string | null,
+    region?: string | null,
+    country?: string | null | null,
+    lineTwo?: string | null,
+    locality?: string | null,
+    postalCode?: string | null,
+    streetAddress?: string | null
+  }[] | null,
+  urn:ietf:params:scim:schemas:extension:2.0:User?: {
+    state?: string | null | null,
+    entity?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null,
+    country?: string | null | null,
+    endDate?: string | null,
+    birthday?: string | null,
+    workerId?: string | null | null,
+    isManager?: boolean | null,
+    leaveType?: string | null | null,
+    startDate?: string | null | null,
+    jobProfile?: {
+      id?: string | null,
+      name?: string | null,
+      level?: number | null | null,
+      track?: string | null | null,
+      jobFamily?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      jobFamilyGroup?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    employments?: {
+      team?: {
+        name?: string | null | null
+      } | null,
+      state?: string | null | null,
+      title?: string | null | null,
+      active?: boolean | null,
+      country?: string | null | null,
+      startDate?: string | null | null,
+      contractId?: string | null,
+      contractType?: string | null | null,
+      customFields?: {
+        id?: string | null,
+        data?: {
+        } | null | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      employeeNumber?: string | null | null
+    }[] | null | null,
+    customFields?: {
+      id?: string | null,
+      name?: string | null | null,
+      value?: string | null | null
+    }[] | null | null,
+    hiringStatus?: string | null,
+    leaveEndDate?: string | null | null,
+    workLocation?: string | null | null,
+    preferredName?: string | null,
+    leaveStartDate?: string | null | null,
+    seniorityLevel?: string | null | null,
+    workerExternalId?: string | null | null,
+    preferredLastName?: string | null,
+    preferredFirstName?: string | null,
+    departmentHierarchy?: string | null | null,
+    departmentExternalId?: string | null | null,
+    departmentCustomFields?: Record<string, string> | null | null,
+    organizationalStructures?: {
+      name?: string | null,
+      externalId?: string | null | null,
+      structureId?: string | null,
+      nameHierarchy?: string | null,
+      structureName?: string | null,
+      externalIdHierarchy?: string | null | null
+    }[] | null,
+    departmentExternalIdHierarchy?: string | null | null,
+    workerTerminationLastDateOfWork?: string | null | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:enterprise:2.0:User?: {
+    manager?: {
+      email?: string | null,
+      value?: string | null,
+      displayName?: string | null
+    } | null,
+    costCenter?: string | null,
+    department?: string | null,
+    customFields?: Record<string, string> | null,
+    organization?: string | null,
+    preferredLastName?: string | null,
+    preferredFirstName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

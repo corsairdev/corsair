@@ -1,0 +1,489 @@
+---
+title: "HighLevel API: Agent Studio"
+sidebarTitle: "Agent Studio"
+description: "HighLevel API reference for Agent Studio: 8 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agent.create
+
+`agentStudio.agent.create`
+
+Create Agent (POST /agent-studio/agent).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.agentStudio.agent.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	status: 'active',
+	version: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+| `locationId` | `string` | Yes | Location ID |
+| `name` | `string` | No | Name of the agent |
+| `description` | `string` | No | Description of the agent |
+| `agencyId` | `string` | No | Agency ID |
+| `authorId` | `string` | No | Author ID |
+| `authorName` | `string` | No | Author name |
+| `authorEmail` | `string` | No | Author email |
+| `status` | `active \| inactive \| archived` | Yes | Status of the agent |
+| `version` | `object` | Yes | Version data for the agent including nodes, edges, and configuration |
+| `nodes` | `string[]` | No | Nodes array (deprecated, prefer using version.nodes) |
+| `edges` | `string[]` | No | Edges array (deprecated, prefer using version.edges) |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `agent` | `object \| null` | No | Created agent data with metadata |
+| `versions` | `any[] \| null` | No | Created versions array (initial staging version) |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agent.delete
+
+`agentStudio.agent.delete`
+
+Delete Agent (DELETE /agent-studio/agent/&#123;agentId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.agentStudio.agent.delete({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `locationId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `agentId` | `string \| null` | No | Deleted agent ID |
+
+
+
+---
+
+## agent.get
+
+`agentStudio.agent.get`
+
+Get Agent (GET /agent-studio/agent/&#123;agentId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.agentStudio.agent.get({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `locationId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `agent` | `object \| null` | No | Agent metadata with all active versions |
+| `traceId` | `string \| null` | No | Request trace ID for debugging |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agent.list
+
+`agentStudio.agent.list`
+
+List Agents (GET /agent-studio/agent).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.agentStudio.agent.list({ locationId: '5DP41231LkQsiKESj6rh', limit: '50', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+| `isPublished` | `string` | No | Optional filter to return only agents with a published production version |
+| `limit` | `string` | Yes | — |
+| `offset` | `string` | Yes | — |
+| `source` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `agents` | `object[] \| null` | No | List of agents with metadata |
+| `pagination` | `object \| null` | No | Pagination metadata |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  locationId?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agent.update
+
+`agentStudio.agent.update`
+
+Update Agent Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.agentStudio.agent.update({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `locationId` | `string` | Yes | Location ID for authorization (cannot be updated) |
+| `name` | `string` | No | Name of the agent |
+| `description` | `string` | No | Description of the agent |
+| `status` | `active \| inactive \| archived` | No | Status of the agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `data` | `object \| null` | No | Updated agent or version data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentExecute.create
+
+`agentStudio.agentExecute.create`
+
+Execute Agent (POST /agent-studio/agent/&#123;agentId&#125;/execute).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.agentStudio.agentExecute.create({ agentId: 'p1q2r3s4t5u6v7w8x9y0z1a2', message: 'Phone number is no longer available', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `message` | `string` | Yes | Message to send to the agent |
+| `executionId` | `string` | No | Unique session identifier that maintains conversational context across multiple interactions within the same agent session. Omit this field for the first message in a new session. Include the executionId returned from the previous response to maintain context in subsequent messages. |
+| `inputVariables` | `object` | No | Input variables to pass to the agent. These should match the input variables defined in the agent configuration. |
+| `versionId` | `string` | No | Published version ID to execute. If not provided, the latest published production version will be used. |
+| `attachments` | `object[]` | No | Attachments for the message |
+| `locationId` | `string` | Yes | Location ID |
+| `contactId` | `string` | No | Contact ID to associate with this execution. When provided, contact data will be hydrated and made available to the agent. |
+
+<AccordionGroup>
+<Accordion title="inputVariables full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  type: string,
+  imageUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `executionId` | `string \| null` | No | Unique session identifier that maintains conversational context across multiple interactions within the same agent session. Use this ID in subsequent requests to continue the conversation. |
+| `interactionId` | `string \| null` | No | Unique identifier for a single interaction cycle, consisting of one user input and the corresponding agent response. Each message exchange generates a new interactionId. |
+| `response` | `string \| null` | No | Agent response text |
+| `type` | `string \| null` | No | Response type |
+| `nextExpectedInput` | `string \| null` | No | Expected input type for next interaction |
+| `goalCompletion` | `boolean \| null` | No | When end node is added in the graph, this will be true if the agent reached the end node in the graph |
+| `executionStatus` | `string \| null` | No | Execution status |
+| `flowSwitch` | `boolean \| null` | No | Whether flow was switched |
+| `attachments` | `any[] \| null` | No | Response attachments |
+| `generativeOutputs` | `any[] \| null` | No | Generated outputs |
+
+
+
+---
+
+## agentVersions.publish
+
+`agentStudio.agentVersions.publish`
+
+Promote to Production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.agentStudio.agentVersions.publish({ versionId: 'v1a2b3c4d5e6f7g8h9i0', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `locationId` | `string` | Yes | Location ID for authorization |
+| `userId` | `string` | No | User ID performing the promotion action |
+| `userName` | `string` | No | User name performing the promotion action |
+| `userEmail` | `string` | No | User email performing the promotion action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `data` | `object \| null` | No | Result data with production and new draft version details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentVersions.update
+
+`agentStudio.agentVersions.update`
+
+Update Agent (PATCH /agent-studio/agent/versions/&#123;versionId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.agentStudio.agentVersions.update({ versionId: 'v1a2b3c4d5e6f7g8h9i0', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `locationId` | `string` | Yes | Location ID for authorization |
+| `versionName` | `string` | No | Version name |
+| `description` | `string` | No | Description of the version |
+| `nodes` | `object[]` | No | Complete array of nodes for the agent workflow. Provide all nodes including unchanged ones. |
+| `edges` | `object[]` | No | Complete array of edges connecting the nodes. Provide all edges including unchanged ones. |
+| `globalVariables` | `object[]` | No | Global variables accessible throughout the agent workflow |
+| `inputVariables` | `object[]` | No | Input variables required from user at execution time |
+| `runtimeVariables` | `object[]` | No | Runtime variables generated during agent execution |
+| `globalConfig` | `object` | No | Global configuration including prompts and settings |
+| `userId` | `string` | No | User ID performing the update |
+| `userName` | `string` | No | User name performing the update |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="globalVariables full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="inputVariables full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="runtimeVariables full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="globalConfig full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status |
+| `message` | `string \| null` | No | Response message |
+| `data` | `object \| null` | No | Updated agent or version data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

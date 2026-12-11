@@ -1,0 +1,202 @@
+---
+title: "Stripe API: Tokens"
+sidebarTitle: "Tokens"
+description: "Stripe API reference for Tokens: 2 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Create a Stripe token
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tokens.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object` | No | — |
+| `bank_account` | `Record<string, any>` | No | — |
+| `pii` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `token` | Yes | — |
+| `type` | `string` | No | — |
+| `created` | `number` | No | — |
+| `livemode` | `boolean` | No | — |
+
+
+
+---
+
+## get
+
+`tokens.get`
+
+Retrieve a token. Retrieves the token with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tokens.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `token` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account` | `object \| null` | No | These bank accounts are payment methods on `Customer` objects. On the other hand [External Accounts](https://docs.stripe.com/api#external_accounts) are transfer destinations on `Account` objects for connected accounts. They can be bank accounts or debit cards as well, and are documented in the links above. Related guide: [Bank debits and transfers](https://docs.stripe.com/payments/bank-debits-transfers) |
+| `card` | `object \| null` | No | You can store multiple cards on a customer in order to charge the customer later. You can also store multiple debit cards on a recipient in order to transfer to those cards later. This API is deprecated. Use the [PaymentMethods API](https://docs.stripe.com/api/payment_methods) instead. Related guide: [Card payments with Sources](https://docs.stripe.com/sources/cards) |
+| `client_ip` | `string \| null \| null` | No | IP address of the client that generates the token. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `token \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `type` | `string \| null` | No | Type of the token: `account`, `bank_account`, `card`, or `pii`. |
+| `used` | `boolean \| null` | No | Determines if you have already used this token (you can only use tokens once). |
+
+<AccordionGroup>
+<Accordion title="bank_account full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  account_holder_name?: string | null | null,
+  account_holder_type?: string | null | null,
+  account_type?: string | null | null,
+  available_payout_methods?: (instant | standard | string | null)[] | null | null,
+  bank_name?: string | null | null,
+  country?: string | null,
+  currency?: string | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  default_for_currency?: boolean | null | null,
+  fingerprint?: string | null | null,
+  future_requirements?: {
+    currently_due?: (string | null)[] | null | null,
+    errors?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    past_due?: (string | null)[] | null | null,
+    pending_verification?: (string | null)[] | null | null
+  } | null | null,
+  id?: string | null,
+  last4?: string | null,
+  metadata?: {
+  } | null | null,
+  object?: bank_account | string | null,
+  requirements?: {
+    currently_due?: (string | null)[] | null | null,
+    errors?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    past_due?: (string | null)[] | null | null,
+    pending_verification?: (string | null)[] | null | null
+  } | null | null,
+  routing_number?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  allow_redisplay?: always | limited | unspecified | string | null | null,
+  available_payout_methods?: (instant | standard | string | null)[] | null | null,
+  brand?: string | null,
+  country?: string | null | null,
+  currency?: string | null | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  cvc_check?: string | null | null,
+  default_for_currency?: boolean | null | null,
+  description?: string | null,
+  dynamic_last4?: string | null | null,
+  exp_month?: number | null,
+  exp_year?: number | null,
+  fingerprint?: string | null | null,
+  funding?: string | null,
+  id?: string | null,
+  iin?: string | null,
+  issuer?: string | null,
+  last4?: string | null,
+  metadata?: {
+  } | null | null,
+  name?: string | null | null,
+  networks?: {
+    preferred?: string | null | null
+  } | null,
+  object?: card | string | null,
+  regulated_status?: regulated | unregulated | string | null | null,
+  status?: string | null | null,
+  tokenization_method?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

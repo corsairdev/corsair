@@ -1,0 +1,219 @@
+---
+title: "NocoDB API: Workflow Execution Read"
+sidebarTitle: "Workflow Execution Read"
+description: "NocoDB API reference for Workflow Execution Read: 1 `nocodb.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [NocoDB API reference](/plugins/nocodb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## workflowExecutionRead
+
+`workflowExecutionRead`
+
+Get Workflow Execution. Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).
+
+**Risk:** `read`
+
+```ts
+await corsair.nocodb.api.workflowExecutionRead({
+	path: { baseId: 'sample-baseId', workflowId: 'sample-workflowId', executionId: 'sample-executionId' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above).
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  baseId: string,
+  workflowId: string,
+  executionId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | — |
+| `status` | `queued \| running \| waiting \| paused \| completed \| error \| cancelled \| skipped` | Yes | — |
+| `execution_data` | `object` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `finished_at` | `string \| null` | No | — |
+| `parent_execution_id` | `string \| null` | No | — |
+| `execution_depth` | `number` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="execution_data full type">
+
+```text
+{
+  id: string,
+  workflowId: string,
+  status: queued | running | waiting | paused | completed | error | cancelled | skipped,
+  startTime: number,
+  endTime?: number,
+  nodeResults: {
+    nodeId: string,
+    nodeTitle: string,
+    status: pending | running | success | error | skipped,
+    input?: Record<string, JsonValue>,
+    output?: Record<string, JsonValue>,
+    error?: string,
+    startTime: number,
+    endTime?: number,
+    nextNode?: string,
+    logs?: {
+      level: info | warn | error,
+      message: string,
+      ts?: number,
+      data?: Record<string, JsonValue>
+    }[],
+    metrics?: Record<string, JsonValue>,
+    inputVariables?: {
+      key: string,
+      name: string,
+      type: string | number | integer | boolean | object | array | date | datetime,
+      groupKey?: meta | fields | iteration,
+      isArray?: boolean,
+      extra?: {
+        entity_id?: string,
+        entity?: column | table | view,
+        icon?: string,
+        uiType?: string,
+        description?: string,
+        port?: string
+      },
+      children?: JsonValue[]
+    }[],
+    outputVariables?: {
+      key: string,
+      name: string,
+      type: string | number | integer | boolean | object | array | date | datetime,
+      groupKey?: meta | fields | iteration,
+      isArray?: boolean,
+      extra?: {
+        entity_id?: string,
+        entity?: column | table | view,
+        icon?: string,
+        uiType?: string,
+        description?: string,
+        port?: string
+      },
+      children?: JsonValue[]
+    }[],
+    loopContext?: {
+      state?: {
+        items?: Record<string, JsonValue>[],
+        currentIndex?: number,
+        totalItems?: number
+      },
+      bodyPort?: string,
+      exitPort?: string
+    },
+    isStale?: boolean
+  }[],
+  currentNodeId?: string,
+  triggerData?: Record<string, JsonValue>,
+  triggerNodeTitle?: string,
+  loops?: Record<string, {
+    nodeId: string,
+    nodeTitle: string,
+    totalIterations: number,
+    iterations?: Record<string, {
+      iterationIndex?: number,
+      nodeResults?: {
+        nodeId: string,
+        nodeTitle: string,
+        status: pending | running | success | error | skipped,
+        input?: Record<string, JsonValue>,
+        output?: Record<string, JsonValue>,
+        error?: string,
+        startTime: number,
+        endTime?: number,
+        nextNode?: string,
+        logs?: {
+          level: info | warn | error,
+          message: string,
+          ts?: number,
+          data?: Record<string, JsonValue>
+        }[],
+        metrics?: Record<string, JsonValue>,
+        inputVariables?: {
+          key: string,
+          name: string,
+          type: string | number | integer | boolean | object | array | date | datetime,
+          groupKey?: meta | fields | iteration,
+          isArray?: boolean,
+          extra?: {
+            entity_id?: string,
+            entity?: column | table | view,
+            icon?: string,
+            uiType?: string,
+            description?: string,
+            port?: string
+          },
+          children?: JsonValue[]
+        }[],
+        outputVariables?: {
+          key: string,
+          name: string,
+          type: string | number | integer | boolean | object | array | date | datetime,
+          groupKey?: meta | fields | iteration,
+          isArray?: boolean,
+          extra?: {
+            entity_id?: string,
+            entity?: column | table | view,
+            icon?: string,
+            uiType?: string,
+            description?: string,
+            port?: string
+          },
+          children?: JsonValue[]
+        }[],
+        loopContext?: {
+          state?: {
+            items?: Record<string, JsonValue>[],
+            currentIndex?: number,
+            totalItems?: number
+          },
+          bodyPort?: string,
+          exitPort?: string
+        },
+        isStale?: boolean
+      }[],
+      childLoops?: Record<string, JsonValue>
+    }>
+  }>,
+  pausedAt?: number,
+  resumeAt?: number,
+  nextNodeId?: string,
+  skipReason?: self_triggered | chain_depth_exceeded,
+  skippedCount?: number,
+  errorMessage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

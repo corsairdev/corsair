@@ -1,0 +1,1409 @@
+---
+title: "Bland AI API: Dispositions"
+sidebarTitle: "Dispositions"
+description: "Bland AI API reference for Dispositions: 17 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dispositions.create`
+
+Create a disposition with an initial draft definition. Marked destructive (X45): `values[].source.secrets` stores credentials the extractor uses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositions.create({
+	agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+	key: 'booked',
+	definition: {
+		name: 'Appointment outcome',
+		description: 'Did the caller book, and did they ask for a callback?',
+		timing: 'immediate',
+		values: [{
+			id: 'doc_8f2k1x9q',
+			key: 'booked',
+			label: 'Appointment booked',
+			schema: {},
+			source: { kind: 'boolean' },
+		}],
+		transformation: {},
+		postCallWebhook: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `key` | `string` | Yes | Stable slug for the disposition, 1 to 64 characters matching `^[a-z][a-z0-9_]*$`. Unique per agent; returns `409 CONFLICT` if another live disposition on this agent already uses it. Cannot be changed after creation. |
+| `definition` | `object` | Yes | The full disposition definition. Schema violations return `400 BAD_REQUEST` with message `Invalid request body` and an `ext` string listing each failing path. Rule violations (a judge pin that does not exist, a duplicate value key, a transformation that references an unknown value id) return `400 BAD_REQUEST` with message `Definition failed validation` and an `ext` string carrying `problems`, each with `valueId` and `message`. Drafts are validated less strictly than publishing: a `structured_extraction` value may omit its version pin, and judge or extractor pins may still be editable. |
+| `values` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  name: string,
+  description: string,
+  timing: string,
+  values: {
+    id: string,
+    key: string,
+    label: string,
+    schema: Record<string, any>,
+    source: {
+      kind: string,
+      variableKey?: string,
+      execution?: Record<string, any>,
+      extractorId?: string,
+      extractorVersionId?: string,
+      frozen?: Record<string, any>,
+      judgeId?: string,
+      judgeVersionId?: string,
+      snippetId?: string,
+      snippetVersion?: number,
+      timeoutSeconds?: number,
+      connections?: Record<string, any>,
+      secrets?: Record<string, any>,
+      dependencyValueIds?: any[]
+    }
+  }[],
+  transformation: Record<string, any>,
+  postCallWebhook: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  key: string,
+  label: string,
+  schema: {
+  },
+  source: {
+    kind: string,
+    variableKey?: string,
+    execution?: {
+    },
+    extractorId?: string,
+    extractorVersionId?: string,
+    frozen?: {
+    },
+    judgeId?: string,
+    judgeVersionId?: string,
+    snippetId?: string,
+    snippetVersion?: number,
+    timeoutSeconds?: number,
+    connections?: {
+    },
+    secrets?: {
+    },
+    dependencyValueIds?: any[],
+    rules?: any[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new disposition summary. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  key?: string | null,
+  state?: string | null,
+  publishedVersionId?: any | null | null,
+  publishedVersionNumber?: any | null | null,
+  draftRevision?: number | null,
+  draftValueCount?: number | null,
+  hasUnpublishedChanges?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dispositions.delete`
+
+Retire a disposition so it stops classifying new calls. Dispositions are enabled per organization. If your organization does not have them, every route under `/dispositions` returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositions.delete({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID, and must belong to this agent. Returns `404 NOT_FOUND` otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `409 CONFLICT` when the disposition changed while the delete was in flight; read it again and retry. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disable
+
+`dispositions.disable`
+
+Stop a disposition from running on new calls.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.dispositions.disable({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated disposition summary. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  key?: string | null,
+  state?: string | null,
+  publishedVersionId?: string | null | null,
+  publishedVersionNumber?: number | null | null,
+  draftRevision?: number | null,
+  draftValueCount?: number | null,
+  hasUnpublishedChanges?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimate
+
+`dispositions.estimate`
+
+Estimate a disposition's cost before publishing it or backfilling past calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.estimate({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `backfill` | `object` | No | The backfill to price. Takes the same fields as the body of [Create Disposition Backfill](https://docs.bland.ai/api-v2/post/agents-id-dispositions-disposition-id-backfills), with the same limits and errors. It prices the version the backfill would run, not the draft. Returns `403 FORBIDDEN` if backfills are off for your organization. |
+
+<AccordionGroup>
+<Accordion title="backfill full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  draftRevision?: number | null,
+  perValue?: {
+    valueId?: string | null,
+    executionPath?: string | null,
+    usdPerCall?: {
+      min?: string | null,
+      expected?: string | null,
+      max?: string | null
+    } | null
+  }[] | null,
+  totalUsdPerCall?: {
+    min?: string | null,
+    expected?: string | null,
+    max?: string | null
+  } | null,
+  assumptions?: {
+    averageDurationSeconds?: number | null,
+    timing?: string | null,
+    modelCostRange?: string | null,
+    customCode?: {
+      billingPolicy?: string | null,
+      monthlyFreeInvocations?: number | null,
+      listPriceUsdPerInvocation?: string | null,
+      freeTierScope?: string | null
+    } | null
+  } | null,
+  quoteConfigVersion?: string | null,
+  backfill?: {
+    versionId?: string | null,
+    callIds?: any[] | null,
+    window?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    sampling?: number | null,
+    eligibleCalls?: number | null,
+    estimatedCostUsd?: {
+      min?: string | null,
+      expected?: string | null,
+      max?: string | null
+    } | null,
+    availableBalanceUsd?: number | null | null,
+    committedByRunningJobsUsd?: number | null | null
+  } | null,
+  estimate?: {
+    id?: string | null,
+    dispositionId?: string | null,
+    draftRevision?: number | null,
+    perValue?: {
+      valueId?: string | null,
+      executionPath?: string | null,
+      usdPerCall?: {
+        min?: string | null,
+        expected?: string | null,
+        max?: string | null
+      } | null
+    }[] | null,
+    totalUsdPerCall?: {
+      min?: string | null,
+      expected?: string | null,
+      max?: string | null
+    } | null,
+    assumptions?: {
+      averageDurationSeconds?: number | null,
+      timing?: string | null,
+      modelCostRange?: string | null,
+      customCode?: {
+        billingPolicy?: string | null,
+        monthlyFreeInvocations?: number | null,
+        listPriceUsdPerInvocation?: string | null,
+        freeTierScope?: string | null
+      } | null
+    } | null,
+    quoteConfigVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dispositions.get`
+
+Retrieve a disposition's summary and lifecycle state.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.get({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The disposition summary. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  key?: string | null,
+  state?: string | null,
+  publishedVersionId?: string | null | null,
+  publishedVersionNumber?: number | null | null,
+  draftRevision?: number | null,
+  draftValueCount?: number | null,
+  hasUnpublishedChanges?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDraft
+
+`dispositions.getDraft`
+
+Retrieve a disposition's live draft definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getDraft({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dispositionId?: string | null,
+  revision?: number | null,
+  baseVersionId?: string | null | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null,
+        description?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        judgeId?: string | null,
+        judgeVersionId?: string | null,
+        execution?: {
+          reasoningEffort?: string | null,
+          inputSourceIds?: string[] | null
+        } | null,
+        variableKey?: string | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        fields?: {
+          booked?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null,
+          callback_time?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExtractorCatalog
+
+`dispositions.getExtractorCatalog`
+
+List the published extractors a disposition can pin.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getExtractorCatalog({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of extractor catalog entries. Empty when no extractor has been published. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  extractorId?: string | null,
+  extractorVersionId?: string | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  outputSchema?: {
+    kind?: string | null,
+    description?: string | null,
+    options?: {
+      key?: string | null,
+      label?: string | null
+    }[] | null,
+    properties?: {
+      requested?: {
+        kind?: string | null,
+        description?: string | null
+      } | null,
+      window_start?: {
+        kind?: string | null,
+        format?: string | null
+      } | null,
+      window_end?: {
+        kind?: string | null,
+        format?: string | null
+      } | null
+    } | null,
+    required?: string[] | null
+  } | null,
+  inputSourceIds?: string[] | null,
+  scopedToAgent?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJudgeCatalog
+
+`dispositions.getJudgeCatalog`
+
+List the judges a disposition can pin for this agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getJudgeCatalog({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  judges?: {
+    judgeId?: string | null,
+    judgeVersionId?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    modality?: string | null,
+    levelKeys?: string[] | null,
+    targetLevelKeys?: string[] | null,
+    scopedToAgent?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJudgeVersion
+
+`dispositions.getJudgeVersion`
+
+Retrieve one version of a judge's rubric.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getJudgeVersion({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', judge_id: 'ce0deae0-e40c-4a8c-b1e7-6122591f4aea', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `judge_id` | `string` | Yes | The judge's unique identifier. Must be organization-wide or scoped to this agent; otherwise returns `404` with the message `Judge not found`. A malformed id returns `400` with the message `judgeId must be a valid UUID`. |
+| `version_id` | `string` | Yes | The version's unique identifier. Must belong to `judge_id`; otherwise returns `404` with the message `Judge version not found`. A malformed id returns `400` with the message `versionId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The judge version. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  judgeId?: string | null,
+  versionNumber?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  modality?: string | null,
+  systemPromptMd?: string | null,
+  promptMd?: string | null,
+  levels?: {
+    key?: string | null,
+    label?: string | null,
+    promptMd?: string | null,
+    target?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModelProfileCatalog
+
+`dispositions.getModelProfileCatalog`
+
+List the model profiles available to extractors.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getModelProfileCatalog({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  profiles?: {
+    key?: string | null,
+    label?: string | null,
+    description?: string | null,
+    supportsAudio?: boolean | null,
+    supportsBatch?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariableCatalog
+
+`dispositions.getVariableCatalog`
+
+List the agent variables a disposition can re-extract.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getVariableCatalog({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of variable catalog entries. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  prompt?: string | null,
+  accurateSpelling?: boolean | null,
+  outputSchema?: {
+    kind?: string | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`dispositions.getVersion`
+
+Retrieve one published disposition version.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.getVersion({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `version_id` | `string` | Yes | The version's unique identifier. Must be a UUID; otherwise returns `400` with the message `versionId must be a valid UUID`. Returns `404 Disposition version not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The version. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionNumber?: number | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null,
+        description?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        variableKey?: string | null,
+        execution?: {
+          reasoningEffort?: string | null
+        } | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        fields?: {
+          callback_time?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null,
+  publishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dispositions.list`
+
+List the dispositions defined on an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.list({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dispositions?: {
+    id?: string | null,
+    agentId?: string | null,
+    key?: string | null,
+    state?: string | null,
+    publishedVersionId?: string | null | null,
+    publishedVersionNumber?: number | null | null,
+    draftRevision?: number | null,
+    draftValueCount?: number | null,
+    hasUnpublishedChanges?: boolean | null,
+    name?: string | null,
+    description?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCallRuns
+
+`dispositions.listCallRuns`
+
+Get the latest production disposition results for up to 100 of an agent's calls, with each run's values, status, and delivery timing.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.listCallRuns({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', callIds: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `callIds` | `string` | Yes | Comma-separated call IDs, up to 100. Duplicates are ignored. Returns `400` with `callIds is required` when empty, `callIds accepts at most 100 ids` when over the limit, or `callIds must be valid UUIDs` when any ID is not a UUID. Calls that belong to another agent, or that have no disposition runs, are left out of the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+| `values` | `object[] \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runs?: {
+    id?: string | null,
+    callId?: string | null,
+    dispositionId?: string | null,
+    dispositionKey?: string | null,
+    name?: string | null,
+    versionNumber?: number | null | null,
+    status?: string | null,
+    timing?: string | null | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      kind?: string | null,
+      reasoningEffort?: string | null
+    }[] | null,
+    results?: {
+      valueId?: string | null,
+      state?: string | null,
+      value?: boolean | null,
+      executedVia?: {
+        lane?: string | null,
+        priceMultiplier?: number | null
+      } | null
+    }[] | null,
+    error?: {
+    } | null | null,
+    createdAt?: string | null,
+    completedAt?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  label?: string | null,
+  kind?: string | null,
+  reasoningEffort?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  valueId?: string | null,
+  state?: string | null,
+  value?: any | null,
+  error?: {
+  } | null,
+  logicMatch?: {
+  } | null,
+  executedVia?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`dispositions.listVersions`
+
+List a disposition's published versions, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositions.listVersions({ agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `beforeVersion` | `number` | No | Cursor for the next page: return only versions with `versionNumber` strictly less than this value. Use the `nextCursor` from the previous response. Must be a positive integer; otherwise returns `400` with the message `beforeVersion must be a positive safe integer`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  versions?: {
+    id?: string | null,
+    dispositionId?: string | null,
+    versionNumber?: number | null,
+    definition?: {
+      name?: string | null,
+      description?: string | null,
+      timing?: string | null,
+      values?: {
+        id?: string | null,
+        key?: string | null,
+        label?: string | null,
+        schema?: {
+          kind?: string | null
+        } | null,
+        source?: {
+          kind?: string | null,
+          judgeId?: string | null,
+          judgeVersionId?: string | null,
+          execution?: {
+            reasoningEffort?: string | null,
+            inputSourceIds?: string[] | null
+          } | null
+        } | null
+      }[] | null,
+      transformation?: {
+        version?: number | null,
+        root?: {
+          kind?: string | null,
+          fields?: {
+            booked?: {
+              kind?: string | null,
+              valueId?: string | null
+            } | null
+          } | null,
+          valueId?: string | null
+        } | null
+      } | null,
+      postCallWebhook?: {
+        mode?: string | null
+      } | null
+    } | null,
+    publishedAt?: string | null
+  }[] | null,
+  nextCursor?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`dispositions.publish`
+
+Publish a disposition draft as an immutable version. Publishes the draft; it then runs after every call at a recurring cost. Pass the `id` from dispositions.estimate to acknowledge that cost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositions.publish({
+	agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+	disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b',
+	expectedDraftRevision: 1,
+	estimateId: '541b9cf3-77fa-4f99-95de-356e656c5670',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `expectedDraftRevision` | `number` | Yes | The draft revision you estimated, at least `1`. Returns `409 CONFLICT` if the live revision differs. On success the draft revision becomes `expectedDraftRevision + 1` and the draft is kept in sync with the published snapshot, so `hasUnpublishedChanges` reads `false`. |
+| `estimateId` | `string` | Yes | The `id` returned by Estimate Disposition Cost for this exact draft revision. Publish recomputes the estimate against fresh dependency reads and returns `409 CONFLICT` if the id no longer matches. |
+| `acknowledgeEstimate` | `boolean` | No | Must be exactly `true` when the estimate's `totalUsdPerCall.expected` is greater than `0.0000`; omitting it in that case returns `400 BAD_REQUEST` with the message `Acknowledge the estimated recurring cost before publishing`. Any value other than `true` is rejected as an invalid body. Optional when the expected cost is zero. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The newly created version. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionNumber?: number | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        judgeId?: string | null,
+        judgeVersionId?: string | null,
+        execution?: {
+          reasoningEffort?: string | null,
+          inputSourceIds?: string[] | null
+        } | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        fields?: {
+          booked?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null,
+  publishedAt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDraft
+
+`dispositions.updateDraft`
+
+Replace a disposition's draft definition. Marked destructive (X45): `values[].source.secrets` replaces stored credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositions.updateDraft({
+	agent_id: '3c1d2e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+	disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b',
+	expectedDraftRevision: 1,
+	definition: {
+		name: 'Appointment booked',
+		description: 'The booking tool confirmed.',
+		timing: 'within_24h',
+		values: [{
+			id: 'doc_8f2k1x9q',
+			key: 'call_outcome',
+			label: 'Call outcome',
+			schema: {},
+			source: { kind: 'object' },
+		}],
+		transformation: {},
+		postCallWebhook: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `expectedDraftRevision` | `number` | Yes | The draft revision you last read, at least `1`. If the live revision differs, nothing is written and the call returns `409 CONFLICT`. On success the revision becomes `expectedDraftRevision + 1`. |
+| `definition` | `object` | Yes | The complete replacement definition. Schema violations return `400 BAD_REQUEST` with message `Invalid request body` and an `ext` string listing each failing path. Rule violations return `400 BAD_REQUEST` with message `Definition failed validation` and an `ext` string carrying `problems`, each with `valueId` and `message`. Drafts are validated less strictly than publishing: a `structured_extraction` value may omit its version pin, and judge or extractor pins may still be editable. |
+| `values` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  name: string,
+  description: string,
+  timing: string,
+  values: {
+    id: string,
+    key: string,
+    label: string,
+    schema: Record<string, any>,
+    source: {
+      kind: string,
+      variableKey?: string,
+      execution?: Record<string, any>,
+      extractorId?: string,
+      extractorVersionId?: string,
+      frozen?: Record<string, any>,
+      judgeId?: string,
+      judgeVersionId?: string,
+      snippetId?: string,
+      snippetVersion?: number,
+      timeoutSeconds?: number,
+      connections?: Record<string, any>,
+      secrets?: Record<string, any>,
+      dependencyValueIds?: any[]
+    }
+  }[],
+  transformation: Record<string, any>,
+  postCallWebhook: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  key: string,
+  label: string,
+  schema: {
+  },
+  source: {
+    kind: string,
+    variableKey?: string,
+    execution?: {
+    },
+    extractorId?: string,
+    extractorVersionId?: string,
+    frozen?: {
+    },
+    judgeId?: string,
+    judgeVersionId?: string,
+    snippetId?: string,
+    snippetVersion?: number,
+    timeoutSeconds?: number,
+    connections?: {
+    },
+    secrets?: {
+    },
+    dependencyValueIds?: any[],
+    rules?: any[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dispositionId?: string | null,
+  revision?: number | null,
+  baseVersionId?: string | null | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null,
+        description?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        extractorId?: string | null,
+        extractorVersionId?: string | null,
+        execution?: {
+          reasoningEffort?: string | null,
+          inputSourceIds?: string[] | null
+        } | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        fields?: {
+          callback_window?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

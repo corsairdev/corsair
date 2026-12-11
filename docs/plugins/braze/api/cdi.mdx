@@ -1,0 +1,142 @@
+---
+title: "Braze API: Cdi"
+sidebarTitle: "Cdi"
+description: "Braze API reference for Cdi: 3 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listIntegrations
+
+`cdi.listIntegrations`
+
+List integrations in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.cdi.listIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Determines the pagination of the integration list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor from the Link header. Pass as cursor for the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  integration_id?: string | null,
+  app_group_id?: string | null,
+  integration_name?: string | null,
+  integration_type?: string | null,
+  integration_status?: string | null,
+  contact_emails?: string | null,
+  last_updated_at?: string | null | null,
+  warehouse_type?: string | null,
+  last_job_start_time?: string | null | null,
+  last_job_status?: string | null | null,
+  next_scheduled_run?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobSyncStatuses
+
+`cdi.listJobSyncStatuses`
+
+List job sync status.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.cdi.listJobSyncStatuses({ integration_id: '705f0198-9ac9-5198-bc27-819c1afab967' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Integration ID. |
+| `cursor` | `string` | No | Determines the pagination of the sync status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor from the Link header. Pass as cursor for the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  job_status?: string | null,
+  sync_start_time?: string | null,
+  sync_finish_time?: string | null,
+  last_timestamp_synced?: string | null,
+  rows_synced?: number | null,
+  rows_failed_with_errors?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`cdi.sync`
+
+Trigger a sync in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.cdi.sync({ integration_id: '705f0198-9ac9-5198-bc27-819c1afab967' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | Yes | Integration ID. This is found in the URL when viewing an integration in the Braze dashboard. The URL format is `https://[instance].braze.com/integrations/cloud_data_ingestion/[integration_id]`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

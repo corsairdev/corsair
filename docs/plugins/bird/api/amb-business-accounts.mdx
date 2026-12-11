@@ -1,0 +1,758 @@
+---
+title: "Bird API: Amb Business Accounts"
+sidebarTitle: "Amb Business Accounts"
+description: "Bird API reference for Amb Business Accounts: 11 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ambBusinessAccounts.create`
+
+Create an Apple Messages for Business record.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.create({ name: 'March campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | Yes | The brand name shown for this business record inside Bird. |
+| `apple_business_id` | `string` | No | The Business ID Apple issued for this brand, if you already have it. Supplying it identifies the draft. Submit the completed evidence requirements explicitly when the business is ready for review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `apple_business_id` | `string \| null \| null` | No | Apple business UUID, or null until supplied. Adding this identifier does not submit the account for review. |
+| `name` | `string \| null` | No | Customer-supplied account name used in Bird. Apple controls the name shown to customers in Messages. |
+| `status` | `string \| null` | No | Pending accounts need setup or review. Active accounts have recorded approval. Suspended accounts retain their recorded suspension. Configured, connected accounts can exchange messages regardless of review status; Apple decides whether to accept outgoing requests. Disconnected accounts retain their identity and history but cannot exchange new messages until reconnected. |
+| `status_reason` | `string \| null` | No | Reason for the current rejection or suspension, when recorded. A rejection's feedback is here even when no submission carries it. May contain basic Markdown, such as emphasis and lists. |
+| `invitations_enabled` | `boolean \| null` | No | Whether Apple has granted invitation access. Sending also requires a configured, connected account and eligible recipient. |
+| `created_at` | `string \| null` | No | When the business record was created. |
+| `updated_at` | `string \| null` | No | When the business record was last changed. |
+| `next` | `object[] \| null` | No | Next setup actions on create, update and single-account reads. Active accounts return an empty array. Lists omit this field. |
+| `account_review_status` | `string \| null` | No | Latest review outcome, recorded by Bird staff or Bird's automated review. Absent while the business is a draft. `approved` can come without a submission, such as for a business that Apple approved under another messaging service provider before it moved to Bird. |
+| `finish_setup_url` | `string \| null` | No | Bird dashboard URL for completing setup. Present only when customer action is available. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRestoreAmbBusinessAccount
+
+`ambBusinessAccounts.createRestoreAmbBusinessAccount`
+
+Reconnect an Apple business account.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.createRestoreAmbBusinessAccount({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `apple_business_id` | `string \| null \| null` | No | Apple business UUID, or null until supplied. Adding this identifier does not submit the account for review. |
+| `name` | `string \| null` | No | Customer-supplied account name used in Bird. Apple controls the name shown to customers in Messages. |
+| `status` | `string \| null` | No | Pending accounts need setup or review. Active accounts have recorded approval. Suspended accounts retain their recorded suspension. Configured, connected accounts can exchange messages regardless of review status; Apple decides whether to accept outgoing requests. Disconnected accounts retain their identity and history but cannot exchange new messages until reconnected. |
+| `status_reason` | `string \| null` | No | Reason for the current rejection or suspension, when recorded. A rejection's feedback is here even when no submission carries it. May contain basic Markdown, such as emphasis and lists. |
+| `invitations_enabled` | `boolean \| null` | No | Whether Apple has granted invitation access. Sending also requires a configured, connected account and eligible recipient. |
+| `created_at` | `string \| null` | No | When the business record was created. |
+| `updated_at` | `string \| null` | No | When the business record was last changed. |
+| `next` | `object[] \| null` | No | Next setup actions on create, update and single-account reads. Active accounts return an empty array. Lists omit this field. |
+| `account_review_status` | `string \| null` | No | Latest review outcome, recorded by Bird staff or Bird's automated review. Absent while the business is a draft. `approved` can come without a submission, such as for a business that Apple approved under another messaging service provider before it moved to Bird. |
+| `finish_setup_url` | `string \| null` | No | Bird dashboard URL for completing setup. Present only when customer action is available. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubmission
+
+`ambBusinessAccounts.createSubmission`
+
+Submit an Apple Messages for Business business for review.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.createSubmission({
+	business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg',
+	readiness_attachment_id: 'tca_01krdgeqcxet5s7t44vh8rt9mg',
+	use_cases_attachment_id: 'tca_01krdgeqcxet5s7t44vh8rt9mg',
+	video_attachment_id: 'tca_01krdgeqcxet5s7t44vh8rt9mg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `readiness_attachment_id` | `string` | Yes | — |
+| `use_cases_attachment_id` | `string` | Yes | — |
+| `video_attachment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `apple_business_id` | `string \| null` | No | The Apple business UUID frozen when this attempt was submitted. |
+| `name` | `string \| null` | No | The customer-supplied Bird account name frozen when this attempt was submitted. |
+| `readiness_attachment` | `object \| null` | No | — |
+| `use_cases_attachment` | `object \| null` | No | — |
+| `video_attachment` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The review outcome of this attempt. Earlier attempts retain their outcome when a new attempt is submitted. |
+| `status_reason` | `string \| null \| null` | No | Review feedback on this attempt, such as the automated review's feedback or the reason Apple rejected it. May contain basic Markdown, such as emphasis, lists and links. |
+| `decided_by` | `string \| null \| null` | No | Who recorded this attempt's outcome, `automated_review` when Bird's automated review rejected it or `staff`. Null while the attempt waits, and for outcomes recorded before automated reviews. |
+| `created_at` | `string \| null` | No | — |
+| `next` | `object[] \| null` | No | Read the parent business account for current eligibility and next actions. Present on create responses and each customer submission-list item; historical attempts do not establish current account state. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="readiness_attachment full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  description?: string | null,
+  status?: string | null,
+  download_url?: string | null,
+  preview_url?: string | null,
+  download_url_expires_at?: string | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="use_cases_attachment full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  description?: string | null,
+  status?: string | null,
+  download_url?: string | null,
+  preview_url?: string | null,
+  download_url_expires_at?: string | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video_attachment full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  description?: string | null,
+  status?: string | null,
+  download_url?: string | null,
+  preview_url?: string | null,
+  download_url_expires_at?: string | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`ambBusinessAccounts.delete`
+
+Disconnect an Apple business account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.delete({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ambBusinessAccounts.get`
+
+Get an Apple Messages for Business record.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.get({ business_account_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | Bird business account ID (abz_) or Apple business UUID. Both resolve within the current workspace. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `apple_business_id` | `string \| null \| null` | No | Apple business UUID, or null until supplied. Adding this identifier does not submit the account for review. |
+| `name` | `string \| null` | No | Customer-supplied account name used in Bird. Apple controls the name shown to customers in Messages. |
+| `status` | `string \| null` | No | Pending accounts need setup or review. Active accounts have recorded approval. Suspended accounts retain their recorded suspension. Configured, connected accounts can exchange messages regardless of review status; Apple decides whether to accept outgoing requests. Disconnected accounts retain their identity and history but cannot exchange new messages until reconnected. |
+| `status_reason` | `string \| null` | No | Reason for the current rejection or suspension, when recorded. A rejection's feedback is here even when no submission carries it. May contain basic Markdown, such as emphasis and lists. |
+| `invitations_enabled` | `boolean \| null` | No | Whether Apple has granted invitation access. Sending also requires a configured, connected account and eligible recipient. |
+| `created_at` | `string \| null` | No | When the business record was created. |
+| `updated_at` | `string \| null` | No | When the business record was last changed. |
+| `next` | `object[] \| null` | No | Next setup actions on create, update and single-account reads. Active accounts return an empty array. Lists omit this field. |
+| `account_review_status` | `string \| null` | No | Latest review outcome, recorded by Bird staff or Bird's automated review. Absent while the business is a draft. `approved` can come without a submission, such as for a business that Apple approved under another messaging service provider before it moved to Bird. |
+| `finish_setup_url` | `string \| null` | No | Bird dashboard URL for completing setup. Present only when customer action is available. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelSettings
+
+`ambBusinessAccounts.getChannelSettings`
+
+Get Apple Messages for Business channel settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.getChannelSettings({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_points` | `object[] \| null` | No | The entry points customers can use to open a conversation with this business, each matched against the group and intent an inbound message reports. |
+| `default_locale` | `string \| null \| null` | No | The locale used for this business when a conversation reports none of its own, in canonical BCP-47 form. Null until you set one or after you clear it. Bird converts a configured default to Apple's locale form when sending a message without a conversation locale. |
+| `brand_name` | `string \| null` | No | The brand name shown on the Bird-hosted landing page customers use to connect this business. |
+| `logo_asset_id` | `string \| null \| null` | No | The business's logo, as an asset in your media library. Null until one is set, either from Apple's own redirect or from a later change here. |
+
+<AccordionGroup>
+<Accordion title="entry_points full type">
+
+```text
+{
+  id?: string | null,
+  group?: string | null,
+  intent?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ambBusinessAccounts.list`
+
+List Apple Messages for Business records.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field used to order the records. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The business records your workspace holds. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  apple_business_id?: string | null | null,
+  name?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  invitations_enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  account_review_status?: string | null,
+  finish_setup_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`ambBusinessAccounts.listEvents`
+
+List Apple business account events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.listEvents({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `sort` | `created_at` | No | Account event ordering field. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  summary?: string | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissions
+
+`ambBusinessAccounts.listSubmissions`
+
+List Apple Messages for Business submissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.listSubmissions({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `sort` | `created_at` | No | Field used to order the records. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  business_account_id?: string | null,
+  apple_business_id?: string | null,
+  name?: string | null,
+  readiness_attachment?: {
+    created_at?: string | null,
+    updated_at?: string | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    description?: string | null,
+    status?: string | null,
+    download_url?: string | null,
+    preview_url?: string | null,
+    download_url_expires_at?: string | null,
+    expires_at?: string | null | null
+  } | null,
+  use_cases_attachment?: {
+    created_at?: string | null,
+    updated_at?: string | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    description?: string | null,
+    status?: string | null,
+    download_url?: string | null,
+    preview_url?: string | null,
+    download_url_expires_at?: string | null,
+    expires_at?: string | null | null
+  } | null,
+  video_attachment?: {
+    created_at?: string | null,
+    updated_at?: string | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    description?: string | null,
+    status?: string | null,
+    download_url?: string | null,
+    preview_url?: string | null,
+    download_url_expires_at?: string | null,
+    expires_at?: string | null | null
+  } | null,
+  status?: string | null,
+  status_reason?: string | null | null,
+  decided_by?: string | null | null,
+  created_at?: string | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ambBusinessAccounts.update`
+
+Update an Apple Messages for Business record.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.update({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | No | The brand name shown for this business record inside Bird. |
+| `apple_business_id` | `string` | No | The Business ID Apple issued for this brand. Accepted only while the account is a draft and connected, including after Bird staff return it to draft. Updating it does not submit the business. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `apple_business_id` | `string \| null \| null` | No | Apple business UUID, or null until supplied. Adding this identifier does not submit the account for review. |
+| `name` | `string \| null` | No | Customer-supplied account name used in Bird. Apple controls the name shown to customers in Messages. |
+| `status` | `string \| null` | No | Pending accounts need setup or review. Active accounts have recorded approval. Suspended accounts retain their recorded suspension. Configured, connected accounts can exchange messages regardless of review status; Apple decides whether to accept outgoing requests. Disconnected accounts retain their identity and history but cannot exchange new messages until reconnected. |
+| `status_reason` | `string \| null` | No | Reason for the current rejection or suspension, when recorded. A rejection's feedback is here even when no submission carries it. May contain basic Markdown, such as emphasis and lists. |
+| `invitations_enabled` | `boolean \| null` | No | Whether Apple has granted invitation access. Sending also requires a configured, connected account and eligible recipient. |
+| `created_at` | `string \| null` | No | When the business record was created. |
+| `updated_at` | `string \| null` | No | When the business record was last changed. |
+| `next` | `object[] \| null` | No | Next setup actions on create, update and single-account reads. Active accounts return an empty array. Lists omit this field. |
+| `account_review_status` | `string \| null` | No | Latest review outcome, recorded by Bird staff or Bird's automated review. Absent while the business is a draft. `approved` can come without a submission, such as for a business that Apple approved under another messaging service provider before it moved to Bird. |
+| `finish_setup_url` | `string \| null` | No | Bird dashboard URL for completing setup. Present only when customer action is available. |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannelSettings
+
+`ambBusinessAccounts.updateChannelSettings`
+
+Update Apple Messages for Business channel settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambBusinessAccounts.updateChannelSettings({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `entry_points` | `object[]` | No | The entry points customers can use to open a conversation with this business. Sending this replaces the entire set; there is no way to add or remove a single entry point without resending the rest. |
+| `default_locale` | `string \| null` | No | The locale used for this business when a conversation reports none of its own, in BCP-47 form. Omit this field to keep the current default, or send null to clear it. Bird converts a configured default to Apple's locale form when sending a message without a conversation locale. |
+| `brand_name` | `string` | No | The brand name shown on the Bird-hosted landing page customers use to connect this business. |
+| `logo_asset_id` | `string \| null` | No | The business's logo, as an asset in your media library. Send null to clear it. |
+
+<AccordionGroup>
+<Accordion title="entry_points full type">
+
+```text
+{
+  id: string,
+  group: string,
+  intent: string,
+  body: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_points` | `object[] \| null` | No | The entry points customers can use to open a conversation with this business, each matched against the group and intent an inbound message reports. |
+| `default_locale` | `string \| null \| null` | No | The locale used for this business when a conversation reports none of its own, in canonical BCP-47 form. Null until you set one or after you clear it. Bird converts a configured default to Apple's locale form when sending a message without a conversation locale. |
+| `brand_name` | `string \| null` | No | The brand name shown on the Bird-hosted landing page customers use to connect this business. |
+| `logo_asset_id` | `string \| null \| null` | No | The business's logo, as an asset in your media library. Null until one is set, either from Apple's own redirect or from a later change here. |
+
+<AccordionGroup>
+<Accordion title="entry_points full type">
+
+```text
+{
+  id?: string | null,
+  group?: string | null,
+  intent?: string | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

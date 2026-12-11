@@ -1,0 +1,105 @@
+---
+title: "Snyk API: Dependencies"
+sidebarTitle: "Dependencies"
+description: "Snyk API reference for Dependencies: 1 `snyk.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`dependencies.list`
+
+Dependencies are packages/modules that your projects depend on. Current rate limit is up to 150 requests per minute, per user.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.dependencies.list({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	filters: {
+		languages: ['cpp', 'dockerfile', 'dotnet', 'elixir', 'golang', 'helm', 'java', 'javascript', 'kubernetes', 'linux', 'php', 'python', 'ruby', 'scala', 'swift', 'terraform'],
+		projects: [],
+		dependencies: [],
+		licenses: [],
+		severity: ['critical', 'high', 'medium', 'low'],
+		depStatus: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to list projects for. |
+| `sortBy` | `projects \| dependency \| severity \| dependenciesWithIssues` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `page` | `number` | No | The page of results to fetch. |
+| `perPage` | `number` | No | The number of results to fetch per page (maximum is 1000). |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  languages?: string[],
+  projects?: string[],
+  dependencies?: string[],
+  licenses?: string[],
+  severity?: string[],
+  depStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of issues |
+| `total` | `number \| null` | No | The number of results returned |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  version?: string | null,
+  latestVersion?: string | null,
+  latestVersionPublishedDate?: string | null,
+  firstPublishedDate?: string | null,
+  isDeprecated?: boolean | null,
+  deprecatedVersions?: string[] | null,
+  dependenciesWithIssues?: string[] | null,
+  type?: string | null,
+  issuesCritical?: number | null,
+  issuesHigh?: number | null,
+  issuesMedium?: number | null,
+  issuesLow?: number | null,
+  licenses?: {
+    id?: string | null,
+    title?: string | null,
+    license?: string | null
+  }[] | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,352 @@
+---
+title: "Railway API: Environment Patches"
+sidebarTitle: "Environment Patches"
+description: "Railway API reference for Environment Patches: 6 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commit
+
+`environmentPatches.commit`
+
+Commit the provided patch to the environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.environmentPatches.commit({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitMessage` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `patch` | `any` | No | — |
+| `skipDeploys` | `boolean` | No | Skip deploys for services affected by this patch. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## commitStaged
+
+`environmentPatches.commitStaged`
+
+Commits the staged changes for a single environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.environmentPatches.commitStaged({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitMessage` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `skipDeploys` | `boolean` | No | Skip deploys for services affected by this patch. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## dismissFailure
+
+`environmentPatches.dismissFailure`
+
+Acknowledge a FAILED patch so it no longer shows as the environment's latest failure. The patch is left untouched
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environmentPatches.dismissFailure({ patchId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patchId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`environmentPatches.get`
+
+Get a single environment patch by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environmentPatches.get({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | No | The patch's environment, when known. Speeds up lookups of archived patches. |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appliedAt` | `string \| null` | No | — |
+| `appliedBy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAppliedError` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `patch` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variablesRedacted` | `boolean \| null` | No | True when this patch is served from the long-term archive: variable names are kept, values are not. |
+
+<AccordionGroup>
+<Accordion title="appliedBy full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environmentPatches.list`
+
+Get the patches for an environment, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environmentPatches.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  appliedAt?: string | null,
+  appliedBy?: {
+    avatar?: string | null,
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  createdAt?: string | null,
+  environment?: {
+    canAccess?: boolean | null,
+    canvasGroupRefs?: any | null,
+    clearanceCachingTurnedOff?: string[] | null,
+    clearanceDefault?: boolean | null,
+    clearanceDefaultUpdatedAt?: string | null,
+    clearancePropagatedAt?: string | null,
+    clearancePropagationError?: string | null,
+    config?: any | null,
+    configEtag?: string | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    iacPartials?: any | null,
+    id?: string | null,
+    isEphemeral?: boolean | null,
+    name?: string | null,
+    projectId?: string | null,
+    sourceEnvironmentName?: string | null,
+    unmergedChangesCount?: number | null,
+    updatedAt?: string | null
+  } | null,
+  environmentId?: string | null,
+  id?: string | null,
+  lastAppliedError?: string | null,
+  message?: string | null,
+  patch?: any | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  variablesRedacted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restage
+
+`environmentPatches.restage`
+
+Copy a FAILED patch's changes into the environment's staged patch (creating one if needed). The FAILED patch is left untouched
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environmentPatches.restage({ patchId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appliedAt` | `string \| null` | No | — |
+| `appliedBy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAppliedError` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `patch` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variablesRedacted` | `boolean \| null` | No | True when this patch is served from the long-term archive: variable names are kept, values are not. |
+
+<AccordionGroup>
+<Accordion title="appliedBy full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

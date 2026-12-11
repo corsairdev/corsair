@@ -1,0 +1,184 @@
+---
+title: "MailerSend API: Recipients"
+sidebarTitle: "Recipients"
+description: "MailerSend API reference for Recipients: 3 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`recipients.delete`
+
+Delete a single recipient and add its email address to the domain's blocklist. The recipient is soft-deleted: it no longer appears in Get recipients, but Get a single recipient still returns it with `deleted_at` set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.recipients.delete({ recipient_id: '5ee0b166b251345e407c9201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`recipients.get`
+
+Retrieve the information of a single recipient and its domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.recipients.get({ recipient_id: '5ee0b166b251345e407c9201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  emails?: {
+    id?: string | null,
+    from?: string | null,
+    to?: string | null,
+    subject?: string | null,
+    text?: string | null,
+    html?: string | null,
+    template_id?: string | null,
+    domain_id?: string | null,
+    message_id?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    interaction?: string[] | null,
+    suppression_reason?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    headers?: any[] | null
+  }[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recipients.list`
+
+Retrieve the email addresses of recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.recipients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `page` | `number` | No | Limits: Min: `1`, Max: `1000` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

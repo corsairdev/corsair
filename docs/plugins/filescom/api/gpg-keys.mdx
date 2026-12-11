@@ -1,0 +1,289 @@
+---
+title: "Files.com API: Gpg Keys"
+sidebarTitle: "Gpg Keys"
+description: "Files.com API reference for Gpg Keys: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gpgKeys.create`
+
+Create GPG Key (POST /api/rest/v1/gpg_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.gpgKeys.create({ name: 'Project Alpha' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `partner_id` | `number` | No | Partner ID who owns this GPG Key, if applicable. |
+| `public_key` | `string` | No | The GPG public key |
+| `private_key` | `string` | No | The GPG private key |
+| `private_key_password` | `string` | No | The GPG private key password |
+| `name` | `string` | Yes | GPG key name. |
+| `workspace_id` | `number` | No | Workspace ID (0 for default workspace). |
+| `generate_expires_at` | `string` | No | Expiration date of the key. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+| `generate_keypair` | `boolean` | No | If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key` |
+| `generate_full_name` | `string` | No | Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+| `generate_email` | `string` | No | Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | GPG key ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `expires_at` | `string \| null` | No | GPG key expiration date. |
+| `name` | `string \| null` | No | GPG key name. |
+| `partner_id` | `number \| null` | No | Partner ID who owns this GPG Key, if applicable. |
+| `partner_name` | `string \| null` | No | Name of the Partner who owns this GPG Key, if applicable. |
+| `user_id` | `number \| null` | No | User ID who owns this GPG Key, if applicable. |
+| `public_key_md5` | `string \| null` | No | MD5 hash of the GPG public key |
+| `private_key_md5` | `string \| null` | No | MD5 hash of the GPG private key. |
+| `generated_public_key` | `string \| null` | No | GPG public key |
+| `generated_private_key` | `string \| null` | No | GPG private key. |
+| `private_key_password_md5` | `string \| null` | No | GPG private key password. Only required for password protected keys. |
+
+
+
+---
+
+## delete
+
+`gpgKeys.delete`
+
+Delete GPG Key (DELETE /api/rest/v1/gpg_keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.gpgKeys.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Gpg Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`gpgKeys.get`
+
+Show GPG Key (GET /api/rest/v1/gpg_keys/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.gpgKeys.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Gpg Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | GPG key ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `expires_at` | `string \| null` | No | GPG key expiration date. |
+| `name` | `string \| null` | No | GPG key name. |
+| `partner_id` | `number \| null` | No | Partner ID who owns this GPG Key, if applicable. |
+| `partner_name` | `string \| null` | No | Name of the Partner who owns this GPG Key, if applicable. |
+| `user_id` | `number \| null` | No | User ID who owns this GPG Key, if applicable. |
+| `public_key_md5` | `string \| null` | No | MD5 hash of the GPG public key |
+| `private_key_md5` | `string \| null` | No | MD5 hash of the GPG private key. |
+| `generated_public_key` | `string \| null` | No | GPG public key |
+| `generated_private_key` | `string \| null` | No | GPG private key. |
+| `private_key_password_md5` | `string \| null` | No | GPG private key password. Only required for password protected keys. |
+
+
+
+---
+
+## list
+
+`gpgKeys.list`
+
+List GPG Keys (GET /api/rest/v1/gpg_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.gpgKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `name` or `expires_at`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `workspace_id`, `partner_id` or `expires_at`. Valid field combinations are `[ workspace_id, partner_id ]`, `[ workspace_id, expires_at ]`, `[ partner_id, expires_at ]` or `[ workspace_id, partner_id, expires_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `expires_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `expires_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `expires_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  expires_at?: string | null,
+  name?: string | null,
+  partner_id?: number | null,
+  partner_name?: string | null,
+  user_id?: number | null,
+  public_key_md5?: string | null,
+  private_key_md5?: string | null,
+  generated_public_key?: string | null,
+  generated_private_key?: string | null,
+  private_key_password_md5?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`gpgKeys.update`
+
+Update GPG Key (PATCH /api/rest/v1/gpg_keys/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.gpgKeys.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Gpg Key ID. |
+| `partner_id` | `number` | No | Partner ID who owns this GPG Key, if applicable. |
+| `public_key` | `string` | No | The GPG public key |
+| `private_key` | `string` | No | The GPG private key |
+| `private_key_password` | `string` | No | The GPG private key password |
+| `name` | `string` | No | GPG key name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | GPG key ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for default workspace). |
+| `expires_at` | `string \| null` | No | GPG key expiration date. |
+| `name` | `string \| null` | No | GPG key name. |
+| `partner_id` | `number \| null` | No | Partner ID who owns this GPG Key, if applicable. |
+| `partner_name` | `string \| null` | No | Name of the Partner who owns this GPG Key, if applicable. |
+| `user_id` | `number \| null` | No | User ID who owns this GPG Key, if applicable. |
+| `public_key_md5` | `string \| null` | No | MD5 hash of the GPG public key |
+| `private_key_md5` | `string \| null` | No | MD5 hash of the GPG private key. |
+| `generated_public_key` | `string \| null` | No | GPG public key |
+| `generated_private_key` | `string \| null` | No | GPG private key. |
+| `private_key_password_md5` | `string \| null` | No | GPG private key password. Only required for password protected keys. |
+
+
+
+---
+

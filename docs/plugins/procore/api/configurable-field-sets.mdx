@@ -1,0 +1,1315 @@
+---
+title: "Procore API: Configurable Field Sets"
+sidebarTitle: "Configurable Field Sets"
+description: "Procore API reference for Configurable Field Sets: 14 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`configurableFieldSets.create`
+
+Create Configurable Field Sets. Creates a Configurable Field Set. Needs approval: it can change who can see the record (visible).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.configurableFieldSets.create({
+	company_id: '8',
+	configurable_field_set: {
+		name: 'Observation Form',
+		class_name: 'CommitmentLineItem',
+		fields: {
+			field_1: { name: 'field_1', visible: true },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `configurable_field_set` | `object \| null` | Yes | — |
+| `custom_field_sections` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="configurable_field_set full type">
+
+```text
+{
+  name: string,
+  class_name: CommitmentLineItem | Observations::Item | PrimeLineItem | PunchItem | Rfi::Header,
+  fields: {
+    field_1?: {
+      name: string,
+      visible: boolean,
+      required?: boolean
+    }
+  },
+  project_ids?: number[],
+  category?: quality | safety | commissioning | warranty | work_to_complete,
+  action_plan_type_id?: string,
+  inspection_type_id?: string,
+  equipment_category_id?: string,
+  incident_type_id?: string,
+  contract_type?: purchase_order | work_order,
+  generic_tool_id?: string,
+  observations_category_id?: string | null,
+  company_default?: boolean,
+  company_configurable_field_set_default_column_name?: commissioning_configurable_field_set | quality_configurable_field_set | safety_configurable_field_set | warranty_configurable_field_set | work_to_complete_configurable_field_set | rfi_configurable_field_set,
+  schema_id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_field_sections full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  custom_field_definition_ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  class_name?: string | number | null,
+  fields?: {
+    field_1?: {
+      name?: string | number | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      company_id?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      custom_field_definition_id?: string | number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: string | number | null | null,
+      default_value?: string | number | null | null,
+      host_type?: string | number | null | null,
+      position?: number | string | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | string | null,
+      column?: number | string | null,
+      column_width?: number | string | null
+    } | null
+  } | null,
+  sections?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    position?: number | string | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    login?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  inspection_type_id?: string | number | null | null,
+  incident_type_id?: string | number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: string | number | null | null,
+  action_plan_type_id?: string | number | null | null,
+  observations_category_id?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`configurableFieldSets.delete`
+
+Delete Configurable Field Set. Deletes a Configurable Field Set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.configurableFieldSets.delete({ company_id: '8', id: '45935' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateCustom
+
+`configurableFieldSets.duplicateCustom`
+
+Duplicate a Configurable Field Set and its custom fields. Returns the newly duplicated configurable field set.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.configurableFieldSets.duplicateCustom({ company_id: 8, id: 45935, name: 'Configurable field set A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Configurable Field Set ID |
+| `name` | `string` | Yes | Name for new fieldset |
+| `include_custom_fields` | `boolean` | No | Boolean to dictate if the custom fields are duplicated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null \| null` | No | — |
+| `name` | `string \| number \| null \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `class_name` | `string \| number \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `sections` | `object[] \| null` | No | — |
+| `inspection_type_id` | `number \| string \| null \| null` | No | — |
+| `incident_type_id` | `number \| string \| null \| null` | No | — |
+| `contract_type` | `string \| null \| null` | No | — |
+| `generic_tool_id` | `number \| string \| null \| null` | No | — |
+| `action_plan_type_id` | `number \| string \| null \| null` | No | — |
+| `observations_category_id` | `number \| string \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field_1?: {
+    name?: string | number | null,
+    visible?: boolean | null,
+    required?: boolean | null
+  } | null,
+  custom_field_1?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    custom_field_definition_id?: number | string | null,
+    data_type?: string | null,
+    variant?: string | null,
+    position?: number | string | null,
+    required?: boolean | null,
+    visible?: boolean | null,
+    row?: number | string | null,
+    column?: number | string | null,
+    column_width?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  position?: number | string | null,
+  from_v1_custom_fields?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | number | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByIndex
+
+`configurableFieldSets.findByIndex`
+
+Find Configurable Field Set by Index. Returns the details for a specified Configurable Field Set if found. If not, template of type Field Set will be returned with ID null.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.findByIndex({ company_id: '8', type: 'Configurable field set type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `type` | `string` | Yes | The type of Configurable Field Set |
+| `project_id` | `string` | No | Project ID that is associated to the Configurable Field Set, if applicable |
+| `scope` | `object` | No | `scope[name]` query parameters. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  category?: number,
+  observations_category_id?: string,
+  inspection_type_id?: string,
+  incident_type_id?: string,
+  contract_type?: purchase_order | work_order,
+  generic_tool_id?: string,
+  action_plan_type_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  class_name?: string | number | null,
+  fields?: {
+    field_1?: {
+      name?: string | number | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      company_id?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      custom_field_definition_id?: string | number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: string | number | null | null,
+      default_value?: string | number | null | null,
+      host_type?: string | number | null | null,
+      position?: number | string | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | string | null,
+      column?: number | string | null,
+      column_width?: number | string | null
+    } | null
+  } | null,
+  sections?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    position?: number | string | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    login?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  inspection_type_id?: string | number | null | null,
+  incident_type_id?: string | number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: string | number | null | null,
+  action_plan_type_id?: string | number | null | null,
+  observations_category_id?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | {
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  class_name?: string | number | null,
+  fields?: {
+    field_1?: {
+      name?: string | number | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      company_id?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      custom_field_definition_id?: string | number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: string | number | null | null,
+      default_value?: string | number | null | null,
+      host_type?: string | number | null | null,
+      position?: number | string | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | string | null,
+      column?: number | string | null,
+      column_width?: number | string | null
+    } | null
+  } | null,
+  sections?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    position?: number | string | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    login?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  inspection_type_id?: string | number | null | null,
+  incident_type_id?: string | number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: string | number | null | null,
+  action_plan_type_id?: string | number | null | null,
+  observations_category_id?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`configurableFieldSets.get`
+
+Show Configurable Field Set. Returns the details for a specified Configurable Field Set.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.get({ company_id: '8', id: '45935' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  class_name?: string | number | null,
+  fields?: {
+    field_1?: {
+      name?: string | number | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      company_id?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      custom_field_definition_id?: string | number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: string | number | null | null,
+      default_value?: string | number | null | null,
+      host_type?: string | number | null | null,
+      position?: number | string | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | string | null,
+      column?: number | string | null,
+      column_width?: number | string | null
+    } | null
+  } | null,
+  sections?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    position?: number | string | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    login?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  inspection_type_id?: string | number | null | null,
+  incident_type_id?: string | number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: string | number | null | null,
+  action_plan_type_id?: string | number | null | null,
+  observations_category_id?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`configurableFieldSets.list`
+
+List Configurable Field Sets. Return a list of all Configurable Field Sets associated with a Company. Filtering by field set type: use `filters[type][]` on this endpoint, for example `GET /rest/v2.1/companies/{company_id}/configurable_field_sets?filters[type][]=ConfigurableFieldSet::Vendor`. `types[]` is not supported here. It is the type filter for the project list endpoint (`GET /rest/v2.1/companies/{company_id}/projects/{project_id}/configurable_field_sets`), which also accepts `filters[type][]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `string` | No | Specify which view to render. Options are common, extended, mobile, or with_project_ids |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: string[],
+  generic_tool_id?: number[],
+  incident_type_id?: number[],
+  contract_type?: purchase_order | work_order
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    type?: string | number | null,
+    category?: string | number | null,
+    class_name?: string | number | null,
+    fields?: {
+      field_1?: {
+        name?: string | number | null,
+        visible?: boolean | null,
+        required?: boolean | null
+      } | null,
+      custom_field_1?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        custom_field_definition_id?: string | number | null,
+        data_type?: string | null,
+        variant?: string | null,
+        position?: number | string | null,
+        required?: boolean | null,
+        visible?: boolean | null,
+        row?: number | string | null,
+        column?: number | string | null,
+        column_width?: number | string | null
+      } | null
+    } | null,
+    sections?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      from_v1_custom_fields?: boolean | null
+    }[] | null,
+    inspection_type_id?: string | number | null | null,
+    incident_type_id?: string | number | null | null,
+    contract_type?: string | null | null,
+    generic_tool_id?: string | number | null | null,
+    action_plan_type_id?: string | number | null | null,
+    observations_category_id?: string | number | null | null,
+    has_custom_fields?: boolean | null,
+    has_custom_fields_sections?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomUserOptions
+
+`configurableFieldSets.listCustomUserOptions`
+
+List Custom Fields User options. Returns users with read access to the specified tool in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.listCustomUserOptions({ company_id: '8', project_id: '6778', tool_name: 'submittal_log' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `tool_name` | `submittal_log \| rfi \| drawing_log \| specification_sections \| prime_contract \| commitments \| admin \| incidents \| timesheets \| change_events \| invoicing \| itp \| document_service \| assets` | Yes | Tool name identifier |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`configurableFieldSets.listForProject`
+
+List Project Configurable Field Sets. Return a list of all Configurable Field Sets associated with a Project. Filtering by field set type: project vs. company endpoints The project and company list endpoints use different query parameters to filter by type: - Project list (this endpoint): `types[]`. The company-style `filters[type][]` (or a single `filters[type]`) is also accepted. If both are sent, the values are merged and field sets matching any listed type are returned. - Company list (`GET /rest/v2.1/companies/{company_id}/configurable_field_sets`): `filters[type][]` only. `types[]` is ignored on the company endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.listForProject({ project_id: '6778', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `types` | `string[]` | No | Filter by Configurable Field Set type (class name). Repeat the parameter to request several types. This is the project endpoint's type filter; the company list endpoint uses `filters[type][]` instead. Example: `/rest/v2.1/companies/{company_id}/projects/{project_id}/configurable_field_sets?types[]=ConfigurableFieldSet::Vendor&types[]=ConfigurableFieldSet::EquipmentCategory::Category` |
+| `include_default_configurable_field_sets` | `boolean` | No | Flag to include the default values for each type of Configurable Field Set if one has not been created. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    type?: string | number | null,
+    category?: string | number | null,
+    class_name?: string | number | null,
+    fields?: {
+      field_1?: {
+        name?: string | number | null,
+        visible?: boolean | null,
+        required?: boolean | null
+      } | null,
+      custom_field_1?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        custom_field_definition_id?: string | number | null,
+        data_type?: string | null,
+        variant?: string | null,
+        position?: number | string | null,
+        required?: boolean | null,
+        visible?: boolean | null,
+        row?: number | string | null,
+        column?: number | string | null,
+        column_width?: number | string | null
+      } | null
+    } | null,
+    sections?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      from_v1_custom_fields?: boolean | null
+    }[] | null,
+    inspection_type_id?: string | number | null | null,
+    incident_type_id?: string | number | null | null,
+    contract_type?: string | null | null,
+    generic_tool_id?: string | number | null | null,
+    action_plan_type_id?: string | number | null | null,
+    observations_category_id?: string | number | null | null,
+    has_custom_fields?: boolean | null,
+    has_custom_fields_sections?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectOptions
+
+`configurableFieldSets.listProjectOptions`
+
+List Configurable Field Set Project options. Returns projects available for the specified configurable field set.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.listProjectOptions({ company_id: 8, id: 45935 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `id` | `number` | Yes | Configurable Field Set ID |
+| `with_name` | `string` | No | Filter by project name, project number or display name which contains the given text. |
+| `starts_with` | `string` | No | Filter by project name, project number or display name starts with the given text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  assigned?: boolean | null,
+  configurable_field_set_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`configurableFieldSets.listProjects`
+
+List Configurable Field Set Projects. Returns projects available for the specified configurable field set to be assigned to. Also specifies what if any fieldset a project is already assigned to.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.listProjects({ company_id: '8', id: '45935' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `with_name` | `string` | No | Filter by project name, project number or display name which contains the given text. |
+| `starts_with` | `string` | No | Filter by project name, project number or display name starts with the given text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    assigned?: boolean | null,
+    configurable_field_set_name?: string | number | null
+  }[] | null,
+  meta?: {
+    associated_total?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSections
+
+`configurableFieldSets.listSections`
+
+List Configurable Field Set Sections. Returns a grouped/sectioned view of Configurable Field Sets for a company. Field sets are grouped by their type, category, inspection type, generic tool, etc. This endpoint provides the same data structure used in the admin UI for managing field sets. The grouping logic is determined by the type parameter(s). Accepts either a single type or an array of types. Sections for all requested types will be returned in a flat array.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.configurableFieldSets.listSections({
+	company_id: '8',
+	types: ['ConfigurableFieldSet::Observations::Item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `types` | `string[]` | Yes | The configurable field set type(s) to determine how to group the results. Can be a single string or an array of strings. This is required to determine the grouping logic. |
+| `correspondence_types` | `string` | No | The configurable field set correspondence type(s) to filter results by. Can be a single string or an array of strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    I18n_name?: string | number | null,
+    I18n_scope?: string | number | null | null,
+    I18n_default_name?: string | number | null,
+    configurable_field_sets?: {
+      id?: string | number | null | null,
+      name?: string | number | null | null,
+      type?: string | number | null,
+      category?: string | number | null,
+      class_name?: string | number | null,
+      fields?: {
+        field_1?: {
+          name?: string | number | null,
+          visible?: boolean | null,
+          required?: boolean | null
+        } | null,
+        custom_field_1?: {
+          id?: string | number | null,
+          name?: string | number | null,
+          label?: string | number | null,
+          description?: string | number | null,
+          custom_field_definition_id?: string | number | null,
+          data_type?: string | null,
+          variant?: string | null,
+          position?: number | string | null,
+          required?: boolean | null,
+          visible?: boolean | null,
+          row?: number | string | null,
+          column?: number | string | null,
+          column_width?: number | string | null
+        } | null
+      } | null,
+      sections?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null,
+        position?: number | string | null,
+        from_v1_custom_fields?: boolean | null
+      }[] | null,
+      inspection_type_id?: string | number | null | null,
+      incident_type_id?: string | number | null | null,
+      contract_type?: string | null | null,
+      generic_tool_id?: string | number | null | null,
+      action_plan_type_id?: string | number | null | null,
+      observations_category_id?: string | number | null | null,
+      has_custom_fields?: boolean | null,
+      has_custom_fields_sections?: boolean | null
+    }[] | null,
+    default_fields?: {
+    } | null,
+    show_procore_default?: boolean | null,
+    procore_default_applied?: boolean | null,
+    configurable_field_set_default_id?: string | number | null | null,
+    incident_type_id?: string | number | null | null,
+    contract_type?: string | null | null,
+    cfs_default_path?: string | number | null,
+    cfs_default_method?: string | number | null,
+    equipment_category_id?: string | number | null,
+    disable_creation?: boolean | null,
+    project_counts?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`configurableFieldSets.update`
+
+Update Configurable Field Set. Updates a Configurable Field Set. Needs approval: it can change who can see the record (visible).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.configurableFieldSets.update({
+	company_id: '8',
+	id: '45935',
+	configurable_field_set: {
+		name: 'Observation Form',
+		fields: {
+			field_1: { name: 'field_1', visible: true },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+| `configurable_field_set` | `object \| null` | Yes | — |
+| `custom_field_sections` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="configurable_field_set full type">
+
+```text
+{
+  name: string,
+  fields: {
+    field_1?: {
+      name: string,
+      visible: boolean,
+      required?: boolean
+    },
+    custom_field_1?: {
+      id?: string,
+      name?: string,
+      label?: string,
+      description?: string,
+      custom_field_definition_id?: string,
+      data_type?: string | number | boolean | lov_entry | lov_entries,
+      position?: number,
+      required?: boolean,
+      visible?: boolean,
+      row?: number,
+      column?: number,
+      column_width?: number
+    }
+  },
+  project_ids?: number[],
+  category?: quality | safety | commissioning | warranty | work_to_complete,
+  include_all_projects?: boolean,
+  schema_id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_field_sections full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  custom_field_definition_ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null | null,
+  name?: string | number | null | null,
+  type?: string | number | null,
+  category?: string | number | null,
+  class_name?: string | number | null,
+  fields?: {
+    field_1?: {
+      name?: string | number | null,
+      visible?: boolean | null,
+      required?: boolean | null
+    } | null,
+    custom_field_1?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      company_id?: string | number | null,
+      label?: string | number | null,
+      description?: string | number | null,
+      custom_field_definition_id?: string | number | null,
+      data_type?: string | null,
+      variant?: string | null | null,
+      custom_fields_section_id?: string | number | null | null,
+      default_value?: string | number | null | null,
+      host_type?: string | number | null | null,
+      position?: number | string | null,
+      required?: boolean | null,
+      visible?: boolean | null,
+      row?: number | string | null,
+      column?: number | string | null,
+      column_width?: number | string | null
+    } | null
+  } | null,
+  sections?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    position?: number | string | null,
+    from_v1_custom_fields?: boolean | null
+  }[] | null,
+  deletable?: boolean | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    login?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  inspection_type_id?: string | number | null | null,
+  incident_type_id?: string | number | null | null,
+  contract_type?: string | null | null,
+  generic_tool_id?: string | number | null | null,
+  action_plan_type_id?: string | number | null | null,
+  observations_category_id?: string | number | null | null,
+  projects?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjects
+
+`configurableFieldSets.updateProjects`
+
+Update Configurable Field Set Projects. Assigns or unassigns a configurable field set to projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.configurableFieldSets.updateProjects({
+	company_id: '8',
+	id: '45935',
+	project_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+| `category` | `quality \| safety \| commissioning \| warranty \| work_to_complete` | No | Required and only needed when associating projects for an Observations Configurable Field Set.(0 = quality, 1 = safety, 2 = commissioning, 3 = warranty, 4 = work to complete) |
+| `include_all_projects` | `boolean` | No | — |
+| `exclude_all_projects` | `boolean` | No | — |
+| `project_ids` | `number[]` | Yes | — |
+| `excluded_project_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## validateCustomValuesWith
+
+`configurableFieldSets.validateCustomValuesWith`
+
+Validate Custom Fields Values With Configurable Field Set. Returns validation failure/success messages for values supplied to custom fields within the configurable field set.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.configurableFieldSets.validateCustomValuesWith({
+	company_id: '8',
+	id: '45935',
+	attributes: { custom_field_47393: 'A value' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Configurable Field Set ID |
+| `project_id` | `string` | No | Project ID |
+| `attributes` | `object` | Yes | An object with configurable & custom field keys and values to be validated. This is for example purposes only. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  custom_field_47393?: string,
+  custom_field_58238?: number,
+  title?: string,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  valid?: boolean | null,
+  errors?: {
+    custom_field_47393?: (string | number)[] | null,
+    custom_field_58238?: (string | number)[] | null,
+    number?: (string | number)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
