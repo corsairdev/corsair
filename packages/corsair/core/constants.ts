@@ -263,6 +263,7 @@ export const BaseProviders = [
 	'commcare',
 	'commercelayer',
 	'companieshouse',
+	'companycam',
 	'companyenrich',
 	'composio',
 	'configcat',
@@ -1548,6 +1549,7 @@ export const ProviderDisplayNames = {
 	commcare: 'CommCare',
 	commercelayer: 'Commerce Layer',
 	companieshouse: 'Companies House',
+	companycam: 'CompanyCam',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
 	configcat: 'ConfigCat',
@@ -2840,6 +2842,7 @@ export type AllProviders =
 	| 'commcare'
 	| 'commercelayer'
 	| 'companieshouse'
+	| 'companycam'
 	| 'companyenrich'
 	| 'composio'
 	| 'configcat'
