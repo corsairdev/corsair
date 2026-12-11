@@ -102,8 +102,8 @@ const received: CorsairWebhook<JustworksContext, unknown> = {
 		}
 		const masked = asRecord(maskOutput(record(request.payload), true));
 		const member = asRecord(asRecord(masked.data).member);
-		delete member.name;
-		delete member.addresses;
+		Reflect.deleteProperty(member, 'name');
+		Reflect.deleteProperty(member, 'addresses');
 		const parsed = envelope.safeParse(masked);
 		if (!parsed.success)
 			return {
