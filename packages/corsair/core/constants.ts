@@ -364,6 +364,7 @@ export const BaseProviders = [
 	'epicgames',
 	'esignatures',
 	'erpnext',
+	'espocrm',
 	'esputnik',
 	'etermin',
 	'etsy',
@@ -1560,6 +1561,7 @@ export const ProviderDisplayNames = {
 	epicgames: 'Epic Games',
 	esignatures: 'eSignatures',
 	erpnext: 'ERPNext',
+	espocrm: 'EspoCRM',
 	esputnik: 'eSputnik',
 	etermin: 'ETermin',
 	etsy: 'Etsy',
@@ -2763,6 +2765,7 @@ export type AllProviders =
 	| 'epicgames'
 	| 'esignatures'
 	| 'erpnext'
+	| 'espocrm'
 	| 'esputnik'
 	| 'etermin'
 	| 'etsy'
