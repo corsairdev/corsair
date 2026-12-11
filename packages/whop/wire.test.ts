@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import type { WhopOperationId } from './index';
 import { whop, whopEndpointSchemas } from './index';
 import cases from './wire-cases.json';
@@ -215,4 +216,24 @@ it('classifies the tax preview and shipment lookup as reads', () => {
 		'plans.calculatePlanTax': { riskLevel: 'read' },
 		'shipments.lookup': { riskLevel: 'read' },
 	});
+});
+
+it('uses the factory credential when the default database account has no stored key', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'whop');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [whop({ key, environment: 'sandbox' })],
+		});
+		const { keys, api } = corsair.whop;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		reply({ data: [], page_info: { has_next_page: false } });
+		await api.products.list({ account_id });
+		request('GET', '/products?account_id=biz_xxxxxxxxxxxxxx');
+	} finally {
+		await database.cleanup();
+	}
 });

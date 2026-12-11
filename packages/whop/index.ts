@@ -107,24 +107,19 @@ export function whop<const T extends WhopOptions>(
 			DEFAULT: customDefault ?? DEFAULT,
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				const local =
-					!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-						? options
-						: undefined;
 				const route =
 					(await getKey(() => ctx.keys?.get_whop_account_id())) ??
 					local?.accountId;
+				const inline = route === local?.accountId ? local : undefined;
 				const secret =
 					(await getKey(() => ctx.keys?.get_whop_webhook_secret())) ??
-					local?.webhookSecret;
+					inline?.webhookSecret;
 				return route && secret ? JSON.stringify([route, secret]) : '';
 			}
-			const key =
-				(await getKey(() => ctx.keys?.get_api_key())) ??
-				(!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-					? options.key
-					: undefined);
+			const key = (await getKey(() => ctx.keys?.get_api_key())) ?? local?.key;
 			if (!key) throw new AuthMissingError('whop', 'api_key');
 			const environment =
 				(await getKey(() => ctx.keys?.get_whop_environment())) ??
