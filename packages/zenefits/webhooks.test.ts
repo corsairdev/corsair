@@ -46,6 +46,27 @@ it('matches Hub retries using only the event body and mapped company', async () 
 	});
 });
 
+it('delivers the signed installation-ready event for an expanded company', async () => {
+	const webhookSecret = 'mock-installation-signature';
+	const corsair = createCorsair({
+		plugins: [zenefits({ companyId: '1', webhookSecret })],
+	});
+	const raw = JSON.stringify({
+		object: '/meta/event',
+		type: 'company_installs.should_sync_install',
+		data: {
+			object: '/platform/company_installs',
+			company: { data: { id: '1' } },
+		},
+	});
+	await expect(
+		processWebhook(corsair, sign(raw, webhookSecret), raw),
+	).resolves.toMatchObject({
+		action: 'events.receive',
+		response: { success: true },
+	});
+});
+
 it('routes two company links through processWebhook and uses their stored secrets', async () => {
 	const db = createTestDatabase();
 	try {

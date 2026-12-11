@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
-import { storedKey } from '../client';
+import { companyId, storedKey } from '../client';
 import type { ZenefitsContext } from '../index';
 import { asRecord, maskOutput } from '../privacy';
 import { eventTypes } from './event-types';
@@ -20,18 +20,6 @@ function parse(value: unknown): unknown {
 	} catch {
 		return undefined;
 	}
-}
-
-function companyId(value: unknown): string | undefined {
-	const company = asRecord(value);
-	const id = company.id;
-	if (typeof id === 'string' && /^\d+$/.test(id)) return id;
-	if (typeof id === 'number' && Number.isSafeInteger(id) && id >= 0)
-		return String(id);
-	if (typeof company.url !== 'string') return undefined;
-	return /^https:\/\/api\.(?:trinet|zenefits)\.com\/core\/companies\/(\d+)\/?$/.exec(
-		company.url,
-	)?.[1];
 }
 
 function companyFor(value: unknown) {

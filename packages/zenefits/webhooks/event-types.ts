@@ -35,6 +35,7 @@ export const eventTypes = [
 	'person_subscriptions.did_enable',
 	'person_subscriptions.did_disable',
 	'company_installs.did_uninstall',
+	'company_installs.should_sync_install',
 	'flows.did_complete.hiring',
 	'flows.did_complete.onboarding',
 	'flows.did_complete.termination',

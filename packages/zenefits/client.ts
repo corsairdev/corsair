@@ -8,6 +8,18 @@ import { asRecord, scrubText } from './privacy';
 export const ZENEFITS_API_BASE = 'https://api.trinet.com';
 export const ZENEFITS_TOKEN_URL = 'https://secure.trinet.com/oauth2/token/';
 
+export function companyId(value: unknown): string | undefined {
+	const company = asRecord(value);
+	const id = asRecord(company.data).id ?? company.id;
+	if (typeof id === 'string' && /^\d+$/.test(id)) return id;
+	if (typeof id === 'number' && Number.isSafeInteger(id) && id >= 0)
+		return String(id);
+	if (typeof company.url !== 'string') return undefined;
+	return /^https:\/\/api\.(?:trinet|zenefits)\.com\/core\/companies\/(\d+)\/?$/.exec(
+		company.url,
+	)?.[1];
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -140,11 +152,11 @@ export const resolveCompanyLink: CorsairOAuthWebhookTenantLinkResolver = async (
 		);
 	}
 	const root = asRecord(await readBody(response));
-	const company = asRecord(asRecord(root.data).company);
-	if (typeof company.id !== 'string' || !/^\d+$/.test(company.id)) {
+	const externalId = companyId(asRecord(root.data).company);
+	if (!externalId) {
 		throw new Error('TriNet did not return a company ID for webhook routing');
 	}
-	return { linkType: 'company_id', externalId: company.id };
+	return { linkType: 'company_id', externalId };
 };
 
 export async function storedKey(get: () => Promise<string | null | undefined>) {

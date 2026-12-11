@@ -244,7 +244,7 @@ it('uses the stored Custom Integration token before the default option', async (
 it('discovers a tenant company by expanding company on the authorized /core/me response', async () => {
 	const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
-			data: { company: { id: '48', name: 'TriNet' } },
+			data: { company: { data: { id: '48', name: 'TriNet' } } },
 			error: null,
 			status: 200,
 		}),
