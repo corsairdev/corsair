@@ -1,0 +1,1334 @@
+---
+title: "Vincere API: Applications"
+sidebarTitle: "Applications"
+description: "Vincere API reference for Applications: 21 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.create
+
+`applications.actions.create`
+
+Get application actions for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.actions.create({ index: 0, from_date: '2018-06-06T00:00:00.000Z', to_date: '2019-06-06T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number \| null` | No | Index |
+| `from_date` | `string \| null` | No | Filters record from the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `to_date` | `string \| null` | No | Filters record until the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  action_id?: number | null | null,
+  action_user_id?: number | null | null,
+  timestamp?: string | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulk.create
+
+`applications.bulk.create`
+
+Create new job applications by combining the given candidate Ids and job Ids. The maximum number of applications to be created is 10. You must choose either the shortlisted or sent stage for the application stage. To move the candidate along in the application stage, you will need to call another API object as shown below. Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.bulk.create({
+	candidate_ids: [9999],
+	creator_id: 9999,
+	application_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	shortlisted_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	external_id: 'A112299',
+	job_ids: [5555],
+	registration_date: '2018-04-05T00:00:00.000Z',
+	cv_sent_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	stage: 'SHORTLISTED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_ids` | `(number \| null)[]` | No | — |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `application_stage_associated_date` | `string \| null` | No | The date time when the candidate is added to the job. If not specified, and the application is created with stage APPLICATION, it will default to the current time. If not specified, and the application is created with stage SHORTLISTED, it will default to take the same value as shortlisted_stage_associated_date. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `shortlisted_stage_associated_date` | `string \| null` | No | The date time when the candidate is shortlisted to the job. If not specified, and the application is created with stage SHORTLISTED, it will default to the current time. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `external_id` | `string \| null` | No | External Reference id |
+| `job_ids` | `(number \| null)[]` | No | — |
+| `registration_date` | `string \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `cv_sent_stage_associated_date` | `string \| null` | No | The date time when the candidate's CV is sent to the company. This field is only taken into account if the application is created with stage SENT. It will default to the current time if not specified. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `stage` | `APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null` | No | The stage this application is at. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`applications.create`
+
+Create a new job application. When creating a new job application in Vincere through our API v2 you must choose either the shortlisted or sent stage for the application stage. To move the candidate along in the application stage, you will need to call another API object as shown below. Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.create({
+	candidate_id: 9999,
+	job_id: 5555,
+	registration_date: '2018-04-05T00:00:00.000Z',
+	stage: 'SHORTLISTED',
+	creator_id: 9999,
+	application_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	shortlisted_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	application_source_id: 8888,
+	external_id: 'A112299',
+	cv_sent_stage_associated_date: '2018-04-05T04:29:19.387Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number \| null` | Yes | Candidate id |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `application_stage_associated_date` | `string \| null` | No | The date time when the candidate is added to the job. If not specified, and the application is created with stage APPLICATION, it will default to the current time. If not specified, and the application is created with stage SHORTLISTED, it will default to take the same value as shortlisted_stage_associated_date. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `shortlisted_stage_associated_date` | `string \| null` | No | The date time when the candidate is shortlisted to the job. If not specified, and the application is created with stage SHORTLISTED, it will default to the current time. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `external_id` | `string \| null` | No | External Reference id |
+| `application_source_id` | `number \| null` | No | ID of candidate source in Vincere. [Please refer to the reference section for candidate source](#get-/candidatesources). |
+| `job_id` | `number \| null` | Yes | ID of position |
+| `registration_date` | `string \| null` | Yes | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `cv_sent_stage_associated_date` | `string \| null` | No | The date time when the candidate's CV is sent to the company. This field is only taken into account if the application is created with stage SENT. It will default to the current time if not specified. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `stage` | `APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null` | Yes | The stage this application is at. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Delete a specific application. The applications must be in stage SHORTLISTED or SENT.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.applications.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## file.createOnboarding
+
+`applications.file.createOnboarding`
+
+Upload an onboarding document (Resume, offer letter, ...) for an application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.applications.file.createOnboarding({
+	id: 1,
+	file_name: 'ipsum.html',
+	document_type_id: 1,
+	base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `document_type_id` | `number \| null` | Yes | Document type ID. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `number \| null \| null` | No | Document ID. |
+| `progress` | `number \| null \| null` | No | Overall percentage complete of uploaded files on required onboarding documents, e.g. 66.67 (2 uploaded files on 3 required documents). |
+
+
+
+---
+
+## filter.countCount
+
+`applications.filter.countCount`
+
+Get the number of applications which are in the given filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.filter.countCount({
+	from_date: 'string',
+	to_date: 'string',
+	company_id: 0,
+	contact_id: 0,
+	candidate_id: 0,
+	position_id: 0,
+	stage: ['SHORTLISTED'],
+	status: 'PENDING',
+	job_type: 'PERMANENT',
+	move_to_stage_from_date: '2018-04-05T00:00:00.000Z',
+	move_to_stage_to_date: '2019-04-05T00:00:00.000Z',
+	job_category: 'JOB',
+	text_search: 'TomHank',
+	job_title: 'Product owner',
+	start_date_from: '2018-04-05T00:00:00.000Z',
+	start_date_to: '2019-04-05T00:00:00.000Z',
+	end_date_from: '2018-04-05T00:00:00.000Z',
+	end_date_to: '2019-04-05T00:00:00.000Z',
+	filter_out_deleted_candidate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string \| null` | No | Filters record from the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `to_date` | `string \| null` | No | Filters record until the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `company_id` | `number \| null` | No | Company id |
+| `contact_id` | `number \| null` | No | Contact id |
+| `candidate_id` | `number \| null` | No | Candidate id |
+| `position_id` | `number \| null` | No | Job id |
+| `stage` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | No | — |
+| `status` | `ALL \| REJECTED \| PENDING \| FORWARD \| null` | No | Filter on the application's status. Only supported when filtering on a single application stage. |
+| `job_type` | `PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `move_to_stage_from_date` | `string \| null` | No | The date time when the candidate move to stage, required move_to_stage_to_date when this set. Default filter the date shortlisted to the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `move_to_stage_to_date` | `string \| null` | No | The date time when the candidate move to stage, required move_to_stage_from_date when this set. Default filter the date shortlisted to the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `job_category` | `JOB \| JOB_LEAD` | No | The category of job. |
+| `text_search` | `string \| null` | No | Filter by candidate first_name, last_name. |
+| `job_title` | `string \| null` | No | Job Title |
+| `start_date_from` | `string \| null` | No | Filter start date from. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `start_date_to` | `string \| null` | No | Filter start date to. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `end_date_from` | `string \| null` | No | Filter end date from. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `end_date_to` | `string \| null` | No | Filter end date to. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `filter_out_deleted_candidate` | `boolean \| null` | No | Boolean to indicate whether to filter out applications from deleted candidates or not |
+
+
+
+**Output:** `number`
+
+
+---
+
+## filter.search
+
+`applications.filter.search`
+
+Get applications which are in the given filter. Each call returns a slice of maximum 25 applications. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.filter.search({
+	index: 1,
+	from_date: 'string',
+	to_date: 'string',
+	company_id: 0,
+	contact_id: 0,
+	candidate_id: 0,
+	position_id: 0,
+	stage: ['SHORTLISTED'],
+	status: 'PENDING',
+	job_type: 'PERMANENT',
+	move_to_stage_from_date: '2018-04-05T00:00:00.000Z',
+	move_to_stage_to_date: '2019-04-05T00:00:00.000Z',
+	job_category: 'JOB',
+	text_search: 'TomHank',
+	job_title: 'Product owner',
+	start_date_from: '2018-04-05T00:00:00.000Z',
+	start_date_to: '2019-04-05T00:00:00.000Z',
+	end_date_from: '2018-04-05T00:00:00.000Z',
+	end_date_to: '2019-04-05T00:00:00.000Z',
+	registration_date_from: '2018-04-05T00:00:00.000Z',
+	registration_date_to: '2019-04-05T00:00:00.000Z',
+	filter_out_deleted_candidate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+| `from_date` | `string \| null` | No | Filters record from the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `to_date` | `string \| null` | No | Filters record until the provided date, must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `company_id` | `number \| null` | No | Company id |
+| `contact_id` | `number \| null` | No | Contact id |
+| `candidate_id` | `number \| null` | No | Candidate id |
+| `position_id` | `number \| null` | No | Job id |
+| `stage` | `(APPLICATION \| SHORTLISTED \| SENT \| FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| OFFERED \| PLACED \| PLACEMENT_PERMANENT \| PLACEMENT_CONTRACT \| PLACEMENT_TEMP \| INVOICED \| null)[]` | No | — |
+| `status` | `ALL \| REJECTED \| PENDING \| FORWARD \| null` | No | Filter on the application's status. Only supported when filtering on a single application stage. |
+| `job_type` | `PERMANENT \| PART_TIME \| TEMPORARY \| CONTRACT \| TEMP_TO_PERM \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `move_to_stage_from_date` | `string \| null` | No | The date time when the candidate move to stage, required move_to_stage_to_date when this set. Default filter the date shortlisted to the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `move_to_stage_to_date` | `string \| null` | No | The date time when the candidate move to stage, required move_to_stage_from_date when this set. Default filter the date shortlisted to the job. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `job_category` | `JOB \| JOB_LEAD` | No | The category of job. |
+| `text_search` | `string \| null` | No | Filter by candidate first_name, last_name. |
+| `job_title` | `string \| null` | No | Job Title |
+| `start_date_from` | `string \| null` | No | Filter start date from. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `start_date_to` | `string \| null` | No | Filter start date to. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `end_date_from` | `string \| null` | No | Filter end date from. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `end_date_to` | `string \| null` | No | Filter end date to. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `registration_date_from` | `string \| null` | No | Filter registration date from. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `registration_date_to` | `string \| null` | No | Filter registration date to. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `filter_out_deleted_candidate` | `boolean \| null` | No | Boolean to indicate whether to filter out applications from deleted candidates or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  external_id?: string | null | null,
+  candidate_id?: number | null | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  job_id?: number | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_category?: string | null,
+  company_name?: string | null | null,
+  company_id?: number | null | null,
+  stage?: string | null | null,
+  status?: string | null | null,
+  registration_date?: string | null | null,
+  application_stage_associated_date?: string | null | null,
+  shortlisted_stage_associated_date?: string | null | null,
+  cv_sent_stage_associated_date?: string | null | null,
+  interview_1_stage_associated_date?: string | null | null,
+  interview_2_plus_stage_associated_date?: string | null | null,
+  offer_stage_associated_date?: string | null | null,
+  placed_stage_associated_date?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  invoice_stage_associated_date?: string | null | null,
+  rejected_date?: string | null | null,
+  creator_id?: number | null | null,
+  substatus?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    color_code?: string | null | null
+  } | null | null,
+  valid_move_forward_stages?: (string | null)[] | null,
+  customer_portal_document_count?: number | null | null,
+  modified_date?: string | null | null,
+  candidate_status?: string | null,
+  candidate_status_id?: number | null | null,
+  profit?: number | null | null,
+  formatted_profit?: string | null | null,
+  currency?: string | null | null,
+  placement_id?: number | null | null,
+  application_source_id?: number | null | null,
+  application_user_id?: number | null | null,
+  shortlisted_user_id?: number | null | null,
+  offer_pdf_url?: string | null | null,
+  work_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null | null,
+  first_interview_date?: string | null | null,
+  second_plus_interview_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`applications.get`
+
+Get a specific application.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+| `external_id` | `string \| null \| null` | No | External Reference id |
+| `candidate_id` | `number \| null \| null` | No | Candidate id |
+| `candidate_first_name` | `string \| null \| null` | No | First Name |
+| `candidate_last_name` | `string \| null \| null` | No | Last Name |
+| `candidate_middle_name` | `string \| null \| null` | No | Middle Name |
+| `candidate_primary_email` | `string \| null \| null` | No | Primary Email |
+| `job_id` | `number \| null \| null` | No | ID of position |
+| `job_title` | `string \| null \| null` | No | Job Title |
+| `job_type` | `string \| null \| null` | No | Job Type. [Please refer to reference section of job types for possible values](#operation/getJobTypes). |
+| `job_category` | `string \| null` | No | The category of job. |
+| `company_name` | `string \| null \| null` | No | Company Name |
+| `company_id` | `number \| null \| null` | No | Company id |
+| `stage` | `string \| null \| null` | No | The stage this application is at. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+| `status` | `string \| null \| null` | No | The status of the job in the corresponding stage. |
+| `registration_date` | `string \| null \| null` | No | Registration Date. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'. |
+| `application_stage_associated_date` | `string \| null \| null` | No | The date time when the candidate is added to the job. If not specified, and the application is created with stage APPLICATION, it will default to the current time. If not specified, and the application is created with stage SHORTLISTED, it will default to take the same value as shortlisted_stage_associated_date. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `shortlisted_stage_associated_date` | `string \| null \| null` | No | The date time when the candidate is shortlisted to the job. If not specified, and the application is created with stage SHORTLISTED, it will default to the current time. If not specified, and the application is created with stage SENT, it will default to take the same value as cv_sent_stage_associated_date. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `cv_sent_stage_associated_date` | `string \| null \| null` | No | The date time when the candidate's CV is sent to the company. This field is only taken into account if the application is created with stage SENT. It will default to the current time if not specified. Date time must be is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `interview_1_stage_associated_date` | `string \| null \| null` | No | The date time when the schedule for the first interview is sent. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `interview_2_plus_stage_associated_date` | `string \| null \| null` | No | The date time when the schedule for the second or later interview is sent. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `offer_stage_associated_date` | `string \| null \| null` | No | The date time when the offer is created. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `placed_stage_associated_date` | `string \| null \| null` | No | The date time when the candidate is placed for the job. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `work_start_date` | `string \| null \| null` | No | The date time when the candidate starts working for the job. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `work_end_date` | `string \| null \| null` | No | The date time when the candidate ends working for the job. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `invoice_stage_associated_date` | `string \| null \| null` | No | The date time when the invoice is created for this job application. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `rejected_date` | `string \| null \| null` | No | The date time when the record was rejected. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `creator_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `substatus` | `object \| null` | No | — |
+| `valid_move_forward_stages` | `(string \| null)[] \| null` | No | — |
+| `customer_portal_document_count` | `number \| null \| null` | No | Number of candidate's documents shared to customer portal. |
+| `modified_date` | `string \| null \| null` | No | The date time when the record was last modified. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `candidate_status` | `string \| null` | No | Candidate status. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatus). |
+| `candidate_status_id` | `number \| null \| null` | No | Candidate status id. [Please refer to the reference section for candidate statuses](#operation/getListCandidateStatuses). |
+| `profit` | `number \| null \| null` | No | Total amount of profit |
+| `formatted_profit` | `string \| null \| null` | No | Formatted profit rate |
+| `currency` | `string \| null \| null` | No | Currency. [Please refer to reference list for the currency values.](#operation/getCurrencies). |
+| `placement_id` | `number \| null \| null` | No | Placement id |
+| `application_source_id` | `number \| null \| null` | No | The application source id. [Please refer to reference section of application source](#operation/getCandidatesources). |
+| `application_user_id` | `number \| null \| null` | No | ID of user in vincere |
+| `shortlisted_user_id` | `number \| null \| null` | No | ID of user in vincere |
+| `offer_pdf_url` | `string \| null \| null` | No | URL of the offer PDF sent to candidate |
+| `work_address` | `object \| null` | No | — |
+| `first_interview_date` | `string \| null \| null` | No | Date of the first interview. Format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `second_plus_interview_date` | `string \| null \| null` | No | Date of subsequent interviews. Format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+<AccordionGroup>
+<Accordion title="substatus full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  color_code?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="work_address full type">
+
+```text
+{
+  id?: number | null | null,
+  location_name?: string | null | null,
+  address?: string | null | null,
+  address_line1?: string | null | null,
+  address_line2?: string | null | null,
+  district_suburb?: string | null | null,
+  town_city?: string | null | null,
+  zip_postal_code?: string | null | null,
+  country?: string | null | null,
+  state?: string | null | null,
+  nearest_train_stn?: string | null | null,
+  types?: string | null | null,
+  phone_number?: string | null | null,
+  note?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## log.listList
+
+`applications.log.listList`
+
+Get application stage logs for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.log.listList({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  log_date?: string | null | null,
+  candidate_id?: number | null | null,
+  job_id?: number | null | null,
+  configurable_stage_id?: number | null | null,
+  stage?: string | null | null,
+  configurable_stage_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## log.listListRange
+
+`applications.log.listListRange`
+
+Get application logs on range for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.log.listListRange({ start_date: 'example', end_date: 'example', index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Example: start_date=2018-04-05T00:00:00.000Z The Date start of range. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-05T00:00:00.000Z |
+| `end_date` | `string` | Yes | Example: end_date=2018-04-07T00:00:00.000Z The Date end of range. That must to be greater Start Date and must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-07T00:00:00.000Z |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action_type?: string | null | null,
+  user_id?: number | null | null,
+  user_name?: string | null | null,
+  log_date?: string | null | null,
+  candidate_id?: number | null | null,
+  job_id?: number | null | null,
+  configurable_stage_id?: number | null | null,
+  stage?: string | null | null,
+  configurable_stage_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rating.createSave
+
+`applications.rating.createSave`
+
+Save the ratings for the candidate for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.rating.createSave({
+	id: 1,
+	rating_details: [{ skill_id: 99999, skill: 'Compensation expectations', rating_score: 5 }],
+	rating_comment: 'Such a good candidate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `rating_details` | `object[]` | No | — |
+| `rating_comment` | `string \| null` | No | Content of comment |
+
+<AccordionGroup>
+<Accordion title="rating_details full type">
+
+```text
+{
+  skill_id?: number | null,
+  skill?: string | null,
+  rating_score?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+| `candidate_rating_list` | `object[] \| null` | No | — |
+| `overall_rating_score` | `number \| null \| null` | No | Rating score |
+| `is_rejected_candidate` | `boolean \| null \| null` | No | True or false |
+| `has_questions` | `boolean \| null \| null` | No | True or false |
+
+<AccordionGroup>
+<Accordion title="candidate_rating_list full type">
+
+```text
+{
+  id?: number | null | null,
+  agency_consultant?: string | null | null,
+  stage?: number | null | null,
+  average_rating_score?: number | null | null,
+  rating_date?: string | null | null,
+  rating_comment?: string | null | null,
+  contact_id?: number | null | null,
+  user_id?: number | null | null,
+  position_candidate_id?: number | null | null,
+  share_rating?: number | null | null,
+  rating_details?: {
+    rating_id?: number | null | null,
+    skill_id?: number | null | null,
+    skill?: string | null | null,
+    rating_score?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rating.listList
+
+`applications.rating.listList`
+
+Get application rating list.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.rating.listList({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+| `candidate_rating_list` | `object[] \| null` | No | — |
+| `overall_rating_score` | `number \| null \| null` | No | Rating score |
+| `is_rejected_candidate` | `boolean \| null \| null` | No | True or false |
+| `has_questions` | `boolean \| null \| null` | No | True or false |
+
+<AccordionGroup>
+<Accordion title="candidate_rating_list full type">
+
+```text
+{
+  id?: number | null | null,
+  agency_consultant?: string | null | null,
+  stage?: number | null | null,
+  average_rating_score?: number | null | null,
+  rating_date?: string | null | null,
+  rating_comment?: string | null | null,
+  contact_id?: number | null | null,
+  user_id?: number | null | null,
+  position_candidate_id?: number | null | null,
+  share_rating?: number | null | null,
+  rating_details?: {
+    rating_id?: number | null | null,
+    skill_id?: number | null | null,
+    skill?: string | null | null,
+    rating_score?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectionReasons.list
+
+`applications.rejectionReasons.list`
+
+Get list of rejection reasons for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.rejectionReasons.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  reason?: string | null | null,
+  createdBy?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renewals.list
+
+`applications.renewals.list`
+
+Get list of related renewal placements by application.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.renewals.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `page` | `number` | No | The page number, start at 0 |
+| `size` | `number` | No | The number of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  placement_id?: number | null | null,
+  renewal_no?: number | null | null,
+  status_id?: number | null | null,
+  status_name?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  effective_date?: string | null | null,
+  amendment_reason_id?: number | null | null,
+  is_latest?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stage.createNextInterview
+
+`applications.stage.createNextInterview`
+
+Move the application forward to stage interview Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.stage.createNextInterview({ id: 1, destination_stage: 'FIRST_INTERVIEW', destination_stage_associated_date: '2018-04-05T04:29:19.387Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `destination_stage` | `FIRST_INTERVIEW \| SECOND_INTERVIEW \| THIRD_INTERVIEW \| FOURTH_INTERVIEW \| FIFTH_INTERVIEW \| SIXTH_INTERVIEW \| SEVENTH_INTERVIEW \| EIGHT_INTERVIEW \| NINTH_INTERVIEW \| TENTH_INTERVIEW \| ELEVENTH_INTERVIEW \| TWELFTH_INTERVIEW \| THIRTEENTH_INTERVIEW \| FOURTEENTH_INTERVIEW \| FIFTEENTH_INTERVIEW \| SIXTEENTH_INTERVIEW \| SEVENTEENTH_INTERVIEW \| EIGHTEENTH_INTERVIEW \| NINETEENTH_INTERVIEW \| LAST_INTERVIEW_ROUND \| null` | Yes | The interview stage. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+| `destination_stage_associated_date` | `string \| null` | Yes | The date time when the application is moved into this stage. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## stage.createNextOffered
+
+`applications.stage.createNextOffered`
+
+Move the application forward to stage offered. For stage OFFER, currently only support to create offer of job type PERMANENT and employment type FULL_TIME. Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.stage.createNextOffered({
+	id: 1,
+	destination_stage_associated_date: '2018-04-05T04:29:19.387Z',
+	permanent_job_offer: {
+		annual_paid_holiday: 0,
+		annual_paid_sick_day: 0,
+		annual_salary: 0,
+		currency_type: 'usd',
+		exempt_incentives: [{
+			amount: 0,
+			description: 'string',
+			name: 'string',
+			type: 'FIXED',
+		}],
+		guarantee_incentives: [{
+			amount: 0,
+			description: 'string',
+			name: 'string',
+			type: 'FIXED',
+		}],
+		months_per_year: 0,
+		other_costs: [{ amount: 0, description: 'string', name: 'string' }],
+		percentage_of_annual_salary: 25,
+		personal_info: {
+			bill_group: 'string',
+			bill_through_entity: 'string',
+			branch: 'string',
+			client_billing_group_name: 'string',
+			client_business_number: 'string',
+			client_company_number: 'string',
+			client_contact_email: 'tom.hank@vincere.io',
+			client_contact_phone: '(+84) 93 777 7777',
+			client_department: 'department',
+			client_general_PO_number: 'string',
+			client_purchaser_order: 'string',
+			client_invoice_code: 'string',
+			client_invoice_name: 'string',
+			client_tax_exempt: true,
+			client_trading_name: 'string',
+			consolidation_code: 'string',
+			date_of_birth: '2018-04-05T00:00:00.000Z',
+			division: 'string',
+			end_date: '2018-04-05T00:00:00.000Z',
+			email: 'tom.hank@vincere.io',
+			export_data_to_accounting_system: 'OTHER',
+			export_data_when: 'ON_PLACEMENT',
+			first_name: 'string',
+			gender: 'MALE',
+			home_phone: '(+84) 93 777 7777',
+			invoice_consolidation_method: 'string',
+			invoice_date: '2018-04-05T00:00:00.000Z',
+			invoice_no: 'string',
+			last_name: 'string',
+			middle_name: 'string',
+			notice_period: 0,
+			offer_date: '2018-04-05T00:00:00.000Z',
+			pay_through_entity: 'string',
+			payment_method: 'BANK_TRANSFER',
+			payslip_email: 'string',
+			phone: '(+84) 93 777 7777',
+			placement_date: '2018-04-05T00:00:00.000Z',
+			preferred_name: 'string',
+			start_date: '2018-04-05T00:00:00.000Z',
+			tax_rate: 0,
+			terms: 0,
+			title: 'string',
+		},
+		salary_from: 0,
+		salary_to: 0,
+		salary_type: 'ANNUAL',
+		statutory_govt_tax: [{
+			description: 'string',
+			employer_contribution: 0,
+			employee_contribution: 0,
+			type: 'FIXED',
+		}],
+		use_quick_fee_forecast: false,
+		working_day_per_month: 0,
+		working_day_per_week: 0,
+		working_hour_per_day: 0,
+		working_week_per_month: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `destination_stage_associated_date` | `string \| null` | No | The date time when the application is moved into this stage. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `permanent_job_offer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permanent_job_offer full type">
+
+```text
+{
+  annual_paid_holiday?: number | null,
+  annual_paid_sick_day?: number | null,
+  annual_salary?: number | null,
+  currency_type?: string | null,
+  exempt_incentives?: {
+    amount?: number | null,
+    description?: string | null,
+    name?: string | null,
+    type?: FIXED | PERCENTAGE | null
+  }[],
+  guarantee_incentives?: {
+    amount?: number | null,
+    description?: string | null,
+    name?: string | null,
+    type?: FIXED | PERCENTAGE | null
+  }[],
+  months_per_year?: number | null,
+  other_costs?: {
+    amount?: number | null,
+    description?: string | null,
+    name?: string | null
+  }[],
+  percentage_of_annual_salary?: number | null,
+  personal_info?: {
+    bill_group?: string | null,
+    bill_through_entity?: string | null,
+    branch?: string | null,
+    client_billing_group_name?: string | null,
+    client_business_number?: string | null,
+    client_company_number?: string | null,
+    client_contact_email?: string | null,
+    client_contact_phone?: string | null,
+    client_department?: string | null,
+    client_general_PO_number?: string | null,
+    client_purchaser_order?: string | null,
+    client_invoice_code?: string | null,
+    client_invoice_name?: string | null,
+    client_tax_exempt?: true | false | null,
+    client_trading_name?: string | null,
+    consolidation_code?: string | null,
+    date_of_birth?: string | null,
+    division?: string | null,
+    end_date?: string | null,
+    email?: string | null,
+    export_data_to_accounting_system?: VINCERE_INVOICE | XERO | ASTUTE | OTHER | null,
+    export_data_when?: ON_PLACEMENT | ONCE_EVERYDAY | ONCE_EVERY_MONDAY | ONCE_EVERY_TUESDAY | ONCE_EVERY_WEDNESDAY | ONCE_EVERY_THURSDAY | ONCE_EVERY_FRIDAY | ONCE_EVERY_SATURDAY | ONCE_EVERY_SUNDAY | null,
+    first_name?: string | null,
+    gender?: MALE | FEMALE | OTHER,
+    home_phone?: string | null,
+    invoice_consolidation_method?: string | null,
+    invoice_date?: string | null,
+    invoice_no?: string | null,
+    last_name?: string | null,
+    middle_name?: string | null,
+    notice_period?: number | null,
+    offer_date?: string | null,
+    pay_through_entity?: string | null,
+    payment_method?: BANK_TRANSFER | CHEQUE | CREDIT_CARD | GIRO_ACH | OTHER | null,
+    payslip_email?: string | null,
+    phone?: string | null,
+    placement_date?: string | null,
+    preferred_name?: string | null,
+    start_date?: string | null,
+    tax_rate?: number | null,
+    terms?: number | null,
+    title?: string | null
+  },
+  salary_from?: number | null,
+  salary_to?: number | null,
+  salary_type?: ANNUAL | HOURLY | DAILY | WEEKLY | MONTHLY | QUATERLY | YEARLY | null,
+  statutory_govt_tax?: {
+    description?: string | null,
+    employer_contribution?: number | null,
+    employee_contribution?: number | null,
+    type?: FIXED | PERCENTAGE | null
+  }[],
+  use_quick_fee_forecast?: boolean | null,
+  working_day_per_month?: number | null,
+  working_day_per_week?: number | null,
+  working_hour_per_day?: number | null,
+  working_week_per_month?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## stage.createNextSent
+
+`applications.stage.createNextSent`
+
+Move the application forward to stage sent Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.stage.createNextSent({ id: 1, destination_stage_associated_date: '2018-04-05T04:29:19.387Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `destination_stage_associated_date` | `string \| null` | Yes | The date time when the application is moved into this stage. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## stage.createNextShortlisted
+
+`applications.stage.createNextShortlisted`
+
+Move the application forward to stage shortlisted Note: Please note that any updates to Stages via API may also trigger auto-creation of invoices (i.e. if you have Retained Invoice Schedule set up).
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.stage.createNextShortlisted({ id: 1, destination_stage_associated_date: '2018-04-05T04:29:19.387Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `destination_stage_associated_date` | `string \| null` | Yes | The date time when the application is moved into this stage. Value is in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## stage.createReject
+
+`applications.stage.createReject`
+
+Reject the application. An application can only be rejected once. Currently, only possible to reject application in stage shortlisted or sent or in stage interviewing but does not have an on-going interview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.applications.stage.createReject({
+	id: 1,
+	reason_id: 1,
+	reason: 'Better offer elsewhere',
+	comment: 'Another company gave a better offer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `reason_id` | `number \| null` | No | ID |
+| `reason` | `string \| null` | No | Reason |
+| `comment` | `string \| null` | No | Content of comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---
+
+## substatus.list
+
+`applications.substatus.list`
+
+Get defined substatus of application.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.applications.substatus.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  color_code?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## substatus.update
+
+`applications.substatus.update`
+
+Update substatus of an existing application.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.applications.substatus.update({ id: 1, body: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Application ID |
+| `body` | `number` | Yes | Sub-status ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Application id |
+
+
+
+---

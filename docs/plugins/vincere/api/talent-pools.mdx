@@ -1,0 +1,421 @@
+---
+title: "Vincere API: Talent Pools"
+sidebarTitle: "Talent Pools"
+description: "Vincere API reference for Talent Pools: 5 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## candidate.getUser
+
+`talentPools.candidate.getUser`
+
+Get talent pools of a candidate based on user's permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.talentPools.candidate.getUser({ candidate_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number` | Yes | Candidate ID |
+| `user_id` | `number` | Yes | User ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  last_updated_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## candidate.updateUser
+
+`talentPools.candidate.updateUser`
+
+Update list of talent pools of a candidate based on user's permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.talentPools.candidate.updateUser({
+	candidate_id: 1,
+	user_id: 1,
+	body: [245, 352],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number` | Yes | Candidate ID |
+| `user_id` | `number` | Yes | User ID |
+| `body` | `(number \| null)[]` | Yes | Array of talent pool ids contain the candidate.&lt;br&gt; If it's an empty array, the candidate is removed from the talent pools which are visible to the user described by user_id parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Candidate id |
+
+
+
+---
+
+## getCandidates.create
+
+`talentPools.getCandidates.create`
+
+Get list of candidates by a talent pool.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.talentPools.getCandidates.create({
+	id: 1,
+	returnField: {
+		fieldList: ['id'],
+	},
+	page: 0,
+	pageSize: 10,
+	responseType: 'VALUE',
+	totalRequired: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Talent pool ID |
+| `returnField` | `object` | No | — |
+| `page` | `number` | No | The page number, start at 0. Optional, default is 0. |
+| `pageSize` | `number` | No | The number of records per page. Optional, default is 25. |
+| `responseType` | `VALUE \| KEY_VALUE` | No | The type of response to be returned in the response. VALUE - return the value of the field, KEY_VALUE - return the key and value of the field Optional, default is KEY_VALUE. |
+| `totalRequired` | `true \| false` | No | If true, the total number of records will be returned in the response. Optional, default is false. |
+
+<AccordionGroup>
+<Accordion title="returnField full type">
+
+```text
+{
+  fieldList?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `any[] \| null` | No | Object list. |
+| `pageable` | `object \| null` | No | Pageable object |
+| `totalPages` | `number \| null` | No | Total number of pages |
+| `totalElements` | `number \| null` | No | Total number of elements |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `first` | `boolean \| null` | No | If true, this is the first page |
+| `sort` | `object \| null` | No | Sort object |
+| `numberOfElements` | `number \| null` | No | Number of elements |
+| `size` | `number \| null` | No | Size of the page |
+| `number` | `number \| null` | No | Number of the page |
+| `empty` | `boolean \| null` | No | If true, the page is empty |
+
+<AccordionGroup>
+<Accordion title="pageable full type">
+
+```text
+{
+  sort?: {
+    sorted?: boolean | null,
+    unsorted?: boolean | null,
+    empty?: boolean | null
+  } | null,
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  offset?: number | null,
+  paged?: boolean | null,
+  unpaged?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  sorted?: boolean | null,
+  unsorted?: boolean | null,
+  empty?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user.get
+
+`talentPools.user.get`
+
+Get talent pools a user can use to add candidates to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.talentPools.user.get({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | User ID |
+| `updated_date_from` | `string \| null` | No | Example: &lt;code&gt;updated_date_from&lt;/code&gt;=2018-04-05T00:00:00.000Z&lt;br&gt; The date that the talent pools have last_updated_date after or equal to. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+| `updated_date_to` | `string \| null` | No | Example: &lt;code&gt;updated_date_to&lt;/code&gt;=2019-04-05T00:00:00.000Z&lt;br&gt; The date that the talent pools have last_updated_date before or equal to. Must be in this format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'". |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  last_updated_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## user.listCandidates
+
+`talentPools.user.listCandidates`
+
+Get list of candidate details by a talent pool and user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.talentPools.user.listCandidates({ id: 1, user_id: 1, index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Talent pool ID |
+| `user_id` | `number` | Yes | User ID |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  affiliations?: string | null | null,
+  availability?: string | null | null,
+  availability_start?: string | null | null,
+  candidate_source_id?: number | null | null,
+  candidate_source_name?: string | null | null,
+  job_title?: string | null | null,
+  company_count?: number | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  contract_interval?: string | null | null,
+  contract_rate?: number | null | null,
+  country_of_domicile?: string | null | null,
+  creator_id?: number | null | null,
+  currency_type?: string | null | null,
+  current_bonus?: number | null | null,
+  current_salary?: number | null | null,
+  date_of_birth?: string | null | null,
+  desired_bonus?: number | null | null,
+  desired_contract_rate?: number | null | null,
+  desired_salary?: number | null | null,
+  desired_salary_monthly?: number | null | null,
+  driving_license_number?: string | null | null,
+  driving_license_type?: string | null | null,
+  education_summary?: string | null | null,
+  email?: string | null | null,
+  employment_type?: string | null | null,
+  experience?: string | null | null,
+  external_id?: string | null | null,
+  emergency_name?: string | null | null,
+  emergency_phone?: string | null | null,
+  emergency_relationship?: string | null | null,
+  emergency_email?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | null,
+  gender_title?: string | null | null,
+  highest_job_application_stage?: string | null | null,
+  home_phone?: string | null | null,
+  id?: number | null | null,
+  ielts_score?: number | null | null,
+  keyword?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linked_contact_id?: number | null | null,
+  linked_in?: string | null | null,
+  marital_status?: string | null | null,
+  met_status?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  mobile?: string | null | null,
+  nationality?: string | null | null,
+  nearest_train_station?: string | null | null,
+  note?: string | null | null,
+  note_by?: number | null | null,
+  note_on?: string | null | null,
+  notice_days?: number | null | null,
+  objective?: string | null | null,
+  other_benefits?: string | null | null,
+  payment_type?: string | null | null,
+  payslip_email?: string | null | null,
+  passport_no?: string | null | null,
+  personal_statements?: string | null | null,
+  phone?: string | null | null,
+  photo_url?: string | null | null,
+  place_of_birth?: string | null | null,
+  preferred_language?: string | null | null,
+  present_salary_rate?: number | null | null,
+  publications?: string | null | null,
+  reference?: string | null | null,
+  registration_date?: string | null | null,
+  relocate?: boolean | null | null,
+  salary_months_per_year?: number | null | null,
+  salary_type?: string | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  statements?: string | null | null,
+  summary?: string | null | null,
+  toeic_score?: number | null | null,
+  total_gross?: number | null | null,
+  twitter?: string | null | null,
+  variant?: string | null | null,
+  visa_note?: string | null | null,
+  visa_number?: string | null | null,
+  visa_renewal_date?: string | null | null,
+  visa_status?: string | null | null,
+  visa_type?: string | null | null,
+  website?: string | null | null,
+  work_email?: string | null | null,
+  work_phone?: string | null | null,
+  xing?: string | null | null,
+  updated_timestamp?: string | null | null,
+  nickname?: string | null | null,
+  email_subscribed?: boolean | null | null,
+  status_id?: number | null | null,
+  candidate_company_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_current_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_company_email?: string | null | null,
+  candidate_representative_name?: string | null | null,
+  company_bank_name?: string | null | null,
+  company_bank_branch?: string | null | null,
+  company_bank_account_number?: string | null | null,
+  company_bank_account_name?: string | null | null,
+  company_bank_account_swift_code?: string | null | null,
+  company_bank_sort_code?: string | null | null,
+  company_bsb_number?: string | null | null,
+  company_default_sale_tax_id?: number | null | null,
+  company_default_sale_tax_rate?: string | null | null,
+  company_default_sale_tax_number?: string | null | null,
+  company_sale_tax_registered?: number | null | null,
+  candidate_company_default_payment_terms?: number | null | null,
+  umbrella_company_id?: number | null | null,
+  ft_candidate?: {
+    office_code?: string | null,
+    status?: string | null,
+    skill_group?: string | null,
+    position?: string | null
+  } | null,
+  availability_url?: string | null,
+  archived_timestamp?: string | null | null,
+  archived_reason?: string | null | null,
+  archived_by?: number | null | null,
+  cv_exists?: boolean | null | null,
+  cv_expiry_date?: string | null | null,
+  last_activity_date?: string | null | null,
+  compliance?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
