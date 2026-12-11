@@ -187,6 +187,9 @@ function schemaFromOpenApi(
 		// `unknown` is necessary because the spec leaves this JSON value untyped.
 		return z.unknown();
 	}
+	if (strict && value['x-corsair-json'] === true) {
+		return withDescription(z.json(), value);
+	}
 
 	const reference = value.$ref;
 	if (typeof reference === 'string') {
@@ -429,6 +432,7 @@ export const QuireEmptyResponseSchema = z.strictObject({
 	success: z.literal(true),
 	status: z.number().int(),
 	body: z.unknown().optional(),
+	responseUnrecognized: z.literal(true).optional(),
 });
 
 // Built on first use, one operation at a time: converting every operation at

@@ -35,6 +35,7 @@ await corsair.quire.api.storage.delete({ name: 'latest' });
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -44,7 +45,7 @@ await corsair.quire.api.storage.delete({ name: 'latest' });
 
 `storage.get`
 
-Returns the value stored under `name`, exactly as it was stored: any JSON value, such as an object, array, string or number. `404` if there is none. Example: after `PUT /storage/latest` with the body `{"project": "my_project"}`, `GET /storage/latest` returns `{"project": "my_project"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
+Returns the value stored under `name`. Credentials and signed links are masked. The value can be any JSON value, such as an object, array, string or number. `404` if there is none. Example: after `PUT /storage/latest` with the body `{"project": "my_project"}`, `GET /storage/latest` returns `{"project": "my_project"}`. Stored data belongs to the authorization — the user's grant to the app, behind its refresh token — not to the access token: a refreshed or new access token of the same authorization sees the same data. It is deleted when the authorization is revoked or expires, or when the user is deleted. Limits: - Keys per authorization, by the user's best plan (a trial doesn't count): Free 15, Professional 100, Premium 250, Enterprise 1,000. A `PUT` adding a key beyond that returns `402` (`code` `469`); delete keys or upgrade. - A value is at most 4 KiB as JSON; a larger one returns `413`. - Each call costs 1 rate-limit unit, counted against the organization of that best plan; a user in no organization has a bucket of their own, at the Free plan's limits. Over the limit, `429` with `Retry-After`.
 
 **Risk:** `read`
 
@@ -70,7 +71,8 @@ boolean | number | string | any[] | {
 } | null | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -104,7 +106,8 @@ await corsair.quire.api.storage.list({});
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -143,7 +146,8 @@ await corsair.quire.api.storage.listByPrefix({ prefix: 'sync.' });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -193,6 +197,7 @@ boolean | number | string | any[] | {
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 

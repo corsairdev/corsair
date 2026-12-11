@@ -6,6 +6,7 @@ import type { QuireRequest } from '../client';
 import { makeQuireRequest, QUIRE_UPLOAD_MAX_BYTES } from '../client';
 import type { QuireContext } from '../index';
 import { maskQuireOutput } from '../privacy';
+import { quireDefinitions, quireOperations } from './manifest';
 import {
 	getQuireInputSchema,
 	getQuireOutputSchema,
@@ -88,6 +89,37 @@ function countTasks(value: unknown): number {
 	return 1 + ('tasks' in value ? countTasks(value.tasks) : 0);
 }
 
+const taskPropertyNames = new Set([
+	'__proto__',
+	'constructor',
+	'prototype',
+	...[
+		quireDefinitions.CreateTaskBody?.properties,
+		quireDefinitions.BulkUpdateTaskItem?.properties,
+		...quireOperations
+			.filter((operation) => operation.id.startsWith('tasks.'))
+			.map((operation) => operation.input.properties),
+	].flatMap((properties) => Object.keys(properties ?? {})),
+]);
+
+/** Flatten validated custom values into each task record using Quire's field names. */
+function taskBodyWithCustomFields(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(taskBodyWithCustomFields);
+	if (!value || typeof value !== 'object') return value;
+	const { customFields, ...task } = value as Record<string, unknown>;
+	if (Array.isArray(task.tasks))
+		task.tasks = task.tasks.map(taskBodyWithCustomFields);
+	if (!customFields || typeof customFields !== 'object') return task;
+	for (const name of Object.keys(customFields)) {
+		if (!name.trim() || taskPropertyNames.has(name)) {
+			throw new Error(
+				'Quire custom field names cannot replace task properties',
+			);
+		}
+	}
+	return { ...task, ...customFields };
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -163,6 +195,12 @@ export function createQuireOperation<Id extends QuireOperationId>(
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 			if (
+				/^tasks\.(?:create|update)/.test(id) &&
+				!id.startsWith('tasks.updateTimelog')
+			) {
+				request.body = taskBodyWithCustomFields(request.body);
+			}
+			if (
 				id === 'storage.update' &&
 				Buffer.byteLength(JSON.stringify(rawBody) ?? '') > 4096
 			) {
@@ -203,15 +241,21 @@ export function createQuireOperation<Id extends QuireOperationId>(
 					: file;
 		} else {
 			const safe = maskQuireOutput(result.body, ctx.key);
+			const unrecognizedWrite =
+				operation.method !== 'GET' &&
+				safe !== undefined &&
+				operation.response !== 'empty' &&
+				!output.safeParse(safe).success;
 			response =
 				result.status === 304 ||
 				safe === undefined ||
 				operation.response === 'empty' ||
-				(operation.method !== 'GET' && !output.safeParse(safe).success)
+				unrecognizedWrite
 					? {
 							success: true,
 							status: result.status,
 							...(safe === undefined ? {} : { body: safe }),
+							...(unrecognizedWrite ? { responseUnrecognized: true } : {}),
 						}
 					: safe;
 		}

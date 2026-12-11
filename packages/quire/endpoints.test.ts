@@ -139,7 +139,8 @@ it('adds a task and its nested task and redirects no credentials', async () => {
 		createQuireOperation('tasks.create')(ctx, {
 			oid,
 			name: 'Brand new start',
-			tasks: [{ name: 'Plan the rollout' }],
+			customFields: { Priority: 3 },
+			tasks: [{ name: 'Plan the rollout', customFields: { Approved: false } }],
 		}),
 	).resolves.toEqual(task);
 	const { url, init, headers } = sent(mock);
@@ -148,7 +149,63 @@ it('adds a task and its nested task and redirects no credentials', async () => {
 	expect(headers.get('content-type')).toBe('application/json');
 	expect(JSON.parse(String(init?.body))).toEqual({
 		name: 'Brand new start',
-		tasks: [{ name: 'Plan the rollout' }],
+		Priority: 3,
+		tasks: [{ name: 'Plan the rollout', Approved: false }],
+	});
+});
+
+it('keeps documented null fields when clearing task and field settings', async () => {
+	const mock = queue(json(task), json({ name: 'Estimate' }));
+	await createQuireOperation('tasks.update')(ctx, {
+		oid,
+		recurrence: null,
+		due: null,
+	});
+	await createQuireOperation('insights.updateField')(ctx, {
+		oid,
+		name: 'Estimate',
+		viewMembers: null,
+		editMembers: null,
+	});
+	expect(JSON.parse(String(sent(mock).init?.body))).toMatchObject({
+		recurrence: null,
+		due: null,
+	});
+	expect(JSON.parse(String(sent(mock, 1).init?.body))).toMatchObject({
+		viewMembers: null,
+		editMembers: null,
+	});
+});
+
+it('accepts task and chat comment IDs and user time zones', () => {
+	for (const id of [14, 'channel-01']) {
+		expect(
+			getQuireOutputSchema('comments.get').parse({ owner: { id } }),
+		).toEqual({
+			owner: { id },
+		});
+	}
+	const timeZone = { name: 'America/New_York', offset: -300 };
+	expect(getQuireOutputSchema('users.get').parse({ timeZone })).toEqual({
+		timeZone,
+	});
+});
+
+it('preserves authorized business fields while masking credentials', async () => {
+	queue(json({ email: 'person@example.org', apiKey: token }));
+	await expect(
+		createQuireOperation('storage.get')(ctx, { name: 'example' }),
+	).resolves.toEqual({ email: 'person@example.org' });
+});
+
+it('flags an accepted write with an unrecognized response', async () => {
+	queue(new Response('<html>Proxy response</html>', { status: 200 }));
+	await expect(
+		createQuireOperation('tasks.create')(ctx, { oid, name: 'Test task' }),
+	).resolves.toMatchObject({
+		success: true,
+		status: 200,
+		responseUnrecognized: true,
 	});
 });
 

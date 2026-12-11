@@ -1,5 +1,5 @@
 const confidentialField =
-	/^(?:authorization|cookie|access_token|refresh_token|token|secret|webhook_secret|signature|api_key|password|private_key|client_secret|email|email_address|phone|phone_number)$/i;
+	/^(?:authorization|cookie|access_token|refresh_token|token|secret|webhook_secret|signature|api_key|password|private_key|client_secret)$/i;
 const signedParameters =
 	/[?&](?:access[_-]?(?:key|token)|api[_-]?key|key|token|signature|sig|secret|x-amz-[a-z-]+|x-goog-[a-z-]+|key-pair-id|policy)=/i;
 
@@ -13,6 +13,7 @@ function maskText(value: string, key: string): string {
 }
 
 /** Scrub the parsed response in place, including deep task subtrees. */
+// The response may be any Quire JSON value, including free-form storage values.
 export function maskQuireOutput(value: unknown, key = ''): unknown {
 	if (typeof value === 'string') return maskText(value, key);
 	const pending = [value];

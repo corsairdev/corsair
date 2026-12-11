@@ -240,7 +240,7 @@ export type QuireBulkUpdateTaskItemInput = {
 	/** (Optional) Tags to replace the current tags on this task (OID or name). This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`. Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is… */
 	tags?: Array<string>;
 	/** (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
-	due?: string;
+	due?: string | null;
 	/** (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string: - `true`: Hide indefinitely (task and subtasks). - positive integer up to 10000: Number of days to hide. - larger integer: When to show it again, in milliseconds since the epoch (not seconds). - date/time… */
 	peekaboo?: Record<string, QuireJsonValue>;
 	/** (Optional) Assignees to remove (OID, ID, or email). Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). */
@@ -252,7 +252,7 @@ export type QuireBulkUpdateTaskItemInput = {
 	/** (Optional) Start date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
 	start?: string;
 	/** (Optional) Makes the task repeat, replacing its current recurrence, if any. `null` stops it repeating. - `freq` (required): `daily`, `weekly`, `monthly`, or `yearly`. - `interval`: a positive integer; `2` with `weekly` means every 2 weeks. Default: `1`. - `until`: end date, e.g. `2026-12-31`.… */
-	recurrence?: QuireRecurrenceInput;
+	recurrence?: QuireRecurrenceInput | null;
 	/** (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied. */
 	section?: boolean;
 	/** (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too. */
@@ -263,8 +263,8 @@ export type QuireBulkUpdateTaskItemInput = {
 	followers?: Array<string>;
 	/** (Optional) Successors to replace the current successors (task OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 	successors?: Array<string>;
-	/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-	yourField?: Record<string, QuireJsonValue>;
+	/** Values keyed by their exact Quire custom field names. */
+	customFields?: Record<string, QuireJsonValue>;
 	/** (Optional) Tags to add to this task (OID or name). Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. */
 	addTags?: Array<string>;
 	/** (Optional) Tags to remove from this task (OID or name). Tag names are case-insensitive. An unknown tag is rejected with `400`. */
@@ -329,8 +329,8 @@ export type QuireCreateTaskBodyInput = {
 	followers?: Array<string>;
 	/** (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 	successors?: Array<string>;
-	/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-	yourField?: Record<string, QuireJsonValue>;
+	/** Values keyed by their exact Quire custom field names. */
+	customFields?: Record<string, QuireJsonValue>;
 	/** The name of the task. */
 	name: string;
 	/** (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. */
@@ -373,7 +373,7 @@ export type QuireFieldOptionInput = {
 	name: string;
 };
 
-export type QuireNumberInput = Record<string, QuireJsonValue>;
+export type QuireNumberInput = number;
 
 export type QuireRecurrenceInput = {
 	/** Recurrence frequency. Besides it: - `weekly` needs `byweekday`. - `monthly` needs `bydayno`, or `byweekno` with `byweekday`. - `yearly` needs `bymonth`, plus what `monthly` needs. A property that doesn't apply to `freq` is ignored. Examples: `{"freq": "daily"}` repeats every day; `{"freq":… */
@@ -579,7 +579,7 @@ export type QuireCommentOwner = {
 	/** URL of this owner on the Quire website. */
 	url?: string | null;
 	/** ID of the owner: for a task, its ID (an integer, unique within its project); for a chat channel, its ID (a string). */
-	id?: Record<string, QuireJsonValue> | null;
+	id?: number | string | null;
 	/** Type of the owner: `Task` or `Chat`. */
 	type?: string | null;
 	/** Display name. */
@@ -870,7 +870,7 @@ export type QuireInsightOwner = {
 	oid?: string | null;
 };
 
-export type QuireNumber = Record<string, QuireJsonValue>;
+export type QuireNumber = number;
 
 export type QuireOrganization = {
 	/** URL of this organization on the Quire website. */
@@ -1737,7 +1737,7 @@ export type QuireTimelog = {
 
 export type QuireUser = {
 	/** The time zone of the current user: `name`, and `offset` from UTC in minutes. Omitted for other users. */
-	timeZone?: Record<string, Record<string, QuireJsonValue>> | null;
+	timeZone?: { name?: string | null; offset?: number | null } | null;
 	/** The locale of the current user. Omitted for other users. */
 	locale?: string | null;
 	/** URL of this user on the Quire website. */
@@ -2905,9 +2905,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -2935,21 +2935,7 @@ export type QuireOperationInputs = {
 		/** Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\`. */
 		name: string;
 		/** Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. */
-		type:
-			| 'text'
-			| 'number'
-			| 'money'
-			| 'date'
-			| 'duration'
-			| 'select'
-			| 'checkbox'
-			| 'user'
-			| 'task'
-			| 'hyperlink'
-			| 'email'
-			| 'formula'
-			| 'file'
-			| 'lookup';
+		type: 'formula' | 'lookup';
 	};
 	'insights.addFieldById': {
 		/** Owner type of the insight. Required here: it is not assumed to be `project`. */
@@ -2977,9 +2963,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -3007,21 +2993,7 @@ export type QuireOperationInputs = {
 		/** Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\`. */
 		name: string;
 		/** Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. */
-		type:
-			| 'text'
-			| 'number'
-			| 'money'
-			| 'date'
-			| 'duration'
-			| 'select'
-			| 'checkbox'
-			| 'user'
-			| 'task'
-			| 'hyperlink'
-			| 'email'
-			| 'formula'
-			| 'file'
-			| 'lookup';
+		type: 'formula' | 'lookup';
 	};
 	'insights.create': {
 		/** Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed; e.g., `/abc123` is equivalent to `/project/abc123`. */
@@ -3447,9 +3419,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -3519,9 +3491,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -3674,9 +3646,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -3742,9 +3714,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -3924,7 +3896,7 @@ export type QuireOperationInputs = {
 		/** (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. */
 		description?: string;
 		/** (Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. */
-		due?: string;
+		due?: string | null;
 		/** (Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. */
 		start?: string;
 		/** (Optional) Followers to replace the current followers of this project (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` /… */
@@ -3976,7 +3948,7 @@ export type QuireOperationInputs = {
 		/** (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. */
 		description?: string;
 		/** (Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. */
-		due?: string;
+		due?: string | null;
 		/** (Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. */
 		start?: string;
 		/** (Optional) Followers to replace the current followers of this project (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` /… */
@@ -4014,9 +3986,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -4082,9 +4054,9 @@ export type QuireOperationInputs = {
 		/** (Optional) Clear this field when duplicating a task. */
 		clearOnDup?: boolean;
 		/** (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only,… */
-		viewMembers?: Array<string>;
+		viewMembers?: Array<string> | null;
 		/** (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the… */
-		editMembers?: Array<string>;
+		editMembers?: Array<string> | null;
 		/** (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. */
 		locked?: boolean;
 		/** (Optional, `date` only) Include time-of-day in addition to the date. */
@@ -4883,8 +4855,8 @@ export type QuireOperationInputs = {
 		followers?: Array<string>;
 		/** (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 		successors?: Array<string>;
-		/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-		yourField?: Record<string, QuireJsonValue>;
+		/** Values keyed by their exact Quire custom field names. */
+		customFields?: Record<string, QuireJsonValue>;
 		/** The name of the task. */
 		name: string;
 		/** (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. */
@@ -4929,8 +4901,8 @@ export type QuireOperationInputs = {
 		followers?: Array<string>;
 		/** (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 		successors?: Array<string>;
-		/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-		yourField?: Record<string, QuireJsonValue>;
+		/** Values keyed by their exact Quire custom field names. */
+		customFields?: Record<string, QuireJsonValue>;
 		/** The name of the task. */
 		name: string;
 		/** (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. */
@@ -5012,8 +4984,8 @@ export type QuireOperationInputs = {
 		followers?: Array<string>;
 		/** (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 		successors?: Array<string>;
-		/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-		yourField?: Record<string, QuireJsonValue>;
+		/** Values keyed by their exact Quire custom field names. */
+		customFields?: Record<string, QuireJsonValue>;
 		/** The name of the task. */
 		name: string;
 		/** (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. */
@@ -5633,7 +5605,7 @@ export type QuireOperationInputs = {
 		/** (Optional) Tags to replace the current tags on this task (OID or name). This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`. Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is… */
 		tags?: Array<string>;
 		/** (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
-		due?: string;
+		due?: string | null;
 		/** (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string: - `true`: Hide indefinitely (task and subtasks). - positive integer up to 10000: Number of days to hide. - larger integer: When to show it again, in milliseconds since the epoch (not seconds). - date/time… */
 		peekaboo?: boolean | number | string;
 		/** (Optional) Assignees to remove (OID, ID, or email). Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). */
@@ -5645,7 +5617,7 @@ export type QuireOperationInputs = {
 		/** (Optional) Start date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
 		start?: string;
 		/** (Optional) Makes the task repeat, replacing its current recurrence, if any. `null` stops it repeating. - `freq` (required): `daily`, `weekly`, `monthly`, or `yearly`. - `interval`: a positive integer; `2` with `weekly` means every 2 weeks. Default: `1`. - `until`: end date, e.g. `2026-12-31`.… */
-		recurrence?: QuireRecurrenceInput;
+		recurrence?: QuireRecurrenceInput | null;
 		/** (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied. */
 		section?: boolean;
 		/** (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too. */
@@ -5656,8 +5628,8 @@ export type QuireOperationInputs = {
 		followers?: Array<string>;
 		/** (Optional) Successors to replace the current successors (task OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 		successors?: Array<string>;
-		/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-		yourField?: Record<string, QuireJsonValue>;
+		/** Values keyed by their exact Quire custom field names. */
+		customFields?: Record<string, QuireJsonValue>;
 		/** (Optional) Tags to add to this task (OID or name). Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. */
 		addTags?: Array<string>;
 		/** (Optional) Tags to remove from this task (OID or name). Tag names are case-insensitive. An unknown tag is rejected with `400`. */
@@ -5695,7 +5667,7 @@ export type QuireOperationInputs = {
 		/** (Optional) Tags to replace the current tags on this task (OID or name). This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`. Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is… */
 		tags?: Array<string>;
 		/** (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
-		due?: string;
+		due?: string | null;
 		/** (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string: - `true`: Hide indefinitely (task and subtasks). - positive integer up to 10000: Number of days to hide. - larger integer: When to show it again, in milliseconds since the epoch (not seconds). - date/time… */
 		peekaboo?: boolean | number | string;
 		/** (Optional) Assignees to remove (OID, ID, or email). Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). */
@@ -5707,7 +5679,7 @@ export type QuireOperationInputs = {
 		/** (Optional) Start date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use… */
 		start?: string;
 		/** (Optional) Makes the task repeat, replacing its current recurrence, if any. `null` stops it repeating. - `freq` (required): `daily`, `weekly`, `monthly`, or `yearly`. - `interval`: a positive integer; `2` with `weekly` means every 2 weeks. Default: `1`. - `until`: end date, e.g. `2026-12-31`.… */
-		recurrence?: QuireRecurrenceInput;
+		recurrence?: QuireRecurrenceInput | null;
 		/** (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied. */
 		section?: boolean;
 		/** (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too. */
@@ -5718,8 +5690,8 @@ export type QuireOperationInputs = {
 		followers?: Array<string>;
 		/** (Optional) Successors to replace the current successors (task OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. */
 		successors?: Array<string>;
-		/** PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). -… */
-		yourField?: Record<string, QuireJsonValue>;
+		/** Values keyed by their exact Quire custom field names. */
+		customFields?: Record<string, QuireJsonValue>;
 		/** (Optional) Tags to add to this task (OID or name). Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. */
 		addTags?: Array<string>;
 		/** (Optional) Tags to remove from this task (OID or name). Tag names are case-insensitive. An unknown tag is rejected with `400`. */
@@ -6181,5 +6153,10 @@ type QuireDocumentedOutputs = {
 export type QuireOperationOutputs = {
 	[Id in keyof QuireDocumentedOutputs]:
 		| QuireDocumentedOutputs[Id]
-		| { success: true; status: number; body?: unknown };
+		| {
+				success: true;
+				status: number;
+				body?: unknown;
+				responseUnrecognized?: true;
+		  };
 };

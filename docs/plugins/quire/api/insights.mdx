@@ -17,7 +17,12 @@ Adds a custom-field definition to the insight view. Only `formula` and `lookup` 
 **Risk:** `write`
 
 ```ts
-await corsair.quire.api.insights.addField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Priority', type: 'number' });
+await corsair.quire.api.insights.addField({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Priority',
+	type: 'formula',
+	formula: '1',
+});
 ```
 
 **Input**
@@ -30,12 +35,12 @@ await corsair.quire.api.insights.addField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', nam
 | `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
 | `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
 | `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
-| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
 | `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
 | `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
 | `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
-| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
-| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
 | `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
 | `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
 | `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
@@ -43,9 +48,9 @@ await corsair.quire.api.insights.addField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', nam
 | `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
 | `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
 | `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
-| `conditionFormat` | `object \| object[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
 | `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
-| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+| `type` | `formula \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
 
 <AccordionGroup>
 <Accordion title="options full type">
@@ -58,27 +63,17 @@ await corsair.quire.api.insights.addField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', nam
 ```
 </Accordion>
 
-<Accordion title="lookup full type">
-
-```text
-Record<string, {
-}>
-```
-</Accordion>
-
 <Accordion title="conditionFormat full type">
 
 ```text
 (
   {
-    second?: {
-    },
+    second?: number,
     color: string,
     when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
     op?:
   >= |
-> | <= | < | = | != | between | notBetween, first?: {
-}})[]
+> | <= | < | = | != | between | notBetween, first?: number})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -100,8 +95,7 @@ Record<string, {
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -129,20 +123,19 @@ Record<string, {
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -165,7 +158,8 @@ await corsair.quire.api.insights.addFieldById({
 	ownerId: 'my_project',
 	insightId: 'insight1',
 	name: 'Priority',
-	type: 'number',
+	type: 'formula',
+	formula: '1',
 });
 ```
 
@@ -181,12 +175,12 @@ await corsair.quire.api.insights.addFieldById({
 | `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
 | `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
 | `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
-| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
 | `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
 | `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
 | `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
-| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
-| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
 | `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
 | `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
 | `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
@@ -194,9 +188,9 @@ await corsair.quire.api.insights.addFieldById({
 | `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
 | `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
 | `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
-| `conditionFormat` | `object \| object[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
 | `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
-| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+| `type` | `formula \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
 
 <AccordionGroup>
 <Accordion title="options full type">
@@ -209,27 +203,17 @@ await corsair.quire.api.insights.addFieldById({
 ```
 </Accordion>
 
-<Accordion title="lookup full type">
-
-```text
-Record<string, {
-}>
-```
-</Accordion>
-
 <Accordion title="conditionFormat full type">
 
 ```text
 (
   {
-    second?: {
-    },
+    second?: number,
     color: string,
     when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
     op?:
   >= |
-> | <= | < | = | != | between | notBetween, first?: {
-}})[]
+> | <= | < | = | != | between | notBetween, first?: number})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -251,8 +235,7 @@ Record<string, {
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -280,20 +263,19 @@ Record<string, {
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -378,8 +360,7 @@ await corsair.quire.api.insights.create({
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -407,13 +388,11 @@ await corsair.quire.api.insights.create({
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -439,7 +418,8 @@ await corsair.quire.api.insights.create({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -524,8 +504,7 @@ await corsair.quire.api.insights.createById({
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -553,13 +532,11 @@ await corsair.quire.api.insights.createById({
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -585,7 +562,8 @@ await corsair.quire.api.insights.createById({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -621,6 +599,7 @@ await corsair.quire.api.insights.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -655,6 +634,7 @@ await corsair.quire.api.insights.deleteById({ ownerType: 'project', ownerId: 'my
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -721,8 +701,7 @@ await corsair.quire.api.insights.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -750,13 +729,11 @@ await corsair.quire.api.insights.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -782,7 +759,8 @@ await corsair.quire.api.insights.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -854,8 +832,7 @@ await corsair.quire.api.insights.getById({ ownerType: 'project', ownerId: 'my_pr
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -883,13 +860,11 @@ await corsair.quire.api.insights.getById({ ownerType: 'project', ownerId: 'my_pr
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -915,7 +890,8 @@ await corsair.quire.api.insights.getById({ ownerType: 'project', ownerId: 'my_pr
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -986,8 +962,7 @@ await corsair.quire.api.insights.list({ ownerType: 'project', ownerOid: 'YxjapXX
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -1015,13 +990,11 @@ await corsair.quire.api.insights.list({ ownerType: 'project', ownerOid: 'YxjapXX
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -1047,7 +1020,8 @@ await corsair.quire.api.insights.list({ ownerType: 'project', ownerOid: 'YxjapXX
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1118,8 +1092,7 @@ await corsair.quire.api.insights.listById({ ownerType: 'project', ownerId: 'my_p
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -1147,13 +1120,11 @@ await corsair.quire.api.insights.listById({ ownerType: 'project', ownerId: 'my_p
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -1179,7 +1150,8 @@ await corsair.quire.api.insights.listById({ ownerType: 'project', ownerId: 'my_p
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1226,8 +1198,7 @@ await corsair.quire.api.insights.moveField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', na
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -1255,20 +1226,19 @@ await corsair.quire.api.insights.moveField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', na
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1322,8 +1292,7 @@ await corsair.quire.api.insights.moveFieldById({
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -1351,20 +1320,19 @@ await corsair.quire.api.insights.moveFieldById({
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1401,6 +1369,7 @@ await corsair.quire.api.insights.removeField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -1441,6 +1410,7 @@ await corsair.quire.api.insights.removeFieldById({
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -1484,8 +1454,7 @@ await corsair.quire.api.insights.renameField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -1513,20 +1482,19 @@ await corsair.quire.api.insights.renameField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1581,8 +1549,7 @@ await corsair.quire.api.insights.renameFieldById({
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -1610,20 +1577,19 @@ await corsair.quire.api.insights.renameFieldById({
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1694,8 +1660,7 @@ await corsair.quire.api.insights.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -1723,13 +1688,11 @@ await corsair.quire.api.insights.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -1755,7 +1718,8 @@ await corsair.quire.api.insights.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1828,8 +1792,7 @@ await corsair.quire.api.insights.restoreById({ ownerType: 'project', ownerId: 'm
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -1857,13 +1820,11 @@ await corsair.quire.api.insights.restoreById({ ownerType: 'project', ownerId: 'm
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -1889,7 +1850,8 @@ await corsair.quire.api.insights.restoreById({ ownerType: 'project', ownerId: 'm
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1927,6 +1889,7 @@ await corsair.quire.api.insights.run({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -1963,6 +1926,7 @@ await corsair.quire.api.insights.runById({ ownerType: 'project', ownerId: 'my_pr
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -2037,8 +2001,7 @@ await corsair.quire.api.insights.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', priva
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -2066,13 +2029,11 @@ await corsair.quire.api.insights.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', priva
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -2098,7 +2059,8 @@ await corsair.quire.api.insights.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', priva
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -2183,8 +2145,7 @@ await corsair.quire.api.insights.updateById({
       color?: string | null,
       name?: string | null
     }[] | null,
-    lookup?: Record<string, {
-    }> | null,
+    lookup?: Record<string, number> | null,
     multiple?: boolean | null,
     hidden?: boolean | null,
     clearOnDup?: boolean | null,
@@ -2212,13 +2173,11 @@ await corsair.quire.api.insights.updateById({
     resultType?: string | null,
     lookupType?: string | null,
     conditionFormat?: {
-      second?: {
-      } | null,
+      second?: number | null,
       color?: string | null,
       when?: string | null,
       op?: string | null,
-      first?: {
-      } | null
+      first?: number | null
     }[] | null,
     editable?: boolean | null,
     type?: string | null
@@ -2244,7 +2203,8 @@ await corsair.quire.api.insights.updateById({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -2276,12 +2236,12 @@ await corsair.quire.api.insights.updateField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
 | `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
 | `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
 | `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
-| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
 | `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
 | `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
 | `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
-| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
-| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
 | `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
 | `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
 | `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
@@ -2289,7 +2249,7 @@ await corsair.quire.api.insights.updateField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
 | `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
 | `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
 | `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
-| `conditionFormat` | `object \| object[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
 | `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
 
 <AccordionGroup>
@@ -2304,27 +2264,17 @@ await corsair.quire.api.insights.updateField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', 
 ```
 </Accordion>
 
-<Accordion title="lookup full type">
-
-```text
-Record<string, {
-}>
-```
-</Accordion>
-
 <Accordion title="conditionFormat full type">
 
 ```text
 (
   {
-    second?: {
-    },
+    second?: number,
     color: string,
     when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
     op?:
   >= |
-> | <= | < | = | != | between | notBetween, first?: {
-}})[]
+> | <= | < | = | != | between | notBetween, first?: number})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -2346,8 +2296,7 @@ Record<string, {
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -2375,20 +2324,19 @@ Record<string, {
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -2428,12 +2376,12 @@ await corsair.quire.api.insights.updateFieldById({
 | `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
 | `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
 | `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
-| `lookup` | `object` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
 | `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
 | `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
 | `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
-| `viewMembers` | `string[]` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
-| `editMembers` | `string[]` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
 | `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
 | `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
 | `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
@@ -2441,7 +2389,7 @@ await corsair.quire.api.insights.updateFieldById({
 | `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
 | `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
 | `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
-| `conditionFormat` | `object \| object[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
 | `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
 
 <AccordionGroup>
@@ -2456,27 +2404,17 @@ await corsair.quire.api.insights.updateFieldById({
 ```
 </Accordion>
 
-<Accordion title="lookup full type">
-
-```text
-Record<string, {
-}>
-```
-</Accordion>
-
 <Accordion title="conditionFormat full type">
 
 ```text
 (
   {
-    second?: {
-    },
+    second?: number,
     color: string,
     when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
     op?:
   >= |
-> | <= | < | = | != | between | notBetween, first?: {
-}})[]
+> | <= | < | = | != | between | notBetween, first?: number})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -2498,8 +2436,7 @@ Record<string, {
     color?: string | null,
     name?: string | null
   }[] | null,
-  lookup?: Record<string, {
-  }> | null,
+  lookup?: Record<string, number> | null,
   multiple?: boolean | null,
   hidden?: boolean | null,
   clearOnDup?: boolean | null,
@@ -2527,20 +2464,19 @@ Record<string, {
   resultType?: string | null,
   lookupType?: string | null,
   conditionFormat?: {
-    second?: {
-    } | null,
+    second?: number | null,
     color?: string | null,
     when?: string | null,
     op?: string | null,
-    first?: {
-    } | null
+    first?: number | null
   }[] | null,
   editable?: boolean | null,
   type?: string | null
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>

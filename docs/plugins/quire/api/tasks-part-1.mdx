@@ -55,7 +55,8 @@ await corsair.quire.api.tasks.addTimelog({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', end:
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -117,7 +118,8 @@ await corsair.quire.api.tasks.addTimelogById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -175,7 +177,8 @@ await corsair.quire.api.tasks.approve({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', state: 
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -239,7 +242,8 @@ await corsair.quire.api.tasks.approveById({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -464,7 +468,8 @@ await corsair.quire.api.tasks.approveMany({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -689,7 +694,8 @@ await corsair.quire.api.tasks.approveManyById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -702,7 +708,7 @@ await corsair.quire.api.tasks.approveManyById({
 
 `tasks.create`
 
-Adds a new task to a project, under another task, or before or after another task. Nested `tasks`: subtasks created in the same call. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
+Adds a new task to a project, under another task, or before or after another task. Nested `tasks` create subtasks in the same call. Use `customFields` for named Quire custom fields. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
 
 **Risk:** `destructive`
 
@@ -731,12 +737,12 @@ await corsair.quire.api.tasks.create({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'B
 | `asUser` | `boolean` | No | (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`. |
 | `followers` | `string[]` | No | (Optional) List of user identifiers (OID, ID, or email) who follow this task. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow. - Use "me" for the current user. - Use "inherit" to include followers of the parent task. - Use "app" for the application itself to follow (receive notifications). For app followers, additional syntaxes are supported: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`). |
 | `successors` | `string[]` | No | (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. |
-| `yourField` | `object` | No | PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). - Checkbox: `true` or `false`. - Select: option name (string). - Date: ISO 8601 timestamp (`yyyy-MM-dd'T'HH:mm:ssZ`) or date-only (`yyyy-MM-dd`). - Duration: number of seconds. - User: user OID, user ID, or email — server resolves to the user's OID. - Task: task OID, integer task ID, or `#` string — server resolves to the task's OID (scoped to this project). - File: not supported; a file in it is rejected with `400`. Create the task, then upload with `POST /task/attach/{taskOid}/{filename}?field={fieldName}`. - Multi-value (fields configured with `multiple: true`): provide a list. Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`. |
 | `name` | `string` | Yes | The name of the task. |
 | `status` | `number` | No | (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. |
 | `etc` | `number` | No | (Optional) Estimated time to complete, in seconds: an integer from 0 to 864,000,000 (10,000 days). `null` is the same as leaving it out. |
 | `priority` | `-1 \| 0 \| 1 \| 2` | No | (Optional) Task priority: `-1` Low, `0` Medium, `1` High, `2` Urgent. (The server also accepts the case-insensitive English names `Low`, `Medium`, `High`, `Urgent`, but the integer form is recommended for typed callers.) Default: `0` (Medium). |
 | `sourceRef` | `object` | No | (Optional) A JSON object your app stores with the task, such as where the task came from. Quire keeps it as is and returns it as `sourceRef` whenever the task is read. - `text` (optional): a Markdown string Quire shows as the task's source line in the task details. Include a link to the source, e.g. `Source: GitHub issue 42`. - Any other key: your app's own data, not shown in Quire. Put it under a key named after your app, e.g. `github`, so it won't clash with another app's. - To find these tasks later, search with `?source-ref=github`: it returns the tasks whose `sourceRef` has that key, whatever its value. - Size: at most about 2,048 characters, keys and values together, and `text` must be a string; otherwise `400`. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by the exact name of each Quire custom field. Corsair puts these fields in the task body. |
 
 <AccordionGroup>
 <Accordion title="tasks full type">
@@ -769,14 +775,13 @@ await corsair.quire.api.tasks.create({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'B
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -800,14 +805,13 @@ await corsair.quire.api.tasks.create({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'B
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -825,14 +829,6 @@ await corsair.quire.api.tasks.create({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'B
   dupsubtasks?: boolean,
   sincelatest?: boolean,
   until?: string
-}
-```
-</Accordion>
-
-<Accordion title="yourField full type">
-
-```text
-{
 }
 ```
 </Accordion>
@@ -1181,7 +1177,8 @@ Record<string, {
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1194,7 +1191,7 @@ Record<string, {
 
 `tasks.createById`
 
-Adds a new root task to a project. Minimal request body only needs `name`. A fuller example: &gt; `Priority` / `Owners` in this example are custom-field keys from the project's own `/project/add-field` definitions — they are not fixed API fields and are only recognised by name. See `CreateTaskBody.yourField` for the rules on each custom-field type. Tags must exist already, as tags of the project or global tags of its organization; an unknown tag is rejected with `400`, not created. Nested `tasks`: subtasks created in the same call. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
+Adds a new root task to a project. Minimal request body only needs `name`. A fuller example: &gt; Use `customFields` for custom-field values such as Priority and Owners. See `CreateTaskBody.yourField` for the rules on each custom-field type. Tags must exist already, as tags of the project or global tags of its organization; an unknown tag is rejected with `400`, not created. Nested `tasks` create subtasks in the same call. Use `customFields` for named Quire custom fields. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
 
 **Risk:** `destructive`
 
@@ -1222,12 +1219,12 @@ await corsair.quire.api.tasks.createById({ projectId: 'my_project', name: 'Desig
 | `asUser` | `boolean` | No | (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`. |
 | `followers` | `string[]` | No | (Optional) List of user identifiers (OID, ID, or email) who follow this task. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow. - Use "me" for the current user. - Use "inherit" to include followers of the parent task. - Use "app" for the application itself to follow (receive notifications). For app followers, additional syntaxes are supported: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`). |
 | `successors` | `string[]` | No | (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. |
-| `yourField` | `object` | No | PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). - Checkbox: `true` or `false`. - Select: option name (string). - Date: ISO 8601 timestamp (`yyyy-MM-dd'T'HH:mm:ssZ`) or date-only (`yyyy-MM-dd`). - Duration: number of seconds. - User: user OID, user ID, or email — server resolves to the user's OID. - Task: task OID, integer task ID, or `#` string — server resolves to the task's OID (scoped to this project). - File: not supported; a file in it is rejected with `400`. Create the task, then upload with `POST /task/attach/{taskOid}/{filename}?field={fieldName}`. - Multi-value (fields configured with `multiple: true`): provide a list. Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`. |
 | `name` | `string` | Yes | The name of the task. |
 | `status` | `number` | No | (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. |
 | `etc` | `number` | No | (Optional) Estimated time to complete, in seconds: an integer from 0 to 864,000,000 (10,000 days). `null` is the same as leaving it out. |
 | `priority` | `-1 \| 0 \| 1 \| 2` | No | (Optional) Task priority: `-1` Low, `0` Medium, `1` High, `2` Urgent. (The server also accepts the case-insensitive English names `Low`, `Medium`, `High`, `Urgent`, but the integer form is recommended for typed callers.) Default: `0` (Medium). |
 | `sourceRef` | `object` | No | (Optional) A JSON object your app stores with the task, such as where the task came from. Quire keeps it as is and returns it as `sourceRef` whenever the task is read. - `text` (optional): a Markdown string Quire shows as the task's source line in the task details. Include a link to the source, e.g. `Source: GitHub issue 42`. - Any other key: your app's own data, not shown in Quire. Put it under a key named after your app, e.g. `github`, so it won't clash with another app's. - To find these tasks later, search with `?source-ref=github`: it returns the tasks whose `sourceRef` has that key, whatever its value. - Size: at most about 2,048 characters, keys and values together, and `text` must be a string; otherwise `400`. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by the exact name of each Quire custom field. Corsair puts these fields in the task body. |
 
 <AccordionGroup>
 <Accordion title="tasks full type">
@@ -1260,14 +1257,13 @@ await corsair.quire.api.tasks.createById({ projectId: 'my_project', name: 'Desig
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -1291,14 +1287,13 @@ await corsair.quire.api.tasks.createById({ projectId: 'my_project', name: 'Desig
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -1316,14 +1311,6 @@ await corsair.quire.api.tasks.createById({ projectId: 'my_project', name: 'Desig
   dupsubtasks?: boolean,
   sincelatest?: boolean,
   until?: string
-}
-```
-</Accordion>
-
-<Accordion title="yourField full type">
-
-```text
-{
 }
 ```
 </Accordion>
@@ -1672,7 +1659,8 @@ Record<string, {
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -1737,14 +1725,13 @@ await corsair.quire.api.tasks.createMany({
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -1768,14 +1755,13 @@ await corsair.quire.api.tasks.createMany({
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -2116,7 +2102,8 @@ await corsair.quire.api.tasks.createMany({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -2180,14 +2167,13 @@ await corsair.quire.api.tasks.createManyById({
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -2211,14 +2197,13 @@ await corsair.quire.api.tasks.createManyById({
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -2559,7 +2544,8 @@ await corsair.quire.api.tasks.createManyById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -2626,14 +2612,13 @@ await corsair.quire.api.tasks.createManySubtasksById({
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -2657,14 +2642,13 @@ await corsair.quire.api.tasks.createManySubtasksById({
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -3005,7 +2989,8 @@ await corsair.quire.api.tasks.createManySubtasksById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -3018,7 +3003,7 @@ await corsair.quire.api.tasks.createManySubtasksById({
 
 `tasks.createSubtaskById`
 
-Adds a new task under another task, or before or after another task. See `POST /task/id/{projectId}` for a full request-body example — the body shape is identical. Nested `tasks`: subtasks created in the same call. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
+Adds a new task under another task, or before or after another task. See `POST /task/id/{projectId}` for a full request-body example — the body shape is identical. Nested `tasks` create subtasks in the same call. Use `customFields` for named Quire custom fields. Each one costs 1 rate-limit unit, like a separate call, and a call creates at most 300 tasks, nested ones included, and no more than the plan's per-minute rate limit — e.g. 50 on the Free plan, or 25 in a personal project on the Free plan (see Rate Limits). Over the plan's cap is rejected with `402` (`code` `469`), over 300 with `400`; split it.
 
 **Risk:** `destructive`
 
@@ -3048,12 +3033,12 @@ await corsair.quire.api.tasks.createSubtaskById({ projectId: 'my_project', taskI
 | `asUser` | `boolean` | No | (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`. |
 | `followers` | `string[]` | No | (Optional) List of user identifiers (OID, ID, or email) who follow this task. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow. - Use "me" for the current user. - Use "inherit" to include followers of the parent task. - Use "app" for the application itself to follow (receive notifications). For app followers, additional syntaxes are supported: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`). |
 | `successors` | `string[]` | No | (Optional) List of successor task identifiers (OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. |
-| `yourField` | `object` | No | PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). - Checkbox: `true` or `false`. - Select: option name (string). - Date: ISO 8601 timestamp (`yyyy-MM-dd'T'HH:mm:ssZ`) or date-only (`yyyy-MM-dd`). - Duration: number of seconds. - User: user OID, user ID, or email — server resolves to the user's OID. - Task: task OID, integer task ID, or `#` string — server resolves to the task's OID (scoped to this project). - File: not supported; a file in it is rejected with `400`. Create the task, then upload with `POST /task/attach/{taskOid}/{filename}?field={fieldName}`. - Multi-value (fields configured with `multiple: true`): provide a list. Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`. |
 | `name` | `string` | Yes | The name of the task. |
 | `status` | `number` | No | (Optional) Task status. Must be one of the project's status values (`GET /status/list/id/{projectId}` lists them); any other value is rejected with `400`. Every project has `0`, the initial status, and `100`, completed; `100` or more means completed. Default: `0`. |
 | `etc` | `number` | No | (Optional) Estimated time to complete, in seconds: an integer from 0 to 864,000,000 (10,000 days). `null` is the same as leaving it out. |
 | `priority` | `-1 \| 0 \| 1 \| 2` | No | (Optional) Task priority: `-1` Low, `0` Medium, `1` High, `2` Urgent. (The server also accepts the case-insensitive English names `Low`, `Medium`, `High`, `Urgent`, but the integer form is recommended for typed callers.) Default: `0` (Medium). |
 | `sourceRef` | `object` | No | (Optional) A JSON object your app stores with the task, such as where the task came from. Quire keeps it as is and returns it as `sourceRef` whenever the task is read. - `text` (optional): a Markdown string Quire shows as the task's source line in the task details. Include a link to the source, e.g. `Source: GitHub issue 42`. - Any other key: your app's own data, not shown in Quire. Put it under a key named after your app, e.g. `github`, so it won't clash with another app's. - To find these tasks later, search with `?source-ref=github`: it returns the tasks whose `sourceRef` has that key, whatever its value. - Size: at most about 2,048 characters, keys and values together, and `text` must be a string; otherwise `400`. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by the exact name of each Quire custom field. Corsair puts these fields in the task body. |
 
 <AccordionGroup>
 <Accordion title="tasks full type">
@@ -3086,14 +3071,13 @@ await corsair.quire.api.tasks.createSubtaskById({ projectId: 'my_project', taskI
     asUser?: boolean,
     followers?: string[],
     successors?: string[],
-    yourField?: {
-    },
     name: string,
     status?: number,
     etc?: number,
     priority?: -1 | 0 | 1 | 2,
     sourceRef?: Record<string, {
-    }>
+    }>,
+    customFields?: Record<string, JsonValue>
   }[],
   tags?: string[],
   due?: string,
@@ -3117,14 +3101,13 @@ await corsair.quire.api.tasks.createSubtaskById({ projectId: 'my_project', taskI
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   name: string,
   status?: number,
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -3142,14 +3125,6 @@ await corsair.quire.api.tasks.createSubtaskById({ projectId: 'my_project', taskI
   dupsubtasks?: boolean,
   sincelatest?: boolean,
   until?: string
-}
-```
-</Accordion>
-
-<Accordion title="yourField full type">
-
-```text
-{
 }
 ```
 </Accordion>
@@ -3498,7 +3473,8 @@ Record<string, {
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -3534,6 +3510,7 @@ await corsair.quire.api.tasks.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -3567,6 +3544,7 @@ await corsair.quire.api.tasks.deleteById({ projectId: 'my_project', taskId: 42 }
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -3617,7 +3595,8 @@ await corsair.quire.api.tasks.deleteMany({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -3671,7 +3650,8 @@ await corsair.quire.api.tasks.deleteManyById({
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -3877,7 +3857,8 @@ await corsair.quire.api.tasks.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -4084,7 +4065,8 @@ await corsair.quire.api.tasks.getById({ projectId: 'my_project', taskId: 42 });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -4451,7 +4433,8 @@ await corsair.quire.api.tasks.listByParent({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', li
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -4817,7 +4800,8 @@ await corsair.quire.api.tasks.listByProjectById({ projectId: 'my_project', limit
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -5185,7 +5169,8 @@ await corsair.quire.api.tasks.listByTaskById({ projectId: 'my_project', taskId: 
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -5394,7 +5379,8 @@ await corsair.quire.api.tasks.move({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', task: '0Mg
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -5604,7 +5590,8 @@ await corsair.quire.api.tasks.moveById({ projectId: 'my_project', taskId: 42, ta
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -5829,7 +5816,8 @@ await corsair.quire.api.tasks.moveMany({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6054,7 +6042,8 @@ await corsair.quire.api.tasks.moveManyById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6108,7 +6097,8 @@ await corsair.quire.api.tasks.removeTimelog({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', s
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6168,7 +6158,8 @@ await corsair.quire.api.tasks.removeTimelogById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6375,7 +6366,8 @@ await corsair.quire.api.tasks.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6583,7 +6575,8 @@ await corsair.quire.api.tasks.restoreById({ projectId: 'my_project', taskId: 42 
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -6619,6 +6612,7 @@ await corsair.quire.api.tasks.revokeApproval({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' }
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -6652,6 +6646,7 @@ await corsair.quire.api.tasks.revokeApprovalById({ projectId: 'my_project', task
 | `success` | `true` | Yes | — |
 | `status` | `number` | Yes | — |
 | `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
 
 
 
@@ -6881,7 +6876,8 @@ await corsair.quire.api.tasks.search({ projectOid: 'YxjapXXRCOYxoaiCT4tT3OQm' })
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -7117,7 +7113,8 @@ await corsair.quire.api.tasks.searchByFolder({ folderOid: 'YxjapXXRCOYxoaiCT4tT3
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -7353,7 +7350,8 @@ await corsair.quire.api.tasks.searchByFolderById({ folderId: 'my_folder' });
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -7586,7 +7584,8 @@ await corsair.quire.api.tasks.searchById({ projectId: 'my_project' });
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -7822,7 +7821,8 @@ await corsair.quire.api.tasks.searchByOrganization({ organizationOid: 'YxjapXXRC
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8058,7 +8058,8 @@ await corsair.quire.api.tasks.searchByOrganizationById({ organizationId: 'my_org
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8272,7 +8273,8 @@ await corsair.quire.api.tasks.transfer({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', projec
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8487,7 +8489,8 @@ await corsair.quire.api.tasks.transferById({ projectId: 'my_project', taskId: 42
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8717,7 +8720,8 @@ await corsair.quire.api.tasks.transferMany({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8947,7 +8951,8 @@ await corsair.quire.api.tasks.transferManyById({
 }[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -8982,19 +8987,18 @@ await corsair.quire.api.tasks.update({
 | `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full task record. - `compact`: only `{"oid": …, "id": …}` — the task's OID and ID. Saves payload, tokens, and a server-side reload; enough to chain follow-up calls. Any other value returns `400 Bad Request`. |
 | `description` | `string` | No | (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead. |
 | `tags` | `string[]` | No | (Optional) Tags to replace the current tags on this task (OID or name). This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`. Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. |
-| `due` | `string` | No | (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together. |
+| `due` | `string \| null` | No | (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together. |
 | `peekaboo` | `boolean \| number \| string` | No | (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string: - `true`: Hide indefinitely (task and subtasks). - positive integer up to 10000: Number of days to hide. - larger integer: When to show it again, in milliseconds since the epoch (not seconds). - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone. - `false`: Undo previous peekaboo. When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time. |
 | `removeAssignees` | `string[]` | No | (Optional) Assignees to remove (OID, ID, or email). Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). |
 | `assignees` | `string[]` | No | (Optional) Assignees to replace the current assignees (OID, ID, or email). This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`. Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`. |
 | `partner` | `string` | No | (Optional) The external team to share this task with: the name or OID of one of the project's external teams (`GET /partner/list/id/{projectId}` lists them). The team's members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn't a string, is rejected with `400`. The API can't remove it: `null` is rejected too. |
 | `start` | `string` | No | (Optional) Start date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). |
-| `recurrence` | `object` | No | — |
+| `recurrence` | `object \| null` | No | — |
 | `section` | `boolean` | No | (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied. |
 | `milestone` | `boolean` | No | (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too. |
 | `asUser` | `boolean` | No | (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (updated by the authorizing user). In `bulk-update`, each item has its own. |
 | `followers` | `string[]` | No | (Optional) Followers to replace the current followers (OID, ID, or email). Special values: - `"me"`: the current user - `"inherit"`: include followers of the parent task - `"app"`: the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
 | `successors` | `string[]` | No | (Optional) Successors to replace the current successors (task OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. |
-| `yourField` | `object` | No | PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). - Checkbox: `true` or `false`. - Select: option name (string). - Date: ISO 8601 timestamp (`yyyy-MM-dd'T'HH:mm:ssZ`) or date-only (`yyyy-MM-dd`). - Duration: number of seconds. - User: user OID, user ID, or email — server resolves to the user's OID. - Task: task OID, integer task ID, or `#` string — server resolves to the task's OID (scoped to this project). - File: not supported, as with `attachments`: any value, even `null` or an empty list, is rejected with `400`. To add a file, upload it with `POST /task/attach/{taskOid}/{filename}?field={fieldName}`. - Multi-value (fields configured with `multiple: true`): provide a list. Pass `null` to clear the field. A field you can't view or edit (the definition's `viewMembers` and `editMembers`) is rejected with `400`; `locked` stops editing in Quire only, not through the API. Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`. |
 | `addTags` | `string[]` | No | (Optional) Tags to add to this task (OID or name). Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. |
 | `removeTags` | `string[]` | No | (Optional) Tags to remove from this task (OID or name). Tag names are case-insensitive. An unknown tag is rejected with `400`. |
 | `addAssignees` | `string[]` | No | (Optional) Assignees to add (OID, ID, or email). Special values: - "me": the current user - "inherit": include all assignees of the parent task Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`. |
@@ -9007,6 +9011,7 @@ await corsair.quire.api.tasks.update({
 | `etc` | `number` | No | (Optional) Estimated time to complete, in seconds. Must be 0 to 864,000,000 (10,000 days) or `null`. Specify `null` to clear the value. |
 | `priority` | `-1 \| 0 \| 1 \| 2` | No | (Optional) New priority: `-1` Low, `0` Medium, `1` High, `2` Urgent. (The server also accepts the case-insensitive English names `Low`, `Medium`, `High`, `Urgent`, but the integer form is recommended for typed callers.) |
 | `sourceRef` | `object` | No | (Optional) A JSON object your app stores with the task, such as where the task came from. Quire keeps it as is and returns it as `sourceRef` whenever the task is read. - `text` (optional): a Markdown string Quire shows as the task's source line in the task details. Include a link to the source, e.g. `Source: GitHub issue 42`. - Any other key: your app's own data, not shown in Quire. Put it under a key named after your app, e.g. `github`, so it won't clash with another app's. - To find these tasks later, search with `?source-ref=github`: it returns the tasks whose `sourceRef` has that key, whatever its value. - Size: at most about 2,048 characters, keys and values together, and `text` must be a string; otherwise `400`. - It replaces the stored object as a whole: keys you leave out are removed, and `null` removes `sourceRef`. Another app may have stored its own key on the task; to keep it, read the task first and send that key back. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by the exact name of each Quire custom field. Corsair puts these fields in the task body. |
 
 <AccordionGroup>
 <Accordion title="recurrence full type">
@@ -9022,15 +9027,7 @@ await corsair.quire.api.tasks.update({
   dupsubtasks?: boolean,
   sincelatest?: boolean,
   until?: string
-}
-```
-</Accordion>
-
-<Accordion title="yourField full type">
-
-```text
-{
-}
+} | null
 ```
 </Accordion>
 
@@ -9222,7 +9219,8 @@ Record<string, {
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -9259,19 +9257,18 @@ await corsair.quire.api.tasks.updateById({
 | `return` | `full \| compact` | No | (Optional) Response shape: - `full` (default): the full task record. - `compact`: only `{"oid": …, "id": …}` — the task's OID and ID. Saves payload, tokens, and a server-side reload; enough to chain follow-up calls. Any other value returns `400 Bad Request`. |
 | `description` | `string` | No | (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead. |
 | `tags` | `string[]` | No | (Optional) Tags to replace the current tags on this task (OID or name). This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`. Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. |
-| `due` | `string` | No | (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together. |
+| `due` | `string \| null` | No | (Optional) Due date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together. |
 | `peekaboo` | `boolean \| number \| string` | No | (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string: - `true`: Hide indefinitely (task and subtasks). - positive integer up to 10000: Number of days to hide. - larger integer: When to show it again, in milliseconds since the epoch (not seconds). - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone. - `false`: Undo previous peekaboo. When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time. |
 | `removeAssignees` | `string[]` | No | (Optional) Assignees to remove (OID, ID, or email). Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). |
 | `assignees` | `string[]` | No | (Optional) Assignees to replace the current assignees (OID, ID, or email). This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`. Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task). Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`. |
 | `partner` | `string` | No | (Optional) The external team to share this task with: the name or OID of one of the project's external teams (`GET /partner/list/id/{projectId}` lists them). The team's members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn't a string, is rejected with `400`. The API can't remove it: `null` is rejected too. |
 | `start` | `string` | No | (Optional) Start date/time in UTC. - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`). - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`). Notes: - Seconds are not supported. - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only). - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds). |
-| `recurrence` | `object` | No | — |
+| `recurrence` | `object \| null` | No | — |
 | `section` | `boolean` | No | (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied. |
 | `milestone` | `boolean` | No | (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too. |
 | `asUser` | `boolean` | No | (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (updated by the authorizing user). In `bulk-update`, each item has its own. |
 | `followers` | `string[]` | No | (Optional) Followers to replace the current followers (OID, ID, or email). Special values: - `"me"`: the current user - `"inherit"`: include followers of the parent task - `"app"`: the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`. |
 | `successors` | `string[]` | No | (Optional) Successors to replace the current successors (task OID or ID). IDs can be specified as `#id` or `id`. Integer IDs are also accepted. |
-| `yourField` | `object` | No | PLACEHOLDER — do NOT send a key literally named `yourField`. Instead, use the custom field's own name (as defined via `/project/add-field`) as the JSON key, with a value matching the field's type: - Text / Email / Hyperlink: string. - Number / Money: numeric value (no currency symbol). - Checkbox: `true` or `false`. - Select: option name (string). - Date: ISO 8601 timestamp (`yyyy-MM-dd'T'HH:mm:ssZ`) or date-only (`yyyy-MM-dd`). - Duration: number of seconds. - User: user OID, user ID, or email — server resolves to the user's OID. - Task: task OID, integer task ID, or `#` string — server resolves to the task's OID (scoped to this project). - File: not supported, as with `attachments`: any value, even `null` or an empty list, is rejected with `400`. To add a file, upload it with `POST /task/attach/{taskOid}/{filename}?field={fieldName}`. - Multi-value (fields configured with `multiple: true`): provide a list. Pass `null` to clear the field. A field you can't view or edit (the definition's `viewMembers` and `editMembers`) is rejected with `400`; `locked` stops editing in Quire only, not through the API. Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`. |
 | `addTags` | `string[]` | No | (Optional) Tags to add to this task (OID or name). Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created. |
 | `removeTags` | `string[]` | No | (Optional) Tags to remove from this task (OID or name). Tag names are case-insensitive. An unknown tag is rejected with `400`. |
 | `addAssignees` | `string[]` | No | (Optional) Assignees to add (OID, ID, or email). Special values: - "me": the current user - "inherit": include all assignees of the parent task Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`. |
@@ -9284,6 +9281,7 @@ await corsair.quire.api.tasks.updateById({
 | `etc` | `number` | No | (Optional) Estimated time to complete, in seconds. Must be 0 to 864,000,000 (10,000 days) or `null`. Specify `null` to clear the value. |
 | `priority` | `-1 \| 0 \| 1 \| 2` | No | (Optional) New priority: `-1` Low, `0` Medium, `1` High, `2` Urgent. (The server also accepts the case-insensitive English names `Low`, `Medium`, `High`, `Urgent`, but the integer form is recommended for typed callers.) |
 | `sourceRef` | `object` | No | (Optional) A JSON object your app stores with the task, such as where the task came from. Quire keeps it as is and returns it as `sourceRef` whenever the task is read. - `text` (optional): a Markdown string Quire shows as the task's source line in the task details. Include a link to the source, e.g. `Source: GitHub issue 42`. - Any other key: your app's own data, not shown in Quire. Put it under a key named after your app, e.g. `github`, so it won't clash with another app's. - To find these tasks later, search with `?source-ref=github`: it returns the tasks whose `sourceRef` has that key, whatever its value. - Size: at most about 2,048 characters, keys and values together, and `text` must be a string; otherwise `400`. - It replaces the stored object as a whole: keys you leave out are removed, and `null` removes `sourceRef`. Another app may have stored its own key on the task; to keep it, read the task first and send that key back. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by the exact name of each Quire custom field. Corsair puts these fields in the task body. |
 
 <AccordionGroup>
 <Accordion title="recurrence full type">
@@ -9299,15 +9297,7 @@ await corsair.quire.api.tasks.updateById({
   dupsubtasks?: boolean,
   sincelatest?: boolean,
   until?: string
-}
-```
-</Accordion>
-
-<Accordion title="yourField full type">
-
-```text
-{
-}
+} | null
 ```
 </Accordion>
 
@@ -9499,7 +9489,8 @@ Record<string, {
 } | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
@@ -9541,7 +9532,7 @@ await corsair.quire.api.tasks.updateMany({
   id?: number,
   description?: string,
   tags?: string[],
-  due?: string,
+  due?: string | null,
   peekaboo?: {
   },
   removeAssignees?: string[],
@@ -9558,14 +9549,12 @@ await corsair.quire.api.tasks.updateMany({
     dupsubtasks?: boolean,
     sincelatest?: boolean,
     until?: string
-  },
+  } | null,
   section?: boolean,
   milestone?: boolean,
   asUser?: boolean,
   followers?: string[],
   successors?: string[],
-  yourField?: {
-  },
   addTags?: string[],
   removeTags?: string[],
   addAssignees?: string[],
@@ -9578,7 +9567,8 @@ await corsair.quire.api.tasks.updateMany({
   etc?: number,
   priority?: -1 | 0 | 1 | 2,
   sourceRef?: Record<string, {
-  }>
+  }>,
+  customFields?: Record<string, JsonValue>
 }[]
 ```
 </Accordion>
@@ -9765,7 +9755,8 @@ await corsair.quire.api.tasks.updateMany({
 )[] | {
   success: true,
   status: number,
-  body?: any
+  body?: any,
+  responseUnrecognized?: true
 }
 ```
 </Accordion>
