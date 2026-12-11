@@ -1,0 +1,493 @@
+---
+title: "Honeybadger API: Projects"
+sidebarTitle: "Projects"
+description: "Honeybadger API reference for Projects: 7 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project, optionally in a team; `team_id` requires `team:write` and rejects the whole request without it
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.projects.create({ name: 'Billing API', language: 'ruby' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project name. |
+| `resolve_errors_on_deploy` | `boolean \| null` | No | Resolve every open fault when a deploy is recorded. Null resets it to true. |
+| `disable_public_links` | `boolean \| null` | No | Disallow shareable public fault links. Null resets it to false. |
+| `language` | `string \| null` | No | Primary language, used to format backtraces. Null clears it. |
+| `user_url` | `string \| null` | No | Template linking an affected user into your own system. `[user_id]` and `[user_email]` are substituted. Null clears it. |
+| `source_url` | `string \| null` | No | Template linking a backtrace line to your source host. `[file]` and `[line]` are substituted. Null clears it. |
+| `user_search_field` | `string \| null` | No | Context key identifying the affected user when it is not `context.user_email` or `context.user_id`. Null clears it. |
+| `asana_workspace_id` | `string \| null` | No | Asana workspace used by the project's Asana integration. Null clears it. |
+| `customer_throttle` | `number \| null` | No | Notices accepted per minute before throttling. Null clears it. |
+| `purge_days` | `number \| null` | No | Days to retain notices. Changing it requires custom retention on the account; without it only the current value is accepted. Null clears it. |
+| `team_id` | `string` | No | Puts the new project in this team. Create-only, and needs `team:write` in addition to `projects:create`. |
+| `disable_email_notifications` | `boolean` | No | Create-only. Members added with the project get email notifications switched off. Not stored or returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id: string,
+  name: string,
+  active?: boolean | null,
+  disable_public_links?: boolean | null,
+  environments?: string[] | null,
+  resolve_errors_on_deploy?: boolean | null,
+  user_url?: string | null,
+  source_url?: string | null,
+  user_search_field?: string | null,
+  asana_workspace_id?: string | null,
+  customer_throttle?: number | null,
+  language?: string | null,
+  fault_count?: number | null,
+  unresolved_fault_count?: number | null,
+  last_notice_at?: string | null,
+  earliest_notice_at?: string | null,
+  purge_days?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Permanently delete a project and all its data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.projects.delete({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Read one project by ID, including its fault counts and environment names
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.projects.get({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id: string,
+  name: string,
+  active?: boolean | null,
+  disable_public_links?: boolean | null,
+  environments?: string[] | null,
+  resolve_errors_on_deploy?: boolean | null,
+  user_url?: string | null,
+  source_url?: string | null,
+  user_search_field?: string | null,
+  asana_workspace_id?: string | null,
+  customer_throttle?: number | null,
+  language?: string | null,
+  fault_count?: number | null,
+  unresolved_fault_count?: number | null,
+  last_notice_at?: string | null,
+  earliest_notice_at?: string | null,
+  purge_days?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects the token can reach, optionally filtered by exact name, with paging
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.projects.list({ per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Exact project name to match. Omitted lists every project. |
+| `page` | `number` | No | Page number, 1-indexed. Defaults to 1. |
+| `per_page` | `number` | No | Items per page, 1 to 100. Defaults to 25. |
+
+Returns `data` and `pagination`. `name` is an exact match, not a search.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Root-relative paths, to be resolved against the API host. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id: string,
+  name: string,
+  active?: boolean | null,
+  disable_public_links?: boolean | null,
+  environments?: string[] | null,
+  resolve_errors_on_deploy?: boolean | null,
+  user_url?: string | null,
+  source_url?: string | null,
+  user_search_field?: string | null,
+  asana_workspace_id?: string | null,
+  customer_throttle?: number | null,
+  language?: string | null,
+  fault_count?: number | null,
+  unresolved_fault_count?: number | null,
+  last_notice_at?: string | null,
+  earliest_notice_at?: string | null,
+  purge_days?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## occurrences
+
+`projects.occurrences`
+
+Read notice counts for one project over an hour, day, week or month, one count per interval
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.projects.occurrences({ project_id: 'Xk9mZp', period: 'day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `period` | `hour \| day \| week \| month` | No | Window to report over. `hour` gives 61 one-minute buckets, `day` 25 hourly, `week` 8 daily, `month` 31 daily. Defaults to `hour`. |
+| `environment` | `string` | No | Only count notices from faults in this environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project_id: string,
+  buckets: {
+    timestamp: number,
+    count: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string,
+  period?: string | null,
+  interval?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stats
+
+`projects.stats`
+
+Read a project fault and notice counts for the last day, week and month
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.projects.stats({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_count: number,
+  unresolved_fault_count: number,
+  notice_count_today: number,
+  notice_count_week: number,
+  notice_count_month: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project's settings; a null clears a nullable field and a field left out keeps its value
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.projects.update({ project_id: 'Xk9mZp', resolve_errors_on_deploy: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `name` | `string` | No | Project name. |
+| `resolve_errors_on_deploy` | `boolean \| null` | No | Resolve every open fault when a deploy is recorded. Null resets it to true. |
+| `disable_public_links` | `boolean \| null` | No | Disallow shareable public fault links. Null resets it to false. |
+| `language` | `string \| null` | No | Primary language, used to format backtraces. Null clears it. |
+| `user_url` | `string \| null` | No | Template linking an affected user into your own system. `[user_id]` and `[user_email]` are substituted. Null clears it. |
+| `source_url` | `string \| null` | No | Template linking a backtrace line to your source host. `[file]` and `[line]` are substituted. Null clears it. |
+| `user_search_field` | `string \| null` | No | Context key identifying the affected user when it is not `context.user_email` or `context.user_id`. Null clears it. |
+| `asana_workspace_id` | `string \| null` | No | Asana workspace used by the project's Asana integration. Null clears it. |
+| `customer_throttle` | `number \| null` | No | Notices accepted per minute before throttling. Null clears it. |
+| `purge_days` | `number \| null` | No | Days to retain notices. Changing it requires custom retention on the account; without it only the current value is accepted. Null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id: string,
+  name: string,
+  active?: boolean | null,
+  disable_public_links?: boolean | null,
+  environments?: string[] | null,
+  resolve_errors_on_deploy?: boolean | null,
+  user_url?: string | null,
+  source_url?: string | null,
+  user_search_field?: string | null,
+  asana_workspace_id?: string | null,
+  customer_throttle?: number | null,
+  language?: string | null,
+  fault_count?: number | null,
+  unresolved_fault_count?: number | null,
+  last_notice_at?: string | null,
+  earliest_notice_at?: string | null,
+  purge_days?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

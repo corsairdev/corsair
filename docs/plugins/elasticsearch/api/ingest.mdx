@@ -1,0 +1,356 @@
+---
+title: "Elasticsearch API: Ingest"
+sidebarTitle: "Ingest"
+description: "Elasticsearch API reference for Ingest: 8 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## geoipDatabase.delete
+
+`ingest.geoipDatabase.delete`
+
+Delete GeoIP database configurations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.ingest.geoipDatabase.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## geoipDatabase.get
+
+`ingest.geoipDatabase.get`
+
+Get GeoIP database configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ingest.geoipDatabase.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  modified_date_millis?: number | null,
+  database?: {
+    name?: string | null
+  }& {
+    maxmind?: {
+      account_id?: string | null
+    } | null,
+    ipinfo?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geoipDatabase.replace
+
+`ingest.geoipDatabase.replace`
+
+Create or update a GeoIP database configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ingest.geoipDatabase.replace({
+	id: 'checkout-17',
+	name: 'checkout-alias',
+	maxmind: { account_id: '123456789012' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `name` | `string` | Yes | The provider-assigned name of the IP geolocation database to download. |
+| `maxmind` | `object` | Yes | The configuration necessary to identify which IP geolocation provider to use to download the database, as well as any provider-specific configuration necessary for such downloading. At present, the only supported provider is maxmind, and the maxmind provider requires that an account_id (string) is configured. |
+
+<AccordionGroup>
+<Accordion title="maxmind full type">
+
+```text
+{
+  account_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## geoIpStats
+
+`ingest.geoIpStats`
+
+Get GeoIP statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ingest.geoIpStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stats` | `object \| null` | No | Download statistics for all GeoIP2 databases. |
+| `nodes` | `object \| null` | No | Downloaded GeoIP2 databases for each node. |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  successful_downloads?: number | null,
+  failed_downloads?: number | null,
+  total_download_time?: number | null,
+  databases_count?: number | null,
+  skipped_updates?: number | null,
+  expired_databases?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  databases?: {
+    name?: string | null
+  }[] | null,
+  files_in_temp?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ipLocationDatabase.delete
+
+`ingest.ipLocationDatabase.delete`
+
+Delete IP geolocation database configurations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.ingest.ipLocationDatabase.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. A value of `-1` indicates that the request should never time out. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. A value of `-1` indicates that the request should never time out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## ipLocationDatabase.get
+
+`ingest.ipLocationDatabase.get`
+
+Get IP geolocation database configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ingest.ipLocationDatabase.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  modified_date_millis?: number | null,
+  modified_date?: number | null,
+  database?: {
+    name?: string | null
+  }& {
+    web?: {
+    } | null,
+    local?: {
+      type?: string | null
+    } | null,
+    maxmind?: {
+      account_id?: string | null
+    } | null,
+    ipinfo?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ipLocationDatabase.replace
+
+`ingest.ipLocationDatabase.replace`
+
+Create or update an IP geolocation database configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ingest.ipLocationDatabase.replace({ id: 'checkout-17', name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. A value of `-1` indicates that the request should never time out. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response from all relevant nodes in the cluster after updating the cluster metadata. If no response is received before the timeout expires, the cluster metadata update still applies but the response indicates that it was not completely acknowledged. A value of `-1` indicates that the request should never time out. |
+| `name` | `string` | Yes | The provider-assigned name of the IP geolocation database to download. |
+| `maxmind` | `object` | No | — |
+| `ipinfo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="maxmind full type">
+
+```text
+{
+  account_id: string
+}
+```
+</Accordion>
+
+<Accordion title="ipinfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## processorGrok
+
+`ingest.processorGrok`
+
+Run a grok processor.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ingest.processorGrok({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patterns` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+

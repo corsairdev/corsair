@@ -1,0 +1,1122 @@
+---
+title: "PlanetScale webhooks"
+sidebarTitle: "Webhooks"
+description: "PlanetScale incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The PlanetScale plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/planetscale/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `backup`
+  - `failed` (`backup.failed`)
+  - `succeeded` (`backup.succeeded`)
+- `branch`
+  - `anomaly` (`branch.anomaly`)
+  - `outOfMemory` (`branch.outOfMemory`)
+  - `primaryPromoted` (`branch.primaryPromoted`)
+  - `primarySwitchoverImminent` (`branch.primarySwitchoverImminent`)
+  - `ready` (`branch.ready`)
+  - `schemaRecommendation` (`branch.schemaRecommendation`)
+  - `sleeping` (`branch.sleeping`)
+  - `startMaintenance` (`branch.startMaintenance`)
+- `cluster`
+  - `storage` (`cluster.storage`)
+- `database`
+  - `accessRequest` (`database.accessRequest`)
+- `deployRequest`
+  - `closed` (`deployRequest.closed`)
+  - `errored` (`deployRequest.errored`)
+  - `inProgress` (`deployRequest.inProgress`)
+  - `opened` (`deployRequest.opened`)
+  - `pendingCutover` (`deployRequest.pendingCutover`)
+  - `queued` (`deployRequest.queued`)
+  - `reverted` (`deployRequest.reverted`)
+  - `schemaApplied` (`deployRequest.schemaApplied`)
+- `keyspace`
+  - `storage` (`keyspace.storage`)
+- `maintenance`
+  - `canceled` (`maintenance.canceled`)
+  - `completed` (`maintenance.completed`)
+  - `failed` (`maintenance.failed`)
+  - `scheduled` (`maintenance.scheduled`)
+  - `started` (`maintenance.started`)
+- `webhook`
+  - `test` (`webhook.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Backup
+
+### Failed
+
+`backup.failed`
+
+PlanetScale event backup.failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `backup.failed` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        backup: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`backup.succeeded`
+
+PlanetScale event backup.succeeded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `backup.succeeded` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        backup: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Branch
+
+### Anomaly
+
+`branch.anomaly`
+
+PlanetScale event branch.anomaly.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.anomaly` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            anomaly: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Out Of Memory
+
+`branch.outOfMemory`
+
+PlanetScale event branch.out_of_memory.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.out_of_memory` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            outOfMemory: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Primary Promoted
+
+`branch.primaryPromoted`
+
+PlanetScale event branch.primary_promoted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.primary_promoted` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            primaryPromoted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Primary Switchover Imminent
+
+`branch.primarySwitchoverImminent`
+
+PlanetScale event branch.primary_switchover_imminent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.primary_switchover_imminent` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            primarySwitchoverImminent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ready
+
+`branch.ready`
+
+PlanetScale event branch.ready.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.ready` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            ready: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Schema Recommendation
+
+`branch.schemaRecommendation`
+
+PlanetScale event branch.schema_recommendation.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.schema_recommendation` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            schemaRecommendation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sleeping
+
+`branch.sleeping`
+
+PlanetScale event branch.sleeping.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.sleeping` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            sleeping: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Start Maintenance
+
+`branch.startMaintenance`
+
+PlanetScale event branch.start_maintenance.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `branch.start_maintenance` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        branch: {
+            startMaintenance: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Cluster
+
+### Storage
+
+`cluster.storage`
+
+PlanetScale event cluster.storage.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `cluster.storage` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        cluster: {
+            storage: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Database
+
+### Access Request
+
+`database.accessRequest`
+
+PlanetScale event database.access_request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `database.access_request` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        database: {
+            accessRequest: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deploy Request
+
+### Closed
+
+`deployRequest.closed`
+
+PlanetScale event deploy_request.closed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.closed` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            closed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Errored
+
+`deployRequest.errored`
+
+PlanetScale event deploy_request.errored.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.errored` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            errored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### In Progress
+
+`deployRequest.inProgress`
+
+PlanetScale event deploy_request.in_progress.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.in_progress` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            inProgress: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`deployRequest.opened`
+
+PlanetScale event deploy_request.opened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.opened` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending Cutover
+
+`deployRequest.pendingCutover`
+
+PlanetScale event deploy_request.pending_cutover.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.pending_cutover` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            pendingCutover: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Queued
+
+`deployRequest.queued`
+
+PlanetScale event deploy_request.queued.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.queued` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            queued: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reverted
+
+`deployRequest.reverted`
+
+PlanetScale event deploy_request.reverted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.reverted` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            reverted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Schema Applied
+
+`deployRequest.schemaApplied`
+
+PlanetScale event deploy_request.schema_applied.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `deploy_request.schema_applied` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        deployRequest: {
+            schemaApplied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Keyspace
+
+### Storage
+
+`keyspace.storage`
+
+PlanetScale event keyspace.storage.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `keyspace.storage` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        keyspace: {
+            storage: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Maintenance
+
+### Canceled
+
+`maintenance.canceled`
+
+PlanetScale event maintenance.canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `maintenance.canceled` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        maintenance: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`maintenance.completed`
+
+PlanetScale event maintenance.completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `maintenance.completed` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        maintenance: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`maintenance.failed`
+
+PlanetScale event maintenance.failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `maintenance.failed` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        maintenance: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`maintenance.scheduled`
+
+PlanetScale event maintenance.scheduled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `maintenance.scheduled` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        maintenance: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`maintenance.started`
+
+PlanetScale event maintenance.started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `maintenance.started` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        maintenance: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Test
+
+`webhook.test`
+
+PlanetScale event webhook.test.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | — |
+| `database` | `string` | Yes | — |
+| `event` | `webhook.test` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+planetscale({
+    webhookHooks: {
+        webhook: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

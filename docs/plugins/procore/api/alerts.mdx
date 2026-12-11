@@ -1,0 +1,445 @@
+---
+title: "Procore API: Alerts"
+sidebarTitle: "Alerts"
+description: "Procore API reference for Alerts: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIncident
+
+`alerts.getIncident`
+
+Show Incident Alert. Returns the details of a single incident alert, including the associated injury, severity level, and recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.alerts.getIncident({ project_id: 6778, id: 121110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Unique identifier of the incident alert. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `event_id` | `number \| string \| null` | No | — |
+| `emailed_at` | `string \| number \| null` | No | — |
+| `filing_type` | `object \| null` | No | — |
+| `injury` | `object \| null` | No | — |
+| `pushed_at` | `string \| number \| null` | No | — |
+| `recipient` | `object \| null` | No | — |
+| `severity_level` | `object \| null` | No | — |
+| `triggered_at` | `string \| number \| null` | No | — |
+| `triggered_by` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filing_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  severity_level?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    procore_default_name?: string | null,
+    active?: boolean | null,
+    email_trigger?: boolean | null,
+    push_notification_trigger?: boolean | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="injury full type">
+
+```text
+{
+  id?: number | string | null,
+  number?: number | string | null,
+  full_number?: string | number | null,
+  incident_id?: number | string | null,
+  recordable?: boolean | null,
+  type?: string | number | null,
+  date_returned_to_work?: string | number | null,
+  affected_party?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  affected_person?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  harm_source?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  date_of_death?: string | number | null,
+  filing_type?: string | null,
+  hospitalized_overnight?: boolean | null,
+  treated_in_er?: boolean | null,
+  treatment_facility_address?: string | number | null,
+  treatment_facility?: string | number | null,
+  treatment_provider?: string | number | null,
+  work_days_absent?: number | string | null,
+  work_days_restricted?: number | string | null,
+  work_days_transferred?: number | string | null,
+  body_diagram_type?: string | null,
+  affliction_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    global?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  affected_body_part?: string | null,
+  affected_body_parts?: string[] | null,
+  afflictions?: {
+    id?: number | string | null,
+    affliction_type?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      active?: boolean | null,
+      global?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    affected_body_part?: string | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  body_parts?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    selectable?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    parent_id?: number | string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="severity_level full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  procore_default_name?: string | null,
+  active?: boolean | null,
+  email_trigger?: boolean | null,
+  push_notification_trigger?: boolean | null,
+  order?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggered_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  company_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIncident
+
+`alerts.listIncident`
+
+List Incident Alerts. Returns a paginated list of all incident alerts for the specified project. Optionally scope to a single incident by providing incident_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.alerts.listIncident({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `incident_id` | `number` | No | Incident ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| updated_at` | No | Sort results by the specified field. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  updated_at?: string,
+  incident_id?: number[],
+  injury_id?: number[],
+  recipient_id?: number[],
+  severity_level_id?: number[],
+  triggered_by_id?: number[],
+  filing_type_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  event_id?: number | string | null,
+  emailed_at?: string | number | null,
+  filing_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    severity_level?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      procore_default_name?: string | null,
+      active?: boolean | null,
+      email_trigger?: boolean | null,
+      push_notification_trigger?: boolean | null,
+      order?: number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    updated_at?: string | number | null
+  } | null,
+  injury?: {
+    id?: number | string | null,
+    number?: number | string | null,
+    full_number?: string | number | null,
+    incident_id?: number | string | null,
+    recordable?: boolean | null,
+    type?: string | number | null,
+    date_returned_to_work?: string | number | null,
+    affected_party?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    affected_person?: {
+      login?: string | number | null,
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    harm_source?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      active?: boolean | null,
+      global?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    date_of_death?: string | number | null,
+    filing_type?: string | null,
+    hospitalized_overnight?: boolean | null,
+    treated_in_er?: boolean | null,
+    treatment_facility_address?: string | number | null,
+    treatment_facility?: string | number | null,
+    treatment_provider?: string | number | null,
+    work_days_absent?: number | string | null,
+    work_days_restricted?: number | string | null,
+    work_days_transferred?: number | string | null,
+    body_diagram_type?: string | null,
+    affliction_type?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      active?: boolean | null,
+      global?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    affected_body_part?: string | null,
+    affected_body_parts?: string[] | null,
+    afflictions?: {
+      id?: number | string | null,
+      affliction_type?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        active?: boolean | null,
+        global?: boolean | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null
+      } | null,
+      affected_body_part?: string | null
+    }[] | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: string | number | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: number | string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: {
+          id?: number | string | null,
+          label?: string | number | null
+        } | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: {
+          id?: number | string | null,
+          label?: string | number | null
+        }[] | null
+      } | null
+    } | null,
+    body_parts?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      selectable?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      parent_id?: number | string | null
+    }[] | null
+  } | null | null,
+  pushed_at?: string | number | null,
+  recipient?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null
+  } | null,
+  severity_level?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    procore_default_name?: string | null,
+    active?: boolean | null,
+    email_trigger?: boolean | null,
+    push_notification_trigger?: boolean | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  triggered_at?: string | number | null,
+  triggered_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

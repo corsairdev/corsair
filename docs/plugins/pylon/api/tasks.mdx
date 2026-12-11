@@ -1,0 +1,909 @@
+---
+title: "Pylon API: Tasks"
+sidebarTitle: "Tasks"
+description: "Pylon API reference for Tasks: 8 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task. Creates a new task with a title and optional metadata. `customer_portal_visible` shows the task to the customer in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.tasks.create({ title: 'Send the CSV export workaround to Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | No | Account ID for this task |
+| `ai_instructions` | `string` | No | Instructions the AI follows when evaluating this task in a smart project |
+| `assignee_id` | `string` | No | Assignee ID for this task |
+| `blocked_by_task_ids` | `string[]` | No | IDs of existing tasks that block this task |
+| `body_html` | `string` | No | Body HTML for this task |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this task. |
+| `customer_portal_visible` | `boolean` | No | Customer portal visible for this task |
+| `due_date` | `string` | No | Due date for this task, in RFC 3339 format |
+| `due_date_is_date_only` | `boolean` | No | Interpret due_date as a calendar date in UTC, without timezone conversion. Must be supplied with a nonempty due_date when true. |
+| `milestone_id` | `string` | No | Milestone ID for this task |
+| `parent_task_id` | `string` | No | Parent task ID, to create this task as a subtask |
+| `project_id` | `string` | No | Project ID for this task |
+| `status` | `string` | No | — |
+| `title` | `string` | Yes | Title for this task |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete an existing task. Permanently deletes a task by ID. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.tasks.delete({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task by its ID. Returns a single task by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tasks.get({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkExternalIssue
+
+`tasks.linkExternalIssue`
+
+Link or unlink an external issue to/from a task. By default, links the external issue. To unlink it, set the operation field to "unlink". Repeating the same link request is a successful no-op. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.tasks.linkExternalIssue({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', source: 'linear', external_issue_id: 'ENG-1423' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to link an external issue to. |
+| `external_issue_id` | `string` | Yes | The ID or human-readable key of the external issue in the source system. |
+| `operation` | `string` | No | Operation to perform. Use "link" to link the issue (default) or "unlink" to unlink it. |
+| `source` | `string` | Yes | The source system of the external issue (e.g., "linear", "asana", "jira", "github", "shortcut"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkIssue
+
+`tasks.linkIssue`
+
+Link or unlink a Pylon issue to/from a task. Links the issue to the task by default. To unlink it, set the operation field to "unlink". Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.tasks.linkIssue({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', issue_id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to link a Pylon issue to. |
+| `issue_id` | `string` | Yes | The ID of the Pylon issue. |
+| `operation` | `string` | No | Operation to perform. Use "link" to link the issue (default) or "unlink" to unlink it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Get all tasks. Returns a paginated list of tasks for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of tasks to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tasks.search`
+
+Search tasks with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.tasks.search({
+	filter: { field: 'status', operator: 'equals', value: 'in_progress' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `account_id`: `equals`, `in`, `not_in`, `is_set`; `project_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `status`: `equals`, `in`, `not_in`; `assignee_id`: `equals`, `in`, `not_in`, `is_set`; `milestone_id`: `equals`, `in`, `not_in`, `is_set`; `created_at`: `time_is_after`, `time_is_before`, `time_range`; `due_date`: `time_is_after`, `time_is_before`, `time_range`, `is_set`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. `status` accepts: `not_started` `in_progress` `completed` Custom fields: Set `field` to the custom field's slug. |
+| `limit` | `number` | No | The number of tasks to fetch. Defaults to 100. Must be between 1 and 1000. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task. Updates an existing task. Only provided fields are modified. `customer_portal_visible` shows or hides the task in the customer portal. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.tasks.update({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to update. |
+| `ai_instructions` | `string` | No | Instructions the AI follows when evaluating this task in a smart project. Set to an empty string to clear them. |
+| `assignee_id` | `string` | No | Assignee ID for this task |
+| `blocked_by_task_ids` | `string[]` | No | IDs of the tasks that block this task. If provided, replaces the task's current blocking tasks; pass an empty array to remove them all. |
+| `body_html` | `string` | No | Body HTML for this task |
+| `completed_at` | `string` | No | Completed at time for this task, in RFC 3339 format. The task must already have a completed status and completion date. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this task. Only passed in fields will be modified. |
+| `customer_portal_visible` | `boolean` | No | Customer portal visible for this task |
+| `due_date` | `string` | No | Due date for this task, in RFC 3339 format. Set to an empty string to clear it. |
+| `due_date_is_date_only` | `boolean` | No | Interpret due_date as a calendar date in UTC, without timezone conversion. Must be supplied with a nonempty due_date when true. |
+| `milestone_id` | `string` | No | Milestone ID for this task |
+| `project_id` | `string` | No | Project ID for this task |
+| `status` | `string` | No | — |
+| `title` | `string` | No | Title for this task |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  ai_instructions?: string | null,
+  assignee?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  blocked_by_task_ids?: string[] | null | null,
+  blocks_task_ids?: string[] | null | null,
+  body_html?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_visible?: boolean | null,
+  due_date?: string | null,
+  due_date_is_date_only?: boolean | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  link?: string | null,
+  linked_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  milestone?: {
+    id?: string | null
+  } | null,
+  parent_task_id?: string | null,
+  project?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  subtask_ids?: string[] | null | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

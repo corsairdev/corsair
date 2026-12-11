@@ -1,0 +1,306 @@
+---
+title: "Elasticsearch API: Eql"
+sidebarTitle: "Eql"
+description: "Elasticsearch API reference for Eql: 4 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`eql.delete`
+
+Delete an async EQL search.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.eql.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## get
+
+`eql.get`
+
+Get async EQL search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.eql.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `keep_alive` | `string \| -1 \| 0` | No | Period for which the search and its results are stored on the cluster. Defaults to the keep_alive value set by the search’s EQL search API request. |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the search. |
+| `is_partial` | `boolean \| null` | No | If true, the response does not contain complete search results. |
+| `is_running` | `boolean \| null` | No | If true, the search request is still executing. |
+| `took` | `number \| null` | No | Milliseconds it took Elasticsearch to execute the request. |
+| `timed_out` | `boolean \| null` | No | If true, the request timed out before completion. |
+| `hits` | `object \| null` | No | Contains matching events and sequences. Also contains related metadata. |
+| `shard_failures` | `object[] \| null` | No | Contains information about shard failures (if any), in case allow_partial_search_results=true |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  total?: {
+    relation?: string | null,
+    value?: number | null
+  } | null,
+  events?: {
+    _index?: string | null,
+    _id?: string | null,
+    _source?: {
+    } | null,
+    missing?: boolean | null,
+    fields?: Record<string, {
+    }[]> | null
+  }[] | null,
+  sequences?: {
+    events?: {
+      _index?: string | null,
+      _id?: string | null,
+      _source?: {
+      } | null,
+      missing?: boolean | null,
+      fields?: Record<string, {
+      }[]> | null
+    }[] | null,
+    join_keys?: {
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shard_failures full type">
+
+```text
+{
+  index?: string | null,
+  node?: string | null,
+  reason?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  shard?: number | null,
+  status?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`eql.search`
+
+Get EQL search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.eql.search({ index: 'checkout-events', query: 'any where service.name == "checkout"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `allow_partial_search_results` | `boolean` | No | If true, returns partial results if there are shard failures. If false, returns an error with no partial results. |
+| `allow_partial_sequence_results` | `boolean` | No | If true, sequence queries will return partial results in case of shard failures. If false, they will return no results at all. This flag has effect only if allow_partial_search_results is true. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Whether to expand wildcard expression to concrete indices that are open, closed or both. |
+| `ccs_minimize_roundtrips` | `boolean` | No | Indicates whether network round-trips should be minimized as part of cross-cluster search requests execution |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `keep_alive` | `string \| -1 \| 0` | No | Period for which the search and its results are stored on the cluster. |
+| `keep_on_completion` | `boolean` | No | If true, the search and its results are stored on the cluster. |
+| `wait_for_completion_timeout` | `string \| -1 \| 0` | No | — |
+| `query` | `string` | Yes | EQL query you wish to run. |
+| `case_sensitive` | `boolean` | No | — |
+| `event_category_field` | `string` | No | Field containing the event classification, such as process, file, or network. |
+| `tiebreaker_field` | `string` | No | Field used to sort hits with the same timestamp in ascending order |
+| `timestamp_field` | `string` | No | Field containing event timestamp. |
+| `fetch_size` | `number` | No | Maximum number of events to search at a time for sequence queries. |
+| `filter` | `any \| any[]` | No | Query, written in Query DSL, used to filter the events on which the EQL query runs. |
+| `bodyKeep_alive` | `string \| -1 \| 0` | No | — |
+| `bodyKeep_on_completion` | `boolean` | No | — |
+| `bodyWait_for_completion_timeout` | `string \| -1 \| 0` | No | — |
+| `bodyAllow_partial_search_results` | `boolean` | No | Allow query execution also in case of shard failures. If true, the query will keep running and will return results based on the available shards. For sequences, the behavior can be further refined using allow_partial_sequence_results |
+| `bodyAllow_partial_sequence_results` | `boolean` | No | This flag applies only to sequences and has effect only if allow_partial_search_results=true. If true, the sequence query will return results based on the available shards, ignoring the others. If false, the sequence query will return successfully, but will always have empty results. |
+| `size` | `number` | No | For basic queries, the maximum number of matching events to return. Defaults to 10 |
+| `fields` | `object \| object[]` | No | Array of wildcard (*) patterns. The response returns values for field names matching these patterns in the fields property of each hit. |
+| `result_position` | `tail \| head` | No | — |
+| `runtime_mappings` | `any` | No | — |
+| `max_samples_per_key` | `number` | No | By default, the response of a sample query contains up to `10` samples, with one sample per unique set of join keys. Use the `size` parameter to get a smaller or larger set of samples. To retrieve more than one sample per set of join keys, use the `max_samples_per_key` parameter. Pipes are not supported for sample queries. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field: string,
+  format?: string,
+  include_unmapped?: boolean
+} | {
+  field: string,
+  format?: string,
+  include_unmapped?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the search. |
+| `is_partial` | `boolean \| null` | No | If true, the response does not contain complete search results. |
+| `is_running` | `boolean \| null` | No | If true, the search request is still executing. |
+| `took` | `number \| null` | No | Milliseconds it took Elasticsearch to execute the request. |
+| `timed_out` | `boolean \| null` | No | If true, the request timed out before completion. |
+| `hits` | `object \| null` | No | Contains matching events and sequences. Also contains related metadata. |
+| `shard_failures` | `object[] \| null` | No | Contains information about shard failures (if any), in case allow_partial_search_results=true |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  total?: {
+    relation?: string | null,
+    value?: number | null
+  } | null,
+  events?: {
+    _index?: string | null,
+    _id?: string | null,
+    _source?: {
+    } | null,
+    missing?: boolean | null,
+    fields?: Record<string, {
+    }[]> | null
+  }[] | null,
+  sequences?: {
+    events?: {
+      _index?: string | null,
+      _id?: string | null,
+      _source?: {
+      } | null,
+      missing?: boolean | null,
+      fields?: Record<string, {
+      }[]> | null
+    }[] | null,
+    join_keys?: {
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shard_failures full type">
+
+```text
+{
+  index?: string | null,
+  node?: string | null,
+  reason?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null,
+  shard?: number | null,
+  status?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status.get
+
+`eql.status.get`
+
+Get the async EQL status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.eql.status.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the search. |
+| `is_partial` | `boolean \| null` | No | If true, the search request is still executing. If false, the search is completed. |
+| `is_running` | `boolean \| null` | No | If true, the response does not contain complete search results. This could be because either the search is still running (is_running status is false), or because it is already completed (is_running status is true) and results are partial due to failures or timeouts. |
+| `start_time_in_millis` | `number \| null` | No | For a running search shows a timestamp when the eql search started, in milliseconds since the Unix epoch. |
+| `expiration_time_in_millis` | `number \| null` | No | Shows a timestamp when the eql search will be expired, in milliseconds since the Unix epoch. When this time is reached, the search and its results are deleted, even if the search is still ongoing. |
+| `completion_status` | `number \| null` | No | For a completed search shows the http status code of the completed search. |
+
+
+
+---
+

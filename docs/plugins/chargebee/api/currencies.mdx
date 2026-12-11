@@ -1,0 +1,316 @@
+---
+title: "Chargebee API: Currencies"
+sidebarTitle: "Currencies"
+description: "Chargebee API reference for Currencies: 6 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSchedule
+
+`currencies.addSchedule`
+
+Add schedule. This API is used to schedule exchange rate modification for a manual forex_type currency.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.currencies.addSchedule({ siteCurrencyId: 'example', manual_exchange_rate: 'example', schedule_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `siteCurrencyId` | `string` | Yes | — |
+| `manual_exchange_rate` | `string` | Yes | This parameter allows you to pass the exchange rate in decimal format. When `forex_type` is `manual` you have to set the exchange rate for additional currencies in `manual_exchange_rate` parameter. A maximum of **nine** decimal values are allowed to pass in this field. |
+| `schedule_at` | `number` | Yes | Timestamp at which the exchange rate scheduled has to be updated in your site. This timestamp must be a future date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_at` | `number \| null` | No | Timestamp at which the scheduled exchange rate is to be updated on your site. |
+| `currency` | `object \| null` | No | Chargebee's Multi-currency feature allows you to create Plans in multiple currencies, enabling your customers to conveniently pay in their preferred local currency. Please review this [documentation](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) to understand the multi-currency feature in Chargebee. This currency resource contains exchange rate configurations associated with a specific currency. The multi-currency feature must be [enabled](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html#1-adding-and-managing-currencies), and all prerequisites must be addressed to successfully add a new currency via the API. To invoke a single currency-specific API like update, retrieve, and more, the currency ID has to be passed as a path parameter. You can use list API to fetch the IDs of each currency configured in your site to use with the currency-specific APIs below. Chargebee supports billing in over [100 currencies](https://www.chargebee.com/docs/2.0/supported-currencies.html). On this page, you can find information about how currency units are expressed in the API, as well as some pointers to keep in mind when using multiple currencies. Currency values --------------- By default, the Chargebee API supports only whole numbers for currency values. To allow for fractional (decimal) values, you must enable the [multi-decimal pricing](https://www.chargebee.com/docs/2.0/multi-decimal-support.html) feature. Additionally, the units in which currencies are expressed in the API depend on whether the currency is zero-decimal and whether multi-decimal pricing is enabled. ### Whole number currency values By default, Chargebee supports currency values in whole numbers; fractions are not supported. In the API, currency values can be identified by checking their data types. For all whole number currency values in this API, the data type is indicated as "in cents" in this documentation. The specific unit used for the currency in the API depends on whether it is a zero-decimal currency: * **Zero-decimal currencies** : For currencies that do not have decimal subunits, such as the Japanese Yen (JPY), the amount must be provided in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, to specify an amount of JPY 15, set the amount as `15`. * **Other currencies** : For currencies that are not zero-decimal, Chargebee supports values up to two decimal places in the major unit of the currency. This value with two decimal places must be converted to an integer by multiplying it by 100. For example, $1.53 should be provided as 1.53 x 100, which is `153`. ### Fractional currency values When [multi-decimal pricing](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) is enabled in Chargebee, you can work with fractional currency values using dedicated API parameters and attributes of the `String` type. Usually, these attributes and parameters have the suffix `_in_decimal` in their names. The value is expressed in the major unit of the currency, which is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, $1.6782 should be provided as `1.6782`. The maximum number of decimal places supported by the API can be [configured](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) in the admin console. **Note:** For **zero-decimal currencies**, such as the Japanese Yen (JPY), decimal places are not allowed. #### Rounding of invoice line item amounts While Chargebee supports multiple decimal places for currency values, at the [invoice line item](/docs/api/invoices/invoice-object#line_items_amount) -level, the `amount` attribute is always rounded off to two decimal places in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html) . The rounding logic used is [ROUND_HALF_EVEN](https://docs.oracle.com/javase/7/docs/api/java/math/BigDecimal.html#ROUND_HALF_EVEN) . For example, if the [quantity](/docs/api/invoices/invoice-object#line_items_quantity) is 0.0765 and [unit_amount](/docs/api/invoices/invoice-object#line_items_unit_amount) is $10.674, the line item [amount](/docs/api/invoices/invoice-object#line_items_amount) is (0.0765 x $10.674) = $0.816561 and is rounded off to $0.82. Multi-currency support ---------------------- By default, Chargebee is able to process transactions in only one currency. However, you can enable the [multi-currency](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) feature to support more currencies. The first currency enabled in Chargebee also becomes the "base currency" by default. If you have multiple currencies enabled and want to change the base currency for your site, reach out to [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) for assistance. **Warning** For some API endpoints, the `currency_code` parameter becomes *required* when the multi-currency feature is enabled. Before enabling the feature for your site, ensure that you update your code to provide the `currency_code` parameter when calling the endpoints listed in the next section. ### List of affected endpoints The following endpoints require the `currency_code` parameter to be passed when the multi-currency feature has been enabled. * Customer-related endpoints * [Add promotional credits for a customer](/docs/api/promotional_credits/add-promotional-credits) * [Deduct promotional credits from a customer](/docs/api/promotional_credits/deduct-promotional-credits) * [Set promotional credits for a customer](/docs/api/promotional_credits/set-promotional-credits) * [Record an excess payment for a customer](/docs/api/customers/record-an-excess-payment-for-a-customer) * Invoice-related endpoints * [Create an invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges) * Product catalog-related endpoints * [Create an item price](/docs/api/item_prices/create-an-item-price) * [Create a coupon](/docs/api/coupons/create-a-coupon-for-items) |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  forex_type?: string | null,
+  currency_code?: string | null,
+  is_base_currency?: boolean | null,
+  manual_exchange_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`currencies.create`
+
+Add a new currency. This API is used to add a new currency to your Chargebee site. Prior to using this API, ensure that the multi-currency feature is enabled. If the forex_type is set to manual , you can specify the manual_exchange_rate .
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.currencies.create({ currency_code: 'exa', forex_type: 'manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `currency_code` | `string` | Yes | A three letter currency code. For example, GBR, INR, and more. |
+| `forex_type` | `manual \| auto` | Yes | This represents the exchange rate type set for the currency. * auto - If `forex_type` is `auto` , conversion rate will be auto updated by Chargebee every day with third party providers (using external currency conversion providers) * manual - If `forex_type` is `manual` , you will be able to set the conversion rate for the currency. You need to update the exchange rate each time your exchange rate provider changes it |
+| `manual_exchange_rate` | `string` | No | This parameter allows you to pass the exchange rate in decimal format. When `forex_type` is `manual` you have to set the exchange rate for additional currencies in `manual_exchange_rate` parameter. A maximum of **nine** decimal values are allowed to pass in this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | Chargebee's Multi-currency feature allows you to create Plans in multiple currencies, enabling your customers to conveniently pay in their preferred local currency. Please review this [documentation](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) to understand the multi-currency feature in Chargebee. This currency resource contains exchange rate configurations associated with a specific currency. The multi-currency feature must be [enabled](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html#1-adding-and-managing-currencies), and all prerequisites must be addressed to successfully add a new currency via the API. To invoke a single currency-specific API like update, retrieve, and more, the currency ID has to be passed as a path parameter. You can use list API to fetch the IDs of each currency configured in your site to use with the currency-specific APIs below. Chargebee supports billing in over [100 currencies](https://www.chargebee.com/docs/2.0/supported-currencies.html). On this page, you can find information about how currency units are expressed in the API, as well as some pointers to keep in mind when using multiple currencies. Currency values --------------- By default, the Chargebee API supports only whole numbers for currency values. To allow for fractional (decimal) values, you must enable the [multi-decimal pricing](https://www.chargebee.com/docs/2.0/multi-decimal-support.html) feature. Additionally, the units in which currencies are expressed in the API depend on whether the currency is zero-decimal and whether multi-decimal pricing is enabled. ### Whole number currency values By default, Chargebee supports currency values in whole numbers; fractions are not supported. In the API, currency values can be identified by checking their data types. For all whole number currency values in this API, the data type is indicated as "in cents" in this documentation. The specific unit used for the currency in the API depends on whether it is a zero-decimal currency: * **Zero-decimal currencies** : For currencies that do not have decimal subunits, such as the Japanese Yen (JPY), the amount must be provided in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, to specify an amount of JPY 15, set the amount as `15`. * **Other currencies** : For currencies that are not zero-decimal, Chargebee supports values up to two decimal places in the major unit of the currency. This value with two decimal places must be converted to an integer by multiplying it by 100. For example, $1.53 should be provided as 1.53 x 100, which is `153`. ### Fractional currency values When [multi-decimal pricing](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) is enabled in Chargebee, you can work with fractional currency values using dedicated API parameters and attributes of the `String` type. Usually, these attributes and parameters have the suffix `_in_decimal` in their names. The value is expressed in the major unit of the currency, which is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, $1.6782 should be provided as `1.6782`. The maximum number of decimal places supported by the API can be [configured](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) in the admin console. **Note:** For **zero-decimal currencies**, such as the Japanese Yen (JPY), decimal places are not allowed. #### Rounding of invoice line item amounts While Chargebee supports multiple decimal places for currency values, at the [invoice line item](/docs/api/invoices/invoice-object#line_items_amount) -level, the `amount` attribute is always rounded off to two decimal places in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html) . The rounding logic used is [ROUND_HALF_EVEN](https://docs.oracle.com/javase/7/docs/api/java/math/BigDecimal.html#ROUND_HALF_EVEN) . For example, if the [quantity](/docs/api/invoices/invoice-object#line_items_quantity) is 0.0765 and [unit_amount](/docs/api/invoices/invoice-object#line_items_unit_amount) is $10.674, the line item [amount](/docs/api/invoices/invoice-object#line_items_amount) is (0.0765 x $10.674) = $0.816561 and is rounded off to $0.82. Multi-currency support ---------------------- By default, Chargebee is able to process transactions in only one currency. However, you can enable the [multi-currency](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) feature to support more currencies. The first currency enabled in Chargebee also becomes the "base currency" by default. If you have multiple currencies enabled and want to change the base currency for your site, reach out to [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) for assistance. **Warning** For some API endpoints, the `currency_code` parameter becomes *required* when the multi-currency feature is enabled. Before enabling the feature for your site, ensure that you update your code to provide the `currency_code` parameter when calling the endpoints listed in the next section. ### List of affected endpoints The following endpoints require the `currency_code` parameter to be passed when the multi-currency feature has been enabled. * Customer-related endpoints * [Add promotional credits for a customer](/docs/api/promotional_credits/add-promotional-credits) * [Deduct promotional credits from a customer](/docs/api/promotional_credits/deduct-promotional-credits) * [Set promotional credits for a customer](/docs/api/promotional_credits/set-promotional-credits) * [Record an excess payment for a customer](/docs/api/customers/record-an-excess-payment-for-a-customer) * Invoice-related endpoints * [Create an invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges) * Product catalog-related endpoints * [Create an item price](/docs/api/item_prices/create-an-item-price) * [Create a coupon](/docs/api/coupons/create-a-coupon-for-items) |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  forex_type?: string | null,
+  currency_code?: string | null,
+  is_base_currency?: boolean | null,
+  manual_exchange_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`currencies.get`
+
+Retrieve a currency. This API is used to retrieve an individual currency object configured within this site.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.currencies.get({ siteCurrencyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `siteCurrencyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | Chargebee's Multi-currency feature allows you to create Plans in multiple currencies, enabling your customers to conveniently pay in their preferred local currency. Please review this [documentation](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) to understand the multi-currency feature in Chargebee. This currency resource contains exchange rate configurations associated with a specific currency. The multi-currency feature must be [enabled](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html#1-adding-and-managing-currencies), and all prerequisites must be addressed to successfully add a new currency via the API. To invoke a single currency-specific API like update, retrieve, and more, the currency ID has to be passed as a path parameter. You can use list API to fetch the IDs of each currency configured in your site to use with the currency-specific APIs below. Chargebee supports billing in over [100 currencies](https://www.chargebee.com/docs/2.0/supported-currencies.html). On this page, you can find information about how currency units are expressed in the API, as well as some pointers to keep in mind when using multiple currencies. Currency values --------------- By default, the Chargebee API supports only whole numbers for currency values. To allow for fractional (decimal) values, you must enable the [multi-decimal pricing](https://www.chargebee.com/docs/2.0/multi-decimal-support.html) feature. Additionally, the units in which currencies are expressed in the API depend on whether the currency is zero-decimal and whether multi-decimal pricing is enabled. ### Whole number currency values By default, Chargebee supports currency values in whole numbers; fractions are not supported. In the API, currency values can be identified by checking their data types. For all whole number currency values in this API, the data type is indicated as "in cents" in this documentation. The specific unit used for the currency in the API depends on whether it is a zero-decimal currency: * **Zero-decimal currencies** : For currencies that do not have decimal subunits, such as the Japanese Yen (JPY), the amount must be provided in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, to specify an amount of JPY 15, set the amount as `15`. * **Other currencies** : For currencies that are not zero-decimal, Chargebee supports values up to two decimal places in the major unit of the currency. This value with two decimal places must be converted to an integer by multiplying it by 100. For example, $1.53 should be provided as 1.53 x 100, which is `153`. ### Fractional currency values When [multi-decimal pricing](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) is enabled in Chargebee, you can work with fractional currency values using dedicated API parameters and attributes of the `String` type. Usually, these attributes and parameters have the suffix `_in_decimal` in their names. The value is expressed in the major unit of the currency, which is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, $1.6782 should be provided as `1.6782`. The maximum number of decimal places supported by the API can be [configured](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) in the admin console. **Note:** For **zero-decimal currencies**, such as the Japanese Yen (JPY), decimal places are not allowed. #### Rounding of invoice line item amounts While Chargebee supports multiple decimal places for currency values, at the [invoice line item](/docs/api/invoices/invoice-object#line_items_amount) -level, the `amount` attribute is always rounded off to two decimal places in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html) . The rounding logic used is [ROUND_HALF_EVEN](https://docs.oracle.com/javase/7/docs/api/java/math/BigDecimal.html#ROUND_HALF_EVEN) . For example, if the [quantity](/docs/api/invoices/invoice-object#line_items_quantity) is 0.0765 and [unit_amount](/docs/api/invoices/invoice-object#line_items_unit_amount) is $10.674, the line item [amount](/docs/api/invoices/invoice-object#line_items_amount) is (0.0765 x $10.674) = $0.816561 and is rounded off to $0.82. Multi-currency support ---------------------- By default, Chargebee is able to process transactions in only one currency. However, you can enable the [multi-currency](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) feature to support more currencies. The first currency enabled in Chargebee also becomes the "base currency" by default. If you have multiple currencies enabled and want to change the base currency for your site, reach out to [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) for assistance. **Warning** For some API endpoints, the `currency_code` parameter becomes *required* when the multi-currency feature is enabled. Before enabling the feature for your site, ensure that you update your code to provide the `currency_code` parameter when calling the endpoints listed in the next section. ### List of affected endpoints The following endpoints require the `currency_code` parameter to be passed when the multi-currency feature has been enabled. * Customer-related endpoints * [Add promotional credits for a customer](/docs/api/promotional_credits/add-promotional-credits) * [Deduct promotional credits from a customer](/docs/api/promotional_credits/deduct-promotional-credits) * [Set promotional credits for a customer](/docs/api/promotional_credits/set-promotional-credits) * [Record an excess payment for a customer](/docs/api/customers/record-an-excess-payment-for-a-customer) * Invoice-related endpoints * [Create an invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges) * Product catalog-related endpoints * [Create an item price](/docs/api/item_prices/create-an-item-price) * [Create a coupon](/docs/api/coupons/create-a-coupon-for-items) |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  forex_type?: string | null,
+  currency_code?: string | null,
+  is_base_currency?: boolean | null,
+  manual_exchange_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getList
+
+`currencies.getList`
+
+List currencies. This API is used to retrieve the list of all currencies currently configured within the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.currencies.getList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  currency?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    forex_type?: string | null,
+    currency_code?: string | null,
+    is_base_currency?: boolean | null,
+    manual_exchange_rate?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSchedule
+
+`currencies.removeSchedule`
+
+Remove schedule. This API allows you to remove a scheduled exchange rate from a currency.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.currencies.removeSchedule({ siteCurrencyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `siteCurrencyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_at` | `number \| null` | No | Timestamp at which the scheduled exchange rate is to be updated on your site. |
+| `currency` | `object \| null` | No | Chargebee's Multi-currency feature allows you to create Plans in multiple currencies, enabling your customers to conveniently pay in their preferred local currency. Please review this [documentation](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) to understand the multi-currency feature in Chargebee. This currency resource contains exchange rate configurations associated with a specific currency. The multi-currency feature must be [enabled](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html#1-adding-and-managing-currencies), and all prerequisites must be addressed to successfully add a new currency via the API. To invoke a single currency-specific API like update, retrieve, and more, the currency ID has to be passed as a path parameter. You can use list API to fetch the IDs of each currency configured in your site to use with the currency-specific APIs below. Chargebee supports billing in over [100 currencies](https://www.chargebee.com/docs/2.0/supported-currencies.html). On this page, you can find information about how currency units are expressed in the API, as well as some pointers to keep in mind when using multiple currencies. Currency values --------------- By default, the Chargebee API supports only whole numbers for currency values. To allow for fractional (decimal) values, you must enable the [multi-decimal pricing](https://www.chargebee.com/docs/2.0/multi-decimal-support.html) feature. Additionally, the units in which currencies are expressed in the API depend on whether the currency is zero-decimal and whether multi-decimal pricing is enabled. ### Whole number currency values By default, Chargebee supports currency values in whole numbers; fractions are not supported. In the API, currency values can be identified by checking their data types. For all whole number currency values in this API, the data type is indicated as "in cents" in this documentation. The specific unit used for the currency in the API depends on whether it is a zero-decimal currency: * **Zero-decimal currencies** : For currencies that do not have decimal subunits, such as the Japanese Yen (JPY), the amount must be provided in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, to specify an amount of JPY 15, set the amount as `15`. * **Other currencies** : For currencies that are not zero-decimal, Chargebee supports values up to two decimal places in the major unit of the currency. This value with two decimal places must be converted to an integer by multiplying it by 100. For example, $1.53 should be provided as 1.53 x 100, which is `153`. ### Fractional currency values When [multi-decimal pricing](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) is enabled in Chargebee, you can work with fractional currency values using dedicated API parameters and attributes of the `String` type. Usually, these attributes and parameters have the suffix `_in_decimal` in their names. The value is expressed in the major unit of the currency, which is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, $1.6782 should be provided as `1.6782`. The maximum number of decimal places supported by the API can be [configured](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) in the admin console. **Note:** For **zero-decimal currencies**, such as the Japanese Yen (JPY), decimal places are not allowed. #### Rounding of invoice line item amounts While Chargebee supports multiple decimal places for currency values, at the [invoice line item](/docs/api/invoices/invoice-object#line_items_amount) -level, the `amount` attribute is always rounded off to two decimal places in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html) . The rounding logic used is [ROUND_HALF_EVEN](https://docs.oracle.com/javase/7/docs/api/java/math/BigDecimal.html#ROUND_HALF_EVEN) . For example, if the [quantity](/docs/api/invoices/invoice-object#line_items_quantity) is 0.0765 and [unit_amount](/docs/api/invoices/invoice-object#line_items_unit_amount) is $10.674, the line item [amount](/docs/api/invoices/invoice-object#line_items_amount) is (0.0765 x $10.674) = $0.816561 and is rounded off to $0.82. Multi-currency support ---------------------- By default, Chargebee is able to process transactions in only one currency. However, you can enable the [multi-currency](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) feature to support more currencies. The first currency enabled in Chargebee also becomes the "base currency" by default. If you have multiple currencies enabled and want to change the base currency for your site, reach out to [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) for assistance. **Warning** For some API endpoints, the `currency_code` parameter becomes *required* when the multi-currency feature is enabled. Before enabling the feature for your site, ensure that you update your code to provide the `currency_code` parameter when calling the endpoints listed in the next section. ### List of affected endpoints The following endpoints require the `currency_code` parameter to be passed when the multi-currency feature has been enabled. * Customer-related endpoints * [Add promotional credits for a customer](/docs/api/promotional_credits/add-promotional-credits) * [Deduct promotional credits from a customer](/docs/api/promotional_credits/deduct-promotional-credits) * [Set promotional credits for a customer](/docs/api/promotional_credits/set-promotional-credits) * [Record an excess payment for a customer](/docs/api/customers/record-an-excess-payment-for-a-customer) * Invoice-related endpoints * [Create an invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges) * Product catalog-related endpoints * [Create an item price](/docs/api/item_prices/create-an-item-price) * [Create a coupon](/docs/api/coupons/create-a-coupon-for-items) |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  forex_type?: string | null,
+  currency_code?: string | null,
+  is_base_currency?: boolean | null,
+  manual_exchange_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`currencies.update`
+
+Update a currency. This API is used to update the configured currencies within your Chargebee site. Additionally, If the forex_type is set to manual , you can specify the manual_exchange_rate .
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.currencies.update({ siteCurrencyId: 'example', forex_type: 'manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `siteCurrencyId` | `string` | Yes | — |
+| `forex_type` | `manual \| auto` | Yes | This represents the exchange rate type set for the currency. * auto - If `forex_type` is `auto` , conversion rate will be auto updated by Chargebee every day with third party providers (using external currency conversion providers) * manual - If `forex_type` is `manual` , you will be able to set the conversion rate for the currency. You need to update the exchange rate each time your exchange rate provider changes it |
+| `manual_exchange_rate` | `string` | No | This parameter allows you to pass the exchange rate in decimal format. When `forex_type` is `manual` you have to set the exchange rate for additional currencies in `manual_exchange_rate` parameter. A maximum of **nine** decimal values are allowed to pass in this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object \| null` | No | Chargebee's Multi-currency feature allows you to create Plans in multiple currencies, enabling your customers to conveniently pay in their preferred local currency. Please review this [documentation](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) to understand the multi-currency feature in Chargebee. This currency resource contains exchange rate configurations associated with a specific currency. The multi-currency feature must be [enabled](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html#1-adding-and-managing-currencies), and all prerequisites must be addressed to successfully add a new currency via the API. To invoke a single currency-specific API like update, retrieve, and more, the currency ID has to be passed as a path parameter. You can use list API to fetch the IDs of each currency configured in your site to use with the currency-specific APIs below. Chargebee supports billing in over [100 currencies](https://www.chargebee.com/docs/2.0/supported-currencies.html). On this page, you can find information about how currency units are expressed in the API, as well as some pointers to keep in mind when using multiple currencies. Currency values --------------- By default, the Chargebee API supports only whole numbers for currency values. To allow for fractional (decimal) values, you must enable the [multi-decimal pricing](https://www.chargebee.com/docs/2.0/multi-decimal-support.html) feature. Additionally, the units in which currencies are expressed in the API depend on whether the currency is zero-decimal and whether multi-decimal pricing is enabled. ### Whole number currency values By default, Chargebee supports currency values in whole numbers; fractions are not supported. In the API, currency values can be identified by checking their data types. For all whole number currency values in this API, the data type is indicated as "in cents" in this documentation. The specific unit used for the currency in the API depends on whether it is a zero-decimal currency: * **Zero-decimal currencies** : For currencies that do not have decimal subunits, such as the Japanese Yen (JPY), the amount must be provided in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, to specify an amount of JPY 15, set the amount as `15`. * **Other currencies** : For currencies that are not zero-decimal, Chargebee supports values up to two decimal places in the major unit of the currency. This value with two decimal places must be converted to an integer by multiplying it by 100. For example, $1.53 should be provided as 1.53 x 100, which is `153`. ### Fractional currency values When [multi-decimal pricing](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) is enabled in Chargebee, you can work with fractional currency values using dedicated API parameters and attributes of the `String` type. Usually, these attributes and parameters have the suffix `_in_decimal` in their names. The value is expressed in the major unit of the currency, which is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html). For example, $1.6782 should be provided as `1.6782`. The maximum number of decimal places supported by the API can be [configured](https://www.chargebee.com/docs/multi-decimal-support.html#configuring-multi-decimal-support) in the admin console. **Note:** For **zero-decimal currencies**, such as the Japanese Yen (JPY), decimal places are not allowed. #### Rounding of invoice line item amounts While Chargebee supports multiple decimal places for currency values, at the [invoice line item](/docs/api/invoices/invoice-object#line_items_amount) -level, the `amount` attribute is always rounded off to two decimal places in the major unit of the currency. The major unit of a currency is the unit represented by its [ISO 4217 code](https://www.iso.org/iso-4217-currency-codes.html) . The rounding logic used is [ROUND_HALF_EVEN](https://docs.oracle.com/javase/7/docs/api/java/math/BigDecimal.html#ROUND_HALF_EVEN) . For example, if the [quantity](/docs/api/invoices/invoice-object#line_items_quantity) is 0.0765 and [unit_amount](/docs/api/invoices/invoice-object#line_items_unit_amount) is $10.674, the line item [amount](/docs/api/invoices/invoice-object#line_items_amount) is (0.0765 x $10.674) = $0.816561 and is rounded off to $0.82. Multi-currency support ---------------------- By default, Chargebee is able to process transactions in only one currency. However, you can enable the [multi-currency](https://www.chargebee.com/docs/2.0/multi-currency-pricing.html) feature to support more currencies. The first currency enabled in Chargebee also becomes the "base currency" by default. If you have multiple currencies enabled and want to change the base currency for your site, reach out to [Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support) for assistance. **Warning** For some API endpoints, the `currency_code` parameter becomes *required* when the multi-currency feature is enabled. Before enabling the feature for your site, ensure that you update your code to provide the `currency_code` parameter when calling the endpoints listed in the next section. ### List of affected endpoints The following endpoints require the `currency_code` parameter to be passed when the multi-currency feature has been enabled. * Customer-related endpoints * [Add promotional credits for a customer](/docs/api/promotional_credits/add-promotional-credits) * [Deduct promotional credits from a customer](/docs/api/promotional_credits/deduct-promotional-credits) * [Set promotional credits for a customer](/docs/api/promotional_credits/set-promotional-credits) * [Record an excess payment for a customer](/docs/api/customers/record-an-excess-payment-for-a-customer) * Invoice-related endpoints * [Create an invoice](/docs/api/invoices/create-invoice-for-items-and-one-time-charges) * Product catalog-related endpoints * [Create an item price](/docs/api/item_prices/create-an-item-price) * [Create a coupon](/docs/api/coupons/create-a-coupon-for-items) |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  enabled?: boolean | null,
+  forex_type?: string | null,
+  currency_code?: string | null,
+  is_base_currency?: boolean | null,
+  manual_exchange_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

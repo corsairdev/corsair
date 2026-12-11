@@ -1,0 +1,1129 @@
+---
+title: "Samsara API: Routes"
+sidebarTitle: "Routes"
+description: "Samsara API reference for Routes: 8 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`routes.create`
+
+Create a route. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/createDispatchRoute). Rate limit: 100 requests/min. Token scope: Write Routes (Driver Workflow). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.routes.create({
+	name: 'Bid 123',
+	stops: [{ addressId: '45934' }, { addressId: '45934' }],
+	driverId: '1234',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `string` | No | ID of the driver. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. |
+| `equipmentProfile` | `object` | No | Routing equipment profile association for a route. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `name` | `string` | Yes | Name for the route |
+| `notes` | `string` | No | Notes about the route. |
+| `recomputeScheduledTimes` | `boolean` | No | This optional boolean parameter controls whether route schedule arrival and departure times are recalculated. When set to true, the system will automatically recompute the scheduledArrivalTime and scheduledDepartureTime for each stop along the route during route creation. This process overrides any manually provided values, with the exception of the first stop, which retains its user-defined schedule. |
+| `settings` | `object` | No | An optional dictionary, only necessary to override the defaults for route start and end conditions. |
+| `stops` | `object[]` | Yes | List of stops along the route. For each stop, exactly one of `addressId` and `singleUseLocation` are required. Depending on the `settings` on your route, either a `scheduledArrivalTime` or `scheduledDepartureTime` must be specified for the first job. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this route. |
+| `vehicleId` | `string` | No | ID of the vehicle. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. |
+
+<AccordionGroup>
+<Accordion title="equipmentProfile full type">
+
+```text
+{
+  hubId?: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  routeCompletionCondition?: arriveLastStop | departLastStop,
+  routeStartingCondition?: departFirstStop | arriveFirstStop,
+  sequencingMethod?: unknown | scheduledArrivalTime | manual
+}
+```
+</Accordion>
+
+<Accordion title="stops full type">
+
+```text
+{
+  addressId?: string,
+  appointmentWindows?: {
+    endTime: string,
+    startTime: string
+  }[],
+  externalIds?: Record<string, string>,
+  forms?: {
+    formTemplateId: string,
+    isRequired?: boolean
+  }[],
+  name?: string,
+  notes?: string,
+  ontimeWindowAfterArrivalMs?: number,
+  ontimeWindowBeforeArrivalMs?: number,
+  orders?: {
+    customerProperties?: {
+      key: string,
+      value: string
+    }[],
+    externalIds?: {
+    },
+    id?: string,
+    samsaraCustomerOrderName?: string,
+    tasks: {
+      customerProperties?: {
+        key: string,
+        value: string
+      }[],
+      dispatcherNotes?: string,
+      driverNotes?: string,
+      hubId?: string,
+      id?: string,
+      positionConstraintType?: none | first | last,
+      quantities?: {
+        capacityId?: string,
+        label: string,
+        value: number
+      }[],
+      serviceDurationSeconds?: number,
+      serviceLocation?: {
+        addressId?: string,
+        customAddress?: {
+          addressLine1?: string,
+          addressLine2?: string,
+          city?: string,
+          country?: string,
+          formattedAddress?: string,
+          latitude?: number,
+          longitude?: number,
+          postalCode?: string,
+          state?: string
+        },
+        serviceLocationType: savedAddress | customAddress
+      },
+      serviceWindowIdsToRemove?: string[],
+      serviceWindows?: {
+        endTime?: string,
+        id?: string,
+        startTime?: string
+      }[],
+      taskType: delivery | pickup | pickupDelivery
+    }[]
+  }[],
+  scheduledArrivalTime?: string,
+  scheduledDepartureTime?: string,
+  sequenceNumber?: number,
+  singleUseLocation?: {
+    address?: string,
+    latitude: number,
+    longitude: number,
+    radiusMeters?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actualRouteEndTime?: string | number | null,
+  actualRouteStartTime?: string | number | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  equipmentProfile?: {
+    hubId?: string | number | null,
+    id?: string | number | null
+  } | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  orgLocalTimezone?: string | number | null,
+  recurringRouteLiveSharingLinks?: {
+    expiresAtTime?: string | number | null,
+    liveSharingUrl?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scheduledRouteEndTime?: string | number | null,
+  scheduledRouteStartTime?: string | number | null,
+  settings?: {
+    routeCompletionCondition?: string | null,
+    routeStartingCondition?: string | null,
+    sequencingMethod?: string | null
+  } | null,
+  stops?: {
+    actualArrivalTime?: string | number | null,
+    actualDepartureTime?: string | number | null,
+    actualDistanceMeters?: number | string | null,
+    address?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    appointmentWindows?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    enRouteTime?: string | number | null,
+    eta?: string | number | null,
+    externalIds?: Record<string, string | number> | null,
+    forms?: {
+      formTemplateId?: string | number | null,
+      id?: string | number | null,
+      isRequired?: boolean | null
+    }[] | null,
+    id?: string | number | null,
+    issues?: {
+      id?: string | number | null
+    }[] | null,
+    liveSharingUrl?: string | number | null,
+    locationLiveSharingLinks?: {
+      expiresAtTime?: string | number | null,
+      liveSharingUrl?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    ontimeWindowAfterArrivalMs?: number | string | null,
+    ontimeWindowBeforeArrivalMs?: number | string | null,
+    orders?: {
+      id?: string | number | null,
+      taskId?: string | number | null
+    }[] | null,
+    plannedDistanceMeters?: number | string | null,
+    scheduledArrivalTime?: string | number | null,
+    scheduledDepartureTime?: string | number | null,
+    sequenceNumber?: number | string | null,
+    singleUseLocation?: {
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    skippedTime?: string | number | null,
+    state?: string | null
+  }[] | null,
+  tagIds?: (string | number)[] | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`routes.delete`
+
+Delete a route. Delete a dispatch route and its associated stops. Rate limit: 100 requests/min. Token scope: Write Routes (Driver Workflow).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.routes.delete({ id: '460422' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the route. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteDispatchById
+
+`routes.deleteDispatchById`
+
+Delete a route. Delete a dispatch route and its associated jobs. Token scope: Write Routes (Driver Workflow).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.routes.deleteDispatchById({ route_id_or_external_id: '134393', apply_to_future_routes: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route_id_or_external_id` | `string` | Yes | ID of the route. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+| `apply_to_future_routes` | `boolean` | No | This is only for a recurring route. If set to true, delete all following runs of the route. If set to false, only delete the current route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`routes.get`
+
+Fetch a route. Returns a single route. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getDispatchRouteById). Rate limit: 25 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.routes.get({ id: '460422' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | A comma-separated list of additional fields to include in the response. Valid values: `stops.actualDistanceMeters` |
+| `id` | `string` | Yes | ID of the route. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actualRouteEndTime?: string | number | null,
+  actualRouteStartTime?: string | number | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  equipmentProfile?: {
+    hubId?: string | number | null,
+    id?: string | number | null
+  } | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  orgLocalTimezone?: string | number | null,
+  recurringRouteLiveSharingLinks?: {
+    expiresAtTime?: string | number | null,
+    liveSharingUrl?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scheduledRouteEndTime?: string | number | null,
+  scheduledRouteStartTime?: string | number | null,
+  settings?: {
+    routeCompletionCondition?: string | null,
+    routeStartingCondition?: string | null,
+    sequencingMethod?: string | null
+  } | null,
+  stops?: {
+    actualArrivalTime?: string | number | null,
+    actualDepartureTime?: string | number | null,
+    actualDistanceMeters?: number | string | null,
+    address?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    appointmentWindows?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    enRouteTime?: string | number | null,
+    eta?: string | number | null,
+    externalIds?: Record<string, string | number> | null,
+    forms?: {
+      formTemplateId?: string | number | null,
+      id?: string | number | null,
+      isRequired?: boolean | null
+    }[] | null,
+    id?: string | number | null,
+    issues?: {
+      id?: string | number | null
+    }[] | null,
+    liveSharingUrl?: string | number | null,
+    locationLiveSharingLinks?: {
+      expiresAtTime?: string | number | null,
+      liveSharingUrl?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    ontimeWindowAfterArrivalMs?: number | string | null,
+    ontimeWindowBeforeArrivalMs?: number | string | null,
+    orders?: {
+      id?: string | number | null,
+      taskId?: string | number | null
+    }[] | null,
+    plannedDistanceMeters?: number | string | null,
+    scheduledArrivalTime?: string | number | null,
+    scheduledDepartureTime?: string | number | null,
+    sequenceNumber?: number | string | null,
+    singleUseLocation?: {
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    skippedTime?: string | number | null,
+    state?: string | null
+  }[] | null,
+  tagIds?: (string | number)[] | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeed
+
+`routes.getFeed`
+
+Get route updates. Subscribes to a feed of immutable, append-only updates for routes. The initial request to this feed endpoint returns a cursor, which can be used on the next request to fetch updated routes that have had state changes since that request. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/fetchAllRouteJobUpdates). Rate limit: 5 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.routes.getFeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `expand` | `route` | No | Expands the specified value(s) in the response object. Expansion populates additional fields in an object, if supported. Unsupported fields are ignored. To expand multiple fields, input a comma-separated list. Valid value: `route` Valid values: `route` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Route feed response. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changes?: {
+    after?: {
+      stops?: {
+        actualArrivalTime?: string | number | null,
+        actualDepartureTime?: string | number | null,
+        enRouteTime?: string | number | null,
+        eta?: string | number | null,
+        externalIds?: Record<string, string | number> | null,
+        id?: string | number | null,
+        liveSharingUrl?: string | number | null,
+        scheduledArrivalTime?: string | number | null,
+        scheduledDepartureTime?: string | number | null,
+        skippedTime?: string | number | null,
+        state?: string | null
+      }[] | null
+    } | null,
+    before?: {
+      stops?: {
+        actualArrivalTime?: string | number | null,
+        actualDepartureTime?: string | number | null,
+        enRouteTime?: string | number | null,
+        eta?: string | number | null,
+        externalIds?: Record<string, string | number> | null,
+        id?: string | number | null,
+        liveSharingUrl?: string | number | null,
+        scheduledArrivalTime?: string | number | null,
+        scheduledDepartureTime?: string | number | null,
+        skippedTime?: string | number | null,
+        state?: string | null
+      }[] | null
+    } | null
+  } | null,
+  operation?: string | null,
+  route?: {
+    actualRouteEndTime?: string | number | null,
+    actualRouteStartTime?: string | number | null,
+    driver?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    equipmentProfile?: {
+      hubId?: string | number | null,
+      id?: string | number | null
+    } | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    orgLocalTimezone?: string | number | null,
+    recurringRouteLiveSharingLinks?: {
+      expiresAtTime?: string | number | null,
+      liveSharingUrl?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    scheduledRouteEndTime?: string | number | null,
+    scheduledRouteStartTime?: string | number | null,
+    settings?: {
+      routeCompletionCondition?: string | null,
+      routeStartingCondition?: string | null,
+      sequencingMethod?: string | null
+    } | null,
+    stops?: {
+      actualArrivalTime?: string | number | null,
+      actualDepartureTime?: string | number | null,
+      actualDistanceMeters?: number | string | null,
+      address?: {
+        externalIds?: Record<string, string | number> | null,
+        id?: string | number | null,
+        name?: string | number | null
+      } | null,
+      appointmentWindows?: {
+        endTime?: string | number | null,
+        startTime?: string | number | null
+      }[] | null,
+      documents?: {
+        id?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      enRouteTime?: string | number | null,
+      eta?: string | number | null,
+      externalIds?: Record<string, string | number> | null,
+      forms?: {
+        id?: string | number | null
+      }[] | null,
+      id?: string | number | null,
+      issues?: {
+        id?: string | number | null
+      }[] | null,
+      liveSharingUrl?: string | number | null,
+      locationLiveSharingLinks?: {
+        expiresAtTime?: string | number | null,
+        liveSharingUrl?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      name?: string | number | null,
+      notes?: string | number | null,
+      ontimeWindowAfterArrivalMs?: number | string | null,
+      ontimeWindowBeforeArrivalMs?: number | string | null,
+      plannedDistanceMeters?: number | string | null,
+      scheduledArrivalTime?: string | number | null,
+      scheduledDepartureTime?: string | number | null,
+      sequenceNumber?: number | string | null,
+      singleUseLocation?: {
+        address?: string | number | null,
+        latitude?: number | string | null,
+        longitude?: number | string | null,
+        radiusMeters?: number | string | null
+      } | null,
+      skippedTime?: string | number | null,
+      state?: string | null
+    }[] | null,
+    tagIds?: (string | number)[] | null,
+    vehicle?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  source?: string | null,
+  time?: string | number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`routes.list`
+
+Fetch all routes. Returns multiple routes. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/fetchAllDispatchRoutes). Rate limit: 5 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.routes.list({ startTime: 'Route startTime', endTime: 'Route endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `include` | `string[]` | No | A comma-separated list of additional fields to include in the response. Valid values: `stops.actualDistanceMeters` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array containing multiple routes. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actualRouteEndTime?: string | number | null,
+  actualRouteStartTime?: string | number | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  equipmentProfile?: {
+    hubId?: string | number | null,
+    id?: string | number | null
+  } | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  orgLocalTimezone?: string | number | null,
+  recurringRouteLiveSharingLinks?: {
+    expiresAtTime?: string | number | null,
+    liveSharingUrl?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scheduledRouteEndTime?: string | number | null,
+  scheduledRouteStartTime?: string | number | null,
+  settings?: {
+    routeCompletionCondition?: string | null,
+    routeStartingCondition?: string | null,
+    sequencingMethod?: string | null
+  } | null,
+  stops?: {
+    actualArrivalTime?: string | number | null,
+    actualDepartureTime?: string | number | null,
+    actualDistanceMeters?: number | string | null,
+    address?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    appointmentWindows?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    enRouteTime?: string | number | null,
+    eta?: string | number | null,
+    externalIds?: Record<string, string | number> | null,
+    forms?: {
+      formTemplateId?: string | number | null,
+      id?: string | number | null,
+      isRequired?: boolean | null
+    }[] | null,
+    id?: string | number | null,
+    issues?: {
+      id?: string | number | null
+    }[] | null,
+    liveSharingUrl?: string | number | null,
+    locationLiveSharingLinks?: {
+      expiresAtTime?: string | number | null,
+      liveSharingUrl?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    ontimeWindowAfterArrivalMs?: number | string | null,
+    ontimeWindowBeforeArrivalMs?: number | string | null,
+    orders?: {
+      id?: string | number | null,
+      taskId?: string | number | null
+    }[] | null,
+    plannedDistanceMeters?: number | string | null,
+    scheduledArrivalTime?: string | number | null,
+    scheduledDepartureTime?: string | number | null,
+    sequenceNumber?: number | string | null,
+    singleUseLocation?: {
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    skippedTime?: string | number | null,
+    state?: string | null
+  }[] | null,
+  tagIds?: (string | number)[] | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHubPlan
+
+`routes.listHubPlan`
+
+List routes for a specific plan. Retrieve routes for a specific plan. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.routes.listHubPlan({ planId: 'Route planId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string` | Yes | The plan identifier |
+| `routeIds` | `string` | No | Comma-separated list of route IDs for filtering. |
+| `startTime` | `string` | No | Time filter of when the route was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the route was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Route data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cost?: number | string | null,
+  createdAt?: string | number | null,
+  dispatchRouteId?: string | number | null,
+  distanceMeters?: number | string | null,
+  driver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  durationSeconds?: number | string | null,
+  hubId?: string | number | null,
+  id?: string | number | null,
+  isEdited?: boolean | null,
+  isPinned?: boolean | null,
+  name?: string | number | null,
+  orgLocationTimezone?: string | number | null,
+  planId?: string | number | null,
+  quantities?: {
+    capacityId?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  scheduledRouteEndTime?: string | number | null,
+  scheduledRouteStartTime?: string | number | null,
+  stops?: {
+    hubLocationId?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    orders?: {
+      customProperties?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        value?: string | number | null
+      }[] | null,
+      customerLocationId?: string | number | null,
+      id?: string | number | null,
+      quantities?: {
+        capacityId?: string | number | null,
+        quantity?: number | string | null
+      }[] | null,
+      requiredSkills?: {
+        id?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      serviceWindow?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    scheduledArrivalTime?: string | number | null,
+    scheduledDepartureTime?: string | number | null,
+    singleUseLocation?: {
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null
+  }[] | null,
+  type?: string | number | null,
+  updatedAt?: string | number | null,
+  vehicle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`routes.update`
+
+Update a route. Note this implementation of patch uses the JSON merge patch (https://tools.ietf.org/html/rfc7396) proposed standard. This means that any fields included in the patch request will _overwrite_ fields which exist on the target resource. For arrays, this means any array included in the request will _replace_ the array that exists at the specified path, it will not _add_ to the existing array. The legacy version of this endpoint (which uses PUT instead of PATCH) can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/updateDispatchRouteById). Rate limit: 100 requests/min. Token scope: Write Routes (Driver Workflow). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.routes.update({ id: '460422', driverId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the route. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+| `driverId` | `string \| null` | No | ID of the driver. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. Set to null to unassign the driver from the route. |
+| `equipmentProfile` | `object` | No | Routing equipment profile association for a route. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `name` | `string` | No | Name for the route |
+| `notes` | `string` | No | Notes about the route. |
+| `recomputeScheduledTimes` | `boolean` | No | This optional boolean parameter controls whether route schedule arrival and departure times are recalculated. When set to true, the system will automatically recompute the scheduledArrivalTime and scheduledDepartureTime for each stop along the route during route creation. This process overrides any manually provided values, with the exception of the first stop, which retains its user-defined schedule. |
+| `settings` | `object` | No | An optional dictionary, only necessary to override the defaults for route start and end conditions. |
+| `stops` | `object[]` | No | List of stops along the route. If a valid `id` of a stop is provided, that stop will be updated. If no `id` is provided for a passed in stop, that stop will be created. If `id` value are passed in for some stops and not for others, those with `id` value specified will be retained and updated in the original route, those without `id` value specified in the body will be created, and those without `id` value specified that already existed on the route will be deleted. For each new stop, exactly one of `addressId` and `singleUseLocation` are required. Depending on the `settings` on your route, either a `scheduledArrivalTime` or `scheduledDepartureTime` must be specified for the first job, if a new first job is being added. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this route. |
+| `vehicleId` | `string \| null` | No | ID of the vehicle. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. Set to null to unassign the vehicle from the route. |
+
+<AccordionGroup>
+<Accordion title="equipmentProfile full type">
+
+```text
+{
+  hubId?: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  routeCompletionCondition?: arriveLastStop | departLastStop,
+  routeStartingCondition?: departFirstStop | arriveFirstStop,
+  sequencingMethod?: unknown | scheduledArrivalTime | manual
+}
+```
+</Accordion>
+
+<Accordion title="stops full type">
+
+```text
+{
+  addressId?: string,
+  appointmentWindows?: {
+    endTime: string,
+    startTime: string
+  }[],
+  externalIds?: Record<string, string>,
+  forms?: {
+    formTemplateId: string,
+    isRequired?: boolean
+  }[],
+  id?: string,
+  name?: string,
+  notes?: string,
+  ontimeWindowAfterArrivalMs?: number,
+  ontimeWindowBeforeArrivalMs?: number,
+  orders?: {
+    customerProperties?: {
+      key: string,
+      value: string
+    }[],
+    externalIds?: {
+    },
+    id?: string,
+    samsaraCustomerOrderName?: string,
+    tasks: {
+      customerProperties?: {
+        key: string,
+        value: string
+      }[],
+      dispatcherNotes?: string,
+      driverNotes?: string,
+      hubId?: string,
+      id?: string,
+      positionConstraintType?: none | first | last,
+      quantities?: {
+        capacityId?: string,
+        label: string,
+        value: number
+      }[],
+      serviceDurationSeconds?: number,
+      serviceLocation?: {
+        addressId?: string,
+        customAddress?: {
+          addressLine1?: string,
+          addressLine2?: string,
+          city?: string,
+          country?: string,
+          formattedAddress?: string,
+          latitude?: number,
+          longitude?: number,
+          postalCode?: string,
+          state?: string
+        },
+        serviceLocationType: savedAddress | customAddress
+      },
+      serviceWindowIdsToRemove?: string[],
+      serviceWindows?: {
+        endTime?: string,
+        id?: string,
+        startTime?: string
+      }[],
+      taskType: delivery | pickup | pickupDelivery
+    }[]
+  }[],
+  scheduledArrivalTime?: string,
+  scheduledDepartureTime?: string,
+  sequenceNumber?: number,
+  singleUseLocation?: {
+    address?: string,
+    latitude: number,
+    longitude: number,
+    radiusMeters?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actualRouteEndTime?: string | number | null,
+  actualRouteStartTime?: string | number | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  equipmentProfile?: {
+    hubId?: string | number | null,
+    id?: string | number | null
+  } | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  orgLocalTimezone?: string | number | null,
+  recurringRouteLiveSharingLinks?: {
+    expiresAtTime?: string | number | null,
+    liveSharingUrl?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  scheduledRouteEndTime?: string | number | null,
+  scheduledRouteStartTime?: string | number | null,
+  settings?: {
+    routeCompletionCondition?: string | null,
+    routeStartingCondition?: string | null,
+    sequencingMethod?: string | null
+  } | null,
+  stops?: {
+    actualArrivalTime?: string | number | null,
+    actualDepartureTime?: string | number | null,
+    actualDistanceMeters?: number | string | null,
+    address?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    appointmentWindows?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null,
+    documents?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    enRouteTime?: string | number | null,
+    eta?: string | number | null,
+    externalIds?: Record<string, string | number> | null,
+    forms?: {
+      formTemplateId?: string | number | null,
+      id?: string | number | null,
+      isRequired?: boolean | null
+    }[] | null,
+    id?: string | number | null,
+    issues?: {
+      id?: string | number | null
+    }[] | null,
+    liveSharingUrl?: string | number | null,
+    locationLiveSharingLinks?: {
+      expiresAtTime?: string | number | null,
+      liveSharingUrl?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    name?: string | number | null,
+    notes?: string | number | null,
+    ontimeWindowAfterArrivalMs?: number | string | null,
+    ontimeWindowBeforeArrivalMs?: number | string | null,
+    orders?: {
+      id?: string | number | null,
+      taskId?: string | number | null
+    }[] | null,
+    plannedDistanceMeters?: number | string | null,
+    scheduledArrivalTime?: string | number | null,
+    scheduledDepartureTime?: string | number | null,
+    sequenceNumber?: number | string | null,
+    singleUseLocation?: {
+      address?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    skippedTime?: string | number | null,
+    state?: string | null
+  }[] | null,
+  tagIds?: (string | number)[] | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

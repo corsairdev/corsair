@@ -1,0 +1,273 @@
+---
+title: "Chargebee API: Portal Sessions"
+sidebarTitle: "Portal Sessions"
+description: "Chargebee API reference for Portal Sessions: 4 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`portalSessions.activate`
+
+Activate a portal session. When an user is sent back to your return URL with session details, you should validate that information by calling this API. The details passed to the return_url should be sent as below: * auth_session_id - this should be sent as part of the endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.portalSessions.activate({ portalSessionId: 'example', token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `portalSessionId` | `string` | Yes | — |
+| `token` | `string` | Yes | Unique pre-authenticated portal session token to access customer portal directly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_session` | `object \| null` | No | Customer Portal lets your customers to manage their account and billing themselves. Chargebee supports Single Sign-on (SSO) to access the customer portal. If you already have your own authentication for your website, it allows your authenticated customers to access their portal without having to login again. **Note:** You can instead allow your customers to access the portal via login page provided by Chargebee. [Read more](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Please follow the below steps for supporting portal access via SSO: 1. To enable the "Allow access to customer portal via API", click **Settings** \\&gt; **Configure Chargebee** \\&gt; **Customer Facing Essentials** \\&gt; **Checkout and Self Serve Portal** \\&gt; **Portal**. 2. Provide a link in your website/application which your authenticated customers can use to access the portal (For example, `{your_website_url}/portal_link`). 3. Handle the link request in your server code and create a portal session for the customer by calling Chargebee's "Create a portal session" API 4. Forward the user to the access URL present in the "Portal Session" resource returned by the above API call. **Notes about access URL:** * The access URL should be accessed by the customer within one hour from the time it was created. * Once accessed, the session is valid until the user logs out from the portal UI or logout API is called from your application for this session. * Once accessed, the access url cannot be reused. Hence do not persist this URL. Whenever you need to provide access to the portal, you need to create a new portal session. Using Chargebee's authentication **Note:** This feature is not supported in [in-app](https://www.chargebee.com/docs/inapp-self-serve-portal.html) portal. Chargebee allows you to integrate your website by building user authentication on top of Chargebee. You can also use the portal login to provide authenticated access for your customers to your website pages. **Workflow:** Users should be redirected to the portal login URL - **https://yourdomain.chargebeeportal.com/portal/login** by passing the following parameters: * **return_url** - URL the users should be redirected to upon successful authentication. * **cancel_url** - URL the users should be redirected to when they want to go back to your website during login. The domain name used in the Return/Cancel URL should be added as a 'Whitelisted Domain' in Chargebee. Add just the domain name in Chargebee and not the entire URL: E.g. yourdomain.com. Upon successful authentication, a session is created for the user and Chargebee redirects the user to the return_url along with the following parameters: * **auth_session_id** - Identifier to the authenticated session. * **auth_session_token** - Token for the session which should be sent later to activate this session. Using the **auth_session_id** \\& **auth_session_token** , you should call [Activate a Portal Session](/docs/api/portal_sessions/activate-a-portal-session) API to validate the session details and create a session for that user in your website. **Note:** The process of setting up the portal account will take place along with the authentication process. Scheduled subscription changes * When [Ramps](ramps) are disabled, the customer can view and edit the single scheduled change if it exists. * When [Ramps](ramps) are enabled with compatibility mode: * The customer can view and edit the first ramp if it exists. * If they edit the subscription, the impacts are the same as those described in the documentation for [`changes_scheduled_at`](subscriptions#update_subscription_for_items_changes_scheduled_at) parameter in the Update subscription API. For more details, see [Ramps API compatibility mode](subscriptions#ramps-compat-mode). |
+
+<AccordionGroup>
+<Accordion title="portal_session full type">
+
+```text
+{
+  id?: string | null,
+  token?: string | null,
+  access_url?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  customer_id?: string | null,
+  login_at?: number | null,
+  logout_at?: number | null,
+  login_ipaddress?: string | null,
+  logout_ipaddress?: string | null,
+  linked_customers?: {
+    customer_id?: string | null,
+    email?: string | null,
+    has_billing_address?: boolean | null,
+    has_payment_method?: boolean | null,
+    has_active_subscription?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`portalSessions.create`
+
+Create a portal session. Creates a portal session for a customer. The session resource in the response contains the access URL. Forward the customer to that access URL. If you would like to logout the customer later via API call, you need to store the id of the portal session resource returned by this API.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.portalSessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `redirect_url` | `string` | No | URL to redirect when the user logs out from the portal. |
+| `forward_url` | `string` | No | By default access_url redirects the customer to the portal home page. If you would like to redirect the customer to a different URL, you can use this parameter to do so. **Note:** This parameter is not applicable for [in-app](https://www.chargebee.com/docs/v3-self-serve-portal.html) portal. |
+| `customer` | `object` | No | Parameters for customer |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_session` | `object \| null` | No | Customer Portal lets your customers to manage their account and billing themselves. Chargebee supports Single Sign-on (SSO) to access the customer portal. If you already have your own authentication for your website, it allows your authenticated customers to access their portal without having to login again. **Note:** You can instead allow your customers to access the portal via login page provided by Chargebee. [Read more](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Please follow the below steps for supporting portal access via SSO: 1. To enable the "Allow access to customer portal via API", click **Settings** \\&gt; **Configure Chargebee** \\&gt; **Customer Facing Essentials** \\&gt; **Checkout and Self Serve Portal** \\&gt; **Portal**. 2. Provide a link in your website/application which your authenticated customers can use to access the portal (For example, `{your_website_url}/portal_link`). 3. Handle the link request in your server code and create a portal session for the customer by calling Chargebee's "Create a portal session" API 4. Forward the user to the access URL present in the "Portal Session" resource returned by the above API call. **Notes about access URL:** * The access URL should be accessed by the customer within one hour from the time it was created. * Once accessed, the session is valid until the user logs out from the portal UI or logout API is called from your application for this session. * Once accessed, the access url cannot be reused. Hence do not persist this URL. Whenever you need to provide access to the portal, you need to create a new portal session. Using Chargebee's authentication **Note:** This feature is not supported in [in-app](https://www.chargebee.com/docs/inapp-self-serve-portal.html) portal. Chargebee allows you to integrate your website by building user authentication on top of Chargebee. You can also use the portal login to provide authenticated access for your customers to your website pages. **Workflow:** Users should be redirected to the portal login URL - **https://yourdomain.chargebeeportal.com/portal/login** by passing the following parameters: * **return_url** - URL the users should be redirected to upon successful authentication. * **cancel_url** - URL the users should be redirected to when they want to go back to your website during login. The domain name used in the Return/Cancel URL should be added as a 'Whitelisted Domain' in Chargebee. Add just the domain name in Chargebee and not the entire URL: E.g. yourdomain.com. Upon successful authentication, a session is created for the user and Chargebee redirects the user to the return_url along with the following parameters: * **auth_session_id** - Identifier to the authenticated session. * **auth_session_token** - Token for the session which should be sent later to activate this session. Using the **auth_session_id** \\& **auth_session_token** , you should call [Activate a Portal Session](/docs/api/portal_sessions/activate-a-portal-session) API to validate the session details and create a session for that user in your website. **Note:** The process of setting up the portal account will take place along with the authentication process. Scheduled subscription changes * When [Ramps](ramps) are disabled, the customer can view and edit the single scheduled change if it exists. * When [Ramps](ramps) are enabled with compatibility mode: * The customer can view and edit the first ramp if it exists. * If they edit the subscription, the impacts are the same as those described in the documentation for [`changes_scheduled_at`](subscriptions#update_subscription_for_items_changes_scheduled_at) parameter in the Update subscription API. For more details, see [Ramps API compatibility mode](subscriptions#ramps-compat-mode). |
+
+<AccordionGroup>
+<Accordion title="portal_session full type">
+
+```text
+{
+  id?: string | null,
+  token?: string | null,
+  access_url?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  customer_id?: string | null,
+  login_at?: number | null,
+  logout_at?: number | null,
+  login_ipaddress?: string | null,
+  logout_ipaddress?: string | null,
+  linked_customers?: {
+    customer_id?: string | null,
+    email?: string | null,
+    has_billing_address?: boolean | null,
+    has_payment_method?: boolean | null,
+    has_active_subscription?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`portalSessions.get`
+
+Retrieve a portal session. This API retrieves a portal session using portal_session_id as a path parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.portalSessions.get({ portalSessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `portalSessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_session` | `object \| null` | No | Customer Portal lets your customers to manage their account and billing themselves. Chargebee supports Single Sign-on (SSO) to access the customer portal. If you already have your own authentication for your website, it allows your authenticated customers to access their portal without having to login again. **Note:** You can instead allow your customers to access the portal via login page provided by Chargebee. [Read more](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Please follow the below steps for supporting portal access via SSO: 1. To enable the "Allow access to customer portal via API", click **Settings** \\&gt; **Configure Chargebee** \\&gt; **Customer Facing Essentials** \\&gt; **Checkout and Self Serve Portal** \\&gt; **Portal**. 2. Provide a link in your website/application which your authenticated customers can use to access the portal (For example, `{your_website_url}/portal_link`). 3. Handle the link request in your server code and create a portal session for the customer by calling Chargebee's "Create a portal session" API 4. Forward the user to the access URL present in the "Portal Session" resource returned by the above API call. **Notes about access URL:** * The access URL should be accessed by the customer within one hour from the time it was created. * Once accessed, the session is valid until the user logs out from the portal UI or logout API is called from your application for this session. * Once accessed, the access url cannot be reused. Hence do not persist this URL. Whenever you need to provide access to the portal, you need to create a new portal session. Using Chargebee's authentication **Note:** This feature is not supported in [in-app](https://www.chargebee.com/docs/inapp-self-serve-portal.html) portal. Chargebee allows you to integrate your website by building user authentication on top of Chargebee. You can also use the portal login to provide authenticated access for your customers to your website pages. **Workflow:** Users should be redirected to the portal login URL - **https://yourdomain.chargebeeportal.com/portal/login** by passing the following parameters: * **return_url** - URL the users should be redirected to upon successful authentication. * **cancel_url** - URL the users should be redirected to when they want to go back to your website during login. The domain name used in the Return/Cancel URL should be added as a 'Whitelisted Domain' in Chargebee. Add just the domain name in Chargebee and not the entire URL: E.g. yourdomain.com. Upon successful authentication, a session is created for the user and Chargebee redirects the user to the return_url along with the following parameters: * **auth_session_id** - Identifier to the authenticated session. * **auth_session_token** - Token for the session which should be sent later to activate this session. Using the **auth_session_id** \\& **auth_session_token** , you should call [Activate a Portal Session](/docs/api/portal_sessions/activate-a-portal-session) API to validate the session details and create a session for that user in your website. **Note:** The process of setting up the portal account will take place along with the authentication process. Scheduled subscription changes * When [Ramps](ramps) are disabled, the customer can view and edit the single scheduled change if it exists. * When [Ramps](ramps) are enabled with compatibility mode: * The customer can view and edit the first ramp if it exists. * If they edit the subscription, the impacts are the same as those described in the documentation for [`changes_scheduled_at`](subscriptions#update_subscription_for_items_changes_scheduled_at) parameter in the Update subscription API. For more details, see [Ramps API compatibility mode](subscriptions#ramps-compat-mode). |
+
+<AccordionGroup>
+<Accordion title="portal_session full type">
+
+```text
+{
+  id?: string | null,
+  token?: string | null,
+  access_url?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  customer_id?: string | null,
+  login_at?: number | null,
+  logout_at?: number | null,
+  login_ipaddress?: string | null,
+  logout_ipaddress?: string | null,
+  linked_customers?: {
+    customer_id?: string | null,
+    email?: string | null,
+    has_billing_address?: boolean | null,
+    has_payment_method?: boolean | null,
+    has_active_subscription?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logout
+
+`portalSessions.logout`
+
+Logout a portal session. Logs out the portal session. Typically this should be called when customers logout of your application. If this API is called for a Portal Session that currently is in : * "created" status, the session status will be marked as "logged_out" and the access URL will become invalid.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.portalSessions.logout({ portalSessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `portalSessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_session` | `object \| null` | No | Customer Portal lets your customers to manage their account and billing themselves. Chargebee supports Single Sign-on (SSO) to access the customer portal. If you already have your own authentication for your website, it allows your authenticated customers to access their portal without having to login again. **Note:** You can instead allow your customers to access the portal via login page provided by Chargebee. [Read more](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html). Please follow the below steps for supporting portal access via SSO: 1. To enable the "Allow access to customer portal via API", click **Settings** \\&gt; **Configure Chargebee** \\&gt; **Customer Facing Essentials** \\&gt; **Checkout and Self Serve Portal** \\&gt; **Portal**. 2. Provide a link in your website/application which your authenticated customers can use to access the portal (For example, `{your_website_url}/portal_link`). 3. Handle the link request in your server code and create a portal session for the customer by calling Chargebee's "Create a portal session" API 4. Forward the user to the access URL present in the "Portal Session" resource returned by the above API call. **Notes about access URL:** * The access URL should be accessed by the customer within one hour from the time it was created. * Once accessed, the session is valid until the user logs out from the portal UI or logout API is called from your application for this session. * Once accessed, the access url cannot be reused. Hence do not persist this URL. Whenever you need to provide access to the portal, you need to create a new portal session. Using Chargebee's authentication **Note:** This feature is not supported in [in-app](https://www.chargebee.com/docs/inapp-self-serve-portal.html) portal. Chargebee allows you to integrate your website by building user authentication on top of Chargebee. You can also use the portal login to provide authenticated access for your customers to your website pages. **Workflow:** Users should be redirected to the portal login URL - **https://yourdomain.chargebeeportal.com/portal/login** by passing the following parameters: * **return_url** - URL the users should be redirected to upon successful authentication. * **cancel_url** - URL the users should be redirected to when they want to go back to your website during login. The domain name used in the Return/Cancel URL should be added as a 'Whitelisted Domain' in Chargebee. Add just the domain name in Chargebee and not the entire URL: E.g. yourdomain.com. Upon successful authentication, a session is created for the user and Chargebee redirects the user to the return_url along with the following parameters: * **auth_session_id** - Identifier to the authenticated session. * **auth_session_token** - Token for the session which should be sent later to activate this session. Using the **auth_session_id** \\& **auth_session_token** , you should call [Activate a Portal Session](/docs/api/portal_sessions/activate-a-portal-session) API to validate the session details and create a session for that user in your website. **Note:** The process of setting up the portal account will take place along with the authentication process. Scheduled subscription changes * When [Ramps](ramps) are disabled, the customer can view and edit the single scheduled change if it exists. * When [Ramps](ramps) are enabled with compatibility mode: * The customer can view and edit the first ramp if it exists. * If they edit the subscription, the impacts are the same as those described in the documentation for [`changes_scheduled_at`](subscriptions#update_subscription_for_items_changes_scheduled_at) parameter in the Update subscription API. For more details, see [Ramps API compatibility mode](subscriptions#ramps-compat-mode). |
+
+<AccordionGroup>
+<Accordion title="portal_session full type">
+
+```text
+{
+  id?: string | null,
+  token?: string | null,
+  access_url?: string | null,
+  redirect_url?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  customer_id?: string | null,
+  login_at?: number | null,
+  logout_at?: number | null,
+  login_ipaddress?: string | null,
+  logout_ipaddress?: string | null,
+  linked_customers?: {
+    customer_id?: string | null,
+    email?: string | null,
+    has_billing_address?: boolean | null,
+    has_payment_method?: boolean | null,
+    has_active_subscription?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

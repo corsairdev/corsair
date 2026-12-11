@@ -1,0 +1,520 @@
+---
+title: "Polymarket API: Combos"
+sidebarTitle: "Combos"
+description: "Polymarket API reference for Combos: 4 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmations.submit
+
+`combos.confirmations.submit`
+
+Confirm or decline last look
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.combos.confirmations.submit({
+	rfq_id: 'example',
+	quote_id: 'example',
+	signer_address: 'example',
+	maker_address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	signature_type: 0,
+	decision: 'CONFIRM',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | — |
+| `quote_id` | `string` | Yes | — |
+| `signer_address` | `string` | Yes | — |
+| `maker_address` | `string` | Yes | — |
+| `signature_type` | `0 \| 1 \| 2 \| 3` | Yes | CLOB signature type: - `0` EOA - `1` POLY_PROXY - `2` GNOSIS_SAFE - `3` POLY_1271 |
+| `decision` | `CONFIRM \| DECLINE` | Yes | Confirmation decision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `object \| null` | No | Point-in-time view of an RFQ and its competition/confirmation windows. |
+| `execution` | `object \| null` | No | Handoff produced when a confirmed RFQ is ready for onchain execution. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  request?: {
+    rfq_id?: string | null,
+    auth_address?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    signature_type?: number | null,
+    requestor_public_id?: string | null,
+    leg_position_ids?: string[] | null,
+    condition_id?: string | null,
+    yes_position_id?: string | null,
+    no_position_id?: string | null,
+    direction?: string | null,
+    side?: string | null,
+    requested_size?: {
+      unit?: string | null,
+      value_e6?: string | null
+    } | null,
+    created_at?: number | null
+  } | null,
+  status?: string | null,
+  competition_started_at?: number | null,
+  competition_ends_at?: number | null,
+  confirmation_started_at?: number | null,
+  confirmation_ends_at?: number | null,
+  quote_id?: string | null,
+  bundle?: {
+    requested_shares_e6?: string | null,
+    requested_notional_e6?: string | null,
+    blended_price_e6?: string | null,
+    allocations?: {
+      maker_quote_id?: string | null,
+      signer_address?: string | null,
+      maker_address?: string | null,
+      size_e6?: string | null,
+      price_e6?: string | null,
+      received_at?: number | null
+    }[] | null
+  } | null,
+  maker_confirmations?: {
+    quote_id?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    decision?: string | null,
+    reason?: string | null,
+    responded_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  execution_id?: string | null,
+  request?: {
+    rfq_id?: string | null,
+    auth_address?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    signature_type?: number | null,
+    requestor_public_id?: string | null,
+    leg_position_ids?: string[] | null,
+    condition_id?: string | null,
+    yes_position_id?: string | null,
+    no_position_id?: string | null,
+    direction?: string | null,
+    side?: string | null,
+    requested_size?: {
+      unit?: string | null,
+      value_e6?: string | null
+    } | null,
+    created_at?: number | null
+  } | null,
+  quote_id?: string | null,
+  bundle?: {
+    requested_shares_e6?: string | null,
+    requested_notional_e6?: string | null,
+    blended_price_e6?: string | null,
+    allocations?: {
+      maker_quote_id?: string | null,
+      signer_address?: string | null,
+      maker_address?: string | null,
+      size_e6?: string | null,
+      price_e6?: string | null,
+      received_at?: number | null
+    }[] | null
+  } | null,
+  requester_acceptance?: {
+    rfq_id?: string | null,
+    quote_id?: string | null,
+    auth_address?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    signature_type?: number | null,
+    signed_order?: {
+      salt?: string | null,
+      maker?: string | null,
+      signer?: string | null,
+      tokenId?: string | null,
+      makerAmount?: string | null,
+      takerAmount?: string | null,
+      side?: number | null,
+      signatureType?: number | null,
+      timestamp?: string | null,
+      metadata?: string | null,
+      builder?: string | null,
+      signature?: string | null
+    } | null,
+    accepted_at?: number | null
+  } | null,
+  maker_quotes?: {
+    quote_id?: string | null,
+    rfq_id?: string | null,
+    auth_address?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    signature_type?: number | null,
+    price_e6?: string | null,
+    size_e6?: string | null,
+    valid_until?: number | null,
+    signed_order?: {
+      salt?: string | null,
+      maker?: string | null,
+      signer?: string | null,
+      tokenId?: string | null,
+      makerAmount?: string | null,
+      takerAmount?: string | null,
+      side?: number | null,
+      signatureType?: number | null,
+      timestamp?: string | null,
+      metadata?: string | null,
+      builder?: string | null,
+      signature?: string | null
+    } | null,
+    received_at?: number | null
+  }[] | null,
+  reservations?: {
+    action_id?: string | null,
+    user?: string | null,
+    wallet_nonce?: number | null,
+    deltas?: {
+      asset?: string | null,
+      asset_id?: string | null,
+      amount?: string | null
+    }[] | null
+  }[] | null,
+  ready_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markets.list
+
+`combos.markets.list`
+
+Get combo markets
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.combos.markets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of markets to return. Defaults to `50`; maximum `100`. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` by the previous response. |
+| `exclude` | `string` | No | Comma-separated condition IDs to omit, such as markets already shown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markets` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the final page. |
+
+<AccordionGroup>
+<Accordion title="markets full type">
+
+```text
+{
+  id?: string | null,
+  condition_id?: string | null,
+  position_ids?: string[] | null,
+  slug?: string | null,
+  title?: string | null,
+  outcomes?: string[] | null,
+  outcome_prices?: string[] | null,
+  image?: string | null,
+  volume?: number | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes.cancel
+
+`combos.quotes.cancel`
+
+Cancel a quote
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.combos.quotes.cancel({
+	rfq_id: 'example',
+	quote_id: 'example',
+	signer_address: 'example',
+	maker_address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	signature_type: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | — |
+| `quote_id` | `string` | Yes | — |
+| `signer_address` | `string` | Yes | Must match the authenticated `signer_address`. |
+| `maker_address` | `string` | Yes | Must match the authenticated `maker_address`. |
+| `signature_type` | `0 \| 1 \| 2 \| 3` | Yes | CLOB signature type: - `0` EOA - `1` POLY_PROXY - `2` GNOSIS_SAFE - `3` POLY_1271 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | The RFQ request as stored by the engine. |
+| `status` | `string \| null` | No | Lifecycle status of the RFQ |
+| `competition_started_at` | `number \| null` | No | Unix milliseconds. |
+| `competition_ends_at` | `number \| null` | No | Unix milliseconds. |
+| `confirmation_started_at` | `number \| null` | No | Unix milliseconds. |
+| `confirmation_ends_at` | `number \| null` | No | Unix milliseconds. |
+| `quote_id` | `string \| null` | No | — |
+| `bundle` | `object \| null` | No | The selected executable bundle of maker allocations. |
+| `maker_confirmations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  rfq_id?: string | null,
+  auth_address?: string | null,
+  signer_address?: string | null,
+  maker_address?: string | null,
+  signature_type?: number | null,
+  requestor_public_id?: string | null,
+  leg_position_ids?: string[] | null,
+  condition_id?: string | null,
+  yes_position_id?: string | null,
+  no_position_id?: string | null,
+  direction?: string | null,
+  side?: string | null,
+  requested_size?: {
+    unit?: string | null,
+    value_e6?: string | null
+  } | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle full type">
+
+```text
+{
+  requested_shares_e6?: string | null,
+  requested_notional_e6?: string | null,
+  blended_price_e6?: string | null,
+  allocations?: {
+    maker_quote_id?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    size_e6?: string | null,
+    price_e6?: string | null,
+    received_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maker_confirmations full type">
+
+```text
+{
+  quote_id?: string | null,
+  signer_address?: string | null,
+  maker_address?: string | null,
+  decision?: string | null,
+  reason?: string | null,
+  responded_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes.submit
+
+`combos.quotes.submit`
+
+Submit a quote
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.combos.quotes.submit({
+	quote_id: 'example',
+	rfq_id: 'example',
+	signer_address: 'example',
+	maker_address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	signature_type: 0,
+	price_e6: 'example',
+	size_e6: 'example',
+	signed_order: {
+		salt: 'example',
+		maker: 'example',
+		signer: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+		tokenId: 'example',
+		makerAmount: 'example',
+		takerAmount: 'example',
+		side: 0,
+		signatureType: 0,
+		timestamp: 'example',
+		signature: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string` | Yes | Maker-generated quote ID (required for REST submissions). |
+| `rfq_id` | `string` | Yes | RFQ ID from the `RFQ_REQUEST`. |
+| `signer_address` | `string` | Yes | — |
+| `maker_address` | `string` | Yes | — |
+| `signature_type` | `0 \| 1 \| 2 \| 3` | Yes | CLOB signature type: - `0` EOA - `1` POLY_PROXY - `2` GNOSIS_SAFE - `3` POLY_1271 |
+| `price_e6` | `string` | Yes | Quote price in six-decimal fixed-point units (must be positive). |
+| `size_e6` | `string` | Yes | Fillable share count in six-decimal fixed-point units (must be positive). Note this differs from the request's size field, which may be notional or shares. |
+| `valid_until` | `number` | No | Optional quote expiry in Unix milliseconds. |
+| `signed_order` | `object` | Yes | Signed Exchange v3 order. Combinatorial RFQ trades settle through Exchange v3. |
+
+<AccordionGroup>
+<Accordion title="signed_order full type">
+
+```text
+{
+  salt: string,
+  maker: string,
+  signer: string,
+  tokenId: string,
+  makerAmount: string,
+  takerAmount: string,
+  side: 0 | 1,
+  signatureType: 0 | 1 | 2 | 3,
+  timestamp: string,
+  metadata?: string,
+  builder?: string,
+  signature: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | The RFQ request as stored by the engine. |
+| `status` | `string \| null` | No | Lifecycle status of the RFQ |
+| `competition_started_at` | `number \| null` | No | Unix milliseconds. |
+| `competition_ends_at` | `number \| null` | No | Unix milliseconds. |
+| `confirmation_started_at` | `number \| null` | No | Unix milliseconds. |
+| `confirmation_ends_at` | `number \| null` | No | Unix milliseconds. |
+| `quote_id` | `string \| null` | No | — |
+| `bundle` | `object \| null` | No | The selected executable bundle of maker allocations. |
+| `maker_confirmations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  rfq_id?: string | null,
+  auth_address?: string | null,
+  signer_address?: string | null,
+  maker_address?: string | null,
+  signature_type?: number | null,
+  requestor_public_id?: string | null,
+  leg_position_ids?: string[] | null,
+  condition_id?: string | null,
+  yes_position_id?: string | null,
+  no_position_id?: string | null,
+  direction?: string | null,
+  side?: string | null,
+  requested_size?: {
+    unit?: string | null,
+    value_e6?: string | null
+  } | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bundle full type">
+
+```text
+{
+  requested_shares_e6?: string | null,
+  requested_notional_e6?: string | null,
+  blended_price_e6?: string | null,
+  allocations?: {
+    maker_quote_id?: string | null,
+    signer_address?: string | null,
+    maker_address?: string | null,
+    size_e6?: string | null,
+    price_e6?: string | null,
+    received_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maker_confirmations full type">
+
+```text
+{
+  quote_id?: string | null,
+  signer_address?: string | null,
+  maker_address?: string | null,
+  decision?: string | null,
+  reason?: string | null,
+  responded_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

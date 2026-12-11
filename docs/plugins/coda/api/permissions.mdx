@@ -1,0 +1,310 @@
+---
+title: "Coda API: Permissions"
+sidebarTitle: "Permissions"
+description: "Coda API reference for Permissions: 7 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`permissions.add`
+
+Share a doc with a user, domain or anyone
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.permissions.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `access` | `readonly \| write \| comment` | Yes | Type of access (excluding none). |
+| `principal` | `object` | Yes | Metadata about a principal to add to a doc. |
+| `suppressEmail` | `boolean` | No | When true suppresses email notification |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  type: email,
+  email: string
+} | {
+  type: group,
+  groupId: string
+} | {
+  type: domain,
+  domain: string
+} | {
+  type: workspace,
+  workspaceId: string
+} | {
+  type: anyone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`permissions.delete`
+
+Remove a sharing permission from a doc
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.permissions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `permissionId` | `string` | Yes | ID of a permission on a doc. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAclSettings
+
+`permissions.getAclSettings`
+
+Get the access control settings of a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.permissions.getAclSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowEditorsToChangePermissions` | `boolean` | Yes | — |
+| `allowCopying` | `boolean` | Yes | — |
+| `allowViewersToRequestEditing` | `boolean` | Yes | — |
+
+
+
+---
+
+## getSharingMetadata
+
+`permissions.getSharingMetadata`
+
+Get sharing capabilities of the user for a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.permissions.getSharingMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canShare` | `boolean` | Yes | — |
+| `canShareWithWorkspace` | `boolean` | Yes | — |
+| `canShareWithOrg` | `boolean` | Yes | — |
+| `canCopy` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`permissions.list`
+
+List the sharing permissions of a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.permissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  principal: {
+    type: email,
+    email: string
+  } | {
+    type: group,
+    groupId: string,
+    groupName: string
+  } | {
+    type: domain,
+    domain: string
+  } | {
+    type: workspace,
+    workspaceId: string
+  } | {
+    type: anyone
+  } | {
+    type: internalAccess,
+    internalAccessType: string
+  },
+  id: string,
+  access: readonly | write | comment | none
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPrincipals
+
+`permissions.searchPrincipals`
+
+Search users and groups a doc can be shared with
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.permissions.searchPrincipals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `query` | `string` | No | Search term used to filter down results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  name: string,
+  loginId: string,
+  type: user,
+  pictureLink?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  type: group,
+  groupId: string,
+  groupName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAclSettings
+
+`permissions.updateAclSettings`
+
+Update the access control settings of a doc
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.permissions.updateAclSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `allowEditorsToChangePermissions` | `boolean` | No | When true, allows editors to change doc permissions. When false, only doc owner can change doc permissions. |
+| `allowCopying` | `boolean` | No | When true, allows doc viewers to copy the doc. |
+| `allowViewersToRequestEditing` | `boolean` | No | When true, allows doc viewers to request editing permissions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowEditorsToChangePermissions` | `boolean` | Yes | — |
+| `allowCopying` | `boolean` | Yes | — |
+| `allowViewersToRequestEditing` | `boolean` | Yes | — |
+
+
+
+---
+

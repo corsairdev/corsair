@@ -153,6 +153,11 @@ const ValueRangeSchema = z.object({
 		.optional(),
 });
 
+// getRows reads one tab; with no tab named it also lists them all.
+const GetRowsResponseSchema = ValueRangeSchema.extend({
+	sheetNames: z.array(z.string()).optional(),
+});
+
 const BatchUpdateValuesResponseSchema = z.object({
 	spreadsheetId: z.string().optional(),
 	totalUpdatedRows: z.number().optional(),
@@ -224,7 +229,7 @@ export const GoogleSheetsEndpointOutputSchemas = {
 	spreadsheetsList: ListSpreadsheetsResponseSchema,
 	sheetsAppendRow: AppendValuesResponseSchema,
 	sheetsAppendOrUpdateRow: BatchUpdateValuesResponseSchema,
-	sheetsGetRows: ValueRangeSchema,
+	sheetsGetRows: GetRowsResponseSchema,
 	sheetsUpdateRow: BatchUpdateValuesResponseSchema,
 	sheetsClearSheet: ClearValuesResponseSchema,
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponseSchema,
@@ -257,7 +262,7 @@ export type GoogleSheetsEndpointOutputs = {
 	spreadsheetsList: ListSpreadsheetsResponse;
 	sheetsAppendRow: AppendValuesResponse;
 	sheetsAppendOrUpdateRow: UpdateValuesResponse | AppendValuesResponse;
-	sheetsGetRows: ValueRange;
+	sheetsGetRows: ValueRange & { sheetNames?: string[] };
 	sheetsUpdateRow: BatchUpdateValuesResponse;
 	sheetsClearSheet: ClearValuesResponse;
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponse;

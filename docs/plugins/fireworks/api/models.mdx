@@ -1,0 +1,1106 @@
+---
+title: "Fireworks AI API: Models"
+sidebarTitle: "Models"
+description: "Fireworks AI API reference for Models: 9 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`models.create`
+
+Create Model through the Fireworks API.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireworks.api.models.create({ account_id: 'fireworks', modelId: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `model` | `object` | No | — |
+| `modelId` | `string` | Yes | ID of the model. |
+| `cluster` | `string` | No | The resource name of the BYOC cluster to which this model belongs. e.g. accounts/my-account/clusters/my-cluster. Empty if it belongs to a Fireworks cluster. |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  displayName?: string,
+  description?: string,
+  kind?: KIND_UNSPECIFIED | HF_BASE_MODEL | HF_PEFT_ADDON | HF_TEFT_ADDON | FLUMINA_BASE_MODEL | FLUMINA_ADDON | DRAFT_ADDON | LIVE_MERGE | CUSTOM_MODEL | EMBEDDING_MODEL | SNAPSHOT_MODEL,
+  githubUrl?: string,
+  huggingFaceUrl?: string,
+  baseModelDetails?: {
+    worldSize?: number,
+    checkpointFormat?: CHECKPOINT_FORMAT_UNSPECIFIED | NATIVE | HUGGINGFACE | UNINITIALIZED,
+    huggingfaceFiles?: string[],
+    parameterCount?: string,
+    moe?: boolean,
+    tunable?: boolean,
+    modelType?: string,
+    supportsFireattention?: boolean,
+    supportsMtp?: boolean
+  },
+  peftDetails?: {
+    baseModel: string,
+    r: number,
+    targetModules: string[],
+    mergeAddonModelName?: string
+  },
+  teftDetails?: {
+  },
+  public?: boolean,
+  conversationConfig?: {
+    style: string,
+    system?: string,
+    template?: string
+  },
+  contextLength?: number,
+  supportsImageInput?: boolean,
+  supportsTools?: boolean,
+  defaultDraftModel?: string,
+  defaultDraftTokenCount?: number,
+  deprecationDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  supportsLora?: boolean,
+  useHfApplyChatTemplate?: boolean,
+  trainingContextLength?: number,
+  snapshotType?: FULL_SNAPSHOT | INCREMENTAL_SNAPSHOT,
+  useTrainingV2?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the model. e.g. "My Model" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | The description of the model. Must be fewer than 1000 characters long. |
+| `createTime` | `string \| null` | No | The creation time of the model. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this model. |
+| `state` | `string \| null` | No | - UPLOADING: The model is still being uploaded (upload is asynchronous). - VALIDATING: The upload is complete and the files are being validated. Files can't be changed until validation finishes. - READY: The model is ready to be used. - FAILED: Validation failed and status says why. If status.code is UNAVAILABLE, validating again may succeed with the same files. Otherwise the files must change: upload again, which returns the model to UPLOADING. |
+| `status` | `object \| null` | No | — |
+| `kind` | `string \| null` | No | - HF_BASE_MODEL: An LLM base model. - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon. - HF_TEFT_ADDON: A token-eficient fine-tuned addon. - FLUMINA_BASE_MODEL: A Flumina base model. - FLUMINA_ADDON: A Flumina addon. - DRAFT_ADDON: A draft model used for speculative decoding in a deployment. - LIVE_MERGE: A live-merge model. - CUSTOM_MODEL: A customized model - EMBEDDING_MODEL: An Embedding model. - SNAPSHOT_MODEL: A snapshot model. |
+| `githubUrl` | `string \| null` | No | The URL to GitHub repository of the model. |
+| `huggingFaceUrl` | `string \| null` | No | The URL to the Hugging Face model. |
+| `baseModelDetails` | `object \| null` | No | — |
+| `peftDetails` | `object \| null` | No | — |
+| `teftDetails` | `object \| null` | No | — |
+| `public` | `boolean \| null` | No | If true, the model will be publicly readable. |
+| `conversationConfig` | `object \| null` | No | — |
+| `contextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `supportsImageInput` | `boolean \| null` | No | If set, images can be provided as input to the model. |
+| `supportsTools` | `boolean \| null` | No | If set, tools (i.e. functions) can be provided as input to the model, and the model may respond with one or more tool calls. |
+| `importedFrom` | `string \| null` | No | The name of the the model from which this was imported. This field is empty if the model was not imported. |
+| `fineTuningJob` | `string \| null` | No | If the model was created from a fine-tuning job, this is the fine-tuning job name. |
+| `defaultDraftModel` | `string \| null` | No | The default draft model to use when creating a deployment. May be a model resource name or the in-checkpoint literals "mtp" or "dspark". A deployment may still auto-select a compatible in-checkpoint drafter when this is empty. |
+| `defaultDraftTokenCount` | `number \| null` | No | The default draft token count to use when creating a deployment. Must be specified if default_draft_model is specified. |
+| `deployedModelRefs` | `object[] \| null` | No | Populated from GetModel API call only. |
+| `cluster` | `string \| null` | No | The resource name of the BYOC cluster to which this model belongs. e.g. accounts/my-account/clusters/my-cluster. Empty if it belongs to a Fireworks cluster. |
+| `deprecationDate` | `object \| null` | No | * A full date, with non-zero year, month, and day values * A month and day value, with a zero year, such as an anniversary * A year on its own, with zero month and day values * A year and month value, with a zero day, such as a credit card expiration date Related types are [google.type.TimeOfDay][google.type.TimeOfDay] and `google.protobuf.Timestamp`. |
+| `calibrated` | `boolean \| null` | No | If true, the model is calibrated and can be deployed to non-FP16 precisions. |
+| `supportsLora` | `boolean \| null` | No | Whether this model supports LoRA. |
+| `useHfApplyChatTemplate` | `boolean \| null` | No | If true, the model will use the Hugging Face apply_chat_template API to apply the chat template. |
+| `updateTime` | `string \| null` | No | The update time for the model. |
+| `defaultSamplingParams` | `Record<string, number> \| null` | No | A json object that contains the default sampling parameters for the model. |
+| `rlTunable` | `boolean \| null` | No | Deprecated: V1 training stack only — LoRA only, limited architecture support. If the model has use_training_v2=true, use rl_lora_tunable and rl_full_parameter_tunable instead. |
+| `trainingContextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `snapshotType` | `string \| null` | No | — |
+| `supportsServerless` | `boolean \| null` | No | If true, the model has a serverless deployment. |
+| `supportsServerlessTraining` | `boolean \| null` | No | Whether this model supports serverless SFT and optional generation evaluation. Account eligibility and capacity are checked when creating a job. |
+| `useTrainingV2` | `boolean \| null` | No | If true, SFT jobs for this base model use service-mode (StatefulSet + orchestration sidecar) instead of the legacy batch Job path. |
+| `supervisedLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA supervised fine-tuning and DPO (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists, or when this model supports serverless training. |
+| `rlLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA reinforcement learning (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists plus a deployment shape. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `serverlessModes` | `object[] \| null` | No | The serverless modes this base model is available on — the serverless read shape. Populated on read (e.g. the serverless catalog read path); one entry per serving mode. Empty for non-serverless models. |
+| `enableVisionEncoderTuning` | `boolean \| null` | No | Whether managed SFT can apply LoRA to the language model and vision encoder. Derived on read from approved, validated public training shapes, including compatible shapes for uploaded models and the base model of PEFT addons. Job creation still validates the requested context length and other settings. |
+| `supportsServerlessLora` | `boolean \| null` | No | Whether LoRA adapters can be loaded onto serverless for this base model, or for a LoRA addon's base model. True when a shared serverless LoRA host serves the base model. Account eligibility and capacity are checked at load time. |
+| `rewardModelDetails` | `object \| null` | No | Frozen targets for a trained Model. Each training run publishes a new Model. Its producing job and base model use the existing Model.fine_tuning_job and Model.peft_details fields. |
+| `uploadValidation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseModelDetails full type">
+
+```text
+{
+  worldSize?: number | null,
+  checkpointFormat?: string | null,
+  huggingfaceFiles?: string[] | null,
+  parameterCount?: string | null,
+  moe?: boolean | null,
+  tunable?: boolean | null,
+  modelType?: string | null,
+  supportsFireattention?: boolean | null,
+  defaultPrecision?: string | null,
+  supportsMtp?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="peftDetails full type">
+
+```text
+{
+  baseModel?: string | null,
+  r?: number | null,
+  targetModules?: string[] | null,
+  baseModelType?: string | null,
+  mergeAddonModelName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teftDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="conversationConfig full type">
+
+```text
+{
+  style?: string | null,
+  system?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployedModelRefs full type">
+
+```text
+{
+  name?: string | null,
+  deployment?: string | null,
+  state?: string | null,
+  default?: boolean | null,
+  public?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deprecationDate full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serverlessModes full type">
+
+```text
+{
+  name?: string | null,
+  usageIdentifier?: string | null,
+  serviceTier?: string | null,
+  skuInfos?: {
+    sku?: string | null,
+    amount?: {
+      currencyCode?: string | null,
+      units?: string | null,
+      nanos?: number | null
+    } | null,
+    unit?: string | null,
+    skuId?: string | null
+  }[] | null,
+  modelTier?: string | null,
+  useCases?: string[] | null,
+  updatedBy?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  aliases?: string[] | null,
+  inferenceGeo?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rewardModelDetails full type">
+
+```text
+{
+  targets?: {
+    criterion?: string | null,
+    rawSignal?: {
+      source?: string | null,
+      signalName?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploadValidation full type">
+
+```text
+{
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`models.delete`
+
+Delete Model through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.models.delete({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`models.get`
+
+Get Model through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.models.get({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the model. e.g. "My Model" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | The description of the model. Must be fewer than 1000 characters long. |
+| `createTime` | `string \| null` | No | The creation time of the model. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this model. |
+| `state` | `string \| null` | No | - UPLOADING: The model is still being uploaded (upload is asynchronous). - VALIDATING: The upload is complete and the files are being validated. Files can't be changed until validation finishes. - READY: The model is ready to be used. - FAILED: Validation failed and status says why. If status.code is UNAVAILABLE, validating again may succeed with the same files. Otherwise the files must change: upload again, which returns the model to UPLOADING. |
+| `status` | `object \| null` | No | — |
+| `kind` | `string \| null` | No | - HF_BASE_MODEL: An LLM base model. - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon. - HF_TEFT_ADDON: A token-eficient fine-tuned addon. - FLUMINA_BASE_MODEL: A Flumina base model. - FLUMINA_ADDON: A Flumina addon. - DRAFT_ADDON: A draft model used for speculative decoding in a deployment. - LIVE_MERGE: A live-merge model. - CUSTOM_MODEL: A customized model - EMBEDDING_MODEL: An Embedding model. - SNAPSHOT_MODEL: A snapshot model. |
+| `githubUrl` | `string \| null` | No | The URL to GitHub repository of the model. |
+| `huggingFaceUrl` | `string \| null` | No | The URL to the Hugging Face model. |
+| `baseModelDetails` | `object \| null` | No | — |
+| `peftDetails` | `object \| null` | No | — |
+| `teftDetails` | `object \| null` | No | — |
+| `public` | `boolean \| null` | No | If true, the model will be publicly readable. |
+| `conversationConfig` | `object \| null` | No | — |
+| `contextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `supportsImageInput` | `boolean \| null` | No | If set, images can be provided as input to the model. |
+| `supportsTools` | `boolean \| null` | No | If set, tools (i.e. functions) can be provided as input to the model, and the model may respond with one or more tool calls. |
+| `importedFrom` | `string \| null` | No | The name of the the model from which this was imported. This field is empty if the model was not imported. |
+| `fineTuningJob` | `string \| null` | No | If the model was created from a fine-tuning job, this is the fine-tuning job name. |
+| `defaultDraftModel` | `string \| null` | No | The default draft model to use when creating a deployment. May be a model resource name or the in-checkpoint literals "mtp" or "dspark". A deployment may still auto-select a compatible in-checkpoint drafter when this is empty. |
+| `defaultDraftTokenCount` | `number \| null` | No | The default draft token count to use when creating a deployment. Must be specified if default_draft_model is specified. |
+| `deployedModelRefs` | `object[] \| null` | No | Populated from GetModel API call only. |
+| `cluster` | `string \| null` | No | The resource name of the BYOC cluster to which this model belongs. e.g. accounts/my-account/clusters/my-cluster. Empty if it belongs to a Fireworks cluster. |
+| `deprecationDate` | `object \| null` | No | * A full date, with non-zero year, month, and day values * A month and day value, with a zero year, such as an anniversary * A year on its own, with zero month and day values * A year and month value, with a zero day, such as a credit card expiration date Related types are [google.type.TimeOfDay][google.type.TimeOfDay] and `google.protobuf.Timestamp`. |
+| `calibrated` | `boolean \| null` | No | If true, the model is calibrated and can be deployed to non-FP16 precisions. |
+| `supportsLora` | `boolean \| null` | No | Whether this model supports LoRA. |
+| `useHfApplyChatTemplate` | `boolean \| null` | No | If true, the model will use the Hugging Face apply_chat_template API to apply the chat template. |
+| `updateTime` | `string \| null` | No | The update time for the model. |
+| `defaultSamplingParams` | `Record<string, number> \| null` | No | A json object that contains the default sampling parameters for the model. |
+| `rlTunable` | `boolean \| null` | No | Deprecated: V1 training stack only — LoRA only, limited architecture support. If the model has use_training_v2=true, use rl_lora_tunable and rl_full_parameter_tunable instead. |
+| `trainingContextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `snapshotType` | `string \| null` | No | — |
+| `supportsServerless` | `boolean \| null` | No | If true, the model has a serverless deployment. |
+| `supportsServerlessTraining` | `boolean \| null` | No | Whether this model supports serverless SFT and optional generation evaluation. Account eligibility and capacity are checked when creating a job. |
+| `useTrainingV2` | `boolean \| null` | No | If true, SFT jobs for this base model use service-mode (StatefulSet + orchestration sidecar) instead of the legacy batch Job path. |
+| `supervisedLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA supervised fine-tuning and DPO (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists, or when this model supports serverless training. |
+| `rlLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA reinforcement learning (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists plus a deployment shape. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `serverlessModes` | `object[] \| null` | No | The serverless modes this base model is available on — the serverless read shape. Populated on read (e.g. the serverless catalog read path); one entry per serving mode. Empty for non-serverless models. |
+| `enableVisionEncoderTuning` | `boolean \| null` | No | Whether managed SFT can apply LoRA to the language model and vision encoder. Derived on read from approved, validated public training shapes, including compatible shapes for uploaded models and the base model of PEFT addons. Job creation still validates the requested context length and other settings. |
+| `supportsServerlessLora` | `boolean \| null` | No | Whether LoRA adapters can be loaded onto serverless for this base model, or for a LoRA addon's base model. True when a shared serverless LoRA host serves the base model. Account eligibility and capacity are checked at load time. |
+| `rewardModelDetails` | `object \| null` | No | Frozen targets for a trained Model. Each training run publishes a new Model. Its producing job and base model use the existing Model.fine_tuning_job and Model.peft_details fields. |
+| `uploadValidation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseModelDetails full type">
+
+```text
+{
+  worldSize?: number | null,
+  checkpointFormat?: string | null,
+  huggingfaceFiles?: string[] | null,
+  parameterCount?: string | null,
+  moe?: boolean | null,
+  tunable?: boolean | null,
+  modelType?: string | null,
+  supportsFireattention?: boolean | null,
+  defaultPrecision?: string | null,
+  supportsMtp?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="peftDetails full type">
+
+```text
+{
+  baseModel?: string | null,
+  r?: number | null,
+  targetModules?: string[] | null,
+  baseModelType?: string | null,
+  mergeAddonModelName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teftDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="conversationConfig full type">
+
+```text
+{
+  style?: string | null,
+  system?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployedModelRefs full type">
+
+```text
+{
+  name?: string | null,
+  deployment?: string | null,
+  state?: string | null,
+  default?: boolean | null,
+  public?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deprecationDate full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serverlessModes full type">
+
+```text
+{
+  name?: string | null,
+  usageIdentifier?: string | null,
+  serviceTier?: string | null,
+  skuInfos?: {
+    sku?: string | null,
+    amount?: {
+      currencyCode?: string | null,
+      units?: string | null,
+      nanos?: number | null
+    } | null,
+    unit?: string | null,
+    skuId?: string | null
+  }[] | null,
+  modelTier?: string | null,
+  useCases?: string[] | null,
+  updatedBy?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  aliases?: string[] | null,
+  inferenceGeo?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rewardModelDetails full type">
+
+```text
+{
+  targets?: {
+    criterion?: string | null,
+    rawSignal?: {
+      source?: string | null,
+      signalName?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploadValidation full type">
+
+```text
+{
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownloadUrl
+
+`models.getDownloadUrl`
+
+Get Model Download Endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.models.getDownloadUrl({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filenameToSignedUrls` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## getUploadUrl
+
+`models.getUploadUrl`
+
+Get Model Upload Endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.models.getUploadUrl({
+	account_id: 'fireworks',
+	model_id: 'llama-v3p1-8b-instruct',
+	filenameToSize: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+| `filenameToSize` | `Record<string, string>` | Yes | A mapping from the file name to its size in bytes. |
+| `enableResumableUpload` | `boolean` | No | If true, enable resumable upload instead of PUT. |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `acceptServerSideEncryption` | `boolean` | No | Required for FIREWORKS_MANAGED models. The caller sends plaintext bytes to the storage proxy, which encrypts before writing the object. Older clients that encrypt locally must fail closed rather than double-encrypt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filenameToSignedUrls` | `Record<string, string> \| null` | No | — |
+| `filenameToUnsignedUris` | `Record<string, string> \| null` | No | Unsigned URIs (e.g. s3://bucket/key, gs://bucket/key) for uploading model files. Returned when the caller has permission to upload to the URIs. |
+| `skippedFiles` | `string[] \| null` | No | Requested files the server refused to accept: artifacts that can carry executable code (trust_remote_code is banned platform-wide). No upload URL/URI was issued for them, so the upload proceeds without them. The files are never executed or used by Fireworks serving; models that require custom code must go through Fireworks support. |
+
+
+
+---
+
+## list
+
+`models.list`
+
+List Models through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.models.list({ account_id: 'fireworks', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of models to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListModels call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListModels must match the call that provided the page token. |
+| `filter` | `string` | No | Only model satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "name". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  createTime?: string | null,
+  createdBy?: string | null,
+  state?: string | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  kind?: string | null,
+  githubUrl?: string | null,
+  huggingFaceUrl?: string | null,
+  baseModelDetails?: {
+    worldSize?: number | null,
+    checkpointFormat?: string | null,
+    huggingfaceFiles?: string[] | null,
+    parameterCount?: string | null,
+    moe?: boolean | null,
+    tunable?: boolean | null,
+    modelType?: string | null,
+    supportsFireattention?: boolean | null,
+    defaultPrecision?: string | null,
+    supportsMtp?: boolean | null
+  } | null,
+  peftDetails?: {
+    baseModel?: string | null,
+    r?: number | null,
+    targetModules?: string[] | null,
+    baseModelType?: string | null,
+    mergeAddonModelName?: string | null
+  } | null,
+  teftDetails?: {
+  } | null,
+  public?: boolean | null,
+  conversationConfig?: {
+    style?: string | null,
+    system?: string | null,
+    template?: string | null
+  } | null,
+  contextLength?: number | null,
+  supportsImageInput?: boolean | null,
+  supportsTools?: boolean | null,
+  importedFrom?: string | null,
+  fineTuningJob?: string | null,
+  defaultDraftModel?: string | null,
+  defaultDraftTokenCount?: number | null,
+  deployedModelRefs?: {
+    name?: string | null,
+    deployment?: string | null,
+    state?: string | null,
+    default?: boolean | null,
+    public?: boolean | null
+  }[] | null,
+  cluster?: string | null,
+  deprecationDate?: {
+    year?: number | null,
+    month?: number | null,
+    day?: number | null
+  } | null,
+  calibrated?: boolean | null,
+  supportsLora?: boolean | null,
+  useHfApplyChatTemplate?: boolean | null,
+  updateTime?: string | null,
+  defaultSamplingParams?: Record<string, number> | null,
+  rlTunable?: boolean | null,
+  trainingContextLength?: number | null,
+  snapshotType?: string | null,
+  supportsServerless?: boolean | null,
+  supportsServerlessTraining?: boolean | null,
+  useTrainingV2?: boolean | null,
+  supervisedLoraTunable?: boolean | null,
+  rlLoraTunable?: boolean | null,
+  encryptionState?: string | null,
+  serverlessModes?: {
+    name?: string | null,
+    usageIdentifier?: string | null,
+    serviceTier?: string | null,
+    skuInfos?: {
+      sku?: string | null,
+      amount?: {
+        currencyCode?: string | null,
+        units?: string | null,
+        nanos?: number | null
+      } | null,
+      unit?: string | null,
+      skuId?: string | null
+    }[] | null,
+    modelTier?: string | null,
+    useCases?: string[] | null,
+    updatedBy?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    aliases?: string[] | null,
+    inferenceGeo?: string | null
+  }[] | null,
+  enableVisionEncoderTuning?: boolean | null,
+  supportsServerlessLora?: boolean | null,
+  rewardModelDetails?: {
+    targets?: {
+      criterion?: string | null,
+      rawSignal?: {
+        source?: string | null,
+        signalName?: string | null
+      } | null
+    }[] | null
+  } | null,
+  uploadValidation?: {
+    warnings?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prepare
+
+`models.prepare`
+
+Prepare Model for different precisions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.models.prepare({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+| `precision` | `PRECISION_UNSPECIFIED \| FP16 \| FP8 \| FP8_MM \| FP8_AR \| FP8_MM_KV_ATTN \| FP8_KV \| FP8_MM_V2 \| FP8_V2 \| FP8_MM_KV_ATTN_V2 \| NF4 \| FP4 \| BF16 \| FP4_BLOCKSCALED_MM \| FP4_MX_MOE` | No | — |
+| `readMask` | `string` | No | — |
+| `acceleratorCount` | `number` | No | Number of accelerators (GPUs) to use for quantization. Defaults to 8 if unset. |
+| `abort` | `boolean` | No | If true, abort an active prepare job and clear prepare tracking state. No new prepare job is launched in this request. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`models.update`
+
+Update Model through the Fireworks API.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireworks.api.models.update({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+| `displayName` | `string` | No | Human-readable display name of the model. e.g. "My Model" Must be fewer than 64 characters long. |
+| `description` | `string` | No | The description of the model. Must be fewer than 1000 characters long. |
+| `kind` | `KIND_UNSPECIFIED \| HF_BASE_MODEL \| HF_PEFT_ADDON \| HF_TEFT_ADDON \| FLUMINA_BASE_MODEL \| FLUMINA_ADDON \| DRAFT_ADDON \| LIVE_MERGE \| CUSTOM_MODEL \| EMBEDDING_MODEL \| SNAPSHOT_MODEL` | No | - HF_BASE_MODEL: An LLM base model. - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon. - HF_TEFT_ADDON: A token-eficient fine-tuned addon. - FLUMINA_BASE_MODEL: A Flumina base model. - FLUMINA_ADDON: A Flumina addon. - DRAFT_ADDON: A draft model used for speculative decoding in a deployment. - LIVE_MERGE: A live-merge model. - CUSTOM_MODEL: A customized model - EMBEDDING_MODEL: An Embedding model. - SNAPSHOT_MODEL: A snapshot model. |
+| `githubUrl` | `string` | No | The URL to GitHub repository of the model. |
+| `huggingFaceUrl` | `string` | No | The URL to the Hugging Face model. |
+| `baseModelDetails` | `object` | No | — |
+| `peftDetails` | `object` | No | — |
+| `teftDetails` | `object` | No | — |
+| `public` | `boolean` | No | If true, the model will be publicly readable. |
+| `conversationConfig` | `object` | No | — |
+| `contextLength` | `number` | No | The maximum context length supported by the model. |
+| `supportsImageInput` | `boolean` | No | If set, images can be provided as input to the model. |
+| `supportsTools` | `boolean` | No | If set, tools (i.e. functions) can be provided as input to the model, and the model may respond with one or more tool calls. |
+| `defaultDraftModel` | `string` | No | The default draft model to use when creating a deployment. May be a model resource name or the in-checkpoint literals "mtp" or "dspark". A deployment may still auto-select a compatible in-checkpoint drafter when this is empty. |
+| `defaultDraftTokenCount` | `number` | No | The default draft token count to use when creating a deployment. Must be specified if default_draft_model is specified. |
+| `deprecationDate` | `object` | No | * A full date, with non-zero year, month, and day values * A month and day value, with a zero year, such as an anniversary * A year on its own, with zero month and day values * A year and month value, with a zero day, such as a credit card expiration date Related types are [google.type.TimeOfDay][google.type.TimeOfDay] and `google.protobuf.Timestamp`. |
+| `supportsLora` | `boolean` | No | Whether this model supports LoRA. |
+| `useHfApplyChatTemplate` | `boolean` | No | If true, the model will use the Hugging Face apply_chat_template API to apply the chat template. |
+| `trainingContextLength` | `number` | No | The maximum context length supported by the model. |
+| `snapshotType` | `FULL_SNAPSHOT \| INCREMENTAL_SNAPSHOT` | No | — |
+| `useTrainingV2` | `boolean` | No | If true, SFT jobs for this base model use service-mode (StatefulSet + orchestration sidecar) instead of the legacy batch Job path. |
+
+<AccordionGroup>
+<Accordion title="baseModelDetails full type">
+
+```text
+{
+  worldSize?: number,
+  checkpointFormat?: CHECKPOINT_FORMAT_UNSPECIFIED | NATIVE | HUGGINGFACE | UNINITIALIZED,
+  huggingfaceFiles?: string[],
+  parameterCount?: string,
+  moe?: boolean,
+  tunable?: boolean,
+  modelType?: string,
+  supportsFireattention?: boolean,
+  supportsMtp?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="peftDetails full type">
+
+```text
+{
+  baseModel: string,
+  r: number,
+  targetModules: string[],
+  mergeAddonModelName?: string
+}
+```
+</Accordion>
+
+<Accordion title="teftDetails full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="conversationConfig full type">
+
+```text
+{
+  style: string,
+  system?: string,
+  template?: string
+}
+```
+</Accordion>
+
+<Accordion title="deprecationDate full type">
+
+```text
+{
+  year?: number,
+  month?: number,
+  day?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the model. e.g. "My Model" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | The description of the model. Must be fewer than 1000 characters long. |
+| `createTime` | `string \| null` | No | The creation time of the model. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this model. |
+| `state` | `string \| null` | No | - UPLOADING: The model is still being uploaded (upload is asynchronous). - VALIDATING: The upload is complete and the files are being validated. Files can't be changed until validation finishes. - READY: The model is ready to be used. - FAILED: Validation failed and status says why. If status.code is UNAVAILABLE, validating again may succeed with the same files. Otherwise the files must change: upload again, which returns the model to UPLOADING. |
+| `status` | `object \| null` | No | — |
+| `kind` | `string \| null` | No | - HF_BASE_MODEL: An LLM base model. - HF_PEFT_ADDON: A parameter-efficent fine-tuned addon. - HF_TEFT_ADDON: A token-eficient fine-tuned addon. - FLUMINA_BASE_MODEL: A Flumina base model. - FLUMINA_ADDON: A Flumina addon. - DRAFT_ADDON: A draft model used for speculative decoding in a deployment. - LIVE_MERGE: A live-merge model. - CUSTOM_MODEL: A customized model - EMBEDDING_MODEL: An Embedding model. - SNAPSHOT_MODEL: A snapshot model. |
+| `githubUrl` | `string \| null` | No | The URL to GitHub repository of the model. |
+| `huggingFaceUrl` | `string \| null` | No | The URL to the Hugging Face model. |
+| `baseModelDetails` | `object \| null` | No | — |
+| `peftDetails` | `object \| null` | No | — |
+| `teftDetails` | `object \| null` | No | — |
+| `public` | `boolean \| null` | No | If true, the model will be publicly readable. |
+| `conversationConfig` | `object \| null` | No | — |
+| `contextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `supportsImageInput` | `boolean \| null` | No | If set, images can be provided as input to the model. |
+| `supportsTools` | `boolean \| null` | No | If set, tools (i.e. functions) can be provided as input to the model, and the model may respond with one or more tool calls. |
+| `importedFrom` | `string \| null` | No | The name of the the model from which this was imported. This field is empty if the model was not imported. |
+| `fineTuningJob` | `string \| null` | No | If the model was created from a fine-tuning job, this is the fine-tuning job name. |
+| `defaultDraftModel` | `string \| null` | No | The default draft model to use when creating a deployment. May be a model resource name or the in-checkpoint literals "mtp" or "dspark". A deployment may still auto-select a compatible in-checkpoint drafter when this is empty. |
+| `defaultDraftTokenCount` | `number \| null` | No | The default draft token count to use when creating a deployment. Must be specified if default_draft_model is specified. |
+| `deployedModelRefs` | `object[] \| null` | No | Populated from GetModel API call only. |
+| `cluster` | `string \| null` | No | The resource name of the BYOC cluster to which this model belongs. e.g. accounts/my-account/clusters/my-cluster. Empty if it belongs to a Fireworks cluster. |
+| `deprecationDate` | `object \| null` | No | * A full date, with non-zero year, month, and day values * A month and day value, with a zero year, such as an anniversary * A year on its own, with zero month and day values * A year and month value, with a zero day, such as a credit card expiration date Related types are [google.type.TimeOfDay][google.type.TimeOfDay] and `google.protobuf.Timestamp`. |
+| `calibrated` | `boolean \| null` | No | If true, the model is calibrated and can be deployed to non-FP16 precisions. |
+| `supportsLora` | `boolean \| null` | No | Whether this model supports LoRA. |
+| `useHfApplyChatTemplate` | `boolean \| null` | No | If true, the model will use the Hugging Face apply_chat_template API to apply the chat template. |
+| `updateTime` | `string \| null` | No | The update time for the model. |
+| `defaultSamplingParams` | `Record<string, number> \| null` | No | A json object that contains the default sampling parameters for the model. |
+| `rlTunable` | `boolean \| null` | No | Deprecated: V1 training stack only — LoRA only, limited architecture support. If the model has use_training_v2=true, use rl_lora_tunable and rl_full_parameter_tunable instead. |
+| `trainingContextLength` | `number \| null` | No | The maximum context length supported by the model. |
+| `snapshotType` | `string \| null` | No | — |
+| `supportsServerless` | `boolean \| null` | No | If true, the model has a serverless deployment. |
+| `supportsServerlessTraining` | `boolean \| null` | No | Whether this model supports serverless SFT and optional generation evaluation. Account eligibility and capacity are checked when creating a job. |
+| `useTrainingV2` | `boolean \| null` | No | If true, SFT jobs for this base model use service-mode (StatefulSet + orchestration sidecar) instead of the legacy batch Job path. |
+| `supervisedLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA supervised fine-tuning and DPO (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists, or when this model supports serverless training. |
+| `rlLoraTunable` | `boolean \| null` | No | V2 only. Whether the model supports LoRA reinforcement learning (lora_rank &gt; 0). True when a validated LORA_TRAINER training shape exists plus a deployment shape. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+| `serverlessModes` | `object[] \| null` | No | The serverless modes this base model is available on — the serverless read shape. Populated on read (e.g. the serverless catalog read path); one entry per serving mode. Empty for non-serverless models. |
+| `enableVisionEncoderTuning` | `boolean \| null` | No | Whether managed SFT can apply LoRA to the language model and vision encoder. Derived on read from approved, validated public training shapes, including compatible shapes for uploaded models and the base model of PEFT addons. Job creation still validates the requested context length and other settings. |
+| `supportsServerlessLora` | `boolean \| null` | No | Whether LoRA adapters can be loaded onto serverless for this base model, or for a LoRA addon's base model. True when a shared serverless LoRA host serves the base model. Account eligibility and capacity are checked at load time. |
+| `rewardModelDetails` | `object \| null` | No | Frozen targets for a trained Model. Each training run publishes a new Model. Its producing job and base model use the existing Model.fine_tuning_job and Model.peft_details fields. |
+| `uploadValidation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseModelDetails full type">
+
+```text
+{
+  worldSize?: number | null,
+  checkpointFormat?: string | null,
+  huggingfaceFiles?: string[] | null,
+  parameterCount?: string | null,
+  moe?: boolean | null,
+  tunable?: boolean | null,
+  modelType?: string | null,
+  supportsFireattention?: boolean | null,
+  defaultPrecision?: string | null,
+  supportsMtp?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="peftDetails full type">
+
+```text
+{
+  baseModel?: string | null,
+  r?: number | null,
+  targetModules?: string[] | null,
+  baseModelType?: string | null,
+  mergeAddonModelName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teftDetails full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="conversationConfig full type">
+
+```text
+{
+  style?: string | null,
+  system?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployedModelRefs full type">
+
+```text
+{
+  name?: string | null,
+  deployment?: string | null,
+  state?: string | null,
+  default?: boolean | null,
+  public?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deprecationDate full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serverlessModes full type">
+
+```text
+{
+  name?: string | null,
+  usageIdentifier?: string | null,
+  serviceTier?: string | null,
+  skuInfos?: {
+    sku?: string | null,
+    amount?: {
+      currencyCode?: string | null,
+      units?: string | null,
+      nanos?: number | null
+    } | null,
+    unit?: string | null,
+    skuId?: string | null
+  }[] | null,
+  modelTier?: string | null,
+  useCases?: string[] | null,
+  updatedBy?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  aliases?: string[] | null,
+  inferenceGeo?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rewardModelDetails full type">
+
+```text
+{
+  targets?: {
+    criterion?: string | null,
+    rawSignal?: {
+      source?: string | null,
+      signalName?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploadValidation full type">
+
+```text
+{
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateUpload
+
+`models.validateUpload`
+
+Start server-side validation of an uploaded model.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireworks.api.models.validateUpload({ account_id: 'fireworks', model_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipHfConfigValidation` | `boolean` | No | If true, skip the Hugging Face config validation. |
+| `trustRemoteCode` | `boolean` | No | Deprecated and ignored. Config validation never executes remote model code. |
+| `configOnly` | `boolean` | No | If true, skip tokenizer and parameter name validation. |
+| `account_id` | `string` | Yes | The Account Id |
+| `model_id` | `string` | Yes | The Model Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+

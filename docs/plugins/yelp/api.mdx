@@ -1,0 +1,1075 @@
+---
+title: "Yelp API reference"
+sidebarTitle: "API"
+description: "API reference for the Yelp plugin in Corsair: every `yelp.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Businesses
+
+### get
+
+`businesses.get`
+
+Read details for a business by Yelp ID or alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.businesses.get({ businessIdOrAlias: 'delfina-san-francisco-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessIdOrAlias` | `string` | Yes | A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias. |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+| `device_platform` | `android \| ios \| mobile-generic` | No | Determines the platform for mobile_link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Yelp Encrypted Business ID. |
+| `alias` | `string \| null` | No | Unique Yelp alias of this business. Can contain unicode characters. Example: 'yelp-san-francisco'. Also see &lt;a href="https://docs.developer.yelp.com/docs/fusion-faq#whats-the-difference-between-the-yelp-business-id-and-business-alias" target="_blank"&gt;What's the difference between the Yelp business ID and business alias?&lt;/a&gt; |
+| `name` | `string \| null` | No | Name of this business. |
+| `image_url` | `string \| null` | No | URL of photo for this business |
+| `is_closed` | `boolean \| null` | No | Whether business has been (permanently) closed |
+| `url` | `string \| null` | No | URL for business page on Yelp. |
+| `review_count` | `number \| null` | No | Number of reviews for this business. |
+| `categories` | `object[] \| null` | No | List of category title and alias pairs associated with this business. |
+| `rating` | `number \| null` | No | Rating for this business (value ranges from 1, 1.5, ... 4.5, 5). |
+| `coordinates` | `object \| null` | No | Coordinates of this business. |
+| `transactions` | `string[] \| null` | No | List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**. |
+| `price` | `string \| null` | No | Price level of the business. Uses the currency symbol of the provided &lt;code&gt;locale&lt;/code&gt;. Value for &lt;code&gt;en_US&lt;/code&gt; is one of *$*, *$$*, *$$$* or *$$$$*. |
+| `location` | `object \| null` | No | Location of this business, including address, city, state, zip code and country. |
+| `phone` | `string \| null` | No | Phone number of the business. |
+| `display_phone` | `string \| null` | No | Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country. |
+| `distance` | `number \| null` | No | Distance in meters from the search location. This value is in meters(m) regardless of the locale. |
+| `attributes` | `object \| null` | No | Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans * *hot_and_new* - has the business recently joined Yelp |
+| `is_claimed` | `boolean \| null` | No | Whether business has been claimed by a business owner |
+| `date_opened` | `string \| null` | No | Business opening date |
+| `date_closed` | `string \| null` | No | Business closing date |
+| `photos` | `string[] \| null` | No | URLs of up to three photos of the business. &lt;p&gt; URLs of up to twelve photos of the business are available for **[Yelp Places Premium tier](https://business.yelp.com/data/products/fusion/)** users &lt;/p&gt; |
+| `special_hours` | `object[] \| null` | No | Out of the ordinary hours for the business that apply on certain dates. Whenever these are set, they will override the regular business hours found in the 'hours' field. |
+| `messaging` | `object \| null` | No | Information and action links for messaging with this business via Yelp, including requesting quotes. |
+| `photo_count` | `number \| null` | No | Total number of photos &lt;p&gt;Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)&lt;/p&gt; |
+| `photo_details` | `object[] \| null` | No | List of photo details &lt;p&gt;Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)&lt;/p&gt; |
+| `yelp_menu_url` | `string \| null` | No | Business menu URL &lt;p&gt;Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)&lt;/p&gt; |
+| `cbsa` | `string \| null` | No | Core based statistical area. &lt;p&gt;Yelp Insights Premium attribute, please apply [here](https://business.yelp.com/data/products/fusion-insights/)&lt;/p&gt; |
+| `popularity_score` | `object \| null` | No | Indicates popularity of a business with respect to other businesses belonging to the same primary category. &lt;p&gt;Yelp Insights Premium attributes, please apply [here](https://business.yelp.com/data/products/fusion-insights/)&lt;/p&gt; |
+| `rapc` | `object \| null` | No | Information about Request a Phone Call for this business. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access. |
+| `raq` | `object \| null` | No | Information about Request a Quote for this business. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access. |
+| `licenses` | `object[] \| null` | No | List of verified licenses for the business. Access is disabled by default. To have access, please [contact us](https://business.yelp.com/data/products/places-api/#form). |
+| `hours` | `object[] \| null` | No | Regular business hours. |
+| `online_reservation` | `object \| null` | No | Present when the business supports online reservations through Yelp. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  alias?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="coordinates full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  country?: string | null,
+  state?: string | null,
+  display_address?: string[] | null,
+  cross_streets?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="special_hours full type">
+
+```text
+{
+  date?: string | null,
+  start?: string | null,
+  end?: string | null,
+  is_overnight?: boolean | null,
+  is_closed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messaging full type">
+
+```text
+{
+  url?: string | null,
+  use_case_text?: string | null,
+  response_rate?: number | null,
+  response_time?: number | null,
+  is_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="photo_details full type">
+
+```text
+{
+  photo_id?: string | null,
+  url?: string | null,
+  caption?: string | null,
+  width?: number | null,
+  height?: number | null,
+  is_user_submitted?: boolean | null,
+  user_id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="popularity_score full type">
+
+```text
+{
+  primary_category?: string | null,
+  score?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rapc full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  is_eligible?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="raq full type">
+
+```text
+{
+  is_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="licenses full type">
+
+```text
+{
+  license_type?: string | null,
+  verification_date?: string | null,
+  expiration_date?: string | null,
+  issuing_authority?: string | null,
+  license_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hours full type">
+
+```text
+{
+  hour_type?: string | null,
+  open?: {
+    day?: number | null,
+    start?: string | null,
+    end?: string | null,
+    is_overnight?: boolean | null
+  }[] | null,
+  is_open_now?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="online_reservation full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### match
+
+`businesses.match`
+
+Match a business name and address to Yelp listings.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.businesses.match({
+	name: 'Delfina',
+	address1: '3621 18th St',
+	city: 'San Francisco',
+	state: 'CA',
+	country: 'US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the business. Only digits, letters, spaces, and !#$%&+,./:?@'are allowed. |
+| `address1` | `string` | Yes | The first line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed. An empty string is allowed; this will specifically match certain service businesses that have no street address. |
+| `address2` | `string` | No | The second line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed. |
+| `address3` | `string` | No | The third line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed. |
+| `city` | `string` | Yes | The city of the business. Only digits, letters, spaces, and '.() are allowed. |
+| `state` | `string` | Yes | The [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) (with a few [exceptions](https://docs.developer.yelp.com/docs/resources-state-codes)) state code of this business. |
+| `country` | `string` | Yes | The [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code of this business. |
+| `postal_code` | `string` | No | The [Zip code](https://en.wikipedia.org/wiki/Postal_code) of this business. |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+| `phone` | `string` | No | The phone number of the business which can be submitted as (a) locally formatted with digits only (e.g., 016703080) or (b) internationally formatted with a leading + sign and digits only after (+35316703080). |
+| `yelp_business_id` | `string` | No | Unique Yelp identifier of the business if available. Used as a hint when finding a matching business. |
+| `limit` | `number` | No | Number of results to return. |
+| `match_threshold` | `none \| default \| strict` | No | Specifies whether a match quality threshold should be applied to the matched businesses. Must be one of the following. **none:** Do not apply any match quality threshold; all potential business matches will be returned. **default:** Apply a match quality threshold such that only very closely matching businesses will be returned. **strict:** Apply a very strict match quality threshold. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businesses full type">
+
+```text
+{
+  id?: string | null,
+  alias?: string | null,
+  name?: string | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  location?: {
+    address1?: string | null,
+    address2?: string | null,
+    address3?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    country?: string | null,
+    state?: string | null,
+    display_address?: string[] | null,
+    cross_streets?: string | null | null
+  } | null,
+  phone?: string | null,
+  display_phone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`businesses.search`
+
+Search for nearby businesses by area, category, and other available filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.businesses.search({ location: 'San Francisco, CA', term: 'delis', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | No | Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for businesses. Examples: "New York City", "NYC", "350 5th Ave, New York, NY 10118". Businesses returned in the response may not be strictly within the specified location. |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+| `term` | `string` | No | Search term, e.g. "food" or "restaurants". The term may also be the business's name, such as "Starbucks". If term is not included the endpoint will default to searching across businesses from a small number of popular categories. |
+| `radius` | `number` | No | A suggested search radius in meters. This field is used as a suggestion to the search. The actual search radius may be lower than the suggested radius in dense urban areas, and higher in regions of less business density. If the specified value is too large, a AREA_TOO_LARGE error may be returned. The max value is 40,000 meters (about 25 miles). |
+| `categories` | `string[]` | No | Categories to filter the search results with. See the list of supported categories. The category filter can be a list of comma delimited categories. e.g., "bars,french" will filter by Bars OR French. The category alias should be used (e.g. "discgolf", not "Disc Golf"). |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+| `price` | `number[]` | No | Pricing levels to filter the search result with: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. The price filter can be a list of comma delimited pricing levels. e.g., "1, 2, 3" will filter the results to show the ones that are $, $$, or $$$. |
+| `open_now` | `boolean` | No | When set to true, only return the businesses that are open now. Notice that _open_at_ and _open_now_ cannot be used together. |
+| `open_at` | `number` | No | An integer representing the Unix time in the timezone of the search location. If specified, it will return businesses open at the given time. Notice that *open_at* and *open_now* cannot be used together. |
+| `attributes` | `string[]` | No | Try these additional filters to return specific search results! - *hot_and_new* - popular businesses which recently joined Yelp - *request_a_quote* - businesses which actively reply to Request a Quote inquiries - *reservation* - businesses with Yelp Reservations bookings enabled on their profile page - *waitlist_reservation* - businesses with Yelp _Wait List_ bookings enabled on their profile screen (iOS/Android) - *gender_neutral_restrooms* - businesses which provide gender neutral restrooms - *open_to_all* - businesses which are Open To All - *wheelchair_accessible* - businesses which are Wheelchair Accessible **Premium Search Filters, available to users with a [Yelp Places Premium Plan](https://business.yelp.com/data/products/fusion/): - *accepts_credit_cards* - businesses which accepts credit cards - Ambience - *ambience* - ambience of the business - *ambience_casual* - is the ambience at the business casual - *ambience_classy* - is the ambience at the business classy - *ambience_divey* - is the ambience at the business divey - *ambience_hipster* - is the ambience at the business hippy - *ambience_intimate* - is the ambience at the business intimate - *ambience_romantic* - is the ambience at the business romantic - *ambience_touristy* - is the ambience at the business touristy - *ambience_trendy* - is the ambience at the business trendy - *ambience_upscale* - is the ambience at the business upscale - *dogs_allowed* - dog-friendly businesses - *good_for_dancing* - businesses which are good for dancing - *happy_hour* - businesses which have happy hour specials - Liked by - *liked_by_beer* - businesses liked by people who drink beer - *liked_by_dates* - businesses liked by people who are on a date - *liked_by_fifties* - businesses liked by people who are in their fiftees - *liked_by_forties* - businesses liked by people who are in their forties - *liked_by_genx* - businesses liked by people who belong to Generation X - *liked_by_thirties* - businesses liked by people who are in their thirties - *liked_by_twenties* - businesses liked by people who are in their twenties - *liked_by_men* - businesses liked by men - *liked_by_students* - businesses liked by Students - *liked_by_travelers* - businesses liked by people who are travelling - *liked_by_vegetarians* - businesses which are liked by vegetarians - *liked_by_wine* - businesses liked by people who drink wine - *liked_by_women* - businesses liked by women - *liked_by_young_professionals* - businesses liked by young prefessionals - Noise level - *noise_level* - noise level at the business - *noise_level_average* - is the noise level average - *noise_level_loud* - is the noise level loud - *noise_level_quiet* - is the noise level quiet - *noise_level_very_loud* - is the noise level very loud - *outdoor_seating* - businesses with outdoor seating areas - Parking - *parking* - businesses with parking - *parking_garage* - businesses which itself has a garage or there is a parking garage nearby - *parking_lot* - businesses which have a parking lot - *parking_street* - businesses with street parking available nearby - *parking_valet* - businesses which offer a valet parking - *parking_validated* - businesses which can validate a parking ticket from an external parking - *parking_bike* - businesses with bike parking type - *restaurants_delivery* - restaurants which offer delivery service - *restaurants_takeout* - restaurants with take-out option - WiFi - *wifi* - businesses with WiFi - *wifi_free* - businesses with free WiFi - *wifi_paid* - businesses with paid WiFi You can combine multiple attributes by providing a comma separated like "attribute1,attribute2". If multiple attributes are used, only businesses that satisfy all the attributes will be returned in search results. e.g., the attributes "*hot_and_new*,*request_a_quote*" will return businesses that are 'Hot and New', and offer 'Request a Quote'. |
+| `sort_by` | `best_match \| rating \| review_count \| distance` | No | Suggestion to the search algorithm that the results be sorted by one of the these modes: *best_match*, *rating*, *review_count* or *distance*. The default is *best_match*. Note that specifying the sort_by is a suggestion (not strictly enforced) to Yelp's search, which considers multiple input parameters to return the most relevant results. e.g., the *rating* sort is not strictly sorted by the rating value, but by an adjusted rating value that takes into account the number of ratings, similar to a Bayesian average. This is to prevent skewing results to businesses with a single review. |
+| `device_platform` | `android \| ios \| mobile-generic` | No | Determines the platform for mobile_link |
+| `reservation_date` | `string` | No | The date for the reservation, format is YYYY-mm-dd |
+| `reservation_time` | `string` | No | The time of the requested reservation, format is HH:MM |
+| `reservation_covers` | `number` | No | How many people are attending the reservation |
+| `matches_party_size_param` | `boolean` | No | Whether to filter out results that don't have openings matching the params |
+| `job_alias` | `string` | No | Return only businesses that service this job type (e.g. plumbing, HVAC repair). Acceptable job aliases can be found via the [Get Jobs](https://docs.developer.yelp.com/reference/v3_get_jobs) endpoint. If you need access to [Get Jobs](https://docs.developer.yelp.com/reference/v3_get_jobs), please [contact us](https://business.yelp.com/data/products/places-api/#form). |
+| `limit` | `number` | No | Number of results to return. |
+| `offset` | `number` | No | Offset the list of returned results by this amount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of businesses Yelp finds based on the search criteria. Sometimes, the value may exceed 240. In such case, you still can only get up to 240 businesses using multiple queries and combinations of the "limit" and "offset" parameters. |
+| `region` | `object \| null` | No | Suggested area in a map to display results in. |
+
+<AccordionGroup>
+<Accordion title="businesses full type">
+
+```text
+{
+  id?: string | null,
+  alias?: string | null,
+  name?: string | null,
+  image_url?: string | null,
+  is_closed?: boolean | null,
+  url?: string | null,
+  review_count?: number | null,
+  categories?: {
+    alias?: string | null,
+    title?: string | null
+  }[] | null,
+  rating?: number | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  transactions?: string[] | null,
+  price?: string | null,
+  location?: {
+    address1?: string | null,
+    address2?: string | null,
+    address3?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    country?: string | null,
+    state?: string | null,
+    display_address?: string[] | null,
+    cross_streets?: string | null | null
+  } | null,
+  phone?: string | null,
+  display_phone?: string | null,
+  distance?: number | null,
+  attributes?: {
+  } | null,
+  business_hours?: {
+    hour_type?: string | null,
+    open?: {
+      day?: number | null,
+      start?: string | null,
+      end?: string | null,
+      is_overnight?: boolean | null
+    }[] | null,
+    is_open_now?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  center?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchByPhone
+
+`businesses.searchByPhone`
+
+Find Yelp businesses with a given phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.businesses.searchByPhone({ phone: '+14151234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | Phone number of the business you want to search for. It must start with + and include the country code, like +14159083801. |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Number of businesses Yelp found for the request. |
+
+<AccordionGroup>
+<Accordion title="businesses full type">
+
+```text
+{
+  id?: string | null,
+  alias?: string | null,
+  name?: string | null,
+  image_url?: string | null,
+  is_closed?: boolean | null,
+  url?: string | null,
+  review_count?: number | null,
+  categories?: {
+    alias?: string | null,
+    title?: string | null
+  }[] | null,
+  rating?: number | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  transactions?: string[] | null,
+  price?: string | null,
+  location?: {
+    address1?: string | null,
+    address2?: string | null,
+    address3?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    country?: string | null,
+    state?: string | null,
+    display_address?: string[] | null,
+    cross_streets?: string | null | null
+  } | null,
+  phone?: string | null,
+  display_phone?: string | null,
+  distance?: number | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchByTransaction
+
+`businesses.searchByTransaction`
+
+Find businesses that support a transaction type, such as food delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.businesses.searchByTransaction({ transactionType: 'delivery', location: 'San Francisco, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionType` | `delivery` | Yes | Type of transaction supported by the business |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+| `location` | `string` | No | Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for businesses. Examples: "New York City", "NYC", "350 5th Ave, New York, NY 10118". Businesses returned in the response may not be strictly within the specified location. |
+| `term` | `string` | No | Search term, e.g. "food" or "restaurants". The term may also be the business's name, such as "Starbucks". If term is not included the endpoint will default to searching across businesses from a small number of popular categories. |
+| `categories` | `string[]` | No | Categories to filter the search results with. See the list of supported categories. The category filter can be a list of comma delimited categories. e.g., "bars,french" will filter by Bars OR French. The category alias should be used (e.g. "discgolf", not "Disc Golf"). |
+| `price` | `number[]` | No | Pricing levels to filter the search result with: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. The price filter can be a list of comma delimited pricing levels. e.g., "1, 2, 3" will filter the results to show the ones that are $, $$, or $$$. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Number of businesses Yelp found for the request. |
+
+<AccordionGroup>
+<Accordion title="businesses full type">
+
+```text
+{
+  id?: string | null,
+  alias?: string | null,
+  name?: string | null,
+  image_url?: string | null,
+  is_closed?: boolean | null,
+  url?: string | null,
+  review_count?: number | null,
+  categories?: {
+    alias?: string | null,
+    title?: string | null
+  }[] | null,
+  rating?: number | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  transactions?: string[] | null,
+  price?: string | null,
+  location?: {
+    address1?: string | null,
+    address2?: string | null,
+    address3?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    country?: string | null,
+    state?: string | null,
+    display_address?: string[] | null,
+    cross_streets?: string | null | null
+  } | null,
+  phone?: string | null,
+  display_phone?: string | null,
+  distance?: number | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Categories
+
+### get
+
+`categories.get`
+
+Read details for a Yelp category by alias.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.categories.get({ alias: 'delis' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | Category Alias |
+| `locale` | `string` | No | Specify the locale to filter the categories returned to only those available in that locale, and to translate the names of the categories appropriately. See the &lt;a href="https://docs.developer.yelp.com/docs/resources-supported-locales" target="_blank"&gt;list of supported locales&lt;/a&gt;. If not included, all categories across all locales will be returned and the category names will be in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  alias?: string | null,
+  title?: string | null,
+  parent_aliases?: string[] | null,
+  country_whitelist?: string[] | null,
+  country_blacklist?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`categories.list`
+
+List business categories, optionally filtered by locale.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Specify the locale to filter the categories returned to only those available in that locale, and to translate the names of the categories appropriately. See the &lt;a href="https://docs.developer.yelp.com/docs/resources-supported-locales" target="_blank"&gt;list of supported locales&lt;/a&gt;. If not included, all categories across all locales will be returned and the category names will be in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | List of categories |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  alias?: string | null,
+  title?: string | null,
+  parent_aliases?: string[] | null,
+  country_whitelist?: string[] | null,
+  country_blacklist?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### get
+
+`events.get`
+
+Read the details for a Yelp event by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.events.get({ eventId: 'san-francisco-plant-swap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Id of the event |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique ID of the event. |
+| `name` | `string \| null \| null` | No | Name of the event. |
+| `description` | `string \| null \| null` | No | Description excerpt of this event. |
+| `business_id` | `string \| null \| null` | No | Yelp Business ID of this event. No ID is returned if a business is not associated with an event. |
+| `category` | `string \| null \| null` | No | The category of the event. |
+| `cost` | `number \| null \| null` | No | Cost of attending the event. |
+| `cost_max` | `number \| null \| null` | No | Maximum cost of attending the event. |
+| `event_site_url` | `string \| null \| null` | No | Yelp page of the event. |
+| `image_url` | `string \| null \| null` | No | Yelp image URL of the event. |
+| `tickets_url` | `string \| null \| null` | No | URL to buy tickets for the event. |
+| `attending_count` | `number \| null` | No | Number of Yelp users attending the event. |
+| `interested_count` | `number \| null` | No | Number of Yelp users interested in attending the event. |
+| `is_canceled` | `boolean \| null` | No | Whether the event is canceled. |
+| `is_free` | `boolean \| null` | No | Whether the event is free. |
+| `is_official` | `boolean \| null` | No | Whether the event is created by a Yelp community manager. |
+| `location` | `object \| null` | No | Location object of the event. Includes address, city, state, zip code and country. |
+| `latitude` | `number \| null \| null` | No | Latitude of the event location. |
+| `longitude` | `number \| null \| null` | No | Longitude of the event location. |
+| `time_start` | `string \| null` | No | Time the event starts. Returns date and time in ISO 8601 format. |
+| `time_end` | `string \| null \| null` | No | Time the event ends. Returns date and time in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  address1?: string | null | null,
+  address2?: string | null | null,
+  address3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  display_address?: string[] | null | null,
+  cross_streets?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFeatured
+
+`events.getFeatured`
+
+Read the featured event for a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.events.getFeatured({ location: 'San Francisco, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | No | Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for events. Examples: "New York City", "NYC", "350 5th Ave, New York, NY 10118". Events returned in the response may not be strictly within the specified location. |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique ID of the event. |
+| `name` | `string \| null \| null` | No | Name of the event. |
+| `description` | `string \| null \| null` | No | Description excerpt of this event. |
+| `business_id` | `string \| null \| null` | No | Yelp Business ID of this event. No ID is returned if a business is not associated with an event. |
+| `category` | `string \| null \| null` | No | The category of the event. |
+| `cost` | `number \| null \| null` | No | Cost of attending the event. |
+| `cost_max` | `number \| null \| null` | No | Maximum cost of attending the event. |
+| `event_site_url` | `string \| null \| null` | No | Yelp page of the event. |
+| `image_url` | `string \| null \| null` | No | Yelp image URL of the event. |
+| `tickets_url` | `string \| null \| null` | No | URL to buy tickets for the event. |
+| `attending_count` | `number \| null` | No | Number of Yelp users attending the event. |
+| `interested_count` | `number \| null` | No | Number of Yelp users interested in attending the event. |
+| `is_canceled` | `boolean \| null` | No | Whether the event is canceled. |
+| `is_free` | `boolean \| null` | No | Whether the event is free. |
+| `is_official` | `boolean \| null` | No | Whether the event is created by a Yelp community manager. |
+| `location` | `object \| null` | No | Location object of the event. Includes address, city, state, zip code and country. |
+| `latitude` | `number \| null \| null` | No | Latitude of the event location. |
+| `longitude` | `number \| null \| null` | No | Longitude of the event location. |
+| `time_start` | `string \| null` | No | Time the event starts. Returns date and time in ISO 8601 format. |
+| `time_end` | `string \| null \| null` | No | Time the event ends. Returns date and time in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  address1?: string | null | null,
+  address2?: string | null | null,
+  address3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip_code?: string | null | null,
+  country?: string | null | null,
+  display_address?: string[] | null | null,
+  cross_streets?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`events.search`
+
+List events that match a location or date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.events.search({ location: 'San Francisco, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+| `offset` | `number` | No | Offset the list of returned results by this amount. |
+| `limit` | `number` | No | Number of events results to return. By default, it will return 3. Maximum is 50. |
+| `sort_by` | `asc \| desc` | No | Sort by either descending or ascending order. |
+| `sort_on` | `popularity \| time_start` | No | Sort on popularity or time start. |
+| `start_date` | `number` | No | Unix timestamp. Will return events that only begin at or after the specified time. |
+| `end_date` | `number` | No | Unix timestamp. Will return events that only end at or before the specified time. |
+| `categories` | `string[]` | No | List of category aliases. |
+| `is_free` | `boolean` | No | Filter whether the events are free to attend. By default no filter is applied so both free and paid events will be returned. |
+| `excluded_events` | `string[]` | No | List of event ids. Events associated with these event ids in this list will not show up in the response. |
+| `location` | `string` | No | Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for events. Examples: "New York City", "NYC", "350 5th Ave, New York, NY 10118". Events returned in the response may not be strictly within the specified location. |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+| `radius` | `number` | No | Search radius in meters. If the value is too large, a AREA_TOO_LARGE error may be returned. The max value is 40000 meters (about 25 miles). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of events found matching search criteria. |
+| `total` | `number \| null` | No | Total number of events returned based on search criteria. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  business_id?: string | null | null,
+  category?: string | null | null,
+  cost?: number | null | null,
+  cost_max?: number | null | null,
+  event_site_url?: string | null | null,
+  image_url?: string | null | null,
+  tickets_url?: string | null | null,
+  attending_count?: number | null,
+  interested_count?: number | null,
+  is_canceled?: boolean | null,
+  is_free?: boolean | null,
+  is_official?: boolean | null,
+  location?: {
+    address1?: string | null | null,
+    address2?: string | null | null,
+    address3?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip_code?: string | null | null,
+    country?: string | null | null,
+    display_address?: string[] | null | null,
+    cross_streets?: string | null | null
+  } | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  time_start?: string | null,
+  time_end?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reviews
+
+### list
+
+`reviews.list`
+
+Read the review excerpts available for a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.reviews.list({ businessIdOrAlias: 'delfina-san-francisco-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessIdOrAlias` | `string` | Yes | A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias. |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+| `offset` | `number` | No | Offset the list of returned results by this amount. |
+| `limit` | `number` | No | Number of reviews to return. |
+| `sort_by` | `yelp_sort` | No | Sort reviews by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total number of reviews returned |
+| `reviews` | `object[] \| null` | No | List of reviews |
+| `possible_languages` | `string[] \| null` | No | A list of languages for which the business has at least one review. |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  text?: string | null,
+  rating?: number | null,
+  time_created?: string | null,
+  user?: {
+    id?: string | null,
+    profile_url?: string | null,
+    image_url?: string | null | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listHighlights
+
+`reviews.listHighlights`
+
+Read the review highlights available for a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.reviews.listHighlights({ businessIdOrAlias: 'delfina-san-francisco-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessIdOrAlias` | `string` | Yes | A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias. |
+| `count` | `number` | No | Number of review highlights per business. A maximum of 5 highlights will be returned. |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_highlights` | `object[] \| null` | No | List of Highlights |
+
+<AccordionGroup>
+<Accordion title="review_highlights full type">
+
+```text
+{
+  photo?: string | null,
+  sentence?: string | null,
+  review_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Suggestions
+
+### autocomplete
+
+`suggestions.autocomplete`
+
+Suggest matching businesses, categories, and search terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.yelp.api.suggestions.autocomplete({ text: 'del', latitude: 37.786882, longitude: -122.399972 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Search text |
+| `locale` | `string` | No | Locale code in the format of &#123;language code&#125;_&#123;country code&#125;. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales). |
+| `latitude` | `number` | No | Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too. |
+| `longitude` | `number` | No | Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | List of categories matching the search term |
+| `businesses` | `object[] \| null` | No | List of businesses Id and Name matching the search term |
+| `terms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  alias?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="businesses full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terms full type">
+
+```text
+{
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

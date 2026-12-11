@@ -1,0 +1,213 @@
+---
+title: "Kintone API: Search"
+sidebarTitle: "Search"
+description: "Kintone API reference for Search: 1 `kintone.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`search.run`
+
+Searches across Kintone, including App records and Thread posts. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.search.run({
+	query: [{
+		keywords: ['example'],
+		operator: 'AND',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `types` | `(RECORD \| RECORD_COMMENT \| SPACE \| THREAD \| THREAD_COMMENT \| PEOPLE_COMMENT \| MESSAGE_COMMENT \| ATTACHMENT)[]` | No | The types of data to search. Specify any of the following values: - `RECORD`: Records - `RECORD_COMMENT`: Record comments - `SPACE`: Spaces - `THREAD`: Threads - `THREAD_COMMENT`: Thread comments - `PEOPLE_COMMENT`: People comments - `MESSAGE_COMMENT`: Message comments - `ATTACHMENT`: Attachments If ignored, all data types are searched. |
+| `excludeScopes` | `object[]` | No | The scopes to exclude from the search. The maximum limit is 20 scopes. If multiple scopes are specified, data that meets all conditions is returned. If both `scopes` and `excludeScopes` are specified, data that meets both conditions is returned. Therefore, `excludeScopes` takes priority where the two scopes overlap. |
+| `creators` | `string[]` | No | The log in names of the creators. The maximum limit is 20 log in names. |
+| `includeSynonyms` | `boolean` | No | Whether to include spelling variations, abbreviations, and synonyms of the keywords in the search. If ignored, this value is `false`. |
+| `query` | `object[]` | Yes | The search conditions. Specify between 1 and 20 conditions. If multiple conditions are specified, data that meets all conditions is returned. |
+| `limit` | `number` | No | The maximum number of results to retrieve. Specify a value between 1 and 20. If ignored, this value is `20`. The response may contain fewer results than the limit, even if more matching data remains. Use the `nextPageToken` property in the response to check whether more matching data remains. |
+| `scopes` | `object[]` | No | The search scopes. The maximum limit is 20 scopes. If multiple scopes are specified, data that meets any of the scopes is returned. |
+| `createdBefore` | `string` | No | The latest created datetime. Returns data created on or before the specified datetime. This value cannot be earlier than `createdAfter`. For more information on the datetime format, refer to the [Kintone REST API Overview](https://kintone.dev/en/id/d509b956c8f84c45e1e129ae/#date-and-time-for-requests) article. |
+| `sort` | `object` | No | The sort conditions. |
+| `pageToken` | `string` | No | The token used to retrieve the next page of search results. Ignore this parameter in the first request. To retrieve the next page, specify the `nextPageToken` value from the previous response. The token expires 30 minutes after it is issued. The request will fail if an expired token is specified. |
+| `createdAfter` | `string` | No | The earliest created datetime. Returns data created on or after the specified datetime. This value cannot be later than `createdBefore`. For more information on the datetime format, refer to the [Kintone REST API Overview](https://kintone.dev/en/id/d509b956c8f84c45e1e129ae/#date-and-time-for-requests) article. |
+
+<AccordionGroup>
+<Accordion title="excludeScopes full type">
+
+```text
+{
+  codes?: string[],
+  scope: SPACE | APP | PEOPLE | MESSAGE,
+  ids?: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  keywords: string[],
+  operator: AND | OR | NOT
+}[]
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  codes?: string[],
+  scope: SPACE | APP | PEOPLE | MESSAGE,
+  ids?: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  by?: RELEVANCE | CREATED_AT,
+  order?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  messageComment?: {
+    createdAt?: string | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    recipient?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    commentId?: string | null
+  } | null,
+  attachment?: {
+    createdAt?: string | null | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null | null,
+    name?: string | null,
+    fileKey?: string | null,
+    attachedTo?: string | null
+  } | null,
+  snippets?: string[] | null,
+  record?: {
+    recordId?: string | null,
+    spaceName?: string | null | null,
+    recordTitle?: string | null,
+    createdAt?: string | null | null,
+    spaceId?: string | null | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null | null,
+    matchedFields?: {
+      code?: string | null,
+      label?: string | null
+    }[] | null,
+    appName?: string | null,
+    appId?: string | null
+  } | null,
+  threadComment?: {
+    spaceName?: string | null,
+    threadId?: string | null,
+    spaceId?: string | null,
+    createdAt?: string | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    replyId?: string | null | null,
+    commentId?: string | null,
+    threadName?: string | null
+  } | null,
+  peopleComment?: {
+    owner?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    createdAt?: string | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    replyId?: string | null | null,
+    commentId?: string | null
+  } | null,
+  recordComment?: {
+    recordId?: string | null,
+    spaceName?: string | null | null,
+    recordTitle?: string | null,
+    createdAt?: string | null,
+    spaceId?: string | null | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    appName?: string | null,
+    appId?: string | null,
+    commentId?: string | null
+  } | null,
+  thread?: {
+    spaceName?: string | null,
+    threadId?: string | null,
+    spaceId?: string | null,
+    createdAt?: string | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null,
+    threadName?: string | null
+  } | null,
+  type?: string | null,
+  url?: string | null,
+  space?: {
+    spaceName?: string | null,
+    spaceId?: string | null,
+    createdAt?: string | null,
+    creator?: {
+      code?: string | null,
+      name?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

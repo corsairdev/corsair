@@ -1,0 +1,198 @@
+---
+title: "Dify API: Chat"
+sidebarTitle: "Chat"
+description: "Dify API reference for Chat: 3 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSuggestedQuestions
+
+`chat.getSuggestedQuestions`
+
+Returns the follow-up questions suggested for a message. If the app has no usable model or generating the questions fails, the call returns `200` with an empty `data` array. Available for Chatflow, Agent, Chatbot, Legacy Agent apps. Needs the app's "Suggested Questions After Answer" feature on: otherwise 403 `app_suggested_questions_after_answer_disabled`.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.chat.getSuggestedQuestions({ message_id: '9da23599-e713-473b-982c-4328d4f5c78a', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to get suggestions for. Get it from a chat response or [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | List of suggested questions. |
+| `result` | `string \| null` | No | Result status. |
+
+
+
+---
+
+## send
+
+`chat.send`
+
+Sends a message to a chat app and returns the assistant's reply in one `blocking` response, the only mode here. Agent and Legacy Agent apps only stream (Dify answers a `blocking` request to them with `400`), and this plugin does not read Dify's Server-Sent Events, so it can't message those apps. Available for Chatflow, Chatbot apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.chat.send({
+	inputs: {},
+	query: 'How do I reset my password?',
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_generate_name` | `boolean` | No | Auto-generate conversation title. If `false`, use the [Rename Conversation](https://docs.dify.ai/en/api-reference/conversations/rename-conversation) API with `auto_generate: true` for async title generation. |
+| `conversation_id` | `string` | No | ID of the conversation to continue. Omit it or pass an empty string to start a new conversation; the response returns a `conversation_id` to send with the next message. To resume an earlier conversation, get its ID from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). |
+| `files` | `object[]` | No | Files to attach to the message. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. Agent apps accept file references but do not process their contents. |
+| `inputs` | `object` | Yes | Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
+| `query` | `string` | Yes | The user's message. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. Agent and Legacy Agent apps only stream: Dify answers a `blocking` request to them with `400`. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Conversations, messages, and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+| `workflow_id` | `string` | No | Chatflow apps only. Specify a published workflow version ID to execute. If not provided, the latest published version is used. On Dify Cloud, pinning a version requires a paid plan. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  transfer_method: remote_url | local_file,
+  type: image | document | audio | video | custom,
+  upload_file_id?: string,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | Complete response content. |
+| `conversation_id` | `string \| null` | No | Conversation ID. |
+| `created_at` | `number \| null` | No | Message creation timestamp (Unix epoch seconds). |
+| `event` | `string \| null` | No | Event type, fixed as `message`. |
+| `id` | `string \| null` | No | Unique ID of this response event. |
+| `message_id` | `string \| null` | No | Unique message ID. Use this as the `message_id` parameter when calling feedback or suggested questions endpoints. |
+| `metadata` | `object \| null` | No | Metadata including usage and retriever resources. |
+| `mode` | `string \| null` | No | App mode. `chat` for Chatbot apps, `agent-chat` for Legacy Agent apps, `advanced-chat` for Chatflow apps. |
+| `task_id` | `string \| null` | No | Task ID for request tracking and stop response API. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  retriever_resources?: {
+    content?: string | null,
+    created_at?: number | null,
+    data_source_type?: string | null,
+    dataset_id?: string | null,
+    dataset_name?: string | null,
+    doc_metadata?: {
+    } | null | null,
+    document_id?: string | null,
+    document_name?: string | null,
+    files?: {
+      extension?: string | null,
+      id?: string | null,
+      mime_type?: string | null,
+      name?: string | null,
+      size?: number | null,
+      source_url?: string | null
+    }[] | null | null,
+    hit_count?: number | null,
+    id?: string | null,
+    index_node_hash?: string | null,
+    message_id?: string | null,
+    position?: number | null,
+    score?: number | null,
+    segment_id?: string | null,
+    segment_position?: number | null,
+    summary?: string | null | null,
+    title?: string | null | null,
+    word_count?: number | null
+  }[] | null,
+  usage?: {
+    completion_price?: string | null,
+    completion_price_unit?: string | null,
+    completion_tokens?: number | null,
+    completion_unit_price?: string | null,
+    currency?: string | null,
+    latency?: number | null,
+    prompt_price?: string | null,
+    prompt_price_unit?: string | null,
+    prompt_tokens?: number | null,
+    prompt_unit_price?: string | null,
+    total_price?: string | null,
+    total_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`chat.stop`
+
+Stops a chat message generation task. Only supported in `streaming` mode, or after a `blocking` call returns with a Chatflow run paused. This plugin's own calls are blocking, so here it stops a paused Chatflow run or a task a streaming client started. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.chat.stop({ task_id: 'c3800678-a077-43df-a102-53f23ed20b88', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID, from the streaming events of [Send Chat Message](https://docs.dify.ai/en/api-reference/chat-messages/send-chat-message), or from the `blocking` response of a Chatflow run that paused. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. Always `success`. |
+
+
+
+---
+

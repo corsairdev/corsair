@@ -1,0 +1,549 @@
+---
+title: "ConfigCat API: Permission Groups"
+sidebarTitle: "Permission Groups"
+description: "ConfigCat API reference for Permission Groups: 5 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`permissionGroups.create`
+
+Creates a new Permission Group in a specified Product identified by the productId parameter, which can be obtained from the List Products endpoint. Plan limit: the Forever Free plan has "1 permission group with unlimited team members" and Pro has 2 (https://configcat.com/pricing/); over the limit ConfigCat answers 402 Payment Required (live check 2026-12-08 on a Forever Free organization).
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.permissionGroups.create({
+	productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6',
+	name: 'Release managers',
+	canCreateOrUpdateSetting: true,
+	canTagSetting: true,
+	canViewSdkKey: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `name` | `string` | Yes | Name of the Permission Group. |
+| `canManageMembers` | `boolean` | No | Group members can manage team members. |
+| `canCreateOrUpdateConfig` | `boolean` | No | Group members can create/update Configs. |
+| `canDeleteConfig` | `boolean` | No | Group members can delete Configs. |
+| `canCreateOrUpdateEnvironment` | `boolean` | No | Group members can create/update Environments. |
+| `canDeleteEnvironment` | `boolean` | No | Group members can delete Environments. |
+| `canCreateOrUpdateSetting` | `boolean` | No | Group members can create/update Feature Flags and Settings. |
+| `canTagSetting` | `boolean` | No | Group members can attach/detach Tags to Feature Flags and Settings. |
+| `canDeleteSetting` | `boolean` | No | Group members can delete Feature Flags and Settings. |
+| `canCreateOrUpdateTag` | `boolean` | No | Group members can create/update Tags. |
+| `canDeleteTag` | `boolean` | No | Group members can delete Tags. |
+| `canManageWebhook` | `boolean` | No | Group members can create/update/delete Webhooks. |
+| `canUseExportImport` | `boolean` | No | Group members can use the export/import feature. |
+| `canManageProductPreferences` | `boolean` | No | Group members can update Product preferences. |
+| `canManageIntegrations` | `boolean` | No | Group members can add and configure integrations. |
+| `canViewSdkKey` | `boolean` | No | Group members has access to SDK keys. |
+| `canRotateSdkKey` | `boolean` | No | Group members can rotate SDK keys. |
+| `canCreateOrUpdateSegments` | `boolean` | No | Group members can create/update Segments. |
+| `canDeleteSegments` | `boolean` | No | Group members can delete Segments. |
+| `canViewProductAuditLog` | `boolean` | No | Group members has access to audit logs. |
+| `canViewProductStatistics` | `boolean` | No | Group members has access to product statistics. |
+| `accessType` | `readOnly \| full \| custom` | No | Represent the Feature Management permission. |
+| `newEnvironmentAccessType` | `full \| readOnly \| none` | No | Represent the environment specific Feature Management permission. |
+| `environmentAccesses` | `object[] \| null` | No | List of environment specific permissions. |
+| `approvalPermissionType` | `cannotApprove \| canApproveOthers \| canBypassApproval \| custom` | No | Represents the permission group level change request approval permission. |
+| `newEnvironmentApprovalPermissionType` | `cannotApprove \| canApproveOthers \| canBypassApproval` | No | Represents the environment specific change request approval permission. |
+| `environmentApprovalPermissions` | `object[] \| null` | No | List of environment specific change request approval permissions. |
+| `canDisable2FA` | `boolean` | No | Group members can disable two-factor authentication for other members. |
+
+<AccordionGroup>
+<Accordion title="environmentAccesses full type">
+
+```text
+{
+  environmentId?: string,
+  environmentAccessType?: full | readOnly | none
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environmentApprovalPermissions full type">
+
+```text
+{
+  environmentId?: string,
+  environmentApprovalPermissionType?: cannotApprove | canApproveOthers | canBypassApproval
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number \| null` | No | Identifier of the Permission Group. |
+| `name` | `string \| null` | No | Name of the Permission Group. |
+| `canManageMembers` | `boolean \| null` | No | Group members can manage team members. |
+| `canCreateOrUpdateConfig` | `boolean \| null` | No | Group members can create/update Configs. |
+| `canDeleteConfig` | `boolean \| null` | No | Group members can delete Configs. |
+| `canCreateOrUpdateEnvironment` | `boolean \| null` | No | Group members can create/update Environments. |
+| `canDeleteEnvironment` | `boolean \| null` | No | Group members can delete Environments. |
+| `canCreateOrUpdateSetting` | `boolean \| null` | No | Group members can create/update Feature Flags and Settings. |
+| `canTagSetting` | `boolean \| null` | No | Group members can attach/detach Tags to Feature Flags and Settings. |
+| `canDeleteSetting` | `boolean \| null` | No | Group members can delete Feature Flags and Settings. |
+| `canCreateOrUpdateTag` | `boolean \| null` | No | Group members can create/update Tags. |
+| `canDeleteTag` | `boolean \| null` | No | Group members can delete Tags. |
+| `canManageWebhook` | `boolean \| null` | No | Group members can create/update/delete Webhooks. |
+| `canUseExportImport` | `boolean \| null` | No | Group members can use the export/import feature. |
+| `canManageProductPreferences` | `boolean \| null` | No | Group members can update Product preferences. |
+| `canManageIntegrations` | `boolean \| null` | No | Group members can add and configure integrations. |
+| `canViewSdkKey` | `boolean \| null` | No | Group members has access to SDK keys. |
+| `canRotateSdkKey` | `boolean \| null` | No | Group members can rotate SDK keys. |
+| `canCreateOrUpdateSegments` | `boolean \| null` | No | Group members can create/update Segments. |
+| `canDeleteSegments` | `boolean \| null` | No | Group members can delete Segments. |
+| `canViewProductAuditLog` | `boolean \| null` | No | Group members has access to audit logs. |
+| `canViewProductStatistics` | `boolean \| null` | No | Group members has access to product statistics. |
+| `canDisable2FA` | `boolean \| null` | No | Group members can disable two-factor authentication for other members. |
+| `accessType` | `string \| null` | No | Represent the Feature Management permission. |
+| `newEnvironmentAccessType` | `string \| null` | No | Represent the environment specific Feature Management permission. |
+| `environmentAccesses` | `object[] \| null` | No | List of environment specific permissions. |
+| `product` | `object \| null` | No | Details of the Product. |
+| `approvalPermissionType` | `string \| null` | No | Represents the permission group level change request approval permission. |
+| `newEnvironmentApprovalPermissionType` | `string \| null` | No | Represents the environment specific change request approval permission. |
+| `environmentApprovalPermissions` | `object[] \| null` | No | List of environment specific approval permissions. |
+
+<AccordionGroup>
+<Accordion title="environmentAccesses full type">
+
+```text
+{
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null,
+  environmentAccessType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentApprovalPermissions full type">
+
+```text
+{
+  environmentId?: string | null,
+  environmentApprovalPermissionType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`permissionGroups.delete`
+
+Removes a Permission Group identified by the `permissionGroupId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.permissionGroups.delete({ permissionGroupId: 30218 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number` | Yes | The identifier of the Permission Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`permissionGroups.get`
+
+Returns the metadata of a Permission Group identified by the `permissionGroupId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.permissionGroups.get({ permissionGroupId: 30218 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number` | Yes | The identifier of the Permission Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number \| null` | No | Identifier of the Permission Group. |
+| `name` | `string \| null` | No | Name of the Permission Group. |
+| `canManageMembers` | `boolean \| null` | No | Group members can manage team members. |
+| `canCreateOrUpdateConfig` | `boolean \| null` | No | Group members can create/update Configs. |
+| `canDeleteConfig` | `boolean \| null` | No | Group members can delete Configs. |
+| `canCreateOrUpdateEnvironment` | `boolean \| null` | No | Group members can create/update Environments. |
+| `canDeleteEnvironment` | `boolean \| null` | No | Group members can delete Environments. |
+| `canCreateOrUpdateSetting` | `boolean \| null` | No | Group members can create/update Feature Flags and Settings. |
+| `canTagSetting` | `boolean \| null` | No | Group members can attach/detach Tags to Feature Flags and Settings. |
+| `canDeleteSetting` | `boolean \| null` | No | Group members can delete Feature Flags and Settings. |
+| `canCreateOrUpdateTag` | `boolean \| null` | No | Group members can create/update Tags. |
+| `canDeleteTag` | `boolean \| null` | No | Group members can delete Tags. |
+| `canManageWebhook` | `boolean \| null` | No | Group members can create/update/delete Webhooks. |
+| `canUseExportImport` | `boolean \| null` | No | Group members can use the export/import feature. |
+| `canManageProductPreferences` | `boolean \| null` | No | Group members can update Product preferences. |
+| `canManageIntegrations` | `boolean \| null` | No | Group members can add and configure integrations. |
+| `canViewSdkKey` | `boolean \| null` | No | Group members has access to SDK keys. |
+| `canRotateSdkKey` | `boolean \| null` | No | Group members can rotate SDK keys. |
+| `canCreateOrUpdateSegments` | `boolean \| null` | No | Group members can create/update Segments. |
+| `canDeleteSegments` | `boolean \| null` | No | Group members can delete Segments. |
+| `canViewProductAuditLog` | `boolean \| null` | No | Group members has access to audit logs. |
+| `canViewProductStatistics` | `boolean \| null` | No | Group members has access to product statistics. |
+| `canDisable2FA` | `boolean \| null` | No | Group members can disable two-factor authentication for other members. |
+| `accessType` | `string \| null` | No | Represent the Feature Management permission. |
+| `newEnvironmentAccessType` | `string \| null` | No | Represent the environment specific Feature Management permission. |
+| `environmentAccesses` | `object[] \| null` | No | List of environment specific permissions. |
+| `product` | `object \| null` | No | Details of the Product. |
+| `approvalPermissionType` | `string \| null` | No | Represents the permission group level change request approval permission. |
+| `newEnvironmentApprovalPermissionType` | `string \| null` | No | Represents the environment specific change request approval permission. |
+| `environmentApprovalPermissions` | `object[] \| null` | No | List of environment specific approval permissions. |
+
+<AccordionGroup>
+<Accordion title="environmentAccesses full type">
+
+```text
+{
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null,
+  environmentAccessType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentApprovalPermissions full type">
+
+```text
+{
+  environmentId?: string | null,
+  environmentApprovalPermissionType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`permissionGroups.list`
+
+Returns the list of the Permission Groups that belongs to the given Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.permissionGroups.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  permissionGroupId?: number | null,
+  name?: string | null,
+  canManageMembers?: boolean | null,
+  canCreateOrUpdateConfig?: boolean | null,
+  canDeleteConfig?: boolean | null,
+  canCreateOrUpdateEnvironment?: boolean | null,
+  canDeleteEnvironment?: boolean | null,
+  canCreateOrUpdateSetting?: boolean | null,
+  canTagSetting?: boolean | null,
+  canDeleteSetting?: boolean | null,
+  canCreateOrUpdateTag?: boolean | null,
+  canDeleteTag?: boolean | null,
+  canManageWebhook?: boolean | null,
+  canUseExportImport?: boolean | null,
+  canManageProductPreferences?: boolean | null,
+  canManageIntegrations?: boolean | null,
+  canViewSdkKey?: boolean | null,
+  canRotateSdkKey?: boolean | null,
+  canCreateOrUpdateSegments?: boolean | null,
+  canDeleteSegments?: boolean | null,
+  canViewProductAuditLog?: boolean | null,
+  canViewProductStatistics?: boolean | null,
+  canDisable2FA?: boolean | null,
+  accessType?: string | null,
+  newEnvironmentAccessType?: string | null,
+  environmentAccesses?: {
+    environmentId?: string | null,
+    name?: string | null,
+    color?: string | null | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null,
+    environmentAccessType?: string | null
+  }[] | null,
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  approvalPermissionType?: string | null,
+  newEnvironmentApprovalPermissionType?: string | null,
+  environmentApprovalPermissions?: {
+    environmentId?: string | null,
+    environmentApprovalPermissionType?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`permissionGroups.update`
+
+Replaces a permission group's name and permissions. Every member of the group gets the new permissions at once, so this widens or narrows access for all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.permissionGroups.update({ permissionGroupId: 30218, name: 'Release managers', canDeleteSetting: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number` | Yes | The identifier of the Permission Group. |
+| `name` | `string \| null` | No | Name of the Permission Group. |
+| `canManageMembers` | `boolean \| null` | No | Group members can manage team members. |
+| `canCreateOrUpdateConfig` | `boolean \| null` | No | Group members can create/update Configs. |
+| `canDeleteConfig` | `boolean \| null` | No | Group members can delete Configs. |
+| `canCreateOrUpdateEnvironment` | `boolean \| null` | No | Group members can create/update Environments. |
+| `canDeleteEnvironment` | `boolean \| null` | No | Group members can delete Environments. |
+| `canCreateOrUpdateSetting` | `boolean \| null` | No | Group members can create/update Feature Flags and Settings. |
+| `canTagSetting` | `boolean \| null` | No | Group members can attach/detach Tags to Feature Flags and Settings. |
+| `canDeleteSetting` | `boolean \| null` | No | Group members can delete Feature Flags and Settings. |
+| `canCreateOrUpdateTag` | `boolean \| null` | No | Group members can create/update Tags. |
+| `canDeleteTag` | `boolean \| null` | No | Group members can delete Tags. |
+| `canManageWebhook` | `boolean \| null` | No | Group members can create/update/delete Webhooks. |
+| `canUseExportImport` | `boolean \| null` | No | Group members can use the export/import feature. |
+| `canManageProductPreferences` | `boolean \| null` | No | Group members can update Product preferences. |
+| `canManageIntegrations` | `boolean \| null` | No | Group members can add and configure integrations. |
+| `canViewSdkKey` | `boolean \| null` | No | Group members has access to SDK keys. |
+| `canRotateSdkKey` | `boolean \| null` | No | Group members can rotate SDK keys. |
+| `canCreateOrUpdateSegments` | `boolean \| null` | No | Group members can create/update Segments. |
+| `canDeleteSegments` | `boolean \| null` | No | Group members can delete Segments. |
+| `canViewProductAuditLog` | `boolean \| null` | No | Group members has access to audit logs. |
+| `canViewProductStatistics` | `boolean \| null` | No | Group members has access to product statistics. |
+| `canDisable2FA` | `boolean \| null` | No | Group members can disable two-factor authentication for other members. |
+| `accessType` | `readOnly \| full \| custom \| null` | No | Represent the Feature Management permission. |
+| `newEnvironmentAccessType` | `full \| readOnly \| none \| null` | No | Represent the environment specific Feature Management permission. |
+| `environmentAccesses` | `object[] \| null` | No | List of environment specific permissions. |
+| `approvalPermissionType` | `cannotApprove \| canApproveOthers \| canBypassApproval \| custom \| null` | No | Represents the permission group level change request approval permission. |
+| `newEnvironmentApprovalPermissionType` | `cannotApprove \| canApproveOthers \| canBypassApproval \| null` | No | Represents the environment specific change request approval permission. |
+| `environmentApprovalPermissions` | `object[] \| null` | No | List of environment specific change request approval permissions. |
+
+<AccordionGroup>
+<Accordion title="environmentAccesses full type">
+
+```text
+{
+  environmentId?: string,
+  environmentAccessType?: full | readOnly | none
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environmentApprovalPermissions full type">
+
+```text
+{
+  environmentId?: string,
+  environmentApprovalPermissionType?: cannotApprove | canApproveOthers | canBypassApproval
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionGroupId` | `number \| null` | No | Identifier of the Permission Group. |
+| `name` | `string \| null` | No | Name of the Permission Group. |
+| `canManageMembers` | `boolean \| null` | No | Group members can manage team members. |
+| `canCreateOrUpdateConfig` | `boolean \| null` | No | Group members can create/update Configs. |
+| `canDeleteConfig` | `boolean \| null` | No | Group members can delete Configs. |
+| `canCreateOrUpdateEnvironment` | `boolean \| null` | No | Group members can create/update Environments. |
+| `canDeleteEnvironment` | `boolean \| null` | No | Group members can delete Environments. |
+| `canCreateOrUpdateSetting` | `boolean \| null` | No | Group members can create/update Feature Flags and Settings. |
+| `canTagSetting` | `boolean \| null` | No | Group members can attach/detach Tags to Feature Flags and Settings. |
+| `canDeleteSetting` | `boolean \| null` | No | Group members can delete Feature Flags and Settings. |
+| `canCreateOrUpdateTag` | `boolean \| null` | No | Group members can create/update Tags. |
+| `canDeleteTag` | `boolean \| null` | No | Group members can delete Tags. |
+| `canManageWebhook` | `boolean \| null` | No | Group members can create/update/delete Webhooks. |
+| `canUseExportImport` | `boolean \| null` | No | Group members can use the export/import feature. |
+| `canManageProductPreferences` | `boolean \| null` | No | Group members can update Product preferences. |
+| `canManageIntegrations` | `boolean \| null` | No | Group members can add and configure integrations. |
+| `canViewSdkKey` | `boolean \| null` | No | Group members has access to SDK keys. |
+| `canRotateSdkKey` | `boolean \| null` | No | Group members can rotate SDK keys. |
+| `canCreateOrUpdateSegments` | `boolean \| null` | No | Group members can create/update Segments. |
+| `canDeleteSegments` | `boolean \| null` | No | Group members can delete Segments. |
+| `canViewProductAuditLog` | `boolean \| null` | No | Group members has access to audit logs. |
+| `canViewProductStatistics` | `boolean \| null` | No | Group members has access to product statistics. |
+| `canDisable2FA` | `boolean \| null` | No | Group members can disable two-factor authentication for other members. |
+| `accessType` | `string \| null` | No | Represent the Feature Management permission. |
+| `newEnvironmentAccessType` | `string \| null` | No | Represent the environment specific Feature Management permission. |
+| `environmentAccesses` | `object[] \| null` | No | List of environment specific permissions. |
+| `product` | `object \| null` | No | Details of the Product. |
+| `approvalPermissionType` | `string \| null` | No | Represents the permission group level change request approval permission. |
+| `newEnvironmentApprovalPermissionType` | `string \| null` | No | Represents the environment specific change request approval permission. |
+| `environmentApprovalPermissions` | `object[] \| null` | No | List of environment specific approval permissions. |
+
+<AccordionGroup>
+<Accordion title="environmentAccesses full type">
+
+```text
+{
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null,
+  environmentAccessType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentApprovalPermissions full type">
+
+```text
+{
+  environmentId?: string | null,
+  environmentApprovalPermissionType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

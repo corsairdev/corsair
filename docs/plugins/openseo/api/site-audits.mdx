@@ -1,0 +1,415 @@
+---
+title: "OpenSEO API: Site Audits"
+sidebarTitle: "Site Audits"
+description: "OpenSEO API reference for Site Audits: 7 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`siteAudits.delete`
+
+Delete a site audit with its pages, issues and Lighthouse results
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.openseo.api.siteAudits.delete({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', auditId: 'b8e2d6f0-4a9c-4b17-a3e5-7f1c9d3b5e82' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `auditId` | `string` | Yes | Exact audit ID from list_site_audits or run_site_audit. Required; never defaults to the latest audit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditId` | `string \| null` | No | — |
+| `deleted` | `true` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issues
+
+`siteAudits.issues`
+
+Get the prioritized issues from a completed site audit
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.siteAudits.issues({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', severity: 'critical' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `auditId` | `string` | No | Audit ID. If omitted, uses the project's most recent audit. |
+| `severity` | `critical \| warning \| info` | No | Only return issues of this severity. |
+| `issueType` | `string` | No | Only return issues of this type. One of: blocked-page, javascript-rendering-suspected, rate-limited-page, crawl-rate-limited, crawl-time-limit, crawl-credits-exhausted, crawl-page-limit, server-error, broken-internal-link, missing-title, broken-page, duplicate-title, duplicate-meta-description, duplicate-content, missing-meta-description, missing-h1, multiple-h1, redirect-chain, redirect-loop, canonical-conflict, thin-content, images-missing-alt, orphan-page, no-outgoing-links, title-too-long, title-too-short, meta-description-too-long, meta-description-too-short, heading-order-skip, slow-response, noindex-page, canonicalized-page, deep-page |
+| `page` | `number` | No | Page of issue rows, 1-based (default 1). Rows are ordered critical first. |
+| `limit` | `number` | No | Issue rows per page (default 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object[] \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lighthouse
+
+`siteAudits.lighthouse`
+
+Get the Lighthouse results from a site audit
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.siteAudits.lighthouse({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', device: 'mobile' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `auditId` | `string` | No | Audit ID. If omitted, uses the project's most recent audit. |
+| `url` | `string` | No | A tested page's URL, exactly as the results list it. Returns that page's result for one device, with the issues Lighthouse found. |
+| `device` | `mobile \| desktop` | No | Only return this device's results. With url, defaults to mobile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditId` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`siteAudits.list`
+
+List a project's site audits with status and page counts
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.siteAudits.list({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audits` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audits full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pages
+
+`siteAudits.pages`
+
+List the pages a site audit crawled with per-page SEO data
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.siteAudits.pages({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', fetchClass: 'error', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `auditId` | `string` | No | Audit ID. If omitted, uses the project's most recent audit. |
+| `fetchClass` | `ok \| blocked \| rate_limited \| error` | No | Filter by fetch outcome ("blocked" = the site's bot protection challenged the crawler; "rate_limited" = a 429 prevented the crawler from reading the page). |
+| `statusCode` | `number` | No | Filter by exact HTTP status code. |
+| `urlContains` | `string` | No | Filter to URLs containing this text (case-insensitive). |
+| `minWords` | `number` | No | Minimum word count. |
+| `maxWords` | `number` | No | Maximum word count. |
+| `minResponseMs` | `number` | No | Minimum response time in ms. |
+| `maxResponseMs` | `number` | No | Maximum response time in ms. |
+| `missingAlt` | `boolean` | No | true: only pages with images missing alt text; false: only pages without. |
+| `sort` | `url \| statusCode \| title \| h1Count \| wordCount \| images \| responseTimeMs` | No | Sort column (default "url"; "images" sorts by images missing alt text). Blank values sort last. |
+| `order` | `asc \| desc` | No | Default "asc". |
+| `page` | `number` | No | Page of results, 1-based (default 1). |
+| `limit` | `number` | No | Pages per result page (default 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`siteAudits.run`
+
+Start a background site audit (crawl, SEO checks, optional Lighthouse)
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.siteAudits.run({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', url: 'https://acmecoffee.com', maxPages: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `url` | `string` | Yes | Start URL to crawl. |
+| `maxPages` | `number` | No | Page budget for the crawl (default 50). Free plans audit at most 50 pages: a larger budget runs at 50 and the reply says so. |
+| `renderJavaScript` | `boolean` | No | Render JavaScript before auditing, for sites whose content or links load client-side or whose bot protection blocks the plain crawler. Slower. On hosted plans, for 100 pages: Costs up to $0.13. Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop. Hosted plans hold that amount until the audit ends; an account that cannot cover it is refused. A hosted rendered crawl stops after 22 hours. Default false. |
+| `excludePaths` | `string[]` | No | Paths to leave out of the audit, up to 20. Each is matched against the URL's path and query string from the start, like a robots.txt Disallow rule: "/blog/" skips everything under /blog/, "*" matches any characters ("/*/print", "/*?sort="), and a trailing "$" pins the end ("/*.pdf$"). No regex. Excluded URLs are not fetched, do not count against maxPages, and are left out of pages and issues; links to them are not checked, and the orphan-page check is skipped because links from excluded pages are unknown. The start URL must not match. |
+| `runLighthouse` | `boolean` | No | Run Lighthouse on a sample of up to 10 representative pages (default false — it adds several minutes of wall-clock time). Pass true only when the user wants performance/Core Web Vitals detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditId` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`siteAudits.status`
+
+Get the progress of a site audit
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.siteAudits.status({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `auditId` | `string` | No | Audit ID. If omitted, uses the project's most recent audit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

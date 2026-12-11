@@ -1,0 +1,1455 @@
+---
+title: "BILL webhooks"
+sidebarTitle: "Webhooks"
+description: "BILL incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The BILL plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/billcom/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `autopay`
+  - `failed` (`autopay.failed`)
+- `bankAccount`
+  - `created` (`bankAccount.created`)
+  - `updated` (`bankAccount.updated`)
+- `bill`
+  - `archived` (`bill.archived`)
+  - `created` (`bill.created`)
+  - `restored` (`bill.restored`)
+  - `updated` (`bill.updated`)
+- `cardAccount`
+  - `created` (`cardAccount.created`)
+  - `updated` (`cardAccount.updated`)
+- `invoice`
+  - `archived` (`invoice.archived`)
+  - `created` (`invoice.created`)
+  - `restored` (`invoice.restored`)
+  - `updated` (`invoice.updated`)
+- `massPayment`
+  - `updated` (`massPayment.updated`)
+- `payment`
+  - `failed` (`payment.failed`)
+  - `updated` (`payment.updated`)
+- `riskVerification`
+  - `updated` (`riskVerification.updated`)
+- `spend`
+  - `reimbursementCreated` (`spend.reimbursementCreated`)
+  - `reimbursementDeleted` (`spend.reimbursementDeleted`)
+  - `reimbursementUpdated` (`spend.reimbursementUpdated`)
+  - `threeDsChallengeCreated` (`spend.threeDsChallengeCreated`)
+  - `transactionUpdated` (`spend.transactionUpdated`)
+- `subscription`
+  - `test` (`subscription.test`)
+- `vendor`
+  - `archived` (`vendor.archived`)
+  - `created` (`vendor.created`)
+  - `restored` (`vendor.restored`)
+  - `updated` (`vendor.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Autopay
+
+### Failed
+
+`autopay.failed`
+
+BILL `autopay.failed` notification: the event metadata and the autopay it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        autopay: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bank Account
+
+### Created
+
+`bankAccount.created`
+
+BILL `bank-account.created` notification: the event metadata and the bank-account it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bankAccount: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`bankAccount.updated`
+
+BILL `bank-account.updated` notification: the event metadata and the bank-account it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bankAccount: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Bill
+
+### Archived
+
+`bill.archived`
+
+BILL `bill.archived` notification: the event metadata and the bill it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bill: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`bill.created`
+
+BILL `bill.created` notification: the event metadata and the bill it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bill: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`bill.restored`
+
+BILL `bill.restored` notification: the event metadata and the bill it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bill: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`bill.updated`
+
+BILL `bill.updated` notification: the event metadata and the bill it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        bill: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Card Account
+
+### Created
+
+`cardAccount.created`
+
+BILL `card-account.created` notification: the event metadata and the card-account it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        cardAccount: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`cardAccount.updated`
+
+BILL `card-account.updated` notification: the event metadata and the card-account it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        cardAccount: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice
+
+### Archived
+
+`invoice.archived`
+
+BILL `invoice.archived` notification: the event metadata and the invoice it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        invoice: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`invoice.created`
+
+BILL `invoice.created` notification: the event metadata and the invoice it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        invoice: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`invoice.restored`
+
+BILL `invoice.restored` notification: the event metadata and the invoice it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        invoice: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`invoice.updated`
+
+BILL `invoice.updated` notification: the event metadata and the invoice it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        invoice: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Mass Payment
+
+### Updated
+
+`massPayment.updated`
+
+BILL `mass-payment.updated` notification: the event metadata and the mass-payment it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        massPayment: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Failed
+
+`payment.failed`
+
+BILL `payment.failed` notification: the event metadata and the payment it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        payment: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`payment.updated`
+
+BILL `payment.updated` notification: the event metadata and the payment it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        payment: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Risk Verification
+
+### Updated
+
+`riskVerification.updated`
+
+BILL `risk-verification.updated` notification: the event metadata and the risk-verification it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        riskVerification: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Spend
+
+### Reimbursement Created
+
+`spend.reimbursementCreated`
+
+BILL `spend.reimbursement.created` notification: the event metadata and the spend reimbursement it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        spend: {
+            reimbursementCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reimbursement Deleted
+
+`spend.reimbursementDeleted`
+
+BILL `spend.reimbursement.deleted` notification: the event metadata and the spend reimbursement it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        spend: {
+            reimbursementDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reimbursement Updated
+
+`spend.reimbursementUpdated`
+
+BILL `spend.reimbursement.updated` notification: the event metadata and the spend reimbursement it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        spend: {
+            reimbursementUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Three Ds Challenge Created
+
+`spend.threeDsChallengeCreated`
+
+BILL `spend.three-ds-challenge.created` notification: the event metadata and the spend three-ds-challenge it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        spend: {
+            threeDsChallengeCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transaction Updated
+
+`spend.transactionUpdated`
+
+BILL `spend.transaction.updated` notification: the event metadata and the spend transaction it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        spend: {
+            transactionUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Test
+
+`subscription.test`
+
+A test notification sent by webhookSubscriptions.sendTest.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        subscription: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Vendor
+
+### Archived
+
+`vendor.archived`
+
+BILL `vendor.archived` notification: the event metadata and the vendor it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        vendor: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`vendor.created`
+
+BILL `vendor.created` notification: the event metadata and the vendor it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        vendor: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`vendor.restored`
+
+BILL `vendor.restored` notification: the event metadata and the vendor it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        vendor: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`vendor.updated`
+
+BILL `vendor.updated` notification: the event metadata and the vendor it is about (bank and routing numbers masked).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  eventId: string,
+  subscriptionId: string,
+  eventType: string,
+  version: string,
+  organizationId?: string,
+  spendCompanyUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+billcom({
+    webhookHooks: {
+        vendor: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

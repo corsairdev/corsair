@@ -1,0 +1,1676 @@
+---
+title: "Okta API: Policies, part 2 of 2"
+sidebarTitle: "Policies (2/2)"
+description: "Okta API reference for Policies, part 2 of 2: 2 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `policies.rules.replace` to `policies.simulate.create`. Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## rules.replace
+
+`policies.rules.replace`
+
+Replace a policy rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.policies.rules.replace({ policyId: '00plrilJ7jZ66Gn0X0g3', ruleId: 'ruld3hJ7jZh4fn0st0g3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | `id` of the policy |
+| `ruleId` | `string` | Yes | `id` of the policy rule |
+| `name` | `string` | No | Name of the rule |
+| `priority` | `number \| null` | No | Priority of the rule |
+| `status` | `(ACTIVE \| INACTIVE) & any` | No | — |
+| `system` | `boolean` | No | Specifies whether Okta created the policy rule (`system=true`). You can't delete policy rules that have `system` set to `true`. |
+| `type` | `ACCESS_POLICY \| DEVICE_SIGNAL_COLLECTION \| ENTITY_RISK \| IDP_DISCOVERY \| MFA_ENROLL \| PASSWORD \| POST_AUTH_SESSION \| PROFILE_ENROLLMENT \| SIGN_ON \| SESSION_VIOLATION_DETECTION \| CLIENT_UPDATE \| IDENTITY_CLAIM_SOURCING` | No | Rule type |
+| `_links` | `object` | No | — |
+| `actions` | `object` | No | — |
+| `conditions` | `object \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  activate?: {
+    href: string
+  }& any,
+  deactivate?: {
+    href: string
+  }& any,
+  mappings?: {
+    href: string
+  }& any,
+  rules?: {
+    href: string
+  }& any,
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  appSignOn?: {
+    access?: ALLOW | DENY,
+    keepMeSignedIn?: {
+      postAuth?: ALLOWED | NOT_ALLOWED,
+      postAuthPromptFrequency?: string
+    },
+    verificationMethod?: {
+      type?: ASSURANCE | AUTH_METHOD_CHAIN | ID_PROOFING
+    }
+  }
+} | {
+  passwordChange?: {
+    access?: ALLOW | DENY
+  },
+  selfServicePasswordReset?: {
+    access?: ALLOW | DENY,
+    requirement?: {
+      accessControl?: AUTH_POLICY | LEGACY,
+      primary?: {
+        methodConstraints?: {
+          allowedAuthenticators?: {
+            key?: string
+          }[],
+          method?: otp
+        }[],
+        methods?: (push | sms | voice | email | otp)[]
+      },
+      stepUp?: {
+        methods?: security_question[],
+        required?: boolean
+      }
+    },
+    settings?: {
+      allowRecoveryEmailWithoutEnrollment?: boolean | null
+    },
+    type?: selfServicePasswordReset
+  },
+  selfServiceUnlock?: {
+    access?: ALLOW | DENY
+  }
+} | {
+  profileEnrollment?: {
+    access?: ALLOW | DENY,
+    activationRequirements?: {
+      emailVerification?: boolean
+    },
+    allowedIdentifiers?: string[],
+    enrollAuthenticatorTypes?: string[],
+    preRegistrationInlineHooks?: {
+      inlineHookId?: string
+    }[],
+    profileAttributes?: {
+      label?: string,
+      name?: string,
+      required?: boolean
+    }[],
+    progressiveProfilingAction?: ENABLED | DISABLED,
+    targetGroupIds?: string[],
+    uiSchemaId?: string,
+    unknownUserAction?: DENY | REGISTER
+  }
+} | {
+  signon?: {
+    access?: ALLOW | DENY,
+    factorLifetime?: number,
+    factorPromptMode?: ALWAYS | DEVICE | SESSION,
+    primaryFactor?: PASSWORD_IDP | PASSWORD_IDP_ANY_FACTOR,
+    rememberDeviceByDefault?: boolean,
+    requireFactor?: boolean,
+    session?: {
+      maxSessionIdleMinutes?: number,
+      maxSessionLifetimeMinutes?: number,
+      usePersistentCookie?: boolean
+    }
+  }
+} | {
+  idp?: {
+    providers?: {
+      id?: string,
+      name?: string,
+      type?: AMAZON | APPLE | DISCORD | FACEBOOK | GITHUB | GITLAB | GOOGLE | IDV_CLEAR | IDV_INCODE | IDV_PERSONA | IDV_STANDARD | LINKEDIN | LOGINGOV | LOGINGOV_SANDBOX | MICROSOFT | OIDC | OKTA_INTEGRATION | PAYPAL | PAYPAL_SANDBOX | SALESFORCE | SAML2 | SPOTIFY | X509 | XERO | YAHOO | YAHOOJP
+    }[],
+    idpSelectionType?: DYNAMIC | SPECIFIC,
+    matchCriteria?: {
+      propertyName?: string,
+      providerExpression?: string
+    }[],
+    shouldFallBackToOkta?: boolean
+  }
+} | {
+  postAuthSession?: {
+    failureActions?: {
+      action?: RUN_WORKFLOW | TERMINATE_SESSION
+    }[]
+  }
+} | {
+  entityRisk?: {
+    actions?: {
+      action?: RUN_WORKFLOW | TERMINATE_ALL_SESSIONS
+    }[]
+  }
+} | {
+  enroll?: {
+    self?: CHALLENGE | LOGIN | NEVER | NEVER_INCLUDING_RECOVERY
+  }
+} | {
+  sessionViolationDetection?: {
+    policyEvaluation?: {
+      enabled?: boolean
+    }
+  }
+} | {
+  deviceSignalCollection?: {
+    deviceContextProviders?: {
+      id?: string,
+      key: OKTA_VERIFY | CHROME_DEVICE_TRUST | DEVICE_POSTURE_IDP,
+      userIdentification?: ALLOW | IGNORE
+    }[]
+  }
+} | {
+  updateControls?: {
+    actions?: {
+      action?: OKTA_VERIFY_UPDATE,
+      value?: ALLOW | HOTFIX_ONLY | DENY
+    }[]
+  }
+} | {
+  claimSourcing?: {
+    redirectType: IDP_DISCOVERY,
+    refresh?: {
+      redirectType: NONE | FIXED,
+      filter?: {
+        include?: {
+          id?: string,
+          name?: string
+        }[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  device?: {
+    assurance?: {
+      include?: string[]
+    },
+    managed?: boolean,
+    registered?: boolean
+  },
+  elCondition?: {
+    condition: string
+  },
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  people?: {
+    groups?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    users?: {
+      exclude?: string[],
+      include?: string[]
+    }
+  },
+  platform?: {
+    exclude?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | ANY | CHROMEOS | IOS | MACOS | OTHER | WINDOWS | LINUX,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: ANY | DESKTOP | MOBILE | OTHER
+    }[],
+    include?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | ANY | CHROMEOS | IOS | MACOS | OTHER | WINDOWS | LINUX,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: ANY | DESKTOP | MOBILE | OTHER
+    }[]
+  },
+  riskScore?: {
+    level: ANY | LOW | MEDIUM | HIGH
+  },
+  userType?: {
+    exclude: string[],
+    include: string[]
+  }
+} | {
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  people?: {
+    groups?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    users?: {
+      exclude?: string[],
+      include?: string[]
+    }
+  }
+} | string | null | {
+  authContext?: {
+    authType?: ANY | LDAP_INTERFACE | RADIUS
+  },
+  identityProvider?: {
+    idpIds?: string[],
+    provider?: ANY | OKTA | SPECIFIC_IDP
+  },
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  people?: {
+    groups?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    users?: {
+      exclude?: string[],
+      include?: string[]
+    }
+  }
+} | any & {
+  app?: {
+    exclude?: {
+      id?: string,
+      name?: string,
+      type?: APP | APP_TYPE
+    }[],
+    include?: {
+      id?: string,
+      name?: string,
+      type?: APP | APP_TYPE
+    }[]
+  },
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  platform?: {
+    exclude?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | ANY | CHROMEOS | IOS | OSX | OTHER | WINDOWS | LINUX,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: ANY | DESKTOP | MOBILE | OTHER
+    }[],
+    include?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | ANY | CHROMEOS | IOS | OSX | OTHER | WINDOWS | LINUX,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: ANY | DESKTOP | MOBILE | OTHER
+    }[]
+  },
+  userIdentifier?: {
+    attribute?: string,
+    patterns?: {
+      matchType?: CONTAINS | EQUALS | EXPRESSION | STARTS_WITH | SUFFIX,
+      value?: string
+    }[],
+    type?: ATTRIBUTE | IDENTIFIER
+  }
+} | {
+  people?: {
+    groups?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    users?: {
+      exclude?: string[],
+      include?: string[]
+    }
+  }
+} | {
+  entityRisk?: {
+    level: ANY | LOW | MEDIUM | HIGH
+  },
+  people?: {
+    groups?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    users?: {
+      exclude?: string[],
+      include?: string[]
+    }
+  },
+  riskDetectionTypes?: {
+    exclude?: (ADMIN_REPORTED_USER_RISK | BRUTE_FORCE_ATTACK | ENTITY_CRITICAL_ACTION_FROM_HIGH_THREAT_IP | OKTA_THREAT_INTELLIGENCE | SECURITY_EVENTS_PROVIDER_REPORTED_RISK | SESSION_INFLUENCED_USER_RISK | SUSPICIOUS_APP_ACCESS | USER_REPORTED_SUSPICIOUS_ACTIVITY)[],
+    include?: (ADMIN_REPORTED_USER_RISK | BRUTE_FORCE_ATTACK | ENTITY_CRITICAL_ACTION_FROM_HIGH_THREAT_IP | OKTA_THREAT_INTELLIGENCE | SECURITY_EVENTS_PROVIDER_REPORTED_RISK | SESSION_INFLUENCED_USER_RISK | SUSPICIOUS_APP_ACCESS | USER_REPORTED_SUSPICIOUS_ACTIVITY)[]
+  }
+} | {
+  app?: {
+    exclude?: {
+      id?: string,
+      name?: string,
+      type?: APP | APP_TYPE
+    }[],
+    include?: {
+      id?: string,
+      name?: string,
+      type?: APP | APP_TYPE
+    }[]
+  },
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  people?: {
+    users?: {
+      exclude?: string[]
+    }
+  }
+} | {
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  riskScore?: {
+    minRiskLevel: LOW | MEDIUM | HIGH
+  }
+} | {
+  network?: {
+    connection?: ANYWHERE | ZONE,
+    exclude?: string[],
+    include?: string[]
+  },
+  platform?: {
+    exclude?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | CHROMEOS | IOS | MACOS | WINDOWS,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: DESKTOP | MOBILE
+    }[],
+    include?: {
+      os?: {
+        expression?: string,
+        type?: ANDROID | CHROMEOS | IOS | MACOS | WINDOWS,
+        version?: {
+          matchType?: EXPRESSION | SEMVER,
+          value?: string
+        }
+      },
+      type?: DESKTOP | MOBILE
+    }[]
+  }
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    appSignOn?: {
+      access?: string | null,
+      keepMeSignedIn?: {
+        postAuth?: string | null,
+        postAuthPromptFrequency?: string | null
+      } | null,
+      verificationMethod?: {
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  conditions?: {
+    device?: {
+      assurance?: {
+        include?: string[] | null
+      } | null,
+      managed?: boolean | null,
+      registered?: boolean | null
+    } | null,
+    elCondition?: {
+      condition?: string | null
+    } | null,
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    people?: {
+      groups?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null
+    } | null,
+    platform?: {
+      exclude?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      include?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    riskScore?: {
+      level?: string | null
+    } | null,
+    userType?: {
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    passwordChange?: {
+      access?: string | null
+    } | null,
+    selfServicePasswordReset?: {
+      access?: string | null,
+      requirement?: {
+        accessControl?: string | null,
+        primary?: {
+          methodConstraints?: {
+            allowedAuthenticators?: {
+              key?: string | null
+            }[] | null,
+            method?: string | null
+          }[] | null,
+          methods?: string[] | null
+        } | null,
+        stepUp?: {
+          methods?: string[] | null,
+          required?: boolean | null
+        } | null
+      } | null,
+      settings?: {
+        allowRecoveryEmailWithoutEnrollment?: boolean | null | null
+      } | null,
+      type?: string | null
+    } | null,
+    selfServiceUnlock?: {
+      access?: string | null
+    } | null
+  } | null,
+  conditions?: {
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    people?: {
+      groups?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    profileEnrollment?: {
+      access?: string | null,
+      activationRequirements?: {
+        emailVerification?: boolean | null
+      } | null,
+      allowedIdentifiers?: string[] | null,
+      enrollAuthenticatorTypes?: string[] | null,
+      preRegistrationInlineHooks?: {
+        inlineHookId?: string | null
+      }[] | null,
+      profileAttributes?: {
+        label?: string | null,
+        name?: string | null,
+        required?: boolean | null
+      }[] | null,
+      progressiveProfilingAction?: string | null,
+      targetGroupIds?: string[] | null,
+      uiSchemaId?: string | null,
+      unknownUserAction?: string | null
+    } | null
+  } | null,
+  conditions?: string | null | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    signon?: {
+      access?: string | null,
+      factorLifetime?: number | null,
+      factorPromptMode?: string | null,
+      primaryFactor?: string | null,
+      rememberDeviceByDefault?: boolean | null,
+      requireFactor?: boolean | null,
+      session?: {
+        maxSessionIdleMinutes?: number | null,
+        maxSessionLifetimeMinutes?: number | null,
+        usePersistentCookie?: boolean | null
+      } | null
+    } | null
+  } | null,
+  conditions?: {
+    authContext?: {
+      authType?: string | null
+    } | null,
+    identityProvider?: {
+      idpIds?: string[] | null,
+      provider?: string | null
+    } | null,
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    people?: {
+      groups?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    idp?: {
+      providers?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      idpSelectionType?: string | null,
+      matchCriteria?: {
+        propertyName?: string | null,
+        providerExpression?: string | null
+      }[] | null,
+      shouldFallBackToOkta?: boolean | null
+    } | null
+  } | null,
+  conditions?: any & {
+    app?: {
+      exclude?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      include?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    platform?: {
+      exclude?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      include?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    userIdentifier?: {
+      attribute?: string | null,
+      patterns?: {
+        matchType?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    postAuthSession?: {
+      failureActions?: {
+        action?: string | null
+      }[] | null
+    } | null
+  } | null,
+  conditions?: {
+    people?: {
+      groups?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    entityRisk?: {
+      actions?: {
+        action?: string | null
+      }[] | null
+    } | null
+  } | null,
+  conditions?: {
+    entityRisk?: {
+      level?: string | null
+    } | null,
+    people?: {
+      groups?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null,
+      users?: {
+        exclude?: string[] | null,
+        include?: string[] | null
+      } | null
+    } | null,
+    riskDetectionTypes?: {
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    enroll?: {
+      self?: string | null
+    } | null
+  } | null,
+  conditions?: {
+    app?: {
+      exclude?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      include?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    people?: {
+      users?: {
+        exclude?: string[] | null
+      } | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    sessionViolationDetection?: {
+      policyEvaluation?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  conditions?: {
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    riskScore?: {
+      minRiskLevel?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    deviceSignalCollection?: {
+      deviceContextProviders?: {
+        id?: string | null,
+        key?: string | null,
+        userIdentification?: string | null
+      }[] | null
+    } | null
+  } | null,
+  conditions?: {
+    network?: {
+      connection?: string | null,
+      exclude?: string[] | null,
+      include?: string[] | null
+    } | null,
+    platform?: {
+      exclude?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      include?: {
+        os?: {
+          expression?: string | null,
+          type?: string | null,
+          version?: {
+            matchType?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        type?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    updateControls?: {
+      actions?: {
+        action?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  } | null,
+  conditions?: string | null | null
+} | {
+  created?: string | null | null,
+  id?: string | null,
+  lastUpdated?: string | null | null,
+  name?: string | null,
+  priority?: number | null | null,
+  status?: string & any | null,
+  system?: boolean | null,
+  type?: string | null,
+  _links?: {
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    mappings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    rules?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null,
+  actions?: {
+    claimSourcing?: {
+      redirectType?: string | null,
+      refresh?: {
+        redirectType?: string | null,
+        filter?: {
+          include?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  conditions?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## simulate.create
+
+`policies.simulate.create`
+
+Create a policy simulation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.policies.simulate.create({
+	body: [{ appInstance: '0oa4eroj3nYCIJIW70g7' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string` | No | Use `expand=EVALUATED` to include a list of evaluated but not matched policies and policy rules. Use `expand=RULE` to include details about why a rule condition wasn't matched. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appInstance: string,
+  policyContext?: {
+    device?: {
+      platform?: string,
+      registered?: boolean,
+      managed?: boolean,
+      assuranceId?: string
+    },
+    groups: {
+      ids: string[]
+    },
+    ip?: string,
+    risk?: {
+      level?: LOW | MEDIUM | HIGH,
+      minRiskLevel?: LOW | MEDIUM | HIGH
+    },
+    user: {
+      id: string
+    },
+    zones?: {
+      ids?: string[]
+    }
+  },
+  policyTypes?: (ACCESS_POLICY | MFA_ENROLL | OKTA_SIGN_ON | PROFILE_ENROLLMENT)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  evaluated?: {
+    policies?: {
+      conditions?: {
+        status?: string | null,
+        type?: string | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      rules?: {
+        conditions?: {
+          status?: string | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      status?: string | null
+    }[] | null
+  } | null,
+  policyType?: string[] | null,
+  result?: {
+    policies?: {
+      conditions?: {
+        status?: string | null,
+        type?: string | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      rules?: {
+        conditions?: {
+          status?: string | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      status?: string | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  undefined?: {
+    policies?: {
+      conditions?: {
+        status?: string | null,
+        type?: string | null
+      }[] | null,
+      id?: string | null,
+      name?: string | null,
+      rules?: {
+        conditions?: {
+          status?: string | null,
+          type?: string | null
+        }[] | null,
+        id?: string | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      status?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

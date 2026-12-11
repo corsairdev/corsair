@@ -1,0 +1,482 @@
+---
+title: "Dovetail API: Data"
+sidebarTitle: "Data"
+description: "Dovetail API reference for Data: 7 `dovetail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`data.create`
+
+Tool to create a data item in a Dovetail project with text content, title, and/or structured fields. Use when you need to capture and store research data, interview notes, or other content in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.data.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`data.delete`
+
+Tool to delete an existing data item. Use when you have confirmed the data ID and want to move it to trash (restorable for 30 days). Example: "Delete data with ID 1tFfvvAmYPCLUqb9zO8dgN."
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.data.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`data.export`
+
+Tool to export data in HTML or Markdown format. Use when you need to retrieve a formatted version of data items from Dovetail.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.data.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | Yes | — |
+| `type` | `html \| markdown` | Yes | — |
+| `include_file_content` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  content_html?: string,
+  content_markdown?: string,
+  content_text?: string,
+  files?: {
+    id: string,
+    name?: string,
+    text_status?: string
+  }[],
+  indexed?: boolean,
+  truncated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`data.get`
+
+Tool to retrieve details of a specific data item by ID. Use when you have confirmed the data ID and need full metadata including custom fields, files, and project information from Dovetail.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.data.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`data.importFile`
+
+Tool to import a public URL of a file as new data in Dovetail. Use when you need to add external files to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.data.importFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `file_id` | `string` | No | — |
+| `mime_type` | `string` | No | — |
+| `author_id` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`data.list`
+
+Tool to list data items in Dovetail. Use when you need to retrieve, filter, sort, or paginate through your workspace data. Supports filtering by created_at (date range), project_id, and title. Results can be sorted by created_at or title. Uses cursor-based pagination with configurable page size.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.data.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  title?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`data.update`
+
+Tool to update a data item in Dovetail. Use when you need to modify the title or fields of an existing data item.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.data.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id?: string,
+  title?: string | null,
+  folder_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted?: boolean,
+  deleted_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

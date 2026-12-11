@@ -1,0 +1,210 @@
+---
+title: "Deputy API: Schedule Agent"
+sidebarTitle: "Schedule Agent"
+description: "Deputy API reference for Schedule Agent: 2 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLate
+
+`scheduleAgent.listLate`
+
+Get employees who are currently late or were late in the given time range. Note: This endpoint processes a maximum of 1000 rosters per request to ensure reliable performance. For businesses with more shifts in the given time range, use shorter time ranges or filter by specific locations to ensure all late employees are captured.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.scheduleAgent.listLate({ startDate: '2026-04-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Start date (Y-m-d format, e.g., "2024-01-15"). Required. Must be on or before 'endDate'. Required: without it Deputy answers 400 "startDate is required". |
+| `endDate` | `string` | No | End date (Y-m-d format, e.g., "2024-01-16"). Required. Must be on or after 'startDate'. |
+| `locationIds` | `number[]` | No | Optional - if empty, uses all locations the user has access to. |
+| `cursor` | `string` | No | Pagination cursor for retrieving subsequent pages. |
+| `limit` | `number` | No | Results per page (default 50, max 250). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeId?: number | null,
+  employeeName?: string | null,
+  shift?: {
+    id?: number | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    areaId?: number | null,
+    areaName?: string | null,
+    locationId?: number | null,
+    locationName?: string | null
+  } | null,
+  timesheet?: {
+    id?: number | null,
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  minutesLate?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertShifts
+
+`scheduleAgent.upsertShifts`
+
+Batch create or update shifts. Creates or updates multiple shifts in a single request. Maximum 500 items per request. Each item is processed independently - partial failures are allowed. Use id=0 or omit id for creates, provide id for updates. Set async=true to process asynchronously and poll via /api/operations/v2/operations/&#123;id&#125;. With publish true the shifts are published, and Deputy notifies their employees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.scheduleAgent.upsertShifts({
+	items: [{
+		id: 5401,
+		areaId: 3,
+		date: '2026-12-08',
+		start: '2026-12-08T09:00:00Z',
+		end: '2026-12-08T17:00:00Z',
+		employeeId: 7,
+		note: 'Covering the Saturday close.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean` | No | When true, process the request asynchronously. Returns immediately with operationId and pending count. Use /api/operations/v2/operations/&#123;id&#125; to poll for results. |
+| `items` | `object[]` | No | Array of shifts to create or update. Maximum 500 items. |
+| `override` | `boolean` | No | When true, bypasses soft validation warnings (untrained, on leave, unavailable). Hard validation errors (overlapping shifts, permission denied) are NOT overridable. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number,
+  areaId?: number,
+  date?: string,
+  start?: string,
+  end?: string,
+  employeeId?: number,
+  note?: string,
+  isOpen?: boolean,
+  isApprovalRequired?: boolean,
+  breaks?: {
+    start?: string,
+    end?: string,
+    type?: UNKNOWN_BREAK_TYPE | MEAL | REST,
+    typeLabel?: string
+  }[],
+  customFields?: {
+    id?: string,
+    booleanField?: {
+      value?: boolean
+    },
+    stringField?: {
+      value?: string
+    },
+    listField?: {
+      value?: string
+    },
+    multiListField?: {
+      value?: string[]
+    },
+    fileField?: {
+      value?: number
+    },
+    employeeVisible?: boolean
+  }[],
+  children?: {
+    areaId?: number,
+    start?: string,
+    end?: string
+  }[],
+  updateFields?: string[],
+  breakDuration?: number,
+  publish?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  success?: boolean | null,
+  errorCode?: string | null,
+  errorMessage?: string | null,
+  index?: number | null,
+  created?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  summary?: {
+    total?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    pending?: number | null
+  } | null,
+  operationId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

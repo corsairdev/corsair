@@ -1,0 +1,573 @@
+---
+title: "Dify API: Indexing Tasks"
+sidebarTitle: "Indexing Tasks"
+description: "Dify API reference for Indexing Tasks: 7 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`indexingTasks.cancel`
+
+Requests cancellation of an indexing task and returns the updated task. If the task came from Re-index Documents, its bulk task counts the item as canceled. A bulk re-index has no cancel of its own, so stop one by canceling each of its tasks. For the re-index flow, see Re-index and Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.indexingTasks.cancel({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', task_id: 'c3800678-a077-43df-a102-53f23ed20b88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `task_id` | `string` | Yes | Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document), `id` from [List Document Indexing Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-document-indexing-tasks), and the `id` of a `document` task in [List Background Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-background-tasks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_head_revision` | `number \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_fingerprint` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_publication_id` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `completed_at` | `number \| null \| null` | No | When the task reached a terminal stage, in epoch milliseconds. `null` while it runs and after a retry. |
+| `created_at` | `number \| null` | No | When the task was created, in epoch milliseconds. |
+| `document_asset_id` | `string \| null` | No | ID of the document file being indexed. Usable with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). It is the `asset.id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) item that started the task, even when you submitted a document ID. |
+| `error` | `string \| null \| null` | No | Short failure message. Can differ from `failure.message`. Set only when `stage` or `run_state` is `failed`. Otherwise `null`, including on canceled tasks. |
+| `execution_attempts` | `number \| null \| null` | No | Attempts made so far. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) resets it to `0`, so repeated retries never exhaust the attempt budget on their own. |
+| `failure` | `object \| null` | No | Error details when the task failed. `null` otherwise. |
+| `id` | `string \| null` | No | Indexing task ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `max_execution_attempts` | `number \| null \| null` | No | Attempts allowed before the task fails. |
+| `run_state` | `string \| null \| null` | No | Scheduler state of the current attempt: - `dispatch_pending`: accepted, waiting to be dispatched to a worker. - `queued`: dispatched, waiting for a worker. - `running`: a worker is executing the task. - `retry_wait`: an automatic retry is scheduled, and `stage` stays unchanged. - `succeeded`: accompanies `stage: published`. - `failed`, `canceled`: terminal. - `superseded`: a newer attempt replaced this one. Terminal, reported with `stage: canceled`, and accepted by neither cancel nor retry. `null` when not set. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) sets it to `dispatch_pending`. |
+| `stage` | `string \| null` | No | Indexing stage, in forward order: - `queued` - `parsed` - `outline_built` - `nodes_generated` - `projection_built` - `smoke_eval_passed` - `published` `published` means the new revision is active. `failed` and `canceled` are the other terminal values. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) keeps the checkpoint the attempt had reached, so the value is rarely `queued` after a retry. |
+| `updated_at` | `number \| null` | No | When the task last changed, in epoch milliseconds. |
+| `version` | `number \| null` | No | Version of the document file being indexed. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`indexingTasks.get`
+
+Returns the state of one indexing task: the job that turns one version of a document file into an active revision. Poll until `stage` is `published`, `failed`, or `canceled`. While `stage` is unchanged, `run_state` says whether the task is waiting (`queued`, `dispatch_pending`, `retry_wait`) or `running`. For the re-index flow, see Re-index and Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.indexingTasks.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', task_id: 'c3800678-a077-43df-a102-53f23ed20b88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `task_id` | `string` | Yes | Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document), `id` from [List Document Indexing Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-document-indexing-tasks), and the `id` of a `document` task in [List Background Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-background-tasks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_head_revision` | `number \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_fingerprint` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_publication_id` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `completed_at` | `number \| null \| null` | No | When the task reached a terminal stage, in epoch milliseconds. `null` while it runs and after a retry. |
+| `created_at` | `number \| null` | No | When the task was created, in epoch milliseconds. |
+| `document_asset_id` | `string \| null` | No | ID of the document file being indexed. Usable with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). It is the `asset.id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) item that started the task, even when you submitted a document ID. |
+| `error` | `string \| null \| null` | No | Short failure message. Can differ from `failure.message`. Set only when `stage` or `run_state` is `failed`. Otherwise `null`, including on canceled tasks. |
+| `execution_attempts` | `number \| null \| null` | No | Attempts made so far. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) resets it to `0`, so repeated retries never exhaust the attempt budget on their own. |
+| `failure` | `object \| null` | No | Error details when the task failed. `null` otherwise. |
+| `id` | `string \| null` | No | Indexing task ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `max_execution_attempts` | `number \| null \| null` | No | Attempts allowed before the task fails. |
+| `run_state` | `string \| null \| null` | No | Scheduler state of the current attempt: - `dispatch_pending`: accepted, waiting to be dispatched to a worker. - `queued`: dispatched, waiting for a worker. - `running`: a worker is executing the task. - `retry_wait`: an automatic retry is scheduled, and `stage` stays unchanged. - `succeeded`: accompanies `stage: published`. - `failed`, `canceled`: terminal. - `superseded`: a newer attempt replaced this one. Terminal, reported with `stage: canceled`, and accepted by neither cancel nor retry. `null` when not set. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) sets it to `dispatch_pending`. |
+| `stage` | `string \| null` | No | Indexing stage, in forward order: - `queued` - `parsed` - `outline_built` - `nodes_generated` - `projection_built` - `smoke_eval_passed` - `published` `published` means the new revision is active. `failed` and `canceled` are the other terminal values. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) keeps the checkpoint the attempt had reached, so the value is rarely `queued` after a retry. |
+| `updated_at` | `number \| null` | No | When the task last changed, in epoch milliseconds. |
+| `version` | `number \| null` | No | Version of the document file being indexed. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBulk
+
+`indexingTasks.getBulk`
+
+Returns the progress of the indexing tasks in a bulk task. In this API a bulk task comes from Re-index Documents, and only the API key that started it can read it. Items that Re-index Documents reported as `not_found` count as completed, so `completed_items` can equal `total_items` even when no document was re-indexed. Compare `total_items` with the number of `queued` items in that response to catch it. For the re-index flow, see Re-index and Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.indexingTasks.getBulk({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', bulk_task_id: 'b7c3e1f0-2a54-4d8e-9f61-0c3a5d7e8b92' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `bulk_task_id` | `string` | Yes | Bulk task ID: `bulk_job_id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response. [List Background Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-background-tasks) also returns it, as the `id` of a `document_bulk` task. The `id` of a `document_delete` task from [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document) is a deletion job ID: follow it with [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_items` | `number \| null` | No | Items whose task was canceled, including documents that were disabled when the re-index was requested. |
+| `completed_items` | `number \| null` | No | Items that completed or were reported as `not_found`. |
+| `created_at` | `string \| null` | No | When the bulk task was created, ISO 8601. |
+| `failed_item_ids` | `string[] \| null` | No | IDs of the failed items, as submitted to [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents). They are not indexing task IDs. Map them to tasks with the `items` entries you kept from that response. |
+| `failed_items` | `number \| null` | No | Items whose task failed. |
+| `failures` | `object[] \| null` | No | One entry per failed item. Empty when none failed. |
+| `id` | `string \| null` | No | Bulk task ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `status` | `string \| null` | No | Aggregate state: - `running`: at least one item is still in progress. - `completed`: every item completed (reached at least `projection_built`, which comes before `published`) or was reported as `not_found`. - `failed`: every item is terminal and at least one failed. - `canceled`: every item is terminal, none failed, and at least one was canceled. `completed` does not guarantee that the new revisions are active yet. When that matters, check each task with [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task) for `stage: published`, using the task IDs you kept from [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents). |
+| `total_items` | `number \| null` | No | Number of items submitted. |
+| `type` | `string \| null` | No | `document_reindex` for bulk tasks from this API. `document_upload` and `document_delete` arise only from Dify operations. A deletion over this API answers with a deletion job, which is not a bulk task: follow it with [Get Deletion Job](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-job) or [Get Deletion Batch](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-batch). |
+| `updated_at` | `string \| null` | No | Latest change across the bulk task and its indexing tasks, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  document_id?: string | null,
+  document_title?: string | null | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  job_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForDocument
+
+`indexingTasks.getForDocument`
+
+Returns one indexing task of a document, with its progress. Poll it until `state` is `succeeded`, `failed`, `canceled`, or `superseded`. For a task started by Re-index Documents, poll Get Indexing Task with `compilation_job.id` instead. For which task operation to use when, see Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.indexingTasks.getForDocument({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a', task_id: 'c3800678-a077-43df-a102-53f23ed20b88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_id` | `string` | Yes | The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). |
+| `task_id` | `string` | Yes | Indexing task ID: `latest_task.id` from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document) or [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents), or `id` from [List Document Indexing Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-document-indexing-tasks). The task must belong to this document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_operations` | `string[] \| null \| null` | No | Operations under way in the current phase, such as `parse`, `chunk`, `embedding`, or `publication`. |
+| `completed_at` | `string \| null \| null` | No | When the task ended, ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | When the task was created, ISO 8601. [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task) reports the same task's times in epoch milliseconds. |
+| `document_id` | `string \| null` | No | Document ID. |
+| `document_revision` | `number \| null` | No | Revision this task builds. |
+| `error_code` | `string \| null \| null` | No | Error code when `state` is `failed`. |
+| `error_message` | `string \| null \| null` | No | The message for `error_code`. Can differ from `failure.message`. |
+| `failure` | `object \| null` | No | Error details when `state` is `failed`. `stage` is the `phase` the task failed in, and `traceId` is the task ID. `null` otherwise. |
+| `id` | `string \| null` | No | Indexing task ID. The same ID works with [Get Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/get-indexing-task), [Cancel Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/cancel-indexing-task), and [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task). |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `phase` | `string \| null \| null` | No | What the task is doing: `queued`, `parsing`, `outline_summary`, `chunking_indexing`, `graph_admission`, `publication`, or `complete`. |
+| `progress_percent` | `number \| null` | No | Progress from 0 to 100, derived from `stage`. |
+| `retry_at` | `string \| null \| null` | No | When the automatic retry runs, ISO 8601. Set while `state` is `retry_wait`. |
+| `semantic_enrichment` | `object \| null` | No | Knowledge graph building after the revision publishes. Indexing finishes the knowledge graph before publishing, so it doesn't schedule this step. `state` is `not_scheduled` while the task runs and `disabled` once it has ended. `nodes_completed` stays `0`. |
+| `stage` | `string \| null` | No | Last checkpoint reached, in forward order: `queued`, `parsed`, `outline_built`, `nodes_generated`, `projection_built`, `smoke_eval_passed`, `published`. It stays at the last checkpoint when the task fails or is canceled, so read `state` for the outcome. |
+| `state` | `string \| null` | No | Run state: - `dispatch_pending`, `queued`: waiting for a worker. - `retry_wait`: an automatic retry is scheduled at `retry_at`. - `running`: a worker is indexing. - `succeeded`: the revision is published and serves queries. - `failed`: see `failure`. Restart it with [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task). - `canceled`. - `superseded`: a newer attempt replaced this one. `succeeded`, `failed`, `canceled`, and `superseded` are terminal. |
+| `updated_at` | `string \| null` | No | When the task last changed, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="semantic_enrichment full type">
+
+```text
+{
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  nodes_completed?: number | null,
+  nodes_total?: number | null | null,
+  provider_calls?: number | null | null,
+  provider_calls_maximum?: number | null | null,
+  state?: string | null,
+  updated_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackground
+
+`indexingTasks.listBackground`
+
+Lists the knowledge base's background work in one feed, or looks up specific tasks by ID: - Without `task_ids`: the newest indexing tasks, bulk tasks, and source runs, merged newest first. An indexing task that belongs to a bulk task appears as the bulk task. Follow `next_cursor` for older tasks. - With `task_ids`: up to 100 indexing task or bulk task IDs. Unknown IDs, tasks the key can't see, and source run IDs are left out. The list isn't paged. To follow a Re-index Documents request here, look up its `bulk_job_id`. For which task operation to use when, see Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.indexingTasks.listBackground({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `task_ids` | `string` | No | Comma-separated indexing task or bulk task IDs to look up, up to 100. Cannot be combined with `cursor`. |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. Not accepted together with `task_ids`. |
+| `limit` | `number` | No | Tasks per page. Ignored with `task_ids`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Tasks, newest first. With `task_ids`, the indexing tasks found, then the bulk tasks found. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for older tasks, or `null` on the last page and with `task_ids`. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  can_cancel?: boolean | null,
+  can_retry?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  document_id?: string | null | null,
+  document_revision?: number | null | null,
+  document_title?: string | null | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  failures?: {
+    document_id?: string | null,
+    document_title?: string | null | null,
+    error_code?: string | null,
+    error_message?: string | null,
+    failure?: {
+      action?: string | null | null,
+      category?: string | null,
+      code?: string | null,
+      message?: string | null,
+      parameters?: {
+      } | null | null,
+      retryPolicy?: string | null,
+      stage?: string | null | null,
+      traceId?: string | null | null
+    } | null,
+    job_id?: string | null | null
+  }[] | null | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  operation?: string | null,
+  progress_completed?: number | null,
+  progress_failed?: number | null,
+  progress_percent?: number | null,
+  progress_total?: number | null,
+  semantic_enrichment?: {
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    failure?: {
+      action?: string | null | null,
+      category?: string | null,
+      code?: string | null,
+      message?: string | null,
+      parameters?: {
+      } | null | null,
+      retryPolicy?: string | null,
+      stage?: string | null | null,
+      traceId?: string | null | null
+    } | null | null,
+    nodes_completed?: number | null,
+    nodes_total?: number | null | null,
+    provider_calls?: number | null | null,
+    provider_calls_maximum?: number | null | null,
+    state?: string | null,
+    updated_at?: string | null | null
+  } | null | null,
+  source_id?: string | null | null,
+  source_title?: string | null | null,
+  state?: string | null,
+  task_kind?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForDocument
+
+`indexingTasks.listForDocument`
+
+Lists a document's indexing tasks from uploads and syncs, oldest first, each with its outcome. Failed and canceled tasks are included. The newest task is on the last page. For the task running now, read `latest_task` on Get Document instead. An unknown document ID, including a document file ID, answers `200` with an empty `data`. A page can hold fewer than `limit` tasks, so follow `next_cursor` until it is `null`. For which task operation to use when, see Track Indexing. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.indexingTasks.listForDocument({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `document_id` | `string` | Yes | The document ID, from [List Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/list-documents). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Tasks per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of indexing tasks, oldest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active_operations?: string[] | null | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  document_id?: string | null,
+  document_revision?: number | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  id?: string | null,
+  knowledge_space_id?: string | null,
+  phase?: string | null | null,
+  progress_percent?: number | null,
+  retry_at?: string | null | null,
+  semantic_enrichment?: {
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    failure?: {
+      action?: string | null | null,
+      category?: string | null,
+      code?: string | null,
+      message?: string | null,
+      parameters?: {
+      } | null | null,
+      retryPolicy?: string | null,
+      stage?: string | null | null,
+      traceId?: string | null | null
+    } | null | null,
+    nodes_completed?: number | null,
+    nodes_total?: number | null | null,
+    provider_calls?: number | null | null,
+    provider_calls_maximum?: number | null | null,
+    state?: string | null,
+    updated_at?: string | null | null
+  } | null | null,
+  stage?: string | null,
+  state?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`indexingTasks.retry`
+
+Restarts an indexing task whose `run_state` is `failed` or `canceled` under the same task ID and returns the updated task. Poll Get Indexing Task with the same ID afterwards. To index the document again once the task is `published`, use Re-index Documents. For the re-index flow, see Re-index and Track Indexing. An attempt with `run_state: superseded` cannot be retried, even though its `stage` is `canceled`. If you saved a newer task ID from a re-index response, poll that task. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.indexingTasks.retry({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', task_id: 'c3800678-a077-43df-a102-53f23ed20b88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `task_id` | `string` | Yes | Indexing task ID, the same in every place it appears: `compilation_job.id` of a `queued` item in the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) response, `latest_task.id` from [Get Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document), `id` from [List Document Indexing Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-document-indexing-tasks), and the `id` of a `document` task in [List Background Tasks](https://docs.dify.ai/en/api-reference/indexing-tasks/list-background-tasks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_head_revision` | `number \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_fingerprint` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `candidate_publication_id` | `string \| null \| null` | No | Internal. Not needed to follow the task. |
+| `completed_at` | `number \| null \| null` | No | When the task reached a terminal stage, in epoch milliseconds. `null` while it runs and after a retry. |
+| `created_at` | `number \| null` | No | When the task was created, in epoch milliseconds. |
+| `document_asset_id` | `string \| null` | No | ID of the document file being indexed. Usable with [Get Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/get-document-file). It is the `asset.id` of the [Re-index Documents](https://docs.dify.ai/en/api-reference/documents-and-chunks/re-index-documents) item that started the task, even when you submitted a document ID. |
+| `error` | `string \| null \| null` | No | Short failure message. Can differ from `failure.message`. Set only when `stage` or `run_state` is `failed`. Otherwise `null`, including on canceled tasks. |
+| `execution_attempts` | `number \| null \| null` | No | Attempts made so far. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) resets it to `0`, so repeated retries never exhaust the attempt budget on their own. |
+| `failure` | `object \| null` | No | Error details when the task failed. `null` otherwise. |
+| `id` | `string \| null` | No | Indexing task ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `max_execution_attempts` | `number \| null \| null` | No | Attempts allowed before the task fails. |
+| `run_state` | `string \| null \| null` | No | Scheduler state of the current attempt: - `dispatch_pending`: accepted, waiting to be dispatched to a worker. - `queued`: dispatched, waiting for a worker. - `running`: a worker is executing the task. - `retry_wait`: an automatic retry is scheduled, and `stage` stays unchanged. - `succeeded`: accompanies `stage: published`. - `failed`, `canceled`: terminal. - `superseded`: a newer attempt replaced this one. Terminal, reported with `stage: canceled`, and accepted by neither cancel nor retry. `null` when not set. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) sets it to `dispatch_pending`. |
+| `stage` | `string \| null` | No | Indexing stage, in forward order: - `queued` - `parsed` - `outline_built` - `nodes_generated` - `projection_built` - `smoke_eval_passed` - `published` `published` means the new revision is active. `failed` and `canceled` are the other terminal values. [Retry Indexing Task](https://docs.dify.ai/en/api-reference/indexing-tasks/retry-indexing-task) keeps the checkpoint the attempt had reached, so the value is rarely `queued` after a retry. |
+| `updated_at` | `number \| null` | No | When the task last changed, in epoch milliseconds. |
+| `version` | `number \| null` | No | Version of the document file being indexed. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

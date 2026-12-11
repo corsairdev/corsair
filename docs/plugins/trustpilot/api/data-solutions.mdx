@@ -1,0 +1,385 @@
+---
+title: "Trustpilot API: Data Solutions"
+sidebarTitle: "Data Solutions"
+description: "Trustpilot API reference for Data Solutions: 6 `trustpilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trustpilot API reference](/plugins/trustpilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## businessUnitDetails
+
+`dataSolutions.businessUnitDetails`
+
+Get Data Solutions business details and review statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.businessUnitDetails({ businessUnitId: '507f191e810c19729de860ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `object` | Yes | — |
+| `score` | `object` | No | — |
+| `numberOfReviews` | `number \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  display?: string,
+  identifying?: string,
+  referring?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="score full type">
+
+```text
+{
+  stars?: number,
+  trustScore?: number
+}
+```
+</Accordion>
+
+<Accordion title="numberOfReviews full type">
+
+```text
+number | {
+  total: number,
+  usedForTrustScoreCalculation?: number,
+  oneStar?: number,
+  twoStars?: number,
+  threeStars?: number,
+  fourStars?: number,
+  fiveStars?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## categories
+
+`dataSolutions.categories`
+
+List Data Solutions business categories
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.categories({ countryCode: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | No | — |
+| `parentId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalNumberOfCategories` | `number` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  categoryId: string,
+  parentId?: string | null,
+  childrenCategories?: string[],
+  numberOfBusinessUnits?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findBusinessUnits
+
+`dataSolutions.findBusinessUnits`
+
+Find Data Solutions business units by domain or category
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.findBusinessUnits({ domain: 'shop.example', perPage: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `category` | `string` | No | — |
+| `countryCode` | `string` | No | — |
+| `perPage` | `number` | No | — |
+| `nextToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnits` | `object[]` | Yes | — |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessUnits full type">
+
+```text
+{
+  id: string,
+  name: {
+    display?: string,
+    identifying?: string
+  },
+  address?: {
+    countryCode?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestReviews
+
+`dataSolutions.latestReviews`
+
+Get up to five recent Data Solutions service reviews
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.latestReviews({ businessUnitId: '507f191e810c19729de860ea', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  stars?: number | null,
+  title?: string | null,
+  text?: string | null,
+  language?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  experiencedAt?: string | null,
+  isVerified?: boolean,
+  numberOfLikes?: number,
+  consumer?: {
+    id?: string | null,
+    displayName?: string | null,
+    displayLocation?: string | null,
+    numberOfReviews?: number | null,
+    links?: {
+      href: string | null,
+      method: string | null,
+      rel: string | null
+    }[]
+  },
+  companyReply?: {
+    text: string | null,
+    createdAt: string | null,
+    updatedAt?: string | null
+  } | null,
+  links?: {
+    href: string | null,
+    method: string | null,
+    rel: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBusinessUnits
+
+`dataSolutions.searchBusinessUnits`
+
+Search Data Solutions business units by name or domain
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.searchBusinessUnits({ query: 'shop.example', perPage: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `countryCode` | `string` | No | — |
+| `perPage` | `number` | No | — |
+| `nextToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnits` | `object[]` | Yes | — |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businessUnits full type">
+
+```text
+{
+  id: string,
+  name: {
+    display?: string,
+    identifying?: string,
+    referring?: string[]
+  },
+  address?: {
+    countryCode?: string
+  },
+  score?: {
+    trustScore?: number,
+    stars?: number
+  },
+  numberOfReviews?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceReviews
+
+`dataSolutions.serviceReviews`
+
+Page through Data Solutions service reviews
+
+**Risk:** `read`
+
+```ts
+await corsair.trustpilot.api.dataSolutions.serviceReviews({ businessUnitId: '507f191e810c19729de860ea', startDate: '2025-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUnitId` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `nextToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  stars?: number | null,
+  title?: string | null,
+  text?: string | null,
+  language?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  experiencedAt?: string | null,
+  isVerified?: boolean,
+  numberOfLikes?: number,
+  consumer?: {
+    id?: string | null,
+    displayName?: string | null,
+    displayLocation?: string | null,
+    numberOfReviews?: number | null,
+    links?: {
+      href: string | null,
+      method: string | null,
+      rel: string | null
+    }[]
+  },
+  companyReply?: {
+    text: string | null,
+    createdAt: string | null,
+    updatedAt?: string | null
+  } | null,
+  links?: {
+    href: string | null,
+    method: string | null,
+    rel: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

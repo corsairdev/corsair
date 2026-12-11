@@ -1,0 +1,849 @@
+---
+title: "Front webhooks"
+sidebarTitle: "Webhooks"
+description: "Front incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Front plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/front/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `assigneeChanged` (`events.assigneeChanged`)
+  - `commentAdded` (`events.commentAdded`)
+  - `conversationArchived` (`events.conversationArchived`)
+  - `conversationDeleted` (`events.conversationDeleted`)
+  - `conversationMoved` (`events.conversationMoved`)
+  - `conversationReopened` (`events.conversationReopened`)
+  - `conversationRestored` (`events.conversationRestored`)
+  - `conversationSnoozed` (`events.conversationSnoozed`)
+  - `conversationSnoozeExpired` (`events.conversationSnoozeExpired`)
+  - `inboundReceived` (`events.inboundReceived`)
+  - `linkAdded` (`events.linkAdded`)
+  - `linkRemoved` (`events.linkRemoved`)
+  - `messageDeliveryFailed` (`events.messageDeliveryFailed`)
+  - `outboundSent` (`events.outboundSent`)
+  - `tagAdded` (`events.tagAdded`)
+  - `tagRemoved` (`events.tagRemoved`)
+- `registration`
+  - `challenge` (`registration.challenge`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Assignee Changed
+
+`events.assigneeChanged`
+
+Front webhook for assignee_changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `assignee_changed` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            assigneeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Added
+
+`events.commentAdded`
+
+Front webhook for new_comment_added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `new_comment_added` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            commentAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Archived
+
+`events.conversationArchived`
+
+Front webhook for conversation_archived.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_archived` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationArchived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Deleted
+
+`events.conversationDeleted`
+
+Front webhook for conversation_deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_deleted` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Moved
+
+`events.conversationMoved`
+
+Front webhook for conversation_moved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_moved` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationMoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Reopened
+
+`events.conversationReopened`
+
+Front webhook for conversation_reopened.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_reopened` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationReopened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Restored
+
+`events.conversationRestored`
+
+Front webhook for conversation_restored.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_restored` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationRestored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Snoozed
+
+`events.conversationSnoozed`
+
+Front webhook for conversation_snoozed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_snoozed` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationSnoozed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Conversation Snooze Expired
+
+`events.conversationSnoozeExpired`
+
+Front webhook for conversation_snooze_expired.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `conversation_snooze_expired` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            conversationSnoozeExpired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inbound Received
+
+`events.inboundReceived`
+
+Front webhook for inbound_received.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `inbound_received` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            inboundReceived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Link Added
+
+`events.linkAdded`
+
+Front webhook for link_added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `link_added` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            linkAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Link Removed
+
+`events.linkRemoved`
+
+Front webhook for link_removed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `link_removed` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            linkRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Delivery Failed
+
+`events.messageDeliveryFailed`
+
+Front webhook for message_delivery_failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message_delivery_failed` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            messageDeliveryFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Outbound Sent
+
+`events.outboundSent`
+
+Front webhook for outbound_sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `outbound_sent` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            outboundSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`events.tagAdded`
+
+Front webhook for tag_added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `tag_added` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`events.tagRemoved`
+
+Front webhook for tag_removed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `tag_removed` | Yes | — |
+| `authorization` | `object \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        events: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Registration
+
+### Challenge
+
+`registration.challenge`
+
+Return the verified Front application challenge.
+
+**Payload:** `undefined`
+
+
+**`webhookHooks` example**
+
+```ts
+front({
+    webhookHooks: {
+        registration: {
+            challenge: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

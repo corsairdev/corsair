@@ -1,0 +1,429 @@
+---
+title: "Productlane API: Tags"
+sidebarTitle: "Tags"
+description: "Productlane API reference for Tags: 10 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTag
+
+`tags.createTag`
+
+Create a thread tag. `tag_group_id` is required; fetch the workspace's groups via `GET /tags/groups`. Requires the tags:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.tags.createTag({
+	name: 'sample-id',
+	color: '#667788',
+	icon: 'sample-id',
+	tag_group_id: 'sample-id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `tag_group_id` | `string` | Yes | — |
+
+color accepts #RGB or #RRGGBB hex notation.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `tag_group_id` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## createTagGroup
+
+`tags.createTagGroup`
+
+Create a tag group. Requires the tags:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.tags.createTagGroup({ name: 'sample-id', color: '#667788' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+
+color accepts #RGB or #RRGGBB hex notation.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## deleteTag
+
+`tags.deleteTag`
+
+Soft-delete a tag. The tag is removed from any threads it was applied to. Requires the tags:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.tags.deleteTag({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteTagGroup
+
+`tags.deleteTagGroup`
+
+Soft-delete an empty tag group. Returns 409 if the group still owns any tags - move or delete those first. Requires the tags:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.tags.deleteTagGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getTag
+
+`tags.getTag`
+
+Fetch a tag by id. Requires the tags:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.tags.getTag({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `tag_group_id` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## getTagGroup
+
+`tags.getTagGroup`
+
+Fetch a tag group by id. Requires the tags:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.tags.getTagGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## listTagGroups
+
+`tags.listTagGroups`
+
+List tag groups in the workspace. Use a returned `id` as `tag_group_id` when creating or moving a tag. Requires the tags:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.tags.listTagGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`tags.listTags`
+
+List thread tags in the workspace. Cursor-paginated. Requires the tags:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.tags.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `tag_group_id` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string,
+  icon: string | null,
+  tag_group_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTag
+
+`tags.updateTag`
+
+Update a tag. Requires the tags:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.tags.updateTag({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `color` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `tag_group_id` | `string` | No | — |
+
+color accepts #RGB or #RRGGBB hex notation.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `tag_group_id` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateTagGroup
+
+`tags.updateTagGroup`
+
+Update a tag group. Requires the tags:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.tags.updateTagGroup({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `color` | `string` | No | — |
+
+color accepts #RGB or #RRGGBB hex notation.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+

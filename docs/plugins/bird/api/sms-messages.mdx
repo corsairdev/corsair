@@ -1,0 +1,786 @@
+---
+title: "Bird API: Sms Messages"
+sidebarTitle: "Sms Messages"
+description: "Bird API reference for Sms Messages: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBatch
+
+`smsMessages.createBatch`
+
+Create a batch of SMS messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.smsMessages.createBatch({
+	messages: [{
+		from: '+14155550101',
+		to: '+14155550100',
+		text: 'Your order is on the way.',
+		category: 'transactional',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `messages` | `object[]` | Yes | SMS message send requests, up to 100. Each is an independent send; all are validated before any is queued. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+(any | any | any | {
+  media_urls: any
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per message in the batch, in submission order. |
+| `summary` | `object \| null` | No | Aggregate result for an SMS batch. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content_type?: string | null,
+  id?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  to?: string | null,
+  from?: string | null,
+  text?: string | null,
+  binary?: {
+    udh?: string | null,
+    data?: string | null
+  } | null,
+  category?: string | null | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  template_content_hash?: string | null | null,
+  messaging_profile_id?: string | null,
+  segments?: {
+    count?: number | null,
+    encoding?: string | null,
+    characters?: number | null
+  } | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null | null,
+    passthrough_amount?: string | null | null
+  } | null | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  metadata?: {
+  } | null,
+  options?: {
+    smart_encoding?: boolean | null,
+    ignore_suppression?: boolean | null,
+    callback_url?: string | null
+  } | null,
+  validity_period?: number | null,
+  reference?: string | null,
+  cost_center?: string | null,
+  carrier?: string | null,
+  mcc_mnc?: string | null,
+  last_error?: {
+    code?: string | null,
+    description?: string | null,
+    carrier_error_code?: string | null | null,
+    occurred_at?: string | null,
+    permanent?: boolean | null | null
+  } | null | null,
+  country_code?: string | null,
+  in_reply_to_message?: {
+    id?: string | null,
+    text?: string | null,
+    sent_at?: string | null
+  } | null,
+  subject?: string | null,
+  media?: {
+    id?: string | null,
+    mime_type?: string | null,
+    filename?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  accepted_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`smsMessages.get`
+
+Get an SMS message using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessages.get({ message_id: 'sms_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string \| null` | No | Message content type. A nonempty subject or media list selects MMS. |
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Whether the message was sent from a Bird sender (`outbound`) or received from a subscriber (`inbound`). |
+| `status` | `string \| null` | No | Delivery status: - `accepted`: Accepted and awaiting carrier handoff. - `sent`: Handed to the carrier and awaiting a delivery receipt. - `delivered`: Confirmed as delivered. - `undelivered`: The carrier reported delivery as failed for a reason that may clear later, such as a handset out of coverage or a carrier at capacity. Bird does not retry it, so reaching the recipient means sending again; a carrier report of another outcome that occurred later, such as a delivery, replaces it. - `failed`: The carrier reported delivery as failed for a reason not expected to clear, such as an unassigned number, a recipient who has opted out, or content the carrier refused. Bird does not retry it, but a carrier report of another outcome that occurred later, such as a delivery, replaces it. - `rejected`: Refused before carrier handoff. - `expired`: Reached its validity limit without a final receipt. - `received`: Received as an inbound message. `scheduled` and `canceled` are declared ahead of the send-later scheduling feature that produces them, so their arrival is not a breaking change. No message carries either status today. |
+| `to` | `string \| null` | No | Where the message went. On an outbound message this is the recipient's phone number in E.164 format; on an inbound one it is your own number that received it. |
+| `from` | `string \| null` | No | Where the message came from. On an outbound message this is the sender you sent it from: an E.164 number, an alphanumeric sender ID, or a short code. On an inbound message, this is the phone number that sent it to you. |
+| `text` | `string \| null` | No | The message body. Absent on media-only or subject-only MMS, on an inbound message that carried no content, and on a binary message, which returns `binary` instead. For a template send, this is the rendered text after parameter substitution. System template messages preserve the surrounding text and mask sensitive codes with one asterisk per digit. Authentication messages without declared sensitive variables return `**REDACTED**`. The recipient receives the real code; message history retains only its masked representation. |
+| `binary` | `object \| null` | No | The payload of a binary send, in place of `text`. Absent on every other message. |
+| `category` | `string \| null \| null` | No | Content classification supplied for free text or derived from the template. Null for inbound messages. |
+| `requested_language` | `string \| null \| null` | No | The template language requested by the send, in canonical form. Null when the send named no language or used no template. |
+| `resolved_language` | `string \| null \| null` | No | The template language whose text was rendered, in canonical form. Null when the send used no template. This can differ from `requested_language` when the template's fallback policy selects another language. |
+| `template_id` | `string \| null \| null` | No | The template rendered for this message, or null for a free-text message. |
+| `template_version_id` | `string \| null \| null` | No | The workspace published version or synthetic built-in version rendered at acceptance, or null for a free-text message. For a built-in template, `template_content_hash` identifies the exact catalogue source. |
+| `template_content_hash` | `string \| null \| null` | No | The rendered language's source fingerprint, or null for a free-text message. |
+| `messaging_profile_id` | `string \| null` | No | — |
+| `segments` | `object \| null` | No | Billable SMS segments, or one unit for MMS. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata stored on the message and echoed in webhook payloads. |
+| `options` | `object \| null` | No | The settings applied to this message, with any option you omitted filled in with the default in force when you sent it. Absent on received messages, and on any outbound message for which no settings were recorded. |
+| `validity_period` | `number \| null` | No | The `validity_period` applied to the message, in seconds: the send's own, or else its messaging profile's. Absent when neither set one. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+| `cost_center` | `string \| null` | No | The `cost_center` applied to the message: the send's own, or else its messaging profile's. Absent when neither set one, and on inbound messages. |
+| `carrier` | `string \| null` | No | Carrier that handled the message. Absent until a delivery receipt identifies it, and on a received message the carrier reports it only where a carrier fee applies. |
+| `mcc_mnc` | `string \| null` | No | Mobile country code and mobile network code of the carrier. Absent until the carrier is identified. |
+| `last_error` | `object \| null` | No | Failure detail for a message that could not be delivered or was rejected. |
+| `country_code` | `string \| null` | No | On an outbound message, the country of the recipient's number. On a received message, the country of the sender's number, or of your number that received it when the sender is not a phone number, such as a short code or an alphanumeric sender. The same value as the message's `sms.*` events' `country_code`. Absent when not known. |
+| `in_reply_to_message` | `object \| null` | No | On a received message, the latest eligible outbound message it was paired with through the reply's messaging profile's outbound matching (off by default). Eligible when the reply is attributed to a profile with `inbound.outbound_matching.enabled` set to `true` (a reply whose opening word matches another profile's `inbound.keyword` routes to that other profile ahead of the receiving number's binding), the outbound message was sent with `messaging_profile_id` naming that same profile from one of its reply numbers while matching was already on, the send was already recorded when the reply was processed, and the reply arrives within the matching window captured at acceptance and counted from `sent_at`. Absent on outbound messages and on unpaired received messages. |
+| `subject` | `string \| null` | No | MMS subject. Absent on any message that carries none. |
+| `media` | `object[] \| null` | No | MMS attachments. Omitted when absent or redacted for an authentication send. Outbound entries retain submitted URLs; inbound entries describe stored attachments. |
+| `created_at` | `string \| null` | No | When the message was accepted (outbound) or received (inbound). |
+| `sent_at` | `string \| null \| null` | No | When the message was handed to the carrier. Null until then. |
+| `delivered_at` | `string \| null \| null` | No | When delivery was confirmed. Null until then. |
+
+<AccordionGroup>
+<Accordion title="binary full type">
+
+```text
+{
+  udh?: string | null,
+  data?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  count?: number | null,
+  encoding?: string | null,
+  characters?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean | null,
+  ignore_suppression?: boolean | null,
+  callback_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  carrier_error_code?: string | null | null,
+  occurred_at?: string | null,
+  permanent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_reply_to_message full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  sent_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | null,
+  mime_type?: string | null,
+  filename?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMedia
+
+`smsMessages.getMedia`
+
+Get an SMS message's media.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessages.getMedia({ message_id: 'sms_01krdgeqcxet5s7t44vh8rt9mg', media_id: 'smf_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `media_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`smsMessages.list`
+
+List SMS messages using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `content_type` | `sms \| mms` | No | Message content type. A nonempty subject or media list selects MMS. |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent from the workspace (`outbound`) or received by it (`inbound`). |
+| `status` | `string[]` | No | Keep only messages whose current `status` matches; repeat the parameter to match any of several. One of `scheduled`, `accepted`, `sent`, `delivered`, `undelivered`, `failed`, `rejected`, `canceled`, `expired`, or `received`. `scheduled` and `canceled` are accepted but match nothing until send-later scheduling ships. With a `status` or `error_code` filter a page can hold fewer messages than `limit`, or none; keep paging until `next_cursor` is null. |
+| `error_code` | `string[]` | No | Keep only messages whose failure reason (`last_error.code`) matches; repeat the parameter to match any of several. Accepts any SMS error code, including codes added later, such as `invalid_destination`, `unreachable`, `blocked_by_carrier`, `blocked_by_fraud_protection`, `blocked_by_recipient`, `landline_unreachable`, `content_rejected`, `sender_unregistered`, `recipient_opted_out`, `provider_unavailable`, `insufficient_balance`, `workspace_suspended`, or `unknown`. With a `status` or `error_code` filter a page can hold fewer messages than `limit`, or none; keep paging until `next_cursor` is null. |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Carriers see it, and where a destination country requires the sender to be registered, that registration is approved for a category: a send outside what it covers returns a `422` `SenderCategoryNotPermitted`. A registration approved for `marketing` covers all four values; one approved for `transactional`, `authentication`, or `service` covers those three and not `marketing`. Use `authentication` for a one-time passcode and `marketing` for a promotion; otherwise pick the value matching the message's purpose. |
+| `to` | `string` | No | Filter by recipient phone number (E.164 exact match). |
+| `from` | `string` | No | Filter by sender (E.164, alphanumeric, or short code; exact match). |
+| `messaging_profile_id` | `string` | No | — |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any record carrying that tag name, or `name:value` to match a specific tag pair (for example `category:welcome`). Repeat the parameter to add more tags. A record must match every tag listed to be returned. |
+| `reference` | `string` | No | Your own reference for a message, such as an order or ticket identifier. Several messages can share one. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of SMS messages, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content_type?: string | null,
+  id?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  to?: string | null,
+  from?: string | null,
+  text?: string | null,
+  binary?: {
+    udh?: string | null,
+    data?: string | null
+  } | null,
+  category?: string | null | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  template_content_hash?: string | null | null,
+  messaging_profile_id?: string | null,
+  segments?: {
+    count?: number | null,
+    encoding?: string | null,
+    characters?: number | null
+  } | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    transaction_amount?: string | null | null,
+    passthrough_amount?: string | null | null
+  } | null | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  metadata?: {
+  } | null,
+  options?: {
+    smart_encoding?: boolean | null,
+    ignore_suppression?: boolean | null,
+    callback_url?: string | null
+  } | null,
+  validity_period?: number | null,
+  reference?: string | null,
+  cost_center?: string | null,
+  carrier?: string | null,
+  mcc_mnc?: string | null,
+  last_error?: {
+    code?: string | null,
+    description?: string | null,
+    carrier_error_code?: string | null | null,
+    occurred_at?: string | null,
+    permanent?: boolean | null | null
+  } | null | null,
+  country_code?: string | null,
+  in_reply_to_message?: {
+    id?: string | null,
+    text?: string | null,
+    sent_at?: string | null
+  } | null,
+  subject?: string | null,
+  media?: {
+    id?: string | null,
+    mime_type?: string | null,
+    filename?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`smsMessages.listEvents`
+
+List events for an SMS message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsMessages.listEvents({ message_id: 'sms_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `type` | `string` | No | Filter by event type, such as `sms.delivered` or `sms.failed`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Timeline events for this SMS message, in chronological order. The bounded timeline is returned in full and is not paginated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  occurred_at?: string | null,
+  carrier?: string | null,
+  mcc_mnc?: string | null,
+  error?: {
+    code?: string | null,
+    description?: string | null,
+    carrier_error_code?: string | null | null,
+    occurred_at?: string | null,
+    permanent?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`smsMessages.send`
+
+Create an SMS message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.smsMessages.send({
+	from: '+14155550101',
+	to: '+14155550100',
+	text: 'Your order is on the way.',
+	category: 'transactional',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `to` | `string` | Yes | Recipient phone number in E.164 format (for example `+14155550100`), or in national format when you also pass `to_country_code`. One recipient per message. The number is stored and returned in canonical E.164; a recipient that cannot be routed returns a `422` `SMSInvalidRecipient`. |
+| `to_country_code` | `string` | No | The ISO 3166-1 alpha-2 country whose national numbering plan `to` is written in, such as `NL` for `0612345678`. Bird converts `to` to E.164 before checking the destination, price and sender. An E.164 `to` is still accepted when its country calling code matches this country; a mismatch, or a national number that is not valid in this country, returns a `422` `SMSInvalidRecipient`. Omit it to send `to` in E.164. |
+| `from` | `string` | No | Sender the workspace holds: a number it owns in E.164, such as `+15557654321`, a short code, such as `24680`, or an alphanumeric sender ID it has claimed, such as `MyBrand`. Any other sender returns `422` `SMSSenderNotConfigured`, and an alphanumeric sender must also be permitted, and where required registered, for the destination country. Required on a free-text send and a workspace-template send, unless the profile in `messaging_profile_id` selects a sender for the destination country or has a default sender; omitting it otherwise returns `422`. A built-in template selects its sender itself and rejects `from`. |
+| `text` | `string` | No | Message body. Required for direct content unless `media_urls` is nonempty. Text-only SMS allows up to 12 segments; longer SMS returns `422`. MMS text is sent without SMS segmentation or smart encoding. |
+| `binary` | `object` | No | Send an 8-bit binary payload instead of `text` or `template`. Requires explicit `category` `transactional` on the request (does not inherit a messaging profile's default category), ignores a profile's `smart_encoding`, and refuses `options.smart_encoding: true` (`false` or omitted is accepted). Sent and charged as one segment (`encoding: BINARY`, with `characters` counting decoded octets including `udh`). |
+| `category` | `transactional \| marketing \| authentication \| service` | No | Content classification: why you are sending. Required on a free-text send unless the messaging profile in `messaging_profile_id` sets a default category; omit it on a template send, where the category is derived from the template. Where the destination country requires the sender to be registered, a category outside what that registration covers returns a `422` `SenderCategoryNotPermitted`. |
+| `validity_period` | `number` | No | How long, in seconds (60-172800), the message may wait for delivery after acceptance. Bird does not submit it to the carrier after that deadline, and passes the remaining time to the carrier where the route supports it. A message that misses the deadline before reaching the carrier ends `rejected` or `failed`; `expired` comes only from a carrier report. Omit it to use the validity period of the profile in `messaging_profile_id`, or the carrier's own rules when the profile sets none. |
+| `reference` | `string` | No | An identifier you want to find this message by, such as an order or ticket number, matched exactly by the message list's `reference` filter. Set it only when you need to search on it, and put any other data in `metadata`. Stored on the message, returned on reads and echoed in webhook payloads. Several messages can share one. |
+| `cost_center` | `string` | No | Your accounting identifier for this message, such as a department code. Stored on the message and its usage record, returned on reads, and echoed in webhook payloads. Omit it to use the cost center of the messaging profile in `messaging_profile_id`. Accepting it does not change how the message is priced. |
+| `tags` | `object[]` | No | Structured `{name, value}` labels, up to 20 per send. You can filter the list endpoint by tag name, slice analytics by tag, and read them in webhook payloads. Use them for low-cardinality dimensions such as `category` or `experiment_variant`, and `metadata` for context you do not filter by. |
+| `metadata` | `object` | No | Arbitrary JSON object stored on the message, returned on API reads, and echoed in webhook payloads. Maximum 2 KB serialized. Use metadata for per-send context like internal IDs and foreign keys. For low-cardinality filterable labels, use `tags` instead. |
+| `options` | `object` | No | What Bird does to this message on its way out, such as `smart_encoding`. The message being relayed stays at the top level: its recipient, sender, content, and the delivery instructions the carrier acts on. |
+| `media_urls` | `string[]` | No | Absolute HTTP(S) attachment URLs accessible without authentication. A nonempty list selects MMS. Keep URLs accessible through delivery retries. The carrier checks downloads after acceptance: each file may be at most 600 KiB and the total at most 900 KiB. Unreachable, nonpublic or oversized media fails asynchronously through delivery status. |
+| `subject` | `string` | No | MMS subject. A nonempty subject selects MMS and requires text or media. Cannot accompany a template or binary payload. |
+| `messaging_profile_id` | `string` | No | The messaging profile that supplies this message's sender and defaults. Without `from`, Bird sends from the profile's sender for the destination country, or its default sender. An omitted `category` on a free-text send, `smart_encoding`, `cost_center`, `validity_period`, `options.callback_url` and `options.ignore_suppression` take the profile's settings, and values set on the message take precedence. Passing `messaging_profile_id` is also required for reply matching (`in_reply_to_message`): when the profile has `inbound.outbound_matching.enabled` set to `true` at acceptance and the message goes out from one of the profile's reply numbers, replies attributed to this profile within the window captured at acceptance can pair with this send unless a later recorded send supersedes it. An otherwise accepted send from that same number without `messaging_profile_id` is not recorded for pairing and cannot itself be matched (a reply can still match an earlier recorded send within its window); API keys limited to specific profiles require `messaging_profile_id` and return `403` `SMSMessagingProfileRequired` without it. A built-in template sends from Bird's system sender and ignores the profile's senders. A profile that does not exist in this workspace returns `422` `SMSMessagingProfileNotFound`, and a `from` bound to a different profile returns `422` `SMSMessagingProfileSenderBound`. |
+| `scheduled_at` | `string` | No | Preview feature: send-later scheduling. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `template` | `object` | No | Send using a stored template instead of free text. The category is derived from the template, so `category`, `subject` and `media_urls` are rejected. A workspace template requires `from`; a built-in template selects its sender and rejects `from`. |
+| `broadcast_id` | `string` | No | Preview feature: broadcast correlation. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `campaign_id` | `string` | No | Preview feature: campaign correlation for analytics. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `audience_id` | `string` | No | Preview feature: audience-targeted sends. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `contact_id` | `string` | No | Preview feature: contact-targeted sends. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `topic_id` | `string` | No | Preview feature: topic-gated sends. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+| `personalization` | `object` | No | Preview feature: per-recipient substitution for batch sends. Currently unavailable; supplying this field returns `422 SMSUnsupportedFeature`. |
+
+<AccordionGroup>
+<Accordion title="binary full type">
+
+```text
+{
+  udh?: string,
+  data: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean,
+  ignore_suppression?: boolean,
+  callback_url?: string | null,
+  track_clicks?: boolean,
+  max_price_per_segment?: number
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  slug?: string,
+  name?: string,
+  language?: string,
+  parameters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="personalization full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string \| null` | No | Message content type. A nonempty subject or media list selects MMS. |
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Whether the message was sent from a Bird sender (`outbound`) or received from a subscriber (`inbound`). |
+| `status` | `string \| null` | No | Delivery status: - `accepted`: Accepted and awaiting carrier handoff. - `sent`: Handed to the carrier and awaiting a delivery receipt. - `delivered`: Confirmed as delivered. - `undelivered`: The carrier reported delivery as failed for a reason that may clear later, such as a handset out of coverage or a carrier at capacity. Bird does not retry it, so reaching the recipient means sending again; a carrier report of another outcome that occurred later, such as a delivery, replaces it. - `failed`: The carrier reported delivery as failed for a reason not expected to clear, such as an unassigned number, a recipient who has opted out, or content the carrier refused. Bird does not retry it, but a carrier report of another outcome that occurred later, such as a delivery, replaces it. - `rejected`: Refused before carrier handoff. - `expired`: Reached its validity limit without a final receipt. - `received`: Received as an inbound message. `scheduled` and `canceled` are declared ahead of the send-later scheduling feature that produces them, so their arrival is not a breaking change. No message carries either status today. |
+| `to` | `string \| null` | No | Where the message went. On an outbound message this is the recipient's phone number in E.164 format; on an inbound one it is your own number that received it. |
+| `from` | `string \| null` | No | Where the message came from. On an outbound message this is the sender you sent it from: an E.164 number, an alphanumeric sender ID, or a short code. On an inbound message, this is the phone number that sent it to you. |
+| `text` | `string \| null` | No | The message body. Absent on media-only or subject-only MMS, on an inbound message that carried no content, and on a binary message, which returns `binary` instead. For a template send, this is the rendered text after parameter substitution. System template messages preserve the surrounding text and mask sensitive codes with one asterisk per digit. Authentication messages without declared sensitive variables return `**REDACTED**`. The recipient receives the real code; message history retains only its masked representation. |
+| `binary` | `object \| null` | No | The payload of a binary send, in place of `text`. Absent on every other message. |
+| `category` | `string \| null \| null` | No | Content classification supplied for free text or derived from the template. Null for inbound messages. |
+| `requested_language` | `string \| null \| null` | No | The template language requested by the send, in canonical form. Null when the send named no language or used no template. |
+| `resolved_language` | `string \| null \| null` | No | The template language whose text was rendered, in canonical form. Null when the send used no template. This can differ from `requested_language` when the template's fallback policy selects another language. |
+| `template_id` | `string \| null \| null` | No | The template rendered for this message, or null for a free-text message. |
+| `template_version_id` | `string \| null \| null` | No | The workspace published version or synthetic built-in version rendered at acceptance, or null for a free-text message. For a built-in template, `template_content_hash` identifies the exact catalogue source. |
+| `template_content_hash` | `string \| null \| null` | No | The rendered language's source fingerprint, or null for a free-text message. |
+| `messaging_profile_id` | `string \| null` | No | — |
+| `segments` | `object \| null` | No | Billable SMS segments, or one unit for MMS. |
+| `cost` | `object \| null` | No | Recorded charge breakdown for a message, split into its priced components. `null` when no recorded cost breakdown is available, such as before pricing completes, when nothing was billed, or when price detail is unavailable (including when a base charge currency is unavailable even if a third-party surcharge was charged separately). A `null` cost does not prove there was no wallet debit, and an amount may not appear later; organization billing users can check posted wallet debits in **Billing and payments** &gt; **Spend** (though that view does not recover a missing per-message price). |
+| `tags` | `object[] \| null` | No | Structured `{name, value}` filter labels applied to this message. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata stored on the message and echoed in webhook payloads. |
+| `options` | `object \| null` | No | The settings applied to this message, with any option you omitted filled in with the default in force when you sent it. Absent on received messages, and on any outbound message for which no settings were recorded. |
+| `validity_period` | `number \| null` | No | The `validity_period` applied to the message, in seconds: the send's own, or else its messaging profile's. Absent when neither set one. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none, and on inbound messages. |
+| `cost_center` | `string \| null` | No | The `cost_center` applied to the message: the send's own, or else its messaging profile's. Absent when neither set one, and on inbound messages. |
+| `carrier` | `string \| null` | No | Carrier that handled the message. Absent until a delivery receipt identifies it, and on a received message the carrier reports it only where a carrier fee applies. |
+| `mcc_mnc` | `string \| null` | No | Mobile country code and mobile network code of the carrier. Absent until the carrier is identified. |
+| `last_error` | `object \| null` | No | Failure detail for a message that could not be delivered or was rejected. |
+| `country_code` | `string \| null` | No | On an outbound message, the country of the recipient's number. On a received message, the country of the sender's number, or of your number that received it when the sender is not a phone number, such as a short code or an alphanumeric sender. The same value as the message's `sms.*` events' `country_code`. Absent when not known. |
+| `in_reply_to_message` | `object \| null` | No | On a received message, the latest eligible outbound message it was paired with through the reply's messaging profile's outbound matching (off by default). Eligible when the reply is attributed to a profile with `inbound.outbound_matching.enabled` set to `true` (a reply whose opening word matches another profile's `inbound.keyword` routes to that other profile ahead of the receiving number's binding), the outbound message was sent with `messaging_profile_id` naming that same profile from one of its reply numbers while matching was already on, the send was already recorded when the reply was processed, and the reply arrives within the matching window captured at acceptance and counted from `sent_at`. Absent on outbound messages and on unpaired received messages. |
+| `subject` | `string \| null` | No | MMS subject. Absent on any message that carries none. |
+| `media` | `object[] \| null` | No | MMS attachments. Omitted when absent or redacted for an authentication send. Outbound entries retain submitted URLs; inbound entries describe stored attachments. |
+| `created_at` | `string \| null` | No | When the message was accepted (outbound) or received (inbound). |
+| `sent_at` | `string \| null \| null` | No | When the message was handed to the carrier. Null until then. |
+| `delivered_at` | `string \| null \| null` | No | When delivery was confirmed. Null until then. |
+
+<AccordionGroup>
+<Accordion title="binary full type">
+
+```text
+{
+  udh?: string | null,
+  data?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  count?: number | null,
+  encoding?: string | null,
+  characters?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  transaction_amount?: string | null | null,
+  passthrough_amount?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  smart_encoding?: boolean | null,
+  ignore_suppression?: boolean | null,
+  callback_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  carrier_error_code?: string | null | null,
+  occurred_at?: string | null,
+  permanent?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_reply_to_message full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  sent_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | null,
+  mime_type?: string | null,
+  filename?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

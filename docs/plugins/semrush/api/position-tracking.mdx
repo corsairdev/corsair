@@ -1,0 +1,1018 @@
+---
+title: "Semrush API: Position Tracking"
+sidebarTitle: "Position Tracking"
+description: "Semrush API reference for Position Tracking: 16 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCompetitors
+
+`positionTracking.addCompetitors`
+
+This request lets you add up to 20 competitor domains to an existing tracking campaign. Added competitors become available in comparison-focused Position Tracking reports. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.positionTracking.addCompetitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `competitors` | `object[]` | Yes | Competitor targets to register for side-by-side comparison in SEO reports. |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+  competitor_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addKeywords
+
+`positionTracking.addKeywords`
+
+This request lets you add keywords to track to an existing tracking campaign and group them with tags. Spends API units for every keyword it adds. Cost: 100 API units per keyword added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.positionTracking.addKeywords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `keywords` | `object[]` | Yes | Keywords to create together with optional tags. |
+
+Spends 100 API units per keyword added; at most 10,000 keywords per request.
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword: string,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  added_keywords?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTags
+
+`positionTracking.addTags`
+
+This request lets you assign up to five tags to each of your tracked keywords. Use tags to group keywords into logical segments such as brand, product line, or competitor terms. Then reuse those groups in filtering and reporting. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.positionTracking.addTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `bindings` | `object[]` | Yes | Tag-to-keywords bindings to create. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  tag: string,
+  keywords: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCampaign
+
+`positionTracking.createCampaign`
+
+This request creates a Position Tracking campaign in a project. Spends API units for every keyword it adds. Cost: 100 API units per keyword added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.positionTracking.createCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | Semrush project that will own the campaign. |
+| `title` | `string` | Yes | User-defined campaign name. |
+| `engine` | `string` | Yes | Search engine identifier used by the campaign. Supported values: GOOGLE, BAIDU, BING. |
+| `device` | `string` | Yes | Device preset used for tracking. Supported values depend on the campaign search engine: GOOGLE supports DESKTOP, MOBILE, and TABLET; BING supports DESKTOP and MOBILE; BAIDU supports DESKTOP only. |
+| `location_id` | `number` | Yes | Location identifier used for the campaign. Get it from the Lookup Tracking Locations endpoint. |
+| `tracking_url` | `string` | Yes | Primary URL whose rankings are tracked by the campaign. The length must not exceed 2000 characters. |
+| `keywords` | `object[]` | Yes | Keywords to track. |
+| `business_name` | `string` | No | Business name used to match the campaign target in local pack or map results when those results list businesses without URLs. If the local pack entry has a URL, matching uses the tracking URL instead. |
+| `weekly_notification` | `boolean` | No | Whether weekly notifications should be enabled immediately. Default: true. |
+| `language_code` | `string` | No | Target locale for the campaign when the location supports multiple languages. Language code from Lookup Tracking Locations for the selected location. |
+| `volume_type` | `string` | No | Search volume aggregation level. Supported values: NATIONAL, REGIONAL, LOCAL. If not provided, the value is taken from campaign settings. |
+
+Spends 100 API units per keyword in `keywords`. Use `positionTracking.lookupLocations` (free) to find `location_id`.
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword: string,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  project_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: string | null,
+  added_keywords?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCampaign
+
+`positionTracking.deleteCampaign`
+
+This request deletes an existing Position Tracking campaign. Use it when you no longer need the campaign and want to remove it from the project. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.positionTracking.deleteCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCompetitors
+
+`positionTracking.deleteCompetitors`
+
+This request lets you delete competitors from an existing tracking campaign. Use it when the comparison set changes and you no longer want those domains to appear in competitor-related reports for the campaign. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.positionTracking.deleteCompetitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `competitor_ids` | `string[]` | Yes | Competitor identifiers to delete, as returned by the Get Competitors endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteKeywords
+
+`positionTracking.deleteKeywords`
+
+This request lets you remove tracked keywords from an existing tracking campaign. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.positionTracking.deleteKeywords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `keywords` | `string[]` | Yes | Keywords to remove from the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTags
+
+`positionTracking.deleteTags`
+
+This request lets you delete up to five tags assigned to each of your tracked keywords. Use it when you need to reorganize keyword groups or remove tags that are no longer useful for filtering and reporting. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.positionTracking.deleteTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `bindings` | `object[]` | Yes | Tag-to-keywords bindings to remove. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  tag: string,
+  keywords: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`positionTracking.getCampaign`
+
+This request returns the current configuration and basic details of a Position Tracking campaign. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.getCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign?: {
+    campaign_id?: string | null,
+    title?: string | null,
+    tracking_url?: string | null,
+    tracking_url_type?: string | null,
+    business_name?: string | null,
+    keywords_count?: number | null,
+    engine?: string | null,
+    location?: {
+      id?: number | null,
+      name?: string | null,
+      country_code?: string | null,
+      type?: string | null
+    } | null,
+    device?: string | null,
+    language?: string | null,
+    weekly_notification?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingPoints
+
+`positionTracking.getTrackingPoints`
+
+This request returns a list of dates when campaign data was harvested. Use these dates to understand which tracking points are available for the campaign before requesting reports for a specific day or period. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.getTrackingPoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `date_from` | `string` | Yes | Lower bound for the returned date inventory (ISO-8601 YYYY-MM-DD). Example: 2026-01-01 |
+| `date_to` | `string` | Yes | Upper bound for the returned date inventory (ISO-8601 YYYY-MM-DD). Example: 2026-01-02 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null,
+  date_from?: string | null,
+  date_to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tracking_points?: {
+    date?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`positionTracking.listCampaigns`
+
+This request returns a list of campaigns in the specified project and basic information about each of them. Use it to discover the campaigns available in the project before requesting campaign details or reports. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | Optional project ID filter. If provided, returns campaigns from this project only. If omitted, returns all campaigns available to the requester. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaigns?: {
+    campaign_id?: string | null,
+    title?: string | null,
+    tracking_url?: string | null,
+    tracking_url_type?: string | null,
+    business_name?: string | null,
+    keywords_count?: number | null,
+    engine?: string | null,
+    location?: {
+      id?: number | null,
+      name?: string | null,
+      country_code?: string | null,
+      type?: string | null
+    } | null,
+    device?: string | null,
+    language?: string | null,
+    weekly_notification?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompetitors
+
+`positionTracking.listCompetitors`
+
+This request returns the competitor domains currently configured for the selected tracking campaign. Use it to review the comparison setup before adding, deleting, or replacing campaign competitors. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.listCompetitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  competitors?: {
+    id?: string | null,
+    competitor_url?: string | null,
+    competitor_url_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywords
+
+`positionTracking.listKeywords`
+
+This request returns the tracked keywords in the selected campaign together with their assigned tags. Use it to review the current keyword set before adding, removing, or regrouping keywords in the campaign. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.listKeywords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keywords?: {
+    keyword?: string | null,
+    tags?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`positionTracking.listTags`
+
+This request returns the tags currently available in the selected tracking campaign. Use it to discover existing keyword tags and reuse them in filtering, reporting, or campaign management flows. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tags?: {
+    tag?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupLocations
+
+`positionTracking.lookupLocations`
+
+This request searches the location catalog used when creating campaigns. Requires engine (GOOGLE, BING, or BAIDU). Optional filters: location_id, name, country_code. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.positionTracking.lookupLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `number` | No | Exact Semrush location identifier when you already know the target location. |
+| `name` | `string` | No | Free-text prefix or substring matched against location names. |
+| `country_code` | `string` | No | ISO 3166-1 alpha-2 country code (for example, us, de) used to narrow the location search. |
+| `engine` | `string` | Yes | Search engine whose location catalog is queried. Results include only locations and languages available for this engine. Supported values: GOOGLE, BAIDU, BING. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  engine?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  locations?: {
+    id?: number | null,
+    name?: string | null,
+    canonical_name?: string | null,
+    parent_id?: number | null,
+    country_code?: string | null,
+    type?: string | null,
+    languages?: {
+      language_code?: string | null,
+      name?: string | null,
+      is_default?: boolean | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCampaign
+
+`positionTracking.updateCampaign`
+
+This request updates mutable campaign settings for an existing Position Tracking campaign: weekly email notifications, the tracked URL, and the business name. Only the fields explicitly set in the request are updated. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.positionTracking.updateCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Position Tracking campaign identifier from the List Project Campaigns or Create Campaign endpoint. |
+| `weekly_notification` | `boolean` | No | Enables or disables weekly email digests with campaign performance statistics. |
+| `tracking_url` | `string` | No | New tracking URL for the campaign. The length must not exceed 2000 characters. Domain must be equal to the project’s domain. |
+| `business_name` | `string` | No | New business name used to match the campaign target in local pack or map results when those results list businesses without URLs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

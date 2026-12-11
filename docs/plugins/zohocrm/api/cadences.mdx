@@ -1,0 +1,1504 @@
+---
+title: "Zoho CRM API: Cadences"
+sidebarTitle: "Cadences"
+description: "Zoho CRM API reference for Cadences: 15 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`cadences.activate`
+
+Activate Cadence. Activates a published cadence so it begins enrolling records. The cadence must currently be inactive; otherwise, the ALREADY_ACTIVATED error is returned. Edition limits are enforced, including the maximum number of active cadences per module and the total number of active cadences.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.activate({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence to activate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`cadences.clone`
+
+Clone a Cadence. Creates a new cadence with the same follow-up tree as the source cadence (identified by path id) but with the name / description / custom_view supplied in the body. Every follow-up action is copied into a new action record - the clone has no shared rows with the source.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.clone({
+	id: '4876876000000333001',
+	cadences: [{
+		module: {},
+		name: 'example',
+		type: 'custom_view',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence to clone. |
+| `cadences` | `object[]` | Yes | Represents the list of Cadences to clone. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  module: {
+    api_name?: string,
+    id?: string
+  },
+  name: string,
+  description?: string,
+  type: custom_view | manual_enrollment,
+  custom_view?: {
+    id: string
+  },
+  execution_details?: {
+    execute_every?: {
+      period: immediately | hours | days | weeks,
+      unit?: number | string
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`cadences.create`
+
+Create cadence. Creates a new cadence (initially in draft status) with its follow-up tree and optional un-enrollment rules in a single call. custom_view cadences require a custom_view.id; manual_enrollment cadences must omit custom_view.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.create({
+	cadences: [{
+		module: {},
+		name: 'example',
+		type: 'custom_view',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[]` | Yes | Represents the list of Cadences to create. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  module: {
+    api_name?: string,
+    id?: string
+  },
+  id?: string,
+  name: string,
+  description?: string,
+  type: custom_view | manual_enrollment,
+  custom_view?: {
+    id: string
+  },
+  execution_details?: {
+    execute_every?: {
+      period: immediately | hours | days | weeks,
+      unit?: number | string
+    } | null,
+    unenroll_properties?: {
+      details?: {
+      } | null,
+      type: automatic_unenroll | end_date | criteria | followup_criteria
+    }[]
+  },
+  follow_ups?: {
+    execute_after?: {
+      unit: number | string,
+      period: minutes | hours | business_hours | days | business_days | months
+    },
+    parent_follow_up?: {
+      reference_id?: string
+    },
+    reference_id?: string,
+    action: {
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    } | {
+      details?: {
+        module: {
+          api_name?: string,
+          id?: string
+        },
+        layout: {
+          id: string,
+          name?: string | null,
+          display_label?: string
+        },
+        field_mappings: (
+          {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: static,
+            value: string | string[] | {
+              id: string,
+              name?: string
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: merge_field,
+            value: string,
+            allow_agent_user?: boolean
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: execution_time,
+            value: {
+              period: days | business_days | hours | minutes,
+              unit: string,
+              sign?: plus | minus,
+              trigger_field: string,
+              time?: string,
+              notify_type?: popup | email | emailandpopup
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: composite,
+            value: {
+            }
+          }
+        )[],
+        apply_restriction?: boolean | null,
+        id?: string
+      },
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    },
+    triggers?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`cadences.deactivate`
+
+Deactivate a Cadence. To deactivate a Cadence in your Zoho CRM organization. The Cadence must currently be active; attempting to deactivate an already inactive Cadence returns the ALREADY_DEACTIVATED error.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.deactivate({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cadences.delete`
+
+Delete a Cadence. To delete a Cadence and its associated records from your Zoho CRM organization. Deleting a Cadence removes all related action records, including workflow tasks, email notifications, and WhatsApp notifications, as well as process states and flow transitions. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.cadences.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrollRecords
+
+`cadences.enrollRecords`
+
+Enroll Records to Cadences. Enrolls CRM records into one or more cadences. Notes - Only Manual Enrollment cadences can be enrolled through this API. - Available only in Enterprise edition and above. - Supports Leads, Contacts, Deals, Vendors, and custom modules. - A request may contain up to 5 cadence IDs. Enrolled records start receiving the cadence's follow-up emails and tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.cadences.enrollRecords({
+	module: 'Leads',
+	cadences_ids: ['example'],
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `cadences_ids` | `string[]` | Yes | A list of Cadence IDs to use for the enrollment or un-enrollment operation. |
+| `ids` | `string[]` | Yes | Specify the list of record IDs to enroll in or un-enroll from the specified Cadences. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      cadences?: {
+        name?: string | null,
+        id?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: {
+    code?: string | null,
+    details?: {
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      details?: {
+        cadences?: {
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`cadences.get`
+
+Get a Cadence. To retrieve the configuration and details of a specific Cadence from your Zoho CRM organization. The response includes the follow-up action tree with server-resolved parent follow-up IDs, unenroll properties, Custom View configuration, and the current Cadence status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.cadences.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cadences?: {
+    summary?: {
+      whatsapp_follow_up_count?: number | null,
+      task_follow_up_count?: number | null,
+      call_follow_up_count?: number | null,
+      email_follow_up_count?: number | null
+    } | null,
+    created_time?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null,
+    execution_details?: {
+      unenroll_properties?: {
+        details?: {
+        } | null | null,
+        id?: string | null,
+        type?: string | null
+      }[] | null | null,
+      execute_every?: {
+        period?: string | null,
+        unit?: number | null
+      } | null | null
+    } | null | null,
+    type?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_time?: string | null | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    name?: string | null,
+    follow_ups?: {
+      parent_follow_up?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      execute_after?: {
+        unit?: number | null,
+        period?: string | null,
+        id?: string | null
+      } | null,
+      action?: {
+      } | null,
+      id?: string | null,
+      triggers?: string[] | null | null
+    }[] | null,
+    id?: string | null,
+    draft_cadence?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    parent_cadence?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    custom_view?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAnalytics
+
+`cadences.getAnalytics`
+
+Get Cadence analytics. To retrieve per-follow-up execution statistics for the specified Cadence in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.cadences.getAnalytics({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence for which you want to retrieve analytics. |
+| `filters` | `object` | No | Specifies the filter criteria to narrow the analytics results by follow-up action type and value. |
+| `follow_ups_executed_from` | `string` | No | Specifies the start date from which to retrieve follow-up execution analytics, in ISO 8601 format. |
+| `follow_ups_executed_till` | `string` | No | Specifies the end date until which to retrieve follow-up execution analytics, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: {
+    api_name?: string
+  },
+  comparator?: string,
+  value?: tasks | email_notifications | schedule_call | whatsapp_message_notification
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cadences?: {
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    follow_ups?: {
+      analytics?: {
+        open_tasks_count?: number | null,
+        failed_tasks_count?: number | null,
+        subject?: string | null,
+        completed_tasks_count?: number | null,
+        tasks_count?: number | null
+      } | {
+        created_calls_count?: number | null,
+        cancelled_calls_count?: number | null,
+        failed_calls_count?: number | null,
+        completed_calls_count?: number | null,
+        scheduled_calls_count?: number | null,
+        subject?: string | null,
+        calls_count?: number | null,
+        overdue_calls_count?: number | null,
+        missed_calls_count?: number | null
+      } | {
+        email_count?: number | null,
+        bounced_email_count?: number | null,
+        clicked_email_count?: number | null,
+        replied_email_count?: number | null,
+        sent_email_count?: number | null,
+        unsent_email_count?: number | null,
+        opened_email_count?: number | null,
+        unsubscribed_email_count?: number | null
+      } | {
+        whatsapp_count?: number | null,
+        delivered_whatsapp_count?: number | null,
+        failed_whatsapp_count?: number | null
+      } | null,
+      parent_follow_up?: {
+      } | null | null,
+      action?: {
+        template?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        message_template?: {
+          id?: string | null,
+          title?: string | null
+        } | null,
+        name?: string | null,
+        type?: string | null,
+        id?: string | null
+      } | null,
+      follow_up_number?: string | null,
+      id?: string | null
+    }[] | null,
+    id?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModuleActionsCount
+
+`cadences.getModuleActionsCount`
+
+Get Cadence module actions count. To retrieve the total number of follow-up actions configured for the specified CRM module across all Cadences in your Zoho CRM organization. The count includes tasks, emails, calls, and WhatsApp messages, and is used to enforce the edition-level per-module action count limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.cadences.getModuleActionsCount({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the CRM module API name to retrieve the Cadence action count for. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordsCount
+
+`cadences.getRecordsCount`
+
+Get Cadence records count. To retrieve the record counts for the specified Cadences from your Zoho CRM organization. For each Cadence ID supplied in the ids query parameter, the response returns the number of records currently associated with that Cadence. A maximum of 100 Cadence IDs can be supplied per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.cadences.getRecordsCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Specify the unique identifiers of the Cadences to retrieve. Enter a comma-separated list of Cadence IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cadences_records_count?: {
+    count?: number | null,
+    cadences?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  cadences_records_count?: (
+    {
+      count?: number | null,
+      cadences?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null
+      } | {
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null
+      } | {
+        api_name?: string | null,
+        json_path?: string | null,
+        id?: string | null
+      } | {
+        supported_values?: string[] | null,
+        api_name?: string | null,
+        json_path?: string | null,
+        param_name?: string | null
+      } | {
+        expected_data_type?: string | null,
+        api_name?: string | null,
+        json_path?: string | null,
+        param_name?: string | null
+      } | {
+        expected_data_type?: string | null,
+        supported_values?: string[] | null,
+        api_name?: string | null,
+        json_path?: string | null,
+        param_name?: string | null
+      } | {
+        api_name?: string | null,
+        json_path?: string | null,
+        param_name?: string | null
+      } | {
+        supported_values?: string[] | null
+      } | {
+        expected_data_type?: string | null
+      } | {
+        dependee?: {
+          api_name?: string | null,
+          json_path?: string | null,
+          param_name?: string | null
+        } | null,
+        api_name?: string | null,
+        json_path?: string | null,
+        param_name?: string | null
+      } | {
+        resource_path_index?: number | null
+      } | {
+        id?: string | null
+      } | {
+        param_name?: string | null
+      } | {
+        param_name?: string | null
+      } | {
+        api_name?: string | null,
+        limit?: number | null
+      } | {
+        permissions?: string[] | null
+      } | {
+      } | {
+        api_name?: string | null,
+        limit?: number | null,
+        json_path?: string | null
+      } | {
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null
+      } | {
+        api_name?: string | null,
+        exists_in?: {
+          api_name?: string | null,
+          json_path?: string | null
+        } | null,
+        json_path?: string | null
+      } | {
+        maximum_length?: number | null,
+        api_name?: string | null,
+        json_path?: string | null
+      } | null
+    }
+  )[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`cadences.list`
+
+List Cadences. To retrieve the list of Cadences in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.cadences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the API name of the CRM module to filter Cadences. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `name` | `string` | No | Specify the name of the Cadence to filter the results. Supported comparators: `equal`, `not_equal`, `contains`, `not_contains`, `starts_with`, `ends_with`. The filter value must be URL-encoded before being sent in the query parameter. Non-encoded example: ```json &#123; "field": &#123; "api_name": "name" &#125;, "comparator": "contains", "value": "qwerty" &#125; |
+| `active` | `boolean` | No | Specify whether to filter Cadences by their active status. Possible values: **true** - Retrieve only active Cadences. **false** - Retrieve only inactive Cadences. |
+| `fields` | `string` | No | Specify the field to include in the Cadence response. Possible values: **name** - Include only the name field in the response. |
+| `page` | `number \| string` | No | Specify the page number for paginated results. |
+| `per_page` | `number \| string` | No | Specify the number of Cadence records to retrieve per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cadences?: {
+    summary?: {
+      whatsapp_follow_up_count?: number | null,
+      task_follow_up_count?: number | null,
+      call_follow_up_count?: number | null,
+      email_follow_up_count?: number | null
+    } | null,
+    description?: string | null,
+    created_time?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    active?: boolean | null,
+    execution_details?: {
+      unenroll_properties?: {
+        end_date?: string | null,
+        type?: string | null | null
+      } | null,
+      end_date?: string | null,
+      automatic_unenroll?: boolean | null,
+      type?: string | null | null,
+      execute_every?: {
+        period?: string | null,
+        unit?: number | null
+      } | null | null
+    } | null | null,
+    published?: boolean | null,
+    type?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_time?: string | null | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    id?: string | null,
+    custom_view?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    status?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`cadences.publish`
+
+Publish a Cadence. Publishes a draft cadence by merging its follow-up tree, transitions, and triggers into the live cadence, and then clears the draft. If the cadence is being published for the first time, it is promoted from a draft to an inactive published cadence.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.cadences.publish({
+	id: '4876876000000333001',
+	cadences: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence to publish. |
+| `cadences` | `object[]` | Yes | Represents the list of Cadences to publish. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+(
+  {
+    process_existing_records?: boolean
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unenrollRecords
+
+`cadences.unenrollRecords`
+
+Un-enroll Records from Cadences. To manually unenroll records of a supported module from one or more Cadences in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.unenrollRecords({
+	module: 'Leads',
+	cadences_ids: ['example'],
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `cadences_ids` | `string[]` | Yes | A list of Cadence IDs to use for the enrollment or un-enrollment operation. |
+| `ids` | `string[]` | Yes | Specify the list of record IDs to enroll in or un-enroll from the specified Cadences. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      cadences?: {
+        name?: string | null,
+        id?: string | null
+      }[] | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      details?: {
+        cadences?: {
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`cadences.update`
+
+Cadence. Partial-update form that takes the cadence id from the URL path. Same body shape and semantics as the bulk PUT variant (see PUT /settings/automation/cadences). module / type / custom_view cannot be changed after creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.update({
+	id: '4876876000000333001',
+	cadences: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Cadence. |
+| `cadences` | `object[]` | Yes | Represents the list of Cadences to update. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  execution_details?: {
+    unenroll_properties?: {
+      details?: {
+      } | null,
+      type: automatic_unenroll | end_date | criteria | followup_criteria
+    }[]
+  },
+  follow_ups?: {
+    execute_after?: {
+      unit: number | string,
+      period: minutes | hours | business_hours | days | business_days | months
+    },
+    parent_follow_up?: {
+      reference_id?: string,
+      id?: string
+    },
+    reference_id?: string,
+    id?: string,
+    action?: {
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    } | {
+      details?: {
+        module: {
+          api_name?: string,
+          id?: string
+        },
+        layout: {
+          id: string,
+          name?: string | null,
+          display_label?: string
+        },
+        field_mappings: (
+          {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: static,
+            value: string | string[] | {
+              id: string,
+              name?: string
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: merge_field,
+            value: string,
+            allow_agent_user?: boolean
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: execution_time,
+            value: {
+              period: days | business_days | hours | minutes,
+              unit: string,
+              sign?: plus | minus,
+              trigger_field: string,
+              time?: string,
+              notify_type?: popup | email | emailandpopup
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: composite,
+            value: {
+            }
+          }
+        )[],
+        apply_restriction?: boolean | null,
+        id?: string
+      },
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    },
+    triggers?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`cadences.updateMany`
+
+Update multiple Cadences (bulk form). Partial-update form that takes the cadence id inside the request body (cadences[0].id). Updates only the provided fields; module / type / custom_view cannot be changed after creation. Editing a currently-published cadence creates a draft on the first save.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.cadences.updateMany({
+	cadences: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[]` | Yes | Represents the list of Cadences to update. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  execution_details?: {
+    unenroll_properties?: {
+      details?: {
+      } | null,
+      type: automatic_unenroll | end_date | criteria | followup_criteria
+    }[]
+  },
+  follow_ups?: {
+    execute_after?: {
+      unit: number | string,
+      period: minutes | hours | business_hours | days | business_days | months
+    },
+    parent_follow_up?: {
+      reference_id?: string,
+      id?: string
+    },
+    reference_id?: string,
+    id?: string,
+    action?: {
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    } | {
+      details?: {
+        module: {
+          api_name?: string,
+          id?: string
+        },
+        layout: {
+          id: string,
+          name?: string | null,
+          display_label?: string
+        },
+        field_mappings: (
+          {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: static,
+            value: string | string[] | {
+              id: string,
+              name?: string
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: merge_field,
+            value: string,
+            allow_agent_user?: boolean
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: execution_time,
+            value: {
+              period: days | business_days | hours | minutes,
+              unit: string,
+              sign?: plus | minus,
+              trigger_field: string,
+              time?: string,
+              notify_type?: popup | email | emailandpopup
+            }
+          } | {
+            display_value?: string,
+            field: {
+              api_name: string,
+              id: string
+            },
+            type: composite,
+            value: {
+            }
+          }
+        )[],
+        apply_restriction?: boolean | null,
+        id?: string
+      },
+      id?: string,
+      type: string
+    } | {
+      id?: string,
+      type: string
+    },
+    triggers?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadences` | `object[] \| null` | No | Represents the list of Cadences with their result status from the operation. |
+
+<AccordionGroup>
+<Accordion title="cadences full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    follow_ups?: {
+      id?: string | null,
+      action?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null | null,
+    draft_cadence?: {
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

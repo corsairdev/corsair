@@ -1,0 +1,186 @@
+---
+title: "Trigger.dev API: Webhook Deliveries"
+sidebarTitle: "Webhook Deliveries"
+description: "Trigger.dev API reference for Webhook Deliveries: 3 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webhookDeliveries.get`
+
+Retrieve a webhook delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.webhookDeliveries.get({ deliveryId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | The delivery's id, starts with `whd_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The delivery's id. |
+| `endpoint` | `object \| null` | No | The endpoint the delivery arrived on, or `null` if it has since been removed. |
+| `status` | `string \| null` | No | `pending` is waiting to be routed (including after a retryable error), `processing` is being routed, `succeeded` reached at least one subscriber or waiting run with nothing failed, `failed` means a subscriber failed after its retries, `filtered` means no subscriber's filter took it, and `unmatched` means runs were waiting on the endpoint but none matched and no subscriber took it. |
+| `externalDeliveryId` | `string \| null` | No | The provider's id for the delivery, such as a Stripe event id or GitHub's `X-GitHub-Delivery` header. |
+| `isTest` | `boolean \| null` | No | Whether the request carried an `x-trigger-test` header, as test sends from the dashboard do. |
+| `createdAt` | `string \| null` | No | — |
+| `processedAt` | `string \| null \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | The key the delivery was deduplicated on. |
+| `event` | `any \| null` | No | The verified event body, capped in size. |
+| `headers` | `Record<string, string> \| null \| null` | No | The request headers, with credentials such as signatures removed. |
+| `rawBodyHash` | `string \| null \| null` | No | A hash of the raw request body. |
+| `error` | `string \| null \| null` | No | For a `failed` delivery, the error and the subscriber it came from. |
+| `filterReason` | `string \| null \| null` | No | For a `filtered` delivery, why no subscriber took it. |
+| `targets` | `object[] \| null` | No | One entry per subscriber, plus a `waiter` entry when the delivery matched waiting runs. |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | null,
+  declaredId?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  reason?: string | null | null,
+  error?: string | null | null,
+  runId?: string | null | null,
+  sessionId?: string | null | null,
+  waiters?: {
+    matched?: number | null,
+    resumed?: number | null,
+    failed?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookDeliveries.list`
+
+List webhook deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.webhookDeliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[size]` | `number` | No | Number of deliveries to return per page (1 to 100). |
+| `page[after]` | `string` | No | Return older deliveries, after this cursor (from `pagination.next` in a previous response). |
+| `page[before]` | `string` | No | Return newer deliveries, before this cursor (from `pagination.previous` in a previous response). |
+| `filter[endpoint]` | `string` | No | Comma-separated endpoints, each a declared id or a `wh_` id. |
+| `filter[status]` | `string` | No | Comma-separated statuses. Allowed values: `pending`, `processing`, `succeeded`, `failed`, `filtered`, `unmatched`. |
+| `filter[period]` | `string` | No | A duration back from now, such as `1h` or `7d`. |
+| `filter[from]` | `string` | No | Only deliveries created at or after this ISO 8601 timestamp. |
+| `filter[to]` | `string` | No | Only deliveries created at or before this ISO 8601 timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  endpoint?: {
+    id?: string | null,
+    declaredId?: string | null
+  } | null | null,
+  status?: string | null,
+  externalDeliveryId?: string | null,
+  isTest?: boolean | null,
+  createdAt?: string | null,
+  processedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`webhookDeliveries.replay`
+
+Replay a webhook delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.webhookDeliveries.replay({ deliveryId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | The delivery's id, starts with `whd_`. |
+| `targetId` | `string` | No | The subscriber to replay to: a `webhook()` task's id, or `agentId:eventId` for an agent's `chat.event` or channel. Listed in the endpoint's `subscribers`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string \| null` | No | The new delivery. Retrieve it once it's processed to see the runs it started. |
+| `replayedFrom` | `string \| null` | No | The delivery that was replayed. |
+
+
+
+---
+

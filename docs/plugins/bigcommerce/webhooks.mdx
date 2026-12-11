@@ -1,0 +1,211 @@
+---
+title: "BigCommerce webhooks"
+sidebarTitle: "Webhooks"
+description: "BigCommerce incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The BigCommerce plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/bigcommerce/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - [`appUninstalled`](/plugins/bigcommerce/webhooks/events-part-1#app-uninstalled) (`events.appUninstalled`)
+  - [`brandMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-1#brand-metafield-created) (`events.brandMetafieldCreated`)
+  - [`brandMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-1#brand-metafield-deleted) (`events.brandMetafieldDeleted`)
+  - [`brandMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-1#brand-metafield-updated) (`events.brandMetafieldUpdated`)
+  - [`cartAbandoned`](/plugins/bigcommerce/webhooks/events-part-1#cart-abandoned) (`events.cartAbandoned`)
+  - [`cartConverted`](/plugins/bigcommerce/webhooks/events-part-1#cart-converted) (`events.cartConverted`)
+  - [`cartCouponApplied`](/plugins/bigcommerce/webhooks/events-part-1#cart-coupon-applied) (`events.cartCouponApplied`)
+  - [`cartCreated`](/plugins/bigcommerce/webhooks/events-part-1#cart-created) (`events.cartCreated`)
+  - [`cartDeleted`](/plugins/bigcommerce/webhooks/events-part-1#cart-deleted) (`events.cartDeleted`)
+  - [`cartLineItemCreated`](/plugins/bigcommerce/webhooks/events-part-1#cart-line-item-created) (`events.cartLineItemCreated`)
+  - [`cartLineItemDeleted`](/plugins/bigcommerce/webhooks/events-part-1#cart-line-item-deleted) (`events.cartLineItemDeleted`)
+  - [`cartLineItemUpdated`](/plugins/bigcommerce/webhooks/events-part-1#cart-line-item-updated) (`events.cartLineItemUpdated`)
+  - [`cartMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-1#cart-metafield-created) (`events.cartMetafieldCreated`)
+  - [`cartMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-1#cart-metafield-deleted) (`events.cartMetafieldDeleted`)
+  - [`cartMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-1#cart-metafield-updated) (`events.cartMetafieldUpdated`)
+  - [`cartUpdated`](/plugins/bigcommerce/webhooks/events-part-1#cart-updated) (`events.cartUpdated`)
+  - [`categoryCreated`](/plugins/bigcommerce/webhooks/events-part-1#category-created) (`events.categoryCreated`)
+  - [`categoryDeleted`](/plugins/bigcommerce/webhooks/events-part-1#category-deleted) (`events.categoryDeleted`)
+  - [`categoryMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-1#category-metafield-created) (`events.categoryMetafieldCreated`)
+  - [`categoryMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-1#category-metafield-deleted) (`events.categoryMetafieldDeleted`)
+  - [`categoryMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-1#category-metafield-updated) (`events.categoryMetafieldUpdated`)
+  - [`categoryUpdated`](/plugins/bigcommerce/webhooks/events-part-1#category-updated) (`events.categoryUpdated`)
+  - [`channelCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-created) (`events.channelCreated`)
+  - [`channelIdCartAbandoned`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-abandoned) (`events.channelIdCartAbandoned`)
+  - [`channelIdCartConverted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-converted) (`events.channelIdCartConverted`)
+  - [`channelIdCartCouponApplied`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-coupon-applied) (`events.channelIdCartCouponApplied`)
+  - [`channelIdCartCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-created) (`events.channelIdCartCreated`)
+  - [`channelIdCartDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-deleted) (`events.channelIdCartDeleted`)
+  - [`channelIdCartLineItemCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-line-item-created) (`events.channelIdCartLineItemCreated`)
+  - [`channelIdCartLineItemDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-line-item-deleted) (`events.channelIdCartLineItemDeleted`)
+  - [`channelIdCartLineItemUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-line-item-updated) (`events.channelIdCartLineItemUpdated`)
+  - [`channelIdCartUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-cart-updated) (`events.channelIdCartUpdated`)
+  - [`channelIdCategoryCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-created) (`events.channelIdCategoryCreated`)
+  - [`channelIdCategoryDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-deleted) (`events.channelIdCategoryDeleted`)
+  - [`channelIdCategoryProductAssigned`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-product-assigned) (`events.channelIdCategoryProductAssigned`)
+  - [`channelIdCategoryProductUnassigned`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-product-unassigned) (`events.channelIdCategoryProductUnassigned`)
+  - [`channelIdCategoryTreeUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-tree-updated) (`events.channelIdCategoryTreeUpdated`)
+  - [`channelIdCategoryUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-category-updated) (`events.channelIdCategoryUpdated`)
+  - [`channelIdEmailTemplatesDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-email-templates-deleted) (`events.channelIdEmailTemplatesDeleted`)
+  - [`channelIdEmailTemplatesUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-email-templates-updated) (`events.channelIdEmailTemplatesUpdated`)
+  - [`channelIdNotificationsAbandonedCartUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-notifications-abandoned-cart-updated) (`events.channelIdNotificationsAbandonedCartUpdated`)
+  - [`channelIdNotificationsInventoryUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-notifications-inventory-updated) (`events.channelIdNotificationsInventoryUpdated`)
+  - [`channelIdNotificationsOrderUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-notifications-order-updated) (`events.channelIdNotificationsOrderUpdated`)
+  - [`channelIdOrderArchived`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-archived) (`events.channelIdOrderArchived`)
+  - [`channelIdOrderCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-created) (`events.channelIdOrderCreated`)
+  - [`channelIdOrderMessageCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-message-created) (`events.channelIdOrderMessageCreated`)
+  - [`channelIdOrderRefundCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-refund-created) (`events.channelIdOrderRefundCreated`)
+  - [`channelIdOrderStatusUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-status-updated) (`events.channelIdOrderStatusUpdated`)
+  - [`channelIdOrderUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-order-updated) (`events.channelIdOrderUpdated`)
+  - [`channelIdPageCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-page-created) (`events.channelIdPageCreated`)
+  - [`channelIdPageUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-page-updated) (`events.channelIdPageUpdated`)
+  - [`channelIdProductAssigned`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-product-assigned) (`events.channelIdProductAssigned`)
+  - [`channelIdProductUnassigned`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-product-unassigned) (`events.channelIdProductUnassigned`)
+  - [`channelIdScriptCreated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-script-created) (`events.channelIdScriptCreated`)
+  - [`channelIdScriptUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-script-updated) (`events.channelIdScriptUpdated`)
+  - [`channelIdSettingsCatalogUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-catalog-updated) (`events.channelIdSettingsCatalogUpdated`)
+  - [`channelIdSettingsCategoryUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-category-updated) (`events.channelIdSettingsCategoryUpdated`)
+  - [`channelIdSettingsCheckoutUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-checkout-updated) (`events.channelIdSettingsCheckoutUpdated`)
+  - [`channelIdSettingsCurrencyUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-currency-updated) (`events.channelIdSettingsCurrencyUpdated`)
+  - [`channelIdSettingsCustomerUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-customer-updated) (`events.channelIdSettingsCustomerUpdated`)
+  - [`channelIdSettingsEmailStatusDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-email-status-deleted) (`events.channelIdSettingsEmailStatusDeleted`)
+  - [`channelIdSettingsEmailStatusUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-email-status-updated) (`events.channelIdSettingsEmailStatusUpdated`)
+  - [`channelIdSettingsFaviconImageUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-favicon-image-updated) (`events.channelIdSettingsFaviconImageUpdated`)
+  - [`channelIdSettingsInventoryUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-inventory-updated) (`events.channelIdSettingsInventoryUpdated`)
+  - [`channelIdSettingsLocaleAdded`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-locale-added) (`events.channelIdSettingsLocaleAdded`)
+  - [`channelIdSettingsLocaleDeleted`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-locale-deleted) (`events.channelIdSettingsLocaleDeleted`)
+  - [`channelIdSettingsLocaleUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-locale-updated) (`events.channelIdSettingsLocaleUpdated`)
+  - [`channelIdSettingsLogoImageUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-logo-image-updated) (`events.channelIdSettingsLogoImageUpdated`)
+  - [`channelIdSettingsLogoUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-logo-updated) (`events.channelIdSettingsLogoUpdated`)
+  - [`channelIdSettingsProductUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-product-updated) (`events.channelIdSettingsProductUpdated`)
+  - [`channelIdSettingsProfileUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-profile-updated) (`events.channelIdSettingsProfileUpdated`)
+  - [`channelIdSettingsRobotsUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-robots-updated) (`events.channelIdSettingsRobotsUpdated`)
+  - [`channelIdSettingsRouteUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-route-updated) (`events.channelIdSettingsRouteUpdated`)
+  - [`channelIdSettingsSearchContextFiltersUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-search-context-filters-updated) (`events.channelIdSettingsSearchContextFiltersUpdated`)
+  - [`channelIdSettingsSearchUpdated`](/plugins/bigcommerce/webhooks/events-part-1#channel-id-settings-search-updated) (`events.channelIdSettingsSearchUpdated`)
+  - [`channelIdSettingsSecurityUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-settings-security-updated) (`events.channelIdSettingsSecurityUpdated`)
+  - [`channelIdSettingsSeoUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-settings-seo-updated) (`events.channelIdSettingsSeoUpdated`)
+  - [`channelIdSettingsSiteCheckoutUrlDeleted`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-settings-site-checkout-url-deleted) (`events.channelIdSettingsSiteCheckoutUrlDeleted`)
+  - [`channelIdSettingsSiteCheckoutUrlUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-settings-site-checkout-url-updated) (`events.channelIdSettingsSiteCheckoutUrlUpdated`)
+  - [`channelIdSettingsSiteUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-settings-site-updated) (`events.channelIdSettingsSiteUpdated`)
+  - [`channelIdSocialMediaLinksUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-social-media-links-updated) (`events.channelIdSocialMediaLinksUpdated`)
+  - [`channelIdThemeConfigurationActivated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-theme-configuration-activated) (`events.channelIdThemeConfigurationActivated`)
+  - [`channelIdThemeConfigurationCreated`](/plugins/bigcommerce/webhooks/events-part-2#channel-id-theme-configuration-created) (`events.channelIdThemeConfigurationCreated`)
+  - [`channelMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#channel-metafield-created) (`events.channelMetafieldCreated`)
+  - [`channelMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#channel-metafield-deleted) (`events.channelMetafieldDeleted`)
+  - [`channelMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-metafield-updated) (`events.channelMetafieldUpdated`)
+  - [`channelUpdated`](/plugins/bigcommerce/webhooks/events-part-2#channel-updated) (`events.channelUpdated`)
+  - [`customerAddressCreated`](/plugins/bigcommerce/webhooks/events-part-2#customer-address-created) (`events.customerAddressCreated`)
+  - [`customerAddressDeleted`](/plugins/bigcommerce/webhooks/events-part-2#customer-address-deleted) (`events.customerAddressDeleted`)
+  - [`customerAddressUpdated`](/plugins/bigcommerce/webhooks/events-part-2#customer-address-updated) (`events.customerAddressUpdated`)
+  - [`customerChannelLoginAccessUpdated`](/plugins/bigcommerce/webhooks/events-part-2#customer-channel-login-access-updated) (`events.customerChannelLoginAccessUpdated`)
+  - [`customerCreated`](/plugins/bigcommerce/webhooks/events-part-2#customer-created) (`events.customerCreated`)
+  - [`customerDeleted`](/plugins/bigcommerce/webhooks/events-part-2#customer-deleted) (`events.customerDeleted`)
+  - [`customerMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#customer-metafield-created) (`events.customerMetafieldCreated`)
+  - [`customerMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#customer-metafield-deleted) (`events.customerMetafieldDeleted`)
+  - [`customerMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#customer-metafield-updated) (`events.customerMetafieldUpdated`)
+  - [`customerPaymentInstrumentDefaultUpdated`](/plugins/bigcommerce/webhooks/events-part-2#customer-payment-instrument-default-updated) (`events.customerPaymentInstrumentDefaultUpdated`)
+  - [`customerUpdated`](/plugins/bigcommerce/webhooks/events-part-2#customer-updated) (`events.customerUpdated`)
+  - [`hookDeliveryException`](/plugins/bigcommerce/webhooks/events-part-2#hook-delivery-exception) (`events.hookDeliveryException`)
+  - [`informationUpdated`](/plugins/bigcommerce/webhooks/events-part-2#information-updated) (`events.informationUpdated`)
+  - [`inventoryLocationCreated`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-created) (`events.inventoryLocationCreated`)
+  - [`inventoryLocationDeleted`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-deleted) (`events.inventoryLocationDeleted`)
+  - [`inventoryLocationMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-metafield-created) (`events.inventoryLocationMetafieldCreated`)
+  - [`inventoryLocationMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-metafield-deleted) (`events.inventoryLocationMetafieldDeleted`)
+  - [`inventoryLocationMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-metafield-updated) (`events.inventoryLocationMetafieldUpdated`)
+  - [`inventoryLocationUpdated`](/plugins/bigcommerce/webhooks/events-part-2#inventory-location-updated) (`events.inventoryLocationUpdated`)
+  - [`metafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#metafield-created) (`events.metafieldCreated`)
+  - [`metafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#metafield-deleted) (`events.metafieldDeleted`)
+  - [`metafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#metafield-updated) (`events.metafieldUpdated`)
+  - [`modifierUpdated`](/plugins/bigcommerce/webhooks/events-part-2#modifier-updated) (`events.modifierUpdated`)
+  - [`optionUpdated`](/plugins/bigcommerce/webhooks/events-part-2#option-updated) (`events.optionUpdated`)
+  - [`orderArchived`](/plugins/bigcommerce/webhooks/events-part-2#order-archived) (`events.orderArchived`)
+  - [`orderCreated`](/plugins/bigcommerce/webhooks/events-part-2#order-created) (`events.orderCreated`)
+  - [`orderMessageCreated`](/plugins/bigcommerce/webhooks/events-part-2#order-message-created) (`events.orderMessageCreated`)
+  - [`orderMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#order-metafield-created) (`events.orderMetafieldCreated`)
+  - [`orderMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#order-metafield-deleted) (`events.orderMetafieldDeleted`)
+  - [`orderMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#order-metafield-updated) (`events.orderMetafieldUpdated`)
+  - [`orderRefundCreated`](/plugins/bigcommerce/webhooks/events-part-2#order-refund-created) (`events.orderRefundCreated`)
+  - [`orderStatusUpdated`](/plugins/bigcommerce/webhooks/events-part-2#order-status-updated) (`events.orderStatusUpdated`)
+  - [`orderTransactionCreated`](/plugins/bigcommerce/webhooks/events-part-2#order-transaction-created) (`events.orderTransactionCreated`)
+  - [`orderTransactionUpdated`](/plugins/bigcommerce/webhooks/events-part-2#order-transaction-updated) (`events.orderTransactionUpdated`)
+  - [`orderUpdated`](/plugins/bigcommerce/webhooks/events-part-2#order-updated) (`events.orderUpdated`)
+  - [`priceListActivated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-activated) (`events.priceListActivated`)
+  - [`priceListAssignmentUpdated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-assignment-updated) (`events.priceListAssignmentUpdated`)
+  - [`priceListCreated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-created) (`events.priceListCreated`)
+  - [`priceListDeactivated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-deactivated) (`events.priceListDeactivated`)
+  - [`priceListRecordCreated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-record-created) (`events.priceListRecordCreated`)
+  - [`priceListRecordDeleted`](/plugins/bigcommerce/webhooks/events-part-2#price-list-record-deleted) (`events.priceListRecordDeleted`)
+  - [`priceListRecordsCreated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-records-created) (`events.priceListRecordsCreated`)
+  - [`priceListRecordsDeleted`](/plugins/bigcommerce/webhooks/events-part-2#price-list-records-deleted) (`events.priceListRecordsDeleted`)
+  - [`priceListRecordsUpdated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-records-updated) (`events.priceListRecordsUpdated`)
+  - [`priceListRecordUpdated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-record-updated) (`events.priceListRecordUpdated`)
+  - [`priceListsDeleted`](/plugins/bigcommerce/webhooks/events-part-2#price-lists-deleted) (`events.priceListsDeleted`)
+  - [`priceListUpdated`](/plugins/bigcommerce/webhooks/events-part-2#price-list-updated) (`events.priceListUpdated`)
+  - [`productCreated`](/plugins/bigcommerce/webhooks/events-part-2#product-created) (`events.productCreated`)
+  - [`productDeleted`](/plugins/bigcommerce/webhooks/events-part-2#product-deleted) (`events.productDeleted`)
+  - [`productInventoryOrderUpdated`](/plugins/bigcommerce/webhooks/events-part-2#product-inventory-order-updated) (`events.productInventoryOrderUpdated`)
+  - [`productInventoryUpdated`](/plugins/bigcommerce/webhooks/events-part-2#product-inventory-updated) (`events.productInventoryUpdated`)
+  - [`productMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#product-metafield-created) (`events.productMetafieldCreated`)
+  - [`productMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#product-metafield-deleted) (`events.productMetafieldDeleted`)
+  - [`productMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#product-metafield-updated) (`events.productMetafieldUpdated`)
+  - [`productUpdated`](/plugins/bigcommerce/webhooks/events-part-2#product-updated) (`events.productUpdated`)
+  - [`productVariantMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-2#product-variant-metafield-created) (`events.productVariantMetafieldCreated`)
+  - [`productVariantMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-2#product-variant-metafield-deleted) (`events.productVariantMetafieldDeleted`)
+  - [`productVariantMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-2#product-variant-metafield-updated) (`events.productVariantMetafieldUpdated`)
+  - [`redirectsUpdated`](/plugins/bigcommerce/webhooks/events-part-2#redirects-updated) (`events.redirectsUpdated`)
+  - [`shipmentCreated`](/plugins/bigcommerce/webhooks/events-part-2#shipment-created) (`events.shipmentCreated`)
+  - [`shipmentDeleted`](/plugins/bigcommerce/webhooks/events-part-2#shipment-deleted) (`events.shipmentDeleted`)
+  - [`shipmentUpdated`](/plugins/bigcommerce/webhooks/events-part-2#shipment-updated) (`events.shipmentUpdated`)
+  - [`skuCreated`](/plugins/bigcommerce/webhooks/events-part-3#sku-created) (`events.skuCreated`)
+  - [`skuDeleted`](/plugins/bigcommerce/webhooks/events-part-3#sku-deleted) (`events.skuDeleted`)
+  - [`skuInventoryOrderUpdated`](/plugins/bigcommerce/webhooks/events-part-3#sku-inventory-order-updated) (`events.skuInventoryOrderUpdated`)
+  - [`skuInventoryUpdated`](/plugins/bigcommerce/webhooks/events-part-3#sku-inventory-updated) (`events.skuInventoryUpdated`)
+  - [`skuUpdated`](/plugins/bigcommerce/webhooks/events-part-3#sku-updated) (`events.skuUpdated`)
+  - [`storeMetafieldCreated`](/plugins/bigcommerce/webhooks/events-part-3#store-metafield-created) (`events.storeMetafieldCreated`)
+  - [`storeMetafieldDeleted`](/plugins/bigcommerce/webhooks/events-part-3#store-metafield-deleted) (`events.storeMetafieldDeleted`)
+  - [`storeMetafieldUpdated`](/plugins/bigcommerce/webhooks/events-part-3#store-metafield-updated) (`events.storeMetafieldUpdated`)
+  - [`subscriberCreated`](/plugins/bigcommerce/webhooks/events-part-3#subscriber-created) (`events.subscriberCreated`)
+  - [`subscriberDeleted`](/plugins/bigcommerce/webhooks/events-part-3#subscriber-deleted) (`events.subscriberDeleted`)
+  - [`subscriberUpdated`](/plugins/bigcommerce/webhooks/events-part-3#subscriber-updated) (`events.subscriberUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+BigCommerce has 160 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Events | 160 | [part 1](/plugins/bigcommerce/webhooks/events-part-1), [part 2](/plugins/bigcommerce/webhooks/events-part-2), [part 3](/plugins/bigcommerce/webhooks/events-part-3) |

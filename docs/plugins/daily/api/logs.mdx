@@ -1,0 +1,118 @@
+---
+title: "Daily API: Logs"
+sidebarTitle: "Logs"
+description: "Daily API reference for Logs: 2 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`logs.list`
+
+/logs through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.logs.list({ mtgSessionId: 'f2aa1ade-ff80-464c-b46e-50ffa577d48d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeLogs` | `boolean` | No | If true, you get a "logs" array in the results |
+| `includeMetrics` | `boolean` | No | If true, results have "metrics" array |
+| `userSessionId` | `string` | No | Filters by this user ID (aka "participant ID"). Required if `mtgSessionId` is not present in the request |
+| `mtgSessionId` | `string` | No | Filters by this Session ID. Required if `userSessionId` is not present in the request |
+| `logLevel` | `ERROR \| INFO \| DEBUG` | No | Filters by the given log level name |
+| `order` | `string` | No | ASC or DESC, case insensitive |
+| `startTime` | `number` | No | A JS timestamp (ms since epoch in UTC) |
+| `endTime` | `number` | No | A JS timestamp (ms since epoch), defaults to the current time |
+| `limit` | `number` | No | Limit the number of logs and/or metrics returned |
+| `offset` | `number` | No | Number of records to skip before returning results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  time?: string | null,
+  clientTime?: string | null,
+  message?: string | null,
+  mtgSessionId?: string | null,
+  userSessionId?: string | null,
+  peerId?: string | null | null,
+  domainName?: string | null,
+  level?: number | null,
+  code?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApiRequests
+
+`logs.listApiRequests`
+
+/logs/api through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.logs.listApiRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Given the log ID, will return all records after that ID. See [pagination docs](/docs/rest-api#pagination) |
+| `ending_before` | `string` | No | Given the log ID, will return all records before that ID. See [pagination docs](/docs/rest-api#pagination) |
+| `limit` | `number` | No | Limit the number of logs and/or metrics returned |
+| `source` | `string` | No | The source of the given logs, either `"api"` or `"webhook"` |
+| `url` | `string` | No | Either the webhook server URL, or the API endpoint that was logged |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  userId?: string | null,
+  domainId?: string | null,
+  source?: string | null,
+  ip?: string | null,
+  method?: string | null,
+  url?: string | null,
+  status?: number | null,
+  createdAt?: string | null,
+  request?: string | null | null,
+  response?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

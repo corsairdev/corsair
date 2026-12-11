@@ -1,0 +1,122 @@
+---
+title: "Alpaca API: Calendar"
+sidebarTitle: "Calendar"
+description: "Alpaca API reference for Calendar: 2 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`calendar.list`
+
+This endpoint returns the market calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.calendar.list({ market: 'BMO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market` | `BMO \| BNYM \| BOATS \| BOSS \| BRUCE \| CEUX \| CHIX \| FX \| HKEX \| IEX \| IEXG \| ISE \| JPX \| KRX \| LSE \| MTA \| MTAA \| NASDAQ \| NYSE \| OCEA \| OPRA \| OTC \| OTCM \| SIFMA \| TADAWUL \| XADS \| XAMS \| XBRU \| XCSE \| XDUB \| XDFM \| XETR \| XETRA \| XHEL \| XHKG \| XKRX \| XLIS \| XLON \| XMIL \| XNAS \| XNYS \| XOSL \| XPAR \| XSAU \| XSTO \| XTKS` | Yes | The market identifier. MIC, BIC or acronym. |
+| `start` | `string` | No | The first date to retrieve data for (inclusive). Default: today. |
+| `end` | `string` | No | The last date to retrieve data for (inclusive). Default: one week from the start date. |
+| `timezone` | `UTC` | No | Timezone of the times. Default: the timezone of the market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object[] \| null` | No | The market calendar. |
+| `market` | `object \| null` | No | A market. |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  core_end?: string | null,
+  core_start?: string | null,
+  date?: string | null,
+  lunch_end?: string | null,
+  lunch_start?: string | null,
+  overnight_end?: string | null,
+  overnight_start?: string | null,
+  post_end?: string | null,
+  post_start?: string | null,
+  pre_end?: string | null,
+  pre_start?: string | null,
+  settlement_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="market full type">
+
+```text
+{
+  acronym?: string | null,
+  bic?: string | null,
+  mic?: string | null,
+  name?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUs
+
+`calendar.listUs`
+
+The calendar API serves the full list of market days from 1970 to 2029. It can also be queried by specifying a start and/or end time to narrow down the results. In addition to the dates, the response also contains the specific open and close times for the market days, taking into account early closures.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.calendar.listUs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | The first date to retrieve data for (inclusive). |
+| `end` | `string` | No | The last date to retrieve data for (inclusive). |
+| `date_type` | `TRADING \| SETTLEMENT` | No | Indicates what start and end mean. Default: TRADING. If TRADING is specified, returns a calendar whose trading date matches start, end. If SETTLEMENT is specified, returns the calendar whose settlement date matches start and end. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  close?: string | null,
+  date?: string | null,
+  open?: string | null,
+  session_close?: string | null,
+  session_open?: string | null,
+  settlement_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

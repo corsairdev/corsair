@@ -1,0 +1,100 @@
+---
+title: "Dify API: Feedback"
+sidebarTitle: "Feedback"
+description: "Dify API reference for Feedback: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`feedback.list`
+
+Returns a paginated list of all feedback on the app's messages, including both end-user and admin submissions. Available for Chatflow, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.feedback.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Feedback items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of feedback items. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | null,
+  content?: string | null | null,
+  conversation_id?: string | null,
+  created_at?: string | null,
+  from_account_id?: string | null | null,
+  from_end_user_id?: string | null | null,
+  from_source?: string | null,
+  id?: string | null,
+  message_id?: string | null,
+  rating?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`feedback.submit`
+
+Records a `like` or `dislike` rating, plus an optional comment, on a message. Submitting `null` for `rating` revokes the message's existing feedback. Available for Chatflow, Chatbot, Legacy Agent, Text Generator apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.feedback.submit({
+	message_id: '9da23599-e713-473b-982c-4328d4f5c78a',
+	rating: 'like',
+	content: 'The tracking link it gave me worked.',
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to give feedback on. Get message IDs from [List Conversation Messages](https://docs.dify.ai/en/api-reference/conversations/list-conversation-messages). |
+| `content` | `string` | No | Optional text feedback providing additional detail. |
+| `rating` | `like \| dislike \| null` | No | Feedback rating. Set to `null` to revoke previously submitted feedback. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Must match the `user` that received the message, since feedback is scoped to that end user. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. Always `success`. |
+
+
+
+---
+

@@ -1,0 +1,824 @@
+---
+title: "incident.io API: Pay Configs"
+sidebarTitle: "Pay Configs"
+description: "incident.io API reference for Pay Configs: 15 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payConfigs.create`
+
+Create Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.create({
+	base_rate_cents: 1,
+	currency: 'GBP',
+	name: 'Checkout API',
+	rate_time_unit: 'hour',
+	timezone: 'Europe/London',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_rate_cents` | `number` | Yes | Rate paid for one unit of rate_time_unit, for any time no rule covers, in the lowest denomination of the currency |
+| `currency` | `string` | Yes | Currency this config pays in, in ISO 4217 format |
+| `name` | `string` | Yes | Human readable name for this pay config |
+| `one_off_rules` | `object[]` | No | Rules that apply over a single window of time |
+| `rate_time_unit` | `hour \| day \| week` | Yes | The unit of time every rate on this config is quoted per: hour, day, or week. A day is 24 hours of shift time and a week is 7 days. Pay is pro-rated by the second. |
+| `timezone` | `string` | Yes | IANA timezone this config's rules are interpreted in |
+| `weekly_rules` | `object[]` | No | Rules that apply every week, in the order they should be evaluated |
+
+<AccordionGroup>
+<Accordion title="one_off_rules full type">
+
+```text
+{
+  end_at: string,
+  id?: string,
+  name: string,
+  rate_cents: number,
+  start_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="weekly_rules full type">
+
+```text
+{
+  end_time: string,
+  id?: string,
+  rate_cents: number,
+  start_time: string,
+  weekdays: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config` | `object \| null` | No | A pay config sets what someone is paid for being on call: a base rate, plus rules that override it at particular times. An on-call pay report prices each person's shifts against one. Rules are evaluated in the order they are returned, and the first one that covers a shift wins. Any time no rule covers is paid at the base rate. |
+
+<AccordionGroup>
+<Accordion title="pay_config full type">
+
+```text
+{
+  base_rate_cents?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  name?: string | null,
+  one_off_rules?: {
+    end_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rate_cents?: number | null,
+    start_at?: string | null
+  }[] | null,
+  published_at?: string | null,
+  rate_time_unit?: string | null,
+  timezone?: string | null,
+  updated_at?: string | null,
+  weekly_rules?: {
+    end_time?: string | null,
+    id?: string | null,
+    rate_cents?: number | null,
+    start_time?: string | null,
+    weekdays?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payConfigs.delete`
+
+Destroy Pay Configs V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.payConfigs.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`payConfigs.get`
+
+Show Pay Configs V2 (GET /v2/pay_configs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config` | `object \| null` | No | A pay config sets what someone is paid for being on call: a base rate, plus rules that override it at particular times. An on-call pay report prices each person's shifts against one. Rules are evaluated in the order they are returned, and the first one that covers a shift wins. Any time no rule covers is paid at the base rate. |
+
+<AccordionGroup>
+<Accordion title="pay_config full type">
+
+```text
+{
+  base_rate_cents?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  name?: string | null,
+  one_off_rules?: {
+    end_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rate_cents?: number | null,
+    start_at?: string | null
+  }[] | null,
+  published_at?: string | null,
+  rate_time_unit?: string | null,
+  timezone?: string | null,
+  updated_at?: string | null,
+  weekly_rules?: {
+    end_time?: string | null,
+    id?: string | null,
+    rate_cents?: number | null,
+    start_time?: string | null,
+    weekdays?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payConfigs.list`
+
+List Pay Configs V2 (GET /v2/pay_configs).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | A pay config's ID. This endpoint will return a list of pay configs after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `pay_configs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pay_configs full type">
+
+```text
+{
+  base_rate_cents?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  name?: string | null,
+  one_off_rules?: {
+    end_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rate_cents?: number | null,
+    start_at?: string | null
+  }[] | null,
+  published_at?: string | null,
+  rate_time_unit?: string | null,
+  timezone?: string | null,
+  updated_at?: string | null,
+  weekly_rules?: {
+    end_time?: string | null,
+    id?: string | null,
+    rate_cents?: number | null,
+    start_time?: string | null,
+    weekdays?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneOffRules.create
+
+`payConfigs.oneOffRules.create`
+
+CreateOneOffRule Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.oneOffRules.create({
+	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+	end_at: '2026-12-15T12:00:00Z',
+	name: 'Checkout API',
+	rate_cents: 1,
+	start_at: '2026-12-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `end_at` | `string` | Yes | When this rule stops applying |
+| `name` | `string` | Yes | Human readable name for this rule |
+| `rate_cents` | `number` | Yes | Rate paid while this rule applies, in the lowest denomination of the config's currency |
+| `start_at` | `string` | Yes | When this rule starts applying |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `one_off_rule` | `object \| null` | No | A rule that applies over a single window of time, such as a public holiday. One-off rules take precedence over weekly rules, and may not overlap each other. |
+
+<AccordionGroup>
+<Accordion title="one_off_rule full type">
+
+```text
+{
+  end_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rate_cents?: number | null,
+  start_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneOffRules.delete
+
+`payConfigs.oneOffRules.delete`
+
+DestroyOneOffRule Pay Configs V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.payConfigs.oneOffRules.delete({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH', id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## oneOffRules.get
+
+`payConfigs.oneOffRules.get`
+
+ShowOneOffRule Pay Configs V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.oneOffRules.get({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH', id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `one_off_rule` | `object \| null` | No | A rule that applies over a single window of time, such as a public holiday. One-off rules take precedence over weekly rules, and may not overlap each other. |
+
+<AccordionGroup>
+<Accordion title="one_off_rule full type">
+
+```text
+{
+  end_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rate_cents?: number | null,
+  start_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneOffRules.list
+
+`payConfigs.oneOffRules.list`
+
+ListOneOffRules Pay Configs V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.oneOffRules.list({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `one_off_rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="one_off_rules full type">
+
+```text
+{
+  end_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rate_cents?: number | null,
+  start_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneOffRules.replace
+
+`payConfigs.oneOffRules.replace`
+
+UpdateOneOffRule Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.oneOffRules.replace({
+	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	end_at: '2026-12-15T12:00:00Z',
+	name: 'Checkout API',
+	rate_cents: 1,
+	start_at: '2026-12-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+| `end_at` | `string` | Yes | When this rule stops applying |
+| `name` | `string` | Yes | Human readable name for this rule |
+| `rate_cents` | `number` | Yes | Rate paid while this rule applies, in the lowest denomination of the config's currency |
+| `start_at` | `string` | Yes | When this rule starts applying |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `one_off_rule` | `object \| null` | No | A rule that applies over a single window of time, such as a public holiday. One-off rules take precedence over weekly rules, and may not overlap each other. |
+
+<AccordionGroup>
+<Accordion title="one_off_rule full type">
+
+```text
+{
+  end_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rate_cents?: number | null,
+  start_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`payConfigs.replace`
+
+Update Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	base_rate_cents: 1,
+	currency: 'GBP',
+	name: 'Checkout API',
+	rate_time_unit: 'hour',
+	timezone: 'Europe/London',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay config |
+| `base_rate_cents` | `number` | Yes | Rate paid for one unit of rate_time_unit, for any time no rule covers, in the lowest denomination of the currency |
+| `currency` | `string` | Yes | Currency this config pays in, in ISO 4217 format |
+| `name` | `string` | Yes | Human readable name for this pay config |
+| `rate_time_unit` | `hour \| day \| week` | Yes | The unit of time every rate on this config is quoted per: hour, day, or week. A day is 24 hours of shift time and a week is 7 days. Pay is pro-rated by the second. |
+| `timezone` | `string` | Yes | IANA timezone this config's rules are interpreted in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config` | `object \| null` | No | A pay config sets what someone is paid for being on call: a base rate, plus rules that override it at particular times. An on-call pay report prices each person's shifts against one. Rules are evaluated in the order they are returned, and the first one that covers a shift wins. Any time no rule covers is paid at the base rate. |
+
+<AccordionGroup>
+<Accordion title="pay_config full type">
+
+```text
+{
+  base_rate_cents?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  name?: string | null,
+  one_off_rules?: {
+    end_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rate_cents?: number | null,
+    start_at?: string | null
+  }[] | null,
+  published_at?: string | null,
+  rate_time_unit?: string | null,
+  timezone?: string | null,
+  updated_at?: string | null,
+  weekly_rules?: {
+    end_time?: string | null,
+    id?: string | null,
+    rate_cents?: number | null,
+    start_time?: string | null,
+    weekdays?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weeklyRules.create
+
+`payConfigs.weeklyRules.create`
+
+CreateWeeklyRule Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.weeklyRules.create({
+	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+	end_time: '17:00',
+	rate_cents: 1,
+	start_time: '09:00',
+	weekdays: ['monday'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `end_time` | `string` | Yes | Time of day this rule ends, in 24 hour format. Equal to start_time means it runs for the whole day. |
+| `rate_cents` | `number` | Yes | Rate paid while this rule applies, in the lowest denomination of the config's currency |
+| `start_time` | `string` | Yes | Time of day this rule starts, in 24 hour format |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week this rule applies on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weekly_rule` | `object \| null` | No | A rule that applies every week, over the same days and hours. |
+
+<AccordionGroup>
+<Accordion title="weekly_rule full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  rate_cents?: number | null,
+  start_time?: string | null,
+  weekdays?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weeklyRules.delete
+
+`payConfigs.weeklyRules.delete`
+
+DestroyWeeklyRule Pay Configs V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.payConfigs.weeklyRules.delete({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH', id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## weeklyRules.get
+
+`payConfigs.weeklyRules.get`
+
+ShowWeeklyRule Pay Configs V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.weeklyRules.get({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH', id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weekly_rule` | `object \| null` | No | A rule that applies every week, over the same days and hours. |
+
+<AccordionGroup>
+<Accordion title="weekly_rule full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  rate_cents?: number | null,
+  start_time?: string | null,
+  weekdays?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weeklyRules.list
+
+`payConfigs.weeklyRules.list`
+
+ListWeeklyRules Pay Configs V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payConfigs.weeklyRules.list({ pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weekly_rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weekly_rules full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  rate_cents?: number | null,
+  start_time?: string | null,
+  weekdays?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weeklyRules.replace
+
+`payConfigs.weeklyRules.replace`
+
+UpdateWeeklyRule Pay Configs V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payConfigs.weeklyRules.replace({
+	pay_config_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	end_time: '17:00',
+	rate_cents: 1,
+	start_time: '09:00',
+	weekdays: ['monday'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_config_id` | `string` | Yes | The pay config's ID |
+| `id` | `string` | Yes | Unique identifier for this rule, stable across edits to the config |
+| `end_time` | `string` | Yes | Time of day this rule ends, in 24 hour format. Equal to start_time means it runs for the whole day. |
+| `rate_cents` | `number` | Yes | Rate paid while this rule applies, in the lowest denomination of the config's currency |
+| `start_time` | `string` | Yes | Time of day this rule starts, in 24 hour format |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week this rule applies on |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weekly_rule` | `object \| null` | No | A rule that applies every week, over the same days and hours. |
+
+<AccordionGroup>
+<Accordion title="weekly_rule full type">
+
+```text
+{
+  end_time?: string | null,
+  id?: string | null,
+  rate_cents?: number | null,
+  start_time?: string | null,
+  weekdays?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,199 @@
+---
+title: "Keap API: Lead Source Categories"
+sidebarTitle: "Lead Source Categories"
+description: "Keap API reference for Lead Source Categories: 5 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadSourceCategories.create`
+
+Creates a new Lead Source Category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSourceCategories.create({ name: 'Events', description: 'Trade shows and webinars' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the category, must be unique |
+| `description` | `string` | No | The description of the category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the category |
+| `name` | `string \| null` | No | The name of the category |
+| `description` | `string \| null` | No | The description of the category |
+| `create_time` | `string \| null` | No | The date the category was created |
+| `update_time` | `string \| null` | No | The date the category was last updated |
+
+
+
+---
+
+## delete
+
+`leadSourceCategories.delete`
+
+Deletes the specified Lead Source Category.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.leadSourceCategories.delete({ lead_source_category_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_category_id` | `string` | Yes | The ID of a lead source category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`leadSourceCategories.get`
+
+Retrieves a single Lead Source Category for a given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSourceCategories.get({ lead_source_category_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_category_id` | `string` | Yes | The ID of a lead source category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the category |
+| `name` | `string \| null` | No | The name of the category |
+| `description` | `string \| null` | No | The description of the category |
+| `create_time` | `string \| null` | No | The date the category was created |
+| `update_time` | `string \| null` | No | The date the category was last updated |
+
+
+
+---
+
+## list
+
+`leadSourceCategories.list`
+
+Retrieves a list of Lead Source Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSourceCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for prefix matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=name%3D%3Dexample` - `filter=name%3D%3Dexam*` (starts with "exam") - `filter=description%3D%3Dexample` - `filter=description%3D%3Dexam*` (starts with "exam") - `filter=name%3D%3Dexam*%3Bdescription%3D%3Dsales` (multiple filters combined) The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc` | No | Attribute and direction to order items. One of the following fields: - `name` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_categories` | `object[] \| null` | No | The lead source categories in the current page |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_source_categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadSourceCategories.update`
+
+Updates a Lead Source Category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSourceCategories.update({
+	lead_source_category_id: '2',
+	update_mask: ['name'],
+	name: 'Events and webinars',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_category_id` | `string` | Yes | The ID of a lead source category |
+| `update_mask` | `(name \| description)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | The name of the category, must be unique |
+| `description` | `string` | No | The description of the category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the category |
+| `name` | `string \| null` | No | The name of the category |
+| `description` | `string \| null` | No | The description of the category |
+| `create_time` | `string \| null` | No | The date the category was created |
+| `update_time` | `string \| null` | No | The date the category was last updated |
+
+
+
+---
+

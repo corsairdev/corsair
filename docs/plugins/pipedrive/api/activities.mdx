@@ -1,0 +1,576 @@
+---
+title: "Pipedrive API: Activities"
+sidebarTitle: "Activities"
+description: "Pipedrive API reference for Activities: 5 `pipedrive.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedrive API reference](/plugins/pipedrive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`activities.create`
+
+Create a calendar activity; attendees get an email invitation when calendar sync is on
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedrive.api.activities.create({ subject: 'Follow up', type: 'call' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | No | — |
+| `type` | `string` | No | — |
+| `owner_id` | `number` | No | — |
+| `deal_id` | `number` | No | — |
+| `lead_id` | `string` | No | — |
+| `org_id` | `number` | No | — |
+| `project_id` | `number` | No | — |
+| `due_date` | `string` | No | — |
+| `due_time` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `busy` | `boolean` | No | — |
+| `done` | `boolean` | No | — |
+| `location` | `object` | No | — |
+| `participants` | `object[]` | No | — |
+| `attendees` | `object[]` | No | — |
+| `public_description` | `string` | No | — |
+| `priority` | `number` | No | — |
+| `outcome` | `number \| null` | No | — |
+| `note` | `string` | No | — |
+
+OAuth requires activities:full. All request properties are optional in the v2 schema. Use participants to set the person; the response data is an activity object. When the owner has calendar sync on, Pipedrive emails an invitation to every attendee, so this operation needs approval. The documented API token cost is 5 tokens.
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  value?: string,
+  country?: string,
+  admin_area_level_1?: string,
+  admin_area_level_2?: string,
+  locality?: string,
+  sublocality?: string,
+  route?: string,
+  street_number?: string,
+  subpremise?: string,
+  postal_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  person_id?: number,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  status?: string,
+  is_organizer?: boolean,
+  person_id?: number,
+  user_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  subject?: string | null,
+  type?: string | null,
+  owner_id?: number | null,
+  creator_user_id?: number | null,
+  is_deleted?: boolean | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  deal_id?: number | null,
+  lead_id?: string | null,
+  person_id?: number | null,
+  org_id?: number | null,
+  project_id?: number | null,
+  due_date?: string | null,
+  due_time?: string | null,
+  duration?: string | null,
+  busy?: boolean | null,
+  done?: boolean | null,
+  marked_as_done_time?: string | null,
+  location?: {
+    value?: string | null,
+    country?: string | null,
+    admin_area_level_1?: string | null,
+    admin_area_level_2?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    route?: string | null,
+    street_number?: string | null,
+    subpremise?: string | null,
+    postal_code?: string | null
+  } | null,
+  participants?: {
+    person_id?: number | null,
+    primary?: boolean | null
+  }[] | null,
+  attendees?: {
+    email?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_organizer?: boolean | null,
+    person_id?: number | null,
+    user_id?: number | null
+  }[] | null,
+  conference_meeting_client?: string | null,
+  conference_meeting_url?: string | null,
+  conference_meeting_id?: string | null,
+  public_description?: string | null,
+  priority?: number | null,
+  outcome?: number | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activities.delete`
+
+Mark an activity deleted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedrive.api.activities.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+OAuth requires activities:full. Deletion marks an activity deleted; Pipedrive permanently deletes it after 30 days. The documented API token cost is 3 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`activities.get`
+
+Get an activity by its numeric ID
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.activities.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include_fields` | `attendees[]` | No | — |
+
+OAuth requires activities:read or activities:full. include_fields currently accepts attendees. To associate a person on create/update, use participants with primary: true; person_id is not an accepted body field. The documented API token cost is 1 token.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  subject?: string | null,
+  type?: string | null,
+  owner_id?: number | null,
+  creator_user_id?: number | null,
+  is_deleted?: boolean | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  deal_id?: number | null,
+  lead_id?: string | null,
+  person_id?: number | null,
+  org_id?: number | null,
+  project_id?: number | null,
+  due_date?: string | null,
+  due_time?: string | null,
+  duration?: string | null,
+  busy?: boolean | null,
+  done?: boolean | null,
+  marked_as_done_time?: string | null,
+  location?: {
+    value?: string | null,
+    country?: string | null,
+    admin_area_level_1?: string | null,
+    admin_area_level_2?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    route?: string | null,
+    street_number?: string | null,
+    subpremise?: string | null,
+    postal_code?: string | null
+  } | null,
+  participants?: {
+    person_id?: number | null,
+    primary?: boolean | null
+  }[] | null,
+  attendees?: {
+    email?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_organizer?: boolean | null,
+    person_id?: number | null,
+    user_id?: number | null
+  }[] | null,
+  conference_meeting_client?: string | null,
+  conference_meeting_url?: string | null,
+  conference_meeting_id?: string | null,
+  public_description?: string | null,
+  priority?: number | null,
+  outcome?: number | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+List activities with cursor pagination and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.activities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_id` | `number` | No | — |
+| `ids` | `number[]` | No | — |
+| `owner_id` | `number` | No | — |
+| `deal_id` | `number` | No | — |
+| `lead_id` | `string` | No | — |
+| `person_id` | `number` | No | — |
+| `org_id` | `number` | No | — |
+| `done` | `boolean` | No | — |
+| `updated_since` | `string` | No | — |
+| `updated_until` | `string` | No | — |
+| `sort_by` | `id \| update_time \| add_time \| due_date` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `include_fields` | `attendees[]` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+OAuth requires activities:read or activities:full. The limit is 1–500; use the opaque additional_data.next_cursor value as cursor. Array filters are comma-separated. The documented API token cost is 10 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  subject?: string | null,
+  type?: string | null,
+  owner_id?: number | null,
+  creator_user_id?: number | null,
+  is_deleted?: boolean | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  deal_id?: number | null,
+  lead_id?: string | null,
+  person_id?: number | null,
+  org_id?: number | null,
+  project_id?: number | null,
+  due_date?: string | null,
+  due_time?: string | null,
+  duration?: string | null,
+  busy?: boolean | null,
+  done?: boolean | null,
+  marked_as_done_time?: string | null,
+  location?: {
+    value?: string | null,
+    country?: string | null,
+    admin_area_level_1?: string | null,
+    admin_area_level_2?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    route?: string | null,
+    street_number?: string | null,
+    subpremise?: string | null,
+    postal_code?: string | null
+  } | null,
+  participants?: {
+    person_id?: number | null,
+    primary?: boolean | null
+  }[] | null,
+  attendees?: {
+    email?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_organizer?: boolean | null,
+    person_id?: number | null,
+    user_id?: number | null
+  }[] | null,
+  conference_meeting_client?: string | null,
+  conference_meeting_url?: string | null,
+  conference_meeting_id?: string | null,
+  public_description?: string | null,
+  priority?: number | null,
+  outcome?: number | null,
+  note?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`activities.update`
+
+Update a calendar activity; attendees get updated invitations when calendar sync is on
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedrive.api.activities.update({ id: 1, done: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `subject` | `string` | No | — |
+| `type` | `string` | No | — |
+| `owner_id` | `number` | No | — |
+| `deal_id` | `number` | No | — |
+| `lead_id` | `string` | No | — |
+| `org_id` | `number` | No | — |
+| `project_id` | `number` | No | — |
+| `due_date` | `string` | No | — |
+| `due_time` | `string` | No | — |
+| `duration` | `string` | No | — |
+| `busy` | `boolean` | No | — |
+| `done` | `boolean` | No | — |
+| `location` | `object` | No | — |
+| `participants` | `object[]` | No | — |
+| `attendees` | `object[]` | No | — |
+| `public_description` | `string` | No | — |
+| `priority` | `number` | No | — |
+| `outcome` | `number \| null` | No | — |
+| `note` | `string` | No | — |
+
+OAuth requires activities:full. The path ID is supplied as the input id and omitted from the JSON body. With calendar sync on, changed guests, time or place email updated invitations or cancellations to attendees. The documented API token cost is 5 tokens.
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  value?: string,
+  country?: string,
+  admin_area_level_1?: string,
+  admin_area_level_2?: string,
+  locality?: string,
+  sublocality?: string,
+  route?: string,
+  street_number?: string,
+  subpremise?: string,
+  postal_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  person_id?: number,
+  primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  status?: string,
+  is_organizer?: boolean,
+  person_id?: number,
+  user_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  subject?: string | null,
+  type?: string | null,
+  owner_id?: number | null,
+  creator_user_id?: number | null,
+  is_deleted?: boolean | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  deal_id?: number | null,
+  lead_id?: string | null,
+  person_id?: number | null,
+  org_id?: number | null,
+  project_id?: number | null,
+  due_date?: string | null,
+  due_time?: string | null,
+  duration?: string | null,
+  busy?: boolean | null,
+  done?: boolean | null,
+  marked_as_done_time?: string | null,
+  location?: {
+    value?: string | null,
+    country?: string | null,
+    admin_area_level_1?: string | null,
+    admin_area_level_2?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    route?: string | null,
+    street_number?: string | null,
+    subpremise?: string | null,
+    postal_code?: string | null
+  } | null,
+  participants?: {
+    person_id?: number | null,
+    primary?: boolean | null
+  }[] | null,
+  attendees?: {
+    email?: string | null,
+    name?: string | null,
+    status?: string | null,
+    is_organizer?: boolean | null,
+    person_id?: number | null,
+    user_id?: number | null
+  }[] | null,
+  conference_meeting_client?: string | null,
+  conference_meeting_url?: string | null,
+  conference_meeting_id?: string | null,
+  public_description?: string | null,
+  priority?: number | null,
+  outcome?: number | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

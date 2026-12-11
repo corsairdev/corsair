@@ -1,0 +1,939 @@
+---
+title: "Surf API: Onchain"
+sidebarTitle: "Onchain"
+description: "Surf API reference for Onchain: 13 `surf.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Surf API reference](/plugins/surf/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bridgeRanking
+
+`onchain.bridgeRanking`
+
+Bridge Protocol Ranking
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.bridgeRanking({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_range` | `7d \| 30d \| 90d \| 180d \| 1y \| all` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  project: string,
+  tx_count: number,
+  volume_usd: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dexActivity
+
+`onchain.dexActivity`
+
+DEX Protocol Activity
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.dexActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `ethereum \| base \| bsc \| arbitrum \| tron` | Yes | — |
+| `project` | `string` | No | — |
+| `address` | `string` | No | — |
+| `time_range` | `1d \| 7d \| 30d \| 90d` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `group_by` | `total \| day` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active_traders: number,
+  enriched_ratio?: number,
+  timestamp?: number,
+  trades: number,
+  volume_usd?: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gasPrice
+
+`onchain.gasPrice`
+
+Current Gas Price
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.gasPrice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `ethereum \| polygon \| bsc \| arbitrum \| optimism \| base \| avalanche \| fantom \| linea \| cyber` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chain: string,
+  gas_price: string,
+  gas_price_gwei: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSqlJobsJobId
+
+`onchain.getSqlJobsJobId`
+
+Get Asynchronous Blockchain SQL Job
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.getSqlJobsJobId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cancellation_requested: boolean,
+  created_at: number,
+  csv_url?: string,
+  elapsed_ms: number,
+  error?: {
+    code: string,
+    message: string
+  },
+  estimated_bytes?: number,
+  estimated_rows?: number,
+  executed_sql: string,
+  expires_at: number,
+  external_request_id?: string,
+  finished_at?: number,
+  job_id: string,
+  max_rows: number,
+  parameters: {
+  },
+  poll_url?: string,
+  processed_bytes: number,
+  processed_rows: number,
+  progress_percent?: number,
+  query_id: string,
+  recommended_action: string,
+  request_id: string,
+  result_url?: string,
+  retry_after_ms?: number,
+  retryable: boolean,
+  row_count?: number,
+  sql: string,
+  started_at?: number,
+  status: queued | running | succeeded | failed | canceled
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`onchain.query`
+
+Blockchain Structured Query
+
+**Risk:** `write`
+
+```ts
+await corsair.surf.api.onchain.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `object[] \| null` | No | — |
+| `source` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  op: string,
+  value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  order?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema
+
+`onchain.schema`
+
+On-Chain Table Schema
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.schema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns: {
+  }[] | null,
+  database: string,
+  engine?: string,
+  partition_key?: string,
+  physical_sources?: {
+  }[] | null,
+  primary_key?: string,
+  sorting_key?: string,
+  table: string,
+  total_bytes?: number,
+  total_rows?: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sql
+
+`onchain.sql`
+
+Blockchain SQL Query
+
+**Risk:** `write`
+
+```ts
+await corsair.surf.api.onchain.sql({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_rows` | `number` | No | — |
+| `sql` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sqlJobs
+
+`onchain.sqlJobs`
+
+Submit Asynchronous Blockchain SQL Job
+
+**Risk:** `write`
+
+```ts
+await corsair.surf.api.onchain.sqlJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_rows` | `number` | No | — |
+| `sql` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cancellation_requested: boolean,
+  created_at: number,
+  csv_url?: string,
+  elapsed_ms: number,
+  error?: {
+    code: string,
+    message: string
+  },
+  estimated_bytes?: number,
+  estimated_rows?: number,
+  executed_sql: string,
+  expires_at: number,
+  external_request_id?: string,
+  finished_at?: number,
+  job_id: string,
+  max_rows: number,
+  parameters: {
+  },
+  poll_url?: string,
+  processed_bytes: number,
+  processed_rows: number,
+  progress_percent?: number,
+  query_id: string,
+  recommended_action: string,
+  request_id: string,
+  result_url?: string,
+  retry_after_ms?: number,
+  retryable: boolean,
+  row_count?: number,
+  sql: string,
+  started_at?: number,
+  status: queued | running | succeeded | failed | canceled
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sqlJobsJobId
+
+`onchain.sqlJobsJobId`
+
+Cancel Asynchronous Blockchain SQL Job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surf.api.onchain.sqlJobsJobId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cancellation_requested: boolean,
+  created_at: number,
+  csv_url?: string,
+  elapsed_ms: number,
+  error?: {
+    code: string,
+    message: string
+  },
+  estimated_bytes?: number,
+  estimated_rows?: number,
+  executed_sql: string,
+  expires_at: number,
+  external_request_id?: string,
+  finished_at?: number,
+  job_id: string,
+  max_rows: number,
+  parameters: {
+  },
+  poll_url?: string,
+  processed_bytes: number,
+  processed_rows: number,
+  progress_percent?: number,
+  query_id: string,
+  recommended_action: string,
+  request_id: string,
+  result_url?: string,
+  retry_after_ms?: number,
+  retryable: boolean,
+  row_count?: number,
+  sql: string,
+  started_at?: number,
+  status: queued | running | succeeded | failed | canceled
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sqlJobsJobIdResults
+
+`onchain.sqlJobsJobIdResults`
+
+Download Asynchronous Blockchain SQL Results
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.sqlJobsJobIdResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `format` | `json \| csv` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+  }[] | null,
+  meta: {
+    cached: boolean,
+    credits_used: number,
+    empty_reason?: string,
+    has_more?: boolean,
+    limit: number,
+    offset: number,
+    total?: number,
+    watermark?: number
+  }
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sqlPreflight
+
+`onchain.sqlPreflight`
+
+Preflight Blockchain SQL Query
+
+**Risk:** `write`
+
+```ts
+await corsair.surf.api.onchain.sqlPreflight({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_rows` | `number` | No | — |
+| `sql` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accepted: boolean,
+  budget: {
+    max_bytes_to_read: number,
+    max_execution_time_seconds: number,
+    max_rows_to_read: number
+  },
+  estimate: {
+    by_table: {
+    }[] | null,
+    bytes: number,
+    marks: number,
+    parts: number,
+    rows: number
+  },
+  executed_sql: string,
+  query_id: string,
+  request_id: string,
+  sql: string,
+  tables: {
+  }[] | null,
+  warnings: {
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tx
+
+`onchain.tx`
+
+Transaction Details by Hash
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.tx({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | — |
+| `chain` | `ethereum \| polygon \| bsc \| arbitrum \| optimism \| base \| avalanche \| fantom \| linea \| cyber` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  accessList: {
+  }[] | null,
+  blobVersionedHashes?: string[] | null,
+  blockHash: string | null,
+  blockNumber: string | null,
+  chainId?: string,
+  from: string,
+  from_label?: {
+  },
+  gas: string,
+  gasPrice?: string,
+  hash: string,
+  input: string,
+  maxFeePerBlobGas?: string,
+  maxFeePerGas?: string,
+  maxPriorityFeePerGas?: string,
+  nonce: string,
+  r: string,
+  s: string,
+  to: string | null,
+  to_label?: {
+  },
+  transactionIndex: string | null,
+  type: string,
+  v: string,
+  value: string,
+  yParity?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## yieldRanking
+
+`onchain.yieldRanking`
+
+Yield Pool Ranking
+
+**Risk:** `read`
+
+```ts
+await corsair.surf.api.onchain.yieldRanking({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | No | — |
+| `sort_by` | `apy \| tvl_usd` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  apy: number,
+  apy_base: number,
+  apy_reward: number,
+  pool_address: string,
+  project: string,
+  symbol: string,
+  token_address: string,
+  tvl_usd: number,
+  version: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cached: boolean,
+  credits_used: number,
+  empty_reason?: string,
+  has_more?: boolean,
+  limit: number,
+  offset: number,
+  total?: number,
+  watermark?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

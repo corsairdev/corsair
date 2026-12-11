@@ -1,0 +1,211 @@
+---
+title: "OpenSEO API: Domains"
+sidebarTitle: "Domains"
+description: "OpenSEO API reference for Domains: 3 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## keywords
+
+`domains.keywords`
+
+List the organic keywords a domain ranks for, with position and metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.domains.keywords({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', domain: 'bluebottlecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `domain` | `string` | Yes | Competitor or reference domain or URL to extract keywords from. |
+| `scope` | `exact_url \| subfolder \| domain \| subdomains` | No | Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path. |
+| `locationCode` | `number` | No | DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[] \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`domains.overview`
+
+Estimate a domain's monthly organic traffic and ranking keyword count
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.domains.overview({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', domain: 'bluebottlecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `domain` | `string` | Yes | Domain or URL to analyze (e.g. 'example.com'). |
+| `scope` | `exact_url \| subfolder \| domain \| subdomains` | No | Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path. Overview metrics always cover the hostname plus subdomains; narrower scopes are labeled accordingly — use get_ranked_keywords with a scope for scoped keyword data. |
+| `includeSubdomains` | `boolean` | No | Deprecated: use scope ('subdomains' or 'domain') instead. |
+| `locationCode` | `number` | No | DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `displayTarget` | `string \| null` | No | — |
+| `organicTraffic` | `number \| null \| null` | No | — |
+| `organicKeywords` | `number \| null \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankedKeywords
+
+`domains.rankedKeywords`
+
+List the keywords a domain or page ranks for in one country, with ranking URL and traffic
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.domains.rankedKeywords({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	target: 'bluebottlecoffee.com',
+	maxRank: 10,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `target` | `string` | Yes | Domain (no protocol/www) or absolute page URL to list ranked keywords for. |
+| `scope` | `exact_url \| subfolder \| domain \| subdomains` | No | Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path. |
+| `market` | `object` | No | Legacy US selector. Prefer locationCode/languageCode for any Labs market. Explicit locationCode takes precedence; otherwise omitted = the project's default market. |
+| `locationCode` | `number` | No | Country-level DataForSEO Labs location code. Defaults to the project's market; takes precedence over the legacy market object. |
+| `languageCode` | `string` | No | Language for locationCode. Defaults to that location's primary language when locationCode overrides the project market. |
+| `resultTypes` | `(organic \| paid \| featured_snippet \| local_pack \| ai_overview_reference)[]` | No | SERP result types to include. Defaults to organic and paid. |
+| `includeSubdomains` | `boolean` | No | Deprecated: use scope ('subdomains' or 'domain') instead. |
+| `minSearchVolume` | `number` | No | Only return keywords with at least this monthly search volume. |
+| `maxRank` | `number` | No | Only return keywords ranking at this position or better. |
+| `excludeBrandTerms` | `string[]` | No | Exclude keywords containing any of these brand terms. |
+| `sortBy` | `rank \| search_volume \| traffic_estimate \| cpc` | No | Sort order for returned rows. Defaults to search_volume. |
+| `limit` | `number` | No | Maximum rows to return (1-100). Defaults to 50. |
+| `offset` | `number` | No | Rows to skip for pagination. |
+
+<AccordionGroup>
+<Accordion title="market full type">
+
+```text
+{
+  country?: US | USA | United States | United States of America
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

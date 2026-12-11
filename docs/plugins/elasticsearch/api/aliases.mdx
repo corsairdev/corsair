@@ -1,0 +1,249 @@
+---
+title: "Elasticsearch API: Aliases"
+sidebarTitle: "Aliases"
+description: "Elasticsearch API reference for Aliases: 5 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyChanges
+
+`aliases.applyChanges`
+
+Update aliases and delete indices atomically.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.aliases.applyChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `actions` | `object[]` | No | Actions to perform. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  add?: {
+    alias?: string,
+    aliases?: string | string[],
+    filter?: any,
+    index?: string,
+    indices?: string | string[],
+    index_routing?: string,
+    is_hidden?: boolean,
+    is_write_index?: boolean,
+    routing?: string,
+    search_routing?: string,
+    must_exist?: boolean
+  },
+  remove?: {
+    alias?: string,
+    aliases?: string | string[],
+    index?: string,
+    indices?: string | string[],
+    must_exist?: boolean
+  },
+  remove_index?: {
+    index?: string,
+    indices?: string | string[],
+    must_exist?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## delete
+
+`aliases.delete`
+
+Delete an alias (DELETE /&#123;index&#125;/_alias/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.aliases.delete({ index: 'checkout-events', name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  acknowledged?: boolean | null
+}& {
+  errors?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`aliases.get`
+
+Get aliases (GET /_alias/&#123;name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.aliases.get({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of index that wildcard patterns can match. If the request can target data streams, this argument determines whether wildcard expressions match hidden data streams. Supports comma-separated values, such as `open,hidden`. |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  aliases?: Record<string, {
+    filter?: any | null,
+    index_routing?: string | null,
+    is_write_index?: boolean | null,
+    routing?: string | null,
+    search_routing?: string | null,
+    is_hidden?: boolean | null
+  }> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`aliases.list`
+
+Get aliases (GET /_alias).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.aliases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of index that wildcard patterns can match. If the request can target data streams, this argument determines whether wildcard expressions match hidden data streams. Supports comma-separated values, such as `open,hidden`. |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  aliases?: Record<string, {
+    filter?: any | null,
+    index_routing?: string | null,
+    is_write_index?: boolean | null,
+    routing?: string | null,
+    search_routing?: string | null,
+    is_hidden?: boolean | null
+  }> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`aliases.replace`
+
+Create or update an alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.aliases.replace({ index: 'checkout-events', name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `filter` | `any` | No | Query used to limit documents the alias can access. |
+| `index_routing` | `string` | No | Value used to route indexing operations to a specific shard. If specified, this overwrites the `routing` value for indexing operations. Data stream aliases don’t support this parameter. |
+| `is_write_index` | `boolean` | No | If `true`, sets the write index or data stream for the alias. If an alias points to multiple indices or data streams and `is_write_index` isn’t set, the alias rejects write requests. If an index alias points to one index and `is_write_index` isn’t set, the index automatically acts as the write index. Data stream aliases don’t automatically set a write data stream, even if the alias points to one data stream. |
+| `routing` | `string` | No | Value used to route indexing and search operations to a specific shard. Data stream aliases don’t support this parameter. |
+| `search_routing` | `string` | No | Value used to route search operations to a specific shard. If specified, this overwrites the `routing` value for search operations. Data stream aliases don’t support this parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

@@ -1,0 +1,2644 @@
+{
+  "id": "microsoftdefender",
+  "displayName": "Microsoft Defender",
+  "description": "Review and triage Defender alerts and incidents, run hunting queries, and read Secure Score and threat intelligence.",
+  "npmPackageName": "@corsair-dev/microsoftdefender",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 26,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "microsoftdefender.api.alerts.addComment",
+      "shortPath": "alerts.addComment",
+      "description": "Create comment for alert.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of alert"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string",
+            "description": "ETag"
+          },
+          {
+            "key": "@odata.type",
+            "optional": false,
+            "type": "microsoft.graph.security.alertComment"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value?: { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null } | { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[]"
+      }
+    },
+    {
+      "path": "microsoftdefender.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Get alert in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of alert"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "actorDisplayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The adversary or activity group that is associated with this alert."
+          },
+          {
+            "key": "alertPolicyId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the policy that generated the alert, and populated when there is a specific policy that generated the alert, whether configured by a customer or a built-in policy."
+          },
+          {
+            "key": "alertWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the Microsoft 365 Defender portal alert page."
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Owner of the alert, or null if no owner is assigned."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The attack kill-chain categories that the alert belongs to. Aligned with the MITRE ATT&CK framework."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The attack kill-chain category that the alert belongs to. Aligned with the MITRE ATT&CK framework. This property is in the process of being deprecated. Use the categories property instead."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Array of comments created by the Security Operations (SecOps) team during the alert management process."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when Microsoft 365 Defender created the alert."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "String value describing each alert."
+          },
+          {
+            "key": "detectorId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the detector that triggered the alert."
+          },
+          {
+            "key": "evidence",
+            "optional": true,
+            "type": "{ createdDateTime?: string | null, detailedRoles?: (string | null)[] | null, remediationStatus?: string | null, remediationStatusDetails?: string | null | null, roles?: string[] | null, tags?: (string | null)[] | null, verdict?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Collection of evidence related to the alert."
+          },
+          {
+            "key": "firstActivityDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The earliest activity associated with the alert."
+          },
+          {
+            "key": "incidentId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier to represent the incident this alert resource is associated with."
+          },
+          {
+            "key": "incidentWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the incident page in the Microsoft 365 Defender portal."
+          },
+          {
+            "key": "lastActivityDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The oldest activity associated with the alert."
+          },
+          {
+            "key": "lastUpdateDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when the alert was last updated at Microsoft 365 Defender."
+          },
+          {
+            "key": "mitreTechniques",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The attack techniques, as aligned with the MITRE ATT&CK framework."
+          },
+          {
+            "key": "productName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name of the product which published this alert."
+          },
+          {
+            "key": "providerAlertId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the alert as it appears in the security provider product that generated the alert."
+          },
+          {
+            "key": "recommendedActions",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Recommended response and remediation actions to take in the event this alert was generated."
+          },
+          {
+            "key": "resolvedDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when the alert was resolved."
+          },
+          {
+            "key": "systemTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The system tags associated with the alert."
+          },
+          {
+            "key": "tenantId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Microsoft Entra tenant the alert was created in."
+          },
+          {
+            "key": "threatDisplayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The threat associated with this alert."
+          },
+          {
+            "key": "threatFamilyName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Threat family associated with this alert."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Brief identifying string value describing the alert."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List alerts_v2 in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, actorDisplayName?: string | null | null, alertPolicyId?: string | null | null, alertWebUrl?: string | null | null, assignedTo?: string | null | null, categories?: (string | null)[] | null, category?: string | null | null, comments?: { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null, createdDateTime?: string | null | null, description?: string | null | null, detectorId?: string | null | null, evidence?: { createdDateTime?: string | null, detailedRoles?: (string | null)[] | null, remediationStatus?: string | null, remediationStatusDetails?: string | null | null, roles?: string[] | null, tags?: (string | null)[] | null, verdict?: string | null, @odata.type?: string | null }[] | null, firstActivityDateTime?: string | null | null, incidentId?: string | null | null, incidentWebUrl?: string | null | null, lastActivityDateTime?: string | null | null, lastUpdateDateTime?: string | null | null, mitreTechniques?: (string | null)[] | null, productName?: string | null | null, providerAlertId?: string | null | null, recommendedActions?: string | null | null, resolvedDateTime?: string | null | null, systemTags?: (string | null)[] | null, tenantId?: string | null | null, threatDisplayName?: string | null | null, threatFamilyName?: string | null | null, title?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.alerts.update",
+      "shortPath": "alerts.update",
+      "description": "Update alert in Microsoft Defender using the documented API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of alert"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null",
+            "description": "Owner of the alert, or null if no owner is assigned."
+          },
+          {
+            "key": "classification",
+            "optional": true,
+            "type": "unknown | falsePositive | truePositive | informationalExpectedActivity | unknownFutureValue | null",
+            "description": "Specifies whether the alert represents a true threat. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue."
+          },
+          {
+            "key": "customDetails",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "determination",
+            "optional": true,
+            "type": "unknown | apt | malware | securityPersonnel | securityTesting | unwantedSoftware | other | multiStagedAttack | compromisedAccount | phishing | maliciousUserActivity | notMalicious | notEnoughDataToValidate | confirmedActivity | lineOfBusinessApplication | unknownFutureValue | null",
+            "description": "Specifies the result of the investigation, whether the alert represents a true attack and if so, the nature of the attack. The possible values are: unknown, apt, malware, securityPersonnel, securityTesting, unwantedSoftware, other, multiStagedAttack, compromisedAccount, phishing, maliciousUserActivity, notMalicious, notEnoughDataToValidate, confirmedActivity, lineOfBusinessApplication, unknownFutureValue."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unknown | new | inProgress | resolved | unknownFutureValue"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "actorDisplayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The adversary or activity group that is associated with this alert."
+          },
+          {
+            "key": "alertPolicyId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the policy that generated the alert, and populated when there is a specific policy that generated the alert, whether configured by a customer or a built-in policy."
+          },
+          {
+            "key": "alertWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the Microsoft 365 Defender portal alert page."
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Owner of the alert, or null if no owner is assigned."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The attack kill-chain categories that the alert belongs to. Aligned with the MITRE ATT&CK framework."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The attack kill-chain category that the alert belongs to. Aligned with the MITRE ATT&CK framework. This property is in the process of being deprecated. Use the categories property instead."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Array of comments created by the Security Operations (SecOps) team during the alert management process."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when Microsoft 365 Defender created the alert."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "String value describing each alert."
+          },
+          {
+            "key": "detectorId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the detector that triggered the alert."
+          },
+          {
+            "key": "evidence",
+            "optional": true,
+            "type": "{ createdDateTime?: string | null, detailedRoles?: (string | null)[] | null, remediationStatus?: string | null, remediationStatusDetails?: string | null | null, roles?: string[] | null, tags?: (string | null)[] | null, verdict?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Collection of evidence related to the alert."
+          },
+          {
+            "key": "firstActivityDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The earliest activity associated with the alert."
+          },
+          {
+            "key": "incidentId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier to represent the incident this alert resource is associated with."
+          },
+          {
+            "key": "incidentWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for the incident page in the Microsoft 365 Defender portal."
+          },
+          {
+            "key": "lastActivityDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The oldest activity associated with the alert."
+          },
+          {
+            "key": "lastUpdateDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when the alert was last updated at Microsoft 365 Defender."
+          },
+          {
+            "key": "mitreTechniques",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The attack techniques, as aligned with the MITRE ATT&CK framework."
+          },
+          {
+            "key": "productName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name of the product which published this alert."
+          },
+          {
+            "key": "providerAlertId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The ID of the alert as it appears in the security provider product that generated the alert."
+          },
+          {
+            "key": "recommendedActions",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Recommended response and remediation actions to take in the event this alert was generated."
+          },
+          {
+            "key": "resolvedDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time when the alert was resolved."
+          },
+          {
+            "key": "systemTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The system tags associated with the alert."
+          },
+          {
+            "key": "tenantId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Microsoft Entra tenant the alert was created in."
+          },
+          {
+            "key": "threatDisplayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The threat associated with this alert."
+          },
+          {
+            "key": "threatFamilyName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Threat family associated with this alert."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Brief identifying string value describing the alert."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.articles.get",
+      "shortPath": "articles.get",
+      "description": "Get article in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articleId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of article"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ content?: string | null | null, format?: string | null | null, @odata.type?: string | null } | null"
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this article was created. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "imageUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the header image for this article, used for display purposes."
+          },
+          {
+            "key": "isFeatured",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this article is currently featured by Microsoft."
+          },
+          {
+            "key": "lastUpdatedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The most recent date and time when this article was updated. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ content?: string | null | null, format?: string | null | null, @odata.type?: string | null } | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "Tags for this article, communicating keywords, or key concepts."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "The title of this article."
+          },
+          {
+            "key": "indicators",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: (string & string) & string | null, source?: string | null, artifact?: { id?: string | null, @odata.type?: string & string | null } | null }[] | null",
+            "description": "Indicators related to this article."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.articles.list",
+      "shortPath": "articles.list",
+      "description": "List articles in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, body?: { content?: string | null | null, format?: string | null | null, @odata.type?: string | null } | null, createdDateTime?: string | null, imageUrl?: string | null | null, isFeatured?: boolean | null, lastUpdatedDateTime?: string | null, summary?: { content?: string | null | null, format?: string | null | null, @odata.type?: string | null } | null, tags?: (string | null)[] | null, title?: string | null, indicators?: { id?: string | null, @odata.type?: (string & string) & string | null, source?: string | null, artifact?: { id?: string | null, @odata.type?: string & string | null } | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.healthIssues.get",
+      "shortPath": "healthIssues.get",
+      "description": "Get healthIssue in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "healthIssueId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of healthIssue"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "additionalInformation",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Contains additional information about the issue, such as a list of items to fix."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the health issue was generated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Contains more detailed information about the health issue."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The display name of the health issue."
+          },
+          {
+            "key": "domainNames",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "A list of the fully qualified domain names of the domains or the sensors the health issue is related to."
+          },
+          {
+            "key": "healthIssueType",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of the health issue. The possible values are: sensor, global, unknownFutureValue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues."
+          },
+          {
+            "key": "issueTypeId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type identifier of the health issue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues."
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the health issue was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "recommendations",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of recommended actions that can be taken to resolve the issue effectively and efficiently. These actions might include instructions for further investigation and aren't limited to prewritten responses."
+          },
+          {
+            "key": "recommendedActionCommands",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of commands from the PowerShell module for the product that can be used to resolve the issue, if available. If no commands can be used to solve the issue, this property is empty. The commands, if present, provide a quick and efficient way to address the issue. These commands run in sequence for the single recommended fix."
+          },
+          {
+            "key": "sensorDNSNames",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "A list of the DNS names of the sensors the health issue is related to."
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The severity of the health issue. The possible values are: low, medium, high, unknownFutureValue."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.healthIssues.list",
+      "shortPath": "healthIssues.list",
+      "description": "List healthIssues in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, additionalInformation?: string[] | null, createdDateTime?: string | null, description?: string | null, displayName?: string | null | null, domainNames?: (string | null)[] | null, healthIssueType?: string | null | null, issueTypeId?: string | null | null, lastModifiedDateTime?: string | null, recommendations?: string[] | null, recommendedActionCommands?: string[] | null, sensorDNSNames?: (string | null)[] | null, severity?: string | null | null, status?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.healthIssues.update",
+      "shortPath": "healthIssues.update",
+      "description": "Update healthIssue in Microsoft Defender using the documented API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "healthIssueId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of healthIssue"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | closed | suppressed | unknownFutureValue | null",
+            "description": "The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "additionalInformation",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Contains additional information about the issue, such as a list of items to fix."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the health issue was generated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Contains more detailed information about the health issue."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The display name of the health issue."
+          },
+          {
+            "key": "domainNames",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "A list of the fully qualified domain names of the domains or the sensors the health issue is related to."
+          },
+          {
+            "key": "healthIssueType",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of the health issue. The possible values are: sensor, global, unknownFutureValue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues."
+          },
+          {
+            "key": "issueTypeId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type identifier of the health issue. For a list of all health issues and their identifiers, see Microsoft Defender for Identity health issues."
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the health issue was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "recommendations",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of recommended actions that can be taken to resolve the issue effectively and efficiently. These actions might include instructions for further investigation and aren't limited to prewritten responses."
+          },
+          {
+            "key": "recommendedActionCommands",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of commands from the PowerShell module for the product that can be used to resolve the issue, if available. If no commands can be used to solve the issue, this property is empty. The commands, if present, provide a quick and efficient way to address the issue. These commands run in sequence for the single recommended fix."
+          },
+          {
+            "key": "sensorDNSNames",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "A list of the DNS names of the sensors the health issue is related to."
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The severity of the health issue. The possible values are: low, medium, high, unknownFutureValue."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The status of the health issue. The possible values are: open, closed, suppressed, unknownFutureValue."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.hunting.run",
+      "shortPath": "hunting.run",
+      "description": "Invoke action runHuntingQuery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timespan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ @odata.type?: string | null }[] | null",
+            "description": "The results of the hunting query."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ name?: string | null | null, type?: string | null | null, @odata.type?: string | null }[] | null",
+            "description": "The schema for the response."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.incidents.addComment",
+      "shortPath": "incidents.addComment",
+      "description": "Create a comment on an existing incident.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of alert"
+          },
+          {
+            "key": "ifMatch",
+            "optional": true,
+            "type": "string",
+            "description": "ETag"
+          },
+          {
+            "key": "@odata.type",
+            "optional": false,
+            "type": "microsoft.graph.security.alertComment"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ value?: { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null } | { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[]"
+      }
+    },
+    {
+      "path": "microsoftdefender.api.incidents.get",
+      "shortPath": "incidents.get",
+      "description": "Get incident in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of incident"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Owner of the incident, or null if no owner is assigned. Free editable text."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Array of comments created by the Security Operations (SecOps) team when the incident is managed."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time when the incident was first created."
+          },
+          {
+            "key": "customTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "Array of custom tags associated with an incident."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description of the incident."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The incident name."
+          },
+          {
+            "key": "incidentWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The URL for the incident page in the Microsoft 365 Defender portal."
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The identity that last modified the incident."
+          },
+          {
+            "key": "lastUpdateDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time when the incident was last updated."
+          },
+          {
+            "key": "priorityScore",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "A priority score for the incident from 0 to 100, with > 85 being the top priority, 15 - 85 medium priority, and < 15 low priority. This score is generated using machine learning and is based on multiple factors, including severity, disruption impact, threat intelligence, alert types, asset criticality, threat analytics, incident rarity, and additional priority signals. The value can also be null which indicates the feature is not open for the tenant or the value of the score is pending calculation."
+          },
+          {
+            "key": "redirectIncidentId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Only populated in case an incident is grouped with another incident, as part of the logic that processes incidents. In such a case, the status property is redirected."
+          },
+          {
+            "key": "resolvingComment",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "User input that explains the resolution of the incident and the classification choice. This property contains free editable text."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The overview of an attack. When applicable, the summary contains details of what occurred, impacted assets, and the type of attack."
+          },
+          {
+            "key": "systemTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The system tags associated with the incident."
+          },
+          {
+            "key": "tenantId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Microsoft Entra tenant in which the alert was created."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.incidents.list",
+      "shortPath": "incidents.list",
+      "description": "List incidents in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, assignedTo?: string | null | null, comments?: { comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null, createdDateTime?: string | null, customTags?: (string | null)[] | null, description?: string | null | null, displayName?: string | null | null, incidentWebUrl?: string | null | null, lastModifiedBy?: string | null | null, lastUpdateDateTime?: string | null, priorityScore?: number | null | null, redirectIncidentId?: string | null | null, resolvingComment?: string | null | null, summary?: string | null | null, systemTags?: (string | null)[] | null, tenantId?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.incidents.update",
+      "shortPath": "incidents.update",
+      "description": "Update incident in Microsoft Defender using the documented API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of incident"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null",
+            "description": "Owner of the incident, or null if no owner is assigned. Free editable text."
+          },
+          {
+            "key": "classification",
+            "optional": true,
+            "type": "unknown | falsePositive | truePositive | informationalExpectedActivity | unknownFutureValue | null",
+            "description": "The specification for the incident. The possible values are: unknown, falsePositive, truePositive, informationalExpectedActivity, unknownFutureValue."
+          },
+          {
+            "key": "customTags",
+            "optional": true,
+            "type": "(string | null)[]",
+            "description": "Array of custom tags associated with an incident."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the incident."
+          },
+          {
+            "key": "determination",
+            "optional": true,
+            "type": "unknown | apt | malware | securityPersonnel | securityTesting | unwantedSoftware | other | multiStagedAttack | compromisedAccount | phishing | maliciousUserActivity | notMalicious | notEnoughDataToValidate | confirmedActivity | lineOfBusinessApplication | unknownFutureValue | null",
+            "description": "Specifies the incident determination. Supported values are listed in alertDetermination."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The incident name."
+          },
+          {
+            "key": "resolvingComment",
+            "optional": true,
+            "type": "string | null",
+            "description": "User input that explains the resolution of the incident and the classification choice. This property contains free editable text."
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "unknown | informational | low | medium | high | unknownFutureValue"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | resolved | inProgress | redirected | unknownFutureValue | awaitingAction"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null",
+            "description": "The overview of an attack. When applicable, the summary contains details of what occurred, impacted assets, and the type of attack."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Owner of the incident, or null if no owner is assigned. Free editable text."
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ comment?: string | null | null, createdByDisplayName?: string | null | null, createdDateTime?: string | null, @odata.type?: string | null }[] | null",
+            "description": "Array of comments created by the Security Operations (SecOps) team when the incident is managed."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time when the incident was first created."
+          },
+          {
+            "key": "customTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "Array of custom tags associated with an incident."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description of the incident."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The incident name."
+          },
+          {
+            "key": "incidentWebUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The URL for the incident page in the Microsoft 365 Defender portal."
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The identity that last modified the incident."
+          },
+          {
+            "key": "lastUpdateDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time when the incident was last updated."
+          },
+          {
+            "key": "priorityScore",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "A priority score for the incident from 0 to 100, with > 85 being the top priority, 15 - 85 medium priority, and < 15 low priority. This score is generated using machine learning and is based on multiple factors, including severity, disruption impact, threat intelligence, alert types, asset criticality, threat analytics, incident rarity, and additional priority signals. The value can also be null which indicates the feature is not open for the tenant or the value of the score is pending calculation."
+          },
+          {
+            "key": "redirectIncidentId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Only populated in case an incident is grouped with another incident, as part of the logic that processes incidents. In such a case, the status property is redirected."
+          },
+          {
+            "key": "resolvingComment",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "User input that explains the resolution of the incident and the classification choice. This property contains free editable text."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The overview of an attack. When applicable, the summary contains details of what occurred, impacted assets, and the type of attack."
+          },
+          {
+            "key": "systemTags",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "The system tags associated with the incident."
+          },
+          {
+            "key": "tenantId",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Microsoft Entra tenant in which the alert was created."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.intelProfiles.get",
+      "shortPath": "intelProfiles.get",
+      "description": "Get intelligenceProfile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "intelligenceProfileId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of intelligenceProfile"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "A list of commonly-known aliases for the threat intelligence included in the intelligenceProfile."
+          },
+          {
+            "key": "firstActiveDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this intelligenceProfile was first active. The timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "targets",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "Known targets related to this intelligenceProfile."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "The title of this intelligenceProfile."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.intelProfiles.list",
+      "shortPath": "intelProfiles.list",
+      "description": "List intelProfiles in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, aliases?: (string | null)[] | null, firstActiveDateTime?: string | null, targets?: (string | null)[] | null, title?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.passiveDnsRecords.get",
+      "shortPath": "passiveDnsRecords.get",
+      "description": "Get passiveDnsRecord.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "passiveDnsRecordId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of passiveDnsRecord"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "(string & string) & string | null"
+          },
+          {
+            "key": "collectedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time that this passiveDnsRecord entry was collected by Microsoft. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "firstSeenDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this passiveDnsRecord entry was first seen. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "lastSeenDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this passiveDnsRecord entry was most recently seen. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "recordType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The DNS record type for this passiveDnsRecord entry."
+          },
+          {
+            "key": "artifact",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null } | null"
+          },
+          {
+            "key": "parentHost",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: (string & string) & string | null, firstSeenDateTime?: string | null | null, lastSeenDateTime?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.secureScoreControlProfiles.get",
+      "shortPath": "secureScoreControlProfiles.get",
+      "description": "Get secureScoreControlProfile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secureScoreControlProfileId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of secureScoreControlProfile"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "actionType",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Control action type (Config, Review, Behavior)."
+          },
+          {
+            "key": "actionUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to where the control can be actioned."
+          },
+          {
+            "key": "azureTenantId",
+            "optional": true,
+            "type": "string | null",
+            "description": "GUID string for tenant ID."
+          },
+          {
+            "key": "complianceInformation",
+            "optional": true,
+            "type": "{ certificationControls?: { name?: string | null | null, url?: string | null | null, @odata.type?: string | null }[] | null, certificationName?: string | null | null, @odata.type?: string | null }[] | null",
+            "description": "The collection of compliance information associated with secure score control. Not implemented. Currently returns null."
+          },
+          {
+            "key": "controlCategory",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Control action category (Identity, Data, Device, Apps, Infrastructure)."
+          },
+          {
+            "key": "controlStateUpdates",
+            "optional": true,
+            "type": "{ assignedTo?: string | null | null, comment?: string | null | null, state?: string | null | null, updatedBy?: string | null | null, updatedDateTime?: string | null | null, @odata.type?: string | null }[] | null",
+            "description": "Flag to indicate where the tenant has marked a control (ignored, thirdParty, reviewed) (supports update)."
+          },
+          {
+            "key": "deprecated",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Flag to indicate if a control is depreciated."
+          },
+          {
+            "key": "implementationCost",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Resource cost of implemmentating control (low, moderate, high)."
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time at which the control profile entity was last modified. The Timestamp type represents date and time"
+          },
+          {
+            "key": "maxScore",
+            "optional": true,
+            "type": "number | null | string | null | string | null | null",
+            "description": "max attainable score for the control."
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Microsoft's stack ranking of control."
+          },
+          {
+            "key": "remediation",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description of what the control will help remediate."
+          },
+          {
+            "key": "remediationImpact",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description of the impact on users of the remediation."
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Service that owns the control (Exchange, Sharepoint, Microsoft Entra ID)."
+          },
+          {
+            "key": "threats",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "List of threats the control mitigates (accountBreach, dataDeletion, dataExfiltration, dataSpillage, elevationOfPrivilege, maliciousInsider, passwordCracking, phishingOrWhaling, spoofing)."
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Control tier (Core, Defense in Depth, Advanced.)"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Title of the control."
+          },
+          {
+            "key": "userImpact",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "User impact of implementing control (low, moderate, high)."
+          },
+          {
+            "key": "vendorInformation",
+            "optional": true,
+            "type": "{ provider?: string | null | null, providerVersion?: string | null | null, subProvider?: string | null | null, vendor?: string | null | null, @odata.type?: string | null } | null | null",
+            "description": "Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.secureScoreControlProfiles.list",
+      "shortPath": "secureScoreControlProfiles.list",
+      "description": "List secureScoreControlProfiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, actionType?: string | null | null, actionUrl?: string | null | null, azureTenantId?: string | null, complianceInformation?: { certificationControls?: { name?: string | null | null, url?: string | null | null, @odata.type?: string | null }[] | null, certificationName?: string | null | null, @odata.type?: string | null }[] | null, controlCategory?: string | null | null, controlStateUpdates?: { assignedTo?: string | null | null, comment?: string | null | null, state?: string | null | null, updatedBy?: string | null | null, updatedDateTime?: string | null | null, @odata.type?: string | null }[] | null, deprecated?: boolean | null | null, implementationCost?: string | null | null, lastModifiedDateTime?: string | null | null, maxScore?: number | null | string | null | string | null | null, rank?: number | null | null, remediation?: string | null | null, remediationImpact?: string | null | null, service?: string | null | null, threats?: (string | null)[] | null, tier?: string | null | null, title?: string | null | null, userImpact?: string | null | null, vendorInformation?: { provider?: string | null | null, providerVersion?: string | null | null, subProvider?: string | null | null, vendor?: string | null | null, @odata.type?: string | null } | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.secureScoreControlProfiles.update",
+      "shortPath": "secureScoreControlProfiles.update",
+      "description": "Update secureScoreControlProfile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secureScoreControlProfileId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of secureScoreControlProfile"
+          },
+          {
+            "key": "vendorInformation",
+            "optional": false,
+            "type": "{ vendor: string, provider: string, providerVersion?: string | null, subProvider?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, @odata.type?: string & string | null, actionType?: string | null | null, actionUrl?: string | null | null, azureTenantId?: string | null, complianceInformation?: { certificationControls?: { name?: string | null | null, url?: string | null | null, @odata.type?: string | null }[] | null, certificationName?: string | null | null, @odata.type?: string | null }[] | null, controlCategory?: string | null | null, controlStateUpdates?: { assignedTo?: string | null | null, comment?: string | null | null, state?: string | null | null, updatedBy?: string | null | null, updatedDateTime?: string | null | null, @odata.type?: string | null }[] | null, deprecated?: boolean | null | null, implementationCost?: string | null | null, lastModifiedDateTime?: string | null | null, maxScore?: number | null | string | null | string | null | null, rank?: number | null | null, remediation?: string | null | null, remediationImpact?: string | null | null, service?: string | null | null, threats?: (string | null)[] | null, tier?: string | null | null, title?: string | null | null, userImpact?: string | null | null, vendorInformation?: { provider?: string | null | null, providerVersion?: string | null | null, subProvider?: string | null | null, vendor?: string | null | null, @odata.type?: string | null } | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "microsoftdefender.api.secureScores.get",
+      "shortPath": "secureScores.get",
+      "description": "Get secureScore in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secureScoreId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of secureScore"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "activeUserCount",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Active user count of the given tenant."
+          },
+          {
+            "key": "averageComparativeScores",
+            "optional": true,
+            "type": "{ averageScore?: number | null | string | null | string | null | null, basis?: string | null | null, @odata.type?: string | null }[] | null",
+            "description": "Average score by different scopes (for example, average by industry, average by seating) and control category (Identity, Data, Device, Apps, Infrastructure) within the scope."
+          },
+          {
+            "key": "azureTenantId",
+            "optional": true,
+            "type": "string | null",
+            "description": "GUID string for tenant ID."
+          },
+          {
+            "key": "controlScores",
+            "optional": true,
+            "type": "{ controlCategory?: string | null | null, controlName?: string | null | null, description?: string | null | null, score?: number | null | string | null | string | null | null, @odata.type?: string | null }[] | null",
+            "description": "Contains tenant scores for a set of controls."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the report was created."
+          },
+          {
+            "key": "currentScore",
+            "optional": true,
+            "type": "number | null | string | null | string | null | null",
+            "description": "Tenant current attained score on specified date."
+          },
+          {
+            "key": "enabledServices",
+            "optional": true,
+            "type": "(string | null)[] | null",
+            "description": "Microsoft-provided services for the tenant (for example, Exchange online, Skype, Sharepoint)."
+          },
+          {
+            "key": "licensedUserCount",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Licensed user count of the given tenant."
+          },
+          {
+            "key": "maxScore",
+            "optional": true,
+            "type": "number | null | string | null | string | null | null",
+            "description": "Tenant maximum possible score on specified date."
+          },
+          {
+            "key": "vendorInformation",
+            "optional": true,
+            "type": "{ provider?: string | null | null, providerVersion?: string | null | null, subProvider?: string | null | null, vendor?: string | null | null, @odata.type?: string | null } | null | null",
+            "description": "Complex type containing details about the security product/service vendor, provider, and subprovider (for example, vendor=Microsoft; provider=SecureScore). Required."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.secureScores.list",
+      "shortPath": "secureScores.list",
+      "description": "List secureScores in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, activeUserCount?: number | null | null, averageComparativeScores?: { averageScore?: number | null | string | null | string | null | null, basis?: string | null | null, @odata.type?: string | null }[] | null, azureTenantId?: string | null, controlScores?: { controlCategory?: string | null | null, controlName?: string | null | null, description?: string | null | null, score?: number | null | string | null | string | null | null, @odata.type?: string | null }[] | null, createdDateTime?: string | null | null, currentScore?: number | null | string | null | string | null | null, enabledServices?: (string | null)[] | null, licensedUserCount?: number | null | null, maxScore?: number | null | string | null | string | null | null, vendorInformation?: { provider?: string | null | null, providerVersion?: string | null | null, subProvider?: string | null | null, vendor?: string | null | null, @odata.type?: string | null } | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.sensors.get",
+      "shortPath": "sensors.get",
+      "description": "Get sensor in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sensorId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of sensor"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the sensor was generated. The Timestamp represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "deploymentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the sensor."
+          },
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The fully qualified domain name of the sensor."
+          },
+          {
+            "key": "healthStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openHealthIssuesCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "This field displays the count of health issues related to this sensor."
+          },
+          {
+            "key": "sensorType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ description?: string | null, domainControllerDnsNames?: (string | null)[] | null, isDelayedDeploymentEnabled?: boolean | null | null, networkAdapters?: { id?: string | null, @odata.type?: string & string | null, isEnabled?: boolean | null | null, name?: string | null | null }[] | null, @odata.type?: string | null } | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the sensor."
+          },
+          {
+            "key": "healthIssues",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, additionalInformation?: string[] | null, createdDateTime?: string | null, description?: string | null, displayName?: string | null | null, domainNames?: (string | null)[] | null, healthIssueType?: string | null | null, issueTypeId?: string | null | null, lastModifiedDateTime?: string | null, recommendations?: string[] | null, recommendedActionCommands?: string[] | null, sensorDNSNames?: (string | null)[] | null, severity?: string | null | null, status?: string | null | null }[] | null",
+            "description": "Represents potential issues within a customer's Microsoft Defender for Identity configuration that Microsoft Defender for Identity identified related to the sensor."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.sensors.list",
+      "shortPath": "sensors.list",
+      "description": "List sensors in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Show only the first n items"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Skip the first n items"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search items by search phrases"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter items by property values"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include count of items"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "string[]",
+            "description": "Order items by property values"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          },
+          {
+            "key": "nextLink",
+            "optional": true,
+            "type": "string",
+            "description": "Pass the @odata.nextLink returned by this collection to continue the same request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@odata.count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "@odata.nextLink",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, createdDateTime?: string | null, deploymentStatus?: string | null, displayName?: string | null, domainName?: string | null, healthStatus?: string | null, openHealthIssuesCount?: number | null, sensorType?: string | null, serviceStatus?: string | null, settings?: { description?: string | null, domainControllerDnsNames?: (string | null)[] | null, isDelayedDeploymentEnabled?: boolean | null | null, networkAdapters?: { id?: string | null, @odata.type?: string & string | null, isEnabled?: boolean | null | null, name?: string | null | null }[] | null, @odata.type?: string | null } | null, version?: string | null, healthIssues?: { id?: string | null, @odata.type?: string & string | null, additionalInformation?: string[] | null, createdDateTime?: string | null, description?: string | null, displayName?: string | null | null, domainNames?: (string | null)[] | null, healthIssueType?: string | null | null, issueTypeId?: string | null | null, lastModifiedDateTime?: string | null, recommendations?: string[] | null, recommendedActionCommands?: string[] | null, sensorDNSNames?: (string | null)[] | null, severity?: string | null | null, status?: string | null | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.sensors.update",
+      "shortPath": "sensors.update",
+      "description": "Update sensor in Microsoft Defender using the documented API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sensorId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of sensor"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ description?: string, domainControllerDnsNames?: (string | null)[], isDelayedDeploymentEnabled?: boolean | null, networkAdapters?: { id?: string, @odata.type?: string & string, isEnabled?: boolean | null, name?: string | null }[], @odata.type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the sensor was generated. The Timestamp represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z."
+          },
+          {
+            "key": "deploymentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the sensor."
+          },
+          {
+            "key": "domainName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The fully qualified domain name of the sensor."
+          },
+          {
+            "key": "healthStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "openHealthIssuesCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "This field displays the count of health issues related to this sensor."
+          },
+          {
+            "key": "sensorType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ description?: string | null, domainControllerDnsNames?: (string | null)[] | null, isDelayedDeploymentEnabled?: boolean | null | null, networkAdapters?: { id?: string | null, @odata.type?: string & string | null, isEnabled?: boolean | null | null, name?: string | null | null }[] | null, @odata.type?: string | null } | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the sensor."
+          },
+          {
+            "key": "healthIssues",
+            "optional": true,
+            "type": "{ id?: string | null, @odata.type?: string & string | null, additionalInformation?: string[] | null, createdDateTime?: string | null, description?: string | null, displayName?: string | null | null, domainNames?: (string | null)[] | null, healthIssueType?: string | null | null, issueTypeId?: string | null | null, lastModifiedDateTime?: string | null, recommendations?: string[] | null, recommendedActionCommands?: string[] | null, sensorDNSNames?: (string | null)[] | null, severity?: string | null | null, status?: string | null | null }[] | null",
+            "description": "Represents potential issues within a customer's Microsoft Defender for Identity configuration that Microsoft Defender for Identity identified related to the sensor."
+          }
+        ]
+      }
+    },
+    {
+      "path": "microsoftdefender.api.vulnerabilities.get",
+      "shortPath": "vulnerabilities.get",
+      "description": "Get vulnerability in Microsoft Defender using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vulnerabilityId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of vulnerability"
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "string[]",
+            "description": "Select properties to be returned"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string[]",
+            "description": "Expand related entities"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for an entity. Read-only."
+          },
+          {
+            "key": "@odata.type",
+            "optional": true,
+            "type": "string & string | null"
+          },
+          {
+            "key": "activeExploitsObserved",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this vulnerability has any known exploits associated to known bad actors."
+          },
+          {
+            "key": "commonWeaknessEnumerationIds",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Community-defined common weakness enumerations (CWE)."
+          },
+          {
+            "key": "createdDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this vulnerability article was first created."
+          },
+          {
+            "key": "exploitsAvailable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether this vulnerability has exploits in public sources (such as Packetstorm or Exploit-DB) online."
+          },
+          {
+            "key": "hasChatter",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether chatter about this vulnerability has been discovered online."
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this vulnerability article was most recently updated."
+          },
+          {
+            "key": "priorityScore",
+            "optional": true,
+            "type": "number | null",
+            "description": "A unique algorithm that reflects the priority of a vulnerability based on the CVSS score, exploits, chatter, and linkage to malware. This property also evaluates the recency of these components so users can understand which vulnerability should be remediated first."
+          },
+          {
+            "key": "publishedDateTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when this vulnerability article was published."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "security"
+}

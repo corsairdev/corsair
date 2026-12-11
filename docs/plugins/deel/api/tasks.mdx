@@ -1,0 +1,344 @@
+---
+title: "Deel API: Tasks"
+sidebarTitle: "Tasks"
+description: "Deel API reference for Tasks: 6 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Adds a new task to a contract. Use it to record new work; to change a task that already exists, use `tasks.update`, and for a one-off payment that is not a task, use `offCyclePayments.create` instead. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.tasks.create({
+	contract_id: '3kx9m2p',
+	data: { amount: '320.00', description: 'Landing page copy, 4 variants', date_submitted: '2026-04-09' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique Deel contract ID associated with the task. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount: string,
+  group_key?: string | null,
+  description: string | null,
+  date_submitted: string | string,
+  is_auto_approved?: boolean,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Removes a task from a contract when it should be dropped altogether rather than edited, and records an optional explanation with the removal. This removal cannot be undone through the API, so use it only when the task is not needed any more. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.tasks.delete({ contract_id: '3kx9m2p', task_id: '4be380b9-b69b-5f89-9de0-b8fcb872c449' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the Deel contract. |
+| `task_id` | `string` | Yes | The unique identifier of the task to be deleted. |
+| `reason` | `string` | No | The reason for deleting the task. This can be used for auditing purposes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Retrieves all tasks associated with a specific contract, including each task's ID, amount, submission date, status, and description. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.tasks.list({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier for the Deel contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  status?: string | null | null,
+  attachment?: {
+    key?: string | null | null,
+    filename?: string | null | null
+  } | null,
+  description?: string | null,
+  date_submitted?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`tasks.review`
+
+Submits an approval or rejection review for a task associated with a contract. If the review status is declined, an optional reason may be included in the request body. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.tasks.review({
+	contract_id: '3kx9m2p',
+	task_id: '4be380b9-b69b-5f89-9de0-b8fcb872c449',
+	data: { status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique Deel contract ID associated with the task. |
+| `task_id` | `string` | Yes | The unique ID of the task to be reviewed. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewMany
+
+`tasks.reviewMany`
+
+Approves or declines multiple submitted tasks associated with a contract in a single request. Each task review must include a status of approved or declined, with an optional reason required when declining. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.tasks.reviewMany({
+	contract_id: '3kx9m2p',
+	data: {
+		ids: ['6e98c961-eaa1-5349-8106-2e9a08a85f1f'],
+		status: 'approved',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique Deel contract ID associated with the tasks. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids: string[],
+  reason?: string | null,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates an existing task identified by its id, changing only the fields you send. Use it to change a task that was already submitted; to submit new work, use `tasks.create` instead. Follow-up processing of the update runs asynchronously after the call returns. Deel scope: tasks:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.tasks.update({
+	task_id: '4be380b9-b69b-5f89-9de0-b8fcb872c449',
+	data: { amount: '360.00', description: 'Landing page copy, 5 variants' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The id of an existing task |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: string | null,
+  description?: string | null,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

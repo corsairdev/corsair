@@ -1,0 +1,274 @@
+---
+title: "Eden AI API: Files"
+sidebarTitle: "Files"
+description: "Eden AI API reference for Files: 6 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAll
+
+`files.deleteAll`
+
+Delete all uploaded files for the authenticated user. This permanently deletes all files from storage. This action cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.files.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_count` | `number \| null` | No | Number of files deleted |
+
+
+
+---
+
+## deleteMany
+
+`files.deleteMany`
+
+Delete specific files by their IDs. Only files owned by the authenticated user will be deleted. Files that don't exist or aren't owned by the user are silently ignored. This action cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.files.deleteMany({
+	file_ids: ['file-eden-rjmmhk6ay5gvff3o53ozjhr5bm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_ids` | `string[]` | Yes | List of file IDs to delete (1-100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_count` | `number \| null` | No | Number of files deleted |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download one of your uploaded files. Redirects to a link valid for 5 minutes that serves the file as an attachment. Its Content-Type is the file's own for documents, images, audio and video, and `application/octet-stream` for any other type. Answers 404 like `GET /v3/upload/{file_id}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.files.download({ file_id: 'file-eden-rjmmhk6ay5gvff3o53ozjhr5bm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get one of your uploaded files. Answers 404 when the file does not exist, is not yours, has expired or was deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.files.get({ file_id: 'file-eden-rjmmhk6ay5gvff3o53ozjhr5bm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | The file's id, to pass wherever an API call takes a file |
+| `file_name` | `string \| null` | No | File name as uploaded, made safe to save on any system: no folder path or leading dot, characters not allowed in file names replaced with `_`, and cut to 255 bytes, keeping an extension of up to 16 characters. A name left empty becomes `upload`. |
+| `file_size` | `number \| null` | No | File size in bytes |
+| `file_mimetype` | `string \| null` | No | Detected MIME type |
+| `purpose` | `string \| null` | No | Purpose of the file (e.g., 'general', 'assistants') |
+| `metadata` | `object \| null` | No | File metadata (e.g., page_count for PDFs/documents) |
+| `created_at` | `string \| null` | No | Upload timestamp |
+| `expires_at` | `string \| null \| null` | No | Expiration timestamp |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List uploaded files for the authenticated user. Optionally filter by purpose. Only returns non-expired files. Results are ordered by creation date (newest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purpose` | `string \| null` | No | Filter by purpose |
+| `page` | `number` | No | Page number (1-indexed) |
+| `limit` | `number` | No | Maximum number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+| `total` | `number \| null` | No | Total number of items |
+| `page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+| `total_pages` | `number \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  file_id?: string | null,
+  file_name?: string | null,
+  file_size?: number | null,
+  file_mimetype?: string | null,
+  purpose?: string | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file for persistent storage. Returns a file_id that can be used in subsequent API calls to /v3/universal-ai. Files are stored securely and only accessible by the file owner. Default expiration is 30 days, maximum 30 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.files.upload({
+	file: { base64: 'eyJjdXN0b21faWQiOiAicmVxdWVzdC0xIiwgIm1ldGhvZCI6ICJQT1NUIiwgInVybCI6ICIvdjEvY2hhdC9jb21wbGV0aW9ucyIsICJib2R5IjogeyJtb2RlbCI6ICJvcGVuYWkvZ3B0LTRvLW1pbmkiLCAibWVzc2FnZXMiOiBbeyJyb2xlIjogInVzZXIiLCAiY29udGVudCI6ICJTdW1tYXJpemUgb3VyIHJlZnVuZCBwb2xpY3kgaW4gb25lIHNlbnRlbmNlLiJ9XX19Cg==', filename: 'chat-requests.jsonl', contentType: 'application/jsonl' },
+	purpose: 'batch',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | File to upload |
+| `expires_in_days` | `number` | No | Expiration in days (1-30) |
+| `purpose` | `string` | No | Purpose of the file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | The file's id, to pass wherever an API call takes a file |
+| `file_name` | `string \| null` | No | File name as uploaded, made safe to save on any system: no folder path or leading dot, characters not allowed in file names replaced with `_`, and cut to 255 bytes, keeping an extension of up to 16 characters. A name left empty becomes `upload`. |
+| `file_size` | `number \| null` | No | File size in bytes |
+| `file_mimetype` | `string \| null` | No | Detected MIME type |
+| `purpose` | `string \| null` | No | Purpose of the file (e.g., 'general', 'assistants') |
+| `metadata` | `object \| null` | No | File metadata (e.g., page_count for PDFs/documents) |
+| `created_at` | `string \| null` | No | Upload timestamp |
+| `expires_at` | `string \| null \| null` | No | Expiration timestamp |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

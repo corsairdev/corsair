@@ -1,0 +1,356 @@
+---
+title: "Files.com API: Ai Tasks"
+sidebarTitle: "Ai Tasks"
+description: "Files.com API reference for Ai Tasks: 6 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiTasks.create`
+
+Create Ai Task (POST /api/rest/v1/ai_tasks).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.aiTasks.create({ name: 'Project Alpha', prompt: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | AI Task description. |
+| `disabled` | `boolean` | No | If true, this AI Task will not run. |
+| `holiday_region` | `string` | No | Optional holiday region used by the AI Task schedule. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the AI Task. |
+| `name` | `string` | Yes | AI Task name. |
+| `path` | `string` | No | Path scope used for action-triggered AI Tasks. |
+| `permission_set` | `full \| files_only` | No | Permissions used by the internal API key for this AI Task. Valid values are `full` and `files_only`. |
+| `prompt` | `string` | Yes | Prompt sent when this AI Task is invoked. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the AI Task's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_time_zone` | `string` | No | Time zone used by the AI Task schedule. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the AI Task schedule. |
+| `source` | `string` | No | Source glob used with `path` for action-triggered AI Tasks. |
+| `trigger` | `manual \| daily \| custom_schedule \| action` | No | How this AI Task is triggered. |
+| `trigger_actions` | `string[]` | No | If trigger is `action`, the file action types that invoke this AI Task. Valid actions are create, copy, move, archived_delete, update, read, destroy. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | AI Task ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | AI Task name. |
+| `description` | `string \| null` | No | AI Task description. |
+| `prompt` | `string \| null` | No | Prompt sent when this AI Task is invoked. |
+| `permission_set` | `string \| null` | No | Permissions used by the internal API key for this AI Task. Valid values are `full` and `files_only`. |
+| `path` | `string \| null` | No | Path scope used for action-triggered AI Tasks. |
+| `source` | `string \| null` | No | Source glob used with `path` for action-triggered AI Tasks. |
+| `disabled` | `boolean \| null` | No | If true, this AI Task will not run. |
+| `trigger` | `string \| null` | No | How this AI Task is triggered. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, the file action types that invoke this AI Task. Valid actions are create, copy, move, archived_delete, update, read, destroy. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the AI Task. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the AI Task's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the AI Task schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the AI Task schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the AI Task schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent successful invocation time. |
+| `master_admin_user_id` | `number \| null` | No | Master User ID used for AI Task invocations. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+
+## delete
+
+`aiTasks.delete`
+
+Delete Ai Task (DELETE /api/rest/v1/ai_tasks/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.aiTasks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Ai Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`aiTasks.get`
+
+Show Ai Task (GET /api/rest/v1/ai_tasks/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.aiTasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Ai Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | AI Task ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | AI Task name. |
+| `description` | `string \| null` | No | AI Task description. |
+| `prompt` | `string \| null` | No | Prompt sent when this AI Task is invoked. |
+| `permission_set` | `string \| null` | No | Permissions used by the internal API key for this AI Task. Valid values are `full` and `files_only`. |
+| `path` | `string \| null` | No | Path scope used for action-triggered AI Tasks. |
+| `source` | `string \| null` | No | Source glob used with `path` for action-triggered AI Tasks. |
+| `disabled` | `boolean \| null` | No | If true, this AI Task will not run. |
+| `trigger` | `string \| null` | No | How this AI Task is triggered. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, the file action types that invoke this AI Task. Valid actions are create, copy, move, archived_delete, update, read, destroy. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the AI Task. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the AI Task's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the AI Task schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the AI Task schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the AI Task schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent successful invocation time. |
+| `master_admin_user_id` | `number \| null` | No | Master User ID used for AI Task invocations. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+
+## list
+
+`aiTasks.list`
+
+List Ai Tasks (GET /api/rest/v1/ai_tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.aiTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `name`, `disabled` or `updated_at`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `disabled`, `trigger` or `workspace_id`. Valid field combinations are `[ workspace_id, disabled ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  prompt?: string | null,
+  permission_set?: string | null,
+  path?: string | null,
+  source?: string | null,
+  disabled?: boolean | null,
+  trigger?: string | null,
+  trigger_actions?: string[] | null,
+  interval?: string | null,
+  recurring_day?: number | null,
+  recurring_days?: number[] | null,
+  schedule_id?: number | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_interval_minutes?: number | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  holiday_region?: string | null,
+  human_readable_schedule?: string | null,
+  last_run_at?: string | null,
+  master_admin_user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manualRun
+
+`aiTasks.manualRun`
+
+Manually Run AI Task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.aiTasks.manualRun({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Ai Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`aiTasks.update`
+
+Update Ai Task (PATCH /api/rest/v1/ai_tasks/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.aiTasks.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Ai Task ID. |
+| `description` | `string` | No | AI Task description. |
+| `disabled` | `boolean` | No | If true, this AI Task will not run. |
+| `holiday_region` | `string` | No | Optional holiday region used by the AI Task schedule. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the AI Task. |
+| `name` | `string` | No | AI Task name. |
+| `path` | `string` | No | Path scope used for action-triggered AI Tasks. |
+| `permission_set` | `full \| files_only` | No | Permissions used by the internal API key for this AI Task. Valid values are `full` and `files_only`. |
+| `prompt` | `string` | No | Prompt sent when this AI Task is invoked. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the AI Task's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_time_zone` | `string` | No | Time zone used by the AI Task schedule. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the AI Task schedule. |
+| `source` | `string` | No | Source glob used with `path` for action-triggered AI Tasks. |
+| `trigger` | `manual \| daily \| custom_schedule \| action` | No | How this AI Task is triggered. |
+| `trigger_actions` | `string[]` | No | If trigger is `action`, the file action types that invoke this AI Task. Valid actions are create, copy, move, archived_delete, update, read, destroy. |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | AI Task ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+| `name` | `string \| null` | No | AI Task name. |
+| `description` | `string \| null` | No | AI Task description. |
+| `prompt` | `string \| null` | No | Prompt sent when this AI Task is invoked. |
+| `permission_set` | `string \| null` | No | Permissions used by the internal API key for this AI Task. Valid values are `full` and `files_only`. |
+| `path` | `string \| null` | No | Path scope used for action-triggered AI Tasks. |
+| `source` | `string \| null` | No | Source glob used with `path` for action-triggered AI Tasks. |
+| `disabled` | `boolean \| null` | No | If true, this AI Task will not run. |
+| `trigger` | `string \| null` | No | How this AI Task is triggered. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, the file action types that invoke this AI Task. Valid actions are create, copy, move, archived_delete, update, read, destroy. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the AI Task. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the AI Task's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the AI Task schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the AI Task schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the AI Task schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent successful invocation time. |
+| `master_admin_user_id` | `number \| null` | No | Master User ID used for AI Task invocations. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+
+
+---
+

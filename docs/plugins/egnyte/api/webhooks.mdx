@@ -1,0 +1,246 @@
+---
+title: "Egnyte API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Egnyte API reference for Webhooks: 7 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Register a webhook (POST /pubapi/v1/webhooks).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.webhooks.create({ url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The HTTPS endpoint that will receive webhook notifications |
+| `eventType` | `string[]` | No | One or more event types to subscribe to. Supported categories: `fs:*`, `link:*`, `comment:*`, `permission:*`, `meta:*`, `workflow:*`, `group:*`, `user:*`. Use a category wildcard (e.g. `fs:*`) to subscribe to all events in that category, or a specific event name (e.g. `fs:add_file`). If omitted, subscribes to all events. |
+| `path` | `string` | No | Comma‑separated list of folder paths to scope the webhook. Maximum 100 paths. |
+| `authHeader` | `string` | No | Optional header name used to send a custom authentication value with webhook requests |
+| `authHeaderValue` | `string` | No | Optional value associated with `authHeader` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | Unique identifier for the registered webhook |
+| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
+| `status` | `string \| null` | No | Current status of the webhook |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Unregister a webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.webhooks.delete({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get webhook details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.webhooks.get({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
+| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
+| `status` | `string \| null` | No | Current status of the webhook |
+| `eventType` | `string[] \| null` | No | Subscribed event types |
+| `path` | `string \| null` | No | Comma-separated list of monitored folder paths |
+| `authHeader` | `string \| null` | No | Custom authorization header value |
+| `url` | `string \| null` | No | Endpoint receiving webhook notifications |
+
+
+
+---
+
+## getStatus
+
+`webhooks.getStatus`
+
+Get webhook status (GET /pubapi/v1/webhooks/&#123;webhookId&#125;/status).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.webhooks.getStatus({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
+| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
+| `status` | `string \| null` | No | Current status of the webhook |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List registered webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhookId?: string | null,
+  expires?: number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`webhooks.replace`
+
+Update a webhook (PUT /pubapi/v1/webhooks/&#123;webhookId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.webhooks.replace({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc', url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook to update |
+| `url` | `string` | Yes | The HTTPS endpoint where Egnyte will send event notifications |
+| `eventType` | `string[]` | No | List of event types to subscribe to. Minimum 1 item if provided. Supported categories: `fs:*`, `link:*`, `comment:*`, `permission:*`, `meta:*`, `workflow:*`, `group:*`, `user:*`. Use a category wildcard (e.g. `fs:*`) or a specific event name (e.g. `fs:add_file`). |
+| `path` | `string` | No | Comma-separated list of folder paths to monitor. Maximum 100 paths. |
+| `status` | `enabled \| disabled` | No | Webhook status |
+| `authHeader` | `string` | No | Custom authorization header value sent with webhook notifications |
+| `authHeaderValue` | `string` | No | Optional value associated with `authHeader` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## setStatus
+
+`webhooks.setStatus`
+
+Set webhook status (POST /pubapi/v1/webhooks/&#123;webhookId&#125;/status).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.webhooks.setStatus({ webhookId: 'c9ac0519-284a-4bee-9574-30ae7891e5dc', status: 'enabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Identifier of the webhook |
+| `status` | `enabled \| disabled` | Yes | The desired new status of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| null` | No | Unique identifier for the webhook |
+| `expires` | `number \| null` | No | Unix timestamp when the webhook registration expires |
+| `status` | `string \| null` | No | Current status of the webhook |
+
+
+
+---
+

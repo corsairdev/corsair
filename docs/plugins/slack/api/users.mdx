@@ -1,0 +1,568 @@
+---
+title: "Slack API: Users"
+sidebarTitle: "Users"
+description: "Slack API reference for Users: 9 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deletePhoto
+
+`users.deletePhoto`
+
+Delete the user profile photo Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.users.deletePhoto({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## discoverableContactsLookup
+
+`users.discoverableContactsLookup`
+
+Look up an email address to see if someone is discoverable on Slack
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.discoverableContactsLookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Example: scott.slacksalot@example.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `is_discoverable` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get info about a user
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `include_locale` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `user` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  team_id?: string,
+  name?: string,
+  deleted?: boolean,
+  color?: string,
+  real_name?: string,
+  tz?: string,
+  tz_label?: string,
+  tz_offset?: number,
+  profile?: {
+    avatar_hash?: string,
+    status_text?: string,
+    status_emoji?: string,
+    status_expiration?: number,
+    real_name?: string,
+    display_name?: string,
+    real_name_normalized?: string,
+    display_name_normalized?: string,
+    email?: string,
+    image_24?: string,
+    image_32?: string,
+    image_48?: string,
+    image_72?: string,
+    image_192?: string,
+    image_512?: string,
+    team?: string,
+    title?: string,
+    phone?: string,
+    skype?: string,
+    first_name?: string,
+    last_name?: string
+  },
+  is_admin?: boolean,
+  is_owner?: boolean,
+  is_primary_owner?: boolean,
+  is_restricted?: boolean,
+  is_ultra_restricted?: boolean,
+  is_bot?: boolean,
+  is_app_user?: boolean,
+  updated?: number,
+  is_email_confirmed?: boolean,
+  who_can_share_contact_card?: string,
+  locale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEmail
+
+`users.getByEmail`
+
+Find a user with an email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.getByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | An email address belonging to a user in the workspace Example: spengler@ghostbusters.example.com. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  team_id?: string | number | null,
+  name?: string | number | null,
+  deleted?: boolean | null,
+  color?: string | number | null,
+  real_name?: string | number | null,
+  tz?: string | number | null,
+  tz_label?: string | number | null,
+  tz_offset?: string | number | null,
+  profile?: {
+  } | null,
+  is_admin?: boolean | null,
+  is_owner?: boolean | null,
+  is_primary_owner?: boolean | null,
+  is_restricted?: boolean | null,
+  is_ultra_restricted?: boolean | null,
+  is_bot?: boolean | null,
+  updated?: string | number | null,
+  is_app_user?: boolean | null,
+  has_2fa?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPresence
+
+`users.getPresence`
+
+Get the presence status of a user
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.getPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `presence` | `string` | No | — |
+| `online` | `boolean` | No | — |
+| `auto_away` | `boolean` | No | — |
+| `manual_away` | `boolean` | No | — |
+| `connection_count` | `number` | No | — |
+| `last_activity` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get a user profile
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | No | — |
+| `include_labels` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  avatar_hash?: string,
+  status_text?: string,
+  status_emoji?: string,
+  status_expiration?: number,
+  real_name?: string,
+  display_name?: string,
+  real_name_normalized?: string,
+  display_name_normalized?: string,
+  email?: string,
+  image_24?: string,
+  image_32?: string,
+  image_48?: string,
+  image_72?: string,
+  image_192?: string,
+  image_512?: string,
+  team?: string,
+  title?: string,
+  phone?: string,
+  skype?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List workspace members, including invited, deactivated and deleted users. profile.email needs the users:read.email scope. Use users.get for a known id.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_locale` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | Set it. With no limit Slack tries to return every user, which can fail with limit_required or HTTP 500 on a large workspace. Follow the cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `members` | `object[]` | No | — |
+| `cache_ts` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  team_id?: string,
+  name?: string,
+  deleted?: boolean,
+  color?: string,
+  real_name?: string,
+  tz?: string,
+  tz_label?: string,
+  tz_offset?: number,
+  profile?: {
+    avatar_hash?: string,
+    status_text?: string,
+    status_emoji?: string,
+    status_expiration?: number,
+    real_name?: string,
+    display_name?: string,
+    real_name_normalized?: string,
+    display_name_normalized?: string,
+    email?: string,
+    image_24?: string,
+    image_32?: string,
+    image_48?: string,
+    image_72?: string,
+    image_192?: string,
+    image_512?: string,
+    team?: string,
+    title?: string,
+    phone?: string,
+    skype?: string,
+    first_name?: string,
+    last_name?: string
+  },
+  is_admin?: boolean,
+  is_owner?: boolean,
+  is_primary_owner?: boolean,
+  is_restricted?: boolean,
+  is_ultra_restricted?: boolean,
+  is_bot?: boolean,
+  is_app_user?: boolean,
+  updated?: number,
+  is_email_confirmed?: boolean,
+  who_can_share_contact_card?: string,
+  locale?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPresence
+
+`users.setPresence`
+
+Manually sets user presence.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.users.setPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presence` | `auto \| away` | Yes | Either `auto` or `away` Example: away. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateProfile
+
+`users.updateProfile`
+
+Update the authenticated user's profile
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.users.updateProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `Record<string, any>` | No | — |
+| `user` | `string` | No | — |
+| `name` | `string` | No | — |
+| `value` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  avatar_hash?: string,
+  status_text?: string,
+  status_emoji?: string,
+  status_expiration?: number,
+  real_name?: string,
+  display_name?: string,
+  real_name_normalized?: string,
+  display_name_normalized?: string,
+  email?: string,
+  image_24?: string,
+  image_32?: string,
+  image_48?: string,
+  image_72?: string,
+  image_192?: string,
+  image_512?: string,
+  team?: string,
+  title?: string,
+  phone?: string,
+  skype?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

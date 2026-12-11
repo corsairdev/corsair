@@ -1,0 +1,331 @@
+---
+title: "Wise API: Addresses"
+sidebarTitle: "Addresses"
+description: "Wise API reference for Addresses: 5 `wise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wise API reference](/plugins/wise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`addresses.get`
+
+Retrieve an Address by ID. Wise GET /addresses/&#123;addressId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.addresses.get({ addressId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `number` | Yes | The unique identifier of the address. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Address ID. |
+| `profile` | `number \| null` | No | User profile ID. |
+| `details` | `object \| null` | No | Address details. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  country?: string | null,
+  firstLine?: string | null,
+  postCode?: string | null,
+  city?: string | null,
+  state?: string | null,
+  occupations?: {
+    code?: string | null,
+    format?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequirements
+
+`addresses.getRequirements`
+
+Get Address Requirements. Wise GET /address-requirements.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.addresses.getRequirements({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  fields?: {
+    name?: string | null,
+    group?: {
+      key?: string | null,
+      type?: string | null,
+      refreshRequirementsOnChange?: boolean | null,
+      required?: boolean | null,
+      displayFormat?: string | null | null,
+      example?: string | null,
+      minLength?: number | null | null,
+      maxLength?: number | null | null,
+      validationRegexp?: string | null | null,
+      validationAsync?: {
+        url?: string | null,
+        params?: {
+          key?: string | null,
+          parameterName?: string | null,
+          required?: boolean | null
+        }[] | null
+      } | null | null,
+      valuesAllowed?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`addresses.list`
+
+List Addresses for a Profile. Wise GET /addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.addresses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `number` | No | The profile ID to list addresses for. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  profile?: number | null,
+  details?: {
+    country?: string | null,
+    firstLine?: string | null,
+    postCode?: string | null,
+    city?: string | null,
+    state?: string | null,
+    occupations?: {
+      code?: string | null,
+      format?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`addresses.upsert`
+
+Create or Update an Address. Wise POST /addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.wise.api.addresses.upsert({
+	profile: 1,
+	details: {
+		country: 'United Kingdom',
+		firstLine: '56 Shoreditch High Street',
+		postCode: '12112',
+		city: 'Tallinn',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `profile` | `number` | Yes | User profile ID. |
+| `details` | `object` | Yes | Address details. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  country: string,
+  firstLine: string,
+  postCode: string,
+  city: string,
+  state?: string,
+  occupations?: {
+    code?: string,
+    format?: FREE_FORM
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Address ID. |
+| `profile` | `number \| null` | No | User profile ID. |
+| `details` | `object \| null` | No | Address details. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  country?: string | null,
+  firstLine?: string | null,
+  postCode?: string | null,
+  city?: string | null,
+  state?: string | null,
+  occupations?: {
+    code?: string | null,
+    format?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateRequirements
+
+`addresses.validateRequirements`
+
+Get Address Requirements (with context). Wise POST /address-requirements.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.addresses.validateRequirements({
+	details: { country: 'United Kingdom' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+| `profile` | `number` | No | User profile ID. |
+| `details` | `object` | Yes | Address details to provide context for requirements lookup. Additional fields beyond those listed are accepted. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  country: string,
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  fields?: {
+    name?: string | null,
+    group?: {
+      key?: string | null,
+      type?: string | null,
+      refreshRequirementsOnChange?: boolean | null,
+      required?: boolean | null,
+      displayFormat?: string | null | null,
+      example?: string | null,
+      minLength?: number | null | null,
+      maxLength?: number | null | null,
+      validationRegexp?: string | null | null,
+      validationAsync?: {
+        url?: string | null,
+        params?: {
+          key?: string | null,
+          parameterName?: string | null,
+          required?: boolean | null
+        }[] | null
+      } | null | null,
+      valuesAllowed?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

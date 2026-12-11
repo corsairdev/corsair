@@ -1,0 +1,371 @@
+---
+title: "Auth0 API: Refresh Tokens"
+sidebarTitle: "Refresh Tokens"
+description: "Auth0 API reference for Refresh Tokens: 5 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`refreshTokens.delete`
+
+Delete a refresh token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.refreshTokens.delete({ id: 'frt_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the refresh token to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`refreshTokens.get`
+
+Get a refresh token (GET /refresh-tokens/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.refreshTokens.get({ id: 'frt_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID refresh token to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the refresh token |
+| `user_id` | `string \| null` | No | ID of the user which can be used when interacting with other APIs. |
+| `created_at` | `string \| object \| null` | No | — |
+| `idle_expires_at` | `string \| object \| null` | No | — |
+| `expires_at` | `string \| object \| null` | No | — |
+| `device` | `object \| null` | No | Device used while issuing/exchanging the refresh token |
+| `client_id` | `string \| null` | No | ID of the client application granted with this refresh token |
+| `session_id` | `string \| null \| null` | No | ID of the authenticated session used to obtain this refresh-token |
+| `rotating` | `boolean \| null` | No | True if the token is a rotating refresh token |
+| `resource_servers` | `object[] \| null` | No | A list of the resource server IDs associated to this refresh-token and their granted scopes |
+| `refresh_token_metadata` | `object \| null` | No | Metadata associated with the refresh token, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `last_exchanged_at` | `string \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="idle_expires_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="expires_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  initial_ip?: string | null,
+  initial_asn?: string | null,
+  initial_user_agent?: string | null,
+  last_ip?: string | null,
+  last_asn?: string | null,
+  last_user_agent?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource_servers full type">
+
+```text
+{
+  audience?: string | null,
+  scopes?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refresh_token_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_exchanged_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refreshTokens.list`
+
+Get refresh tokens (GET /refresh-tokens). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.refreshTokens.list({ user_id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID of the user whose refresh tokens to retrieve. Required. |
+| `client_id` | `string` | No | Filter results by client ID. Only valid when user_id is provided. |
+| `from` | `string` | No | An opaque cursor from which to start the selection (exclusive). Expires after 24 hours. Obtained from the next property of a previous response. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh_tokens` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="refresh_tokens full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  created_at?: string | {
+  } | null | null,
+  idle_expires_at?: string | {
+  } | null | null,
+  expires_at?: string | {
+  } | null | null,
+  device?: {
+    initial_ip?: string | null,
+    initial_asn?: string | null,
+    initial_user_agent?: string | null,
+    last_ip?: string | null,
+    last_asn?: string | null,
+    last_user_agent?: string | null
+  } | null,
+  client_id?: string | null,
+  session_id?: string | null | null,
+  rotating?: boolean | null,
+  resource_servers?: {
+    audience?: string | null,
+    scopes?: string | null
+  }[] | null,
+  refresh_token_metadata?: {
+  } | null | null,
+  last_exchanged_at?: string | {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`refreshTokens.revoke`
+
+Revoke refresh tokens. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.refreshTokens.revoke({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Array of refresh token IDs to revoke. Limited to 100 at a time. |
+| `user_id` | `string` | No | Revoke all refresh tokens for this user. |
+| `client_id` | `string` | No | Revoke refresh tokens for this client. Must be paired with `user_id`; optionally narrowed further with `audience`. |
+| `audience` | `string` | No | Resource server identifier (audience) to scope the revocation. Must be used with both `user_id` and `client_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`refreshTokens.update`
+
+Update a refresh token.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.refreshTokens.update({ id: 'frt_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the refresh token to update. |
+| `refresh_token_metadata` | `object \| null` | No | Metadata associated with the refresh token, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+
+<AccordionGroup>
+<Accordion title="refresh_token_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the refresh token |
+| `user_id` | `string \| null` | No | ID of the user which can be used when interacting with other APIs. |
+| `created_at` | `string \| object \| null` | No | — |
+| `idle_expires_at` | `string \| object \| null` | No | — |
+| `expires_at` | `string \| object \| null` | No | — |
+| `device` | `object \| null` | No | Device used while issuing/exchanging the refresh token |
+| `client_id` | `string \| null` | No | ID of the client application granted with this refresh token |
+| `session_id` | `string \| null \| null` | No | ID of the authenticated session used to obtain this refresh-token |
+| `rotating` | `boolean \| null` | No | True if the token is a rotating refresh token |
+| `resource_servers` | `object[] \| null` | No | A list of the resource server IDs associated to this refresh-token and their granted scopes |
+| `refresh_token_metadata` | `object \| null` | No | Metadata associated with the refresh token, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `last_exchanged_at` | `string \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="idle_expires_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="expires_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  initial_ip?: string | null,
+  initial_asn?: string | null,
+  initial_user_agent?: string | null,
+  last_ip?: string | null,
+  last_asn?: string | null,
+  last_user_agent?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource_servers full type">
+
+```text
+{
+  audience?: string | null,
+  scopes?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refresh_token_metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_exchanged_at full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

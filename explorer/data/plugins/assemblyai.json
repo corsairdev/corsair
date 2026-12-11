@@ -1,0 +1,3186 @@
+{
+  "id": "assemblyai",
+  "displayName": "AssemblyAI",
+  "description": "Transcribe recordings, search transcripts, generate speech, and use the AssemblyAI LLM Gateway across 28 operations.",
+  "npmPackageName": "@corsair-dev/assemblyai",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "assemblyai.api.dictation.transcribeRecording",
+      "shortPath": "dictation.transcribeRecording",
+      "description": "Transcribe a finished recording.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ sample_rate?: number, channels?: number, language_codes?: (en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn)[], stt_prompt?: string, keyterms_prompt?: string[], llm_instruction?: string | null, rewrite_mode?: fast | smart, llm?: { model?: qwen3.5-4b-32k-fast | gemma-4-31b | gemini-3.5-flash-lite, messages?: {}[], prompt?: string, temperature?: number, top_p?: number, top_k?: number, max_tokens?: number, max_completion_tokens?: number, response_format?: {}, reasoning_effort?: string, zero_data_retention?: boolean, aai_prompt?: string, prompt_replacements?: Record<string, string> } }",
+            "description": "Transcription and rewrite configuration. Optional; when omitted, the audio is transcribed with defaults, including the default rewrite. Only the fields below are accepted. An unknown field is rejected with a `400`."
+          },
+          {
+            "key": "audio",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Audio bytes, between 80 ms and 20 minutes and at most 256 MB. Set the part's Content-Type to the format: `audio/wav`, `audio/pcm` (raw 16-bit PCM), `audio/aac`, `audio/mpeg` (MP3), `audio/mp4` (M4A), `audio/ogg` (Ogg/Opus), `audio/flac`, or `audio/webm`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null",
+            "description": "The verbatim transcript. Never altered by the LLM."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ text?: string | null, confidence?: number | null }[] | null",
+            "description": "Per-word transcript objects."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null",
+            "description": "Overall transcription confidence (0–1)."
+          },
+          {
+            "key": "llm_response",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The rewritten text, or `null` when the rewrite failed. Fall back to `text` when it is `null`."
+          },
+          {
+            "key": "llm_error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Set when the rewrite failed, and `null` on success. The transcription is still returned in `text`. `timeout`: the rewrite ran past its deadline. `error`: the model returned nothing usable, or an unexpected failure. `truncated`: the output hit `max_tokens` before finishing. `prompt_not_found`: your account has no saved prompt with the name in `llm.aai_prompt`. `context_exceeded`: the input is too long for the model's context window. `unsupported_param`: the model doesn't support a parameter that was sent. `rate_limited`: LLM Gateway returned `429`. `invalid_request`: LLM Gateway rejected the request with any other `4xx`. `upstream_error`: LLM Gateway returned a `5xx` or another non-`2xx` error."
+          },
+          {
+            "key": "audio_duration_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration of the submitted audio in milliseconds."
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server-generated request identifier. Include it when reporting problems."
+          },
+          {
+            "key": "request_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total server-side processing time in milliseconds."
+          },
+          {
+            "key": "auth_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "Time in milliseconds spent authenticating the request, included in `request_time_ms`."
+          },
+          {
+            "key": "sync_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "The transcription portion of `request_time_ms`, in milliseconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.dictation.warm",
+      "shortPath": "dictation.warm",
+      "description": "Pre-warm a connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.createChatCompletion",
+      "shortPath": "gateway.createChatCompletion",
+      "description": "Create a chat completion.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "({ role: user | assistant | system, content: string | { type: text, text: string }[], name?: string } | { role: tool, content: string, tool_call_id: string })[]",
+            "description": "A list of messages comprising the conversation so far."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "A simple string prompt. The API will automatically convert this into a user message."
+          },
+          {
+            "key": "transcript_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The ID of an AssemblyAI transcript whose text replaces the first `{{ transcript }}` tag in the prompt. See [Inject a transcript by ID](https://www.assemblyai.com/docs/llm-gateway/chat-completions#inject-a-transcript-by-id) for substitution rules and edge cases."
+          },
+          {
+            "key": "aai_prompt",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The name of one of your account's saved prompts. The stored prompt replaces this request, so the other request fields are ignored, except `transcript_id` and `prompt_replacements`. Returns `404` if your account has no prompt with this name. See [Saved prompts](https://www.assemblyai.com/docs/llm-gateway/saved-prompts)."
+          },
+          {
+            "key": "prompt_replacements",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Optional. Requires `aai_prompt`. Replaces each `{{ key }}` tag in the stored prompt with its value. The key `transcript` is reserved: it's filled from `transcript_id`, and sending it returns `400`. See [Saved prompts](https://www.assemblyai.com/docs/llm-gateway/saved-prompts#fill-in-tags)."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the model to use for this request. Required unless `aai_prompt` is set, in which case the model comes from the saved prompt. See [LLM Gateway Overview](https://www.assemblyai.com/docs/llm-gateway/quickstart#available-models) for available models."
+          },
+          {
+            "key": "model_region",
+            "optional": true,
+            "type": "global",
+            "description": "Optional. Routes the request to the provider's global (non-region) endpoints for lower-cost processing. The only accepted value is `global`; omit this field for default in-region processing. Currently live for Anthropic Claude models, with Google Gemini 3 series coming soon."
+          },
+          {
+            "key": "max_tokens",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of tokens to generate in the completion. Default is 1000."
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number",
+            "description": "Controls randomness. Lower values produce more deterministic results."
+          },
+          {
+            "key": "reasoning_effort",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. How much the model reasons before it answers, for models that support it, for example `none`, `low` or `high`. A lower setting is usually faster and cheaper. See [Choose a model](https://www.assemblyai.com/docs/llm-gateway/choose-a-model#reasoning-effort) for the settings each model was benchmarked with."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ type: function, function: { name: string, description?: string, parameters: {} } }[]",
+            "description": "A list of tools the model may call."
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "none | auto | { type: function, function: { name: string } }",
+            "description": "Controls which (if any) function is called by the model."
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "{ type: json_schema, json_schema: { name: string, schema: {}, strict?: boolean } }",
+            "description": "Specifies the format of the model's response. Use `json_schema` type to constrain the model to output valid JSON matching a schema."
+          },
+          {
+            "key": "fallbacks",
+            "optional": true,
+            "type": "{ model: string, messages?: ({ role: user | assistant | system, content: string | { type: text, text: string }[], name?: string } | { role: tool, content: string, tool_call_id: string })[], max_tokens?: number, temperature?: number }[]",
+            "description": "An array of fallback objects. Each object must include a `model` and can optionally override any field from the original request. If the primary model fails, the LLM Gateway tries each fallback in order until one succeeds. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details."
+          },
+          {
+            "key": "fallback_config",
+            "optional": true,
+            "type": "{ retry?: boolean, depth?: number }",
+            "description": "Configuration for fallback behavior. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details."
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "auto | default | priority | fast | ultrafast",
+            "description": "The processing tier to request. `auto` is the same as `default`, and `priority` the same as `fast`. If the model doesn't offer the tier, the request steps down to the fastest tier it does offer. Fallbacks use this value and can't set their own. See [Service tiers](https://www.assemblyai.com/docs/llm-gateway/service-tiers)."
+          },
+          {
+            "key": "post_processing_steps",
+            "optional": true,
+            "type": "{ type: json-repair }[]",
+            "description": "An ordered list of post-processing steps to apply to the model's response after generation. Currently supports `json-repair`, which automatically fixes malformed JSON in LLM Gateway content responses. See [Post-processing](https://www.assemblyai.com/docs/llm-gateway/structured-outputs#post-processing) for details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "{ message?: { role?: string | null, content?: string | null | null, tool_calls?: { id?: string | null, type?: string | null, function?: { name?: string | null, arguments?: string | null } | null }[] | null } | null, finish_reason?: string | null }[] | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{ model?: string | null, max_tokens?: number | null, temperature?: number | null, tools?: { type?: string | null, function?: { name?: string | null, description?: string | null, parameters?: {} | null } | null }[] | null, tool_choice?: string | { type?: string | null, function?: { name?: string | null } | null } | null } | null",
+            "description": "A copy of the original request, excluding `prompt` and `messages`."
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ input_tokens?: number | null, output_tokens?: number | null, total_tokens?: number | null } | null"
+          },
+          {
+            "key": "http_status_code",
+            "optional": true,
+            "type": "number | null",
+            "description": "The HTTP status code of the response"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "string | null",
+            "description": "The tier that served the request, and the tier it's billed at. Echoes your value when it was served as requested. Omitted when the request didn't set `service_tier`."
+          },
+          {
+            "key": "response_time",
+            "optional": true,
+            "type": "number | null",
+            "description": "The response time in nanoseconds"
+          },
+          {
+            "key": "llm_status_code",
+            "optional": true,
+            "type": "number | null",
+            "description": "The status code from the LLM provider"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.createDecision",
+      "shortPath": "gateway.createDecision",
+      "description": "Answers a list of typed questions about one input.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "gpt-6-luna | jev-1.13.0",
+            "description": "The model to use. `jev-1.13.0` requires accepting the Jev opt-in on the [Data Controls](https://www.assemblyai.com/dashboard/settings/data-controls) page."
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string | {}[]",
+            "description": "The evidence every question is asked about. A string, or an array of user messages made of `input_text` parts."
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "{ type: predicate | choice | score, name: string, instructions: string | {}[], choices?: { value: string, description?: string }[], levels?: { label: string, description?: string }[] }[]",
+            "description": "The questions to answer. Names must be unique."
+          },
+          {
+            "key": "model_region",
+            "optional": true,
+            "type": "global",
+            "description": "Optional. Set to `global` for global routing. Supported on `gpt-6-luna` only."
+          },
+          {
+            "key": "prompt_cache_key",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Requests with the same key share a prompt cache."
+          },
+          {
+            "key": "fallbacks",
+            "optional": true,
+            "type": "{ model: gpt-6-luna | jev-1.13.0, input?: string | {}[], questions?: { type: predicate | choice | score, name: string, instructions: string | {}[], choices?: { value: string, description?: string }[], levels?: { label: string, description?: string }[] }[], model_region?: global }[]",
+            "description": "Models to try in order if the main request fails. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback)."
+          },
+          {
+            "key": "fallback_config",
+            "optional": true,
+            "type": "{ retry?: boolean, depth?: number }",
+            "description": "Configuration for fallback behavior. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "The model that answered."
+          },
+          {
+            "key": "answers",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, probability?: number | null, choice?: string | null, score?: number | null, probabilities?: { value?: string | number | null, label?: string | null, probability?: number | null }[] | null, confidence?: number | null }[] | null",
+            "description": "One answer per question, in request order."
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ input_tokens?: number | null, input_tokens_details?: { cached_tokens?: number | null, cache_write_tokens?: number | null } | null, output_tokens?: number | null, output_tokens_details?: { reasoning_tokens?: number | null } | null, total_tokens?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.createSavedPrompt",
+      "shortPath": "gateway.createSavedPrompt",
+      "description": "Create a saved prompt.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A name for the prompt, unique within your account. Up to 128 characters, starting with a letter or number and containing only letters, numbers, `.`, `_` and `-`."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt, as a JSON string of a chat completions request body. It's validated the way a chat completions request is, and can be up to 50 KiB. Use `{{ tag }}` placeholders in message content to fill in values per request with `prompt_replacements`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the prompt."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The prompt, as a JSON string of a chat completions request body."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.createSpeechUnderstanding",
+      "shortPath": "gateway.createSpeechUnderstanding",
+      "description": "Process speech understanding.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the transcript to process."
+          },
+          {
+            "key": "speech_understanding",
+            "optional": false,
+            "type": "{ request: { translation: { target_languages: string[], formal?: boolean, match_original_utterance?: boolean } } | { speaker_identification: { speaker_type: role | name, known_values?: string[], speakers?: { role?: string, name?: string, description?: string }[] } } | { custom_formatting: { date?: string, phone_number?: string, email?: string } } | { summarization: { summary_type: paragraph | bullets, effort?: low | medium } } | { action_items: { include_decisions?: any, effort?: low | medium } } }",
+            "description": "The speech understanding task to perform. Supports [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). Click into the request object below to see the available options."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ speech_understanding?: { request?: { translation?: { target_languages?: string[] | null, formal?: boolean | null, match_original_utterance?: boolean | null } | null } | null, response?: { translation?: { status?: string | null } | null } | null } | null, translated_texts?: Record<string, string> | null, utterances?: { translated_texts?: Record<string, string> | null }[] | null, words?: {}[] | null } | { speech_understanding?: { request?: { speaker_identification?: { speaker_type?: string | null, known_values?: string[] | null, speakers?: { role?: string | null, name?: string | null, description?: string | null }[] | null } | null } | null, response?: { speaker_identification?: { mapping?: Record<string, string> | null, status?: string | null } | null } | null } | null, utterances?: {}[] | null, words?: {}[] | null } | { speech_understanding?: { request?: { custom_formatting?: { date?: string | null, phone_number?: string | null, email?: string | null } | null } | null, response?: { custom_formatting?: { mapping?: Record<string, string> | null, formatted_text?: string | null, formatted_utterances?: {}[] | null, status?: string | null } | null } | null } | null, utterances?: {}[] | null } | { speech_understanding?: { request?: { summarization?: { summary_type?: string | null, effort?: string | null } | null } | null, response?: { summarization?: { summary?: {}[] | null, status?: string | null } | null } | null } | null }"
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.deleteSavedPrompt",
+      "shortPath": "gateway.deleteSavedPrompt",
+      "description": "Delete a saved prompt.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the saved prompt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AssemblyAI accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.getSavedPrompt",
+      "shortPath": "gateway.getSavedPrompt",
+      "description": "<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note> Returns one of your account's saved prompts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the saved prompt."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the prompt."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The prompt, as a JSON string of a chat completions request body."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.listAvailableModels",
+      "shortPath": "gateway.listAvailableModels",
+      "description": "List available models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, creator?: string | null, context_length?: number | null, supported_parameters?: string[] | null, default_parameters?: { temperature?: number | null | null, top_p?: number | null | null, frequency_penalty?: number | null | null } | null, top_provider?: { is_moderated?: boolean | null, context_length?: number | null, max_completion_tokens?: number | null } | null, pricing?: { global?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, us?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, eu?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, regional_increase_percent?: number | null } | null, retirement_date?: number | null, available_regions?: string[] | null, providers?: { id?: string | null, name?: string | null, service_tiers?: { tier?: string | null, pricing?: { global?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, us?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, eu?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, regional_increase_percent?: number | null } | null, endpoints?: string[] | null }[] | null }[] | null, default_provider?: { id?: string | null, name?: string | null, service_tiers?: { tier?: string | null, pricing?: { global?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, us?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, eu?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, regional_increase_percent?: number | null } | null, endpoints?: string[] | null }[] | null } | null, service_tiers?: { tier?: string | null, pricing?: { global?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, us?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, eu?: { prompt?: number | null, completions?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, input_cache_write_1h?: number | null } | null, regional_increase_percent?: number | null } | null, endpoints?: string[] | null }[] | null, date_added?: string | null | null, performance?: { status?: string | null, data?: { model?: string | null, reasoning_effort?: string | null, bucket?: string | null, quality_score?: number | null, total_cost_usd?: number | null, cost_per_quality?: number | null, hourly_prompt_tokens?: number | null, hourly_completion_tokens?: number | null, cost_per_hour_usd?: number | null, latency?: { n?: number | null, min?: number | null, max?: number | null, mean?: number | null, p50?: number | null, p95?: number | null } | null, tokens_per_second?: number | null, ttft?: { n?: number | null, min?: number | null, max?: number | null, mean?: number | null, p50?: number | null, p95?: number | null } | null, task_quality?: { dictation?: number | null, information_extraction?: number | null, summarization?: number | null, text_correction?: number | null } | null, task_cost_usd?: { dictation?: number | null, information_extraction?: number | null, summarization?: number | null, text_correction?: number | null } | null, task_cost_per_quality?: { dictation?: number | null, information_extraction?: number | null, summarization?: number | null, text_correction?: number | null } | null, task_cost_per_hour_usd?: { dictation?: number | null, information_extraction?: number | null, summarization?: number | null, text_correction?: number | null } | null }[] | null } | null }[] | null",
+            "description": "The list of models available through LLM Gateway."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.gateway.updateSavedPrompt",
+      "shortPath": "gateway.updateSavedPrompt",
+      "description": "Update a saved prompt.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the saved prompt."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The new prompt, as a JSON string of a chat completions request body. It's validated the way a chat completions request is, and can be up to 50 KiB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the prompt."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The prompt, as a JSON string of a chat completions request body."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prompt was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.speech.generate",
+      "shortPath": "speech.generate",
+      "description": "Synthesize `text` and return the audio as the response body.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "X-Client-Request-Id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own id for the request, 1 to 512 printable ASCII characters. It is echoed in the response and kept with the request's records. It need not be unique; `X-Request-Id` is the unique key. An invalid value is ignored and not echoed."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text to speak, 1 to 5,000 Unicode code points. It may not be blank or hold U+0000 or an unpaired surrogate. It is not trimmed. It is read as on the WebSocket API, so the server writes out common forms such as amounts, phone numbers and dates with a year in words, and drops markup and emoji, before the model reads it; see [How text is read](https://www.assemblyai.com/docs/tts/prompting-guide#how-text-is-read)."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "The voice. The library slug of an [AssemblyAI voice](https://www.assemblyai.com/docs/tts/voices), such as `aai-kyla`; a voice's ID, a UUID in any letter case; or the slug of one of your account's voices, such as a [cloned voice](https://www.assemblyai.com/docs/tts/cloned-voices#speak-with-it). A slug is lowercase. Left out, the [default voice](https://www.assemblyai.com/docs/tts/voices#the-default-voice) of the language, such as `aai-kyla` in English. On `assemblyai-tts-1`, an AssemblyAI voice recorded in one of the 19 languages that only `assemblyai-tts-1-1` speaks is refused with `422 voice_not_paired` or `422 model_not_found`, or `422 invalid_request` for the default voice of one of the 19, depending on `language` ([Voices and models](https://www.assemblyai.com/docs/tts/getting-started/select-the-model#voices-and-models)). A cloned voice speaks its own language unless `language` names another one. In another language, results are usually worse than in the voice's own language ([Voice and language](https://www.assemblyai.com/docs/tts/voices#voice-and-language)). A voice the request cannot use is refused before any audio, with `422` and the code `voice_not_found`, `voice_expired`, `voice_blocked`, `voice_not_paired`, `model_retired` or `model_not_found`, or `invalid_parameter` on `language` for a language the voice does not speak; `503 voice_service_unavailable` when the voice could not be looked up. One of your own voices also needs the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms), with `403 biometric_terms_not_accepted` when your account has not accepted them and `503 auth_unavailable` when they could not be checked."
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the model to speak with, `assemblyai-tts-1` or `assemblyai-tts-1-1`, in lowercase. Left out, the default model of the language, `assemblyai-tts-1-1` in every language; see [Select the model](https://www.assemblyai.com/docs/tts/getting-started/select-the-model). The voice in `voice_id` must be ready to speak with it (`422 voice_not_paired` otherwise). A cloned voice must be paired with it, and an AssemblyAI voice recorded in one of the 19 languages that only `assemblyai-tts-1-1` speaks is ready on that model only. A model the region does not know, or one that does not speak the request's language, is refused with `422 model_not_found`."
+          },
+          {
+            "key": "extend_biometric_consent",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` renews the biometric consent of the cloned voice in `voice_id`, and attests renewed consent on behalf of the account that owns the voice; see [Renew consent](https://www.assemblyai.com/docs/tts/cloned-voices#renew-consent). Only the voice's owner may set it: on another account's voice it is refused with `422 not_owner`, and without `voice_id` with `422 invalid_parameter` (`extend_biometric_consent: extend_biometric_consent requires voice_id`). The account must have accepted the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms) (`403 biometric_terms_not_accepted` otherwise). When the request passes its voice checks and renewals are available to your account, the server renews the consent in the background: the voice's expiry moves to 60 days after the request started, if that moves it later by at least one day. The renewal is not guaranteed: one that cannot be made leaves the expiry as it was."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "english | spanish | german | italian | portuguese | french | japanese | vietnamese | chinese | swedish | dutch | russian | danish | hindi | arabic | norwegian | romanian | finnish | korean | urdu | catalan | hebrew | turkish | cantonese | afrikaans",
+            "description": "The language to speak, as its full name, case-insensitive. Left out, English, or with `voice_id` the voice's own language. A supported language no model of the region speaks is refused with `422 invalid_request`, and a value outside the supported set with `422 invalid_parameter`; see [Languages](https://www.assemblyai.com/docs/tts/voices#languages). With `voice_id`, a language the voice does not speak on the model is refused with `422 invalid_parameter`; `assemblyai-tts-1` and `assemblyai-tts-1-1` speak every voice they are ready on in each of their languages, though results are usually worse than in the voice's own language. See [Voice and language](https://www.assemblyai.com/docs/tts/voices#voice-and-language)."
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 22050 | 24000 | 44100 | 48000",
+            "description": "The sample rate of the audio in Hz."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "pcm_s16le | pcm_mulaw | pcm_alaw | mulaw | alaw | mp3",
+            "description": "The audio encoding, case-insensitive. `mulaw` and `alaw` are aliases, reported in canonical form. `opus`, `aac` and `flac` are refused."
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "raw | wav",
+            "description": "`raw` sends the encoded samples alone; `wav` puts them in a WAV file. `wav` needs a `pcm_*` encoding, and MP3 has no container. Case-insensitive."
+          },
+          {
+            "key": "bit_rate",
+            "optional": true,
+            "type": "32000 | 48000 | 64000 | 96000 | 128000",
+            "description": "The MP3 bit rate in bits per second. MP3 only, and at most `64000` at 8 kHz."
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "boolean",
+            "description": "`false` returns the whole clip at once, with `Content-Length`, instead of streaming it."
+          },
+          {
+            "key": "word_boundaries",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` is refused on this route: word timings come from [Stream speech with word timings](https://www.assemblyai.com/docs/tts/api-reference/http-api/stream-speech-events)."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number",
+            "description": "Accepted when it equals `1`; any other value is refused."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.speech.generateOpenAi",
+      "shortPath": "speech.generateOpenAi",
+      "description": "Create speech (OpenAI compatible).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "X-Client-Request-Id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own id for the request, 1 to 512 printable ASCII characters, echoed in the response. An invalid value is refused with `400`, code `invalid_parameter`."
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "The model's name, `assemblyai-tts-1-1` or `assemblyai-tts-1`, optionally prefixed `assemblyai/`. Case-insensitive. The name sets no language. A name that is not an AssemblyAI model name, OpenAI's model names such as `tts-1` included, is refused with `model_not_found`, and so is a model name the region does not serve."
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "The text to speak, 1 to 5,000 Unicode code points, not blank. An array is refused."
+          },
+          {
+            "key": "voice",
+            "optional": true,
+            "type": "string | { id: string }",
+            "description": "The library slug of an AssemblyAI voice, such as `aai-kyla`, a voice's UUID, or an OpenAI voice name such as `alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `fable`, `marin`, `nova`, `onyx`, `sage`, `shimmer` or `verse`. Every OpenAI voice name speaks with the [default voice](https://www.assemblyai.com/docs/tts/voices#the-default-voice) of the request's language, such as `aai-kyla` in English. OpenAI voice names are case-insensitive; a slug is lowercase. A bare AssemblyAI voice name such as `kyla` is refused with `422` (`invalid_parameter`) and `param` `voice`. Other values are not supported: a misspelt name, a file name, a path or a URL is refused with `422` like a bare name, and a slug or UUID that names no voice with `400` (`invalid_request`). Left out, the default voice of the language, such as `aai-kyla` in English. A [cloned voice](https://www.assemblyai.com/docs/tts/openai-compatibility#cloned-voices) goes in as `{\"id\": \"<voice ID or slug>\"}`, or as a string holding its UUID; the slug of one of your voices in a plain string is refused."
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "mp3 | pcm | wav | mulaw | alaw",
+            "description": "`mp3` (24 kHz, 64 kbps), `pcm` (raw 16-bit little-endian), `wav` (16-bit PCM in a WAV file), `mulaw` or `alaw` (raw G.711), case-insensitive. The sample rate is 24 kHz unless `sample_rate` says otherwise. `opus`, `aac` and `flac` are refused."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number",
+            "description": "Accepted when it equals `1`; any other value is refused."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Extension: the language of the text, as a name (`english`) or its code (`en`; `yue` for Cantonese). Left out, the own language of a voice named by its slug or ID, else English."
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 22050 | 24000 | 44100 | 48000",
+            "description": "Extension: the sample rate of the audio in Hz."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "Extension: the ID or slug of a voice, such as a cloned voice, for clients that cannot send `voice` as an object. Leave `voice` out. Next to a `voice`, it must repeat the same ID or slug (a UUID in any letter case): next to an OpenAI voice name such as `alloy`, or next to the same voice under its other identifier, such as its ID in `voice` and its slug in `voice_id`, it is refused with `invalid_parameter`."
+          },
+          {
+            "key": "extend_biometric_consent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Extension: `true` renews the biometric consent of a cloned voice, and attests renewed consent on behalf of the account that owns the voice; see [Renew consent](https://www.assemblyai.com/docs/tts/cloned-voices#renew-consent). Only the voice's owner may set it. The voice must be named as `{\"id\": ...}` in `voice`, as its UUID in the `voice` string, or in `voice_id`: with no voice it is refused with `invalid_parameter` (`extend_biometric_consent: needs the voice by its id: {\"id\": ...} or a voice id in voice`), and on another account's voice, an AssemblyAI voice such as `aai-kyla` in any form included, or with an OpenAI voice name such as `alloy` in an English request, with `not_owner`. In another language, an OpenAI voice name is refused with `invalid_parameter`. The slug of one of your own voices in the `voice` string is refused with `422` `invalid_parameter` on `voice`; send it as `{\"id\": ...}`. The account must have accepted the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms) (`403 biometric_terms_not_accepted`). The renewal is not guaranteed: one that cannot be made leaves the expiry as it was."
+          },
+          {
+            "key": "word_boundaries",
+            "optional": true,
+            "type": "boolean",
+            "description": "Must be `false` or left out; word timings come from `POST /v1/speech/events`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.speech.getWordTimings",
+      "shortPath": "speech.getWordTimings",
+      "description": "Stream speech with word timings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "X-Client-Request-Id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own id for the request, 1 to 512 printable ASCII characters. It is echoed in the response and kept with the request's records. It need not be unique; `X-Request-Id` is the unique key. An invalid value is ignored and not echoed."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text to speak, 1 to 5,000 Unicode code points; see `SpeechRequest`."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string",
+            "description": "The voice, by its library slug such as `aai-kyla`, its ID or the slug of one of your account's voices; see `SpeechRequest`."
+          },
+          {
+            "key": "model_id",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the model to speak with; see `SpeechRequest`."
+          },
+          {
+            "key": "extend_biometric_consent",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` renews the biometric consent of the cloned voice in `voice_id`, by the voice's owner only; see `SpeechRequest`. The `Termination` event carries the expiry after the renewal."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "english | spanish | german | italian | portuguese | french | japanese | vietnamese | chinese | swedish | dutch | russian | danish | hindi | arabic | norwegian | romanian | finnish | korean | urdu | catalan | hebrew | turkish | cantonese | afrikaans",
+            "description": "The language of the text, as its full name, case-insensitive; see `SpeechRequest`."
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 22050 | 24000 | 44100 | 48000",
+            "description": "The sample rate of the audio in Hz."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "pcm_s16le | pcm_mulaw | pcm_alaw | mulaw | alaw",
+            "description": "The encoding of the audio in the `Audio` events, case-insensitive."
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "raw",
+            "description": "`raw` only, case-insensitive: the events carry raw samples, and `wav` is refused."
+          },
+          {
+            "key": "word_boundaries",
+            "optional": true,
+            "type": "boolean",
+            "description": "`false` leaves out the `WordBoundaries` event; `Termination.word_boundaries_status` is then `disabled`."
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number",
+            "description": "Accepted when it equals `1`; any other value is refused."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type AssemblyAI answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.speech.listOpenAiModels",
+      "shortPath": "speech.listOpenAiModels",
+      "description": "List models (OpenAI compatible).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, created?: number | null, owned_by?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.speech.listOpenRouterModels",
+      "shortPath": "speech.listOpenRouterModels",
+      "description": "List models (OpenRouter).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ schema_version?: string | null, id?: string | null, name?: string | null, created?: number | null, description?: string | null, input_modalities?: {}[] | null, output_modalities?: {}[] | null, datacenters?: {}[] | null, deployment_region?: string | null, is_ready?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.sync.transcribe",
+      "shortPath": "sync.transcribe",
+      "description": "Transcribe a short audio file.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "X-AAI-Model",
+            "optional": true,
+            "type": "universal-3-6-pro | universal-3-5-pro",
+            "description": "Model identifier used for request routing. Use `universal-3-6-pro`. `universal-3-5-pro` is retired: requests that set it, or its legacy aliases `u3-sync-pro` and `u3-pro`, are routed to `universal-3-6-pro`. See [Speech model versions and deprecations](https://www.assemblyai.com/docs/getting-started/model-versions-and-deprecations)."
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string",
+            "description": "API key alternative for clients that cannot set the `Authorization` header. The header wins when both are present."
+          },
+          {
+            "key": "audio",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Raw audio bytes. Set the part's Content-Type to `audio/wav` for WAV files or `audio/pcm` for raw S16LE little-endian PCM. Compressed audio is also accepted: `audio/aac`, `audio/mpeg` (MP3), `audio/mp4` (M4A), `audio/ogg` (Ogg/Opus), `audio/flac`, or `audio/webm`."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ sample_rate?: 8000 | 16000 | 22050 | 24000 | 32000 | 44100 | 48000, channels?: 1 | 2, prompt?: string, keyterms_prompt?: string[], conversation_context?: string | string[], language_codes?: en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn | en_au | en_uk | (en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn | en_au | en_uk)[], timestamps?: boolean }",
+            "description": "Optional transcription configuration."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full transcript of the audio."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, confidence?: number | null }[] | null",
+            "description": "Per-word confidence scores, plus `start`/`end` timestamps when the request sets `timestamps` to `true`."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null",
+            "description": "Overall transcript confidence (0–1)."
+          },
+          {
+            "key": "audio_duration_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration of the submitted audio in milliseconds."
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server-generated request identifier. Include this in support requests."
+          },
+          {
+            "key": "request_time_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "End-to-end server-side processing time for the request in milliseconds, covering queue wait, decoding, and inference."
+          },
+          {
+            "key": "post_speech_ms",
+            "optional": true,
+            "type": "number | null",
+            "description": "`/v1/transcribe/live` only: milliseconds from the last audio byte the server received to the finished transcript, the wait after the caller stops sending. `request_time_ms` on that endpoint includes the upload, so compare latency across the two endpoints with this field. Omitted on `/v1/transcribe`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.sync.warm",
+      "shortPath": "sync.warm",
+      "description": "Pre-warm a connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "X-AAI-Model",
+            "optional": true,
+            "type": "universal-3-6-pro | universal-3-5-pro",
+            "description": "Model identifier used for request routing. Use the same value as your `/v1/transcribe` request so the warmed connection matches the path the transcription will take."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "warm",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Generate temporary streaming token.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string",
+            "description": "The product the token is minted for. Use `streaming` for Real-time STT."
+          },
+          {
+            "key": "expires_in_seconds",
+            "optional": false,
+            "type": "number",
+            "description": "Token redemption window, in seconds. The token must be used to open a WebSocket connection within this window. If the window has elapsed when the WebSocket is opened, the server rejects the session on the first frame. This does NOT cap the duration of the resulting streaming session — once the WebSocket is open the session runs for up to `max_session_duration_seconds`. The token is not single-use: until this window elapses, the same token can open multiple sessions, including concurrent sessions."
+          },
+          {
+            "key": "max_session_duration_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum duration of the streaming session started with this token, in seconds. When the limit is reached, the session closes after the current turn ends, or up to 60 seconds later, and this extra time is billed. If you need to finalize work before the session ends, run a client-side timer using the value you passed here."
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "Record<string, { enabled?: boolean, models?: Record<string, { rpm?: number, tpm?: number, max_tokens?: number, max_prompt_size?: number }> }>",
+            "description": "Optional per-product settings that narrow what the token can open, keyed by product name. Products you leave out are not restricted. See [Temporary tokens](https://www.assemblyai.com/docs/temporary-tokens) for a tutorial."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null",
+            "description": "The temporary authentication token"
+          },
+          {
+            "key": "expires_in_seconds",
+            "optional": true,
+            "type": "number | null",
+            "description": "The token redemption window in seconds — the time the client has to use this token to open a WebSocket before it expires unused. This is not the session duration; see `max_session_duration_seconds` for that."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.create",
+      "shortPath": "transcripts.create",
+      "description": "<Note>To use our EU server for transcription, replace `api.assemblyai.com` with `api.eu.assemblyai.com`.</Note> Create a transcript from a media file that is accessible via a URL.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL of the audio or video file to transcribe."
+          },
+          {
+            "key": "audio_end_at",
+            "optional": true,
+            "type": "number",
+            "description": "The point in time, in milliseconds, to stop transcribing in your media file. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_start_from",
+            "optional": true,
+            "type": "number",
+            "description": "The point in time, in milliseconds, to begin transcribing in your media file. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "auto_chapters",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters), can be true or false. Requires `punctuate` to be `true`, and cannot be enabled together with `summarization`. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible chapter summaries. See the [updated Auto Chapters page](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "auto_highlights",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases), either true or false"
+          },
+          {
+            "key": "content_safety",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Content Moderation](https://www.assemblyai.com/docs/content-moderation), can be true or false"
+          },
+          {
+            "key": "content_safety_confidence",
+            "optional": true,
+            "type": "number",
+            "description": "The confidence threshold for the [Content Moderation](https://www.assemblyai.com/docs/content-moderation) model. Values must be between 25 and 100. Requires `content_safety` to be enabled; otherwise it's ignored."
+          },
+          {
+            "key": "custom_spelling",
+            "optional": true,
+            "type": "{ from: string[], to: string }[]",
+            "description": "Customize how words are spelled and formatted using to and from values. Each `to` value must be a single word, and each `from` phrase can contain at most 5 words. See [Custom Spelling](https://www.assemblyai.com/docs/pre-recorded-audio/correct-spelling-of-terms) for more details."
+          },
+          {
+            "key": "disfluencies",
+            "optional": true,
+            "type": "boolean",
+            "description": "Transcribe [Filler Words](https://www.assemblyai.com/docs/pre-recorded-audio/include-filler-words), like \"umm\", in your media file; can be true or false. Supported on AssemblyAI-STT-3.7 and Universal-2. Defaults to true when `speech_models` includes `assemblyai-stt-3-7` in any position, or is omitted and the request uses `assemblyai-stt-3-7` by default, and to false otherwise."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "medical-v1 | veterinary-v1 | null",
+            "description": "Enable domain-specific transcription models to improve accuracy for specialized terminology. Set to `\"medical-v1\"` to enable [Medical Mode](https://www.assemblyai.com/docs/pre-recorded-audio/medical-mode) for improved accuracy of medication names, both generic and brand-name. Set to `\"veterinary-v1\"` to enable [Veterinary Mode](https://www.assemblyai.com/docs/pre-recorded-audio/veterinary-mode) (beta) for improved accuracy of veterinary terminology. Medical Mode supported languages: English (`en`), Spanish (`es`), German (`de`), French (`fr`). If `medical-v1` is used with an unsupported language, the parameter is ignored and a warning is returned."
+          },
+          {
+            "key": "entity_detection",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Entity Detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection), can be true or false"
+          },
+          {
+            "key": "filter_profanity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter profanity from the transcribed text, can be true or false. See [Profanity Filtering](https://www.assemblyai.com/docs/profanity-filtering) for more details."
+          },
+          {
+            "key": "format_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Text Formatting](https://www.assemblyai.com/docs/pre-recorded-audio/formatting), can be true or false"
+          },
+          {
+            "key": "iab_categories",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection), can be true or false"
+          },
+          {
+            "key": "keyterms_prompt",
+            "optional": true,
+            "type": "string[]",
+            "description": "Improve accuracy with up to 200 (for Universal-2) or 1000 (for AssemblyAI-STT-3.7) domain-specific words or phrases (maximum 6 words per phrase). See [Keyterms Prompting](https://www.assemblyai.com/docs/pre-recorded-audio/prompting#keyterms-prompting) for more details."
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "en | en_au | en_uk | en_us | es | fr | de | it | pt | nl | af | sq | am | ar | hy | as | az | ba | eu | be | bn | bs | br | bg | my | ca | zh | yue | hr | cs | da | et | fo | fi | gl | ka | el | gu | ht | ha | haw | he | hi | hu | is | id | ja | jw | kn | kk | km | ko | lo | la | lv | ln | lt | lb | mk | mg | ms | ml | mt | mi | mr | mn | ne | no | nn | oc | pa | ps | fa | pl | ro | ru | sa | sr | sn | sd | si | sk | sl | so | su | sw | sv | tl | tg | ta | tt | te | th | bo | tr | tk | uk | ur | uz | vi | cy | yi | yo | xh | zu | string | null",
+            "description": "The language of your audio file. Possible values are found in [Supported Languages](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages). If you don't specify a language, it's detected automatically. Can be used with `language_detection` set to `false`, but not with `language_detection` set to `true`."
+          },
+          {
+            "key": "language_codes",
+            "optional": true,
+            "type": "(en | en_au | en_uk | en_us | es | fr | de | it | pt | nl | af | sq | am | ar | hy | as | az | ba | eu | be | bn | bs | br | bg | my | ca | zh | yue | hr | cs | da | et | fo | fi | gl | ka | el | gu | ht | ha | haw | he | hi | hu | is | id | ja | jw | kn | kk | km | ko | lo | la | lv | ln | lt | lb | mk | mg | ms | ml | mt | mi | mr | mn | ne | no | nn | oc | pa | ps | fa | pl | ro | ru | sa | sr | sn | sd | si | sk | sl | so | su | sw | sv | tl | tg | ta | tt | te | th | bo | tr | tk | uk | ur | uz | vi | cy | yi | yo | xh | zu)[] | null",
+            "description": "The language codes of your audio file. Used for [Code switching](https://www.assemblyai.com/docs/pre-recorded-audio/code-switching). On AssemblyAI-STT-3.7, accepts any number of supported languages, and English isn't required. On Universal-2, accepts at most two languages, and one of them must be `en`. Can't be used together with `language_code` or `language_detection`."
+          },
+          {
+            "key": "language_confidence_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "The confidence threshold for the automatically detected language. An error will be returned if the language confidence is below this threshold. Defaults to 0. Can only be set when `language_detection` is enabled. See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_detection",
+            "optional": true,
+            "type": "boolean",
+            "description": "[Automatic language detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) identifies the spoken language. See [Model selection](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model#transcribe-all-99-languages-by-combining-speech-models) for how requests are routed to a speech model. It's applied automatically when you don't specify a `language_code`. Set to `false` only together with a `language_code`; disabling it without specifying a language returns an error."
+          },
+          {
+            "key": "language_detection_options",
+            "optional": true,
+            "type": "{ expected_languages?: string[], fallback_language?: string, code_switching?: boolean, code_switching_confidence_threshold?: number, localization?: string[], on_no_speech_detected?: error | fallback }",
+            "description": "Specify options for [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection)."
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Multichannel](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) transcription, can be true or false."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "Provide natural language prompting of up to 1,500 words of contextual information to the model. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for best practices. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Automatic Punctuation](https://www.assemblyai.com/docs/pre-recorded-audio/formatting), can be true or false"
+          },
+          {
+            "key": "redact_pii",
+            "optional": true,
+            "type": "boolean",
+            "description": "Redact PII from the transcribed text using the Redact PII model, can be true or false. Requires `format_text` to be `true`. See [PII Redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_audio",
+            "optional": true,
+            "type": "boolean",
+            "description": "Generate a copy of the original media file with spoken PII \"beeped\" out, can be true or false. Requires `redact_pii` to be `true`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more details."
+          },
+          {
+            "key": "redact_pii_audio_options",
+            "optional": true,
+            "type": "{ return_redacted_no_speech_audio?: boolean, override_audio_redaction_method?: silence }",
+            "description": "Specify options for [PII redacted audio](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) files."
+          },
+          {
+            "key": "redact_pii_audio_quality",
+            "optional": true,
+            "type": "mp3 | wav",
+            "description": "Controls the filetype of the audio created by redact_pii_audio. Currently supports mp3 (default) and wav. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more details."
+          },
+          {
+            "key": "redact_pii_policies",
+            "optional": true,
+            "type": "(account_number | banking_information | blood_type | credit_card_cvv | credit_card_expiration | credit_card_number | date | date_interval | date_of_birth | drivers_license | drug | duration | email_address | event | filename | gender | gender_sexuality | healthcare_number | injury | ip_address | language | location | location_address | location_address_street | location_city | location_coordinate | location_country | location_state | location_zip | marital_status | medical_condition | medical_process | money_amount | nationality | number_sequence | occupation | organization | organization_medical_facility | passport_number | password | person_age | person_name | phone_number | physical_attribute | political_affiliation | religion | sexuality | statistics | time | url | us_social_security_number | username | vehicle_id | zodiac_sign)[]",
+            "description": "The list of PII Redaction policies to enable. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_sub",
+            "optional": true,
+            "type": "entity_name | hash | null",
+            "description": "The replacement logic for detected PII, can be `entity_name` or `hash`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_return_unredacted",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to `true`, returns the original unredacted transcript alongside the redacted one in the same response. Requires `redact_pii` to be `true`, otherwise a 400 error is returned. When enabled, the response includes the additional fields `unredacted_text`, `unredacted_words`, and `unredacted_utterances`. The existing `text`, `words`, and `utterances` fields remain fully redacted. When disabled (default), the response is unchanged and contains only the redacted transcript. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_static_entities",
+            "optional": true,
+            "type": "Record<string, string[]>",
+            "description": "A map of user-defined terms to redact, where each key is a redaction label and each value is a list of exact terms to match (e.g. `{ \"INTERNAL_TOOL\": [\"Acmebot\", \"Acmedesk\"] }`). Each matching term in the transcript is redacted using the `redact_pii_sub` substitution, on top of standard PII Redaction. Useful for redacting specific, predefined terms (proprietary names, internal codenames) that aren't general PII categories. This is a literal find-and-replace (tolerant of casing, surrounding punctuation, and minor spacing/hyphenation), not a model — it does not generalize beyond the terms you provide. Requires `redact_pii` to be `true`, otherwise a 400 error is returned. When `redact_pii_audio` is enabled, matched terms are also redacted in the audio output. You can provide up to 100 labels, each with up to 200 terms of at most 200 characters; a label may contain only letters, numbers, spaces, underscores, and hyphens (max 80 characters). See [Static Entity Redaction](https://www.assemblyai.com/docs/guardrails/redact-pii-from-transcripts#static-entity-redaction) for more details."
+          },
+          {
+            "key": "sentiment_analysis",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis), can be true or false. Requires `punctuate` to be `true`."
+          },
+          {
+            "key": "speaker_labels",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers), can be true or false. Requires `punctuate` to be `true`."
+          },
+          {
+            "key": "speaker_options",
+            "optional": true,
+            "type": "{ min_speakers_expected?: number, max_speakers_expected?: number, include_speaker_confidence?: boolean }",
+            "description": "Specify options for [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers#set-a-range-of-possible-speakers). Use this to set a range of possible speakers. Requires `speaker_labels` to be `true`, and cannot be used together with `speakers_expected`. When both bounds are set, `min_speakers_expected` must be less than or equal to `max_speakers_expected`."
+          },
+          {
+            "key": "speakers_expected",
+            "optional": true,
+            "type": "number | null",
+            "description": "Tells the speaker label model how many speakers it should attempt to identify. Requires `speaker_labels` to be `true` and must be a positive integer; cannot be used together with `speaker_options`. See [Set number of speakers expected](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers#set-number-of-speakers-expected) for more details."
+          },
+          {
+            "key": "speech_models",
+            "optional": true,
+            "type": "(assemblyai-stt-3-7 | universal-2)[]",
+            "description": "Optional. List one or more speech models. For new accounts created on or after November 17, 2026, if omitted, defaults to `[\"assemblyai-stt-3-7\"]`. See [Model Selection](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model) for available models and routing behavior."
+          },
+          {
+            "key": "speech_threshold",
+            "optional": true,
+            "type": "number | null",
+            "description": "Reject audio files that contain less than this fraction of speech. Valid values are in the range [0, 1] inclusive. See [Speech Threshold](https://www.assemblyai.com/docs/speech-threshold) for more details."
+          },
+          {
+            "key": "speech_understanding",
+            "optional": true,
+            "type": "{ request: { translation: { target_languages: string[], formal?: boolean, match_original_utterance?: boolean } } | { speaker_identification: { speaker_type: role | name, known_values?: string[], speakers?: { role?: string, name?: string, description?: string }[] } } | { custom_formatting: { date?: string, phone_number?: string, email?: string } } | { summarization: { summary_type: paragraph | bullets, effort?: low | medium } } | { action_items: { include_decisions?: any, effort?: low | medium } } }",
+            "description": "Enable speech understanding tasks like [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). See the task-specific docs for available options and configuration."
+          },
+          {
+            "key": "summarization",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization), can be true or false. Requires both `punctuate` and `format_text` to be `true`, and cannot be enabled together with `auto_chapters`. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "summary_model",
+            "optional": true,
+            "type": "informative | conversational | catchy",
+            "description": "The model to summarize the transcript"
+          },
+          {
+            "key": "summary_type",
+            "optional": true,
+            "type": "bullets | bullets_verbose | gist | headline | paragraph",
+            "description": "The type of summary"
+          },
+          {
+            "key": "remove_audio_tags",
+            "optional": true,
+            "type": "all | speaker | null",
+            "description": "AssemblyAI-STT-3.7 generates rich transcripts that can include inline annotations such as audio event markers and speaker cues. Set to `\"all\"` to remove all inline annotations, or `\"speaker\"` to remove only speaker cues while keeping other annotations. By default, all inline annotations are removed. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number",
+            "description": "Control the amount of randomness injected into the model's response. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for more details. Note: This parameter only takes effect on the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "webhook_auth_header_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The header name to be sent with the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests. Must be 1-1000 characters and contain only ASCII letters, numbers, hyphens, and underscores. Requires `webhook_auth_header_value` and `webhook_url` to also be set."
+          },
+          {
+            "key": "webhook_auth_header_value",
+            "optional": true,
+            "type": "string | null",
+            "description": "The header value to send back with the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests for added security. Must be 1-1000 characters and must not contain carriage returns or newlines. Requires `webhook_auth_header_name` and `webhook_url` to also be set."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "The URL to which we send [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests."
+          },
+          {
+            "key": "custom_topics",
+            "optional": true,
+            "type": "boolean",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "speech_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter has been replaced with the `speech_models` parameter, learn more about the `speech_models` parameter [here](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model)."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "string[]",
+            "description": "This parameter does not currently have any functionality attached to it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_channels",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of audio channels in the audio file. This is only present when [multichannel](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) is enabled."
+          },
+          {
+            "key": "audio_duration",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The duration of this transcript object's media file, in seconds"
+          },
+          {
+            "key": "audio_end_at",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was terminated. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_start_from",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was started. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the media that was transcribed"
+          },
+          {
+            "key": "auto_chapters",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) is enabled, can be true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible chapter summaries. See the [updated Auto Chapters page](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "auto_highlights",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) is enabled, either true or false"
+          },
+          {
+            "key": "auto_highlights_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { count?: number | null, rank?: number | null, text?: string | null, timestamps?: { start?: number | null, end?: number | null }[] | null }[] | null } | null | null",
+            "description": "An array of results for the Key Phrases model, if it is enabled. See [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) for more information."
+          },
+          {
+            "key": "chapters",
+            "optional": true,
+            "type": "{ gist?: string | null, headline?: string | null, summary?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of temporally sequential chapters for the audio file. See [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for more information."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the transcript, between 0.0 (low confidence) and 1.0 (high confidence)"
+          },
+          {
+            "key": "content_safety",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Content Moderation](https://www.assemblyai.com/docs/content-moderation) is enabled, can be true or false"
+          },
+          {
+            "key": "content_safety_labels",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { label?: string | null, confidence?: number | null, severity?: number | null }[] | null, sentences_idx_start?: number | null, sentences_idx_end?: number | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null, severity_score_summary?: Record<string, { low?: number | null, medium?: number | null, high?: number | null }> | null } | null | null",
+            "description": "An array of results for the Content Moderation model, if it is enabled. See [Content moderation](https://www.assemblyai.com/docs/content-moderation) for more information."
+          },
+          {
+            "key": "custom_spelling",
+            "optional": true,
+            "type": "{ from?: string[] | null, to?: string | null }[] | null | null",
+            "description": "Customize how words are spelled and formatted using to and from values. Each `to` value must be a single word, and each `from` phrase can contain at most 5 words. See [Custom Spelling](https://www.assemblyai.com/docs/pre-recorded-audio/correct-spelling-of-terms) for more details."
+          },
+          {
+            "key": "disfluencies",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Filler Words](https://www.assemblyai.com/docs/pre-recorded-audio/include-filler-words), like \"umm\", are transcribed; either true or false. This is the value that was applied to the transcript, which is the value from the request or, when the request did not set it, the request's default (true when `speech_models` includes `assemblyai-stt-3-7`, false otherwise)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain-specific model applied to the transcript. When set to `\"medical-v1\"`, [Medical Mode](https://www.assemblyai.com/docs/pre-recorded-audio/medical-mode) was used to improve accuracy for medication names. When set to `\"veterinary-v1\"`, [Veterinary Mode](https://www.assemblyai.com/docs/pre-recorded-audio/veterinary-mode) was used to improve accuracy for veterinary terminology."
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "{ entity_type?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of results for the Entity Detection model, if it is enabled. See [Entity detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) for more information."
+          },
+          {
+            "key": "entity_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Entity Detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error message of why the transcript failed"
+          },
+          {
+            "key": "filter_profanity",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Profanity Filtering](https://www.assemblyai.com/docs/profanity-filtering) is enabled, either true or false"
+          },
+          {
+            "key": "format_text",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Text Formatting](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "iab_categories",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "iab_categories_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { relevance?: number | null, label?: string | null }[] | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null } | null | null",
+            "description": "The result of the Topic Detection model, if it is enabled. See [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) for more information."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of your transcript"
+          },
+          {
+            "key": "keyterms_prompt",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Improve accuracy with up to 200 (for Universal-2) or 1000 (for AssemblyAI-STT-3.7) domain-specific words or phrases (maximum 6 words per phrase). See [Keyterms Prompting](https://www.assemblyai.com/docs/pre-recorded-audio/prompting#keyterms-prompting) for more details."
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "string | string | null",
+            "description": "The language of your audio file. Possible values are found in [Supported Languages](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages)."
+          },
+          {
+            "key": "language_codes",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The language codes of your audio file. Used for [Code switching](https://www.assemblyai.com/docs/pre-recorded-audio/code-switching). On AssemblyAI-STT-3.7, accepts any number of supported languages, and English isn't required. On Universal-2, accepts at most two languages, and one of them must be `en`. Can't be used together with `language_code` or `language_detection`."
+          },
+          {
+            "key": "language_confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the detected language, between 0.0 (low confidence) and 1.0 (high confidence). See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_confidence_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence threshold for the automatically detected language. An error will be returned if the language confidence is below this threshold. See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic language detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) is enabled, either true or false"
+          },
+          {
+            "key": "language_detection_options",
+            "optional": true,
+            "type": "{ expected_languages?: string[] | null, fallback_language?: string | null, code_switching?: boolean | null, code_switching_confidence_threshold?: number | null, localization?: string[] | null, on_no_speech_detected?: string | null } | null",
+            "description": "Specify options for [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection)."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ warnings?: { message?: string | null }[] | null | null } | null | null",
+            "description": "Additional information about the transcript, including any warnings raised while processing the request."
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) was enabled in the transcription request, either true or false"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Provide natural language prompting of up to 1,500 words of contextual information to the model. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for best practices. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic Punctuation](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [PII Redaction](https://www.assemblyai.com/docs/pii-redaction) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii_audio",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether a redacted version of the audio file was generated, either true or false. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_options",
+            "optional": true,
+            "type": "{ return_redacted_no_speech_audio?: boolean | null, override_audio_redaction_method?: string | null } | null",
+            "description": "The options for PII-redacted audio, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_quality",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The audio quality of the PII-redacted audio file, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_policies",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The list of PII Redaction policies that were enabled, if PII Redaction is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "redact_pii_sub",
+            "optional": true,
+            "type": "string | null",
+            "description": "The replacement logic for detected PII, can be `entity_name` or `hash`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_return_unredacted",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the original unredacted transcript was also returned alongside the redacted one. When `true`, the response includes `unredacted_text`, `unredacted_words`, and `unredacted_utterances`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "sentiment_analysis",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) is enabled, can be true or false"
+          },
+          {
+            "key": "sentiment_analysis_results",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, sentiment?: string | null, confidence?: number | null, channel?: string | null | null, speaker?: string | null | null }[] | null | null",
+            "description": "An array of results for the Sentiment Analysis model, if it is enabled. See [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) for more information."
+          },
+          {
+            "key": "speaker_labels",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) is enabled, can be true or false"
+          },
+          {
+            "key": "speakers_expected",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Tell the speaker label model how many speakers it should attempt to identify. See [Set number of speakers expected](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers#set-number-of-speakers-expected) for more details."
+          },
+          {
+            "key": "speech_model_used",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "speech_models",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "List of speech models from the request that were considered to transcribe the audio. For new accounts created on or after November 17, 2026, if not specified in the request, this defaults to `[\"assemblyai-stt-3-7\"]`. See [Model Selection](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model) for available models and routing behavior."
+          },
+          {
+            "key": "speech_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Defaults to null. Reject audio files that contain less than this fraction of speech. Valid values are in the range [0, 1] inclusive. See [Speech Threshold](https://www.assemblyai.com/docs/speech-threshold) for more details."
+          },
+          {
+            "key": "speech_understanding",
+            "optional": true,
+            "type": "{ request?: { translation?: { target_languages?: string[] | null, formal?: boolean | null, match_original_utterance?: boolean | null } | null } | { speaker_identification?: { speaker_type?: string | null, known_values?: string[] | null, speakers?: { role?: string | null, name?: string | null, description?: string | null }[] | null } | null } | { custom_formatting?: { date?: string | null, phone_number?: string | null, email?: string | null } | null } | { summarization?: { summary_type?: string | null, effort?: string | null } | null } | { action_items?: { include_decisions?: any | null, effort?: string | null } | null } | null, response?: { translation?: { status?: string | null } | null } | { speaker_identification?: { mapping?: Record<string, string> | null, status?: string | null } | null } | { custom_formatting?: { mapping?: Record<string, string> | null, formatted_text?: string | null } | null } | { summarization?: { summary?: {}[] | null, status?: string | null } | null } | { action_items?: { items?: {}[] | null, status?: string | null } | null } | null } | null",
+            "description": "Speech understanding tasks like [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). See the task-specific docs for available options and configuration."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of your transcript. Possible values are queued, processing, completed, or error."
+          },
+          {
+            "key": "summarization",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled, either true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The generated summary of the media file, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Summarization model used to generate the summary, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of summary generated, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "remove_audio_tags",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "AssemblyAI-STT-3.7 generates rich transcripts that can include inline annotations such as audio event markers and speaker cues. Set to `\"all\"` to remove all inline annotations, or `\"speaker\"` to remove only speaker cues while keeping other annotations. By default, all inline annotations are removed. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The temperature that was used for the model's response. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for more details. Note: This parameter only takes effect on the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The textual transcript of your media file"
+          },
+          {
+            "key": "unredacted_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The original textual transcript of your media file before PII redaction was applied. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `text` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "throttled",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True while a request is throttled and false when a request is no longer throttled"
+          },
+          {
+            "key": "utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "When multichannel or speaker_labels is enabled, a list of turn-by-turn utterance objects. See [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) and [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) for more information."
+          },
+          {
+            "key": "unredacted_utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "The original turn-by-turn utterance objects before PII redaction was applied. Same shape as `utterances`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `utterances` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "webhook_auth",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) authentication details were provided"
+          },
+          {
+            "key": "webhook_auth_header_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The header name to be sent with the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests. Must be 1-1000 characters and contain only ASCII letters, numbers, hyphens, and underscores. Requires `webhook_auth_header_value` and `webhook_url` to also be set."
+          },
+          {
+            "key": "webhook_status_code",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The status code we received from your server when delivering the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) request, if a webhook URL was provided"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The URL to which we send [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "An array of temporally-sequential word objects, one for each word in the transcript."
+          },
+          {
+            "key": "unredacted_words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "The original temporally-sequential word objects before PII redaction was applied. Same shape as `words`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `words` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "acoustic_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "custom_topics",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "language_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "speech_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "This parameter has been replaced with the `speech_models` parameter, learn more about the `speech_models` parameter [here](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model)."
+          },
+          {
+            "key": "speed_boost",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "translated_texts",
+            "optional": true,
+            "type": "{ language_code?: string | null } | null",
+            "description": "Translated text keyed by language code. See [Translation](https://www.assemblyai.com/docs/speech-understanding/translation) for more details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.delete",
+      "shortPath": "transcripts.delete",
+      "description": "<Note>To delete your transcriptions on our EU server, replace `api.assemblyai.com` with `api.eu.assemblyai.com`.</Note> Remove the data from the transcript and mark it as deleted.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_channels",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of audio channels in the audio file. This is only present when [multichannel](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) is enabled."
+          },
+          {
+            "key": "audio_duration",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The duration of this transcript object's media file, in seconds"
+          },
+          {
+            "key": "audio_end_at",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was terminated. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_start_from",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was started. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the media that was transcribed"
+          },
+          {
+            "key": "auto_chapters",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) is enabled, can be true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible chapter summaries. See the [updated Auto Chapters page](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "auto_highlights",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) is enabled, either true or false"
+          },
+          {
+            "key": "auto_highlights_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { count?: number | null, rank?: number | null, text?: string | null, timestamps?: { start?: number | null, end?: number | null }[] | null }[] | null } | null | null",
+            "description": "An array of results for the Key Phrases model, if it is enabled. See [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) for more information."
+          },
+          {
+            "key": "chapters",
+            "optional": true,
+            "type": "{ gist?: string | null, headline?: string | null, summary?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of temporally sequential chapters for the audio file. See [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for more information."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the transcript, between 0.0 (low confidence) and 1.0 (high confidence)"
+          },
+          {
+            "key": "content_safety",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Content Moderation](https://www.assemblyai.com/docs/content-moderation) is enabled, can be true or false"
+          },
+          {
+            "key": "content_safety_labels",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { label?: string | null, confidence?: number | null, severity?: number | null }[] | null, sentences_idx_start?: number | null, sentences_idx_end?: number | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null, severity_score_summary?: Record<string, { low?: number | null, medium?: number | null, high?: number | null }> | null } | null | null",
+            "description": "An array of results for the Content Moderation model, if it is enabled. See [Content moderation](https://www.assemblyai.com/docs/content-moderation) for more information."
+          },
+          {
+            "key": "custom_spelling",
+            "optional": true,
+            "type": "{ from?: string[] | null, to?: string | null }[] | null | null",
+            "description": "Customize how words are spelled and formatted using to and from values. Each `to` value must be a single word, and each `from` phrase can contain at most 5 words. See [Custom Spelling](https://www.assemblyai.com/docs/pre-recorded-audio/correct-spelling-of-terms) for more details."
+          },
+          {
+            "key": "disfluencies",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Filler Words](https://www.assemblyai.com/docs/pre-recorded-audio/include-filler-words), like \"umm\", are transcribed; either true or false. This is the value that was applied to the transcript, which is the value from the request or, when the request did not set it, the request's default (true when `speech_models` includes `assemblyai-stt-3-7`, false otherwise)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain-specific model applied to the transcript. When set to `\"medical-v1\"`, [Medical Mode](https://www.assemblyai.com/docs/pre-recorded-audio/medical-mode) was used to improve accuracy for medication names. When set to `\"veterinary-v1\"`, [Veterinary Mode](https://www.assemblyai.com/docs/pre-recorded-audio/veterinary-mode) was used to improve accuracy for veterinary terminology."
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "{ entity_type?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of results for the Entity Detection model, if it is enabled. See [Entity detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) for more information."
+          },
+          {
+            "key": "entity_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Entity Detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error message of why the transcript failed"
+          },
+          {
+            "key": "filter_profanity",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Profanity Filtering](https://www.assemblyai.com/docs/profanity-filtering) is enabled, either true or false"
+          },
+          {
+            "key": "format_text",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Text Formatting](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "iab_categories",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "iab_categories_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { relevance?: number | null, label?: string | null }[] | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null } | null | null",
+            "description": "The result of the Topic Detection model, if it is enabled. See [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) for more information."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of your transcript"
+          },
+          {
+            "key": "keyterms_prompt",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Improve accuracy with up to 200 (for Universal-2) or 1000 (for AssemblyAI-STT-3.7) domain-specific words or phrases (maximum 6 words per phrase). See [Keyterms Prompting](https://www.assemblyai.com/docs/pre-recorded-audio/prompting#keyterms-prompting) for more details."
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "string | string | null",
+            "description": "The language of your audio file. Possible values are found in [Supported Languages](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages)."
+          },
+          {
+            "key": "language_codes",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The language codes of your audio file. Used for [Code switching](https://www.assemblyai.com/docs/pre-recorded-audio/code-switching). On AssemblyAI-STT-3.7, accepts any number of supported languages, and English isn't required. On Universal-2, accepts at most two languages, and one of them must be `en`. Can't be used together with `language_code` or `language_detection`."
+          },
+          {
+            "key": "language_confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the detected language, between 0.0 (low confidence) and 1.0 (high confidence). See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_confidence_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence threshold for the automatically detected language. An error will be returned if the language confidence is below this threshold. See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic language detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) is enabled, either true or false"
+          },
+          {
+            "key": "language_detection_options",
+            "optional": true,
+            "type": "{ expected_languages?: string[] | null, fallback_language?: string | null, code_switching?: boolean | null, code_switching_confidence_threshold?: number | null, localization?: string[] | null, on_no_speech_detected?: string | null } | null",
+            "description": "Specify options for [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection)."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ warnings?: { message?: string | null }[] | null | null } | null | null",
+            "description": "Additional information about the transcript, including any warnings raised while processing the request."
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) was enabled in the transcription request, either true or false"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Provide natural language prompting of up to 1,500 words of contextual information to the model. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for best practices. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic Punctuation](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [PII Redaction](https://www.assemblyai.com/docs/pii-redaction) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii_audio",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether a redacted version of the audio file was generated, either true or false. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_options",
+            "optional": true,
+            "type": "{ return_redacted_no_speech_audio?: boolean | null, override_audio_redaction_method?: string | null } | null",
+            "description": "The options for PII-redacted audio, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_quality",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The audio quality of the PII-redacted audio file, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_policies",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The list of PII Redaction policies that were enabled, if PII Redaction is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "redact_pii_sub",
+            "optional": true,
+            "type": "string | null",
+            "description": "The replacement logic for detected PII, can be `entity_name` or `hash`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_return_unredacted",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the original unredacted transcript was also returned alongside the redacted one. When `true`, the response includes `unredacted_text`, `unredacted_words`, and `unredacted_utterances`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "sentiment_analysis",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) is enabled, can be true or false"
+          },
+          {
+            "key": "sentiment_analysis_results",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, sentiment?: string | null, confidence?: number | null, channel?: string | null | null, speaker?: string | null | null }[] | null | null",
+            "description": "An array of results for the Sentiment Analysis model, if it is enabled. See [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) for more information."
+          },
+          {
+            "key": "speaker_labels",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) is enabled, can be true or false"
+          },
+          {
+            "key": "speakers_expected",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Tell the speaker label model how many speakers it should attempt to identify. See [Set number of speakers expected](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers#set-number-of-speakers-expected) for more details."
+          },
+          {
+            "key": "speech_model_used",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "speech_models",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "List of speech models from the request that were considered to transcribe the audio. For new accounts created on or after November 17, 2026, if not specified in the request, this defaults to `[\"assemblyai-stt-3-7\"]`. See [Model Selection](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model) for available models and routing behavior."
+          },
+          {
+            "key": "speech_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Defaults to null. Reject audio files that contain less than this fraction of speech. Valid values are in the range [0, 1] inclusive. See [Speech Threshold](https://www.assemblyai.com/docs/speech-threshold) for more details."
+          },
+          {
+            "key": "speech_understanding",
+            "optional": true,
+            "type": "{ request?: { translation?: { target_languages?: string[] | null, formal?: boolean | null, match_original_utterance?: boolean | null } | null } | { speaker_identification?: { speaker_type?: string | null, known_values?: string[] | null, speakers?: { role?: string | null, name?: string | null, description?: string | null }[] | null } | null } | { custom_formatting?: { date?: string | null, phone_number?: string | null, email?: string | null } | null } | { summarization?: { summary_type?: string | null, effort?: string | null } | null } | { action_items?: { include_decisions?: any | null, effort?: string | null } | null } | null, response?: { translation?: { status?: string | null } | null } | { speaker_identification?: { mapping?: Record<string, string> | null, status?: string | null } | null } | { custom_formatting?: { mapping?: Record<string, string> | null, formatted_text?: string | null } | null } | { summarization?: { summary?: {}[] | null, status?: string | null } | null } | { action_items?: { items?: {}[] | null, status?: string | null } | null } | null } | null",
+            "description": "Speech understanding tasks like [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). See the task-specific docs for available options and configuration."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of your transcript. Possible values are queued, processing, completed, or error."
+          },
+          {
+            "key": "summarization",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled, either true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The generated summary of the media file, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Summarization model used to generate the summary, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of summary generated, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "remove_audio_tags",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "AssemblyAI-STT-3.7 generates rich transcripts that can include inline annotations such as audio event markers and speaker cues. Set to `\"all\"` to remove all inline annotations, or `\"speaker\"` to remove only speaker cues while keeping other annotations. By default, all inline annotations are removed. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The temperature that was used for the model's response. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for more details. Note: This parameter only takes effect on the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The textual transcript of your media file"
+          },
+          {
+            "key": "unredacted_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The original textual transcript of your media file before PII redaction was applied. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `text` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "throttled",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True while a request is throttled and false when a request is no longer throttled"
+          },
+          {
+            "key": "utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "When multichannel or speaker_labels is enabled, a list of turn-by-turn utterance objects. See [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) and [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) for more information."
+          },
+          {
+            "key": "unredacted_utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "The original turn-by-turn utterance objects before PII redaction was applied. Same shape as `utterances`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `utterances` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "webhook_auth",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) authentication details were provided"
+          },
+          {
+            "key": "webhook_auth_header_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The header name to be sent with the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests. Must be 1-1000 characters and contain only ASCII letters, numbers, hyphens, and underscores. Requires `webhook_auth_header_value` and `webhook_url` to also be set."
+          },
+          {
+            "key": "webhook_status_code",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The status code we received from your server when delivering the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) request, if a webhook URL was provided"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The URL to which we send [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "An array of temporally-sequential word objects, one for each word in the transcript."
+          },
+          {
+            "key": "unredacted_words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "The original temporally-sequential word objects before PII redaction was applied. Same shape as `words`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `words` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "acoustic_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "custom_topics",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "language_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "speech_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "This parameter has been replaced with the `speech_models` parameter, learn more about the `speech_models` parameter [here](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model)."
+          },
+          {
+            "key": "speed_boost",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "translated_texts",
+            "optional": true,
+            "type": "{ language_code?: string | null } | null",
+            "description": "Translated text keyed by language code. See [Translation](https://www.assemblyai.com/docs/speech-understanding/translation) for more details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "<Note>To retrieve your transcriptions on our EU server, replace `api.assemblyai.com` with `api.eu.assemblyai.com`.</Note> Get the transcript resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_channels",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of audio channels in the audio file. This is only present when [multichannel](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) is enabled."
+          },
+          {
+            "key": "audio_duration",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The duration of this transcript object's media file, in seconds"
+          },
+          {
+            "key": "audio_end_at",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was terminated. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_start_from",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The point in time, in milliseconds, in the file at which the transcription was started. See [Set the start and end of the transcript](https://www.assemblyai.com/docs/pre-recorded-audio/set-the-start-and-end-of-the-transcript) for more details."
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the media that was transcribed"
+          },
+          {
+            "key": "auto_chapters",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) is enabled, can be true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible chapter summaries. See the [updated Auto Chapters page](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "auto_highlights",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) is enabled, either true or false"
+          },
+          {
+            "key": "auto_highlights_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { count?: number | null, rank?: number | null, text?: string | null, timestamps?: { start?: number | null, end?: number | null }[] | null }[] | null } | null | null",
+            "description": "An array of results for the Key Phrases model, if it is enabled. See [Key Phrases](https://www.assemblyai.com/docs/speech-understanding/key-phrases) for more information."
+          },
+          {
+            "key": "chapters",
+            "optional": true,
+            "type": "{ gist?: string | null, headline?: string | null, summary?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of temporally sequential chapters for the audio file. See [Auto Chapters](https://www.assemblyai.com/docs/speech-understanding/auto-chapters) for more information."
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the transcript, between 0.0 (low confidence) and 1.0 (high confidence)"
+          },
+          {
+            "key": "content_safety",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Content Moderation](https://www.assemblyai.com/docs/content-moderation) is enabled, can be true or false"
+          },
+          {
+            "key": "content_safety_labels",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { label?: string | null, confidence?: number | null, severity?: number | null }[] | null, sentences_idx_start?: number | null, sentences_idx_end?: number | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null, severity_score_summary?: Record<string, { low?: number | null, medium?: number | null, high?: number | null }> | null } | null | null",
+            "description": "An array of results for the Content Moderation model, if it is enabled. See [Content moderation](https://www.assemblyai.com/docs/content-moderation) for more information."
+          },
+          {
+            "key": "custom_spelling",
+            "optional": true,
+            "type": "{ from?: string[] | null, to?: string | null }[] | null | null",
+            "description": "Customize how words are spelled and formatted using to and from values. Each `to` value must be a single word, and each `from` phrase can contain at most 5 words. See [Custom Spelling](https://www.assemblyai.com/docs/pre-recorded-audio/correct-spelling-of-terms) for more details."
+          },
+          {
+            "key": "disfluencies",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Filler Words](https://www.assemblyai.com/docs/pre-recorded-audio/include-filler-words), like \"umm\", are transcribed; either true or false. This is the value that was applied to the transcript, which is the value from the request or, when the request did not set it, the request's default (true when `speech_models` includes `assemblyai-stt-3-7`, false otherwise)."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain-specific model applied to the transcript. When set to `\"medical-v1\"`, [Medical Mode](https://www.assemblyai.com/docs/pre-recorded-audio/medical-mode) was used to improve accuracy for medication names. When set to `\"veterinary-v1\"`, [Veterinary Mode](https://www.assemblyai.com/docs/pre-recorded-audio/veterinary-mode) was used to improve accuracy for veterinary terminology."
+          },
+          {
+            "key": "entities",
+            "optional": true,
+            "type": "{ entity_type?: string | null, text?: string | null, start?: number | null, end?: number | null }[] | null | null",
+            "description": "An array of results for the Entity Detection model, if it is enabled. See [Entity detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) for more information."
+          },
+          {
+            "key": "entity_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Entity Detection](https://www.assemblyai.com/docs/speech-understanding/entity-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error message of why the transcript failed"
+          },
+          {
+            "key": "filter_profanity",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Profanity Filtering](https://www.assemblyai.com/docs/profanity-filtering) is enabled, either true or false"
+          },
+          {
+            "key": "format_text",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Text Formatting](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "iab_categories",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) is enabled, can be true or false"
+          },
+          {
+            "key": "iab_categories_result",
+            "optional": true,
+            "type": "{ status?: string | null, results?: { text?: string | null, labels?: { relevance?: number | null, label?: string | null }[] | null, timestamp?: { start?: number | null, end?: number | null } | null }[] | null, summary?: Record<string, number> | null } | null | null",
+            "description": "The result of the Topic Detection model, if it is enabled. See [Topic Detection](https://www.assemblyai.com/docs/speech-understanding/topic-detection) for more information."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of your transcript"
+          },
+          {
+            "key": "keyterms_prompt",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Improve accuracy with up to 200 (for Universal-2) or 1000 (for AssemblyAI-STT-3.7) domain-specific words or phrases (maximum 6 words per phrase). See [Keyterms Prompting](https://www.assemblyai.com/docs/pre-recorded-audio/prompting#keyterms-prompting) for more details."
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "string | string | null",
+            "description": "The language of your audio file. Possible values are found in [Supported Languages](https://www.assemblyai.com/docs/pre-recorded-audio/supported-languages)."
+          },
+          {
+            "key": "language_codes",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The language codes of your audio file. Used for [Code switching](https://www.assemblyai.com/docs/pre-recorded-audio/code-switching). On AssemblyAI-STT-3.7, accepts any number of supported languages, and English isn't required. On Universal-2, accepts at most two languages, and one of them must be `en`. Can't be used together with `language_code` or `language_detection`."
+          },
+          {
+            "key": "language_confidence",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence score for the detected language, between 0.0 (low confidence) and 1.0 (high confidence). See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_confidence_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The confidence threshold for the automatically detected language. An error will be returned if the language confidence is below this threshold. See [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) for more details."
+          },
+          {
+            "key": "language_detection",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic language detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection) is enabled, either true or false"
+          },
+          {
+            "key": "language_detection_options",
+            "optional": true,
+            "type": "{ expected_languages?: string[] | null, fallback_language?: string | null, code_switching?: boolean | null, code_switching_confidence_threshold?: number | null, localization?: string[] | null, on_no_speech_detected?: string | null } | null",
+            "description": "Specify options for [Automatic Language Detection](https://www.assemblyai.com/docs/pre-recorded-audio/language-detection)."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ warnings?: { message?: string | null }[] | null | null } | null | null",
+            "description": "Additional information about the transcript, including any warnings raised while processing the request."
+          },
+          {
+            "key": "multichannel",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) was enabled in the transcription request, either true or false"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Provide natural language prompting of up to 1,500 words of contextual information to the model. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for best practices. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Automatic Punctuation](https://www.assemblyai.com/docs/pre-recorded-audio) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [PII Redaction](https://www.assemblyai.com/docs/pii-redaction) is enabled, either true or false"
+          },
+          {
+            "key": "redact_pii_audio",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether a redacted version of the audio file was generated, either true or false. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_options",
+            "optional": true,
+            "type": "{ return_redacted_no_speech_audio?: boolean | null, override_audio_redaction_method?: string | null } | null",
+            "description": "The options for PII-redacted audio, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_audio_quality",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The audio quality of the PII-redacted audio file, if redact_pii_audio is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction#request-for-redacted-audio) for more information."
+          },
+          {
+            "key": "redact_pii_policies",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "The list of PII Redaction policies that were enabled, if PII Redaction is enabled. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "redact_pii_sub",
+            "optional": true,
+            "type": "string | null",
+            "description": "The replacement logic for detected PII, can be `entity_name` or `hash`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more details."
+          },
+          {
+            "key": "redact_pii_return_unredacted",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the original unredacted transcript was also returned alongside the redacted one. When `true`, the response includes `unredacted_text`, `unredacted_words`, and `unredacted_utterances`. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "sentiment_analysis",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) is enabled, can be true or false"
+          },
+          {
+            "key": "sentiment_analysis_results",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, sentiment?: string | null, confidence?: number | null, channel?: string | null | null, speaker?: string | null | null }[] | null | null",
+            "description": "An array of results for the Sentiment Analysis model, if it is enabled. See [Sentiment Analysis](https://www.assemblyai.com/docs/speech-understanding/sentiment-analysis) for more information."
+          },
+          {
+            "key": "speaker_labels",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) is enabled, can be true or false"
+          },
+          {
+            "key": "speakers_expected",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Tell the speaker label model how many speakers it should attempt to identify. See [Set number of speakers expected](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers#set-number-of-speakers-expected) for more details."
+          },
+          {
+            "key": "speech_model_used",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "speech_models",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "List of speech models from the request that were considered to transcribe the audio. For new accounts created on or after November 17, 2026, if not specified in the request, this defaults to `[\"assemblyai-stt-3-7\"]`. See [Model Selection](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model) for available models and routing behavior."
+          },
+          {
+            "key": "speech_threshold",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Defaults to null. Reject audio files that contain less than this fraction of speech. Valid values are in the range [0, 1] inclusive. See [Speech Threshold](https://www.assemblyai.com/docs/speech-threshold) for more details."
+          },
+          {
+            "key": "speech_understanding",
+            "optional": true,
+            "type": "{ request?: { translation?: { target_languages?: string[] | null, formal?: boolean | null, match_original_utterance?: boolean | null } | null } | { speaker_identification?: { speaker_type?: string | null, known_values?: string[] | null, speakers?: { role?: string | null, name?: string | null, description?: string | null }[] | null } | null } | { custom_formatting?: { date?: string | null, phone_number?: string | null, email?: string | null } | null } | { summarization?: { summary_type?: string | null, effort?: string | null } | null } | { action_items?: { include_decisions?: any | null, effort?: string | null } | null } | null, response?: { translation?: { status?: string | null } | null } | { speaker_identification?: { mapping?: Record<string, string> | null, status?: string | null } | null } | { custom_formatting?: { mapping?: Record<string, string> | null, formatted_text?: string | null } | null } | { summarization?: { summary?: {}[] | null, status?: string | null } | null } | { action_items?: { items?: {}[] | null, status?: string | null } | null } | null } | null",
+            "description": "Speech understanding tasks like [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). See the task-specific docs for available options and configuration."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of your transcript. Possible values are queued, processing, completed, or error."
+          },
+          {
+            "key": "summarization",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled, either true or false. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details. Note: This parameter is only supported for the Universal-2 model."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The generated summary of the media file, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The Summarization model used to generate the summary, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "summary_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of summary generated, if [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization) is enabled. Deprecated - use [LLM Gateway](https://www.assemblyai.com/docs/llm-gateway/quickstart) instead for more flexible summaries. See the [updated Summarization page](https://www.assemblyai.com/docs/speech-understanding/summarization) for details."
+          },
+          {
+            "key": "remove_audio_tags",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "AssemblyAI-STT-3.7 generates rich transcripts that can include inline annotations such as audio event markers and speaker cues. Set to `\"all\"` to remove all inline annotations, or `\"speaker\"` to remove only speaker cues while keeping other annotations. By default, all inline annotations are removed. Note: This parameter is only supported for the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The temperature that was used for the model's response. See the [Prompting Guide](https://www.assemblyai.com/docs/pre-recorded-audio/prompting) for more details. Note: This parameter only takes effect on the AssemblyAI-STT-3.7 model."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The textual transcript of your media file"
+          },
+          {
+            "key": "unredacted_text",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The original textual transcript of your media file before PII redaction was applied. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `text` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "throttled",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True while a request is throttled and false when a request is no longer throttled"
+          },
+          {
+            "key": "utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "When multichannel or speaker_labels is enabled, a list of turn-by-turn utterance objects. See [Speaker diarization](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) and [Multichannel transcription](https://www.assemblyai.com/docs/pre-recorded-audio/transcribe-multiple-audio-channels) for more information."
+          },
+          {
+            "key": "unredacted_utterances",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null, speaker_confidence?: number | null | null, translated_texts?: Record<string, string> | null }[] | null | null",
+            "description": "The original turn-by-turn utterance objects before PII redaction was applied. Same shape as `utterances`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `utterances` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "webhook_auth",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) authentication details were provided"
+          },
+          {
+            "key": "webhook_auth_header_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The header name to be sent with the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests. Must be 1-1000 characters and contain only ASCII letters, numbers, hyphens, and underscores. Requires `webhook_auth_header_value` and `webhook_url` to also be set."
+          },
+          {
+            "key": "webhook_status_code",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "The status code we received from your server when delivering the transcript completed or failed [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) request, if a webhook URL was provided"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The URL to which we send [webhook](https://www.assemblyai.com/docs/deployment/webhooks-for-pre-recorded-audio) requests."
+          },
+          {
+            "key": "words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "An array of temporally-sequential word objects, one for each word in the transcript."
+          },
+          {
+            "key": "unredacted_words",
+            "optional": true,
+            "type": "{ confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null | null",
+            "description": "The original temporally-sequential word objects before PII redaction was applied. Same shape as `words`. Only returned when `redact_pii_return_unredacted` was set to `true` on the transcription request, otherwise this field is omitted and the `words` field remains fully redacted. See [PII redaction](https://www.assemblyai.com/docs/pii-redaction) for more information."
+          },
+          {
+            "key": "acoustic_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "custom_topics",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "language_model",
+            "optional": true,
+            "type": "string | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "speech_model",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "This parameter has been replaced with the `speech_models` parameter, learn more about the `speech_models` parameter [here](https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model)."
+          },
+          {
+            "key": "speed_boost",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "This parameter does not currently have any functionality attached to it."
+          },
+          {
+            "key": "translated_texts",
+            "optional": true,
+            "type": "{ language_code?: string | null } | null",
+            "description": "Translated text keyed by language code. See [Translation](https://www.assemblyai.com/docs/speech-understanding/translation) for more details."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.getRedactedAudio",
+      "shortPath": "transcripts.getRedactedAudio",
+      "description": "<Note>To retrieve the redacted audio on the EU server, replace `api.assemblyai.com` with `api.eu.assemblyai.com` in the `GET` request above.</Note> <Note>Redacted audio files are only available for 24 hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the redacted audio"
+          },
+          {
+            "key": "redacted_audio_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the redacted audio file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.getSubtitles",
+      "shortPath": "transcripts.getSubtitles",
+      "description": "Get subtitles for transcript.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          },
+          {
+            "key": "subtitle_format",
+            "optional": false,
+            "type": "srt | vtt",
+            "description": "Format of the subtitles"
+          },
+          {
+            "key": "chars_per_caption",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of characters per caption"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type AssemblyAI answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.list",
+      "shortPath": "transcripts.list",
+      "description": "<Note>To retrieve your transcriptions on our EU server, replace `api.assemblyai.com` with `api.eu.assemblyai.com`.</Note> Retrieve a list of transcripts you created.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum amount of transcripts to retrieve"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | processing | completed | error",
+            "description": "The status of your transcript. Possible values are queued, processing, completed, or error."
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string",
+            "description": "Only get transcripts created on this date"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "string",
+            "description": "Get transcripts that were created before this transcript ID"
+          },
+          {
+            "key": "after_id",
+            "optional": true,
+            "type": "string",
+            "description": "Get transcripts that were created after this transcript ID"
+          },
+          {
+            "key": "throttled_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only get throttled transcripts, overrides the status filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_details",
+            "optional": true,
+            "type": "{ limit?: number | null, result_count?: number | null, current_url?: string | null, prev_url?: string | null | null, next_url?: string | null | null } | null",
+            "description": "Details of the transcript page. Transcripts are sorted from newest to oldest. The previous URL always points to a page with older transcripts."
+          },
+          {
+            "key": "transcripts",
+            "optional": true,
+            "type": "{ id?: string | null, resource_url?: string | null, status?: string | null, created?: string | null, completed?: string | null | null, audio_url?: string | null, error?: string | null | null }[] | null",
+            "description": "An array of transcripts"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.listParagraphs",
+      "shortPath": "transcripts.listParagraphs",
+      "description": "Get paragraphs in transcript.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of your transcript"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null",
+            "description": "The confidence score for the transcript"
+          },
+          {
+            "key": "audio_duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "The duration of the audio file in seconds"
+          },
+          {
+            "key": "paragraphs",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, confidence?: number | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null }[] | null",
+            "description": "An array of paragraphs in the transcript"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.listSentences",
+      "shortPath": "transcripts.listSentences",
+      "description": "Get sentences in transcript.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the transcript"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null",
+            "description": "The confidence score for the transcript"
+          },
+          {
+            "key": "audio_duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "The duration of the audio file in seconds"
+          },
+          {
+            "key": "sentences",
+            "optional": true,
+            "type": "{ text?: string | null, start?: number | null, end?: number | null, confidence?: number | null, words?: { confidence?: number | null, start?: number | null, end?: number | null, text?: string | null, channel?: string | null | null, speaker?: string | null | null, speaker_confidence?: number | null | null }[] | null, channel?: string | null | null, speaker?: string | null | null }[] | null",
+            "description": "An array of sentences in the transcript"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.searchWords",
+      "shortPath": "transcripts.searchWords",
+      "description": "Search words in transcript.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcript_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the transcript"
+          },
+          {
+            "key": "words",
+            "optional": false,
+            "type": "string[]",
+            "description": "Keywords to search for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the transcript"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total count of all matched instances. For e.g., word 1 matched 2 times, and word 2 matched 3 times, `total_count` will equal 5."
+          },
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ text?: string | null, count?: number | null, timestamps?: number[][] | null, indexes?: number[] | null }[] | null",
+            "description": "The matches of the search"
+          }
+        ]
+      }
+    },
+    {
+      "path": "assemblyai.api.transcripts.upload",
+      "shortPath": "transcripts.upload",
+      "description": "Upload a media file to AssemblyAI's servers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A URL that points to your audio file, accessible only by AssemblyAI's servers"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "assemblyai.webhooks.events.prerecorded",
+      "shortPath": "events.prerecorded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "assemblyai({\n    webhookHooks: {\n        events: {\n            prerecorded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "assemblyai.webhooks.events.streaming",
+      "shortPath": "events.streaming",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "usageExample": "assemblyai({\n    webhookHooks: {\n        events: {\n            streaming: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "ai"
+}

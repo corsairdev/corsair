@@ -1,0 +1,1262 @@
+---
+title: "Procore API: Drawings"
+sidebarTitle: "Drawings"
+description: "Procore API reference for Drawings: 16 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`drawings.create`
+
+Create specified Drawing. For additional information on using the Create Drawing Upload endpoint, see the Direct Drawing Uploads (https://developers.procore.com/documentation/tutorial-direct-drawing-uploads) tutorial.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.create({
+	drawing_area_id: 804377,
+	drawing: {
+		number: 'A2',
+		drawing_discipline: { name: 'Architectural' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `drawing_area_id` | `number` | Yes | ID of the drawing area |
+| `drawing` | `object` | Yes | Drawing |
+
+<AccordionGroup>
+<Accordion title="drawing full type">
+
+```text
+{
+  number: string,
+  sheet_number?: number | null,
+  title?: string,
+  drawing_discipline: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `drawing_number` | `string \| number \| null` | No | — |
+| `sheet_number` | `number \| string \| null \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `obsolete` | `boolean \| null` | No | — |
+| `discipline` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createSet
+
+`drawings.createSet`
+
+Create drawing set. Create a new Drawing Set in the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.createSet({ project_id: 6778, name: 'another new drawing set' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `name` | `string` | Yes | Drawing Set name |
+| `date` | `string` | No | Drawing Set date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `connected` | `boolean \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `published_drawings_count` | `number \| string \| null` | No | — |
+| `unpublished_drawings_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createUpload
+
+`drawings.createUpload`
+
+Create drawing upload. Create a new Drawing Upload in the specified project. It creates one `DrawingUpload`, which includes a `DrawingLogImport` and a `ProstoreFile` for each file uploaded. The Drawing Upload will be processed asynchronously after the response. For additional information on using the Create Drawing endpoint, see Direct Drawing Uploads tutorial.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.createUpload({
+	project_id: 6778,
+	drawing_upload: {
+		drawing_log_imports: [{ upload_uuid: '1ZE258W9K804SAJJZX19JVAB3R', drawing_date: '2021-03-17T12:42:00Z', default_revision: '23' }],
+		drawing_set_id: 123456,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `drawing_upload` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="drawing_upload full type">
+
+```text
+{
+  drawing_area_id?: number,
+  drawing_number_contains_revision?: boolean,
+  drawing_set_id: number,
+  get_info_from_filename?: boolean,
+  drawing_log_imports: {
+    upload_uuid: string,
+    drawing_date: string,
+    received_date?: string,
+    default_revision: string,
+    drawing_id?: number,
+    custom_field_%{
+      custom_field_definition_id
+    }?: string | number | boolean | number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `error_email_sent` | `boolean \| null` | No | — |
+| `notify_on_success` | `boolean \| null` | No | — |
+| `deletion_in_progress` | `boolean \| null` | No | — |
+| `success_email_sent` | `boolean \| null` | No | — |
+| `drawing_area_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `pre_adaptive_complete` | `boolean \| null` | No | — |
+| `drawing_number_contains_revision` | `boolean \| null` | No | — |
+| `get_info_from_filename` | `boolean \| null` | No | — |
+| `language` | `string \| number \| null \| null` | No | — |
+
+
+
+---
+
+## deleteSet
+
+`drawings.deleteSet`
+
+Delete drawing set. Delete a specified Drawing Set. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.drawings.deleteSet({ project_id: 6778, id: 120208 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the drawing set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUpload
+
+`drawings.deleteUpload`
+
+Delete drawing upload. Delete an unreviewed Drawing Upload. Takes `id`, `project_id`; optional `view`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.drawings.deleteUpload({ id: 120208, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Drawing Upload ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `normal \| with_drawing_log_imports` | No | Specifies the level of detail returned in the response. The 'with_drawing_log_imports' view provides additional data as shown below. The 'normal' view is the default if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getRevision
+
+`drawings.getRevision`
+
+Show Drawing Revision. Returns a specific Drawing Revision from the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.getRevision({ project_id: 6778, id: 120208 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Drawing Revision |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `drawing_date` | `string \| number \| null \| null` | No | — |
+| `drawing_id` | `number \| string \| null` | No | — |
+| `drawing_number` | `string \| number \| null \| null` | No | — |
+| `sheet_number` | `number \| string \| null \| null` | No | — |
+| `drawing_sketches_count` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `pdf_size` | `number \| string \| null` | No | — |
+| `pdf_url` | `string \| number \| null` | No | — |
+| `png_size` | `number \| string \| null` | No | — |
+| `png_url` | `string \| number \| null` | No | — |
+| `received_date` | `string \| number \| null \| null` | No | — |
+| `title` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `has_public_markup_layer_elements` | `boolean \| null` | No | — |
+| `has_drawing_sketches` | `boolean \| null` | No | — |
+| `current` | `boolean \| null` | No | — |
+| `floorplan` | `boolean \| null` | No | — |
+| `revision_number` | `string \| number \| null \| null` | No | — |
+| `thumbnail_url` | `string \| number \| null` | No | — |
+| `large_thumbnail_url` | `string \| number \| null` | No | — |
+| `activity_stream_last_viewed_at` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `zip_url` | `string \| number \| null \| null` | No | — |
+| `obsolete` | `boolean \| null` | No | — |
+| `viewer_experience` | `string \| null` | No | — |
+| `connectability_outdated` | `boolean \| null` | No | — |
+| `drawing_set` | `object \| null` | No | — |
+| `drawing_area` | `object \| null` | No | — |
+| `discipline` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `order_in_drawing` | `number \| string \| null \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="drawing_set full type">
+
+```text
+{
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drawing_area full type">
+
+```text
+{
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discipline full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  position?: number | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpload
+
+`drawings.getUpload`
+
+Show Drawing Upload. Get the details of a single Drawing Upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.getUpload({ id: 120208, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Drawing Upload ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `normal \| with_drawing_log_imports` | No | Specifies the level of detail returned in the response. The 'with_drawing_log_imports' view provides additional data as shown below. The 'normal' view is the default if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `error_email_sent` | `boolean \| null` | No | — |
+| `notify_on_success` | `boolean \| null` | No | — |
+| `deletion_in_progress` | `boolean \| null` | No | — |
+| `success_email_sent` | `boolean \| null` | No | — |
+| `drawing_area_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `pre_adaptive_complete` | `boolean \| null` | No | — |
+| `drawing_number_contains_revision` | `boolean \| null` | No | — |
+| `get_info_from_filename` | `boolean \| null` | No | — |
+| `language` | `string \| number \| null \| null` | No | — |
+| `drawing_log_imports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="drawing_log_imports full type">
+
+```text
+{
+  id?: number | string | null,
+  filename?: string | number | null,
+  drawing_set_id?: number | string | null,
+  drawing_date?: string | number | null,
+  received_date?: string | number | null,
+  default_revision?: string | number | null,
+  drawing_id?: number | string | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`drawings.list`
+
+List drawings. Returns a list of all Drawings for a specified drawing area.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.list({ drawing_area_id: 804377 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `drawing_area_id` | `number` | Yes | ID of the drawing area |
+| `project_id` | `number` | No | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `with_position` | `boolean` | No | Returns a list of drawings conditionally ordered by position. By default, it will order by position. |
+| `view` | `compact \| extended \| with_revisions` | No | The 'compact' view returns the minimal attributes of a drawing (id, number, title, obsolete, and discipline). The 'extended' view returns minimal attributes with the current_revision object, which contains image urls. The 'with_revisions' view returns all revisions associated with each drawing. If not provided, the default view is the 'extended' view. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  drawing_discipline_id?: number,
+  drawing_set_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  discipline?: string | number | null,
+  drawing_discipline_id?: number | string | null,
+  number?: string | number | null,
+  drawing_number?: string | number | null,
+  sheet_number?: number | string | null | null,
+  title?: string | number | null | null,
+  obsolete?: boolean | null,
+  current_revision?: {
+    floorplan?: boolean | null,
+    has_drawing_sketches?: boolean | null,
+    id?: number | string | null,
+    pdf_size?: number | string | null,
+    pdf_url?: string | number | null,
+    png_size?: number | string | null,
+    png_url?: string | number | null,
+    revision_number?: string | number | null,
+    thumbnail_url?: string | number | null,
+    large_thumbnail_url?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`drawings.listRevisions`
+
+List drawing revisions. Returns a list of all Drawing Revisions in the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.listRevisions({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `drawing_area_id` | `number` | No | Filter by Drawing Area |
+| `drawing_id` | `number` | No | Filter by Drawing |
+| `drawing_discipline_id` | `number` | No | Filter by Drawing Discipline |
+| `drawing_set_id` | `number` | No | Filter by Drawing Set. To retreive revisions from current set add `drawing_set_id=current_set` to query |
+| `id` | `number[]` | No | Filter by Drawing Revision ID To request specific drawing revision ids add `id[]=42&id[]=43` to query |
+| `is_reviewed` | `boolean` | No | Filter by `reviewed` status |
+| `query` | `string` | No | Filter by custom query |
+| `with_obsolete` | `boolean` | No | Include obsolete drawing revisions. Obsolete drawing revisions are filtered by default. |
+| `sort` | `id \| -id \| created_at \| deleted_at \| drawing_number \| number \| title \| drawing_date \| received_date \| status \| revision_number \| revision \| drawing_set \| sheet_number \| obsolete` | No | Sort by field. Prefix the sort key with `-` for descending order (e.g. `-drawing_number`). Multiple comma-separated sort keys are supported and applied in order. In addition to the fixed keys below, drawing revisions can be sorted by custom fields using the `custom_field_<id>` key format, where `<id>` is the custom field definition id (e.g. `custom_field_42`). Unknown or unsupported sort keys (including invalid custom field keys) are ignored; the endpoint falls back to the default sort order and returns HTTP 200. `number` and `revision` are accepted as legacy aliases of `drawing_number` and `revision_number`. |
+| `view` | `only_pdf_urls \| only_ids \| only_ids_post_review \| web_index \| web_tile \| web_show \| extended_coordinates \| extended_files \| extended_dpi \| android` | No | Defines the type of view returned. Must be one of 'only_pdf_urls', 'only_ids', 'only_ids_post_review', 'web_index', 'web_tile', 'web_show', 'extended_coordinates', 'extended_files', 'extended_dpi' or 'android'. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  ids?: number[],
+  updated_at?: string,
+  deleted?: only | with,
+  viewer_experience?: legacy | unified
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  drawing_date?: string | number | null | null,
+  drawing_id?: number | string | null,
+  drawing_number?: string | number | null | null,
+  sheet_number?: number | string | null | null,
+  drawing_sketches_count?: number | string | null,
+  height?: number | string | null,
+  id?: number | string | null,
+  number?: string | number | null,
+  pdf_size?: number | string | null,
+  pdf_url?: string | number | null,
+  png_size?: number | string | null,
+  png_url?: string | number | null,
+  received_date?: string | number | null | null,
+  title?: string | number | null | null,
+  updated_at?: string | number | null,
+  width?: number | string | null,
+  has_public_markup_layer_elements?: boolean | null,
+  has_drawing_sketches?: boolean | null,
+  current?: boolean | null,
+  floorplan?: boolean | null,
+  revision_number?: string | number | null | null,
+  thumbnail_url?: string | number | null,
+  large_thumbnail_url?: string | number | null,
+  activity_stream_last_viewed_at?: string | number | null | null,
+  position?: number | string | null | null,
+  zip_url?: string | number | null | null,
+  obsolete?: boolean | null,
+  viewer_experience?: string | null,
+  connectability_outdated?: boolean | null,
+  drawing_set?: {
+    id?: number | string | null
+  } | null,
+  drawing_area?: {
+    id?: number | string | null
+  } | null,
+  discipline?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    position?: number | string | null | null
+  } | null,
+  status?: string | number | null,
+  order_in_drawing?: number | string | null | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSets
+
+`drawings.listSets`
+
+List drawing sets. Lists the Drawing Sets in the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.listSets({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `drawing_area_id` | `number` | No | Filters to only drawing sets with a least one revision in that drawing area. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  exclude_empty_sets?: boolean,
+  only_attachable_sets?: boolean,
+  with_sketches?: boolean,
+  with_measurements?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  date?: string | number | null | null,
+  position?: number | string | null | null,
+  connected?: boolean | null,
+  deletable?: boolean | null,
+  published_drawings_count?: number | string | null,
+  unpublished_drawings_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTiles
+
+`drawings.listTiles`
+
+List drawing tiles. Lists the Drawing Tiles in the specified Drawing Revision along with the maximum Zoom Level and Tile Size.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.listTiles({ project_id: 6778, drawing_revision_id: 223078 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `drawing_revision_id` | `number` | Yes | ID of the drawing revision |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_zoom_level` | `number \| string \| null` | No | — |
+| `tile_size` | `(number \| string)[] \| null` | No | — |
+| `zip_url` | `string \| number \| null` | No | — |
+| `tiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tiles full type">
+
+```text
+{
+  id?: number | string | null,
+  x?: number | string | null,
+  y?: number | string | null,
+  z?: number | string | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUploads
+
+`drawings.listUploads`
+
+List drawing uploads. Returns a list of all Drawing Uploads in the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.drawings.listUploads({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `view` | `normal \| with_drawing_log_imports` | No | Specifies the level of detail returned in the response. The 'with_drawing_log_imports' view provides additional data as shown below. The 'normal' view is the default if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null | null,
+  created_by_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  error_email_sent?: boolean | null,
+  notify_on_success?: boolean | null,
+  deletion_in_progress?: boolean | null,
+  success_email_sent?: boolean | null,
+  drawing_area_id?: number | string | null,
+  status?: string | null,
+  pre_adaptive_complete?: boolean | null,
+  drawing_number_contains_revision?: boolean | null,
+  get_info_from_filename?: boolean | null,
+  language?: string | number | null | null,
+  drawing_log_imports?: {
+    id?: number | string | null,
+    filename?: string | number | null,
+    drawing_set_id?: number | string | null,
+    drawing_date?: string | number | null,
+    received_date?: string | number | null,
+    default_revision?: string | number | null,
+    drawing_id?: number | string | null,
+    custom_fields?: {
+      custom_field_%{
+        custom_field_string_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: string | number | null,
+        variant?: string | number | null
+      } | null,
+      custom_field_%{
+        custom_field_decimal_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: number | string | null
+      } | null,
+      custom_field_%{
+        custom_field_boolean_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: boolean | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entry_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: {
+          id?: number | string | null,
+          label?: string | number | null
+        } | null,
+        variant?: string | number | null
+      } | null,
+      custom_field_%{
+        custom_field_lov_entries_definition_id
+      }?: {
+        data_type?: string | number | null,
+        value?: {
+          id?: number | string | null,
+          label?: string | number | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishRevisions
+
+`drawings.publishRevisions`
+
+Publish Drawing Revisions in the specified Project. Takes `project_id`, `drawing_set_id`; optional `drawing_area_id`, `distribute`. Needs approval: its action (publish) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.drawings.publishRevisions({ project_id: 6778, drawing_set_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `drawing_set_id` | `number` | Yes | Drawing Set ID |
+| `drawing_area_id` | `number` | No | Drawing Area ID. Is required only if Drawing Area is enabled. |
+| `distribute` | `boolean` | No | Drawing log subscribers will be sent a notification email after drawings have been published and distributed. Additionally, a push notification will appear on mobile devices for Procore users with push notifications enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `drawing_revisions` | `object[] \| null` | No | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="drawing_revisions full type">
+
+```text
+{
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`drawings.update`
+
+Update Drawing. Update specified Drawing Takes `drawing_area_id`, `id`, `drawing`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.update({
+	drawing_area_id: 804377,
+	id: 120208,
+	drawing: { number: 'A2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `drawing_area_id` | `number` | Yes | ID of the drawing area |
+| `id` | `number` | Yes | Drawing ID |
+| `drawing` | `object` | Yes | Drawing |
+
+<AccordionGroup>
+<Accordion title="drawing full type">
+
+```text
+{
+  number?: string,
+  sheet_number?: number | null,
+  title?: string,
+  obsolete?: boolean,
+  drawing_discipline?: {
+    name?: string
+  },
+  ordered_revision_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `drawing_number` | `string \| number \| null` | No | — |
+| `sheet_number` | `number \| string \| null \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `obsolete` | `boolean \| null` | No | — |
+| `discipline` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateRevision
+
+`drawings.updateRevision`
+
+Update Drawing Revision. Update specified Drawing Revision Takes `project_id`, `id`, `drawing_revision`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.updateRevision({
+	project_id: 6778,
+	id: 120208,
+	drawing_revision: { drawing_date: '2015-03-17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Drawing Revision |
+| `drawing_revision` | `object` | Yes | Drawing Revision |
+
+<AccordionGroup>
+<Accordion title="drawing_revision full type">
+
+```text
+{
+  drawing_date?: string,
+  received_date?: string,
+  revision_number?: string,
+  floorplan?: boolean,
+  drawing_set_id?: number,
+  drawing_id?: number,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `drawing_date` | `string \| number \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `revision_number` | `string \| number \| null` | No | — |
+| `floorplan` | `boolean \| null` | No | — |
+| `current` | `boolean \| null` | No | — |
+| `drawing_id` | `number \| string \| null` | No | — |
+| `sheet_number` | `number \| string \| null \| null` | No | — |
+| `drawing_set` | `object \| null` | No | — |
+| `ordered_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="drawing_set full type">
+
+```text
+{
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSet
+
+`drawings.updateSet`
+
+Update drawing set. Update an existing Drawing Set in the specified Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.drawings.updateSet({
+	project_id: 6778,
+	id: 120208,
+	drawing_set: { name: 'another new drawing set' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the drawing set |
+| `drawing_set` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="drawing_set full type">
+
+```text
+{
+  name?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `connected` | `boolean \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `published_drawings_count` | `number \| string \| null` | No | — |
+| `unpublished_drawings_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

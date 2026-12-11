@@ -1,0 +1,152 @@
+---
+title: "Mindbody plugin"
+sidebarTitle: "Overview"
+description: "Manage Mindbody clients, classes, appointments, enrollments, sales, staff and webhook subscriptions for a business site (153 operations)."
+---
+
+Use **Mindbody** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Mindbody needs three things per connected business: the developer account's **API key** (developer portal &gt; API Credentials), the business's **site id** (`-99` is Mindbody's public sandbox), and a **staff login** (`staff_username`, `staff_password`) for everything that reads or changes client, sale and staff data. Store them before the first call, for example `pnpm corsair setup --plugin=mindbody --tenant=harbor api_key=<key> site_id=-99 staff_username=<user> staff_password=<password>`. The plugin issues a staff user token with them (Mindbody's tokens last 24 hours), keeps it in memory for the process, and issues a new one when Mindbody refuses it. For a single business you can pass `key`, `siteId`, `staffUsername` and `staffPassword` in the plugin options instead; the options apply to the default tenant only. A site that isn't the sandbox must first give your developer account access: read the activation link with `sites.getActivationCode` and have the owner open it.
+
+Without a staff login, calls go out with the API key and site only: schedules, locations and other public data answer, and client lists come back empty. Lists take `limit` (default 100, at most 200) and `offset`, and answer with `PaginationResponse` (`TotalResults`). Times are the business's local time. Writes that take `Test: true` only validate. Mindbody allows about 2,000 requests a minute and answers 429 above that; live sites are billed per call above Mindbody's monthly allowance, and the sandbox is free.
+
+Booking, cancelling, purchases and contracts can email or text the client: every such flag (`SendEmail`, `SendClientEmail`, `SendNotifications`, `SendEmailReceipt`) is named in the operation's description, and `sales.purchaseContract` and `sales.initiatePurchaseContract` notify by default. Stored credit card numbers, gift card barcodes and livestream links are left out of results.
+
+Left out: OAuth (Mindbody's consumer sign-in, which needs a client from Mindbody API Support), the user token routes (the plugin manages the staff token), the deprecated `addmultipleappointments`, and the pick-a-spot reservation update (no body documented). The pick-a-spot routes are built from the spec only: the sandbox has no pick-a-spot classes.
+
+Webhooks: subscriptions belong to the developer account, not to one business, and need Mindbody to approve it for live access (until then the Webhooks API answers 401 `developerAccountNotActive`). Every `webhookSubscriptions.*` operation acts on the whole developer account: one subscription sends the events of every linked business, signed with its one `messageSignatureKey`, and Mindbody deactivates it for all of them once its URL stops answering 2xx. So the signing keys are integration level: put each subscription's key in the plugin's `webhookSecret` option (separated by spaces), which every tenant checks. `webhookSubscriptions.create` also stores the new key on the tenant that called it as its `webhook_signature` and leaves it out of the result; on a multi-tenant instance copy it into `webhookSecret` so the other businesses' events verify. Mindbody signs each event in `X-Mindbody-Signature` (`sha256=` + base64 HMAC-SHA256 of the raw body). The plugin routes an event by its `eventData.siteId` to the tenant whose `site_id` matches (or by `?tenantId=` on the URL) and checks the signature there. Routing compares the stored text exactly, so store `site_id` as the whole number Mindbody shows (`-99`, `5734`: no spaces or leading zeros); the plugin refuses a stored site in any other form. A delivery with no `X-Mindbody-Signature` header matches no plugin, so `processWebhook` returns `plugin: null` (a 404 on the webhook route) unless the call names the plugin; one whose signature is malformed gets 401; a delivery for a site no tenant holds, or signed with a key that tenant doesn't have, gets 202 and is not processed (the `after` hook doesn't run; a `before` hook runs ahead of every check, so its input is unverified), so one unconnected business can't get the subscription deactivated for everyone. Mindbody retries for 3 hours and may send an event twice or out of order. See the webhooks page for the events.
+
+**What you get:**
+
+- 153 typed API operations
+- 40 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mindbody better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mindbody better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mindbody better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mindbody better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mindbody } from '@corsair-dev/mindbody';
+
+export const corsair = createCorsair({
+	plugins: [
+		mindbody(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mindbody API key before the first call: `pnpm corsair setup --plugin=mindbody --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mindbody()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mindbody',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List this week's classes**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mindbody.api.classes.list({
+	startDateTime: '2026-12-15T00:00:00',
+	endDateTime: '2026-12-21T23:59:59',
+	hideCanceledClasses: true,
+	limit: 50,
+});
+```
+
+
+**Log a call with a client**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mindbody.api.clients.addContactLog({ ClientId: '100015642', ContactMethod: 'Phone', Text: 'Asked about the 10-class pass; sent pricing.' });
+```
+
+
+See the full list on the [API](/plugins/mindbody/api) page.
+
+## Webhooks
+
+This plugin registers **40** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mindbody/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mindbody/api">
+    Every `mindbody.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mindbody/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

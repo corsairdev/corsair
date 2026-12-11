@@ -1,0 +1,401 @@
+---
+title: "Daily API: Recordings"
+sidebarTitle: "Recordings"
+description: "Daily API reference for Recordings: 8 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`recordings.delete`
+
+recordings/:id through the Daily API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.recordings.delete({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `s3_bucket` | `string \| null` | No | — |
+| `s3_region` | `string \| null` | No | — |
+| `s3_key` | `string \| null` | No | — |
+| `storage_provider` | `string \| null` | No | The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage. Returned only for recordings stored in a customer-managed bucket; absent for recordings held in Daily's own storage. |
+
+
+
+---
+
+## get
+
+`recordings.get`
+
+recordings/:id through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.recordings.get({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations. |
+| `room_name` | `string \| null` | No | The name of the [room](/reference/rest-api/rooms). |
+| `start_ts` | `number \| null` | No | When the recording started. This is a unix timestamp (seconds since the epoch). |
+| `status` | `string \| null` | No | — |
+| `max_participants` | `number \| null` | No | The maximum number of participants that were ever in this room together during the meeting session that was recorded. |
+| `duration` | `number \| null` | No | How many seconds long the recording is, approximately. This property is not returned for recordings that are in-progress. |
+| `share_token` | `string \| null` | No | Deprecated. |
+| `s3key` | `string \| null` | No | The S3 Key associated with this recording. |
+| `mtgSessionId` | `string \| null` | No | The meeting session ID for this recording. |
+| `tracks` | `object[] \| null` | No | If the recording is a raw-tracks recording, a tracks field will be provided. If role permissions have been removed, the tracks field may be null. |
+| `storage_provider` | `string \| null` | No | The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage. |
+
+<AccordionGroup>
+<Accordion title="tracks full type">
+
+```text
+{
+  size?: number | null,
+  type?: string | null,
+  s3key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccessLink
+
+`recordings.getAccessLink`
+
+recordings/:id/access-link.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.recordings.getAccessLink({ recording_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `valid_for_secs` | `number` | No | How long the returned `download_link` remains valid, in seconds. Accepts 900 (15 minutes) through 43200 (12 hours). A value outside that range returns a `400`. Read the response's `expires` field rather than adding `valid_for_secs` to the current time. `expires` is the Unix timestamp at which the link stops working, and it is authoritative when Daily grants a shorter lifetime than the one requested. Recordings stored in your own Amazon S3 bucket have a maximum link lifetime of 3600 seconds. A larger `valid_for_secs` still returns a `200`, with `expires` set one hour out and `validity_capped` set to `true`. Request a new link when you need the file again. Recordings in Daily storage and in customer-owned OCI Object Storage buckets are not affected. See [Custom S3 storage](/docs/guides/features/recording/custom-s3-storage#download-link-lifetime). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_link` | `string \| null` | No | A short-lived signed download URL that must be used exactly as returned. See the [access links guide](/docs/rest-api/access-links) for more information. |
+| `expires` | `number \| null` | No | — |
+| `storage_provider` | `string \| null` | No | The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage. |
+| `validity_capped` | `boolean \| null` | No | Present and `true` only when the requested `valid_for_secs` exceeded the maximum lifetime allowed for where this recording is stored, and the link was signed for the shorter lifetime instead. Absent otherwise. `expires` always reports the lifetime actually granted, so a client that reads `expires` needs no special handling for this case. |
+
+
+
+---
+
+## list
+
+`recordings.list`
+
+/recordings through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.recordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `ending_before` | `string` | No | — |
+| `starting_after` | `string` | No | — |
+| `room_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  start_ts?: number | null,
+  status?: string | null,
+  max_participants?: number | null,
+  share_token?: string | null,
+  s3key?: string | null,
+  mtgSessionId?: string | null,
+  storage_provider?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`recordings.start`
+
+rooms/:name/recordings/start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.recordings.start({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `width` | `number` | No | Property that specifies the output width of the given stream. |
+| `height` | `number` | No | Property that specifies the output height of the given stream. |
+| `fps` | `number` | No | Property that specifies the video frame rate per second. |
+| `videoBitrate` | `number` | No | Property that specifies the video bitrate for the output video in kilobits per second (kbps). |
+| `audioBitrate` | `number` | No | Property that specifies the audio bitrate for the output audio in kilobits per second (kbps). |
+| `minIdleTimeOut` | `number` | No | Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down. |
+| `maxDuration` | `number` | No | Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room. |
+| `backgroundColor` | `string` | No | Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string. |
+| `instanceId` | `string` | No | UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room. |
+| `type` | `cloud \| cloud-audio-only \| raw-tracks` | No | The type of recording that will be started. |
+| `layout` | `object` | No | — |
+| `dataOutputs` | `string[]` | No | Specifies the types of recording-associated data outputs ("event-json", "transcript-webvtt", "chat-webvtt") to start. Value must be an array listing the requested data outputs. |
+
+<AccordionGroup>
+<Accordion title="layout full type">
+
+```text
+{
+  preset: default,
+  max_cam_streams?: number
+} | {
+  preset: single-participant,
+  session_id: string
+} | {
+  preset: active-participant
+} | {
+  preset: portrait,
+  variant?: vertical | inset,
+  max_cam_streams?: number
+} | {
+  preset: custom,
+  composition_id: string,
+  composition_params?: Record<string, boolean | number | string>,
+  session_assets?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## stop
+
+`recordings.stop`
+
+rooms/:name/recordings/stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.recordings.stop({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## testOciBucket
+
+`recordings.testOciBucket`
+
+/recordings/test-oci-bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.daily.api.recordings.testOciBucket({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `recordings_bucket \| transcription_bucket` | No | Which bucket property to test. Defaults to `recordings_bucket`. |
+| `roomName` | `string` | No | Test the property set on this room instead of the domain-level property. There is no fallback to the domain configuration: if the room does not set the property, the request returns a `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `recordings_bucket` | `object \| null` | No | The configuration that was tested. Returned **only** when `property` is `recordings_bucket` (the default). Exactly one of `recordings_bucket` or `transcription_bucket` is present in a response, never both. |
+| `transcription_bucket` | `object \| null` | No | The configuration that was tested. Returned **only** when `property` is `transcription_bucket`. Exactly one of `recordings_bucket` or `transcription_bucket` is present in a response, never both. |
+| `test_file_key` | `string \| null` | No | The object key of the test file written to your bucket. |
+| `download_link` | `string \| null` | No | A presigned link to the test file, valid for one hour. Only a real link when `allow_api_access` is `true`; otherwise a short string explaining that no link was generated. |
+| `expires` | `number \| null` | No | When `download_link` expires, as a unix timestamp. Returned only when `allow_api_access` is `true`. |
+
+<AccordionGroup>
+<Accordion title="recordings_bucket full type">
+
+```text
+{
+  storage_provider?: string | null,
+  bucket_name?: string | null,
+  bucket_region?: string | null,
+  namespace?: string | null,
+  assume_role_arn?: string | null,
+  allow_api_access?: boolean | null,
+  allow_streaming_from_bucket?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transcription_bucket full type">
+
+```text
+{
+  storage_provider?: string | null,
+  bucket_name?: string | null,
+  bucket_region?: string | null,
+  namespace?: string | null,
+  assume_role_arn?: string | null,
+  allow_api_access?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recordings.update`
+
+rooms/:name/recordings/update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.recordings.update({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `width` | `number` | No | Property that specifies the output width of the given stream. |
+| `height` | `number` | No | Property that specifies the output height of the given stream. |
+| `fps` | `number` | No | Property that specifies the video frame rate per second. |
+| `videoBitrate` | `number` | No | Property that specifies the video bitrate for the output video in kilobits per second (kbps). |
+| `audioBitrate` | `number` | No | Property that specifies the audio bitrate for the output audio in kilobits per second (kbps). |
+| `minIdleTimeOut` | `number` | No | Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down. |
+| `maxDuration` | `number` | No | Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room. |
+| `backgroundColor` | `string` | No | Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string. |
+| `instanceId` | `string` | No | UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room. |
+| `type` | `string` | No | specify type of recording (`cloud`, `raw-tracks`, `local`) to start. Particular recording type must be enabled for the room or domain with enable_recording property. |
+| `layout` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="layout full type">
+
+```text
+{
+  preset: default,
+  max_cam_streams?: number
+} | {
+  preset: single-participant,
+  session_id: string
+} | {
+  preset: active-participant
+} | {
+  preset: portrait,
+  variant?: vertical | inset,
+  max_cam_streams?: number
+} | {
+  preset: custom,
+  composition_id: string,
+  composition_params?: Record<string, boolean | number | string>,
+  session_assets?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

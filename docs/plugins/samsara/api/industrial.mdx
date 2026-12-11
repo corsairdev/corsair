@@ -1,0 +1,1733 @@
+---
+title: "Samsara API: Industrial"
+sidebarTitle: "Industrial"
+description: "Samsara API reference for Industrial: 19 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAsset
+
+`industrial.createAsset`
+
+Create an asset with optional configuration parameters. Token scope: Write Equipment (Equipment). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.industrial.createAsset({
+	name: 'Asset A',
+	customMetadata: { note: 'Asset note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customMetadata` | `Record<string, string>` | No | The custom fields of an asset. |
+| `location` | `object` | No | For locationType "point", latitude and longitude are required. For "address", formattedAddress must be provided, and lat/long can be optionally included for displaying a dot on the assets map. For "dataInput", this object should not be passed in. |
+| `locationDataInputId` | `string` | No | Required if locationType is "dataInput". Specifies the id of a location data input which will determine the asset's location. **The data input will be moved to the new asset.** |
+| `locationType` | `point \| address \| dataInput` | No | The format of the location. This field is required if a location is provided. Valid values: `point`, `address`, `dataInput`. |
+| `name` | `string` | Yes | The name of the asset. |
+| `parentId` | `string` | No | The id of the parent asset that the asset belongs to. |
+| `runningStatusDataInputId` | `string` | No | The asset's isRunning status will be true when the associated data input's value is 1. Data input cannot be of location format. **The data input will be moved to the new asset.** |
+| `tagIds` | `string[]` | No | The ids of the tags that the asset should belong to. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  formattedAddress?: string,
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Asset |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customMetadata?: Record<string, string | number> | null,
+  dataOutputs?: {
+    dataGroup?: string | number | null,
+    dataInput?: {
+      dataGroup?: string | number | null,
+      id?: string | number | null,
+      lastPoint?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      name?: string | number | null,
+      units?: string | number | null
+    } | null,
+    deviceId?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isRunning?: boolean | null,
+  location?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  locationDataInput?: {
+    id?: string | number | null
+  } | null,
+  locationType?: string | null,
+  name?: string | number | null,
+  parentAsset?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  runningStatusDataInput?: {
+    id?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createJob
+
+`industrial.createJob`
+
+Create a job. Creates a new job and returns it. Token scope: Write Jobs (Equipment). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.industrial.createJob({
+	job: {
+		endDate: '2019-06-13T19:08:25Z',
+		id: '8d218e6c-7a16-4f9f-90f7-cc1d93b9e596',
+		name: 'My Job Name',
+		startDate: '2019-06-13T19:08:25Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | Job object to be created |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  address?: {
+    address: string,
+    latitude: number,
+    longitude: number,
+    name: string
+  },
+  customerName?: string,
+  endDate: string,
+  fleetDeviceIds?: number[],
+  id: string,
+  industrialAssetIds?: string[],
+  name: string,
+  notes?: string,
+  ontimeWindowAfterArrivalMs?: number,
+  ontimeWindowBeforeArrivalMs?: number,
+  startDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Job object to be passed back |
+| `id` | `string \| number \| null` | No | The job id of the failed request |
+| `uuid` | `string \| number \| null` | No | The uuid of the failed request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  customerName?: string | number | null,
+  endDate?: string | number | null,
+  fleetDevices?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  industrialAssets?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  modifiedAt?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  ontimeWindowAfterArrivalMs?: number | string | null,
+  ontimeWindowBeforeArrivalMs?: number | string | null,
+  startDate?: string | number | null,
+  status?: string | null,
+  uuid?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAsset
+
+`industrial.deleteAsset`
+
+Delete an existing asset. Delete asset. Token scope: Write Equipment (Equipment).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.industrial.deleteAsset({ id: '350535' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the asset to be deleted. |
+
+
+
+**Output:** `string \| number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJob
+
+`industrial.deleteJob`
+
+Deletes an existing job. Token scope: Write Jobs (Equipment). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.industrial.deleteJob({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A jobId or uuid in STRING format. JobId must be prefixed with `jobId:`(Examples: `"8d218e6c-7a16-4f9f-90f7-cc1d93b9e596"`, `"jobId:98765"`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | The job id of the failed request |
+| `uuid` | `string \| number \| null` | No | The uuid of the failed request |
+
+
+
+---
+
+## getDataInputDataFeed
+
+`industrial.getDataInputDataFeed`
+
+Follow a real-time feed of data points for data inputs. Follow a continuous feed of all data input data points. Your first call to this endpoint will provide you with the most recent data points for each data input and a `pagination` object that contains an `endCursor`. You can provide the `endCursor` to the `after` parameter of this endpoint to get data point updates since that `endCursor`. If `hasNextPage` is `false`, no updates are readily available yet. We suggest waiting a minimum of 5 seconds before requesting updates. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getDataInputDataFeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `dataInputIds` | `string[]` | No | A comma-separated list of data input IDs. Example: `dataInputIds=1234,5678` |
+| `assetIds` | `string[]` | No | A comma-separated list of industrial asset UUIDs. Example: `assetIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data input data points. Each object in the array represents a data input and will contain its associated data points. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetId?: string | number | null,
+  dataGroup?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: string | number | null,
+  fftSpectraPoints?: {
+    fftSpectra?: {
+      frequencies?: (number | string)[] | null,
+      x?: (number | string)[] | null,
+      y?: (number | string)[] | null,
+      z?: (number | string)[] | null
+    } | null,
+    time?: string | number | null
+  }[] | null,
+  j1939D1StatusPoints?: {
+    time?: string | number | null,
+    value?: {
+      amberLampStatus?: number | string | null,
+      fmi?: number | string | null,
+      milStatus?: number | string | null,
+      occuranceCount?: number | string | null,
+      protectLampStatus?: number | string | null,
+      redLampStatus?: number | string | null,
+      spn?: number | string | null,
+      txId?: number | string | null
+    }[] | null
+  }[] | null,
+  locationPoints?: {
+    gpsLocation?: {
+      formattedAddress?: string | number | null,
+      gpsMetersPerSecond?: number | string | null,
+      headingDegrees?: number | string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      place?: {
+        city?: string | number | null,
+        houseNumber?: string | number | null,
+        neighborhood?: string | number | null,
+        poi?: string | number | null,
+        postcode?: string | number | null,
+        state?: string | number | null,
+        street?: string | number | null
+      } | null
+    } | null,
+    time?: string | number | null
+  }[] | null,
+  numberPoints?: {
+    time?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  stringPoints?: {
+    time?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataInputDataHistory
+
+`industrial.getDataInputDataHistory`
+
+List historical data points for data inputs. Returns all known data points during the given time range for all data inputs. This can be filtered by optional tags, specific data input IDs or asset IDs. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getDataInputDataHistory({ startTime: 'History startTime', endTime: 'History endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `dataInputIds` | `string[]` | No | A comma-separated list of data input IDs. Example: `dataInputIds=1234,5678` |
+| `assetIds` | `string[]` | No | A comma-separated list of industrial asset UUIDs. Example: `assetIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data input data points. Each object in the array represents a data input and will contain its associated data points. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetId?: string | number | null,
+  dataGroup?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: string | number | null,
+  fftSpectraPoints?: {
+    fftSpectra?: {
+      frequencies?: (number | string)[] | null,
+      x?: (number | string)[] | null,
+      y?: (number | string)[] | null,
+      z?: (number | string)[] | null
+    } | null,
+    time?: string | number | null
+  }[] | null,
+  j1939D1StatusPoints?: {
+    time?: string | number | null,
+    value?: {
+      amberLampStatus?: number | string | null,
+      fmi?: number | string | null,
+      milStatus?: number | string | null,
+      occuranceCount?: number | string | null,
+      protectLampStatus?: number | string | null,
+      redLampStatus?: number | string | null,
+      spn?: number | string | null,
+      txId?: number | string | null
+    }[] | null
+  }[] | null,
+  locationPoints?: {
+    gpsLocation?: {
+      formattedAddress?: string | number | null,
+      gpsMetersPerSecond?: number | string | null,
+      headingDegrees?: number | string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      place?: {
+        city?: string | number | null,
+        houseNumber?: string | number | null,
+        neighborhood?: string | number | null,
+        poi?: string | number | null,
+        postcode?: string | number | null,
+        state?: string | number | null,
+        street?: string | number | null
+      } | null
+    } | null,
+    time?: string | number | null
+  }[] | null,
+  numberPoints?: {
+    time?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  stringPoints?: {
+    time?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataInputDataSnapshot
+
+`industrial.getDataInputDataSnapshot`
+
+List most recent data points for data inputs. Returns last known data points for all data inputs. This can be filtered by optional tags, specific data input IDs or asset IDs. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getDataInputDataSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `dataInputIds` | `string[]` | No | A comma-separated list of data input IDs. Example: `dataInputIds=1234,5678` |
+| `assetIds` | `string[]` | No | A comma-separated list of industrial asset UUIDs. Example: `assetIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data inputs' latest data points. Each object in the array represents a data input and its most recent data point. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetId?: string | number | null,
+  dataGroup?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: string | number | null,
+  fftSpectraPoint?: {
+    fftSpectra?: {
+      frequencies?: (number | string)[] | null,
+      x?: (number | string)[] | null,
+      y?: (number | string)[] | null,
+      z?: (number | string)[] | null
+    } | null,
+    time?: string | number | null
+  } | null,
+  j1939D1StatusPoint?: {
+    time?: string | number | null,
+    value?: {
+      amberLampStatus?: number | string | null,
+      fmi?: number | string | null,
+      milStatus?: number | string | null,
+      occuranceCount?: number | string | null,
+      protectLampStatus?: number | string | null,
+      redLampStatus?: number | string | null,
+      spn?: number | string | null,
+      txId?: number | string | null
+    }[] | null
+  } | null,
+  locationPoint?: {
+    gpsLocation?: {
+      formattedAddress?: string | number | null,
+      gpsMetersPerSecond?: number | string | null,
+      headingDegrees?: number | string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      place?: {
+        city?: string | number | null,
+        houseNumber?: string | number | null,
+        neighborhood?: string | number | null,
+        poi?: string | number | null,
+        postcode?: string | number | null,
+        state?: string | number | null,
+        street?: string | number | null
+      } | null
+    } | null,
+    time?: string | number | null
+  } | null,
+  numberPoint?: {
+    time?: string | number | null,
+    value?: number | string | null
+  } | null,
+  stringPoint?: {
+    time?: string | number | null,
+    value?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVisionLatestRunCamera
+
+`industrial.getVisionLatestRunCamera`
+
+Fetch the latest run for a camera or program by default. If startedAtMs is supplied, fetch the specific run that corresponds to that start time. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getVisionLatestRunCamera({ camera_id: 630385 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera_id` | `number` | Yes | The camera_id should be valid for the given accessToken. |
+| `program_id` | `number` | No | The configured program's ID on the camera. |
+| `startedAtMs` | `number` | No | EndMs is an optional param. It will default to the current time. |
+| `include` | `string` | No | Include is a filter parameter. Accepts 'pass', 'reject' or 'no_read'. |
+| `limit` | `number` | No | Limit is an integer value from 1 to 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cameraId` | `number \| string \| null` | No | — |
+| `endedAtMs` | `number \| string \| null` | No | — |
+| `inspectionResults` | `object[] \| null` | No | — |
+| `isOngoing` | `boolean \| null` | No | — |
+| `program` | `object \| null` | No | — |
+| `runSummary` | `object \| null` | No | — |
+| `startedAtMs` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inspectionResults full type">
+
+```text
+{
+  captureAtMs?: number | string | null,
+  result?: string | number | null,
+  stepResults?: {
+    angleCheck?: {
+      angleConfigured?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      angleFound?: number | string | null,
+      endStepName?: string | number | null,
+      startStepName?: string | number | null
+    } | null,
+    barcode?: {
+      contents?: string | number | null,
+      matchString?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    booleanLogic?: {
+      operator?: string | number | null,
+      steps?: {
+        name?: string | number | null,
+        result?: string | number | null
+      }[] | null
+    } | null,
+    caliper?: {
+      angleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      contrastRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      distanceFound?: number | string | null,
+      filterPolarity?: string | null,
+      maxDistance?: number | string | null,
+      minDistance?: number | string | null,
+      sharpnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      straightnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      unit?: string | number | null
+    } | null,
+    contour?: {
+      angleDegrees?: number | string | null,
+      angleTolerance?: number | string | null,
+      matchPercentage?: number | string | null,
+      matchThreshold?: number | string | null
+    } | null,
+    distance?: {
+      distanceFound?: number | string | null,
+      endStepName?: string | number | null,
+      enforceOffsetAngleRange?: boolean | null,
+      maxDistance?: number | string | null,
+      maxOffsetAngle?: number | string | null,
+      minDistance?: number | string | null,
+      minOffsetAngle?: number | string | null,
+      offsetAngleFound?: number | string | null,
+      startStepName?: string | number | null,
+      unit?: string | number | null
+    } | null,
+    expirationDate?: {
+      dateOffset?: number | string | null,
+      foundDate?: string | number | null,
+      matchDate?: string | number | null
+    } | null,
+    findCopies?: {
+      angleTolerance?: number | string | null,
+      foundCount?: number | string | null,
+      maxCount?: number | string | null,
+      minCount?: number | string | null,
+      threshold?: number | string | null
+    } | null,
+    findEdge?: {
+      angleFound?: number | string | null,
+      angleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      contrastPercent?: number | string | null,
+      contrastRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      filterPolarity?: string | number | null,
+      sharpnessPercent?: number | string | null,
+      sharpnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      straightnessFound?: number | string | null,
+      straightnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null
+    } | null,
+    findShapes?: {
+      foundCount?: number | string | null,
+      maxCount?: number | string | null,
+      minCount?: number | string | null
+    } | null,
+    fixture?: {
+      coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      } | null,
+      found?: boolean | null,
+      rotationDegrees?: number | string | null
+    } | null,
+    labelMatch?: {
+      score?: number | string | null,
+      threshold?: number | string | null
+    } | null,
+    name?: string | number | null,
+    presenceAbsence?: {
+      blueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      checkForAbsence?: boolean | null,
+      grayscaleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      greenRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      hueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      redRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      saturationRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      score?: number | string | null,
+      threshold?: number | string | null,
+      valueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null
+    } | null,
+    result?: string | number | null,
+    textMatch?: {
+      foundText?: string | number | null,
+      matchString?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="program full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runSummary full type">
+
+```text
+{
+  itemsPerMinute?: number | string | null,
+  noReadCount?: number | string | null,
+  rejectCount?: number | string | null,
+  successCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVisionProgramsByCamera
+
+`industrial.getVisionProgramsByCamera`
+
+Fetch industrial camera programs. Fetch configured programs on the camera. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getVisionProgramsByCamera({ camera_id: 630385 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera_id` | `number` | Yes | The camera_id should be valid for the given accessToken. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  programId?: number | string | null,
+  programName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVisionRunsByCamera
+
+`industrial.getVisionRunsByCamera`
+
+Fetch runs by camera. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getVisionRunsByCamera({ camera_id: 630385, durationMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera_id` | `number` | Yes | The camera_id should be valid for the given accessToken. |
+| `durationMs` | `number` | Yes | DurationMs is a required param. This works with the EndMs parameter. Indicates the duration in which the visionRuns will be fetched |
+| `endMs` | `number` | No | EndMs is an optional param. It will default to the current time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deviceId?: number | string | null,
+  endedAtMs?: number | string | null,
+  program?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  reportMetadata?: {
+    itemsPerMinute?: number | string | null,
+    noReadCount?: number | string | null,
+    rejectCount?: number | string | null,
+    successCount?: number | string | null
+  } | null,
+  startedAtMs?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getVisionRunsByCameraAndProgram
+
+`industrial.getVisionRunsByCameraAndProgram`
+
+Fetch runs by camera and program. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.getVisionRunsByCameraAndProgram({ camera_id: 630385, program_id: 367436, started_at_ms: 511866 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera_id` | `number` | Yes | The camera_id should be valid for the given accessToken. |
+| `program_id` | `number` | Yes | The configured program's ID on the camera. |
+| `started_at_ms` | `number` | Yes | Started_at_ms is a required param. Indicates the start time of the run to be fetched. |
+| `include` | `string` | No | Include is a filter parameter. Accepts 'pass', 'reject' or 'no_read'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string \| null` | No | — |
+| `endedAtMs` | `number \| string \| null` | No | — |
+| `programId` | `number \| string \| null` | No | — |
+| `reportMetadata` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `startedAtMs` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reportMetadata full type">
+
+```text
+{
+  itemsPerMinute?: number | string | null,
+  noReadCount?: number | string | null,
+  rejectCount?: number | string | null,
+  successCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  captureAtMs?: number | string | null,
+  result?: string | number | null,
+  stepResults?: {
+    angleCheck?: {
+      angleConfigured?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      angleFound?: number | string | null,
+      endStepName?: string | number | null,
+      startStepName?: string | number | null
+    } | null,
+    barcode?: {
+      contents?: string | number | null,
+      matchString?: string | number | null,
+      type?: string | number | null
+    }[] | null,
+    booleanLogic?: {
+      operator?: string | number | null,
+      steps?: {
+        name?: string | number | null,
+        result?: string | number | null
+      }[] | null
+    } | null,
+    caliper?: {
+      angleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      contrastRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      distanceFound?: number | string | null,
+      filterPolarity?: string | null,
+      maxDistance?: number | string | null,
+      minDistance?: number | string | null,
+      sharpnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      straightnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      unit?: string | number | null
+    } | null,
+    contour?: {
+      angleDegrees?: number | string | null,
+      angleTolerance?: number | string | null,
+      matchPercentage?: number | string | null,
+      matchThreshold?: number | string | null
+    } | null,
+    distance?: {
+      distanceFound?: number | string | null,
+      endStepName?: string | number | null,
+      enforceOffsetAngleRange?: boolean | null,
+      maxDistance?: number | string | null,
+      maxOffsetAngle?: number | string | null,
+      minDistance?: number | string | null,
+      minOffsetAngle?: number | string | null,
+      offsetAngleFound?: number | string | null,
+      startStepName?: string | number | null,
+      unit?: string | number | null
+    } | null,
+    expirationDate?: {
+      dateOffset?: number | string | null,
+      foundDate?: string | number | null,
+      matchDate?: string | number | null
+    } | null,
+    findCopies?: {
+      angleTolerance?: number | string | null,
+      foundCount?: number | string | null,
+      maxCount?: number | string | null,
+      minCount?: number | string | null,
+      threshold?: number | string | null
+    } | null,
+    findEdge?: {
+      angleFound?: number | string | null,
+      angleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      contrastPercent?: number | string | null,
+      contrastRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      filterPolarity?: string | number | null,
+      sharpnessPercent?: number | string | null,
+      sharpnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      straightnessFound?: number | string | null,
+      straightnessRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null
+    } | null,
+    findShapes?: {
+      foundCount?: number | string | null,
+      maxCount?: number | string | null,
+      minCount?: number | string | null
+    } | null,
+    fixture?: {
+      coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      } | null,
+      found?: boolean | null,
+      rotationDegrees?: number | string | null
+    } | null,
+    labelMatch?: {
+      score?: number | string | null,
+      threshold?: number | string | null
+    } | null,
+    name?: string | number | null,
+    presenceAbsence?: {
+      blueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      checkForAbsence?: boolean | null,
+      grayscaleRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      greenRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      hueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      redRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      saturationRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null,
+      score?: number | string | null,
+      threshold?: number | string | null,
+      valueRange?: {
+        high?: number | string | null,
+        low?: number | string | null
+      } | null
+    } | null,
+    result?: string | number | null,
+    textMatch?: {
+      foundText?: string | number | null,
+      matchString?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`industrial.listAssets`
+
+List all assets in the organization. Token scope: Read Equipment (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.listAssets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `assetIds` | `string[]` | No | A comma-separated list of industrial asset UUIDs. Example: `assetIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customMetadata?: Record<string, string | number> | null,
+  dataOutputs?: {
+    dataGroup?: string | number | null,
+    dataInput?: {
+      dataGroup?: string | number | null,
+      id?: string | number | null,
+      lastPoint?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      name?: string | number | null,
+      units?: string | number | null
+    } | null,
+    deviceId?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isRunning?: boolean | null,
+  location?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  locationDataInput?: {
+    id?: string | number | null
+  } | null,
+  locationType?: string | null,
+  name?: string | number | null,
+  parentAsset?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  runningStatusDataInput?: {
+    id?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCameras
+
+`industrial.listCameras`
+
+Fetch industrial cameras. Fetch all cameras. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.listCameras({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cameraId?: number | string | null,
+  cameraName?: string | number | null,
+  ethernetIp?: string | number | null,
+  wifiIp?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDataInputs
+
+`industrial.listDataInputs`
+
+List all data inputs. Returns all data inputs, optionally filtered by tags or asset ids. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.listDataInputs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `assetIds` | `string[]` | No | A comma-separated list of industrial asset UUIDs. Example: `assetIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of data input objects. Each object contains the data input's name, ID, and other metadata. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetId?: string | number | null,
+  dataGroup?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  units?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`industrial.listJobs`
+
+Fetches all jobs. Fetches jobs based on id/uuid or provided filters. Token scope: Read Jobs (Equipment). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.listJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | A jobId or uuid in STRING format. JobId must be prefixed with `jobId:`(Examples: `"8d218e6c-7a16-4f9f-90f7-cc1d93b9e596"`, `"jobId:98765"`). |
+| `startDate` | `string` | No | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endDate` | `string` | No | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `industrialAssetIds` | `string[]` | No | IndustrialAssetId in STRING format. (Example: `"8d218e6c-7a16-4f9f-90f7-cc1d93b9e596"`). |
+| `fleetDeviceIds` | `number[]` | No | FleetDeviceId in INTEGER format. (Example: `123456`). |
+| `status` | `active \| scheduled \| completed` | No | A job status in STRING format. Job statuses can be one of three (ignores case): `"active", "scheduled", "completed"` Valid values: `active`, `scheduled`, `completed` |
+| `customerName` | `string` | No | Customer name to filter by |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of Job Objects |
+| `id` | `string \| number \| null` | No | The job id of the failed request |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+| `uuid` | `string \| number \| null` | No | The uuid of the failed request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  customerName?: string | number | null,
+  endDate?: string | number | null,
+  fleetDevices?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  industrialAssets?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  modifiedAt?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  ontimeWindowAfterArrivalMs?: number | string | null,
+  ontimeWindowBeforeArrivalMs?: number | string | null,
+  startDate?: string | number | null,
+  status?: string | null,
+  uuid?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVisionRuns
+
+`industrial.listVisionRuns`
+
+Fetch runs. Token scope: Read Industrial (Industrial).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.industrial.listVisionRuns({ durationMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `durationMs` | `number` | Yes | DurationMs is a required param. This works with the EndMs parameter. Indicates the duration in which the visionRuns will be fetched |
+| `endMs` | `number` | No | EndMs is an optional param. It will default to the current time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visionRuns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="visionRuns full type">
+
+```text
+{
+  deviceId?: number | string | null,
+  endedAtMs?: number | string | null,
+  programId?: number | string | null,
+  reportMetadata?: {
+    itemsPerMinute?: number | string | null,
+    noReadCount?: number | string | null,
+    rejectCount?: number | string | null,
+    successCount?: number | string | null
+  } | null,
+  startedAtMs?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAsset
+
+`industrial.updateAsset`
+
+Update an asset. Update an existing asset. Only the provided fields will be updated. Token scope: Write Equipment (Equipment). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.industrial.updateAsset({
+	id: '350535',
+	customMetadata: { note: 'Id note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the asset to be updated |
+| `customMetadata` | `Record<string, string>` | No | The custom fields of an asset. |
+| `location` | `object` | No | For locationType "point", latitude and longitude are required. For "address", formattedAddress must be provided, and lat/long can be optionally included for displaying a dot on the assets map. For "dataInput", this object should not be passed in. |
+| `locationDataInputId` | `string` | No | Required if locationType is "dataInput". Specifies the id of a location data input which will determine the asset's location. The data input must be in the asset. |
+| `locationType` | `point \| address \| dataInput` | No | The format of the location. This field is required if a location is provided. Valid values: `point`, `address`, `dataInput`. |
+| `name` | `string` | No | The name of the asset. |
+| `parentId` | `string` | No | The id of the parent asset that the asset belongs to. Pass in an empty string to remove the child from the parent. |
+| `runningStatusDataInputId` | `string` | No | The asset's isRunning status will be true when the associated data input's value is 1. Data input cannot be of location format. The data input must be in the asset. |
+| `tagIds` | `string[]` | No | The ids of the tags that the asset should belong to. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  formattedAddress?: string,
+  latitude?: number,
+  longitude?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Asset |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customMetadata?: Record<string, string | number> | null,
+  dataOutputs?: {
+    dataGroup?: string | number | null,
+    dataInput?: {
+      dataGroup?: string | number | null,
+      id?: string | number | null,
+      lastPoint?: {
+        time?: string | number | null,
+        value?: number | string | null
+      } | null,
+      name?: string | number | null,
+      units?: string | number | null
+    } | null,
+    deviceId?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  isRunning?: boolean | null,
+  location?: {
+    formattedAddress?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  locationDataInput?: {
+    id?: string | number | null
+  } | null,
+  locationType?: string | null,
+  name?: string | number | null,
+  parentAsset?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  runningStatusDataInput?: {
+    id?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssetDataOutputs
+
+`industrial.updateAssetDataOutputs`
+
+Writes to data outputs on an asset. Writes values to multiple data outputs on an asset simultaneously. Only the provided data outputs will be updated. Rate limit: 100 requests/min. Token scope: Write Equipment Statistics (Equipment).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.industrial.updateAssetDataOutputs({
+	id: '350535',
+	values: { note: 'Data output note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset ID |
+| `values` | `object` | Yes | A map of data output IDs to values. All data outputs must belong to the same asset. Only the specified IDs will be written to. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of responses for each data output from the original request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  errorMessage?: string | number | null,
+  id?: string | number | null,
+  statusCode?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateJob
+
+`industrial.updateJob`
+
+Patches a job. Patches an existing job and returns it. Token scope: Write Jobs (Equipment). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.industrial.updateJob({
+	id: '495335',
+	job: { customerName: 'Samsara' },
+	keepHistory: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A jobId or uuid in STRING format. JobId must be prefixed with `jobId:`(Examples: `"8d218e6c-7a16-4f9f-90f7-cc1d93b9e596"`, `"jobId:98765"`). |
+| `job` | `object` | Yes | Job object with fields to update. If a field is not provided, it will not be updated |
+| `keepHistory` | `boolean` | No | Defaults to true if user does not want to overwrite entire history for an active job (irrelevant for scheduled/completed jobs) |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  address?: {
+    address: string,
+    latitude: number,
+    longitude: number,
+    name: string
+  },
+  customerName?: string,
+  endDate?: string,
+  fleetDeviceIds?: number[],
+  id?: string,
+  industrialAssetIds?: string[],
+  name?: string,
+  notes?: string,
+  ontimeWindowAfterArrivalMs?: number,
+  ontimeWindowBeforeArrivalMs?: number,
+  startDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Job object to be passed back |
+| `id` | `string \| number \| null` | No | The job id of the failed request |
+| `uuid` | `string \| number \| null` | No | The uuid of the failed request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    address?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    name?: string | number | null
+  } | null,
+  createdAt?: string | number | null,
+  customerName?: string | number | null,
+  endDate?: string | number | null,
+  fleetDevices?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  id?: string | number | null,
+  industrialAssets?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  modifiedAt?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  ontimeWindowAfterArrivalMs?: number | string | null,
+  ontimeWindowBeforeArrivalMs?: number | string | null,
+  startDate?: string | number | null,
+  status?: string | null,
+  uuid?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

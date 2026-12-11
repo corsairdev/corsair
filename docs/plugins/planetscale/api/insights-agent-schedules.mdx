@@ -1,0 +1,127 @@
+---
+title: "PlanetScale API: Insights Agent Schedules"
+sidebarTitle: "Insights Agent Schedules"
+description: "PlanetScale API reference for Insights Agent Schedules: 2 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`insightsAgentSchedules.list`
+
+List Insights Agent schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.insightsAgentSchedules.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  run_type?: string | null,
+  enabled?: boolean | null,
+  frequency_unit?: string | null,
+  schedule_time?: string | null,
+  time_zone?: string | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null,
+  next_run_at?: string | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`insightsAgentSchedules.update`
+
+Update an Insights Agent schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.insightsAgentSchedules.update({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	run_type: 'schema_recommendation',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `run_type` | `schema_recommendation \| slow_query \| branch_tuning` | Yes | The scheduled run type |
+| `enabled` | `boolean` | No | Whether the schedule is enabled |
+| `frequency_unit` | `day \| week \| month` | No | The cadence unit |
+| `schedule_time` | `string` | No | The local time of day in HH:MM format |
+| `time_zone` | `string` | No | The IANA time zone |
+| `day_of_week` | `number` | No | The day of the week for weekly schedules, from 0 (Sunday) to 6 (Saturday) |
+| `day_of_month` | `number` | No | The day of the month for monthly schedules, from 1 to 31. Shorter months run on their last day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The schedule ID |
+| `run_type` | `string \| null` | No | The scheduled run type |
+| `enabled` | `boolean \| null` | No | Whether the schedule is enabled |
+| `frequency_unit` | `string \| null` | No | The cadence unit |
+| `schedule_time` | `string \| null` | No | The local time of day in HH:MM format |
+| `time_zone` | `string \| null` | No | The IANA time zone |
+| `day_of_week` | `number \| null \| null` | No | The day of the week for weekly schedules, from 0 (Sunday) to 6 (Saturday) |
+| `day_of_month` | `number \| null \| null` | No | The day of the month for monthly schedules, from 1 to 31. Shorter months run on their last day. |
+| `next_run_at` | `string \| null \| null` | No | When the schedule will run next |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

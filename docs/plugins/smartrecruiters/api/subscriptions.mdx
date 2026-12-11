@@ -1,0 +1,354 @@
+---
+title: "SmartRecruiters API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "SmartRecruiters API reference for Subscriptions: 8 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`subscriptions.activate`
+
+Activate a webhook subscription. SmartRecruiters POSTs an X-Hook-Secret header to the callback URL and expects a 200 response carrying the same X-Hook-Secret header within 20 seconds; the subscriptions.activation webhook answers it. SmartRecruiters starts sending events to the subscription's callback URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.activate({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Subscribe to a webhook. Please be aware that before any event is delivered each subscription needs to be activated. See subscription activation. We do limit number of subscriptions each subscriber can register. It means that: * individual user can register up to 20 subscriptions * OAuth application can register up to 20 subscriptions on behalf of a single user Alerting email address and callback authentication properties are optional. SmartRecruiters starts sending candidate and job events to the callback URL once it is activated; the body can carry the callback's credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.create({
+	callbackUrl: 'https://server.com/send/callback/here',
+	events: ['job.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `callbackUrl` | `string` | Yes | — |
+| `events` | `(job.created \| job.updated \| job.status.updated \| job.hiring-team.updated \| job.ad.created \| job.ad.updated \| job.ad.postings.updated \| position.created \| position.updated \| position.deleted \| application.created \| application.status.updated \| application.fields.updated \| application.onboarding-status.updated \| application.attachment.created \| application.source.updated \| candidate.created \| candidate.updated \| candidate.deleted \| offer.created \| offer.updated \| offer.approval.created \| offer.approval.approved \| offer.approval.rejected \| offer.approval.abandoned \| offer.approval.step.approved \| offer.approval.step.rejected \| offer.approver.skipped \| offer.approver.delegated \| offer.approval.comment.created \| job.approval.created \| job.approval.approved \| job.approval.rejected \| job.approval.abandoned \| job.approval.step.approved \| job.approval.step.rejected \| job.approver.skipped \| job.approver.delegated \| job.approval.comment.created \| review.created \| review.updated \| review.deleted \| application.screening-answers.created \| application.screening-answers.updated \| onboarding.process.started \| onboarding.assignments.high-priority.completed \| onboarding.assignments.completed \| onboarding.assignment.integration-relevant.completed \| onboarding.assignments.integration-relevant.completed \| interview.created \| interview.updated \| interview.canceled \| self-schedule.created \| winston.chat.visibility.changed)[]` | Yes | — |
+| `alertingEmailAddress` | `string` | No | — |
+| `callbackAuthentication` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="callbackAuthentication full type">
+
+```text
+{
+  type?: basic,
+  username?: string,
+  password?: string
+} | {
+  type?: header,
+  headerName?: string,
+  headerValue?: string
+} | {
+  type?: oauth2,
+  clientId?: string,
+  clientSecret?: string,
+  scope?: string,
+  tokenServiceUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete webhook subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.delete({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## generateSecretKey
+
+`subscriptions.generateSecretKey`
+
+Generate a secret key for a webhook subscription. We allow you to generate a secret key for the subscription. You can use it to verify the author of callback messages. When you have a secret key already defined - a creation of a new one will make the old one deprecated - it will still be active for 24 hours though. You can have up to 16 non-expired secret keys. A signature will be included in header smartrecruiters-signature of callback request. Additionally, we will send smartrecruiters-timestamp header with timestamp (seconds) of request. It returns a new signing key; the previous one stops working 24 hours later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.generateSecretKey({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretKey` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Retrieve single webhook subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.get({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSecretKey
+
+`subscriptions.getSecretKey`
+
+Retrieve subscription secret key. Retrieves the last secret key for webhook subscription. It returns the subscription's signing keys in clear text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.getSecretKey({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretKey` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Retrieve webhook subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | No | identifier of the next page of subscriptions |
+| `limit` | `number` | No | number of elements to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  callbackUrl?: string | null,
+  events?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCallbackLog
+
+`subscriptions.listCallbackLog`
+
+Retrieve callback request details starting from the newest.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.subscriptions.listCallbackLog({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | subscription identifier |
+| `page_id` | `string` | No | identifier of the next page of subscriptions |
+| `limit` | `number` | No | number of elements to return |
+| `callbackStatus` | `successful \| failed` | No | status of callback, when absent all statuses will be returned |
+| `after` | `string` | No | Requests sent after the timestamp. The minimum value is 30 days ago. Format ISO8601: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+| `before` | `string` | No | Requests sent before timestamp. The minimum value is 30 days ago. Format ISO8601: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callbacks` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page_id to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="callbacks full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | null,
+  requestDetails?: {
+    url?: string | null,
+    body?: string | null,
+    headers?: {
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,347 @@
+---
+title: "FreshBooks API: Tasks"
+sidebarTitle: "Tasks"
+description: "FreshBooks API reference for Tasks: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a billable task. Fields go in `task`.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.tasks.create({
+	task: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `projects[]` | No | Extra data to include: projects (List of Projects that contain the task) |
+| `task` | `object` | Yes | The task fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  name?: any,
+  description?: any,
+  rate?: {
+    amount?: any,
+    code?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  billable?: any | null,
+  description?: any | null,
+  id?: any | null,
+  name?: any | null,
+  rate?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taskid?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  tdesc?: any | null,
+  tname?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a billable task (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.tasks.delete({ taskId: '2233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taskId` | `string \| number` | Yes | The task id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task?: {
+    billable?: any | null,
+    description?: any | null,
+    id?: any | null,
+    name?: any | null,
+    rate?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    taskid?: any | null,
+    tax1?: any | null,
+    tax2?: any | null,
+    tdesc?: any | null,
+    tname?: any | null,
+    updated?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+Read one billable task. (GET /accounting/account/&#123;accountId&#125;/projects/tasks/&#123;taskId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.tasks.get({ taskId: '2233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taskId` | `string \| number` | Yes | The task id. |
+| `include` | `projects[]` | No | Extra data to include: projects (List of Projects that contain the task) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  billable?: any | null,
+  description?: any | null,
+  id?: any | null,
+  name?: any | null,
+  rate?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taskid?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  tdesc?: any | null,
+  tname?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List billable tasks, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `include` | `projects[]` | No | Extra data to include: projects (List of Projects that contain the task) |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  billable?: any | null,
+  description?: any | null,
+  id?: any | null,
+  name?: any | null,
+  rate?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taskid?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  tdesc?: any | null,
+  tname?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change fields of a billable task. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.tasks.update({
+	taskId: '2233',
+	task: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taskId` | `string \| number` | Yes | The task id. |
+| `include` | `projects[]` | No | Extra data to include: projects (List of Projects that contain the task) |
+| `task` | `object` | Yes | The task fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  name?: any,
+  rate?: {
+    amount?: any,
+    code?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  billable?: any | null,
+  description?: any | null,
+  id?: any | null,
+  name?: any | null,
+  rate?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taskid?: any | null,
+  tax1?: any | null,
+  tax2?: any | null,
+  tdesc?: any | null,
+  tname?: any | null,
+  updated?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

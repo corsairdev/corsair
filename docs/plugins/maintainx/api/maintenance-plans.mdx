@@ -1,0 +1,702 @@
+---
+title: "MaintainX API: Maintenance Plans"
+sidebarTitle: "Maintenance Plans"
+description: "MaintainX API reference for Maintenance Plans: 6 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`maintenancePlans.create`
+
+Create a maintenance plan
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.maintenancePlans.create({
+	body: {
+		name: 'x',
+		recurrence: { type: 'DAILY' },
+		workOrderBlueprintId: 1,
+		planningHorizon: { value: 1, unit: 'DAY' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  recurrence: {
+    type: DAILY
+  } | {
+    type: WEEKLY,
+    interval: number,
+    days: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+  } | {
+    type: MONTHLY,
+    interval: number,
+    day: number
+  } | {
+    type: YEARLY,
+    interval: number
+  } | {
+    type: PERIODICALLY,
+    interval: number
+  } | {
+    type: MONTHLY_BY_WEEKDAY,
+    interval: number,
+    weekOfMonth: FIRST | SECOND | THIRD | FOURTH | LAST,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  },
+  startDate?: string,
+  workOrderBlueprintId: number,
+  workOrderStartDatePadding?: number,
+  workOrderStartDateOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  },
+  planningHorizon: {
+    value: number,
+    unit: DAY | WEEK | MONTH | YEAR
+  },
+  triggerType?: CALENDAR | METER | CALENDAR_OR_METER,
+  intervalStrategy?: FIXED | FLOATING,
+  meterId?: number | null,
+  meterTriggerCondition?: INCREASED_BY | DECREASED_BY | null,
+  meterIntervalValue?: number | null,
+  meterHorizonValue?: number | null,
+  meterNextDueValue?: number | null,
+  meterGenerationStartOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  meterGenerationDueOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  planAssets?: {
+    assetId: number
+  }[],
+  intervals?: {
+    interval: number,
+    workOrderBlueprintId: number
+  }[],
+  nextCycleOccurrence?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the created maintenance plan. |
+
+
+
+---
+
+## createWorkOrderBlueprint
+
+`maintenancePlans.createWorkOrderBlueprint`
+
+Create a maintenance plan work order blueprint
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.maintenancePlans.createWorkOrderBlueprint({
+	body: { title: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  estimatedTime?: number,
+  procedureBlueprintIds?: number[],
+  userIds?: number[],
+  teamIds?: number[],
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  partsUsed?: {
+    partId: number,
+    quantityUsed: number
+  }[],
+  tagIds?: number[],
+  vendorIds?: number[],
+  customFieldValues?: {
+    workOrderFieldId: number,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the created work order blueprint. |
+
+
+
+---
+
+## delete
+
+`maintenancePlans.delete`
+
+Delete maintenance plan
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.maintenancePlans.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`maintenancePlans.get`
+
+Get maintenance plan
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.maintenancePlans.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenancePlan` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="maintenancePlan full type">
+
+```text
+{
+  id: number,
+  name: string,
+  organizationId: number,
+  startDate: string | null,
+  workOrderStartDatePadding: number | null,
+  workOrderStartDateOffset: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderStartDateFixedDay: number | null,
+  blueprintEstimatedTime: number | null,
+  triggerType: CALENDAR | METER | CALENDAR_OR_METER,
+  intervalStrategy: FIXED | FLOATING,
+  recurrence: {
+    type: DAILY
+  } | {
+    type: WEEKLY,
+    interval: number,
+    days: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+  } | {
+    type: MONTHLY,
+    interval: number,
+    day: number
+  } | {
+    type: YEARLY,
+    interval: number
+  } | {
+    type: PERIODICALLY,
+    interval: number
+  } | {
+    type: MONTHLY_BY_WEEKDAY,
+    interval: number,
+    weekOfMonth: FIRST | SECOND | THIRD | FOURTH | LAST,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  },
+  planningHorizon: {
+    value: number,
+    unit: DAY | WEEK | MONTH | YEAR
+  },
+  meterId?: number | null,
+  meterTriggerCondition?: INCREASED_BY | DECREASED_BY | null,
+  meterIntervalValue?: number | null,
+  meterHorizonValue?: number | null,
+  meterNextDueValue?: number | null,
+  meterGenerationStartOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  meterGenerationDueOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderBlueprintId: number,
+  assets: {
+    id: number,
+    assetId: number
+  }[],
+  intervals: {
+    id: number,
+    interval: number,
+    workOrderBlueprintId: number
+  }[],
+  nextCycleOccurrence: number | null,
+  nextScheduledWorkOrderDueDate: string | null,
+  lastPlannedDueDate: string | null,
+  nextWorkOrderGenerationAt: string | null,
+  lastWorkOrderGeneratedAt: string | null,
+  creatorId: number,
+  createdAt: string,
+  updatedAt: string | null,
+  archivedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`maintenancePlans.list`
+
+List maintenance plans
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.maintenancePlans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenancePlans` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Maintenance Plans. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Maintenance Plans. |
+
+<AccordionGroup>
+<Accordion title="maintenancePlans full type">
+
+```text
+{
+  id: number,
+  name: string,
+  organizationId: number,
+  startDate: string | null,
+  workOrderStartDatePadding: number | null,
+  workOrderStartDateOffset: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderStartDateFixedDay: number | null,
+  blueprintEstimatedTime: number | null,
+  triggerType: CALENDAR | METER | CALENDAR_OR_METER,
+  intervalStrategy: FIXED | FLOATING,
+  recurrence: {
+    type: DAILY
+  } | {
+    type: WEEKLY,
+    interval: number,
+    days: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+  } | {
+    type: MONTHLY,
+    interval: number,
+    day: number
+  } | {
+    type: YEARLY,
+    interval: number
+  } | {
+    type: PERIODICALLY,
+    interval: number
+  } | {
+    type: MONTHLY_BY_WEEKDAY,
+    interval: number,
+    weekOfMonth: FIRST | SECOND | THIRD | FOURTH | LAST,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  },
+  planningHorizon: {
+    value: number,
+    unit: DAY | WEEK | MONTH | YEAR
+  },
+  meterId?: number | null,
+  meterTriggerCondition?: INCREASED_BY | DECREASED_BY | null,
+  meterIntervalValue?: number | null,
+  meterHorizonValue?: number | null,
+  meterNextDueValue?: number | null,
+  meterGenerationStartOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  meterGenerationDueOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderBlueprintId: number,
+  assets: {
+    id: number,
+    assetId: number
+  }[],
+  intervals: {
+    id: number,
+    interval: number,
+    workOrderBlueprintId: number
+  }[],
+  nextCycleOccurrence: number | null,
+  nextScheduledWorkOrderDueDate: string | null,
+  lastPlannedDueDate: string | null,
+  nextWorkOrderGenerationAt: string | null,
+  lastWorkOrderGeneratedAt: string | null,
+  creatorId: number,
+  createdAt: string,
+  updatedAt: string | null,
+  archivedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`maintenancePlans.update`
+
+Update a maintenance plan
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.maintenancePlans.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  recurrence?: {
+    type: DAILY
+  } | {
+    type: WEEKLY,
+    interval: number,
+    days: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+  } | {
+    type: MONTHLY,
+    interval: number,
+    day: number
+  } | {
+    type: YEARLY,
+    interval: number
+  } | {
+    type: PERIODICALLY,
+    interval: number
+  } | {
+    type: MONTHLY_BY_WEEKDAY,
+    interval: number,
+    weekOfMonth: FIRST | SECOND | THIRD | FOURTH | LAST,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  },
+  startDate?: string,
+  workOrderBlueprintId?: number,
+  workOrderStartDatePadding?: number,
+  workOrderStartDateOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  },
+  planningHorizon?: {
+    value: number,
+    unit: DAY | WEEK | MONTH | YEAR
+  },
+  triggerType?: CALENDAR | METER | CALENDAR_OR_METER,
+  intervalStrategy?: FIXED | FLOATING,
+  meterId?: number | null,
+  meterTriggerCondition?: INCREASED_BY | DECREASED_BY | null,
+  meterIntervalValue?: number | null,
+  meterHorizonValue?: number | null,
+  meterNextDueValue?: number | null,
+  meterGenerationStartOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  meterGenerationDueOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  nextWorkOrderToGenerateDueDate?: string | null,
+  addedPlanAssets?: {
+    assetId: number
+  }[],
+  removedPlanAssetIds?: number[],
+  addedUpdatedIntervals?: {
+    id?: number,
+    interval: number,
+    workOrderBlueprintId: number
+  }[],
+  removedIntervalIds?: number[],
+  nextCycleOccurrence?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maintenancePlan` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="maintenancePlan full type">
+
+```text
+{
+  id: number,
+  name: string,
+  organizationId: number,
+  startDate: string | null,
+  workOrderStartDatePadding: number | null,
+  workOrderStartDateOffset: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderStartDateFixedDay: number | null,
+  blueprintEstimatedTime: number | null,
+  triggerType: CALENDAR | METER | CALENDAR_OR_METER,
+  intervalStrategy: FIXED | FLOATING,
+  recurrence: {
+    type: DAILY
+  } | {
+    type: WEEKLY,
+    interval: number,
+    days: (MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY)[]
+  } | {
+    type: MONTHLY,
+    interval: number,
+    day: number
+  } | {
+    type: YEARLY,
+    interval: number
+  } | {
+    type: PERIODICALLY,
+    interval: number
+  } | {
+    type: MONTHLY_BY_WEEKDAY,
+    interval: number,
+    weekOfMonth: FIRST | SECOND | THIRD | FOURTH | LAST,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  },
+  planningHorizon: {
+    value: number,
+    unit: DAY | WEEK | MONTH | YEAR
+  },
+  meterId?: number | null,
+  meterTriggerCondition?: INCREASED_BY | DECREASED_BY | null,
+  meterIntervalValue?: number | null,
+  meterHorizonValue?: number | null,
+  meterNextDueValue?: number | null,
+  meterGenerationStartOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  meterGenerationDueOffset?: {
+    value: number,
+    unit: HOUR | DAY | WEEK
+  } | null,
+  workOrderBlueprintId: number,
+  assets: {
+    id: number,
+    assetId: number
+  }[],
+  intervals: {
+    id: number,
+    interval: number,
+    workOrderBlueprintId: number
+  }[],
+  nextCycleOccurrence: number | null,
+  nextScheduledWorkOrderDueDate: string | null,
+  lastPlannedDueDate: string | null,
+  nextWorkOrderGenerationAt: string | null,
+  lastWorkOrderGeneratedAt: string | null,
+  creatorId: number,
+  createdAt: string,
+  updatedAt: string | null,
+  archivedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

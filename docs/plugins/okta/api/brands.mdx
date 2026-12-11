@@ -1,0 +1,5387 @@
+---
+title: "Okta API: Brands"
+sidebarTitle: "Brands"
+description: "Okta API reference for Brands: 52 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brands.create`
+
+Create a brand (POST /api/v1/brands).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.create({ name: 'api_token_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the brand &gt; **Note:** You can't use the reserved `DRAPP_DOMAIN_BRAND` name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreeToCustomPrivacyPolicy` | `boolean \| null` | No | Consent for updating the custom privacy URL. Not required when resetting the URL. |
+| `customPrivacyPolicyUrl` | `string \| null` | No | Custom privacy policy URL |
+| `defaultApp` | `object \| null` | No | — |
+| `emailDomainId` | `string \| null` | No | The ID of the email domain |
+| `id` | `string \| null` | No | The Brand ID |
+| `isDefault` | `boolean \| null` | No | If `true`, the Brand is used for the Okta subdomain |
+| `locale` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `name` | `string \| null` | No | The name of the Brand |
+| `removePoweredByOkta` | `boolean \| null` | No | Removes "Powered by Okta" from the sign-in page in redirect authentication deployments, and "© [current year] Okta, Inc." from the Okta End-User Dashboard |
+
+<AccordionGroup>
+<Accordion title="defaultApp full type">
+
+```text
+{
+  appInstanceId?: string | null,
+  appLinkName?: string | null,
+  classicApplicationUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`brands.delete`
+
+Delete a brand (DELETE /api/v1/brands/&#123;brandId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.delete({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## domains.list
+
+`brands.domains.list`
+
+List all domains associated with a brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.domains.list({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | Each element of the array defines an individual domain |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  brandId?: string | null,
+  certificateSourceType?: string | null,
+  dnsRecords?: {
+    expiration?: string | null,
+    fqdn?: string | null,
+    recordType?: string | null,
+    values?: string[] | null
+  }[] | null,
+  domain?: string | null,
+  id?: string | null,
+  publicCertificate?: {
+    expiration?: string | null,
+    fingerprint?: string | null,
+    subject?: string | null
+  } | null,
+  validationStatus?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    brand?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    certificate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    verify?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`brands.get`
+
+Retrieve a brand (GET /api/v1/brands/&#123;brandId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `expand` | `(themes \| domains \| emailDomain)[]` | No | Specifies additional metadata to be included in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreeToCustomPrivacyPolicy` | `boolean \| null` | No | Consent for updating the custom privacy URL. Not required when resetting the URL. |
+| `customPrivacyPolicyUrl` | `string \| null` | No | Custom privacy policy URL |
+| `defaultApp` | `object \| null` | No | — |
+| `emailDomainId` | `string \| null` | No | The ID of the email domain |
+| `id` | `string \| null` | No | The Brand ID |
+| `isDefault` | `boolean \| null` | No | If `true`, the Brand is used for the Okta subdomain |
+| `locale` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `name` | `string \| null` | No | The name of the Brand |
+| `removePoweredByOkta` | `boolean \| null` | No | Removes "Powered by Okta" from the sign-in page in redirect authentication deployments, and "© [current year] Okta, Inc." from the Okta End-User Dashboard |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultApp full type">
+
+```text
+{
+  appInstanceId?: string | null,
+  appLinkName?: string | null,
+  classicApplicationUri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  themes?: {
+    backgroundImage?: string | null,
+    emailTemplateTouchPointVariant?: string | null,
+    endUserDashboardTouchPointVariant?: string | null,
+    errorPageTouchPointVariant?: string | null,
+    favicon?: string | null,
+    id?: string | null,
+    loadingPageTouchPointVariant?: string | null,
+    logo?: string | null,
+    primaryColorContrastHex?: string | null,
+    primaryColorHex?: string | null,
+    secondaryColorContrastHex?: string | null,
+    secondaryColorHex?: string | null,
+    signInPageTouchPointVariant?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null
+  }[] | null,
+  domains?: {
+    brandId?: string | null,
+    certificateSourceType?: string | null,
+    dnsRecords?: {
+      expiration?: string | null,
+      fqdn?: string | null,
+      recordType?: string | null,
+      values?: string[] | null
+    }[] | null,
+    domain?: string | null,
+    id?: string | null,
+    publicCertificate?: {
+      expiration?: string | null,
+      fingerprint?: string | null,
+      subject?: string | null
+    } | null,
+    validationStatus?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      brand?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      certificate?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      verify?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    } | null
+  }[] | null,
+  emailDomain?: {
+    displayName?: string | null,
+    userName?: string | null,
+    dnsValidationRecords?: {
+      fqdn?: string | null,
+      recordType?: string | null,
+      verificationValue?: string | null
+    }[] | null,
+    domain?: string | null,
+    id?: string | null,
+    validationStatus?: string | null,
+    validationSubdomain?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  themes?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brands.list`
+
+List all brands (GET /api/v1/brands).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `(themes \| domains \| emailDomain)[]` | No | Specifies additional metadata to be included in the response |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+| `q` | `string` | No | Searches the records for matching value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  agreeToCustomPrivacyPolicy?: boolean | null,
+  customPrivacyPolicyUrl?: string | null,
+  defaultApp?: {
+    appInstanceId?: string | null,
+    appLinkName?: string | null,
+    classicApplicationUri?: string | null
+  } | null,
+  emailDomainId?: string | null,
+  id?: string | null,
+  isDefault?: boolean | null,
+  locale?: string | null,
+  name?: string | null,
+  removePoweredByOkta?: boolean | null,
+  _embedded?: {
+    themes?: {
+      backgroundImage?: string | null,
+      emailTemplateTouchPointVariant?: string | null,
+      endUserDashboardTouchPointVariant?: string | null,
+      errorPageTouchPointVariant?: string | null,
+      favicon?: string | null,
+      id?: string | null,
+      loadingPageTouchPointVariant?: string | null,
+      logo?: string | null,
+      primaryColorContrastHex?: string | null,
+      primaryColorHex?: string | null,
+      secondaryColorContrastHex?: string | null,
+      secondaryColorHex?: string | null,
+      signInPageTouchPointVariant?: string | null,
+      _links?: {
+        self?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any | null
+      } | null
+    }[] | null,
+    domains?: {
+      brandId?: string | null,
+      certificateSourceType?: string | null,
+      dnsRecords?: {
+        expiration?: string | null,
+        fqdn?: string | null,
+        recordType?: string | null,
+        values?: string[] | null
+      }[] | null,
+      domain?: string | null,
+      id?: string | null,
+      publicCertificate?: {
+        expiration?: string | null,
+        fingerprint?: string | null,
+        subject?: string | null
+      } | null,
+      validationStatus?: string | null,
+      _links?: {
+        self?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any | null,
+        brand?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any | null,
+        certificate?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any | null,
+        verify?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any | null
+      } | null
+    }[] | null,
+    emailDomain?: {
+      displayName?: string | null,
+      userName?: string | null,
+      dnsValidationRecords?: {
+        fqdn?: string | null,
+        recordType?: string | null,
+        verificationValue?: string | null
+      }[] | null,
+      domain?: string | null,
+      id?: string | null,
+      validationStatus?: string | null,
+      validationSubdomain?: string | null
+    } | null
+  } | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    themes?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesError.get
+
+`brands.pagesError.get`
+
+Retrieve the error page sub-resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesError.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `expand` | `(default \| customized \| customizedUrl \| preview \| previewUrl)[]` | No | Specifies additional metadata to be included in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  default?: {
+    pageContent?: string | null
+  } | null,
+  customized?: {
+    pageContent?: string | null
+  } | null,
+  customizedUrl?: string | null,
+  preview?: {
+    pageContent?: string | null
+  } | null,
+  previewUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  default?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  customized?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesErrorCustomized.delete
+
+`brands.pagesErrorCustomized.delete`
+
+Delete the customized error page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.pagesErrorCustomized.delete({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## pagesErrorCustomized.get
+
+`brands.pagesErrorCustomized.get`
+
+Retrieve the customized error page.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesErrorCustomized.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesErrorCustomized.replace
+
+`brands.pagesErrorCustomized.replace`
+
+Replace the customized error page.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.pagesErrorCustomized.replace({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `pageContent` | `string` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: enforced | report_only,
+  reportUri?: string,
+  srcList?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesErrorDefault.get
+
+`brands.pagesErrorDefault.get`
+
+Retrieve the default error page.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesErrorDefault.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesErrorPreview.delete
+
+`brands.pagesErrorPreview.delete`
+
+Delete the preview error page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.pagesErrorPreview.delete({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## pagesErrorPreview.get
+
+`brands.pagesErrorPreview.get`
+
+Retrieve the preview error page preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesErrorPreview.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesErrorPreview.replace
+
+`brands.pagesErrorPreview.replace`
+
+Replace the preview error page.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.pagesErrorPreview.replace({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `pageContent` | `string` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: enforced | report_only,
+  reportUri?: string,
+  srcList?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignIn.get
+
+`brands.pagesSignIn.get`
+
+Retrieve the sign-in page sub-resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignIn.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `expand` | `(default \| customized \| customizedUrl \| preview \| previewUrl)[]` | No | Specifies additional metadata to be included in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  default?: {
+    pageContent?: string | null
+  } | null,
+  customized?: {
+    pageContent?: string | null
+  } | null,
+  customizedUrl?: string | null,
+  preview?: {
+    pageContent?: string | null
+  } | null,
+  previewUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  default?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  customized?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInCustomized.delete
+
+`brands.pagesSignInCustomized.delete`
+
+Delete the customized sign-in page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.pagesSignInCustomized.delete({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## pagesSignInCustomized.get
+
+`brands.pagesSignInCustomized.get`
+
+Retrieve the customized sign-in page.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignInCustomized.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+| `widgetConfiguration` | `object \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object \| null` | No | — |
+| `widgetVersion` | `string \| null` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string | null
+  } | null,
+  brandName?: string | null,
+  colors?: {
+    brand?: string | null
+  } | null,
+  features?: {
+    router?: boolean | null,
+    securityImage?: boolean | null,
+    rememberMe?: boolean | null,
+    autoPush?: boolean | null,
+    smsRecovery?: boolean | null,
+    callRecovery?: boolean | null,
+    emailRecovery?: boolean | null,
+    webauthn?: boolean | null,
+    selfServiceUnlock?: boolean | null,
+    multiOptionalFactorEnroll?: boolean | null,
+    deviceFingerprinting?: boolean | null,
+    hideSignOutLinkInMFA?: boolean | null,
+    hideBackToSignInForReset?: boolean | null,
+    customExpiredPassword?: boolean | null,
+    registration?: boolean | null,
+    idpDiscovery?: boolean | null,
+    passwordlessAuth?: boolean | null,
+    showPasswordToggleOnSignInPage?: boolean | null,
+    trackTypingPattern?: boolean | null,
+    redirectByFormSubmit?: boolean | null,
+    sameDeviceOVEnrollmentEnabled?: boolean | null,
+    useDeviceFingerprintForSecurityImage?: boolean | null,
+    showPasswordRequirementsAsHtmlList?: boolean | null,
+    mfaOnlyFlow?: boolean | null
+  } | null,
+  hcaptcha?: {
+    scriptSource?: string | null,
+    scriptParams?: Record<string, string> | null
+  } | null,
+  helpLinks?: {
+    help?: string | null,
+    forgotPassword?: string | null,
+    factorPage?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    } | null,
+    unlock?: string | null,
+    custom?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    }[] | null
+  } | null,
+  helpSupportNumber?: string | null,
+  i18n?: Record<string, Record<string, string>> | null,
+  language?: string | null,
+  logo?: string | null,
+  logoText?: string | null,
+  recaptcha?: {
+    scriptSource?: string | null
+  } | null,
+  signOutLink?: string | null,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string | null,
+      BorderColorDangerDark?: string | null,
+      BorderColorDangerLight?: string | null,
+      BorderColorDisabled?: string | null,
+      BorderColorDisplay?: string | null,
+      BorderColorPrimaryControl?: string | null,
+      BorderColorPrimaryDark?: string | null,
+      BorderRadiusMain?: string | null,
+      BorderRadiusTight?: string | null,
+      BorderStyleMain?: string | null,
+      BorderWidthMain?: string | null,
+      FocusOutlineColorPrimary?: string | null,
+      FocusOutlineOffsetMain?: string | null,
+      FocusOutlineOffsetTight?: string | null,
+      FocusOutlineStyle?: string | null,
+      FocusOutlineWidthMain?: string | null,
+      FocusOutlineWidthTight?: string | null,
+      HueBlue100?: string | null,
+      HueBlue200?: string | null,
+      HueBlue300?: string | null,
+      HueBlue400?: string | null,
+      HueBlue50?: string | null,
+      HueBlue500?: string | null,
+      HueBlue600?: string | null,
+      HueBlue700?: string | null,
+      HueBlue800?: string | null,
+      HueBlue900?: string | null,
+      HueGreen100?: string | null,
+      HueGreen200?: string | null,
+      HueGreen300?: string | null,
+      HueGreen400?: string | null,
+      HueGreen50?: string | null,
+      HueGreen500?: string | null,
+      HueGreen600?: string | null,
+      HueGreen700?: string | null,
+      HueGreen800?: string | null,
+      HueGreen900?: string | null,
+      HueNeutral100?: string | null,
+      HueNeutral200?: string | null,
+      HueNeutral300?: string | null,
+      HueNeutral400?: string | null,
+      HueNeutral50?: string | null,
+      HueNeutral500?: string | null,
+      HueNeutral600?: string | null,
+      HueNeutral700?: string | null,
+      HueNeutral800?: string | null,
+      HueNeutral900?: string | null,
+      HueNeutralWhite?: string | null,
+      HueRed100?: string | null,
+      HueRed200?: string | null,
+      HueRed300?: string | null,
+      HueRed400?: string | null,
+      HueRed50?: string | null,
+      HueRed500?: string | null,
+      HueRed600?: string | null,
+      HueRed700?: string | null,
+      HueRed800?: string | null,
+      HueRed900?: string | null,
+      HueYellow100?: string | null,
+      HueYellow200?: string | null,
+      HueYellow300?: string | null,
+      HueYellow400?: string | null,
+      HueYellow50?: string | null,
+      HueYellow500?: string | null,
+      HueYellow600?: string | null,
+      HueYellow700?: string | null,
+      HueYellow800?: string | null,
+      HueYellow900?: string | null,
+      PaletteDangerDark?: string | null,
+      PaletteDangerDarker?: string | null,
+      PaletteDangerHeading?: string | null,
+      PaletteDangerHighlight?: string | null,
+      PaletteDangerLight?: string | null,
+      PaletteDangerLighter?: string | null,
+      PaletteDangerMain?: string | null,
+      PaletteDangerText?: string | null,
+      PalettePrimaryDark?: string | null,
+      PalettePrimaryDarker?: string | null,
+      PalettePrimaryHeading?: string | null,
+      PalettePrimaryHighlight?: string | null,
+      PalettePrimaryLight?: string | null,
+      PalettePrimaryLighter?: string | null,
+      PalettePrimaryMain?: string | null,
+      PalettePrimaryText?: string | null,
+      PaletteSuccessDark?: string | null,
+      PaletteSuccessDarker?: string | null,
+      PaletteSuccessHeading?: string | null,
+      PaletteSuccessHighlight?: string | null,
+      PaletteSuccessLight?: string | null,
+      PaletteSuccessLighter?: string | null,
+      PaletteSuccessMain?: string | null,
+      PaletteSuccessText?: string | null,
+      PaletteWarningDark?: string | null,
+      PaletteWarningDarker?: string | null,
+      PaletteWarningHeading?: string | null,
+      PaletteWarningHighlight?: string | null,
+      PaletteWarningLight?: string | null,
+      PaletteWarningLighter?: string | null,
+      PaletteWarningMain?: string | null,
+      PaletteWarningText?: string | null,
+      Spacing0?: string | null,
+      Spacing1?: string | null,
+      Spacing2?: string | null,
+      Spacing3?: string | null,
+      Spacing4?: string | null,
+      Spacing5?: string | null,
+      Spacing6?: string | null,
+      Spacing7?: string | null,
+      Spacing8?: string | null,
+      Spacing9?: string | null,
+      TransitionDurationMain?: string | null,
+      TypographyColorAction?: string | null,
+      TypographyColorBody?: string | null,
+      TypographyColorDanger?: string | null,
+      TypographyColorDisabled?: string | null,
+      TypographyColorHeading?: string | null,
+      TypographyColorInverse?: string | null,
+      TypographyColorSubordinate?: string | null,
+      TypographyColorSuccess?: string | null,
+      TypographyColorSupport?: string | null,
+      TypographyColorWarning?: string | null,
+      TypographyFamilyBody?: string | null,
+      TypographyFamilyButton?: string | null,
+      TypographyFamilyHeading?: string | null,
+      TypographyLineHeightBody?: number | null,
+      TypographyLineHeightHeading1?: number | null,
+      TypographyLineHeightHeading2?: number | null,
+      TypographyLineHeightHeading3?: number | null,
+      TypographyLineHeightHeading4?: number | null,
+      TypographyLineHeightHeading5?: number | null,
+      TypographyLineHeightHeading6?: number | null,
+      TypographyLineHeightOverline?: number | null,
+      TypographyLineHeightUi?: number | null,
+      TypographyLineLengthMax?: string | null,
+      TypographySizeBody?: string | null,
+      TypographySizeHeading1?: string | null,
+      TypographySizeHeading2?: string | null,
+      TypographySizeHeading3?: string | null,
+      TypographySizeHeading4?: string | null,
+      TypographySizeHeading5?: string | null,
+      TypographySizeHeading6?: string | null,
+      TypographySizeSubordinate?: string | null,
+      TypographyWeightBody?: string | null,
+      TypographyWeightBodyBold?: string | null,
+      TypographyWeightHeading?: string | null,
+      TypographyWeightHeadingBold?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string | null,
+  usernameLabel?: string | null,
+  usernameInfoTip?: string | null,
+  passwordLabel?: string | null,
+  passwordInfoTip?: string | null,
+  showPasswordVisibilityToggle?: boolean | null,
+  showUserIdentifier?: boolean | null,
+  forgotPasswordLabel?: string | null,
+  forgotPasswordUrl?: string | null,
+  unlockAccountLabel?: string | null,
+  unlockAccountUrl?: string | null,
+  helpLabel?: string | null,
+  helpUrl?: string | null,
+  customLink1Label?: string | null,
+  customLink1Url?: string | null,
+  customLink2Label?: string | null,
+  customLink2Url?: string | null,
+  authenticatorPageCustomLinkLabel?: string | null,
+  authenticatorPageCustomLinkUrl?: string | null,
+  classicRecoveryFlowEmailOrUsernameLabel?: string | null,
+  widgetGeneration?: string | null,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string | null,
+    rejectButtonText?: string | null,
+    subtitle?: string | null,
+    title?: string | null
+  } | null,
+  classicFooterHelpTitle?: string | null,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string | null,
+    gracePeriodRequiredSoonCustomLinkUrl?: string | null,
+    gracePeriodRequiredSoonDescription?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInCustomized.replace
+
+`brands.pagesSignInCustomized.replace`
+
+Replace the customized sign-in page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.pagesSignInCustomized.replace({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `pageContent` | `string` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object` | No | — |
+| `widgetConfiguration` | `object` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object` | No | — |
+| `widgetVersion` | `string` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: enforced | report_only,
+  reportUri?: string,
+  srcList?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string
+  },
+  brandName?: string,
+  colors?: {
+    brand?: string
+  },
+  features?: {
+    router?: boolean,
+    securityImage?: boolean,
+    rememberMe?: boolean,
+    autoPush?: boolean,
+    smsRecovery?: boolean,
+    callRecovery?: boolean,
+    emailRecovery?: boolean,
+    webauthn?: boolean,
+    selfServiceUnlock?: boolean,
+    multiOptionalFactorEnroll?: boolean,
+    deviceFingerprinting?: boolean,
+    hideSignOutLinkInMFA?: boolean,
+    hideBackToSignInForReset?: boolean,
+    customExpiredPassword?: boolean,
+    registration?: boolean,
+    idpDiscovery?: boolean,
+    passwordlessAuth?: boolean,
+    showPasswordToggleOnSignInPage?: boolean,
+    trackTypingPattern?: boolean,
+    redirectByFormSubmit?: boolean,
+    sameDeviceOVEnrollmentEnabled?: boolean,
+    useDeviceFingerprintForSecurityImage?: boolean,
+    showPasswordRequirementsAsHtmlList?: boolean,
+    mfaOnlyFlow?: boolean
+  },
+  hcaptcha?: {
+    scriptSource?: string,
+    scriptParams?: Record<string, string>
+  },
+  helpLinks?: {
+    help?: string,
+    forgotPassword?: string,
+    factorPage?: {
+      text: string,
+      href: string,
+      target?: string
+    },
+    unlock?: string,
+    custom?: {
+      text: string,
+      href: string,
+      target?: string
+    }[]
+  },
+  helpSupportNumber?: string,
+  i18n?: Record<string, Record<string, string>>,
+  language?: string,
+  logo?: string,
+  logoText?: string,
+  recaptcha?: {
+    scriptSource?: string
+  },
+  signOutLink?: string,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string,
+      BorderColorDangerDark?: string,
+      BorderColorDangerLight?: string,
+      BorderColorDisabled?: string,
+      BorderColorDisplay?: string,
+      BorderColorPrimaryControl?: string,
+      BorderColorPrimaryDark?: string,
+      BorderRadiusMain?: string,
+      BorderRadiusTight?: string,
+      BorderStyleMain?: string,
+      BorderWidthMain?: string,
+      FocusOutlineColorPrimary?: string,
+      FocusOutlineOffsetMain?: string,
+      FocusOutlineOffsetTight?: string,
+      FocusOutlineStyle?: string,
+      FocusOutlineWidthMain?: string,
+      FocusOutlineWidthTight?: string,
+      HueBlue100?: string,
+      HueBlue200?: string,
+      HueBlue300?: string,
+      HueBlue400?: string,
+      HueBlue50?: string,
+      HueBlue500?: string,
+      HueBlue600?: string,
+      HueBlue700?: string,
+      HueBlue800?: string,
+      HueBlue900?: string,
+      HueGreen100?: string,
+      HueGreen200?: string,
+      HueGreen300?: string,
+      HueGreen400?: string,
+      HueGreen50?: string,
+      HueGreen500?: string,
+      HueGreen600?: string,
+      HueGreen700?: string,
+      HueGreen800?: string,
+      HueGreen900?: string,
+      HueNeutral100?: string,
+      HueNeutral200?: string,
+      HueNeutral300?: string,
+      HueNeutral400?: string,
+      HueNeutral50?: string,
+      HueNeutral500?: string,
+      HueNeutral600?: string,
+      HueNeutral700?: string,
+      HueNeutral800?: string,
+      HueNeutral900?: string,
+      HueNeutralWhite?: string,
+      HueRed100?: string,
+      HueRed200?: string,
+      HueRed300?: string,
+      HueRed400?: string,
+      HueRed50?: string,
+      HueRed500?: string,
+      HueRed600?: string,
+      HueRed700?: string,
+      HueRed800?: string,
+      HueRed900?: string,
+      HueYellow100?: string,
+      HueYellow200?: string,
+      HueYellow300?: string,
+      HueYellow400?: string,
+      HueYellow50?: string,
+      HueYellow500?: string,
+      HueYellow600?: string,
+      HueYellow700?: string,
+      HueYellow800?: string,
+      HueYellow900?: string,
+      PaletteDangerDark?: string,
+      PaletteDangerDarker?: string,
+      PaletteDangerHeading?: string,
+      PaletteDangerHighlight?: string,
+      PaletteDangerLight?: string,
+      PaletteDangerLighter?: string,
+      PaletteDangerMain?: string,
+      PaletteDangerText?: string,
+      PalettePrimaryDark?: string,
+      PalettePrimaryDarker?: string,
+      PalettePrimaryHeading?: string,
+      PalettePrimaryHighlight?: string,
+      PalettePrimaryLight?: string,
+      PalettePrimaryLighter?: string,
+      PalettePrimaryMain?: string,
+      PalettePrimaryText?: string,
+      PaletteSuccessDark?: string,
+      PaletteSuccessDarker?: string,
+      PaletteSuccessHeading?: string,
+      PaletteSuccessHighlight?: string,
+      PaletteSuccessLight?: string,
+      PaletteSuccessLighter?: string,
+      PaletteSuccessMain?: string,
+      PaletteSuccessText?: string,
+      PaletteWarningDark?: string,
+      PaletteWarningDarker?: string,
+      PaletteWarningHeading?: string,
+      PaletteWarningHighlight?: string,
+      PaletteWarningLight?: string,
+      PaletteWarningLighter?: string,
+      PaletteWarningMain?: string,
+      PaletteWarningText?: string,
+      Spacing0?: string,
+      Spacing1?: string,
+      Spacing2?: string,
+      Spacing3?: string,
+      Spacing4?: string,
+      Spacing5?: string,
+      Spacing6?: string,
+      Spacing7?: string,
+      Spacing8?: string,
+      Spacing9?: string,
+      TransitionDurationMain?: string,
+      TypographyColorAction?: string,
+      TypographyColorBody?: string,
+      TypographyColorDanger?: string,
+      TypographyColorDisabled?: string,
+      TypographyColorHeading?: string,
+      TypographyColorInverse?: string,
+      TypographyColorSubordinate?: string,
+      TypographyColorSuccess?: string,
+      TypographyColorSupport?: string,
+      TypographyColorWarning?: string,
+      TypographyFamilyBody?: string,
+      TypographyFamilyButton?: string,
+      TypographyFamilyHeading?: string,
+      TypographyLineHeightBody?: number,
+      TypographyLineHeightHeading1?: number,
+      TypographyLineHeightHeading2?: number,
+      TypographyLineHeightHeading3?: number,
+      TypographyLineHeightHeading4?: number,
+      TypographyLineHeightHeading5?: number,
+      TypographyLineHeightHeading6?: number,
+      TypographyLineHeightOverline?: number,
+      TypographyLineHeightUi?: number,
+      TypographyLineLengthMax?: string,
+      TypographySizeBody?: string,
+      TypographySizeHeading1?: string,
+      TypographySizeHeading2?: string,
+      TypographySizeHeading3?: string,
+      TypographySizeHeading4?: string,
+      TypographySizeHeading5?: string,
+      TypographySizeHeading6?: string,
+      TypographySizeSubordinate?: string,
+      TypographyWeightBody?: string,
+      TypographyWeightBodyBold?: string,
+      TypographyWeightHeading?: string,
+      TypographyWeightHeadingBold?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string,
+  usernameLabel?: string,
+  usernameInfoTip?: string,
+  passwordLabel?: string,
+  passwordInfoTip?: string,
+  showPasswordVisibilityToggle?: boolean,
+  showUserIdentifier?: boolean,
+  forgotPasswordLabel?: string,
+  forgotPasswordUrl?: string,
+  unlockAccountLabel?: string,
+  unlockAccountUrl?: string,
+  helpLabel?: string,
+  helpUrl?: string,
+  customLink1Label?: string,
+  customLink1Url?: string,
+  customLink2Label?: string,
+  customLink2Url?: string,
+  authenticatorPageCustomLinkLabel?: string,
+  authenticatorPageCustomLinkUrl?: string,
+  classicRecoveryFlowEmailOrUsernameLabel?: string,
+  widgetGeneration?: G2 | G3,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string,
+    rejectButtonText?: string,
+    subtitle?: string,
+    title?: string
+  },
+  classicFooterHelpTitle?: string,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string,
+    gracePeriodRequiredSoonCustomLinkUrl?: string,
+    gracePeriodRequiredSoonDescription?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+| `widgetConfiguration` | `object \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object \| null` | No | — |
+| `widgetVersion` | `string \| null` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string | null
+  } | null,
+  brandName?: string | null,
+  colors?: {
+    brand?: string | null
+  } | null,
+  features?: {
+    router?: boolean | null,
+    securityImage?: boolean | null,
+    rememberMe?: boolean | null,
+    autoPush?: boolean | null,
+    smsRecovery?: boolean | null,
+    callRecovery?: boolean | null,
+    emailRecovery?: boolean | null,
+    webauthn?: boolean | null,
+    selfServiceUnlock?: boolean | null,
+    multiOptionalFactorEnroll?: boolean | null,
+    deviceFingerprinting?: boolean | null,
+    hideSignOutLinkInMFA?: boolean | null,
+    hideBackToSignInForReset?: boolean | null,
+    customExpiredPassword?: boolean | null,
+    registration?: boolean | null,
+    idpDiscovery?: boolean | null,
+    passwordlessAuth?: boolean | null,
+    showPasswordToggleOnSignInPage?: boolean | null,
+    trackTypingPattern?: boolean | null,
+    redirectByFormSubmit?: boolean | null,
+    sameDeviceOVEnrollmentEnabled?: boolean | null,
+    useDeviceFingerprintForSecurityImage?: boolean | null,
+    showPasswordRequirementsAsHtmlList?: boolean | null,
+    mfaOnlyFlow?: boolean | null
+  } | null,
+  hcaptcha?: {
+    scriptSource?: string | null,
+    scriptParams?: Record<string, string> | null
+  } | null,
+  helpLinks?: {
+    help?: string | null,
+    forgotPassword?: string | null,
+    factorPage?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    } | null,
+    unlock?: string | null,
+    custom?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    }[] | null
+  } | null,
+  helpSupportNumber?: string | null,
+  i18n?: Record<string, Record<string, string>> | null,
+  language?: string | null,
+  logo?: string | null,
+  logoText?: string | null,
+  recaptcha?: {
+    scriptSource?: string | null
+  } | null,
+  signOutLink?: string | null,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string | null,
+      BorderColorDangerDark?: string | null,
+      BorderColorDangerLight?: string | null,
+      BorderColorDisabled?: string | null,
+      BorderColorDisplay?: string | null,
+      BorderColorPrimaryControl?: string | null,
+      BorderColorPrimaryDark?: string | null,
+      BorderRadiusMain?: string | null,
+      BorderRadiusTight?: string | null,
+      BorderStyleMain?: string | null,
+      BorderWidthMain?: string | null,
+      FocusOutlineColorPrimary?: string | null,
+      FocusOutlineOffsetMain?: string | null,
+      FocusOutlineOffsetTight?: string | null,
+      FocusOutlineStyle?: string | null,
+      FocusOutlineWidthMain?: string | null,
+      FocusOutlineWidthTight?: string | null,
+      HueBlue100?: string | null,
+      HueBlue200?: string | null,
+      HueBlue300?: string | null,
+      HueBlue400?: string | null,
+      HueBlue50?: string | null,
+      HueBlue500?: string | null,
+      HueBlue600?: string | null,
+      HueBlue700?: string | null,
+      HueBlue800?: string | null,
+      HueBlue900?: string | null,
+      HueGreen100?: string | null,
+      HueGreen200?: string | null,
+      HueGreen300?: string | null,
+      HueGreen400?: string | null,
+      HueGreen50?: string | null,
+      HueGreen500?: string | null,
+      HueGreen600?: string | null,
+      HueGreen700?: string | null,
+      HueGreen800?: string | null,
+      HueGreen900?: string | null,
+      HueNeutral100?: string | null,
+      HueNeutral200?: string | null,
+      HueNeutral300?: string | null,
+      HueNeutral400?: string | null,
+      HueNeutral50?: string | null,
+      HueNeutral500?: string | null,
+      HueNeutral600?: string | null,
+      HueNeutral700?: string | null,
+      HueNeutral800?: string | null,
+      HueNeutral900?: string | null,
+      HueNeutralWhite?: string | null,
+      HueRed100?: string | null,
+      HueRed200?: string | null,
+      HueRed300?: string | null,
+      HueRed400?: string | null,
+      HueRed50?: string | null,
+      HueRed500?: string | null,
+      HueRed600?: string | null,
+      HueRed700?: string | null,
+      HueRed800?: string | null,
+      HueRed900?: string | null,
+      HueYellow100?: string | null,
+      HueYellow200?: string | null,
+      HueYellow300?: string | null,
+      HueYellow400?: string | null,
+      HueYellow50?: string | null,
+      HueYellow500?: string | null,
+      HueYellow600?: string | null,
+      HueYellow700?: string | null,
+      HueYellow800?: string | null,
+      HueYellow900?: string | null,
+      PaletteDangerDark?: string | null,
+      PaletteDangerDarker?: string | null,
+      PaletteDangerHeading?: string | null,
+      PaletteDangerHighlight?: string | null,
+      PaletteDangerLight?: string | null,
+      PaletteDangerLighter?: string | null,
+      PaletteDangerMain?: string | null,
+      PaletteDangerText?: string | null,
+      PalettePrimaryDark?: string | null,
+      PalettePrimaryDarker?: string | null,
+      PalettePrimaryHeading?: string | null,
+      PalettePrimaryHighlight?: string | null,
+      PalettePrimaryLight?: string | null,
+      PalettePrimaryLighter?: string | null,
+      PalettePrimaryMain?: string | null,
+      PalettePrimaryText?: string | null,
+      PaletteSuccessDark?: string | null,
+      PaletteSuccessDarker?: string | null,
+      PaletteSuccessHeading?: string | null,
+      PaletteSuccessHighlight?: string | null,
+      PaletteSuccessLight?: string | null,
+      PaletteSuccessLighter?: string | null,
+      PaletteSuccessMain?: string | null,
+      PaletteSuccessText?: string | null,
+      PaletteWarningDark?: string | null,
+      PaletteWarningDarker?: string | null,
+      PaletteWarningHeading?: string | null,
+      PaletteWarningHighlight?: string | null,
+      PaletteWarningLight?: string | null,
+      PaletteWarningLighter?: string | null,
+      PaletteWarningMain?: string | null,
+      PaletteWarningText?: string | null,
+      Spacing0?: string | null,
+      Spacing1?: string | null,
+      Spacing2?: string | null,
+      Spacing3?: string | null,
+      Spacing4?: string | null,
+      Spacing5?: string | null,
+      Spacing6?: string | null,
+      Spacing7?: string | null,
+      Spacing8?: string | null,
+      Spacing9?: string | null,
+      TransitionDurationMain?: string | null,
+      TypographyColorAction?: string | null,
+      TypographyColorBody?: string | null,
+      TypographyColorDanger?: string | null,
+      TypographyColorDisabled?: string | null,
+      TypographyColorHeading?: string | null,
+      TypographyColorInverse?: string | null,
+      TypographyColorSubordinate?: string | null,
+      TypographyColorSuccess?: string | null,
+      TypographyColorSupport?: string | null,
+      TypographyColorWarning?: string | null,
+      TypographyFamilyBody?: string | null,
+      TypographyFamilyButton?: string | null,
+      TypographyFamilyHeading?: string | null,
+      TypographyLineHeightBody?: number | null,
+      TypographyLineHeightHeading1?: number | null,
+      TypographyLineHeightHeading2?: number | null,
+      TypographyLineHeightHeading3?: number | null,
+      TypographyLineHeightHeading4?: number | null,
+      TypographyLineHeightHeading5?: number | null,
+      TypographyLineHeightHeading6?: number | null,
+      TypographyLineHeightOverline?: number | null,
+      TypographyLineHeightUi?: number | null,
+      TypographyLineLengthMax?: string | null,
+      TypographySizeBody?: string | null,
+      TypographySizeHeading1?: string | null,
+      TypographySizeHeading2?: string | null,
+      TypographySizeHeading3?: string | null,
+      TypographySizeHeading4?: string | null,
+      TypographySizeHeading5?: string | null,
+      TypographySizeHeading6?: string | null,
+      TypographySizeSubordinate?: string | null,
+      TypographyWeightBody?: string | null,
+      TypographyWeightBodyBold?: string | null,
+      TypographyWeightHeading?: string | null,
+      TypographyWeightHeadingBold?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string | null,
+  usernameLabel?: string | null,
+  usernameInfoTip?: string | null,
+  passwordLabel?: string | null,
+  passwordInfoTip?: string | null,
+  showPasswordVisibilityToggle?: boolean | null,
+  showUserIdentifier?: boolean | null,
+  forgotPasswordLabel?: string | null,
+  forgotPasswordUrl?: string | null,
+  unlockAccountLabel?: string | null,
+  unlockAccountUrl?: string | null,
+  helpLabel?: string | null,
+  helpUrl?: string | null,
+  customLink1Label?: string | null,
+  customLink1Url?: string | null,
+  customLink2Label?: string | null,
+  customLink2Url?: string | null,
+  authenticatorPageCustomLinkLabel?: string | null,
+  authenticatorPageCustomLinkUrl?: string | null,
+  classicRecoveryFlowEmailOrUsernameLabel?: string | null,
+  widgetGeneration?: string | null,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string | null,
+    rejectButtonText?: string | null,
+    subtitle?: string | null,
+    title?: string | null
+  } | null,
+  classicFooterHelpTitle?: string | null,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string | null,
+    gracePeriodRequiredSoonCustomLinkUrl?: string | null,
+    gracePeriodRequiredSoonDescription?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInDefault.get
+
+`brands.pagesSignInDefault.get`
+
+Retrieve the default sign-in page.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignInDefault.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+| `widgetConfiguration` | `object \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object \| null` | No | — |
+| `widgetVersion` | `string \| null` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string | null
+  } | null,
+  brandName?: string | null,
+  colors?: {
+    brand?: string | null
+  } | null,
+  features?: {
+    router?: boolean | null,
+    securityImage?: boolean | null,
+    rememberMe?: boolean | null,
+    autoPush?: boolean | null,
+    smsRecovery?: boolean | null,
+    callRecovery?: boolean | null,
+    emailRecovery?: boolean | null,
+    webauthn?: boolean | null,
+    selfServiceUnlock?: boolean | null,
+    multiOptionalFactorEnroll?: boolean | null,
+    deviceFingerprinting?: boolean | null,
+    hideSignOutLinkInMFA?: boolean | null,
+    hideBackToSignInForReset?: boolean | null,
+    customExpiredPassword?: boolean | null,
+    registration?: boolean | null,
+    idpDiscovery?: boolean | null,
+    passwordlessAuth?: boolean | null,
+    showPasswordToggleOnSignInPage?: boolean | null,
+    trackTypingPattern?: boolean | null,
+    redirectByFormSubmit?: boolean | null,
+    sameDeviceOVEnrollmentEnabled?: boolean | null,
+    useDeviceFingerprintForSecurityImage?: boolean | null,
+    showPasswordRequirementsAsHtmlList?: boolean | null,
+    mfaOnlyFlow?: boolean | null
+  } | null,
+  hcaptcha?: {
+    scriptSource?: string | null,
+    scriptParams?: Record<string, string> | null
+  } | null,
+  helpLinks?: {
+    help?: string | null,
+    forgotPassword?: string | null,
+    factorPage?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    } | null,
+    unlock?: string | null,
+    custom?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    }[] | null
+  } | null,
+  helpSupportNumber?: string | null,
+  i18n?: Record<string, Record<string, string>> | null,
+  language?: string | null,
+  logo?: string | null,
+  logoText?: string | null,
+  recaptcha?: {
+    scriptSource?: string | null
+  } | null,
+  signOutLink?: string | null,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string | null,
+      BorderColorDangerDark?: string | null,
+      BorderColorDangerLight?: string | null,
+      BorderColorDisabled?: string | null,
+      BorderColorDisplay?: string | null,
+      BorderColorPrimaryControl?: string | null,
+      BorderColorPrimaryDark?: string | null,
+      BorderRadiusMain?: string | null,
+      BorderRadiusTight?: string | null,
+      BorderStyleMain?: string | null,
+      BorderWidthMain?: string | null,
+      FocusOutlineColorPrimary?: string | null,
+      FocusOutlineOffsetMain?: string | null,
+      FocusOutlineOffsetTight?: string | null,
+      FocusOutlineStyle?: string | null,
+      FocusOutlineWidthMain?: string | null,
+      FocusOutlineWidthTight?: string | null,
+      HueBlue100?: string | null,
+      HueBlue200?: string | null,
+      HueBlue300?: string | null,
+      HueBlue400?: string | null,
+      HueBlue50?: string | null,
+      HueBlue500?: string | null,
+      HueBlue600?: string | null,
+      HueBlue700?: string | null,
+      HueBlue800?: string | null,
+      HueBlue900?: string | null,
+      HueGreen100?: string | null,
+      HueGreen200?: string | null,
+      HueGreen300?: string | null,
+      HueGreen400?: string | null,
+      HueGreen50?: string | null,
+      HueGreen500?: string | null,
+      HueGreen600?: string | null,
+      HueGreen700?: string | null,
+      HueGreen800?: string | null,
+      HueGreen900?: string | null,
+      HueNeutral100?: string | null,
+      HueNeutral200?: string | null,
+      HueNeutral300?: string | null,
+      HueNeutral400?: string | null,
+      HueNeutral50?: string | null,
+      HueNeutral500?: string | null,
+      HueNeutral600?: string | null,
+      HueNeutral700?: string | null,
+      HueNeutral800?: string | null,
+      HueNeutral900?: string | null,
+      HueNeutralWhite?: string | null,
+      HueRed100?: string | null,
+      HueRed200?: string | null,
+      HueRed300?: string | null,
+      HueRed400?: string | null,
+      HueRed50?: string | null,
+      HueRed500?: string | null,
+      HueRed600?: string | null,
+      HueRed700?: string | null,
+      HueRed800?: string | null,
+      HueRed900?: string | null,
+      HueYellow100?: string | null,
+      HueYellow200?: string | null,
+      HueYellow300?: string | null,
+      HueYellow400?: string | null,
+      HueYellow50?: string | null,
+      HueYellow500?: string | null,
+      HueYellow600?: string | null,
+      HueYellow700?: string | null,
+      HueYellow800?: string | null,
+      HueYellow900?: string | null,
+      PaletteDangerDark?: string | null,
+      PaletteDangerDarker?: string | null,
+      PaletteDangerHeading?: string | null,
+      PaletteDangerHighlight?: string | null,
+      PaletteDangerLight?: string | null,
+      PaletteDangerLighter?: string | null,
+      PaletteDangerMain?: string | null,
+      PaletteDangerText?: string | null,
+      PalettePrimaryDark?: string | null,
+      PalettePrimaryDarker?: string | null,
+      PalettePrimaryHeading?: string | null,
+      PalettePrimaryHighlight?: string | null,
+      PalettePrimaryLight?: string | null,
+      PalettePrimaryLighter?: string | null,
+      PalettePrimaryMain?: string | null,
+      PalettePrimaryText?: string | null,
+      PaletteSuccessDark?: string | null,
+      PaletteSuccessDarker?: string | null,
+      PaletteSuccessHeading?: string | null,
+      PaletteSuccessHighlight?: string | null,
+      PaletteSuccessLight?: string | null,
+      PaletteSuccessLighter?: string | null,
+      PaletteSuccessMain?: string | null,
+      PaletteSuccessText?: string | null,
+      PaletteWarningDark?: string | null,
+      PaletteWarningDarker?: string | null,
+      PaletteWarningHeading?: string | null,
+      PaletteWarningHighlight?: string | null,
+      PaletteWarningLight?: string | null,
+      PaletteWarningLighter?: string | null,
+      PaletteWarningMain?: string | null,
+      PaletteWarningText?: string | null,
+      Spacing0?: string | null,
+      Spacing1?: string | null,
+      Spacing2?: string | null,
+      Spacing3?: string | null,
+      Spacing4?: string | null,
+      Spacing5?: string | null,
+      Spacing6?: string | null,
+      Spacing7?: string | null,
+      Spacing8?: string | null,
+      Spacing9?: string | null,
+      TransitionDurationMain?: string | null,
+      TypographyColorAction?: string | null,
+      TypographyColorBody?: string | null,
+      TypographyColorDanger?: string | null,
+      TypographyColorDisabled?: string | null,
+      TypographyColorHeading?: string | null,
+      TypographyColorInverse?: string | null,
+      TypographyColorSubordinate?: string | null,
+      TypographyColorSuccess?: string | null,
+      TypographyColorSupport?: string | null,
+      TypographyColorWarning?: string | null,
+      TypographyFamilyBody?: string | null,
+      TypographyFamilyButton?: string | null,
+      TypographyFamilyHeading?: string | null,
+      TypographyLineHeightBody?: number | null,
+      TypographyLineHeightHeading1?: number | null,
+      TypographyLineHeightHeading2?: number | null,
+      TypographyLineHeightHeading3?: number | null,
+      TypographyLineHeightHeading4?: number | null,
+      TypographyLineHeightHeading5?: number | null,
+      TypographyLineHeightHeading6?: number | null,
+      TypographyLineHeightOverline?: number | null,
+      TypographyLineHeightUi?: number | null,
+      TypographyLineLengthMax?: string | null,
+      TypographySizeBody?: string | null,
+      TypographySizeHeading1?: string | null,
+      TypographySizeHeading2?: string | null,
+      TypographySizeHeading3?: string | null,
+      TypographySizeHeading4?: string | null,
+      TypographySizeHeading5?: string | null,
+      TypographySizeHeading6?: string | null,
+      TypographySizeSubordinate?: string | null,
+      TypographyWeightBody?: string | null,
+      TypographyWeightBodyBold?: string | null,
+      TypographyWeightHeading?: string | null,
+      TypographyWeightHeadingBold?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string | null,
+  usernameLabel?: string | null,
+  usernameInfoTip?: string | null,
+  passwordLabel?: string | null,
+  passwordInfoTip?: string | null,
+  showPasswordVisibilityToggle?: boolean | null,
+  showUserIdentifier?: boolean | null,
+  forgotPasswordLabel?: string | null,
+  forgotPasswordUrl?: string | null,
+  unlockAccountLabel?: string | null,
+  unlockAccountUrl?: string | null,
+  helpLabel?: string | null,
+  helpUrl?: string | null,
+  customLink1Label?: string | null,
+  customLink1Url?: string | null,
+  customLink2Label?: string | null,
+  customLink2Url?: string | null,
+  authenticatorPageCustomLinkLabel?: string | null,
+  authenticatorPageCustomLinkUrl?: string | null,
+  classicRecoveryFlowEmailOrUsernameLabel?: string | null,
+  widgetGeneration?: string | null,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string | null,
+    rejectButtonText?: string | null,
+    subtitle?: string | null,
+    title?: string | null
+  } | null,
+  classicFooterHelpTitle?: string | null,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string | null,
+    gracePeriodRequiredSoonCustomLinkUrl?: string | null,
+    gracePeriodRequiredSoonDescription?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInPreview.delete
+
+`brands.pagesSignInPreview.delete`
+
+Delete the preview sign-in page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.pagesSignInPreview.delete({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## pagesSignInPreview.get
+
+`brands.pagesSignInPreview.get`
+
+Retrieve the preview sign-in page preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignInPreview.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+| `widgetConfiguration` | `object \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object \| null` | No | — |
+| `widgetVersion` | `string \| null` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string | null
+  } | null,
+  brandName?: string | null,
+  colors?: {
+    brand?: string | null
+  } | null,
+  features?: {
+    router?: boolean | null,
+    securityImage?: boolean | null,
+    rememberMe?: boolean | null,
+    autoPush?: boolean | null,
+    smsRecovery?: boolean | null,
+    callRecovery?: boolean | null,
+    emailRecovery?: boolean | null,
+    webauthn?: boolean | null,
+    selfServiceUnlock?: boolean | null,
+    multiOptionalFactorEnroll?: boolean | null,
+    deviceFingerprinting?: boolean | null,
+    hideSignOutLinkInMFA?: boolean | null,
+    hideBackToSignInForReset?: boolean | null,
+    customExpiredPassword?: boolean | null,
+    registration?: boolean | null,
+    idpDiscovery?: boolean | null,
+    passwordlessAuth?: boolean | null,
+    showPasswordToggleOnSignInPage?: boolean | null,
+    trackTypingPattern?: boolean | null,
+    redirectByFormSubmit?: boolean | null,
+    sameDeviceOVEnrollmentEnabled?: boolean | null,
+    useDeviceFingerprintForSecurityImage?: boolean | null,
+    showPasswordRequirementsAsHtmlList?: boolean | null,
+    mfaOnlyFlow?: boolean | null
+  } | null,
+  hcaptcha?: {
+    scriptSource?: string | null,
+    scriptParams?: Record<string, string> | null
+  } | null,
+  helpLinks?: {
+    help?: string | null,
+    forgotPassword?: string | null,
+    factorPage?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    } | null,
+    unlock?: string | null,
+    custom?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    }[] | null
+  } | null,
+  helpSupportNumber?: string | null,
+  i18n?: Record<string, Record<string, string>> | null,
+  language?: string | null,
+  logo?: string | null,
+  logoText?: string | null,
+  recaptcha?: {
+    scriptSource?: string | null
+  } | null,
+  signOutLink?: string | null,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string | null,
+      BorderColorDangerDark?: string | null,
+      BorderColorDangerLight?: string | null,
+      BorderColorDisabled?: string | null,
+      BorderColorDisplay?: string | null,
+      BorderColorPrimaryControl?: string | null,
+      BorderColorPrimaryDark?: string | null,
+      BorderRadiusMain?: string | null,
+      BorderRadiusTight?: string | null,
+      BorderStyleMain?: string | null,
+      BorderWidthMain?: string | null,
+      FocusOutlineColorPrimary?: string | null,
+      FocusOutlineOffsetMain?: string | null,
+      FocusOutlineOffsetTight?: string | null,
+      FocusOutlineStyle?: string | null,
+      FocusOutlineWidthMain?: string | null,
+      FocusOutlineWidthTight?: string | null,
+      HueBlue100?: string | null,
+      HueBlue200?: string | null,
+      HueBlue300?: string | null,
+      HueBlue400?: string | null,
+      HueBlue50?: string | null,
+      HueBlue500?: string | null,
+      HueBlue600?: string | null,
+      HueBlue700?: string | null,
+      HueBlue800?: string | null,
+      HueBlue900?: string | null,
+      HueGreen100?: string | null,
+      HueGreen200?: string | null,
+      HueGreen300?: string | null,
+      HueGreen400?: string | null,
+      HueGreen50?: string | null,
+      HueGreen500?: string | null,
+      HueGreen600?: string | null,
+      HueGreen700?: string | null,
+      HueGreen800?: string | null,
+      HueGreen900?: string | null,
+      HueNeutral100?: string | null,
+      HueNeutral200?: string | null,
+      HueNeutral300?: string | null,
+      HueNeutral400?: string | null,
+      HueNeutral50?: string | null,
+      HueNeutral500?: string | null,
+      HueNeutral600?: string | null,
+      HueNeutral700?: string | null,
+      HueNeutral800?: string | null,
+      HueNeutral900?: string | null,
+      HueNeutralWhite?: string | null,
+      HueRed100?: string | null,
+      HueRed200?: string | null,
+      HueRed300?: string | null,
+      HueRed400?: string | null,
+      HueRed50?: string | null,
+      HueRed500?: string | null,
+      HueRed600?: string | null,
+      HueRed700?: string | null,
+      HueRed800?: string | null,
+      HueRed900?: string | null,
+      HueYellow100?: string | null,
+      HueYellow200?: string | null,
+      HueYellow300?: string | null,
+      HueYellow400?: string | null,
+      HueYellow50?: string | null,
+      HueYellow500?: string | null,
+      HueYellow600?: string | null,
+      HueYellow700?: string | null,
+      HueYellow800?: string | null,
+      HueYellow900?: string | null,
+      PaletteDangerDark?: string | null,
+      PaletteDangerDarker?: string | null,
+      PaletteDangerHeading?: string | null,
+      PaletteDangerHighlight?: string | null,
+      PaletteDangerLight?: string | null,
+      PaletteDangerLighter?: string | null,
+      PaletteDangerMain?: string | null,
+      PaletteDangerText?: string | null,
+      PalettePrimaryDark?: string | null,
+      PalettePrimaryDarker?: string | null,
+      PalettePrimaryHeading?: string | null,
+      PalettePrimaryHighlight?: string | null,
+      PalettePrimaryLight?: string | null,
+      PalettePrimaryLighter?: string | null,
+      PalettePrimaryMain?: string | null,
+      PalettePrimaryText?: string | null,
+      PaletteSuccessDark?: string | null,
+      PaletteSuccessDarker?: string | null,
+      PaletteSuccessHeading?: string | null,
+      PaletteSuccessHighlight?: string | null,
+      PaletteSuccessLight?: string | null,
+      PaletteSuccessLighter?: string | null,
+      PaletteSuccessMain?: string | null,
+      PaletteSuccessText?: string | null,
+      PaletteWarningDark?: string | null,
+      PaletteWarningDarker?: string | null,
+      PaletteWarningHeading?: string | null,
+      PaletteWarningHighlight?: string | null,
+      PaletteWarningLight?: string | null,
+      PaletteWarningLighter?: string | null,
+      PaletteWarningMain?: string | null,
+      PaletteWarningText?: string | null,
+      Spacing0?: string | null,
+      Spacing1?: string | null,
+      Spacing2?: string | null,
+      Spacing3?: string | null,
+      Spacing4?: string | null,
+      Spacing5?: string | null,
+      Spacing6?: string | null,
+      Spacing7?: string | null,
+      Spacing8?: string | null,
+      Spacing9?: string | null,
+      TransitionDurationMain?: string | null,
+      TypographyColorAction?: string | null,
+      TypographyColorBody?: string | null,
+      TypographyColorDanger?: string | null,
+      TypographyColorDisabled?: string | null,
+      TypographyColorHeading?: string | null,
+      TypographyColorInverse?: string | null,
+      TypographyColorSubordinate?: string | null,
+      TypographyColorSuccess?: string | null,
+      TypographyColorSupport?: string | null,
+      TypographyColorWarning?: string | null,
+      TypographyFamilyBody?: string | null,
+      TypographyFamilyButton?: string | null,
+      TypographyFamilyHeading?: string | null,
+      TypographyLineHeightBody?: number | null,
+      TypographyLineHeightHeading1?: number | null,
+      TypographyLineHeightHeading2?: number | null,
+      TypographyLineHeightHeading3?: number | null,
+      TypographyLineHeightHeading4?: number | null,
+      TypographyLineHeightHeading5?: number | null,
+      TypographyLineHeightHeading6?: number | null,
+      TypographyLineHeightOverline?: number | null,
+      TypographyLineHeightUi?: number | null,
+      TypographyLineLengthMax?: string | null,
+      TypographySizeBody?: string | null,
+      TypographySizeHeading1?: string | null,
+      TypographySizeHeading2?: string | null,
+      TypographySizeHeading3?: string | null,
+      TypographySizeHeading4?: string | null,
+      TypographySizeHeading5?: string | null,
+      TypographySizeHeading6?: string | null,
+      TypographySizeSubordinate?: string | null,
+      TypographyWeightBody?: string | null,
+      TypographyWeightBodyBold?: string | null,
+      TypographyWeightHeading?: string | null,
+      TypographyWeightHeadingBold?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string | null,
+  usernameLabel?: string | null,
+  usernameInfoTip?: string | null,
+  passwordLabel?: string | null,
+  passwordInfoTip?: string | null,
+  showPasswordVisibilityToggle?: boolean | null,
+  showUserIdentifier?: boolean | null,
+  forgotPasswordLabel?: string | null,
+  forgotPasswordUrl?: string | null,
+  unlockAccountLabel?: string | null,
+  unlockAccountUrl?: string | null,
+  helpLabel?: string | null,
+  helpUrl?: string | null,
+  customLink1Label?: string | null,
+  customLink1Url?: string | null,
+  customLink2Label?: string | null,
+  customLink2Url?: string | null,
+  authenticatorPageCustomLinkLabel?: string | null,
+  authenticatorPageCustomLinkUrl?: string | null,
+  classicRecoveryFlowEmailOrUsernameLabel?: string | null,
+  widgetGeneration?: string | null,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string | null,
+    rejectButtonText?: string | null,
+    subtitle?: string | null,
+    title?: string | null
+  } | null,
+  classicFooterHelpTitle?: string | null,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string | null,
+    gracePeriodRequiredSoonCustomLinkUrl?: string | null,
+    gracePeriodRequiredSoonDescription?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInPreview.replace
+
+`brands.pagesSignInPreview.replace`
+
+Replace the preview sign-in page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.pagesSignInPreview.replace({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `pageContent` | `string` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object` | No | — |
+| `widgetConfiguration` | `object` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object` | No | — |
+| `widgetVersion` | `string` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: enforced | report_only,
+  reportUri?: string,
+  srcList?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string
+  },
+  brandName?: string,
+  colors?: {
+    brand?: string
+  },
+  features?: {
+    router?: boolean,
+    securityImage?: boolean,
+    rememberMe?: boolean,
+    autoPush?: boolean,
+    smsRecovery?: boolean,
+    callRecovery?: boolean,
+    emailRecovery?: boolean,
+    webauthn?: boolean,
+    selfServiceUnlock?: boolean,
+    multiOptionalFactorEnroll?: boolean,
+    deviceFingerprinting?: boolean,
+    hideSignOutLinkInMFA?: boolean,
+    hideBackToSignInForReset?: boolean,
+    customExpiredPassword?: boolean,
+    registration?: boolean,
+    idpDiscovery?: boolean,
+    passwordlessAuth?: boolean,
+    showPasswordToggleOnSignInPage?: boolean,
+    trackTypingPattern?: boolean,
+    redirectByFormSubmit?: boolean,
+    sameDeviceOVEnrollmentEnabled?: boolean,
+    useDeviceFingerprintForSecurityImage?: boolean,
+    showPasswordRequirementsAsHtmlList?: boolean,
+    mfaOnlyFlow?: boolean
+  },
+  hcaptcha?: {
+    scriptSource?: string,
+    scriptParams?: Record<string, string>
+  },
+  helpLinks?: {
+    help?: string,
+    forgotPassword?: string,
+    factorPage?: {
+      text: string,
+      href: string,
+      target?: string
+    },
+    unlock?: string,
+    custom?: {
+      text: string,
+      href: string,
+      target?: string
+    }[]
+  },
+  helpSupportNumber?: string,
+  i18n?: Record<string, Record<string, string>>,
+  language?: string,
+  logo?: string,
+  logoText?: string,
+  recaptcha?: {
+    scriptSource?: string
+  },
+  signOutLink?: string,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string,
+      BorderColorDangerDark?: string,
+      BorderColorDangerLight?: string,
+      BorderColorDisabled?: string,
+      BorderColorDisplay?: string,
+      BorderColorPrimaryControl?: string,
+      BorderColorPrimaryDark?: string,
+      BorderRadiusMain?: string,
+      BorderRadiusTight?: string,
+      BorderStyleMain?: string,
+      BorderWidthMain?: string,
+      FocusOutlineColorPrimary?: string,
+      FocusOutlineOffsetMain?: string,
+      FocusOutlineOffsetTight?: string,
+      FocusOutlineStyle?: string,
+      FocusOutlineWidthMain?: string,
+      FocusOutlineWidthTight?: string,
+      HueBlue100?: string,
+      HueBlue200?: string,
+      HueBlue300?: string,
+      HueBlue400?: string,
+      HueBlue50?: string,
+      HueBlue500?: string,
+      HueBlue600?: string,
+      HueBlue700?: string,
+      HueBlue800?: string,
+      HueBlue900?: string,
+      HueGreen100?: string,
+      HueGreen200?: string,
+      HueGreen300?: string,
+      HueGreen400?: string,
+      HueGreen50?: string,
+      HueGreen500?: string,
+      HueGreen600?: string,
+      HueGreen700?: string,
+      HueGreen800?: string,
+      HueGreen900?: string,
+      HueNeutral100?: string,
+      HueNeutral200?: string,
+      HueNeutral300?: string,
+      HueNeutral400?: string,
+      HueNeutral50?: string,
+      HueNeutral500?: string,
+      HueNeutral600?: string,
+      HueNeutral700?: string,
+      HueNeutral800?: string,
+      HueNeutral900?: string,
+      HueNeutralWhite?: string,
+      HueRed100?: string,
+      HueRed200?: string,
+      HueRed300?: string,
+      HueRed400?: string,
+      HueRed50?: string,
+      HueRed500?: string,
+      HueRed600?: string,
+      HueRed700?: string,
+      HueRed800?: string,
+      HueRed900?: string,
+      HueYellow100?: string,
+      HueYellow200?: string,
+      HueYellow300?: string,
+      HueYellow400?: string,
+      HueYellow50?: string,
+      HueYellow500?: string,
+      HueYellow600?: string,
+      HueYellow700?: string,
+      HueYellow800?: string,
+      HueYellow900?: string,
+      PaletteDangerDark?: string,
+      PaletteDangerDarker?: string,
+      PaletteDangerHeading?: string,
+      PaletteDangerHighlight?: string,
+      PaletteDangerLight?: string,
+      PaletteDangerLighter?: string,
+      PaletteDangerMain?: string,
+      PaletteDangerText?: string,
+      PalettePrimaryDark?: string,
+      PalettePrimaryDarker?: string,
+      PalettePrimaryHeading?: string,
+      PalettePrimaryHighlight?: string,
+      PalettePrimaryLight?: string,
+      PalettePrimaryLighter?: string,
+      PalettePrimaryMain?: string,
+      PalettePrimaryText?: string,
+      PaletteSuccessDark?: string,
+      PaletteSuccessDarker?: string,
+      PaletteSuccessHeading?: string,
+      PaletteSuccessHighlight?: string,
+      PaletteSuccessLight?: string,
+      PaletteSuccessLighter?: string,
+      PaletteSuccessMain?: string,
+      PaletteSuccessText?: string,
+      PaletteWarningDark?: string,
+      PaletteWarningDarker?: string,
+      PaletteWarningHeading?: string,
+      PaletteWarningHighlight?: string,
+      PaletteWarningLight?: string,
+      PaletteWarningLighter?: string,
+      PaletteWarningMain?: string,
+      PaletteWarningText?: string,
+      Spacing0?: string,
+      Spacing1?: string,
+      Spacing2?: string,
+      Spacing3?: string,
+      Spacing4?: string,
+      Spacing5?: string,
+      Spacing6?: string,
+      Spacing7?: string,
+      Spacing8?: string,
+      Spacing9?: string,
+      TransitionDurationMain?: string,
+      TypographyColorAction?: string,
+      TypographyColorBody?: string,
+      TypographyColorDanger?: string,
+      TypographyColorDisabled?: string,
+      TypographyColorHeading?: string,
+      TypographyColorInverse?: string,
+      TypographyColorSubordinate?: string,
+      TypographyColorSuccess?: string,
+      TypographyColorSupport?: string,
+      TypographyColorWarning?: string,
+      TypographyFamilyBody?: string,
+      TypographyFamilyButton?: string,
+      TypographyFamilyHeading?: string,
+      TypographyLineHeightBody?: number,
+      TypographyLineHeightHeading1?: number,
+      TypographyLineHeightHeading2?: number,
+      TypographyLineHeightHeading3?: number,
+      TypographyLineHeightHeading4?: number,
+      TypographyLineHeightHeading5?: number,
+      TypographyLineHeightHeading6?: number,
+      TypographyLineHeightOverline?: number,
+      TypographyLineHeightUi?: number,
+      TypographyLineLengthMax?: string,
+      TypographySizeBody?: string,
+      TypographySizeHeading1?: string,
+      TypographySizeHeading2?: string,
+      TypographySizeHeading3?: string,
+      TypographySizeHeading4?: string,
+      TypographySizeHeading5?: string,
+      TypographySizeHeading6?: string,
+      TypographySizeSubordinate?: string,
+      TypographyWeightBody?: string,
+      TypographyWeightBodyBold?: string,
+      TypographyWeightHeading?: string,
+      TypographyWeightHeadingBold?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string,
+  usernameLabel?: string,
+  usernameInfoTip?: string,
+  passwordLabel?: string,
+  passwordInfoTip?: string,
+  showPasswordVisibilityToggle?: boolean,
+  showUserIdentifier?: boolean,
+  forgotPasswordLabel?: string,
+  forgotPasswordUrl?: string,
+  unlockAccountLabel?: string,
+  unlockAccountUrl?: string,
+  helpLabel?: string,
+  helpUrl?: string,
+  customLink1Label?: string,
+  customLink1Url?: string,
+  customLink2Label?: string,
+  customLink2Url?: string,
+  authenticatorPageCustomLinkLabel?: string,
+  authenticatorPageCustomLinkUrl?: string,
+  classicRecoveryFlowEmailOrUsernameLabel?: string,
+  widgetGeneration?: G2 | G3,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string,
+    rejectButtonText?: string,
+    subtitle?: string,
+    title?: string
+  },
+  classicFooterHelpTitle?: string,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string,
+    gracePeriodRequiredSoonCustomLinkUrl?: string,
+    gracePeriodRequiredSoonDescription?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContent` | `string \| null` | No | The HTML for the page |
+| `contentSecurityPolicySetting` | `object \| null` | No | — |
+| `widgetConfiguration` | `object \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The Sign-In Widget configuration object containing branding, features, theme tokens, and other customization settings. |
+| `widgetCustomizations` | `object \| null` | No | — |
+| `widgetVersion` | `string \| null` | No | The version specified as a [Semantic Version](https://semver.org/). This value can be a wildcard (`*`), a major version range (for example, `^2`), a major-only version (for example, `7`), or a specific `Major.Minor` version (for example, `5.15`). |
+
+<AccordionGroup>
+<Accordion title="contentSecurityPolicySetting full type">
+
+```text
+{
+  mode?: string | null,
+  reportUri?: string | null,
+  srcList?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetConfiguration full type">
+
+```text
+{
+  assets?: {
+    baseUrl?: string | null
+  } | null,
+  brandName?: string | null,
+  colors?: {
+    brand?: string | null
+  } | null,
+  features?: {
+    router?: boolean | null,
+    securityImage?: boolean | null,
+    rememberMe?: boolean | null,
+    autoPush?: boolean | null,
+    smsRecovery?: boolean | null,
+    callRecovery?: boolean | null,
+    emailRecovery?: boolean | null,
+    webauthn?: boolean | null,
+    selfServiceUnlock?: boolean | null,
+    multiOptionalFactorEnroll?: boolean | null,
+    deviceFingerprinting?: boolean | null,
+    hideSignOutLinkInMFA?: boolean | null,
+    hideBackToSignInForReset?: boolean | null,
+    customExpiredPassword?: boolean | null,
+    registration?: boolean | null,
+    idpDiscovery?: boolean | null,
+    passwordlessAuth?: boolean | null,
+    showPasswordToggleOnSignInPage?: boolean | null,
+    trackTypingPattern?: boolean | null,
+    redirectByFormSubmit?: boolean | null,
+    sameDeviceOVEnrollmentEnabled?: boolean | null,
+    useDeviceFingerprintForSecurityImage?: boolean | null,
+    showPasswordRequirementsAsHtmlList?: boolean | null,
+    mfaOnlyFlow?: boolean | null
+  } | null,
+  hcaptcha?: {
+    scriptSource?: string | null,
+    scriptParams?: Record<string, string> | null
+  } | null,
+  helpLinks?: {
+    help?: string | null,
+    forgotPassword?: string | null,
+    factorPage?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    } | null,
+    unlock?: string | null,
+    custom?: {
+      text?: string | null,
+      href?: string | null,
+      target?: string | null
+    }[] | null
+  } | null,
+  helpSupportNumber?: string | null,
+  i18n?: Record<string, Record<string, string>> | null,
+  language?: string | null,
+  logo?: string | null,
+  logoText?: string | null,
+  recaptcha?: {
+    scriptSource?: string | null
+  } | null,
+  signOutLink?: string | null,
+  theme?: {
+    tokens?: {
+      BorderColorDangerControl?: string | null,
+      BorderColorDangerDark?: string | null,
+      BorderColorDangerLight?: string | null,
+      BorderColorDisabled?: string | null,
+      BorderColorDisplay?: string | null,
+      BorderColorPrimaryControl?: string | null,
+      BorderColorPrimaryDark?: string | null,
+      BorderRadiusMain?: string | null,
+      BorderRadiusTight?: string | null,
+      BorderStyleMain?: string | null,
+      BorderWidthMain?: string | null,
+      FocusOutlineColorPrimary?: string | null,
+      FocusOutlineOffsetMain?: string | null,
+      FocusOutlineOffsetTight?: string | null,
+      FocusOutlineStyle?: string | null,
+      FocusOutlineWidthMain?: string | null,
+      FocusOutlineWidthTight?: string | null,
+      HueBlue100?: string | null,
+      HueBlue200?: string | null,
+      HueBlue300?: string | null,
+      HueBlue400?: string | null,
+      HueBlue50?: string | null,
+      HueBlue500?: string | null,
+      HueBlue600?: string | null,
+      HueBlue700?: string | null,
+      HueBlue800?: string | null,
+      HueBlue900?: string | null,
+      HueGreen100?: string | null,
+      HueGreen200?: string | null,
+      HueGreen300?: string | null,
+      HueGreen400?: string | null,
+      HueGreen50?: string | null,
+      HueGreen500?: string | null,
+      HueGreen600?: string | null,
+      HueGreen700?: string | null,
+      HueGreen800?: string | null,
+      HueGreen900?: string | null,
+      HueNeutral100?: string | null,
+      HueNeutral200?: string | null,
+      HueNeutral300?: string | null,
+      HueNeutral400?: string | null,
+      HueNeutral50?: string | null,
+      HueNeutral500?: string | null,
+      HueNeutral600?: string | null,
+      HueNeutral700?: string | null,
+      HueNeutral800?: string | null,
+      HueNeutral900?: string | null,
+      HueNeutralWhite?: string | null,
+      HueRed100?: string | null,
+      HueRed200?: string | null,
+      HueRed300?: string | null,
+      HueRed400?: string | null,
+      HueRed50?: string | null,
+      HueRed500?: string | null,
+      HueRed600?: string | null,
+      HueRed700?: string | null,
+      HueRed800?: string | null,
+      HueRed900?: string | null,
+      HueYellow100?: string | null,
+      HueYellow200?: string | null,
+      HueYellow300?: string | null,
+      HueYellow400?: string | null,
+      HueYellow50?: string | null,
+      HueYellow500?: string | null,
+      HueYellow600?: string | null,
+      HueYellow700?: string | null,
+      HueYellow800?: string | null,
+      HueYellow900?: string | null,
+      PaletteDangerDark?: string | null,
+      PaletteDangerDarker?: string | null,
+      PaletteDangerHeading?: string | null,
+      PaletteDangerHighlight?: string | null,
+      PaletteDangerLight?: string | null,
+      PaletteDangerLighter?: string | null,
+      PaletteDangerMain?: string | null,
+      PaletteDangerText?: string | null,
+      PalettePrimaryDark?: string | null,
+      PalettePrimaryDarker?: string | null,
+      PalettePrimaryHeading?: string | null,
+      PalettePrimaryHighlight?: string | null,
+      PalettePrimaryLight?: string | null,
+      PalettePrimaryLighter?: string | null,
+      PalettePrimaryMain?: string | null,
+      PalettePrimaryText?: string | null,
+      PaletteSuccessDark?: string | null,
+      PaletteSuccessDarker?: string | null,
+      PaletteSuccessHeading?: string | null,
+      PaletteSuccessHighlight?: string | null,
+      PaletteSuccessLight?: string | null,
+      PaletteSuccessLighter?: string | null,
+      PaletteSuccessMain?: string | null,
+      PaletteSuccessText?: string | null,
+      PaletteWarningDark?: string | null,
+      PaletteWarningDarker?: string | null,
+      PaletteWarningHeading?: string | null,
+      PaletteWarningHighlight?: string | null,
+      PaletteWarningLight?: string | null,
+      PaletteWarningLighter?: string | null,
+      PaletteWarningMain?: string | null,
+      PaletteWarningText?: string | null,
+      Spacing0?: string | null,
+      Spacing1?: string | null,
+      Spacing2?: string | null,
+      Spacing3?: string | null,
+      Spacing4?: string | null,
+      Spacing5?: string | null,
+      Spacing6?: string | null,
+      Spacing7?: string | null,
+      Spacing8?: string | null,
+      Spacing9?: string | null,
+      TransitionDurationMain?: string | null,
+      TypographyColorAction?: string | null,
+      TypographyColorBody?: string | null,
+      TypographyColorDanger?: string | null,
+      TypographyColorDisabled?: string | null,
+      TypographyColorHeading?: string | null,
+      TypographyColorInverse?: string | null,
+      TypographyColorSubordinate?: string | null,
+      TypographyColorSuccess?: string | null,
+      TypographyColorSupport?: string | null,
+      TypographyColorWarning?: string | null,
+      TypographyFamilyBody?: string | null,
+      TypographyFamilyButton?: string | null,
+      TypographyFamilyHeading?: string | null,
+      TypographyLineHeightBody?: number | null,
+      TypographyLineHeightHeading1?: number | null,
+      TypographyLineHeightHeading2?: number | null,
+      TypographyLineHeightHeading3?: number | null,
+      TypographyLineHeightHeading4?: number | null,
+      TypographyLineHeightHeading5?: number | null,
+      TypographyLineHeightHeading6?: number | null,
+      TypographyLineHeightOverline?: number | null,
+      TypographyLineHeightUi?: number | null,
+      TypographyLineLengthMax?: string | null,
+      TypographySizeBody?: string | null,
+      TypographySizeHeading1?: string | null,
+      TypographySizeHeading2?: string | null,
+      TypographySizeHeading3?: string | null,
+      TypographySizeHeading4?: string | null,
+      TypographySizeHeading5?: string | null,
+      TypographySizeHeading6?: string | null,
+      TypographySizeSubordinate?: string | null,
+      TypographyWeightBody?: string | null,
+      TypographyWeightBodyBold?: string | null,
+      TypographyWeightHeading?: string | null,
+      TypographyWeightHeadingBold?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widgetCustomizations full type">
+
+```text
+{
+  signInLabel?: string | null,
+  usernameLabel?: string | null,
+  usernameInfoTip?: string | null,
+  passwordLabel?: string | null,
+  passwordInfoTip?: string | null,
+  showPasswordVisibilityToggle?: boolean | null,
+  showUserIdentifier?: boolean | null,
+  forgotPasswordLabel?: string | null,
+  forgotPasswordUrl?: string | null,
+  unlockAccountLabel?: string | null,
+  unlockAccountUrl?: string | null,
+  helpLabel?: string | null,
+  helpUrl?: string | null,
+  customLink1Label?: string | null,
+  customLink1Url?: string | null,
+  customLink2Label?: string | null,
+  customLink2Url?: string | null,
+  authenticatorPageCustomLinkLabel?: string | null,
+  authenticatorPageCustomLinkUrl?: string | null,
+  classicRecoveryFlowEmailOrUsernameLabel?: string | null,
+  widgetGeneration?: string | null,
+  postAuthKeepMeSignedInPrompt?: {
+    acceptButtonText?: string | null,
+    rejectButtonText?: string | null,
+    subtitle?: string | null,
+    title?: string | null
+  } | null,
+  classicFooterHelpTitle?: string | null,
+  gracePeriodRequiredSoon?: {
+    gracePeriodRequiredSoonCustomLinkLabel?: string | null,
+    gracePeriodRequiredSoonCustomLinkUrl?: string | null,
+    gracePeriodRequiredSoonDescription?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagesSignInWidgetVersions.list
+
+`brands.pagesSignInWidgetVersions.list`
+
+List all Sign-In Widget versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignInWidgetVersions.list({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## pagesSignOutCustomized.get
+
+`brands.pagesSignOutCustomized.get`
+
+Retrieve the sign-out page settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.pagesSignOutCustomized.get({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## pagesSignOutCustomized.replace
+
+`brands.pagesSignOutCustomized.replace`
+
+Replace the sign-out page settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.pagesSignOutCustomized.replace({ brandId: 'bnd100iSrkcN6aR680g1', type: 'EXTERNALLY_HOSTED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `type` | `EXTERNALLY_HOSTED \| OKTA_DEFAULT` | Yes | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`brands.replace`
+
+Replace a brand (PUT /api/v1/brands/&#123;brandId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.replace({ brandId: 'bnd100iSrkcN6aR680g1', name: 'api_token_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `agreeToCustomPrivacyPolicy` | `boolean` | No | Consent for updating the custom privacy URL. Not required when resetting the URL. |
+| `customPrivacyPolicyUrl` | `string` | No | Custom privacy policy URL |
+| `defaultApp` | `object` | No | — |
+| `emailDomainId` | `string` | No | The ID of the email domain |
+| `locale` | `string` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `name` | `string` | Yes | The name of the brand &gt; **Note:** You can't use the reserved `DRAPP_DOMAIN_BRAND` name. |
+| `removePoweredByOkta` | `boolean` | No | Removes "Powered by Okta" from the sign-in page in redirect authentication deployments, and "© [current year] Okta, Inc." from the Okta End-User Dashboard |
+
+<AccordionGroup>
+<Accordion title="defaultApp full type">
+
+```text
+{
+  appInstanceId?: string,
+  appLinkName?: string,
+  classicApplicationUri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreeToCustomPrivacyPolicy` | `boolean \| null` | No | Consent for updating the custom privacy URL. Not required when resetting the URL. |
+| `customPrivacyPolicyUrl` | `string \| null` | No | Custom privacy policy URL |
+| `defaultApp` | `object \| null` | No | — |
+| `emailDomainId` | `string \| null` | No | The ID of the email domain |
+| `id` | `string \| null` | No | The Brand ID |
+| `isDefault` | `boolean \| null` | No | If `true`, the Brand is used for the Okta subdomain |
+| `locale` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `name` | `string \| null` | No | The name of the Brand |
+| `removePoweredByOkta` | `boolean \| null` | No | Removes "Powered by Okta" from the sign-in page in redirect authentication deployments, and "© [current year] Okta, Inc." from the Okta End-User Dashboard |
+
+<AccordionGroup>
+<Accordion title="defaultApp full type">
+
+```text
+{
+  appInstanceId?: string | null,
+  appLinkName?: string | null,
+  classicApplicationUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmail.get
+
+`brands.templatesEmail.get`
+
+Retrieve an email template.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmail.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `expand` | `(settings \| customizationCount)[]` | No | Specifies additional metadata to be included in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of this email template |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  settings?: {
+    recipients?: string | null,
+    _links?: {
+      self?: (
+        {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        }& any
+      )& {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      template?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  customizationCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  settings?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  defaultContent?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  customizations?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmail.list
+
+`brands.templatesEmail.list`
+
+List all email templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmail.list({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+| `expand` | `(settings \| customizationCount)[]` | No | Specifies additional metadata to be included in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  _embedded?: {
+    settings?: {
+      recipients?: string | null,
+      _links?: {
+        self?: (
+          {
+            hints?: {
+              allow?: string[] | null
+            } | null,
+            href?: string | null,
+            name?: string | null,
+            templated?: boolean | null,
+            type?: string | null
+          }& any
+        )& {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        } | null,
+        template?: {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null,
+    customizationCount?: number | null
+  } | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    settings?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    defaultContent?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    customizations?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    test?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailCustomizations.create
+
+`brands.templatesEmailCustomizations.create`
+
+Create an email customization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.create({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	templateName: 'UserActivation',
+	body: '<!DOCTYPE html><html><body><p>Bonjour ${user.profile.firstName}. <a href="${activationLink}">Activer le compte</a></p></body></html>',
+	subject: 'Bienvenue dans ${org.name}!',
+	language: 'fr',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `body` | `string` | Yes | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string` | Yes | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `isDefault` | `boolean` | No | Whether this is the default customization for the email template. Each customized email template must have exactly one default customization. Defaults to `true` for the first customization and `false` thereafter. |
+| `language` | `string` | Yes | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      href: string
+    }& any
+  )& {
+    href: string
+  },
+  template?: {
+    href: string
+  },
+  preview?: {
+    href: string
+  },
+  test?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string \| null` | No | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `created` | `string \| null` | No | The UTC time at which this email customization was created. |
+| `id` | `string \| null` | No | A unique identifier for this email customization |
+| `isDefault` | `boolean \| null` | No | Whether this is the default customization for the email template. Each customized email template must have exactly one default customization. Defaults to `true` for the first customization and `false` thereafter. |
+| `language` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `lastUpdated` | `string \| null` | No | The UTC time at which this email customization was last updated. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailCustomizations.delete
+
+`brands.templatesEmailCustomizations.delete`
+
+Delete an email customization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.delete({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation', customizationId: 'oel11u6DqUiMbQkpl0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `customizationId` | `string` | Yes | The ID of the email customization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## templatesEmailCustomizations.deleteAll
+
+`brands.templatesEmailCustomizations.deleteAll`
+
+Delete all email customizations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.deleteAll({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## templatesEmailCustomizations.get
+
+`brands.templatesEmailCustomizations.get`
+
+Retrieve an email customization.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation', customizationId: 'oel11u6DqUiMbQkpl0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `customizationId` | `string` | Yes | The ID of the email customization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string \| null` | No | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `created` | `string \| null` | No | The UTC time at which this email customization was created. |
+| `id` | `string \| null` | No | A unique identifier for this email customization |
+| `isDefault` | `boolean \| null` | No | Whether this is the default customization for the email template. Each customized email template must have exactly one default customization. Defaults to `true` for the first customization and `false` thereafter. |
+| `language` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `lastUpdated` | `string \| null` | No | The UTC time at which this email customization was last updated. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailCustomizations.list
+
+`brands.templatesEmailCustomizations.list`
+
+List all email customizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.list({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination) and [Link header](https://developer.okta.com/docs/api/#link-header). |
+| `limit` | `number` | No | A limit on the number of objects to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  body?: string | null,
+  subject?: string | null,
+  created?: string | null,
+  id?: string | null,
+  isDefault?: boolean | null,
+  language?: string | null,
+  lastUpdated?: string | null,
+  _links?: {
+    self?: (
+      {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any
+    )& {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    template?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    preview?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    test?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailCustomizations.replace
+
+`brands.templatesEmailCustomizations.replace`
+
+Replace an email customization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizations.replace({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	templateName: 'UserActivation',
+	customizationId: 'oel11u6DqUiMbQkpl0g4',
+	body: '<!DOCTYPE html><html><body><p>Bonjour ${user.profile.firstName}. <a href="${activationLink}">Activer le compte</a></p></body></html>',
+	subject: 'Bienvenue dans ${org.name}!',
+	language: 'fr',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `customizationId` | `string` | Yes | The ID of the email customization |
+| `body` | `string` | Yes | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string` | Yes | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `isDefault` | `boolean` | No | Whether this is the default customization for the email template. Each customized email template must have exactly one default customization. Defaults to `true` for the first customization and `false` thereafter. |
+| `language` | `string` | Yes | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      href: string
+    }& any
+  )& {
+    href: string
+  },
+  template?: {
+    href: string
+  },
+  preview?: {
+    href: string
+  },
+  test?: {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string \| null` | No | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `created` | `string \| null` | No | The UTC time at which this email customization was created. |
+| `id` | `string \| null` | No | A unique identifier for this email customization |
+| `isDefault` | `boolean \| null` | No | Whether this is the default customization for the email template. Each customized email template must have exactly one default customization. Defaults to `true` for the first customization and `false` thereafter. |
+| `language` | `string \| null` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+| `lastUpdated` | `string \| null` | No | The UTC time at which this email customization was last updated. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailCustomizationsPreview.get
+
+`brands.templatesEmailCustomizationsPreview.get`
+
+Retrieve a preview of an email customization.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailCustomizationsPreview.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation', customizationId: 'oel11u6DqUiMbQkpl0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `customizationId` | `string` | Yes | The ID of the email customization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The email's HTML body |
+| `subject` | `string \| null` | No | The email's subject |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  contentSource?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  defaultContent?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailDefaultContent.get
+
+`brands.templatesEmailDefaultContent.get`
+
+Retrieve an email template default content.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailDefaultContent.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `language` | `string` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The HTML body of the email. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` body is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `subject` | `string \| null` | No | The email subject. May contain [variable references](https://velocity.apache.org/engine/1.7/user-guide.html#references). &lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; Not required if Custom languages for Okta Email Templates is enabled. A `null` subject is replaced with a default value from one of the following in priority order: 1. An existing default email customization, if one exists 2. Okta-provided translated content for the specified language, if one exists 3. Okta-provided translated content for the brand locale, if it's set 4. Okta-provided content in English |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  preview?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailDefaultContentPreview.get
+
+`brands.templatesEmailDefaultContentPreview.get`
+
+Retrieve a preview of the email template default content.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailDefaultContentPreview.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `language` | `string` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| null` | No | The email's HTML body |
+| `subject` | `string \| null` | No | The email's subject |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  contentSource?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  test?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  defaultContent?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailSettings.get
+
+`brands.templatesEmailSettings.get`
+
+Retrieve the email template settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.templatesEmailSettings.get({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  template?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templatesEmailSettings.replace
+
+`brands.templatesEmailSettings.replace`
+
+Replace the email template settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.templatesEmailSettings.replace({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation', recipients: 'ALL_USERS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `recipients` | `ALL_USERS \| ADMINS_ONLY \| NO_USERS` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `string \| null` | No | — |
+
+
+
+---
+
+## templatesEmailTest.send
+
+`brands.templatesEmailTest.send`
+
+Send a test email (POST /api/v1/brands/&#123;brandId&#125;/templates/email/&#123;templateName&#125;/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.templatesEmailTest.send({ brandId: 'bnd100iSrkcN6aR680g1', templateName: 'UserActivation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `templateName` | `string` | Yes | The name of the email template |
+| `language` | `string` | No | The language specified as an [IETF BCP 47 language tag](https://datatracker.ietf.org/doc/html/rfc5646) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## themes.get
+
+`brands.themes.get`
+
+Retrieve a theme (GET /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.themes.get({ brandId: 'bnd100iSrkcN6aR680g1', themeId: 'thm1rg8b7LZKMv5zk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backgroundImage` | `string \| null` | No | — |
+| `emailTemplateTouchPointVariant` | `string \| null` | No | Variant for email templates. You can publish a theme for email templates with different combinations of assets. Variants are preset combinations of those assets. |
+| `endUserDashboardTouchPointVariant` | `string \| null` | No | Variant for the Okta End-User Dashboard. You can publish a theme for end-user dashboard with different combinations of assets. Variants are preset combinations of those assets. |
+| `errorPageTouchPointVariant` | `string \| null` | No | Variant for the error page. You can publish a theme for error page with different combinations of assets. Variants are preset combinations of those assets. |
+| `favicon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `loadingPageTouchPointVariant` | `string \| null` | No | Variant for the Okta loading page. You can publish a theme for Okta loading page with different combinations of assets. Variants are preset combinations of those assets. |
+| `logo` | `string \| null` | No | — |
+| `primaryColorContrastHex` | `string \| null` | No | Primary color contrast hex code |
+| `primaryColorHex` | `string \| null` | No | Primary color hex code |
+| `secondaryColorContrastHex` | `string \| null` | No | Secondary color contrast hex code |
+| `secondaryColorHex` | `string \| null` | No | Secondary color hex code |
+| `signInPageTouchPointVariant` | `string \| null` | No | Variant for the Okta sign-in page. You can publish a theme for sign-in page with different combinations of assets. Variants are preset combinations of those assets. &gt; **Note:** For a non-`OKTA_DEFAULT` variant, `primaryColorHex` is used for button background color and `primaryColorContrastHex` is used to optimize the opacity for button text. |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## themes.list
+
+`brands.themes.list`
+
+List all themes (GET /api/v1/brands/&#123;brandId&#125;/themes).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.themes.list({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  backgroundImage?: string | null,
+  emailTemplateTouchPointVariant?: string | null,
+  endUserDashboardTouchPointVariant?: string | null,
+  errorPageTouchPointVariant?: string | null,
+  favicon?: string | null,
+  id?: string | null,
+  loadingPageTouchPointVariant?: string | null,
+  logo?: string | null,
+  primaryColorContrastHex?: string | null,
+  primaryColorHex?: string | null,
+  secondaryColorContrastHex?: string | null,
+  secondaryColorHex?: string | null,
+  signInPageTouchPointVariant?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## themes.replace
+
+`brands.themes.replace`
+
+Replace a theme (PUT /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.brands.themes.replace({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	themeId: 'thm1rg8b7LZKMv5zk0g4',
+	emailTemplateTouchPointVariant: 'FULL_THEME',
+	endUserDashboardTouchPointVariant: 'FULL_THEME',
+	errorPageTouchPointVariant: 'BACKGROUND_IMAGE',
+	primaryColorHex: '#1662dd',
+	secondaryColorHex: '#ebebed',
+	signInPageTouchPointVariant: 'BACKGROUND_IMAGE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+| `emailTemplateTouchPointVariant` | `FULL_THEME \| OKTA_DEFAULT` | Yes | Variant for email templates. You can publish a theme for email templates with different combinations of assets. Variants are preset combinations of those assets. |
+| `endUserDashboardTouchPointVariant` | `FULL_THEME \| LOGO_ON_FULL_WHITE_BACKGROUND \| OKTA_DEFAULT \| WHITE_LOGO_BACKGROUND` | Yes | Variant for the Okta End-User Dashboard. You can publish a theme for end-user dashboard with different combinations of assets. Variants are preset combinations of those assets. |
+| `errorPageTouchPointVariant` | `BACKGROUND_IMAGE \| BACKGROUND_SECONDARY_COLOR \| OKTA_DEFAULT` | Yes | Variant for the error page. You can publish a theme for error page with different combinations of assets. Variants are preset combinations of those assets. |
+| `loadingPageTouchPointVariant` | `NONE \| OKTA_DEFAULT` | No | Variant for the Okta loading page. You can publish a theme for Okta loading page with different combinations of assets. Variants are preset combinations of those assets. |
+| `primaryColorContrastHex` | `string` | No | Primary color contrast hex code |
+| `primaryColorHex` | `string` | Yes | Primary color hex code |
+| `secondaryColorContrastHex` | `string` | No | Secondary color contrast hex code |
+| `secondaryColorHex` | `string` | Yes | Secondary color hex code |
+| `signInPageTouchPointVariant` | `BACKGROUND_IMAGE \| BACKGROUND_SECONDARY_COLOR \| OKTA_DEFAULT` | Yes | Variant for the Okta sign-in page. You can publish a theme for sign-in page with different combinations of assets. Variants are preset combinations of those assets. &gt; **Note:** For a non-`OKTA_DEFAULT` variant, `primaryColorHex` is used for button background color and `primaryColorContrastHex` is used to optimize the opacity for button text. |
+| `_links` | `object` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href: string
+  }& any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backgroundImage` | `string \| null` | No | — |
+| `emailTemplateTouchPointVariant` | `string \| null` | No | Variant for email templates. You can publish a theme for email templates with different combinations of assets. Variants are preset combinations of those assets. |
+| `endUserDashboardTouchPointVariant` | `string \| null` | No | Variant for the Okta End-User Dashboard. You can publish a theme for end-user dashboard with different combinations of assets. Variants are preset combinations of those assets. |
+| `errorPageTouchPointVariant` | `string \| null` | No | Variant for the error page. You can publish a theme for error page with different combinations of assets. Variants are preset combinations of those assets. |
+| `favicon` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `loadingPageTouchPointVariant` | `string \| null` | No | Variant for the Okta loading page. You can publish a theme for Okta loading page with different combinations of assets. Variants are preset combinations of those assets. |
+| `logo` | `string \| null` | No | — |
+| `primaryColorContrastHex` | `string \| null` | No | Primary color contrast hex code |
+| `primaryColorHex` | `string \| null` | No | Primary color hex code |
+| `secondaryColorContrastHex` | `string \| null` | No | Secondary color contrast hex code |
+| `secondaryColorHex` | `string \| null` | No | Secondary color hex code |
+| `signInPageTouchPointVariant` | `string \| null` | No | Variant for the Okta sign-in page. You can publish a theme for sign-in page with different combinations of assets. Variants are preset combinations of those assets. &gt; **Note:** For a non-`OKTA_DEFAULT` variant, `primaryColorHex` is used for button background color and `primaryColorContrastHex` is used to optimize the opacity for button text. |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) available using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification. This object is used for dynamic discovery of related resources and lifecycle operations. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## themesBackgroundImage.delete
+
+`brands.themesBackgroundImage.delete`
+
+Delete the background image.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.themesBackgroundImage.delete({ brandId: 'bnd100iSrkcN6aR680g1', themeId: 'thm1rg8b7LZKMv5zk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## themesBackgroundImage.upload
+
+`brands.themesBackgroundImage.upload`
+
+Upload the background image.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.themesBackgroundImage.upload({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	themeId: 'thm1rg8b7LZKMv5zk0g4',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', filename: 'brand-logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## themesFavicon.delete
+
+`brands.themesFavicon.delete`
+
+Delete the favicon (DELETE /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;/favicon).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.themesFavicon.delete({ brandId: 'bnd100iSrkcN6aR680g1', themeId: 'thm1rg8b7LZKMv5zk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## themesFavicon.upload
+
+`brands.themesFavicon.upload`
+
+Upload the favicon (POST /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;/favicon).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.themesFavicon.upload({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	themeId: 'thm1rg8b7LZKMv5zk0g4',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', filename: 'brand-logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## themesLogo.delete
+
+`brands.themesLogo.delete`
+
+Delete the logo (DELETE /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;/logo).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.brands.themesLogo.delete({ brandId: 'bnd100iSrkcN6aR680g1', themeId: 'thm1rg8b7LZKMv5zk0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## themesLogo.upload
+
+`brands.themesLogo.upload`
+
+Upload the logo (POST /api/v1/brands/&#123;brandId&#125;/themes/&#123;themeId&#125;/logo).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.themesLogo.upload({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	themeId: 'thm1rg8b7LZKMv5zk0g4',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', filename: 'brand-logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `themeId` | `string` | Yes | The ID of the theme |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## wellKnownUris.get
+
+`brands.wellKnownUris.get`
+
+Retrieve the well-known URI of a specific brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.wellKnownUris.get({ brandId: 'bnd100iSrkcN6aR680g1', path: 'apple-app-site-association' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `path` | `apple-app-site-association \| assetlinks.json \| webauthn` | Yes | The path of the well-known URI |
+| `expand` | `customized[]` | No | Specifies additional metadata to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `representation` | `object \| null` | No | The well-known URI content in JSON format |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="representation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wellKnownUris.list
+
+`brands.wellKnownUris.list`
+
+Retrieve all the well-known URIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.wellKnownUris.list({ brandId: 'bnd100iSrkcN6aR680g1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `expand` | `(all \| apple-app-site-association \| assetlinks.json \| webauthn)[]` | No | Specifies additional metadata to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  apple-app-site-association?: {
+    customized?: {
+      representation?: {
+      } | null,
+      _links?: {
+        self?: (
+          {
+            hints?: {
+              allow?: string[] | null
+            } | null,
+            href?: string | null,
+            name?: string | null,
+            templated?: boolean | null,
+            type?: string | null
+          }& any
+        )& {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  assetlinks.json?: {
+    customized?: {
+      representation?: any[] | null,
+      _links?: {
+        self?: (
+          {
+            hints?: {
+              allow?: string[] | null
+            } | null,
+            href?: string | null,
+            name?: string | null,
+            templated?: boolean | null,
+            type?: string | null
+          }& any
+        )& {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  webauthn?: {
+    customized?: {
+      representation?: {
+      } | null,
+      _links?: {
+        self?: (
+          {
+            hints?: {
+              allow?: string[] | null
+            } | null,
+            href?: string | null,
+            name?: string | null,
+            templated?: boolean | null,
+            type?: string | null
+          }& any
+        )& {
+          hints?: {
+            allow?: string[] | null
+          } | null,
+          href?: string | null,
+          name?: string | null,
+          templated?: boolean | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  apple-app-site-association?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  assetlinks.json?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  webauthn?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wellKnownUrisCustomized.get
+
+`brands.wellKnownUrisCustomized.get`
+
+Retrieve the customized content of the specified well-known URI.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.brands.wellKnownUrisCustomized.get({ brandId: 'bnd100iSrkcN6aR680g1', path: 'apple-app-site-association' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `path` | `apple-app-site-association \| assetlinks.json \| webauthn` | Yes | The path of the well-known URI |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `representation` | `object \| null` | No | The well-known URI content in JSON format |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="representation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wellKnownUrisCustomized.replace
+
+`brands.wellKnownUrisCustomized.replace`
+
+Replace the customized well-known URI of the specific path.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.brands.wellKnownUrisCustomized.replace({
+	brandId: 'bnd100iSrkcN6aR680g1',
+	path: 'apple-app-site-association',
+	representation: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The ID of the brand |
+| `path` | `apple-app-site-association \| assetlinks.json \| webauthn` | Yes | The path of the well-known URI |
+| `representation` | `object` | Yes | The well-known URI content in JSON object format |
+
+<AccordionGroup>
+<Accordion title="representation full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `representation` | `object \| null` | No | The well-known URI content in JSON format |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="representation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: (
+    {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any
+  )& {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

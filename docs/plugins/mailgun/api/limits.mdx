@@ -1,0 +1,404 @@
+---
+title: "Mailgun API: Limits"
+sidebarTitle: "Limits"
+description: "Mailgun API reference for Limits: 9 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`limits.create`
+
+Create a limit for an account or subaccount.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.limits.create({ metric: 'email_preview_success_count', limit: '.99', subaccount_id: '67890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `email_preview_success_count \| seed_test_count` | Yes | The metric being monitored. |
+| `limit` | `string` | Yes | The threshold limit. |
+| `subaccount_id` | `string` | Yes | Subaccount to set the limit on if using parent account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `subaccount_id` | `string \| null` | No | — |
+| `parent_account_id` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`limits.delete`
+
+Delete a limit for an account given the metric name in the path.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.limits.delete({ metric: 'hard_bounce_rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | Yes | The metric that identifies this limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`limits.get`
+
+Get a limit for a subaccount for the given metric if it exists, otherwise returns 404. Takes the SubAccountID from the X-Mailgun-On-Behalf-Of header.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.limits.get({ metric: 'hard_bounce_rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | Yes | The metric that identifies this limit |
+| `on_behalf_of` | `string` | No | Subaccount ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `subaccount_id` | `string \| null` | No | — |
+| `parent_account_id` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+
+
+
+---
+
+## limitsPrimary.create
+
+`limits.limitsPrimary.create`
+
+Create parent-level limit warning settings for an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.limits.limitsPrimary.create({
+	alert_channels: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_channels` | `(email \| slack \| webhook)[]` | Yes | A list of alert channels to notify. |
+| `warning_perc_one` | `number` | No | The percentage of the limit at which a warning will be sent given as an integer 1-99. Defaults to 50 |
+| `warning_perc_two` | `number` | No | The percentage of the limit at which a second warning will be sent given as an integer 1-99. Defaults to 75 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `last_checked` | `string \| null` | No | — |
+| `next_check` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `watch_interval` | `string \| null` | No | — |
+| `comparator` | `string \| null` | No | — |
+| `account_group` | `string \| null` | No | — |
+| `subaccount_id` | `string \| null` | No | — |
+| `parent_account_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dimension` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `warning_perc_two` | `string \| null` | No | — |
+| `warning_perc_one` | `string \| null` | No | — |
+| `alert_channels` | `string[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension?: string | null,
+  comparator?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limitsPrimary.delete
+
+`limits.limitsPrimary.delete`
+
+Delete parent-level limit warning settings for an account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.limits.limitsPrimary.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## limitsPrimary.list
+
+`limits.limitsPrimary.list`
+
+Get parent-level limit warning settings for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.limits.limitsPrimary.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `last_checked` | `string \| null` | No | — |
+| `next_check` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `watch_interval` | `string \| null` | No | — |
+| `comparator` | `string \| null` | No | — |
+| `account_group` | `string \| null` | No | — |
+| `subaccount_id` | `string \| null` | No | — |
+| `parent_account_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dimension` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `warning_perc_two` | `string \| null` | No | — |
+| `warning_perc_one` | `string \| null` | No | — |
+| `alert_channels` | `string[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension?: string | null,
+  comparator?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limitsPrimary.update
+
+`limits.limitsPrimary.update`
+
+Update parent-level limit warning settings for an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.limits.limitsPrimary.update({
+	alert_channels: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_channels` | `(email \| slack \| webhook)[]` | Yes | A list of alert channels to notify. |
+| `warning_perc_one` | `number` | No | The percentage of the limit at which a warning will be sent given as an integer 1-99. Defaults to 50 |
+| `warning_perc_two` | `number` | No | The percentage of the limit at which a second warning will be sent given as an integer 1-99. Defaults to 75 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `last_checked` | `string \| null` | No | — |
+| `next_check` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `watch_interval` | `string \| null` | No | — |
+| `comparator` | `string \| null` | No | — |
+| `account_group` | `string \| null` | No | — |
+| `subaccount_id` | `string \| null` | No | — |
+| `parent_account_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metric` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dimension` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `warning_perc_two` | `string \| null` | No | — |
+| `warning_perc_one` | `string \| null` | No | — |
+| `alert_channels` | `string[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimension?: string | null,
+  comparator?: string | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`limits.list`
+
+List all limits for a given subaccount.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.limits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  subaccount_id?: string | null,
+  parent_account_id?: string | null,
+  metric?: string | null,
+  limit?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`limits.update`
+
+Update a limit for an account given the metric name in the path.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.limits.update({ metric: 'hard_bounce_rate', limit: '.99', subaccount_id: '67890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metric` | `string` | Yes | The metric that identifies this limit |
+| `limit` | `string` | Yes | The threshold limit. |
+| `subaccount_id` | `string` | Yes | Subaccount to set the limit on if using parent account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+

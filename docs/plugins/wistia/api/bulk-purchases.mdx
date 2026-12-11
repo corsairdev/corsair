@@ -1,0 +1,87 @@
+---
+title: "Wistia API: Bulk Purchases"
+sidebarTitle: "Bulk Purchases"
+description: "Wistia API reference for Bulk Purchases: 1 `wistia.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`bulkPurchases.submit`
+
+Create Bulk Purchase.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.bulkPurchases.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | No | The requests to start, one per media. Maximum 1000 per request, and the request body must stay under 2 MB -- whichever limit is reached first. An oversized body is rejected with a `413` and nothing in it is started. Every request is metered and started independently: one failing (an ineligible media, an account that cannot cover it, a language that already has a localization) does not stop the rest of the batch. Use `job` instead to generate for a whole folder, channel, or account. |
+| `job` | `object` | No | One request applied to many media, named by a parent (`scope`) or listed explicitly (`ids`), so generating captions for a folder of 47 videos takes one job rather than 47 actions. A `scope` resolves to exactly what List Media returns for that parent, including media in the folder's subfolders and **archived** media, and to at most 5000 media -- beyond that the job is rejected rather than truncated. The job attempts one request for every media it resolves to. Ineligible media fail individually without starting anything; successful requests are metered according to the account's plan. Confirm the scope and applicable rates with the customer before submitting. Not available to external contacts. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  operation: generate,
+  resource_type: captions | localization | extended_audio_description | text_translation,
+  id: string,
+  payload?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  operation: generate,
+  resource_type: captions | localization | extended_audio_description | text_translation,
+  scope?: {
+    type: account | folder | subfolder | channel,
+    id?: string
+  },
+  ids?: string[],
+  payload?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

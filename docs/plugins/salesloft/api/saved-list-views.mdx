@@ -1,0 +1,294 @@
+---
+title: "Salesloft API: Saved List Views"
+sidebarTitle: "Saved List Views"
+description: "Salesloft API reference for Saved List Views: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedListViews.create`
+
+Creates a saved list view.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.savedListViews.create({
+	name: 'My hot leads',
+	view: 'people',
+	view_params: {
+		owned_by_guid: ['me'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the saved list view |
+| `view` | `people \| companies \| recordings` | No | The type of objects in the saved list view. Value must be one of: people, companies, or recordings |
+| `is_default` | `boolean` | No | Whether the saved list view is the default |
+| `view_params` | `object` | No | JSON object of list view parameters |
+| `shared` | `boolean` | No | Whether the saved list view is public or not |
+
+<AccordionGroup>
+<Accordion title="view_params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  view?: string | null,
+  name?: string | null,
+  view_params?: {
+  } | null,
+  is_default?: boolean | null,
+  shared?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedListViews.delete`
+
+Deletes a saved list view. This operation is not reversible without contacting support. This operation can be called multiple times successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.savedListViews.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved List View ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`savedListViews.get`
+
+Fetches a saved list view, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.savedListViews.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved List View ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  view?: string | null,
+  name?: string | null,
+  view_params?: {
+  } | null,
+  is_default?: boolean | null,
+  shared?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedListViews.list`
+
+Fetches multiple saved list view records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.savedListViews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of saved list views to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `view` | `string` | No | Type of saved list views to fetch. |
+| `shared` | `boolean` | No | Whether the view is shared or not |
+| `include_shared` | `boolean` | No | Whether including shared views or not |
+| `sort_by` | `name` | No | Key to sort on, must be one of: name. Defaults to name |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  view?: string | null,
+  name?: string | null,
+  view_params?: {
+  } | null,
+  is_default?: boolean | null,
+  shared?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedListViews.update`
+
+Updates a saved list view.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.savedListViews.update({ id: '1', name: 'Hot leads this week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Saved List View ID |
+| `name` | `string` | No | The name of the saved list view |
+| `is_default` | `boolean` | No | Whether the saved list view is the default |
+| `view_params` | `object` | No | JSON object of list view parameters |
+| `shared` | `boolean` | No | Whether the saved list view is shared or not |
+
+<AccordionGroup>
+<Accordion title="view_params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  view?: string | null,
+  name?: string | null,
+  view_params?: {
+  } | null,
+  is_default?: boolean | null,
+  shared?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

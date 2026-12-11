@@ -1,0 +1,215 @@
+---
+title: "Slack API: Bookmarks"
+sidebarTitle: "Bookmarks"
+description: "Slack API reference for Bookmarks: 4 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`bookmarks.add`
+
+Add bookmark to a channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.bookmarks.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title for the bookmark. |
+| `type` | `string` | Yes | Type of the bookmark: `link`, or `local_folder` to create a folder. |
+| `channel_id` | `string` | No | Channel to add bookmark in. Required for public channels. |
+| `link` | `string` | No | Link to bookmark. |
+| `emoji` | `string` | No | Emoji tag to apply to the link. |
+| `entity_id` | `string` | No | ID of the entity being bookmarked. Only applies to message and file types. |
+| `access_level` | `read \| write` | No | The level that we are setting the file's permission to (read or write) |
+| `parent_id` | `string` | No | ID of the folder to add this link to. Must be a `local_folder` bookmark. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `bookmark` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmark full type">
+
+```text
+{
+  id?: string | number | null,
+  parent_id?: any | null,
+  channel_id?: string | number | null,
+  title?: string | number | null,
+  link?: string | number | null,
+  emoji?: any | null,
+  icon_url?: any | null,
+  type?: string | number | null,
+  entity_id?: any | null,
+  rank?: string | number | null,
+  date_created?: string | number | null,
+  date_updated?: string | number | null,
+  last_updated_by_user_id?: string | number | null,
+  last_updated_by_team_id?: string | number | null,
+  shortcut_id?: string | number | null,
+  app_id?: string | number | null,
+  app_action_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`bookmarks.edit`
+
+Edit bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.bookmarks.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | No | Channel to update bookmark in. Required for public channels. |
+| `bookmark_id` | `string` | No | Bookmark to update. Required for public channels. |
+| `title` | `string` | No | Title for the bookmark. |
+| `link` | `string` | No | Link to bookmark. |
+| `emoji` | `string` | No | Emoji tag to apply to the link. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `bookmark` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmark full type">
+
+```text
+{
+  id?: string | number | null,
+  channel_id?: string | number | null,
+  title?: string | number | null,
+  link?: string | number | null,
+  emoji?: string | number | null,
+  icon_url?: string | number | null,
+  type?: string | number | null,
+  entity_id?: any | null,
+  date_created?: string | number | null,
+  date_updated?: string | number | null,
+  rank?: string | number | null,
+  last_updated_by_user_id?: string | number | null,
+  last_updated_by_team_id?: string | number | null,
+  shortcut_id?: any | null,
+  app_id?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookmarks.list`
+
+List bookmark for the channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.bookmarks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | No | Channel to list bookmarks in. Required for public channels. |
+| `include_folders` | `boolean` | No | Set to `true` to include folders in the results. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `bookmarks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bookmarks full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`bookmarks.remove`
+
+Remove bookmark from the channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.bookmarks.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | No | Channel to remove bookmark. Required for public channels. |
+| `bookmark_id` | `string` | No | Bookmark to remove. Required for public channels. |
+| `quip_section_id` | `string` | No | Quip section ID to unbookmark |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+

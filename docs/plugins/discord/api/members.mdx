@@ -1,0 +1,394 @@
+---
+title: "Discord API: Members"
+sidebarTitle: "Members"
+description: "Discord API reference for Members: 8 `discord.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discord API reference](/plugins/discord/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRole
+
+`members.addRole`
+
+Give a member a role. Needs MANAGE_ROLES, and the role must be below the bot's highest role
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.members.addRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## ban
+
+`members.ban`
+
+Ban a user from the server, optionally deleting up to 7 days of their messages. Needs BAN_MEMBERS
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discord.api.members.ban({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `delete_message_seconds` | `number` | No | Also delete the user's messages from this many seconds back (up to 7 days) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get info about a server member
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.members.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | No | — |
+| `nick` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `banner` | `string \| null` | No | — |
+| `roles` | `string[]` | Yes | — |
+| `joined_at` | `string \| null` | Yes | — |
+| `premium_since` | `string \| null` | No | — |
+| `deaf` | `boolean` | Yes | — |
+| `mute` | `boolean` | Yes | — |
+| `flags` | `number` | Yes | — |
+| `pending` | `boolean` | No | — |
+| `communication_disabled_until` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  username: string,
+  discriminator: string,
+  global_name: string | null,
+  avatar: string | null,
+  bot?: boolean,
+  system?: boolean,
+  email?: string | null,
+  verified?: boolean,
+  locale?: string,
+  premium_type?: number,
+  public_flags?: number,
+  flags?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kick
+
+`members.kick`
+
+Remove a member from the server (they can rejoin with an invite). Needs KICK_MEMBERS
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discord.api.members.kick({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List a server's members (page with after = last user id, limit up to 1000). Needs the GUILD_MEMBERS privileged intent
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id: string,
+    username: string,
+    discriminator: string,
+    global_name: string | null,
+    avatar: string | null,
+    bot?: boolean,
+    system?: boolean,
+    email?: string | null,
+    verified?: boolean,
+    locale?: string,
+    premium_type?: number,
+    public_flags?: number,
+    flags?: number
+  },
+  nick?: string | null,
+  avatar?: string | null,
+  banner?: string | null,
+  roles: string[],
+  joined_at: string | null,
+  premium_since?: string | null,
+  deaf: boolean,
+  mute: boolean,
+  flags: number,
+  pending?: boolean,
+  communication_disabled_until?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeRole
+
+`members.removeRole`
+
+Take a role from a member. Needs MANAGE_ROLES
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.members.removeRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## search
+
+`members.search`
+
+Find members whose username or nickname starts with the query (up to 1000)
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.members.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `query` | `string` | Yes | Start of a username or nickname |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id: string,
+    username: string,
+    discriminator: string,
+    global_name: string | null,
+    avatar: string | null,
+    bot?: boolean,
+    system?: boolean,
+    email?: string | null,
+    verified?: boolean,
+    locale?: string,
+    premium_type?: number,
+    public_flags?: number,
+    flags?: number
+  },
+  nick?: string | null,
+  avatar?: string | null,
+  banner?: string | null,
+  roles: string[],
+  joined_at: string | null,
+  premium_since?: string | null,
+  deaf: boolean,
+  mute: boolean,
+  flags: number,
+  pending?: boolean,
+  communication_disabled_until?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## timeout
+
+`members.timeout`
+
+Time a member out (no messages, reactions or voice) until a time up to 28 days ahead, or lift a timeout with null. Needs MODERATE_MEMBERS
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discord.api.members.timeout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `communication_disabled_until` | `string \| null` | Yes | ISO8601 time the timeout ends, at most 28 days ahead; null lifts a timeout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | No | — |
+| `nick` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `banner` | `string \| null` | No | — |
+| `roles` | `string[]` | Yes | — |
+| `joined_at` | `string \| null` | Yes | — |
+| `premium_since` | `string \| null` | No | — |
+| `deaf` | `boolean` | Yes | — |
+| `mute` | `boolean` | Yes | — |
+| `flags` | `number` | Yes | — |
+| `pending` | `boolean` | No | — |
+| `communication_disabled_until` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  username: string,
+  discriminator: string,
+  global_name: string | null,
+  avatar: string | null,
+  bot?: boolean,
+  system?: boolean,
+  email?: string | null,
+  verified?: boolean,
+  locale?: string,
+  premium_type?: number,
+  public_flags?: number,
+  flags?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

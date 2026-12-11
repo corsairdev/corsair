@@ -1,0 +1,320 @@
+---
+title: "Baseten API: Llm Models"
+sidebarTitle: "Llm Models"
+description: "Baseten API reference for Llm Models: 2 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`llmModels.create`
+
+Creates a new BIS-LLM deployment. (POST /v1/llm_models)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.llmModels.create({
+	resources: {},
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `object` | Yes | Resources allocated to the model |
+| `deployment_name` | `string \| null` | No | Name of the deployment, unique within the model. Use only A-Z, a-z, 0-9, '-', '_', and '.'. The name 'development' is reserved. If omitted or empty, a name is generated automatically. |
+| `region` | `string \| null` | No | Region in which to deploy the model |
+| `llm_version` | `string \| null` | No | Version of the helm chart to use. |
+| `llm_config` | `object` | No | Configuration specific to the LLM model |
+| `environment_variables` | `object` | No | Environment variables for the model |
+| `model_metadata` | `object \| null` | No | Model metadata persisted into model_config |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the model |
+| `additional_autoscaling_config` | `object \| null` | No | Additional autoscaling configuration (e.g. target in-flight tokens) |
+| `metadata` | `object \| null` | No | User-defined metadata for the deployment |
+| `weights` | `object[] \| null` | No | Weight configurations for BDN model weight distribution |
+| `bdn` | `object \| null` | No | BDN configuration: read-only sealed volume mounts, and Hot Load at /bdn on worker pods |
+| `egress_restrictions` | `object \| null` | No | Restricts this deployment's egress to the specified FQDNs and IP addresses; an empty block allows none. Requires the organization to have egress restrictions enabled. |
+| `runtime` | `object \| null` | No | Runtime configuration for the deployment |
+| `name` | `string` | Yes | Name of the model |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="llm_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="model_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null,
+  scale_down_delay?: number | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_autoscaling_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="weights full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bdn full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="egress_restrictions full type">
+
+```text
+{
+  fqdn_allow_list?: string[] | null,
+  ip_allow_list?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  oidc?: {
+    enabled?: boolean | null,
+    byok?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `version_id` | `string \| null` | No | Unique identifier of the model version |
+| `hostname` | `string \| null` | No | Hostname used to invoke the model |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+
+
+
+---
+
+## createDeployment
+
+`llmModels.createDeployment`
+
+Creates a new BIS-LLM deployment version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.llmModels.createDeployment({
+	model_id: 'abcd1234',
+	resources: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `resources` | `object` | Yes | Resources allocated to the model |
+| `deployment_name` | `string \| null` | No | Name of the deployment, unique within the model. Use only A-Z, a-z, 0-9, '-', '_', and '.'. The name 'development' is reserved. If omitted or empty, a name is generated automatically. |
+| `region` | `string \| null` | No | Region in which to deploy the model |
+| `llm_version` | `string \| null` | No | Version of the helm chart to use. |
+| `llm_config` | `object` | No | Configuration specific to the LLM model |
+| `environment_variables` | `object` | No | Environment variables for the model |
+| `model_metadata` | `object \| null` | No | Model metadata persisted into model_config |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the model |
+| `additional_autoscaling_config` | `object \| null` | No | Additional autoscaling configuration (e.g. target in-flight tokens) |
+| `metadata` | `object \| null` | No | User-defined metadata for the deployment |
+| `weights` | `object[] \| null` | No | Weight configurations for BDN model weight distribution |
+| `bdn` | `object \| null` | No | BDN configuration: read-only sealed volume mounts, and Hot Load at /bdn on worker pods |
+| `egress_restrictions` | `object \| null` | No | Restricts this deployment's egress to the specified FQDNs and IP addresses; an empty block allows none. Requires the organization to have egress restrictions enabled. |
+| `runtime` | `object \| null` | No | Runtime configuration for the deployment |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="llm_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="model_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null,
+  scale_down_delay?: number | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_autoscaling_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="weights full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bdn full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="egress_restrictions full type">
+
+```text
+{
+  fqdn_allow_list?: string[] | null,
+  ip_allow_list?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  oidc?: {
+    enabled?: boolean | null,
+    byok?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `version_id` | `string \| null` | No | Unique identifier of the model version |
+| `hostname` | `string \| null` | No | Hostname used to invoke the model |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+
+
+
+---
+

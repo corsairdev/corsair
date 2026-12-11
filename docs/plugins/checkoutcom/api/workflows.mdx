@@ -1,0 +1,753 @@
+---
+title: "Checkout.com API: Workflows"
+sidebarTitle: "Workflows"
+description: "Checkout.com API reference for Workflows: 12 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAction
+
+`workflows.addAction`
+
+Adds a workflow action. Actions determine what the workflow will do when it is triggered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.addAction({
+	workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm',
+	action: { type: 'webhook', url: 'https://example.com/webhooks/checkout' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `action` | `object` | Yes | The workflow action |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  type: string & webhook,
+  url: string,
+  headers?: Record<string, string>,
+  signature?: {
+    method?: string,
+    key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workflow action identifier |
+| `_links` | `object \| null` | No | Links related to the workflow action |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCondition
+
+`workflows.addCondition`
+
+Adds a workflow condition. Conditions determine when the workflow will trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.addCondition({
+	workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm',
+	condition: {
+		type: 'event',
+		events: {
+			gateway: ['payment_refunded'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `condition` | `object` | Yes | The workflow condition |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  type: string & event,
+  events: Record<string, string[]>
+} | {
+  type: string & entity,
+  entities: string[]
+} | {
+  type: string & processing_channel,
+  processing_channels: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workflow condition identifier |
+| `_links` | `object \| null` | No | Links related to the workflow condition |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Add a new workflow. Creates a workflow that sends payment events to the webhook URL in its actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.create({
+	name: 'Payment notifications',
+	active: true,
+	conditions: [{
+		type: 'event',
+		events: {
+			gateway: ['payment_captured', 'payment_declined'],
+		},
+	}],
+	actions: [{ type: 'webhook', url: 'https://example.com/webhooks/checkout' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A name you can use to describe your workflow |
+| `active` | `boolean` | No | Indicates whether the workflow is currently active |
+| `conditions` | `object[]` | No | Only one condition of the same type is permitted |
+| `actions` | `object[]` | No | One or more workflow actions |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type: string,
+    events: Record<string, string[]>
+  } | {
+    type: string,
+    entities: string[]
+  } | {
+    type: string,
+    processing_channels: string[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  type: string,
+  url: string,
+  headers?: Record<string, string>,
+  signature?: {
+    method?: string,
+    key: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workflow identifier |
+| `_links` | `object \| null` | No | Links related to the workflow |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Removes a workflow so it is no longer being executed. Actions of already executed workflows will be still processed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.checkoutcom.api.workflows.delete({ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get the details of a workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflows.get({ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workflow identifier |
+| `name` | `string \| null` | No | A name you can use to describe your workflow |
+| `active` | `boolean \| null` | No | Indicates whether the workflow is currently active |
+| `conditions` | `object[] \| null` | No | One or more workflow conditions |
+| `actions` | `object[] \| null` | No | One or more workflow actions |
+| `_links` | `object \| null` | No | Links related to the workflow |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    events?: Record<string, string[]> | null,
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    entities?: string[] | null,
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    processing_channels?: string[] | null,
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  headers?: Record<string, string> | null,
+  signature?: {
+    method?: string | null,
+    key?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Get all workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflows.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`workflows.listEventTypes`
+
+Get a list of sources and their events for building new workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflows.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  events?: {
+    id?: string | null,
+    display_name?: string | null,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAction
+
+`workflows.removeAction`
+
+Removes a workflow action. Actions determine what the workflow will do when it is triggered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.removeAction({ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm', workflowActionId: 'wfa_c7svxlvo2bbuva4f6s3xu4f7wm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `workflowActionId` | `string` | Yes | The workflow action identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeCondition
+
+`workflows.removeCondition`
+
+Removes a workflow condition. Conditions determine when the workflow will trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.removeCondition({ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm', workflowConditionId: 'wfc_c7svxlvo2bbuva4f6s3xu4f7wm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `workflowConditionId` | `string` | Yes | The workflow condition identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update a workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.update({ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm', name: 'Payment notifications', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `name` | `string` | No | A name to describe the workflow |
+| `active` | `boolean` | No | Indicates whether the workflow is currently active |
+| `conditions` | `object[]` | No | One or more workflow conditions |
+| `actions` | `object[]` | No | One or more workflow actions |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type: string,
+    events: Record<string, string[]>
+  } | {
+    type: string,
+    entities: string[]
+  } | {
+    type: string,
+    processing_channels: string[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  workflow_action_id?: string,
+  type: string,
+  url: string,
+  headers?: Record<string, string>,
+  signature?: {
+    method?: string,
+    key: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workflow identifier |
+| `name` | `string \| null` | No | A name you can use to describe your workflow |
+| `active` | `boolean \| null` | No | Indicates whether the workflow is currently active |
+| `conditions` | `object[] \| null` | No | One or more workflow conditions |
+| `actions` | `object[] \| null` | No | One or more workflow actions |
+| `_links` | `object \| null` | No | Links related to the workflow |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    events?: Record<string, string[]> | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    entities?: string[] | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    processing_channels?: string[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  headers?: Record<string, string> | null,
+  signature?: {
+    method?: string | null,
+    key?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAction
+
+`workflows.updateAction`
+
+Update a workflow action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.updateAction({
+	workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm',
+	workflowActionId: 'wfa_d5estuyxsyqejq2ihluxqekr6i',
+	action: { type: 'webhook', url: 'https://example.com/webhooks/checkout-v2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `workflowActionId` | `string` | Yes | The workflow action identifier |
+| `action` | `object` | Yes | The workflow action |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  type: string & webhook,
+  url: string,
+  headers?: Record<string, string>,
+  signature?: {
+    method?: string,
+    key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCondition
+
+`workflows.updateCondition`
+
+Update a workflow condition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.workflows.updateCondition({
+	workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm',
+	workflowConditionId: 'wfc_d5estuyxsyqejq2ihluxqekr6i',
+	condition: {
+		type: 'event',
+		events: {
+			gateway: ['payment_captured'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The workflow identifier |
+| `workflowConditionId` | `string` | Yes | The workflow condition identifier |
+| `condition` | `object` | Yes | The workflow condition |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  type: string & event,
+  events: Record<string, string[]>
+} | {
+  type: string & entity,
+  entities: string[]
+} | {
+  type: string & processing_channel,
+  processing_channels: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,694 @@
+---
+title: "Teamleader Focus API: Tickets"
+sidebarTitle: "Tickets"
+description: "Teamleader Focus API reference for Tickets: 9 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addInternalMessage
+
+`tickets.addInternalMessage`
+
+Adds an internal message to a ticket. Needs `id`, `body`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tickets.addInternalMessage({
+	id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	body: '<p>Hello world</p>',
+	ticket_status_id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	attachments: ['4f4288b2-c21b-4dac-87f6-a97511309079'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `string` | Yes | Uses HTML formatting |
+| `ticket_status_id` | `string` | No | — |
+| `attachments` | `string[]` | No | All files must have the ticket as a subject |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addReply
+
+`tickets.addReply`
+
+Adds a message to a ticket. The reply is emailed to the customer on the ticket. Needs `id`, `body`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.tickets.addReply({
+	id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	body: '<p>Hello world</p>',
+	ticket_status_id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	attachments: ['4f4288b2-c21b-4dac-87f6-a97511309079'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `string` | Yes | Uses HTML formatting |
+| `ticket_status_id` | `string` | No | — |
+| `attachments` | `string[]` | No | All files must have the ticket as a subject |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`tickets.create`
+
+Create a ticket. With `initial_reply` left out (Teamleader's default, `automatic`), Teamleader emails the customer the autoreply set up on the account; pass `initial_reply: 'disabled'` to create the ticket without it. Needs `subject`, `customer`, `ticket_status_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.tickets.create({
+	subject: 'My ticket subject',
+	customer: { type: 'company', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	ticket_status_id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	assignee: { type: 'user', id: '98b2863e-7b01-4232-82f5-ede1f0b9db22' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	description: 'My ticket details',
+	participant: {
+		customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	},
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | Yes | — |
+| `customer` | `object` | Yes | — |
+| `ticket_status_id` | `string` | Yes | — |
+| `assignee` | `object` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `description` | `string` | No | Uses Markdown formatting |
+| `participant` | `object` | No | — |
+| `initial_reply` | `automatic \| disabled` | No | Create & send an initial autoreply according to configuration (default: automatic). |
+| `milestone_id` | `string` | No | Links the ticket to a milestone. Only applicable to accounts using legacy projects. A ticket can be linked to either a `milestone_id` or a `project_id`, but not both. |
+| `project_id` | `string` | No | Links the ticket to a project. Only applicable to accounts using the new projects. A ticket can be linked to either a `milestone_id` or a `project_id`, but not both. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+  customer: {
+    type: company,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get details for a single ticket. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tickets.get({ id: 'f29abf48-337d-44b4-aad4-585f5277a456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  reference?: number | null,
+  subject?: string | null,
+  status?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  assignee?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  created_at?: string | null,
+  closed_at?: string | null | null,
+  customer?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  participant?: {
+    customer?: {
+      id?: string | null,
+      type?: string | null
+    } | null
+  } | null | null,
+  last_message_at?: string | null | null,
+  description?: string | null,
+  project?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  milestone?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  custom_fields?: {
+    definition?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    value?: string | number | string[] | boolean | {
+      id?: string | null,
+      type?: string & string | null
+    } | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMessage
+
+`tickets.getMessage`
+
+Gets the ticket message. Takes `message_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tickets.getMessage({ message_id: 'f29abf48-337d-44b4-aad4-585f5277a456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message_id?: string | null,
+  body?: string | null,
+  raw_body?: string | null,
+  created_at?: string | null,
+  sent_by?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  ticket?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  attachments?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  type?: string | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importMessage
+
+`tickets.importMessage`
+
+Imports an existing message to a ticket. Needs `id`, `body`, `sent_by`, `sent_at`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tickets.importMessage({
+	id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	body: '<p>Hello world</p>',
+	sent_by: { type: 'contact', id: '4b3b07c6-a4bf-4c1b-9471-283fee71b049' },
+	sent_at: '2024-02-29T11:11:11+00:00',
+	attachments: ['4f4288b2-c21b-4dac-87f6-a97511309079'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `string` | Yes | Uses HTML formatting |
+| `sent_by` | `object` | Yes | — |
+| `sent_at` | `string` | Yes | — |
+| `attachments` | `string[]` | No | All files must have the ticket as a subject |
+
+<AccordionGroup>
+<Accordion title="sent_by full type">
+
+```text
+{
+  type?: company | contact | user,
+  id?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tickets.list`
+
+Get a list of tickets. Takes `filter`, `page`. Filters: `ids`, `relates_to`, `project_ids`, `assignee_ids`, `exclude`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tickets.list({
+	filter: {
+		ids: ['8607faa8-3d2e-0a66-a71e-e69f447a2ed1', '21467288-3baa-0027-a910-cd952030dbc2'],
+		relates_to: { type: 'contact', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+		project_ids: ['082e6289-30c5-45ad-bcd0-190b02d21e81'],
+		exclude: {
+			status_ids: ['a344c251-2494-0013-b433-ccee8e8435e6', 'c11dc02c-3556-0daf-8035-c5b0376eb928'],
+		},
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  relates_to?: {
+    id: string,
+    type: string & (contact | company)
+  },
+  project_ids?: string[],
+  assignee_ids?: (string | null)[],
+  exclude?: {
+    status_ids?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    reference?: number | null,
+    subject?: string | null,
+    status?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    assignee?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null,
+    created_at?: string | null,
+    closed_at?: string | null | null,
+    customer?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    participant?: {
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    milestone?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    last_message_at?: string | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMessages
+
+`tickets.listMessages`
+
+Lists messages of a ticket. Takes `id`, `filter`, `page`. Filters: `type`, `created_before`, `created_after`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tickets.listMessages({
+	id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	filter: { type: 'customer', created_before: '2024-02-01T18:00:00+00:00', created_after: '2024-01-01T18:00:00+00:00' },
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  type?: customer | internal | thirdParty,
+  created_before?: string,
+  created_after?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    message_id?: string | null,
+    body?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    sent_by?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    attachments?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number | null
+  }& any | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tickets.update`
+
+Update a ticket. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tickets.update({
+	id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	subject: 'My ticket subject',
+	description: 'My ticket details',
+	ticket_status_id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	customer: { type: 'company', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	assignee: { type: 'user', id: '98b2863e-7b01-4232-82f5-ede1f0b9db22' },
+	participant: {
+		customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	},
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `description` | `string` | No | Uses Markdown formatting |
+| `ticket_status_id` | `string` | No | — |
+| `customer` | `object` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `participant` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `milestone_id` | `string \| null` | No | Links the ticket to a milestone. Only applicable to accounts using legacy projects. A ticket can be linked to either a `milestone_id` or a `project_id`, but not both. |
+| `project_id` | `string \| null` | No | Links the ticket to a project. Only applicable to accounts using the new projects. A ticket can be linked to either a `milestone_id` or a `project_id`, but not both. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & user,
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+  customer: {
+    type: company,
+    id: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

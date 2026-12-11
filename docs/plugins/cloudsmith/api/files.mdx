@@ -1,0 +1,247 @@
+---
+title: "Cloudsmith API: Files"
+sidebarTitle: "Files"
+description: "Cloudsmith API reference for Files: 5 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abort
+
+`files.abort`
+
+Abandons a multipart upload started with files.create (method put_parts); Cloudsmith drops the parts uploaded so far.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.files.abort({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	filename: 'checkout-assets-1.0.0.tar.gz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `filename` | `string` | Yes | Filename for the package file upload. |
+| `md5_checksum` | `string` | No | MD5 checksum for a POST-based package file upload. |
+| `method` | `put_parts \| put \| post \| presigned \| unsigned_put` | No | The method to use for package file upload. |
+| `sha256_checksum` | `string` | No | SHA256 checksum for a PUT-based package file upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## complete
+
+`files.complete`
+
+Finishes a multipart upload once every part is sent (files.getInfo gives each part's URL); the identifier it returns is the package_file for packages.upload.&lt;format&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.files.complete({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	filename: 'checkout-assets-1.0.0.tar.gz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `filename` | `string` | Yes | Filename for the package file upload. |
+| `md5_checksum` | `string` | No | MD5 checksum for a POST-based package file upload. |
+| `method` | `put_parts \| put \| post \| presigned \| unsigned_put` | No | The method to use for package file upload. |
+| `sha256_checksum` | `string` | No | SHA256 checksum for a PUT-based package file upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | The identifier for the file to use when creating packages |
+| `upload_fields` | `object \| null` | No | The dictionary of fields that must be sent with POST uploads |
+| `upload_headers` | `object \| null` | No | The dictionary of headers that must be sent with uploads |
+| `upload_querystring` | `string \| null \| null` | No | The querystring to use for the next-step POST or PUT upload |
+| `upload_url` | `string \| null` | No | The URL to use for the next-step POST or PUT upload |
+
+<AccordionGroup>
+<Accordion title="upload_fields full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="upload_headers full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`files.create`
+
+Starts a file upload for a package: give the filename (and its md5 or sha256 checksum). Returns upload_url, upload_fields and an identifier: send the file to upload_url (a POST with the upload_fields as form fields, or a PUT, per upload_querystring and method), then pass the identifier as package_file to packages.upload.&lt;format&gt;. Large files can use multipart upload (method put_parts, files.getInfo, files.complete).
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.files.create({ owner: 'acme-corp', repo: 'packages', filename: 'checkout-assets-1.0.0.tar.gz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `filename` | `string` | Yes | Filename for the package file upload. |
+| `md5_checksum` | `string` | No | MD5 checksum for a POST-based package file upload. |
+| `method` | `put_parts \| put \| post \| presigned \| unsigned_put` | No | The method to use for package file upload. |
+| `sha256_checksum` | `string` | No | SHA256 checksum for a PUT-based package file upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | The identifier for the file to use when creating packages |
+| `upload_fields` | `object \| null` | No | The dictionary of fields that must be sent with POST uploads |
+| `upload_headers` | `object \| null` | No | The dictionary of headers that must be sent with uploads |
+| `upload_querystring` | `string \| null \| null` | No | The querystring to use for the next-step POST or PUT upload |
+| `upload_url` | `string \| null` | No | The URL to use for the next-step POST or PUT upload |
+
+<AccordionGroup>
+<Accordion title="upload_fields full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="upload_headers full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`files.getInfo`
+
+Returns the upload URL and query string for one part (part_number) of a multipart upload started with files.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.files.getInfo({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	filename: 'checkout-assets-1.0.0.tar.gz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `filename` | `string` | Yes | The filename of the file being uploaded |
+| `part_number` | `number` | No | The part number to be uploaded next |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | The identifier for the file to use uploading parts. |
+| `upload_querystring` | `string \| null \| null` | No | The querystring to use for the next-step PUT upload. |
+| `upload_url` | `string \| null` | No | The URL to use for the next-step PUT upload |
+
+
+
+---
+
+## validate
+
+`files.validate`
+
+Checks the parameters for files.create (filename, checksums, method) without starting an upload. Answers 204 when they are valid and 400 with the reasons otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.files.validate({ owner: 'acme-corp', repo: 'packages', filename: 'checkout-assets-1.0.0.tar.gz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `filename` | `string` | Yes | Filename for the package file upload. |
+| `md5_checksum` | `string` | No | MD5 checksum for a POST-based package file upload. |
+| `method` | `put_parts \| put \| post \| presigned \| unsigned_put` | No | The method to use for package file upload. |
+| `sha256_checksum` | `string` | No | SHA256 checksum for a PUT-based package file upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+

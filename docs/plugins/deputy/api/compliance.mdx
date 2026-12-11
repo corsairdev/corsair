@@ -1,0 +1,1163 @@
+---
+title: "Deputy API: Compliance"
+sidebarTitle: "Compliance"
+description: "Deputy API reference for Compliance: 21 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateLeaveRules
+
+`compliance.associateLeaveRules`
+
+Associate leave rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.compliance.associateLeaveRules({ contractId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | Yes | — |
+| `leaveRuleIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## batchSaveContractConfigs
+
+`compliance.batchSaveContractConfigs`
+
+Batch save contract configs.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.compliance.batchSaveContractConfigs({
+	configs: [{
+		id: 5401,
+		contractId: 2,
+		category: 'CONTRACT_CONFIG_CATEGORY_GLOBAL_SETTINGS',
+		status: 'CONTRACT_CONFIG_STATUS_INACTIVE',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[]` | No | — |
+| `confirmCustomisation` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  id?: number,
+  contractId?: number,
+  category?: CONTRACT_CONFIG_CATEGORY_UNKNOWN | CONTRACT_CONFIG_CATEGORY_GLOBAL_SETTINGS | CONTRACT_CONFIG_CATEGORY_JUNIOR_RATE | CONTRACT_CONFIG_CATEGORY_CONTRACT_DETAILS | CONTRACT_CONFIG_CATEGORY_PAY_POLICY_CONTEXT | CONTRACT_CONFIG_CATEGORY_SHARED_CONTEXT | CONTRACT_CONFIG_CATEGORY_EXPORT_CODE_TEMPLATE,
+  config?: string,
+  status?: CONTRACT_CONFIG_STATUS_INACTIVE | CONTRACT_CONFIG_STATUS_ACTIVE | CONTRACT_CONFIG_STATUS_ARCHIVED
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `requiresConfirmation` | `boolean \| null` | No | — |
+
+
+
+---
+
+## batchSavePayRules
+
+`compliance.batchSavePayRules`
+
+Batch save pay rules. It changes pay rules, which decide what employees are paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.compliance.batchSavePayRules({
+	contractId: 2,
+	payRules: [{ id: 21, remunerationBy: 'REMUNERATION_BY_BASE', remunerationType: 'REMUNERATION_TYPE_HOURLY' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | No | — |
+| `payRules` | `object[]` | No | — |
+| `confirmCustomisation` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="payRules full type">
+
+```text
+{
+  id?: number,
+  title?: string,
+  value?: number,
+  remunerationBy?: REMUNERATION_BY_UNKNOWN | REMUNERATION_BY_BASE | REMUNERATION_BY_SHIFT_LOADING | REMUNERATION_BY_PERIOD_LOADING,
+  remunerationType?: REMUNERATION_TYPE_UNKNOWN | REMUNERATION_TYPE_HOURLY | REMUNERATION_TYPE_MULTIPLIER | REMUNERATION_TYPE_UNIT | REMUNERATION_TYPE_SALARY,
+  isExported?: boolean,
+  payrollCategory?: string,
+  payPortionRule?: PAY_PORTION_RULE_UNKNOWN | PAY_PORTION_RULE_GREATER | PAY_PORTION_RULE_EXACT | PAY_PORTION_RULE_FULL,
+  rateType?: RATE_TYPE_UNKNOWN | RATE_TYPE_ORDINARY | RATE_TYPE_OVERTIME | RATE_TYPE_PENALTY | RATE_TYPE_NON_PAYABLE,
+  comment?: string,
+  operationalUnitIds?: number[],
+  calculationRuleId?: string,
+  calculationTypeId?: string,
+  filter?: {
+    customFieldAnswers?: {
+      identifier?: string,
+      system?: UNSPECIFIED | TIMESHEET | EMPLOYEE | ROSTER,
+      configs?: {
+        operation?: string,
+        values?: string[]
+      }[],
+      type?: TYPE_UNSPECIFIED | TYPE_LIST | TYPE_BOOL | TYPE_NUMBER | TYPE_TEXT | TYPE_BOOL_YES_COMMENT | TYPE_BOOL_NO_COMMENT,
+      action?: UNSPECIFIED_ACTION | FILTER | TOIL_ACCRUAL
+    }[],
+    recurrenceRule?: string,
+    shiftSchedulingType?: UNSPECIFIED | SCHEDULED_ONLY | UNSCHEDULED_ONLY,
+    shiftStartTimeRange?: string,
+    shiftEndTimeRange?: string,
+    rRulePublicHolidayInclusion?: PH_INCLUSION_UNSPECIFIED | PH_ONLY | NON_PH_ONLY,
+    particularDate?: string,
+    applyOncePerDay?: boolean,
+    areaNames?: string[],
+    trainingRequirements?: {
+      module?: string
+    }[]
+  },
+  localContext?: string,
+  rateTag?: string,
+  payConfig?: {
+    roundUpHours?: boolean,
+    loadingLimit?: {
+      limitType?: string,
+      limitPer?: string,
+      customPeriod?: string,
+      minValue?: number,
+      maxValue?: number
+    },
+    classificationReference?: string
+  },
+  levelIds?: number[],
+  levelAssnType?: number,
+  stpClass?: string,
+  stpCode?: string,
+  toilMultiplier?: number,
+  leaveRuleId?: number,
+  payrollTaxCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `requiresConfirmation` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deletePayRule
+
+`compliance.deletePayRule`
+
+Delete a pay rule by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.compliance.deletePayRule({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## exportContractJson
+
+`compliance.exportContractJson`
+
+Export contract JSON.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.exportContractJson({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## getContract
+
+`compliance.getContract`
+
+Get one employment contract (award) by id, with its pay rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.getContract({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  employmentCategory?: string | null,
+  employmentType?: string | null,
+  basePayRule?: {
+    id?: number | null,
+    title?: string | null,
+    value?: number | null,
+    remunerationBy?: string | null,
+    remunerationType?: string | null,
+    isExported?: boolean | null,
+    payrollCategory?: string | null,
+    payPortionRule?: string | null,
+    rateType?: string | null,
+    comment?: string | null,
+    operationalUnitIds?: number[] | null,
+    calculationRuleId?: string | null,
+    calculationTypeId?: string | null,
+    filter?: {
+      customFieldAnswers?: {
+        identifier?: string | null,
+        system?: string | null,
+        configs?: {
+          operation?: string | null,
+          values?: string[] | null
+        }[] | null,
+        type?: string | null,
+        action?: string | null
+      }[] | null,
+      recurrenceRule?: string | null,
+      shiftSchedulingType?: string | null,
+      shiftStartTimeRange?: string | null,
+      shiftEndTimeRange?: string | null,
+      rRulePublicHolidayInclusion?: string | null,
+      particularDate?: string | null,
+      applyOncePerDay?: boolean | null,
+      areaNames?: string[] | null,
+      trainingRequirements?: {
+        module?: string | null
+      }[] | null
+    } | null,
+    localContext?: string | null,
+    rateTag?: string | null,
+    payConfig?: {
+      roundUpHours?: boolean | null,
+      loadingLimit?: {
+        limitType?: string | null,
+        limitPer?: string | null,
+        customPeriod?: string | null,
+        minValue?: number | null,
+        maxValue?: number | null
+      } | null,
+      classificationReference?: string | null
+    } | null,
+    levelIds?: number[] | null,
+    levelAssnType?: number | null,
+    stpClass?: string | null,
+    stpCode?: string | null,
+    toilMultiplier?: number | null,
+    leaveRuleId?: number | null,
+    payrollTaxCode?: string | null
+  } | null,
+  payRules?: {
+    id?: number | null,
+    title?: string | null,
+    value?: number | null,
+    remunerationBy?: string | null,
+    remunerationType?: string | null,
+    isExported?: boolean | null,
+    payrollCategory?: string | null,
+    payPortionRule?: string | null,
+    rateType?: string | null,
+    comment?: string | null,
+    operationalUnitIds?: number[] | null,
+    calculationRuleId?: string | null,
+    calculationTypeId?: string | null,
+    filter?: {
+      customFieldAnswers?: {
+        identifier?: string | null,
+        system?: string | null,
+        configs?: {
+          operation?: string | null,
+          values?: string[] | null
+        }[] | null,
+        type?: string | null,
+        action?: string | null
+      }[] | null,
+      recurrenceRule?: string | null,
+      shiftSchedulingType?: string | null,
+      shiftStartTimeRange?: string | null,
+      shiftEndTimeRange?: string | null,
+      rRulePublicHolidayInclusion?: string | null,
+      particularDate?: string | null,
+      applyOncePerDay?: boolean | null,
+      areaNames?: string[] | null,
+      trainingRequirements?: {
+        module?: string | null
+      }[] | null
+    } | null,
+    localContext?: string | null,
+    rateTag?: string | null,
+    payConfig?: {
+      roundUpHours?: boolean | null,
+      loadingLimit?: {
+        limitType?: string | null,
+        limitPer?: string | null,
+        customPeriod?: string | null,
+        minValue?: number | null,
+        maxValue?: number | null
+      } | null,
+      classificationReference?: string | null
+    } | null,
+    levelIds?: number[] | null,
+    levelAssnType?: number | null,
+    stpClass?: string | null,
+    stpCode?: string | null,
+    toilMultiplier?: number | null,
+    leaveRuleId?: number | null,
+    payrollTaxCode?: string | null
+  }[] | null,
+  configs?: {
+    id?: number | null,
+    contractId?: number | null,
+    category?: string | null,
+    config?: string | null,
+    status?: string | null
+  }[] | null,
+  leaveRules?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    isPaid?: boolean | null,
+    type?: number | null
+  }[] | null,
+  payPolicyName?: string | null,
+  levels?: {
+    id?: number | null,
+    name?: string | null,
+    levelKsuid?: string | null,
+    contractId?: number | null,
+    baseRate?: string | null,
+    crIds?: string[] | null,
+    exportCode?: string | null
+  }[] | null,
+  payType?: string | null,
+  juniorRates?: {
+    id?: string | null,
+    contractId?: string | null,
+    name?: string | null,
+    age?: string | null,
+    type?: string | null,
+    value?: string | null,
+    exportCode?: string | null
+  }[] | null,
+  standardHours?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayPolicyLatestVersion
+
+`compliance.getPayPolicyLatestVersion`
+
+Get latest pay policy version.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.getPayPolicyLatestVersion({ ppId: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ppId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  country?: string | null,
+  employmentType?: string | null,
+  effectiveDate?: string | null,
+  award?: string | null,
+  subType?: string | null,
+  deprecationDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importContractJson
+
+`compliance.importContractJson`
+
+Import contract JSON.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.compliance.importContractJson({ data: '{"name": "Cafe Award 2026", "country": "AU", "payRules": []}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `newContractId` | `number \| null` | No | — |
+
+
+
+---
+
+## listAwards
+
+`compliance.listAwards`
+
+List the awards (industry pay templates) available to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listAwards({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  employmentType?: string | null,
+  contractId?: string | null,
+  basePayRuleId?: string | null,
+  levels?: {
+    id?: number | null,
+    name?: string | null,
+    levelKsuid?: string | null,
+    levelBaseRate?: string | null
+  }[] | null,
+  basePayRuleCrId?: string | null,
+  basePayRuleRate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalculationTypes
+
+`compliance.listCalculationTypes`
+
+Get calculation types.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listCalculationTypes({ country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeGlobal` | `boolean` | No | — |
+| `country` | `string` | Yes | Required: without it Deputy answers 400 "country is required". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  country?: string | null,
+  description?: string | null,
+  category?: string | null,
+  localContextList?: string[] | null,
+  supportedRuleTypes?: string[] | null,
+  systemContextList?: string[] | null,
+  sharedContextList?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContractEmployees
+
+`compliance.listContractEmployees`
+
+Get employees by contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listContractEmployees({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  photoUrl?: string | null,
+  photoFileId?: string | null,
+  baseRate?: string | null,
+  levelId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContracts
+
+`compliance.listContracts`
+
+List the account's employment contracts (awards).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listContracts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `title` | `string` | No | — |
+| `statuses` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  ppid?: string | null,
+  employeeCount?: number | null,
+  employmentType?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeeRates
+
+`compliance.listEmployeeRates`
+
+Get employee rates by contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listEmployeeRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  employeeId?: number | null,
+  employeeName?: string | null,
+  rates?: {
+    agreementId?: number | null,
+    contractId?: number | null,
+    locationName?: string | null,
+    areaRateId?: number | null,
+    areaName?: string | null,
+    areaId?: number | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeaveRules
+
+`compliance.listLeaveRules`
+
+List the leave rules that can be attached to employment contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listLeaveRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  isPaid?: boolean | null,
+  type?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayPolicies
+
+`compliance.listPayPolicies`
+
+List the account's pay policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.compliance.listPayPolicies({ country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeGlobal` | `boolean` | No | — |
+| `country` | `string` | Yes | Required: without it Deputy answers 400 "country is required". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  country?: string | null,
+  award?: string | null,
+  effectiveDate?: string | null,
+  employmentType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveContractPayRuleOrder
+
+`compliance.saveContractPayRuleOrder`
+
+Save contract pay rule order. The order decides which pay rule applies, and so what employees are paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.compliance.saveContractPayRuleOrder({
+	contractId: 2,
+	payRuleIds: [21, 22],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | No | — |
+| `payRuleIds` | `number[]` | No | — |
+| `confirmCustomisation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `requiresConfirmation` | `boolean \| null` | No | — |
+
+
+
+---
+
+## unassociateLeaveRule
+
+`compliance.unassociateLeaveRule`
+
+Unassociate leave rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.compliance.unassociateLeaveRule({ contractId: 1, leaveRuleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | Yes | — |
+| `leaveRuleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## unassociatePayRule
+
+`compliance.unassociatePayRule`
+
+Unassociate pay rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.compliance.unassociatePayRule({ contractId: 1, payRuleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractId` | `number` | Yes | — |
+| `payRuleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateContract
+
+`compliance.updateContract`
+
+Update an employment contract (award) by id. It can change the contract's base pay rule, which decides what everyone on it is paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.compliance.updateContract({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `employmentCategory` | `EMPLOYMENT_CATEGORY_UNKNOWN \| EMPLOYMENT_CATEGORY_PERMANENT \| EMPLOYMENT_CATEGORY_TEMPORARY` | No | — |
+| `employmentType` | `EMPLOYMENT_TYPE_UNKNOWN \| EMPLOYMENT_TYPE_FULL_TIME \| EMPLOYMENT_TYPE_PART_TIME \| EMPLOYMENT_TYPE_CASUAL \| EMPLOYMENT_TYPE_CONTRACTOR \| EMPLOYMENT_TYPE_HOURLY \| EMPLOYMENT_TYPE_SALARY \| EMPLOYMENT_TYPE_GENERIC` | No | In the code this is also referred to as employment status (employment_status DB table column). |
+| `basePayRule` | `object` | No | — |
+| `standardHours` | `string` | No | Standard hours per day for this contract. Omit to leave unchanged, set to 0 to unlink employment condition, or provide a positive value to create/update employment condition. |
+
+<AccordionGroup>
+<Accordion title="basePayRule full type">
+
+```text
+{
+  id?: number,
+  title?: string,
+  value?: number,
+  remunerationBy?: REMUNERATION_BY_UNKNOWN | REMUNERATION_BY_BASE | REMUNERATION_BY_SHIFT_LOADING | REMUNERATION_BY_PERIOD_LOADING,
+  remunerationType?: REMUNERATION_TYPE_UNKNOWN | REMUNERATION_TYPE_HOURLY | REMUNERATION_TYPE_MULTIPLIER | REMUNERATION_TYPE_UNIT | REMUNERATION_TYPE_SALARY,
+  isExported?: boolean,
+  payrollCategory?: string,
+  payPortionRule?: PAY_PORTION_RULE_UNKNOWN | PAY_PORTION_RULE_GREATER | PAY_PORTION_RULE_EXACT | PAY_PORTION_RULE_FULL,
+  rateType?: RATE_TYPE_UNKNOWN | RATE_TYPE_ORDINARY | RATE_TYPE_OVERTIME | RATE_TYPE_PENALTY | RATE_TYPE_NON_PAYABLE,
+  comment?: string,
+  operationalUnitIds?: number[],
+  calculationRuleId?: string,
+  calculationTypeId?: string,
+  filter?: {
+    customFieldAnswers?: {
+      identifier?: string,
+      system?: UNSPECIFIED | TIMESHEET | EMPLOYEE | ROSTER,
+      configs?: {
+        operation?: string,
+        values?: string[]
+      }[],
+      type?: TYPE_UNSPECIFIED | TYPE_LIST | TYPE_BOOL | TYPE_NUMBER | TYPE_TEXT | TYPE_BOOL_YES_COMMENT | TYPE_BOOL_NO_COMMENT,
+      action?: UNSPECIFIED_ACTION | FILTER | TOIL_ACCRUAL
+    }[],
+    recurrenceRule?: string,
+    shiftSchedulingType?: UNSPECIFIED | SCHEDULED_ONLY | UNSCHEDULED_ONLY,
+    shiftStartTimeRange?: string,
+    shiftEndTimeRange?: string,
+    rRulePublicHolidayInclusion?: PH_INCLUSION_UNSPECIFIED | PH_ONLY | NON_PH_ONLY,
+    particularDate?: string,
+    applyOncePerDay?: boolean,
+    areaNames?: string[],
+    trainingRequirements?: {
+      module?: string
+    }[]
+  },
+  localContext?: string,
+  rateTag?: string,
+  payConfig?: {
+    roundUpHours?: boolean,
+    loadingLimit?: {
+      limitType?: string,
+      limitPer?: string,
+      customPeriod?: string,
+      minValue?: number,
+      maxValue?: number
+    },
+    classificationReference?: string
+  },
+  levelIds?: number[],
+  levelAssnType?: number,
+  stpClass?: string,
+  stpCode?: string,
+  toilMultiplier?: number,
+  leaveRuleId?: number,
+  payrollTaxCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateContractJson
+
+`compliance.updateContractJson`
+
+Update contract JSON.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.compliance.updateContractJson({ data: '{"id": 2, "name": "Cafe Award 2026"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateEmployeeRates
+
+`compliance.updateEmployeeRates`
+
+Update employee rates. It changes employees' pay rates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.compliance.updateEmployeeRates({
+	data: [{ contractId: 2, areaId: 3, rate: 27.5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agreementId?: number,
+  contractId?: number,
+  locationName?: string,
+  areaRateId?: number,
+  areaName?: string,
+  areaId?: number,
+  rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

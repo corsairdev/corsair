@@ -1,0 +1,397 @@
+---
+title: "Lark API: Wiki Nodes"
+sidebarTitle: "Wiki Nodes"
+description: "Lark API reference for Wiki Nodes: 7 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`wikiNodes.copy`
+
+Create a node copy. This interface is used for creating a copy of a node to a specified location. The copy takes the permissions of its target space and parent page, so their members can open it. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiNodes.copy({
+	space_id: '6946843325487912356',
+	node_token: 'wikcnKQ1k3pcuo5uSK4t8Vabcef',
+	target_parent_token: 'wikcnKQ1k3pcuo5uSK4t8Vabcef',
+	target_space_id: '6946843325487906839',
+	title: 'New title',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki Workspace id |
+| `node_token` | `string` | Yes | Node token |
+| `target_parent_token` | `string` | No | Target parent node token |
+| `target_space_id` | `string` | No | Target Wiki Workspace id |
+| `title` | `string` | No | Copied new title. If blank, the new title is empty. If not, the original node title is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | Copied node |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  space_id?: string | null,
+  node_token?: string | null,
+  obj_token?: string | null,
+  obj_type?: string | null,
+  parent_node_token?: string | null,
+  node_type?: string | null,
+  origin_node_token?: string | null,
+  origin_space_id?: string | null,
+  has_child?: boolean | null,
+  title?: string | null,
+  obj_create_time?: string | null,
+  obj_edit_time?: string | null,
+  node_create_time?: string | null,
+  creator?: string | null,
+  owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`wikiNodes.create`
+
+Create node. This interface is used to create node in the wiki space at given location. The page takes the permissions of its space and parent page, and a `shortcut` node puts an existing page (`origin_node_token`) in front of this space's members. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiNodes.create({
+	space_id: '6704147935988285963',
+	obj_type: 'docx',
+	parent_node_token: 'wikcnKQ1k3pcuo5uSK4t8VN6kVf',
+	node_type: 'origin',
+	origin_node_token: 'wikcnKQ1k3pcuo5uSK4t8VN6kVf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `obj_type` | `doc \| sheet \| mindnote \| bitable \| file \| docx` | Yes | Document type, for shortcuts, this field is the obj_type of the corresponding entity Values: `doc`: Doc; `sheet`: Sheet; `mindnote`: Mindnote; `bitable`: Bitable; `file`: File; `docx`: Docx |
+| `parent_node_token` | `string` | No | Node's father token. If the node is at first level, this field is empty. |
+| `node_type` | `origin \| shortcut` | Yes | Node type Values: `origin`: Entity; `shortcut`: Shortcut |
+| `origin_node_token` | `string` | No | The entity node_token corresponding to the shortcut needs to pass this value when the node is created as a shortcut |
+| `title` | `string` | No | The title of this document. |
+| `creator` | `string` | No | Node creator |
+| `owner` | `string` | No | Node owner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | Node |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  space_id?: string | null,
+  node_token?: string | null,
+  obj_token?: string | null,
+  obj_type?: string | null,
+  parent_node_token?: string | null,
+  node_type?: string | null,
+  origin_node_token?: string | null,
+  origin_space_id?: string | null,
+  has_child?: boolean | null,
+  title?: string | null,
+  obj_create_time?: string | null,
+  obj_edit_time?: string | null,
+  node_create_time?: string | null,
+  creator?: string | null,
+  owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`wikiNodes.getTask`
+
+Retrieve the result of Wiki task. This method is used to retrieve the result of a wiki task. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.wikiNodes.getTask({ task_id: '7037044037068177428-075c9481e6a0007c1df689dfbe5b55a08b6b06f7', task_type: 'move' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task id |
+| `task_type` | `move` | Yes | Task type Values: `move`: MoveDocsToWiki Task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task type |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  task_id?: string | null,
+  move_result?: {
+    node?: {
+      space_id?: string | null,
+      node_token?: string | null,
+      obj_token?: string | null,
+      obj_type?: string | null,
+      parent_node_token?: string | null,
+      node_type?: string | null,
+      origin_node_token?: string | null,
+      origin_space_id?: string | null,
+      has_child?: boolean | null,
+      title?: string | null,
+      obj_create_time?: string | null,
+      obj_edit_time?: string | null,
+      node_create_time?: string | null,
+      creator?: string | null,
+      owner?: string | null
+    } | null,
+    status?: number | null,
+    status_msg?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wikiNodes.list`
+
+Get the list of child nodes. This interface is used for pagination to get the list of child nodes of Wiki nodes. This interface is a paging interface. Due to permission filtering, the return list may be empty, but the paging flag (has_more) is true and can continue the paging request. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.wikiNodes.list({ space_id: '6946843325487906839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Knowledge space id |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `parent_node_token` | `string` | No | Parent token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Data list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  space_id?: string | null,
+  node_token?: string | null,
+  obj_token?: string | null,
+  obj_type?: string | null,
+  parent_node_token?: string | null,
+  node_type?: string | null,
+  origin_node_token?: string | null,
+  origin_space_id?: string | null,
+  has_child?: boolean | null,
+  title?: string | null,
+  obj_create_time?: string | null,
+  obj_edit_time?: string | null,
+  node_create_time?: string | null,
+  creator?: string | null,
+  owner?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`wikiNodes.move`
+
+Move node. This method is used to move nodes within the Wiki and supports movement across the Wiki space. The page moves and takes the permissions of its new place. Scopes (any one): `wiki:wiki`, `wiki:wiki:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiNodes.move({
+	space_id: '7008061636015554580',
+	node_token: 'wikbcd6ydSUyOEzbdlt1BfpA5Yc',
+	target_parent_token: 'wikbcd6ydSUyOEzbdlt1BfpA5Yc',
+	target_space_id: '7008061636015512345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `node_token` | `string` | Yes | Node tokens to migrate |
+| `target_parent_token` | `string` | No | Moved to parent token |
+| `target_space_id` | `string` | No | Moved to Wiki space |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | Node information after moving |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  space_id?: string | null,
+  node_token?: string | null,
+  obj_token?: string | null,
+  obj_type?: string | null,
+  parent_node_token?: string | null,
+  node_type?: string | null,
+  origin_node_token?: string | null,
+  origin_space_id?: string | null,
+  has_child?: boolean | null,
+  title?: string | null,
+  obj_create_time?: string | null,
+  obj_edit_time?: string | null,
+  node_create_time?: string | null,
+  creator?: string | null,
+  owner?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveDocToWiki
+
+`wikiNodes.moveDocToWiki`
+
+Add an existing document to Wiki space. This interface allows to move existing cloud documents to the Wiki at given location. The document moves into the wiki space and takes the space's permissions. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.wikiNodes.moveDocToWiki({
+	space_id: '1565676577122621',
+	parent_wiki_token: 'wikbcOHIFxB0PJS2UTd2kF2SP6c',
+	obj_type: 'doc',
+	obj_token: 'docbc6e1qBqt1O5mCBVA1QUKVEg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Wiki space id |
+| `parent_wiki_token` | `string` | No | Father token of node |
+| `obj_type` | `doc \| sheet \| bitable \| mindnote \| docx \| file` | Yes | Document type Values: `doc`: Documentation; `sheet`: Sheet; `bitable`: Bitable; `mindnote`: Mindnote; `docx`: Docx; `file`: File |
+| `obj_token` | `string` | Yes | Document token |
+| `apply` | `boolean` | No | Whether to apply for moving in documents when there is no permission |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki_token` | `string \| null` | No | Wiki token after moving |
+| `task_id` | `string \| null` | No | Task id |
+| `applied` | `boolean \| null` | No | Whether a document migration request has been submitted |
+
+
+
+---
+
+## updateTitle
+
+`wikiNodes.updateTitle`
+
+Update title. This interface is used for updating node title. Scopes (any one): `wiki:wiki`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.wikiNodes.updateTitle({ space_id: '6946843325487912356', node_token: 'wikcnKQ1k3pcuo5uSK4t8Vabcef', title: 'new title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | Space ID |
+| `node_token` | `string` | Yes | Node Token |
+| `title` | `string` | Yes | New title of the node |
+
+
+
+**Output:** _empty object_
+
+
+---
+

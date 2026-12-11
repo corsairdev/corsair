@@ -1,0 +1,219 @@
+---
+title: "beehiiv API: Bulk Subscription Updates"
+sidebarTitle: "Bulk Subscription Updates"
+description: "beehiiv API reference for Bulk Subscription Updates: 4 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`bulkSubscriptionUpdates.get`
+
+Get subscription update &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.bulkSubscriptionUpdates.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `id` | `string` | Yes | The ID of the Subscription Update object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null | null,
+  params?: string | null | null,
+  status?: string | null | null,
+  publication_id?: string | null | null,
+  failure_reason?: string | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null,
+  error_log?: (string | {
+    subscription_id?: string | null,
+    stream?: string | null,
+    reason?: string | null
+  })[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bulkSubscriptionUpdates.list`
+
+List subscription updates &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.bulkSubscriptionUpdates.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Subscription Update objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  type?: string | null | null,
+  params?: string | null | null,
+  status?: string | null | null,
+  publication_id?: string | null | null,
+  failure_reason?: string | null | null,
+  completed?: number | null | null,
+  created?: number | null | null,
+  updated?: number | null | null,
+  error_log?: (string | {
+    subscription_id?: string | null,
+    stream?: string | null,
+    reason?: string | null
+  })[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`bulkSubscriptionUpdates.updateMany`
+
+Update subscriptions &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.bulkSubscriptionUpdates.updateMany({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `subscriptions` | `object[] \| null` | No | An array of objects representing the subscriptions to be updated (max 1000). |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  subscription_id: string,
+  newsletter_list_ids?: string[] | null,
+  unsubscribe_newsletter_list_ids?: string[] | null,
+  tier?: free | premium | null,
+  stripe_customer_id?: string | null | null,
+  unsubscribe?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | number | boolean | string[] | null,
+    delete?: boolean | null
+  }[] | null,
+  complimentary_gift_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription_update_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`bulkSubscriptionUpdates.updateStatus`
+
+Update subscriptions' status &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: subscriptions:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.bulkSubscriptionUpdates.updateStatus({
+	publicationId: 'pub_00000000-0000-0000-0000-000000000000',
+	subscription_ids: ['northwind-subscriptionids'],
+	new_status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `subscription_ids` | `string[]` | Yes | An array of subscription IDs to be updated |
+| `new_status` | `string` | Yes | The new status to set for the subscriptions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Beehiiv accepted the call; it answered with no body. |
+
+
+
+---
+

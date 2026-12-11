@@ -1,0 +1,242 @@
+---
+title: "incident.io API: Incident Timeline Items"
+sidebarTitle: "Incident Timeline Items"
+description: "incident.io API reference for Incident Timeline Items: 3 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`incidentTimelineItems.create`
+
+Create Incident Timeline Items V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidentTimelineItems.create({
+	idempotency_key: 'deploy-4f2c1b90',
+	incident_id: '01FCNDV6P870EA6S7TK1DSYD5H',
+	timestamp: '2026-09-01T15:30:00Z',
+	title: 'Checkout requests failing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Description of the timeline item, in markdown |
+| `idempotency_key` | `string` | Yes | Unique string used to de-duplicate timeline item requests. Retrying with the same key returns the item the first request created, rather than adding a second one. |
+| `incident_id` | `string` | Yes | Incident to add this item to |
+| `timestamp` | `string` | Yes | When the thing this item describes happened. This is where the item sits on the timeline, and can be in the past. |
+| `title` | `string` | Yes | Title of the timeline item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_timeline_item` | `object \| null` | No | An item on an incident's curated timeline. The timeline is the narrative of an incident, as opposed to the activity log, which records everything that happened. Some of that activity - a pinned message, an escalation, an event a workflow added - is promoted onto the timeline, and those items carry the ID of the activity log entry they came from. The rest are custom, written by hand in the dashboard or through the API, and have no activity_log_id. |
+
+<AccordionGroup>
+<Accordion title="incident_timeline_item full type">
+
+```text
+{
+  activity_log_id?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  timestamp?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidentTimelineItems.list`
+
+List Incident Timeline Items V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidentTimelineItems.list({ incident_id: '01G0J1EXE7AXZ2C93K61WBPYEH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string` | Yes | Incident whose timeline you want to list |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | A timeline item's ID. This endpoint returns the items that follow it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_timeline_items` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_timeline_items full type">
+
+```text
+{
+  activity_log_id?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  timestamp?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`incidentTimelineItems.update`
+
+Update Incident Timeline Items V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.incidentTimelineItems.update({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Timeline item to edit |
+| `description` | `string` | No | Description of the timeline item, in markdown. Send an empty string to remove it. |
+| `timestamp` | `string` | No | When the thing this item describes happened. Only editable on a custom item. |
+| `title` | `string` | No | Title of the timeline item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_timeline_item` | `object \| null` | No | An item on an incident's curated timeline. The timeline is the narrative of an incident, as opposed to the activity log, which records everything that happened. Some of that activity - a pinned message, an escalation, an event a workflow added - is promoted onto the timeline, and those items carry the ID of the activity log entry they came from. The rest are custom, written by hand in the dashboard or through the API, and have no activity_log_id. |
+
+<AccordionGroup>
+<Accordion title="incident_timeline_item full type">
+
+```text
+{
+  activity_log_id?: string | null,
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  timestamp?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

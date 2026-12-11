@@ -1,0 +1,511 @@
+---
+title: "RingCentral API: Teams"
+sidebarTitle: "Teams"
+description: "RingCentral API reference for Teams: 13 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Add Team Members. Adds members to the specified team. The people are added to the team and notified, and can read its history. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.addMembers({
+	chatId: '1586847746',
+	members: [{ email: 'dana.whitfield@acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to add members to. |
+| `members` | `object[]` | Yes | Identifier(s) of chat member(s) |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## archive
+
+`teams.archive`
+
+Archive Team. Changes the status of the specified team to 'Archived'. The team closes for every member. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.archive({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be archived. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create Team. Creates a team, and adds a list of people to the team. The members are added to the new team and notified; `public` shows it to the whole company. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.create({
+	name: 'Billing team',
+	description: 'Invoices, refunds and insurance claims',
+	public: false,
+	members: [{ email: 'priya.natarajan@acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public` | `boolean` | No | Team access level. |
+| `name` | `string` | Yes | Team name. |
+| `description` | `string` | No | Team description. |
+| `members` | `object[]` | No | Identifier(s) of team members. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a team |
+| `type` | `string \| null` | No | Type of chat |
+| `public` | `boolean \| null` | No | Team access level |
+| `name` | `string \| null` | No | Team name |
+| `description` | `string \| null` | No | Team description |
+| `status` | `string \| null` | No | Team status |
+| `creationTime` | `string \| null` | No | Team creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Team last change datetime in ISO 8601 format |
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete Team. Deletes the specified team. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.teams.delete({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get Team. Returns information about the specified team. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.teams.get({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a team |
+| `type` | `string \| null` | No | Type of chat |
+| `public` | `boolean \| null` | No | Team access level |
+| `name` | `string \| null` | No | Team name |
+| `description` | `string \| null` | No | Team description |
+| `status` | `string \| null` | No | Team status |
+| `creationTime` | `string \| null` | No | Team creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Team last change datetime in ISO 8601 format |
+
+
+
+---
+
+## getEveryone
+
+`teams.getEveryone`
+
+Get Everyone Chat. Returns information about "Everyone" chat (a company level chat which includes all employees). App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.teams.getEveryone({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a chat |
+| `type` | `string \| null` | No | Type of chat |
+| `name` | `string \| null` | No | Chat name |
+| `description` | `string \| null` | No | Chat description |
+| `creationTime` | `string \| null` | No | Chat creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Chat last change datetime in ISO 8601 format |
+
+
+
+---
+
+## join
+
+`teams.join`
+
+Join Team. Adds the current user to the specified team. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.teams.join({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be joined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## leave
+
+`teams.leave`
+
+Leave Team. Removes the current user from the specified team. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.teams.leave({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be left. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List Teams. Returns the list of teams where the user is a member (both archived and active) combined with a list of public teams that can be joined by the current user. All records in response are sorted by creation time of a chat in ascending order. A team is a chat between 2 and more (unlimited number) participants assigned with specific name. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordCount` | `number` | No | Number of teams to be fetched by one request. The maximum value is 250, by default - 30 |
+| `pageToken` | `string` | No | Pagination token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of teams |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  public?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`teams.removeMembers`
+
+Remove Team Members. Removes members from the specified team. The people lose access to the team and its history. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.removeMembers({
+	chatId: '1586847746',
+	members: [{ id: '62264425016' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to remove members from. |
+| `members` | `object[]` | Yes | Identifier(s) of chat members. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## unarchive
+
+`teams.unarchive`
+
+Unarchive Team. Changes the status of the specified team to 'Active'. The team reopens for every member. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.unarchive({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be made active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update Team. Updates the name and description of the specified team. `public` shows the team to everyone in the company. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.update({ chatId: '1586847746', description: 'Invoices, refunds, insurance claims and collections' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a team to be updated. |
+| `public` | `boolean` | No | Team access level |
+| `name` | `string` | No | Team name. Maximum number of characters supported is 250 |
+| `description` | `string` | No | Team description. Maximum number of characters supported is 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a team |
+| `type` | `string \| null` | No | Type of chat |
+| `public` | `boolean \| null` | No | Team access level |
+| `name` | `string \| null` | No | Team name |
+| `description` | `string \| null` | No | Team description |
+| `status` | `string \| null` | No | Team status |
+| `creationTime` | `string \| null` | No | Team creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Team last change datetime in ISO 8601 format |
+
+
+
+---
+
+## updateEveryone
+
+`teams.updateEveryone`
+
+Update Everyone Chat. Updates "Everyone" chat information. It renames or redescribes the company-wide Everyone chat for all users. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.teams.updateEveryone({ description: 'Company-wide announcements' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Everyone chat name. Maximum number of characters supported is 250 |
+| `description` | `string` | No | Everyone chat description. Maximum number of characters supported is 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a chat |
+| `type` | `string \| null` | No | Type of chat |
+| `name` | `string \| null` | No | Chat name |
+| `description` | `string \| null` | No | Chat description |
+| `creationTime` | `string \| null` | No | Chat creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Chat last change datetime in ISO 8601 format |
+
+
+
+---
+

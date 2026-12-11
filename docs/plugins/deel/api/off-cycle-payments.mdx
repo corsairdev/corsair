@@ -1,0 +1,178 @@
+---
+title: "Deel API: Off Cycle Payments"
+sidebarTitle: "Off Cycle Payments"
+description: "Deel API reference for Off Cycle Payments: 3 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offCyclePayments.create`
+
+Adds a one-off payment to a contract outside its regular payment cycle, such as a bonus, a reimbursement or a correction that the contractor should receive on top of the scheduled amount. Set is_auto_approved to skip the manual approval step. Use `offCyclePayments.get` to follow the payment afterwards. Deel scope: off-cycle-payments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.offCyclePayments.create({
+	contract_id: '3kx9m2p',
+	data: { amount: 1500, description: 'Q1 performance bonus', date_submitted: '2026-04-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier (ID) of the Deel contract for which the off-cycle payment is being created. |
+| `data` | `object` | No | The off-cycle payment data to submit. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount: number,
+  description: string,
+  date_submitted: string,
+  is_auto_approved?: boolean,
+  payment_due_date?: string | null,
+  disable_withholding_tax?: boolean,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of the newly created off-cycle payment. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`offCyclePayments.get`
+
+Retrieves one off-cycle payment on a contract by its id. Use it to check whether a payment you created with `offCyclePayments.create` has been approved, declined or paid, instead of listing every off-cycle payment on the contract. Deel scope: off-cycle-payments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.offCyclePayments.get({ contract_id: '3kx9m2p', off_cycle_payment_id: 'd8fc20ac-93fd-5660-824b-0d0e506f14d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `off_cycle_payment_id` | `string` | Yes | Deel off-cycle payment id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of the off-cycle payment. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | null,
+    full_name?: string | null
+  } | null,
+  currency_code?: string | null,
+  date_submitted?: string | null,
+  payment_due_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offCyclePayments.list`
+
+Lists the off-cycle payments recorded for a contract, so use it when you need every payment on the contract or want to find a payment id. To fetch one payment you already have the id for, use `offCyclePayments.get` instead. Requires a client profile with the hourly reports view permission on the contract. Deel scope: off-cycle-payments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.offCyclePayments.list({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier (ID) of the Deel contract for which to retrieve off-cycle payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of off-cycle payments matching the requested contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  status?: string | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | null,
+    full_name?: string | null
+  } | null,
+  currency_code?: string | null,
+  date_submitted?: string | null,
+  payment_due_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

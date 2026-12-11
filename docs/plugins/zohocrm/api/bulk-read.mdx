@@ -1,0 +1,229 @@
+---
+title: "Zoho CRM API: Bulk Read"
+sidebarTitle: "Bulk Read"
+description: "Zoho CRM API reference for Bulk Read: 3 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`bulkRead.createJob`
+
+Create a bulk read job. To create a bulk read job in Zoho CRM. A bulk read job exports records from a specified CRM module to a CSV or ICS file.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.bulkRead.createJob({
+	query: {
+		module: { api_name: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback` | `object` | No | Specify the callback configuration to receive a POST notification when the bulk read job completes or fails. |
+| `query` | `object` | Yes | Specify the query parameters for the bulk read job, including the target module, optional field selection, optional Custom View, and optional filter criteria. |
+| `file_type` | `csv \| ics` | No | Specify the file format for the exported records. Possible values: **csv** - Exports records in CSV format. **ics** - Exports records in ICS format, applicable only when exporting from the **Events** module. |
+
+<AccordionGroup>
+<Accordion title="callback full type">
+
+```text
+{
+  url: string,
+  method: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  module: {
+    api_name: string
+  },
+  cvid?: string | null,
+  fields?: string[],
+  page?: number | string | null,
+  criteria?: {
+    group_operator: or | and,
+    group: {
+      field: {
+        api_name: string
+      },
+      value: string,
+      type?: string,
+      comparator: equal | contains | ends_with | not_contains | not_equal | starts_with
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of job creation result objects. |
+| `info` | `object \| null` | No | Represents additional metadata about the bulk read job creation response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null,
+    operation?: string | null,
+    state?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    created_time?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadResult
+
+`bulkRead.downloadResult`
+
+Download bulk read result. To download the exported records from a completed bulk read job in Zoho CRM. This API returns a ZIP archive containing the CSV or ICS file with the exported records. The bulk read job must have a COMPLETED state before you can download the result. Returns the job's zip of CSV files.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.bulkRead.downloadResult({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Specify the unique identifier of the bulk read job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getJob
+
+`bulkRead.getJob`
+
+Get bulk read job details. To retrieve the details of a bulk read job in Zoho CRM. Use this API to check the current state of a bulk read job and obtain the download URL once the job is complete. Specify the unique job ID that Zoho CRM returned when you created the job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.bulkRead.getJob({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Specify the unique identifier of the bulk read job. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    operation?: string | null,
+    state?: string | null,
+    query?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      cvid?: string | null,
+      fields?: string[] | null,
+      page?: number | null,
+      criteria?: {
+        group_operator?: string | null,
+        group?: {
+          field?: {
+            api_name?: string | null,
+            id?: string | null | null
+          } | null,
+          id?: string | null | null,
+          value?: string | null,
+          type?: string | null,
+          comparator?: string | null
+        }[] | null
+      } | null
+    } | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    created_time?: string | null,
+    result?: {
+      page?: number | null,
+      count?: number | null,
+      download_url?: string | null,
+      per_page?: number | null,
+      more_records?: boolean | null,
+      next_page_token?: string | null
+    } | null,
+    file_type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

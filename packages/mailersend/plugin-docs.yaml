@@ -1,0 +1,313 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from MailerSend's API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: MailerSend
+domain: mailersend.com
+description: "Send transactional email, bulk email, SMS and WhatsApp messages through MailerSend, and manage its domains, sender identities, templates, inbound routes, suppression lists, webhooks, API tokens, users, email verification and analytics through the MailerSend API v1."
+recommendedAuth: api_key
+overviewNote: |
+  Covers the MailerSend API v1 for the account whose API token connects: email (send, bulk send, scheduled messages, activity, analytics), SMS and WhatsApp, domains and their settings, sender identities, templates, inbound routes, recipients and suppression lists, webhooks, API tokens, SMTP users, account users and invites, email verification, and blocklist and DMARC monitoring. Each token carries its own scopes, so a call outside them answers 403. Free accounts have a daily request quota (100 on Sandbox, reset at midnight UTC) and a per-minute rate limit; a daily-quota 429 is not retried. emails.send and sms.send return the new message's id (`message_id`, `sms_message_id`) from MailerSend's response headers. The 32 webhook events: email activity (`activity.sent`, `activity.delivered`, `activity.soft_bounced`, `activity.hard_bounced`, `activity.deferred`, `activity.opened`, `activity.opened_unique`, `activity.clicked`, `activity.clicked_unique`, `activity.unsubscribed`, `activity.spam_complaint`, `activity.suppressed`, `activity.survey_opened`, `activity.survey_submitted`), `sender_identity.verified`, `maintenance.start`, `maintenance.end`, `inbound_forward.failed`, `inbound_message.rejected`, `email_single.verified`, `email_list.created`, `email_list.verified`, `bulk_email.completed`, `recipient.on_hold_added`, `recipient.on_hold_removed`, `domain.reputation_changed`, `account.reputation_changed`, an inbound route's forward (`inbound.message`), SMS (`sms.sent`, `sms.delivered`, `sms.failed`) and MailerSend's URL check (`webhook.test`). Webhooks belong to the account's domains, not to an app: each tenant adds its own with `?tenantId=<tenant>` in the URL, because a delivery names a domain, inbound route or SMS number, never the account. MailerSend generates a signing secret for each one, and no operation returns it: a webhook, inbound route or SMS webhook created or updated through the plugin stores its secret on the tenant that made it (`signing_secret_stored` says whether it did). For one made in the MailerSend dashboard, or when `signing_secret_stored` is false, add its secret to the same tenant's list: `set_webhook_signature` replaces the whole space-separated list, so read the current one with `corsair.withTenant(tenantId).mailersend.keys.get_webhook_signature()` and save it with the new secret appended, `keys.set_webhook_signature(current + ' ' + secret)` (a tenant with no secrets yet saves the new one alone). A direct delivery (one Corsair Hub hasn't verified) whose signature matches none of the tenant's secrets gets 401, except MailerSend's `webhook.test` URL check, which is signed with MailerSend's published test secret; a body that is no MailerSend event never reaches the check. The `webhookSecret` plugin option adds secrets for the default tenant only. The examples use placeholder ids, `example.com` addresses and 555 numbers: send from an address on a domain verified in your MailerSend account, to an inbox you control, and use ids from your own account. The analytics and activity examples use a fixed window (December 2026): MailerSend takes a `date_from` at most 183 days back, so pass a recent window that ends in the past.
+examples:
+  read:
+    path: domains.list
+    title: List domains
+    args: {"limit": 10}
+  write:
+    path: emails.send
+    title: Send an email from your verified domain
+    args: {"from": {"email": "hello@example.com", "name": "Corsair"}, "to": [{"email": "john@mailersend.com", "name": "John Mailer"}], "subject": "corsair-plugin-test", "text": "corsair-plugin-test"}
+apiExamples:
+  account.get:
+    args: {}
+  activity.get:
+    args: {"activity_id": "5ee0b166b251345e407c9207"}
+  activity.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "date_from": 1796083200, "date_to": 1796688000}
+  analytics.getByDate:
+    args: {"date_from": 1796083200, "date_to": 1796688000, "event": ["sent", "delivered"]}
+  analytics.getOpensByCountry:
+    args: {"date_from": 1796083200, "date_to": 1796688000}
+  analytics.getOpensByReadingEnvironment:
+    args: {"date_from": 1796083200, "date_to": 1796688000}
+  analytics.getOpensByUserAgent:
+    args: {"date_from": 1796083200, "date_to": 1796688000}
+  apiQuota.get:
+    args: {}
+  blocklistMonitors.create:
+    args: {"address": "192.0.2.10", "name": "corsair-plugin-test"}
+  blocklistMonitors.delete:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  blocklistMonitors.get:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  blocklistMonitors.list:
+    args: {}
+  blocklistMonitors.update:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "name": "corsair-plugin-test"}
+  bulkEmails.getStatus:
+    args: {"bulk_email_id": "614470d1588b866d0454f3e2"}
+  bulkEmails.send:
+    args: {"emails": [{"from": {"email": "hello@example.com", "name": "Corsair"}, "to": [{"email": "john@mailersend.com", "name": "John Mailer"}], "subject": "corsair-plugin-test", "text": "corsair-plugin-test"}, {"from": {"email": "hello@example.com", "name": "Corsair"}, "to": [{"email": "john@mailersend.com", "name": "John Mailer"}], "subject": "corsair-plugin-test 2", "text": "corsair-plugin-test"}]}
+  dmarcMonitors.addFavoriteIp:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  dmarcMonitors.delete:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  dmarcMonitors.getIpReport:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.getReport:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  dmarcMonitors.list:
+    args: {}
+  dmarcMonitors.listReportSources:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "date_from": "2026-12-01T00:00:00Z", "date_to": "2026-12-08T00:00:00Z"}
+  dmarcMonitors.removeFavoriteIp:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.update:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "wanted_dmarc_record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com"}
+  domains.create:
+    args: {"name": "mail.example.com"}
+  domains.delete:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.get:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.getDnsRecords:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.getVerificationStatus:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.list:
+    args: {}
+  domains.listRecipients:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.updateSettings:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "track_opens": true}
+  emailVerification.createList:
+    args: {"emails": ["test@example.com"]}
+  emailVerification.getAsyncStatus:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.getList:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.getListResults:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.listLists:
+    args: {}
+  emailVerification.verify:
+    args: {"email": "test@example.com"}
+  emailVerification.verifyAsync:
+    args: {"email": "test@example.com"}
+  emailVerification.verifyList:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emails.get:
+    args: {"email_id": "5ee0b183b251345e407c936a"}
+  emails.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "date_from": 1796083200, "date_to": 1796688000}
+  emails.send:
+    args: {"from": {"email": "hello@example.com", "name": "Corsair"}, "to": [{"email": "john@mailersend.com", "name": "John Mailer"}], "subject": "corsair-plugin-test", "text": "corsair-plugin-test"}
+  inboundRoutes.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "name": "corsair-plugin-test", "domain_enabled": false, "match_filter": {"type": "match_all"}, "forwards": [{"type": "email", "value": "john@mailersend.com"}]}
+  inboundRoutes.delete:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz"}
+  inboundRoutes.get:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz"}
+  inboundRoutes.list:
+    args: {}
+  inboundRoutes.update:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz", "name": "corsair-plugin-test", "domain_enabled": false, "match_filter": {"type": "match_all"}, "forwards": [{"type": "webhook", "value": "https://example.com/webhooks/mailersend"}]}
+  invites.delete:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  invites.get:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  invites.list:
+    args: {}
+  invites.resend:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  messages.get:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  messages.list:
+    args: {}
+  recipients.delete:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  recipients.get:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  recipients.list:
+    args: {}
+  scheduledMessages.delete:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  scheduledMessages.get:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  scheduledMessages.list:
+    args: {}
+  senderIdentities.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "email": "test@example.com"}
+  senderIdentities.delete:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.deleteByEmail:
+    args: {"email": "test@example.com"}
+  senderIdentities.get:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.getByEmail:
+    args: {"email": "test@example.com"}
+  senderIdentities.list:
+    args: {}
+  senderIdentities.resendVerification:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.update:
+    args: {"identity_id": "7nxe3yjmeq28vp0k", "name": "Corsair"}
+  senderIdentities.updateByEmail:
+    args: {"email": "test@example.com", "name": "Corsair"}
+  sms.send:
+    args: {"from": "+18335550100", "to": ["+12025550123"], "text": "corsair-plugin-test"}
+  smsActivity.list:
+    args: {}
+  smsInboundRoutes.create:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n", "name": "corsair-plugin-test", "forward_url": "https://example.com/webhooks/mailersend-sms"}
+  smsInboundRoutes.delete:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n"}
+  smsInboundRoutes.get:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n"}
+  smsInboundRoutes.list:
+    args: {}
+  smsInboundRoutes.update:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n", "name": "corsair-plugin-test"}
+  smsMessages.get:
+    args: {"sms_message_id": "62134a2d7de3253bf10d6642"}
+  smsMessages.list:
+    args: {}
+  smsNumbers.delete:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsNumbers.get:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsNumbers.list:
+    args: {}
+  smsNumbers.update:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n", "paused": false}
+  smsRecipients.get:
+    args: {"sms_recipient_id": "7z3m5jgrogdpyo6n"}
+  smsRecipients.list:
+    args: {}
+  smsRecipients.update:
+    args: {"sms_recipient_id": "7z3m5jgrogdpyo6n", "status": "active"}
+  smsWebhooks.create:
+    args: {"url": "https://example.com/webhooks/mailersend-sms", "name": "corsair-plugin-test", "events": ["sms.sent", "sms.delivered", "sms.failed"], "sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsWebhooks.delete:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn"}
+  smsWebhooks.get:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn"}
+  smsWebhooks.list:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsWebhooks.update:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn", "name": "corsair-plugin-test"}
+  smtpUsers.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "name": "corsair-plugin-test"}
+  smtpUsers.delete:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n"}
+  smtpUsers.get:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n"}
+  smtpUsers.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  smtpUsers.update:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n", "name": "corsair-plugin-test"}
+  suppressions.blocklist.add:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["test@example.com"]}
+  suppressions.blocklist.deleteAll:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "all": true}
+  suppressions.blocklist.deleteMany:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "ids": ["60f198790542d97fb66dfe52", "60f198790542d97fb66dfe53"]}
+  suppressions.blocklist.list:
+    args: {}
+  suppressions.hardBounces.add:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["test@example.com"]}
+  suppressions.hardBounces.deleteAll:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "all": true}
+  suppressions.hardBounces.deleteMany:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "ids": ["60f198790542d97fb66dfe52", "60f198790542d97fb66dfe53"]}
+  suppressions.hardBounces.list:
+    args: {}
+  suppressions.onHoldList.deleteAll:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "all": true}
+  suppressions.onHoldList.deleteMany:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "ids": ["60f198790542d97fb66dfe52", "60f198790542d97fb66dfe53"]}
+  suppressions.onHoldList.list:
+    args: {}
+  suppressions.spamComplaints.add:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["test@example.com"]}
+  suppressions.spamComplaints.deleteAll:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "all": true}
+  suppressions.spamComplaints.deleteMany:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "ids": ["60f198790542d97fb66dfe52", "60f198790542d97fb66dfe53"]}
+  suppressions.spamComplaints.list:
+    args: {}
+  suppressions.unsubscribes.add:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["test@example.com"]}
+  suppressions.unsubscribes.deleteAll:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "all": true}
+  suppressions.unsubscribes.deleteMany:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "ids": ["60f198790542d97fb66dfe52", "60f198790542d97fb66dfe53"]}
+  suppressions.unsubscribes.list:
+    args: {}
+  templates.create:
+    args: {"name": "corsair-plugin-test", "domain_id": "7nxe3yjmeq28vp0k", "html": "<p>Hello {{ name }}</p>", "text": "Hello {{ name }}"}
+  templates.delete:
+    args: {"template_id": "x8emy5o5world01w"}
+  templates.get:
+    args: {"template_id": "x8emy5o5world01w"}
+  templates.list:
+    args: {}
+  templates.update:
+    args: {"template_id": "x8emy5o5world01w", "name": "corsair-plugin-test"}
+  tokens.create:
+    args: {"name": "corsair-plugin-test", "domain_id": "7nxe3yjmeq28vp0k", "scopes": ["email_full", "analytics_read"]}
+  tokens.delete:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  tokens.get:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  tokens.list:
+    args: {}
+  tokens.rename:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac", "name": "Summer collection"}
+  tokens.updateStatus:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac", "status": "unpause"}
+  users.create:
+    args: {"email": "test@example.com", "role": "Designer"}
+  users.delete:
+    args: {"user_id": "1jrx7xm4v24pd6m0"}
+  users.get:
+    args: {"user_id": "1jrx7xm4v24pd6m0"}
+  users.list:
+    args: {}
+  users.update:
+    args: {"user_id": "1jrx7xm4v24pd6m0", "role": "Accountant"}
+  webhooks.create:
+    args: {"url": "https://example.com/webhooks/mailersend", "name": "corsair-plugin-test", "events": ["activity.sent", "activity.delivered"], "domain_id": "7nxe3yjmeq28vp0k"}
+  webhooks.delete:
+    args: {"webhook_id": "2351ndgwr4zqx8ko"}
+  webhooks.get:
+    args: {"webhook_id": "2351ndgwr4zqx8ko"}
+  webhooks.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  webhooks.update:
+    args: {"webhook_id": "2351ndgwr4zqx8ko", "name": "corsair-plugin-test"}
+  whatsapp.getInboundMessage:
+    args: {"inbound_message_id": "67f91abd69f79df391e9d78d"}
+  whatsapp.getItem:
+    args: {"item_id": "67f91abd69f79df391e9d78d"}
+  whatsapp.getMessage:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  whatsapp.getRecipient:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  whatsapp.getTemplate:
+    args: {"template_id": "x8emy5o5world01w"}
+  whatsapp.listActivities:
+    args: {}
+  whatsapp.listInboundMessages:
+    args: {}
+  whatsapp.listItems:
+    args: {}
+  whatsapp.listMessages:
+    args: {}
+  whatsapp.listRecipients:
+    args: {}
+  whatsapp.listTemplates:
+    args: {}
+  whatsapp.send:
+    args: {"from": "+18335550100", "to": ["+12025550123"], "template_id": "x8emy5o5world01w"}

@@ -1,0 +1,314 @@
+---
+title: "OpenAI API: Videos"
+sidebarTitle: "Videos"
+description: "OpenAI API reference for Videos: 6 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`videos.create`
+
+Generate a video from a prompt. Takes an optional inputReference image or video as a public link, base64 or a Blob; on Corsair, pass a Files id.
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.videos.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `model` | `string` | No | — |
+| `size` | `string` | No | — |
+| `seconds` | `string` | No | — |
+| `inputReference` | `string \| object \| custom` | No | An image or video to start the video from: a public http(s) or data: URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; a Blob or File from TypeScript. Any other string is sent as the file's text. On Corsair, pass a Files id (fil_…). |
+| `inputReferenceFileName` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="inputReference full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `video` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `queued \| in_progress \| completed \| failed` | Yes | — |
+| `model` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `seconds` | `string` | No | — |
+| `size` | `string` | No | — |
+| `remixed_from_video_id` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRemix
+
+`videos.createRemix`
+
+Create a remix of an existing video
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.videos.createRemix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `string` | Yes | — |
+| `prompt` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `video` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `queued \| in_progress \| completed \| failed` | Yes | — |
+| `model` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `seconds` | `string` | No | — |
+| `size` | `string` | No | — |
+| `remixed_from_video_id` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`videos.delete`
+
+Delete a video
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.videos.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `video.deleted` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## download
+
+`videos.download`
+
+Download the rendered content of a video. On Corsair up to about 700 KB comes back inline and a larger file comes back as fileId, a Files id; without a host that keeps files the content comes back inline up to 100 MB, or contentOmitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.videos.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `videoId` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`videos.list`
+
+List generated videos
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: video,
+  created_at: number,
+  status: queued | in_progress | completed | failed,
+  model?: string,
+  progress?: number,
+  seconds?: string,
+  size?: string,
+  remixed_from_video_id?: string | null,
+  error?: {
+    code: string,
+    message: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`videos.retrieve`
+
+Retrieve a video
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.videos.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `video` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `status` | `queued \| in_progress \| completed \| failed` | Yes | — |
+| `model` | `string` | No | — |
+| `progress` | `number` | No | — |
+| `seconds` | `string` | No | — |
+| `size` | `string` | No | — |
+| `remixed_from_video_id` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

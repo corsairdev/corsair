@@ -1,0 +1,5709 @@
+---
+title: "Auth0 API: Flows"
+sidebarTitle: "Flows"
+description: "Auth0 API reference for Flows: 13 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Create a flow (POST /flows).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.flows.create({ name: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `actions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    id: string,
+    alias?: string,
+    type: ACTIVECAMPAIGN,
+    action: LIST_CONTACTS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: ACTIVECAMPAIGN,
+    action: UPSERT_CONTACT,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string,
+      first_name?: string,
+      last_name?: string,
+      phone?: string,
+      custom_fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: CREATE_RECORD,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: LIST_RECORDS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      query?: string,
+      view?: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: UPDATE_RECORD,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      record_id: string,
+      fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: CREATE_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      payload: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: GET_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      user_id: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: UPDATE_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      user_id: string,
+      changes: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_REQUEST,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      pathname: string,
+      method?: GET | POST | PUT | PATCH | DELETE,
+      headers?: {
+      },
+      params?: Record<string, number | string | null>,
+      payload?: string | any[] | {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_EMAIL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: {
+        name?: string,
+        email: string | string
+      },
+      to: string | string,
+      subject: string,
+      body: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_SMS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: string,
+      to: string,
+      message: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: MAKE_CALL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: string,
+      to: string,
+      message: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: BIGQUERY,
+    action: INSERT_ROWS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      dataset_id: string,
+      table_id: string,
+      data?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: CLEARBIT,
+    action: FIND_PERSON,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: CLEARBIT,
+    action: FIND_COMPANY,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      domain: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: EMAIL,
+    action: VERIFY_EMAIL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      email: string,
+      rules?: {
+        require_mx_record?: boolean,
+        block_aliases?: boolean,
+        block_free_emails?: boolean,
+        block_disposable_emails?: boolean,
+        blocklist?: string[],
+        allowlist?: string[]
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: FLOW,
+    action: BOOLEAN_CONDITION,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      if: any,
+      then?: (
+        {
+          id: string,
+          alias?: string,
+          type: ACTIVECAMPAIGN,
+          action: LIST_CONTACTS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: ACTIVECAMPAIGN,
+          action: UPSERT_CONTACT,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string,
+            first_name?: string,
+            last_name?: string,
+            phone?: string,
+            custom_fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: CREATE_RECORD,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: LIST_RECORDS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            query?: string,
+            view?: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: UPDATE_RECORD,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            record_id: string,
+            fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: CREATE_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            payload: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: GET_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            user_id: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: UPDATE_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            user_id: string,
+            changes: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_REQUEST,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            pathname: string,
+            method?: GET | POST | PUT | PATCH | DELETE,
+            headers?: {
+            },
+            params?: Record<string, number | string | null>,
+            payload?: string | any[] | {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_EMAIL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: {
+              name?: string,
+              email: string | string
+            },
+            to: string | string,
+            subject: string,
+            body: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_SMS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: string,
+            to: string,
+            message: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: MAKE_CALL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: string,
+            to: string,
+            message: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: BIGQUERY,
+          action: INSERT_ROWS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            dataset_id: string,
+            table_id: string,
+            data?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: CLEARBIT,
+          action: FIND_PERSON,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: CLEARBIT,
+          action: FIND_COMPANY,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            domain: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: EMAIL,
+          action: VERIFY_EMAIL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            email: string,
+            rules?: {
+              require_mx_record?: boolean,
+              block_aliases?: boolean,
+              block_free_emails?: boolean,
+              block_disposable_emails?: boolean,
+              blocklist?: string[],
+              allowlist?: string[]
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: FLOW,
+          action: BOOLEAN_CONDITION,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            if: any,
+            then?: (recursive)[],
+            else?: (
+              {
+                id: string,
+                alias?: string,
+                type: ACTIVECAMPAIGN,
+                action: LIST_CONTACTS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: ACTIVECAMPAIGN,
+                action: UPSERT_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  first_name?: string,
+                  last_name?: string,
+                  phone?: string,
+                  custom_fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: CREATE_RECORD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: LIST_RECORDS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  query?: string,
+                  view?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: UPDATE_RECORD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  record_id: string,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: CREATE_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  payload: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: GET_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  user_id: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: UPDATE_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  user_id: string,
+                  changes: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_REQUEST,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  pathname: string,
+                  method?: GET | POST | PUT | PATCH | DELETE,
+                  headers?: {
+                  },
+                  params?: Record<string, number | string | null>,
+                  payload?: string | any[] | {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: {
+                    name?: string,
+                    email: string | string
+                  },
+                  to: string | string,
+                  subject: string,
+                  body: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_SMS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: string,
+                  to: string,
+                  message: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: MAKE_CALL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: string,
+                  to: string,
+                  message: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: BIGQUERY,
+                action: INSERT_ROWS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  dataset_id: string,
+                  table_id: string,
+                  data?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: CLEARBIT,
+                action: FIND_PERSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: CLEARBIT,
+                action: FIND_COMPANY,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  domain: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: EMAIL,
+                action: VERIFY_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  email: string,
+                  rules?: {
+                    require_mx_record?: boolean,
+                    block_aliases?: boolean,
+                    block_free_emails?: boolean,
+                    block_disposable_emails?: boolean,
+                    blocklist?: string[],
+                    allowlist?: string[]
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: BOOLEAN_CONDITION,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  if: any,
+                  then?: (recursive)[],
+                  else?: (recursive)[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: DELAY_FLOW,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  number: number | string,
+                  units?: SECONDS | MINUTES | HOURS | DAYS
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: DO_NOTHING,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params?: {
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: ERROR_MESSAGE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  message: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: MAP_VALUE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  input: string | number,
+                  cases?: {
+                  },
+                  fallback?: string | number | {
+                  } | any[] | null
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: RETURN_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  payload: {
+                  } | string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: STORE_VARS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  vars: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: GOOGLE_SHEETS,
+                action: ADD_ROW,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  spreadsheet_id: string,
+                  sheet_id?: number | string,
+                  values?: (string | null)[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HTTP,
+                action: SEND_REQUEST,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id?: string,
+                  url: string,
+                  method?: GET | POST | PUT | PATCH | DELETE,
+                  headers?: {
+                  },
+                  basic?: {
+                    username?: string,
+                    password?: string
+                  },
+                  params?: Record<string, number | string | null>,
+                  payload?: string | any[] | {
+                  },
+                  content_type?: JSON | FORM | XML
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: ENROLL_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  workflow_id: string | number
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: GET_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: UPSERT_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  properties?: {
+                    property: string,
+                    value?: any
+                  }[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: CREATE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  object: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: PARSE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  json: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: SERIALIZE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  object: string | {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: DECODE_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  token: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: SIGN_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  payload?: {
+                  },
+                  subject?: string,
+                  issuer?: string,
+                  audience?: string,
+                  expires_in?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: VERIFY_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  token: string,
+                  audience?: string,
+                  issuer?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: MAILCHIMP,
+                action: UPSERT_MEMBER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  list_id: string,
+                  member: {
+                    email_address: string,
+                    status_if_new: string,
+                    merge_fields?: {
+                    }
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: MAILJET,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  content: string
+                } | {
+                  template_id: number,
+                  variables?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: OTP,
+                action: GENERATE_CODE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  reference: string,
+                  length: number
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: OTP,
+                action: VERIFY_CODE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  reference: string,
+                  code: number | string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_DEAL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  title: string,
+                  value?: string,
+                  user_id?: string | number,
+                  person_id?: string | number,
+                  organization_id?: string | number,
+                  stage_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_ORGANIZATION,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  name: string,
+                  owner_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_PERSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  name: string,
+                  email?: string,
+                  phone?: string,
+                  owner_id?: string | number,
+                  organization_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: CREATE_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  first_name?: string,
+                  last_name: string,
+                  company: string,
+                  email?: string,
+                  phone?: string,
+                  payload?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: GET_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  lead_id: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: SEARCH_LEADS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  search_field: email | name | phone | all,
+                  search_value: string,
+                  lead_fields: string[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: UPDATE_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  lead_id: string,
+                  payload?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SENDGRID,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+… 3,105 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `executed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      query?: string | null,
+      view?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      record_id?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      payload?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null,
+      changes?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      pathname?: string | null,
+      method?: string | null,
+      headers?: {
+      } | null,
+      params?: Record<string, number | string | null> | null,
+      payload?: string | any[] | {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: {
+        name?: string | null,
+        email?: string | string | null
+      } | null,
+      to?: string | string | null,
+      subject?: string | null,
+      body?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      dataset_id?: string | null,
+      table_id?: string | null,
+      data?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      domain?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      email?: string | null,
+      rules?: {
+        require_mx_record?: boolean | null,
+        block_aliases?: boolean | null,
+        block_free_emails?: boolean | null,
+        block_disposable_emails?: boolean | null,
+        blocklist?: string[] | null,
+        allowlist?: string[] | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      if?: any | null,
+      then?: (
+        {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null,
+            first_name?: string | null,
+            last_name?: string | null,
+            phone?: string | null,
+            custom_fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            query?: string | null,
+            view?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            record_id?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            payload?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null,
+            changes?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            pathname?: string | null,
+            method?: string | null,
+            headers?: {
+            } | null,
+            params?: Record<string, number | string | null> | null,
+            payload?: string | any[] | {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: {
+              name?: string | null,
+              email?: string | string | null
+            } | null,
+            to?: string | string | null,
+            subject?: string | null,
+            body?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            dataset_id?: string | null,
+            table_id?: string | null,
+            data?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            domain?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            email?: string | null,
+            rules?: {
+              require_mx_record?: boolean | null,
+              block_aliases?: boolean | null,
+              block_free_emails?: boolean | null,
+              block_disposable_emails?: boolean | null,
+              blocklist?: string[] | null,
+              allowlist?: string[] | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            if?: any | null,
+            then?: (recursive)[] | null,
+            else?: (
+              {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  first_name?: string | null,
+                  last_name?: string | null,
+                  phone?: string | null,
+                  custom_fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  query?: string | null,
+                  view?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  record_id?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null,
+                  changes?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  pathname?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: {
+                    name?: string | null,
+                    email?: string | string | null
+                  } | null,
+                  to?: string | string | null,
+                  subject?: string | null,
+                  body?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  dataset_id?: string | null,
+                  table_id?: string | null,
+                  data?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  domain?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  email?: string | null,
+                  rules?: {
+                    require_mx_record?: boolean | null,
+                    block_aliases?: boolean | null,
+                    block_free_emails?: boolean | null,
+                    block_disposable_emails?: boolean | null,
+                    blocklist?: string[] | null,
+                    allowlist?: string[] | null
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  if?: any | null,
+                  then?: (recursive)[] | null,
+                  else?: (recursive)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  number?: number | string | null,
+                  units?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  message?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  input?: string | number | null,
+                  cases?: {
+                  } | null,
+                  fallback?: string | number | {
+                  } | any[] | null | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  payload?: {
+                  } | string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  spreadsheet_id?: string | null,
+                  sheet_id?: number | string | null,
+                  values?: (string | null)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  url?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  basic?: {
+                    username?: string | null,
+                    password?: string | null
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null,
+                  content_type?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  workflow_id?: string | number | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  properties?: {
+                    property?: string | null,
+                    value?: any | null
+                  }[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  json?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: string | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  token?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null,
+                  subject?: string | null,
+                  issuer?: string | null,
+                  audience?: string | null,
+                  expires_in?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  token?: string | null,
+                  audience?: string | null,
+                  issuer?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+… 3,260 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Delete a flow (DELETE /flows/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.flows.delete({ id: 'flo_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Flow id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## executions.delete
+
+`flows.executions.delete`
+
+Delete a flow execution.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.flows.executions.delete({ flow_id: 'flo_5f86cd799439020', execution_id: 'fle_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flows id |
+| `execution_id` | `string` | Yes | Flow execution identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## executions.get
+
+`flows.executions.get`
+
+Get a flow execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.executions.get({ flow_id: 'flo_5f86cd799439020', execution_id: 'fle_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow id |
+| `execution_id` | `string` | Yes | Flow execution id |
+| `hydrate` | `debug[]` | No | Hydration param |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Flow execution identifier |
+| `trace_id` | `string \| null` | No | Trace id |
+| `journey_id` | `string \| null` | No | Journey id |
+| `status` | `string \| null` | No | Execution status |
+| `debug` | `object \| null` | No | Flow execution debug. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted date when this flow execution was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 formatted date when this flow execution was updated. |
+| `started_at` | `string \| null` | No | The ISO 8601 formatted date when this flow execution started. |
+| `ended_at` | `string \| null` | No | The ISO 8601 formatted date when this flow execution ended. |
+
+<AccordionGroup>
+<Accordion title="debug full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executions.list
+
+`flows.executions.list`
+
+Get flow executions (GET /flows/&#123;flow_id&#125;/executions).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.executions.list({ flow_id: 'flo_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow id |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  trace_id?: string | null,
+  journey_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  executions?: {
+    id?: string | null,
+    trace_id?: string | null,
+    journey_id?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    ended_at?: string | null
+  }[] | null
+} | {
+  next?: string | null,
+  executions?: {
+    id?: string | null,
+    trace_id?: string | null,
+    journey_id?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    ended_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`flows.get`
+
+Get a flow (GET /flows/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.get({ id: 'flo_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Flow identifier |
+| `hydrate` | `(form_count \| forms)[]` | No | hydration param |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `executed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      query?: string | null,
+      view?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      record_id?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      payload?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null,
+      changes?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      pathname?: string | null,
+      method?: string | null,
+      headers?: {
+      } | null,
+      params?: Record<string, number | string | null> | null,
+      payload?: string | any[] | {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: {
+        name?: string | null,
+        email?: string | string | null
+      } | null,
+      to?: string | string | null,
+      subject?: string | null,
+      body?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      dataset_id?: string | null,
+      table_id?: string | null,
+      data?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      domain?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      email?: string | null,
+      rules?: {
+        require_mx_record?: boolean | null,
+        block_aliases?: boolean | null,
+        block_free_emails?: boolean | null,
+        block_disposable_emails?: boolean | null,
+        blocklist?: string[] | null,
+        allowlist?: string[] | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      if?: any | null,
+      then?: (
+        {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null,
+            first_name?: string | null,
+            last_name?: string | null,
+            phone?: string | null,
+            custom_fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            query?: string | null,
+            view?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            record_id?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            payload?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null,
+            changes?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            pathname?: string | null,
+            method?: string | null,
+            headers?: {
+            } | null,
+            params?: Record<string, number | string | null> | null,
+            payload?: string | any[] | {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: {
+              name?: string | null,
+              email?: string | string | null
+            } | null,
+            to?: string | string | null,
+            subject?: string | null,
+            body?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            dataset_id?: string | null,
+            table_id?: string | null,
+            data?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            domain?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            email?: string | null,
+            rules?: {
+              require_mx_record?: boolean | null,
+              block_aliases?: boolean | null,
+              block_free_emails?: boolean | null,
+              block_disposable_emails?: boolean | null,
+              blocklist?: string[] | null,
+              allowlist?: string[] | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            if?: any | null,
+            then?: (recursive)[] | null,
+            else?: (
+              {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  first_name?: string | null,
+                  last_name?: string | null,
+                  phone?: string | null,
+                  custom_fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  query?: string | null,
+                  view?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  record_id?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null,
+                  changes?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  pathname?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: {
+                    name?: string | null,
+                    email?: string | string | null
+                  } | null,
+                  to?: string | string | null,
+                  subject?: string | null,
+                  body?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  dataset_id?: string | null,
+                  table_id?: string | null,
+                  data?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  domain?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  email?: string | null,
+                  rules?: {
+                    require_mx_record?: boolean | null,
+                    block_aliases?: boolean | null,
+                    block_free_emails?: boolean | null,
+                    block_disposable_emails?: boolean | null,
+                    blocklist?: string[] | null,
+                    allowlist?: string[] | null
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  if?: any | null,
+                  then?: (recursive)[] | null,
+                  else?: (recursive)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  number?: number | string | null,
+                  units?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  message?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  input?: string | number | null,
+                  cases?: {
+                  } | null,
+                  fallback?: string | number | {
+                  } | any[] | null | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  payload?: {
+                  } | string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  spreadsheet_id?: string | null,
+                  sheet_id?: number | string | null,
+                  values?: (string | null)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  url?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  basic?: {
+                    username?: string | null,
+                    password?: string | null
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null,
+                  content_type?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  workflow_id?: string | number | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  properties?: {
+                    property?: string | null,
+                    value?: any | null
+                  }[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  json?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: string | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  token?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null,
+                  subject?: string | null,
+                  issuer?: string | null,
+                  audience?: string | null,
+                  expires_in?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  token?: string | null,
+                  audience?: string | null,
+                  issuer?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+… 3,260 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+Get flows (GET /flows).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `hydrate` | `form_count[]` | No | hydration param |
+| `synchronous` | `boolean` | No | flag to filter by sync/async flows |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  executed_at?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  flows?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    executed_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`flows.update`
+
+Update a flow (PATCH /flows/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.flows.update({ id: 'flo_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Flow identifier |
+| `name` | `string` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    id: string,
+    alias?: string,
+    type: ACTIVECAMPAIGN,
+    action: LIST_CONTACTS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: ACTIVECAMPAIGN,
+    action: UPSERT_CONTACT,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string,
+      first_name?: string,
+      last_name?: string,
+      phone?: string,
+      custom_fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: CREATE_RECORD,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: LIST_RECORDS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      query?: string,
+      view?: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AIRTABLE,
+    action: UPDATE_RECORD,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      base_id: string,
+      table_name: string,
+      record_id: string,
+      fields?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: CREATE_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      payload: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: GET_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      user_id: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: UPDATE_USER,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      user_id: string,
+      changes: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_REQUEST,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      pathname: string,
+      method?: GET | POST | PUT | PATCH | DELETE,
+      headers?: {
+      },
+      params?: Record<string, number | string | null>,
+      payload?: string | any[] | {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_EMAIL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: {
+        name?: string,
+        email: string | string
+      },
+      to: string | string,
+      subject: string,
+      body: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: SEND_SMS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: string,
+      to: string,
+      message: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: AUTH0,
+    action: MAKE_CALL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      from?: string,
+      to: string,
+      message: string,
+      custom_vars?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: BIGQUERY,
+    action: INSERT_ROWS,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      dataset_id: string,
+      table_id: string,
+      data?: {
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: CLEARBIT,
+    action: FIND_PERSON,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      email: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: CLEARBIT,
+    action: FIND_COMPANY,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      connection_id: string,
+      domain: string
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: EMAIL,
+    action: VERIFY_EMAIL,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      email: string,
+      rules?: {
+        require_mx_record?: boolean,
+        block_aliases?: boolean,
+        block_free_emails?: boolean,
+        block_disposable_emails?: boolean,
+        blocklist?: string[],
+        allowlist?: string[]
+      }
+    }
+  } | {
+    id: string,
+    alias?: string,
+    type: FLOW,
+    action: BOOLEAN_CONDITION,
+    allow_failure?: boolean,
+    mask_output?: boolean,
+    params: {
+      if: any,
+      then?: (
+        {
+          id: string,
+          alias?: string,
+          type: ACTIVECAMPAIGN,
+          action: LIST_CONTACTS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: ACTIVECAMPAIGN,
+          action: UPSERT_CONTACT,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string,
+            first_name?: string,
+            last_name?: string,
+            phone?: string,
+            custom_fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: CREATE_RECORD,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: LIST_RECORDS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            query?: string,
+            view?: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AIRTABLE,
+          action: UPDATE_RECORD,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            base_id: string,
+            table_name: string,
+            record_id: string,
+            fields?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: CREATE_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            payload: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: GET_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            user_id: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: UPDATE_USER,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            user_id: string,
+            changes: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_REQUEST,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            pathname: string,
+            method?: GET | POST | PUT | PATCH | DELETE,
+            headers?: {
+            },
+            params?: Record<string, number | string | null>,
+            payload?: string | any[] | {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_EMAIL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: {
+              name?: string,
+              email: string | string
+            },
+            to: string | string,
+            subject: string,
+            body: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: SEND_SMS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: string,
+            to: string,
+            message: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: AUTH0,
+          action: MAKE_CALL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            from?: string,
+            to: string,
+            message: string,
+            custom_vars?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: BIGQUERY,
+          action: INSERT_ROWS,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            dataset_id: string,
+            table_id: string,
+            data?: {
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: CLEARBIT,
+          action: FIND_PERSON,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            email: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: CLEARBIT,
+          action: FIND_COMPANY,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            connection_id: string,
+            domain: string
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: EMAIL,
+          action: VERIFY_EMAIL,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            email: string,
+            rules?: {
+              require_mx_record?: boolean,
+              block_aliases?: boolean,
+              block_free_emails?: boolean,
+              block_disposable_emails?: boolean,
+              blocklist?: string[],
+              allowlist?: string[]
+            }
+          }
+        } | {
+          id: string,
+          alias?: string,
+          type: FLOW,
+          action: BOOLEAN_CONDITION,
+          allow_failure?: boolean,
+          mask_output?: boolean,
+          params: {
+            if: any,
+            then?: (recursive)[],
+            else?: (
+              {
+                id: string,
+                alias?: string,
+                type: ACTIVECAMPAIGN,
+                action: LIST_CONTACTS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: ACTIVECAMPAIGN,
+                action: UPSERT_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  first_name?: string,
+                  last_name?: string,
+                  phone?: string,
+                  custom_fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: CREATE_RECORD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: LIST_RECORDS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  query?: string,
+                  view?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AIRTABLE,
+                action: UPDATE_RECORD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  base_id: string,
+                  table_name: string,
+                  record_id: string,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: CREATE_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  payload: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: GET_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  user_id: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: UPDATE_USER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  user_id: string,
+                  changes: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_REQUEST,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  pathname: string,
+                  method?: GET | POST | PUT | PATCH | DELETE,
+                  headers?: {
+                  },
+                  params?: Record<string, number | string | null>,
+                  payload?: string | any[] | {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: {
+                    name?: string,
+                    email: string | string
+                  },
+                  to: string | string,
+                  subject: string,
+                  body: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: SEND_SMS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: string,
+                  to: string,
+                  message: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: AUTH0,
+                action: MAKE_CALL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  from?: string,
+                  to: string,
+                  message: string,
+                  custom_vars?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: BIGQUERY,
+                action: INSERT_ROWS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  dataset_id: string,
+                  table_id: string,
+                  data?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: CLEARBIT,
+                action: FIND_PERSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: CLEARBIT,
+                action: FIND_COMPANY,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  domain: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: EMAIL,
+                action: VERIFY_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  email: string,
+                  rules?: {
+                    require_mx_record?: boolean,
+                    block_aliases?: boolean,
+                    block_free_emails?: boolean,
+                    block_disposable_emails?: boolean,
+                    blocklist?: string[],
+                    allowlist?: string[]
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: BOOLEAN_CONDITION,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  if: any,
+                  then?: (recursive)[],
+                  else?: (recursive)[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: DELAY_FLOW,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  number: number | string,
+                  units?: SECONDS | MINUTES | HOURS | DAYS
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: DO_NOTHING,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params?: {
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: ERROR_MESSAGE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  message: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: MAP_VALUE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  input: string | number,
+                  cases?: {
+                  },
+                  fallback?: string | number | {
+                  } | any[] | null
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: RETURN_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  payload: {
+                  } | string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: FLOW,
+                action: STORE_VARS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  vars: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: GOOGLE_SHEETS,
+                action: ADD_ROW,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  spreadsheet_id: string,
+                  sheet_id?: number | string,
+                  values?: (string | null)[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HTTP,
+                action: SEND_REQUEST,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id?: string,
+                  url: string,
+                  method?: GET | POST | PUT | PATCH | DELETE,
+                  headers?: {
+                  },
+                  basic?: {
+                    username?: string,
+                    password?: string
+                  },
+                  params?: Record<string, number | string | null>,
+                  payload?: string | any[] | {
+                  },
+                  content_type?: JSON | FORM | XML
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: ENROLL_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  workflow_id: string | number
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: GET_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: HUBSPOT,
+                action: UPSERT_CONTACT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  email: string,
+                  properties?: {
+                    property: string,
+                    value?: any
+                  }[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: CREATE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  object: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: PARSE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  json: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JSON,
+                action: SERIALIZE_JSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  object: string | {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: DECODE_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  token: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: SIGN_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  payload?: {
+                  },
+                  subject?: string,
+                  issuer?: string,
+                  audience?: string,
+                  expires_in?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: JWT,
+                action: VERIFY_JWT,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  token: string,
+                  audience?: string,
+                  issuer?: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: MAILCHIMP,
+                action: UPSERT_MEMBER,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  list_id: string,
+                  member: {
+                    email_address: string,
+                    status_if_new: string,
+                    merge_fields?: {
+                    }
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: MAILJET,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  content: string
+                } | {
+                  template_id: number,
+                  variables?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: OTP,
+                action: GENERATE_CODE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  reference: string,
+                  length: number
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: OTP,
+                action: VERIFY_CODE,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  reference: string,
+                  code: number | string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_DEAL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  title: string,
+                  value?: string,
+                  user_id?: string | number,
+                  person_id?: string | number,
+                  organization_id?: string | number,
+                  stage_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_ORGANIZATION,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  name: string,
+                  owner_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: PIPEDRIVE,
+                action: ADD_PERSON,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  name: string,
+                  email?: string,
+                  phone?: string,
+                  owner_id?: string | number,
+                  organization_id?: string | number,
+                  fields?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: CREATE_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  first_name?: string,
+                  last_name: string,
+                  company: string,
+                  email?: string,
+                  phone?: string,
+                  payload?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: GET_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  lead_id: string
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: SEARCH_LEADS,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  search_field: email | name | phone | all,
+                  search_value: string,
+                  lead_fields: string[]
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SALESFORCE,
+                action: UPDATE_LEAD,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+                params: {
+                  connection_id: string,
+                  lead_id: string,
+                  payload?: {
+                  }
+                }
+              } | {
+                id: string,
+                alias?: string,
+                type: SENDGRID,
+                action: SEND_EMAIL,
+                allow_failure?: boolean,
+                mask_output?: boolean,
+… 3,105 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `executed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      phone?: string | null,
+      custom_fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      query?: string | null,
+      view?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      base_id?: string | null,
+      table_name?: string | null,
+      record_id?: string | null,
+      fields?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      payload?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      user_id?: string | null,
+      changes?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      pathname?: string | null,
+      method?: string | null,
+      headers?: {
+      } | null,
+      params?: Record<string, number | string | null> | null,
+      payload?: string | any[] | {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: {
+        name?: string | null,
+        email?: string | string | null
+      } | null,
+      to?: string | string | null,
+      subject?: string | null,
+      body?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      from?: string | null,
+      to?: string | null,
+      message?: string | null,
+      custom_vars?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      dataset_id?: string | null,
+      table_id?: string | null,
+      data?: {
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      email?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      connection_id?: string | null,
+      domain?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      email?: string | null,
+      rules?: {
+        require_mx_record?: boolean | null,
+        block_aliases?: boolean | null,
+        block_free_emails?: boolean | null,
+        block_disposable_emails?: boolean | null,
+        blocklist?: string[] | null,
+        allowlist?: string[] | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    alias?: string | null,
+    type?: string | null,
+    action?: string | null,
+    allow_failure?: boolean | null,
+    mask_output?: boolean | null,
+    params?: {
+      if?: any | null,
+      then?: (
+        {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null,
+            first_name?: string | null,
+            last_name?: string | null,
+            phone?: string | null,
+            custom_fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            query?: string | null,
+            view?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            base_id?: string | null,
+            table_name?: string | null,
+            record_id?: string | null,
+            fields?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            payload?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            user_id?: string | null,
+            changes?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            pathname?: string | null,
+            method?: string | null,
+            headers?: {
+            } | null,
+            params?: Record<string, number | string | null> | null,
+            payload?: string | any[] | {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: {
+              name?: string | null,
+              email?: string | string | null
+            } | null,
+            to?: string | string | null,
+            subject?: string | null,
+            body?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            from?: string | null,
+            to?: string | null,
+            message?: string | null,
+            custom_vars?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            dataset_id?: string | null,
+            table_id?: string | null,
+            data?: {
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            email?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            connection_id?: string | null,
+            domain?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            email?: string | null,
+            rules?: {
+              require_mx_record?: boolean | null,
+              block_aliases?: boolean | null,
+              block_free_emails?: boolean | null,
+              block_disposable_emails?: boolean | null,
+              blocklist?: string[] | null,
+              allowlist?: string[] | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          alias?: string | null,
+          type?: string | null,
+          action?: string | null,
+          allow_failure?: boolean | null,
+          mask_output?: boolean | null,
+          params?: {
+            if?: any | null,
+            then?: (recursive)[] | null,
+            else?: (
+              {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  first_name?: string | null,
+                  last_name?: string | null,
+                  phone?: string | null,
+                  custom_fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  query?: string | null,
+                  view?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  base_id?: string | null,
+                  table_name?: string | null,
+                  record_id?: string | null,
+                  fields?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  user_id?: string | null,
+                  changes?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  pathname?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: {
+                    name?: string | null,
+                    email?: string | string | null
+                  } | null,
+                  to?: string | string | null,
+                  subject?: string | null,
+                  body?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  from?: string | null,
+                  to?: string | null,
+                  message?: string | null,
+                  custom_vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  dataset_id?: string | null,
+                  table_id?: string | null,
+                  data?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  domain?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  email?: string | null,
+                  rules?: {
+                    require_mx_record?: boolean | null,
+                    block_aliases?: boolean | null,
+                    block_free_emails?: boolean | null,
+                    block_disposable_emails?: boolean | null,
+                    blocklist?: string[] | null,
+                    allowlist?: string[] | null
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  if?: any | null,
+                  then?: (recursive)[] | null,
+                  else?: (recursive)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  number?: number | string | null,
+                  units?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  message?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  input?: string | number | null,
+                  cases?: {
+                  } | null,
+                  fallback?: string | number | {
+                  } | any[] | null | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  payload?: {
+                  } | string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  vars?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  spreadsheet_id?: string | null,
+                  sheet_id?: number | string | null,
+                  values?: (string | null)[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  url?: string | null,
+                  method?: string | null,
+                  headers?: {
+                  } | null,
+                  basic?: {
+                    username?: string | null,
+                    password?: string | null
+                  } | null,
+                  params?: Record<string, number | string | null> | null,
+                  payload?: string | any[] | {
+                  } | null,
+                  content_type?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  workflow_id?: string | number | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  email?: string | null,
+                  properties?: {
+                    property?: string | null,
+                    value?: any | null
+                  }[] | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  json?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  object?: string | {
+                  } | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  token?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  payload?: {
+                  } | null,
+                  subject?: string | null,
+                  issuer?: string | null,
+                  audience?: string | null,
+                  expires_in?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+                  connection_id?: string | null,
+                  token?: string | null,
+                  audience?: string | null,
+                  issuer?: string | null
+                } | null
+              } | {
+                id?: string | null,
+                alias?: string | null,
+                type?: string | null,
+                action?: string | null,
+                allow_failure?: boolean | null,
+                mask_output?: boolean | null,
+                params?: {
+… 3,260 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vaultConnections.create
+
+`flows.vaultConnections.create`
+
+Create a Flows Vault connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.flows.vaultConnections.create({ name: 'customer-support', app_id: 'ACTIVECAMPAIGN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Flows Vault Connection name. |
+| `app_id` | `ACTIVECAMPAIGN \| AIRTABLE \| AUTH0 \| BIGQUERY \| CLEARBIT \| DOCUSIGN \| GOOGLE_SHEETS \| HTTP \| HUBSPOT \| JWT \| MAILCHIMP \| MAILJET \| PIPEDRIVE \| SALESFORCE \| SENDGRID \| SLACK \| STRIPE \| TELEGRAM \| TWILIO \| WHATSAPP \| ZAPIER` | Yes | — |
+| `setup` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="setup full type">
+
+```text
+{
+  type: API_KEY,
+  api_key: string,
+  base_url: string
+} | {
+  type: API_KEY,
+  api_key: string
+} | {
+  type: OAUTH_APP,
+  client_id: string,
+  client_secret: string,
+  domain: string,
+  audience?: string
+} | {
+  type?: OAUTH_JWT,
+  project_id?: string,
+  private_key?: string,
+  client_email?: string
+} | {
+  type: API_KEY,
+  secret_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: BEARER,
+  token: string
+} | {
+  type: BASIC_AUTH,
+  username: string,
+  password?: string
+} | {
+  type: API_KEY,
+  name: string,
+  value: string,
+  in: HEADER | QUERY
+} | {
+  type: OAUTH_CLIENT_CREDENTIALS,
+  client_id: string,
+  client_secret: string,
+  token_endpoint: string,
+  audience?: string,
+  resource?: string,
+  scope?: string
+} | {
+  type: API_KEY,
+  api_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: JWT,
+  algorithm: HS256 | HS384 | HS512 | RS256 | RS384 | RS512 | ES256 | ES384 | ES512 | PS256 | PS384 | PS512
+} | {
+  type: API_KEY,
+  secret_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: API_KEY,
+  api_key: string,
+  secret_key: string
+} | {
+  type: TOKEN,
+  token: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: WEBHOOK,
+  url: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: KEY_PAIR,
+  private_key: string,
+  public_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: TOKEN,
+  token: string
+} | {
+  type: API_KEY,
+  account_id: string,
+  api_key: string
+} | {
+  type: WEBHOOK,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Flows Vault Connection identifier. |
+| `app_id` | `string \| null` | No | Flows Vault Connection app identifier. |
+| `environment` | `string \| null` | No | Flows Vault Connection environment. |
+| `name` | `string \| null` | No | Flows Vault Connection name. |
+| `account_name` | `string \| null` | No | Flows Vault Connection custom account name. |
+| `ready` | `boolean \| null` | No | Whether the Flows Vault Connection is configured. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was updated. |
+| `refreshed_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was refreshed. |
+| `fingerprint` | `string \| null` | No | — |
+
+
+
+---
+
+## vaultConnections.delete
+
+`flows.vaultConnections.delete`
+
+Delete a Flows Vault connection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.flows.vaultConnections.delete({ id: 'vlt_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Vault connection id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## vaultConnections.get
+
+`flows.vaultConnections.get`
+
+Get a Flows Vault connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.vaultConnections.get({ id: 'vlt_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Flows Vault connection ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Flows Vault Connection identifier. |
+| `app_id` | `string \| null` | No | Flows Vault Connection app identifier. |
+| `environment` | `string \| null` | No | Flows Vault Connection environment. |
+| `name` | `string \| null` | No | Flows Vault Connection name. |
+| `account_name` | `string \| null` | No | Flows Vault Connection custom account name. |
+| `ready` | `boolean \| null` | No | Whether the Flows Vault Connection is configured. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was updated. |
+| `refreshed_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was refreshed. |
+| `fingerprint` | `string \| null` | No | — |
+
+
+
+---
+
+## vaultConnections.list
+
+`flows.vaultConnections.list`
+
+Get Flows Vault connection list.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.flows.vaultConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  name?: string | null,
+  account_name?: string | null,
+  ready?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  refreshed_at?: string | null,
+  fingerprint?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  connections?: {
+    id?: string | null,
+    app_id?: string | null,
+    name?: string | null,
+    account_name?: string | null,
+    ready?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    refreshed_at?: string | null,
+    fingerprint?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## vaultConnections.update
+
+`flows.vaultConnections.update`
+
+Update a Flows Vault connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.flows.vaultConnections.update({ id: 'vlt_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Flows Vault connection ID |
+| `name` | `string` | No | Flows Vault Connection name. |
+| `setup` | `object` | No | Flows Vault Connection configuration. |
+
+<AccordionGroup>
+<Accordion title="setup full type">
+
+```text
+{
+  type: API_KEY,
+  api_key: string,
+  base_url: string
+} | {
+  type: API_KEY,
+  api_key: string
+} | {
+  type: OAUTH_APP,
+  client_id: string,
+  client_secret: string,
+  domain: string,
+  audience?: string
+} | {
+  type?: OAUTH_JWT,
+  project_id?: string,
+  private_key?: string,
+  client_email?: string
+} | {
+  type: API_KEY,
+  secret_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: BEARER,
+  token: string
+} | {
+  type: BASIC_AUTH,
+  username: string,
+  password?: string
+} | {
+  type: API_KEY,
+  name: string,
+  value: string,
+  in: HEADER | QUERY
+} | {
+  type: OAUTH_CLIENT_CREDENTIALS,
+  client_id: string,
+  client_secret: string,
+  token_endpoint: string,
+  audience?: string,
+  resource?: string,
+  scope?: string
+} | {
+  type: JWT,
+  algorithm: HS256 | HS384 | HS512 | RS256 | RS384 | RS512 | ES256 | ES384 | ES512 | PS256 | PS384 | PS512
+} | {
+  type: API_KEY,
+  api_key: string,
+  secret_key: string
+} | {
+  type: TOKEN,
+  token: string
+} | {
+  type: WEBHOOK,
+  url: string
+} | {
+  type: KEY_PAIR,
+  private_key: string,
+  public_key: string
+} | {
+  type?: OAUTH_CODE,
+  code?: string
+} | {
+  type: API_KEY,
+  account_id: string,
+  api_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Flows Vault Connection identifier. |
+| `app_id` | `string \| null` | No | Flows Vault Connection app identifier. |
+| `environment` | `string \| null` | No | Flows Vault Connection environment. |
+| `name` | `string \| null` | No | Flows Vault Connection name. |
+| `account_name` | `string \| null` | No | Flows Vault Connection custom account name. |
+| `ready` | `boolean \| null` | No | Whether the Flows Vault Connection is configured. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was updated. |
+| `refreshed_at` | `string \| null` | No | The ISO 8601 formatted date when this Flows Vault Connection was refreshed. |
+| `fingerprint` | `string \| null` | No | — |
+
+
+
+---
+

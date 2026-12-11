@@ -1,0 +1,375 @@
+---
+title: "InfluxDB API: Stacks"
+sidebarTitle: "Stacks"
+description: "InfluxDB API reference for Stacks: 6 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stacks.create`
+
+Create a stack in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.stacks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `urls` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null,
+  resources?: {
+    apiVersion?: string | null,
+    resourceID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    associations?: {
+      kind?: string | null,
+      metaName?: string | null
+    }[] | null,
+    links?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  urls?: string[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`stacks.delete`
+
+Delete a stack and associated resources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.stacks.delete({ stack_id: '09cfb87051cbe000', orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stack_id` | `string` | Yes | The identifier of the stack. |
+| `orgID` | `string` | Yes | The identifier of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`stacks.get`
+
+Retrieve a stack in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.stacks.get({ stack_id: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stack_id` | `string` | Yes | The identifier of the stack. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null,
+  resources?: {
+    apiVersion?: string | null,
+    resourceID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    associations?: {
+      kind?: string | null,
+      metaName?: string | null
+    }[] | null,
+    links?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  urls?: string[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stacks.list`
+
+List installed stacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.stacks.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | An organization ID. Only returns stacks owned by the specified [organization](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#organization). #### InfluxDB Cloud - Doesn't require this parameter; InfluxDB only returns resources allowed by the API token. |
+| `name` | `string` | No | A stack name. Finds stack `events` with this name and returns the stacks. Repeatable. To filter for more than one stack name, repeat this parameter with each name--for example: - `INFLUX_URL/api/v2/stacks?&orgID=INFLUX_ORG_ID&name=project-stack-0&name=project-stack-1` |
+| `stackID` | `string` | No | A stack ID. Only returns the specified stack. Repeatable. To filter for more than one stack ID, repeat this parameter with each ID--for example: - `INFLUX_URL/api/v2/stacks?&orgID=INFLUX_ORG_ID&stackID=09bd87cd33be3000&stackID=09bef35081fe3000` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stacks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stacks full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  createdAt?: string | null,
+  events?: {
+    eventType?: string | null,
+    name?: string | null,
+    description?: string | null,
+    sources?: string[] | null,
+    resources?: {
+      apiVersion?: string | null,
+      resourceID?: string | null,
+      kind?: string | null,
+      templateMetaName?: string | null,
+      associations?: {
+        kind?: string | null,
+        metaName?: string | null
+      }[] | null,
+      links?: {
+        self?: string | null
+      } | null
+    }[] | null,
+    urls?: string[] | null,
+    updatedAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uninstall
+
+`stacks.uninstall`
+
+Uninstall a stack in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.stacks.uninstall({ stack_id: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stack_id` | `string` | Yes | The identifier of the stack. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null,
+  resources?: {
+    apiVersion?: string | null,
+    resourceID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    associations?: {
+      kind?: string | null,
+      metaName?: string | null
+    }[] | null,
+    links?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  urls?: string[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stacks.update`
+
+Update a stack in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.stacks.update({ stack_id: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stack_id` | `string` | Yes | The identifier of the stack. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `templateURLs` | `string[] \| null` | No | — |
+| `additionalResources` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalResources full type">
+
+```text
+{
+  resourceID: string,
+  kind: string,
+  templateMetaName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null,
+  resources?: {
+    apiVersion?: string | null,
+    resourceID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    associations?: {
+      kind?: string | null,
+      metaName?: string | null
+    }[] | null,
+    links?: {
+      self?: string | null
+    } | null
+  }[] | null,
+  urls?: string[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

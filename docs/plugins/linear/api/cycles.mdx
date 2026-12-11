@@ -1,0 +1,472 @@
+---
+title: "Linear API: Cycles"
+sidebarTitle: "Cycles"
+description: "Linear API reference for Cycles: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`cycles.archive`
+
+Archives a cycle and removes its current issues from it. The issues themselves are not archived. An inherited cycle must be managed through its parent team. Requires permission to manage the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.cycles.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the cycle to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  completedAt?: string | null,
+  completedIssueCountHistory?: number[] | null,
+  completedScopeHistory?: number[] | null,
+  createdAt?: string | null,
+  description?: string | null,
+  endsAt?: string | null,
+  id?: string | null,
+  inProgressScopeHistory?: number[] | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isActive?: boolean | null,
+  isFuture?: boolean | null,
+  isNext?: boolean | null,
+  isPast?: boolean | null,
+  isPrevious?: boolean | null,
+  issueCountHistory?: number[] | null,
+  name?: string | null,
+  number?: number | null,
+  progress?: number | null,
+  scopeHistory?: number[] | null,
+  startsAt?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cycles.get`
+
+Finds a cycle by its UUID or team-and-number identifier, such as ENG°12, including archived cycles. Use cycles with a team filter to discover a team’s cycles.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.cycles.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The cycle’s UUID or team-and-number identifier, such as ENG°12. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `autoArchivedAt` | `string \| null` | No | Time the cycle was automatically archived. Null if it has not been auto-archived. |
+| `completedAt` | `string \| null` | No | The time the cycle was closed, or null while it is upcoming or active. A cycle can close before its originally scheduled end, for example when the next cycle is started early. |
+| `completedIssueCountHistory` | `number[] \| null` | No | Daily completed issue counts. Entries align with issueCountHistory. |
+| `completedScopeHistory` | `number[] \| null` | No | Daily completed scope, weighted by the team’s estimation settings. Entries align with scopeHistory. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `description` | `string \| null` | No | Description of the cycle’s goals. Null if none is set. |
+| `endsAt` | `string \| null` | No | Time the cycle ends. Completing a cycle early moves this time to its completion time. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `inProgressScopeHistory` | `number[] \| null` | No | Daily started scope, weighted by the team’s estimation settings. Entries align with scopeHistory. |
+| `inheritedFrom` | `object \| null` | No | The parent team’s cycle that this cycle inherits. Null if this cycle is not inherited. |
+| `isActive` | `boolean \| null` | No | Whether the cycle is currently active. A cycle is active if the current time is between its start and end dates and it has not been completed. |
+| `isFuture` | `boolean \| null` | No | Whether the cycle has not yet started. True if the cycle's start date is in the future. |
+| `isNext` | `boolean \| null` | No | Whether this cycle is the next upcoming (not yet started) cycle for the team. |
+| `isPast` | `boolean \| null` | No | Whether the cycle's end date has passed. |
+| `isPrevious` | `boolean \| null` | No | Whether this cycle is the most recently completed cycle for the team. |
+| `issueCountHistory` | `number[] \| null` | No | Daily snapshots of the total number of issues in the cycle, starting with its first day. The corresponding positions in completedIssueCountHistory and the scope histories describe the same days. |
+| `name` | `string \| null` | No | The custom name of the cycle. If not set, the cycle is displayed using its number (e.g., "Cycle 5"). |
+| `number` | `number \| null` | No | Automatically assigned cycle number, unique within the team. |
+| `progress` | `number \| null` | No | The cycle’s progress from 0 to 1. Completed work contributes fully and started work contributes 25%; triage, canceled, and duplicate issues are excluded. Uses estimates when their total is nonzero and otherwise uses issue counts. Returns 0 for no eligible work, and 0.999 instead of 1 when open issues with zero estimates remain. |
+| `scopeHistory` | `number[] \| null` | No | Daily snapshots of the cycle’s total scope, using the team’s estimation settings. This can change as work is added, removed, or re-estimated; it is not a fixed commitment captured at the start. |
+| `startsAt` | `string \| null` | No | The time the cycle starts. Cycle scheduling uses the team’s time zone, so local start times can have different UTC offsets across daylight-saving changes. |
+| `team` | `object \| null` | No | The team that owns the cycle. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="inheritedFrom full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cycles.list`
+
+List cycles, optionally by team, with their dates and IDs for issue assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.cycles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  number: number,
+  name: string | null,
+  startsAt: string,
+  endsAt: string,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shiftAll
+
+`cycles.shiftAll`
+
+Shifts an upcoming cycle and every later cycle in the team by the same number of days. Local times are preserved in the team’s time zone, and the team’s cycle start day is updated. Use this when moving the schedule as a whole; it requires permission to manage the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.cycles.shiftAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The shift parameters specifying which cycle to start from and how many days to shift. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  daysToShift: number,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle` | `object \| null` | No | The cycle that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="cycle full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  completedAt?: string | null,
+  completedIssueCountHistory?: number[] | null,
+  completedScopeHistory?: number[] | null,
+  createdAt?: string | null,
+  description?: string | null,
+  endsAt?: string | null,
+  id?: string | null,
+  inProgressScopeHistory?: number[] | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isActive?: boolean | null,
+  isFuture?: boolean | null,
+  isNext?: boolean | null,
+  isPast?: boolean | null,
+  isPrevious?: boolean | null,
+  issueCountHistory?: number[] | null,
+  name?: string | null,
+  number?: number | null,
+  progress?: number | null,
+  scopeHistory?: number[] | null,
+  startsAt?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startUpcomingCycleToday
+
+`cycles.startUpcomingCycleToday`
+
+Starts the upcoming cycle as of midnight today. Completes the previous cycle if it has not yet ended. Only the next upcoming (not yet started) cycle for the team can be started. Requires permission to manage the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.cycles.startUpcomingCycleToday({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the cycle to start as of midnight today. Must be the upcoming cycle. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle` | `object \| null` | No | The cycle that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="cycle full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  completedAt?: string | null,
+  completedIssueCountHistory?: number[] | null,
+  completedScopeHistory?: number[] | null,
+  createdAt?: string | null,
+  description?: string | null,
+  endsAt?: string | null,
+  id?: string | null,
+  inProgressScopeHistory?: number[] | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isActive?: boolean | null,
+  isFuture?: boolean | null,
+  isNext?: boolean | null,
+  isPast?: boolean | null,
+  isPrevious?: boolean | null,
+  issueCountHistory?: number[] | null,
+  name?: string | null,
+  number?: number | null,
+  progress?: number | null,
+  scopeHistory?: number[] | null,
+  startsAt?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cycles.update`
+
+Updates a cycle’s name, description, or schedule and returns the resulting cycle. Date changes can shorten adjacent cycles to prevent overlap. You cannot change an active cycle’s start or a completed cycle’s dates, or edit inherited cycles directly. Requires permission to manage the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.cycles.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the cycle to update. |
+| `input` | `object` | Yes | A partial cycle object to update the cycle with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  completedAt?: string | null,
+  description?: string | null,
+  endsAt?: string | null,
+  name?: string | null,
+  startsAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle` | `object \| null` | No | The cycle that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="cycle full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  completedAt?: string | null,
+  completedIssueCountHistory?: number[] | null,
+  completedScopeHistory?: number[] | null,
+  createdAt?: string | null,
+  description?: string | null,
+  endsAt?: string | null,
+  id?: string | null,
+  inProgressScopeHistory?: number[] | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  isActive?: boolean | null,
+  isFuture?: boolean | null,
+  isNext?: boolean | null,
+  isPast?: boolean | null,
+  isPrevious?: boolean | null,
+  issueCountHistory?: number[] | null,
+  name?: string | null,
+  number?: number | null,
+  progress?: number | null,
+  scopeHistory?: number[] | null,
+  startsAt?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,581 @@
+---
+title: "Zoho Sheet API: Pivot Tables"
+sidebarTitle: "Pivot Tables"
+description: "Zoho Sheet API reference for Pivot Tables: 10 `zohosheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Sheet API reference](/plugins/zohosheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`pivotTables.copy`
+
+Copy pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.copy({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	pivot_name: 'OrdersByMonth',
+	target_worksheet_name: 'April Orders',
+	target_worksheet_id: '3888833000000114027',
+	target_start_row: 1,
+	target_start_column: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the source pivot table to copy (required). Example: PivotTable1 |
+| `is_new_sheet` | `boolean` | No | Whether to place the copy on a new sheet (optional, default false). If true, target params are not required. Example: false |
+| `target_worksheet_name` | `string` | Yes | Worksheet name for the copy location (provide either this or target_worksheet_id, required if is_new_sheet is false). Example: Sheet2 |
+| `target_worksheet_id` | `string` | Yes | Worksheet ID for the copy location (provide either this or target_worksheet_name, required if is_new_sheet is false). Example: 0# |
+| `target_start_row` | `number \| string` | Yes | 1-based start row for the copy location (required if is_new_sheet is false). Example: 1 |
+| `target_start_column` | `number \| string` | Yes | 1-based start column for the copy location (required if is_new_sheet is false). Example: 1 |
+| `overwrite_data` | `boolean` | No | Whether to overwrite existing data at the target location (optional, default false). Example: false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## create
+
+`pivotTables.create`
+
+Create pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.create({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	target_worksheet_name: 'April Orders',
+	target_start_row: 1,
+	target_start_column: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `source_name` | `string` | No | Name of the source table or named range (optional if source range is provided). Example: Table1 |
+| `source_worksheet_name` | `string` | No | Worksheet name of the source range (provide either this or source_worksheet_id, required if source_name is not provided). Example: Sheet1 |
+| `source_worksheet_id` | `string` | No | Alternatively source_worksheet_id can be used instead of source_worksheet_name. Example: 0# |
+| `source_start_row` | `number \| string` | No | Start row of the source range (1-based, required if source_name is not provided). Example: 1 |
+| `source_start_column` | `number \| string` | No | Start column of the source range (1-based, required if source_name is not provided). Example: 1 |
+| `source_end_row` | `number \| string` | No | End row of the source range (1-based, required if source_name is not provided). Example: 20 |
+| `source_end_column` | `number \| string` | No | End column of the source range (1-based, required if source_name is not provided). Example: 4 |
+| `is_new_sheet` | `boolean` | No | Whether to create the pivot table in a new sheet (optional, default false). Example: false |
+| `target_worksheet_name` | `string` | Yes | Worksheet name where the pivot table will be placed (provide either this or target_worksheet_id, required if is_new_sheet is false). Example: Sheet2 |
+| `target_worksheet_id` | `string` | No | Alternatively target_worksheet_id can be used instead of target_worksheet_name. Example: 0# |
+| `target_start_row` | `number \| string` | Yes | Start row for pivot table placement (1-based, required if is_new_sheet is false). Example: 1 |
+| `target_start_column` | `number \| string` | Yes | Start column for pivot table placement (1-based, required if is_new_sheet is false). Example: 1 |
+| `overwrite_data` | `boolean` | No | Whether to overwrite existing data at the target location (optional, default false). Example: false |
+| `page_fields` | `string[]` | No | JSON array of source column header names to use as page/filter fields (optional). Example: ["Category"] |
+| `row_fields` | `string[]` | No | JSON array of source column header names to use as row fields. Example: ["Region"] |
+| `column_fields` | `string[]` | No | JSON array of source column header names to use as column fields. Example: ["Product"] |
+| `data_fields` | `object[]` | No | JSON array of objects for data/value fields. Each object has: field (source column header name, required), function (aggregation function, optional, defaults to SUM. Valid values: SUM, COUNT, AVERAGE, MAX, MIN, PRODUCT, STDEV, STDEVP, VAR, VARP, MEDIAN, COUNTNUMS, DISTINCTCOUNT), show_data_as (display mode, optional, defaults to NONE. Valid values: NONE, ROW_PERCENTAGE, COLUMN_PERCENTAGE, TOTAL_PERCENTAGE). Example: [&#123;"field": "Sales", "function": "SUM", "show_data_as": "NONE"&#125;] |
+| `date_groups` | `object` | No | JSON object for date grouping on row, column, or page fields (optional). Each area key (row_fields, column_fields, page_fields) maps to a positional array of group types aligned with the corresponding fields array. Use null for fields that don't need grouping. Example: &#123;"row_fields": ["MonthByYear", null, "Year"]&#125;. Valid group types: Year, Quarter, Month, Day, Weekday, QuarterByYear, MonthByYear, Hour, Minute, Week, WeekOfYear. |
+| `number_groups` | `object` | No | JSON object for numeric grouping (optional). Keys are source column header names. Each value is an object with: start (group start value), end (group end value), interval (bucket size). Example: &#123;"Amount": &#123;"start": 0, "end": 1000, "interval": 100&#125;&#125; |
+| `pivot_settings` | `object` | No | JSON object with boolean flags to control pivot table settings (optional). Keys: subtotal (show/hide subtotals), row_grand_total (show/hide row grand total), column_grand_total (show/hide column grand total), repeat_labels (enable/disable repeat item labels), auto_refresh (auto-refresh pivot on source data change), auto_expand (auto-expand pivot when source range grows), hide_errors (hide error values in pivot). Example: &#123;"subtotal": true, "row_grand_total": true, "column_grand_total": false, "repeat_labels": false, "auto_refresh": true, "auto_expand": true, "hide_errors": false&#125; |
+| `pivot_style` | `object` | No | JSON object to set the visual theme of the pivot table (optional). Keys: template (Light, Medium1, Medium2, Dark1, Dark2), accent (Default, Accent1, Accent2, Accent3, Accent4, Accent5, Accent6). Default is &#123;"template": "Medium1", "accent": "Accent1"&#125;. Example: &#123;"template": "Medium2", "accent": "Accent3"&#125; |
+
+<AccordionGroup>
+<Accordion title="data_fields full type">
+
+```text
+{
+  field: string,
+  function?: SUM | COUNT | AVERAGE | MAX | MIN | PRODUCT | STDEV | STDEVP | VAR | VARP | MEDIAN | COUNTNUMS | DISTINCTCOUNT,
+  show_data_as?: NONE | ROW_PERCENTAGE | COLUMN_PERCENTAGE | TOTAL_PERCENTAGE
+}[]
+```
+</Accordion>
+
+<Accordion title="date_groups full type">
+
+```text
+{
+  row_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[],
+  column_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[],
+  page_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[]
+}
+```
+</Accordion>
+
+<Accordion title="number_groups full type">
+
+```text
+Record<string, {
+  start: number,
+  end: number,
+  interval: number
+}>
+```
+</Accordion>
+
+<Accordion title="pivot_settings full type">
+
+```text
+{
+  subtotal?: boolean,
+  row_grand_total?: boolean,
+  column_grand_total?: boolean,
+  repeat_labels?: boolean,
+  auto_refresh?: boolean,
+  auto_expand?: boolean,
+  hide_errors?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pivot_style full type">
+
+```text
+{
+  template?: Light | Medium1 | Medium2 | Dark1 | Dark2,
+  accent?: Default | Accent1 | Accent2 | Accent3 | Accent4 | Accent5 | Accent6
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## delete
+
+`pivotTables.delete`
+
+Delete pivot table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosheet.api.pivotTables.delete({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `worksheet_name` | `string` | No | Name of the worksheet to delete all pivot tables from (optional, mutually exclusive with pivot_names). Provide either worksheet_name or worksheet_id. All pivot tables whose target range is on this sheet will be deleted. Example: Sheet1 |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0# |
+| `start_row` | `number \| string` | No | Start row of the range filter (1-based, optional). Used with worksheet_name/worksheet_id to delete only pivot tables whose target range falls within this range. Example: 1 |
+| `start_column` | `number \| string` | No | Start column of the range filter (1-based, optional). Example: 1 |
+| `end_row` | `number \| string` | No | End row of the range filter (1-based, optional). Example: 20 |
+| `end_column` | `number \| string` | No | End column of the range filter (1-based, optional). Example: 10 |
+| `pivot_names` | `string[]` | No | Array of pivot table names to delete (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: ["PivotTable1", "PivotTable2"] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## filter
+
+`pivotTables.filter`
+
+Filter pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.filter({ resource_id: 'aaaaabbbbbccccdddddeeeee', pivot_name: 'OrdersByMonth' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the pivot table (required). Example: PivotTable1 |
+| `pivot_filter_criteria` | `object[]` | No | JSON array of filter objects. Each object must include 'field_name' and one of: 'values' (members filter), 'operator'+'value' (label filter), 'operator'+'value'+'data_field_index' (value filter), or 'clear_filter': true (clear). Supported operators: EQUALS, NOT_EQUALS, LESS_THAN, GREATER_THAN, LESS_THAN_OR_EQUAL, GREATER_THAN_OR_EQUAL, BEGINS_WITH, NOT_BEGINS_WITH, ENDS_WITH, NOT_ENDS_WITH, CONTAINS, NOT_CONTAINS, BETWEEN, TOP_VALUES, BOTTOM_VALUES. Example: [&#123;"field_name": "Region", "values": ["East", "West"]&#125;, &#123;"field_name": "Month", "operator": "CONTAINS", "value": "Jan"&#125;] |
+
+<AccordionGroup>
+<Accordion title="pivot_filter_criteria full type">
+
+```text
+{
+  field_name: string,
+  values?: string[],
+  operator?: EQUALS | NOT_EQUALS | LESS_THAN | GREATER_THAN | LESS_THAN_OR_EQUAL | GREATER_THAN_OR_EQUAL | BEGINS_WITH | NOT_BEGINS_WITH | ENDS_WITH | NOT_ENDS_WITH | CONTAINS | NOT_CONTAINS | BETWEEN | TOP_VALUES | BOTTOM_VALUES,
+  value?: string,
+  data_field_index?: number | string,
+  clear_filter?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## getPivotData
+
+`pivotTables.getPivotData`
+
+Get pivot data.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.pivotTables.getPivotData({ resource_id: 'aaaaabbbbbccccdddddeeeee', pivot_name: 'OrdersByMonth', data_field: 'Zylker Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the pivot table to retrieve data from (required). Example: PivotTable1 |
+| `data_field` | `string` | Yes | The name of the data/value field to retrieve (required). This should match one of the data fields configured in the pivot table. Example: Sum of Sales |
+| `field_item_pairs` | `object[]` | No | JSON array of objects to filter the pivot data by specific field-item combinations (optional). Each object must have: field (the source column header name) and item (the specific value to filter by). If omitted, the grand total for the data_field is returned. Example: [&#123;"field": "Region", "item": "East"&#125;, &#123;"field": "Product", "item": "Laptop"&#125;] |
+
+<AccordionGroup>
+<Accordion title="field_item_pairs full type">
+
+```text
+{
+  field: string,
+  item: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## list
+
+`pivotTables.list`
+
+List all pivot tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosheet.api.pivotTables.list({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `worksheet_name` | `string` | No | Name of the worksheet to filter pivot tables by target sheet (optional). Only pivot tables whose target range is on this sheet will be returned. Provide either worksheet_name or worksheet_id. Example: Sheet1 |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0# |
+| `start_row` | `number \| string` | No | Start row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Only pivot tables whose target range falls within this range will be returned. Example: 1 |
+| `start_column` | `number \| string` | No | Start column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 1 |
+| `end_row` | `number \| string` | No | End row of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 20 |
+| `end_column` | `number \| string` | No | End column of the range filter (1-based, optional). Requires worksheet_name or worksheet_id. Example: 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pivot_tables` | `any[] \| null` | No | — |
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## move
+
+`pivotTables.move`
+
+Move pivot table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.pivotTables.move({
+	resource_id: 'aaaaabbbbbccccdddddeeeee',
+	pivot_name: 'OrdersByMonth',
+	target_worksheet_name: 'April Orders',
+	target_start_row: 1,
+	target_start_column: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the pivot table to move (required). Example: PivotTable1 |
+| `is_new_sheet` | `boolean` | No | Whether to move the pivot to a new sheet (optional, default false). If true, target params are not required. Example: false |
+| `target_worksheet_name` | `string` | Yes | Worksheet name for the new pivot location (provide either this or target_worksheet_id, required if is_new_sheet is false). Example: Sheet2 |
+| `target_worksheet_id` | `string` | No | Worksheet ID for the new pivot location (provide either this or target_worksheet_name, required if is_new_sheet is false). Example: 0# |
+| `target_start_row` | `number \| string` | Yes | 1-based start row for the new pivot location (required if is_new_sheet is false). Example: 1 |
+| `target_start_column` | `number \| string` | Yes | 1-based start column for the new pivot location (required if is_new_sheet is false). Example: 1 |
+| `overwrite_data` | `boolean` | No | Whether to overwrite existing data at the target location (optional, default false). Example: false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## refresh
+
+`pivotTables.refresh`
+
+Refresh pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.refresh({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `worksheet_name` | `string` | No | Name of the worksheet to refresh all pivot tables from (optional, mutually exclusive with pivot_names). Provide either worksheet_name or worksheet_id. All pivot tables whose target range is on this sheet will be refreshed. Example: Sheet1 |
+| `worksheet_id` | `string` | No | Alternatively worksheet_id can be used instead of worksheet_name (optional). Example: 0# |
+| `start_row` | `number \| string` | No | Start row of the range filter (1-based, optional). Used with worksheet_name/worksheet_id to refresh only pivot tables whose target range falls within this range. Example: 1 |
+| `start_column` | `number \| string` | No | Start column of the range filter (1-based, optional). Example: 1 |
+| `end_row` | `number \| string` | No | End row of the range filter (1-based, optional). Example: 20 |
+| `end_column` | `number \| string` | No | End column of the range filter (1-based, optional). Example: 10 |
+| `pivot_names` | `string[]` | No | Array of pivot table names to refresh (required if worksheet_name/worksheet_id is not provided). Mutually exclusive with worksheet_name/worksheet_id. Example: ["PivotTable1", "PivotTable2"] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## sort
+
+`pivotTables.sort`
+
+Sort pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.sort({ resource_id: 'aaaaabbbbbccccdddddeeeee', pivot_name: 'OrdersByMonth' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the pivot table (required). Example: PivotTable1 |
+| `pivot_sort_json` | `object[]` | No | JSON array of sort objects. Each object must include 'field_name' and 'order' (ascending or descending). Optionally include 'data_field_index' (1-based) to sort by data values instead of field labels. Example: [&#123;"field_name": "Region", "order": "ascending"&#125;, &#123;"field_name": "Product", "order": "descending", "data_field_index": 1&#125;] |
+
+<AccordionGroup>
+<Accordion title="pivot_sort_json full type">
+
+```text
+{
+  field_name: string,
+  order: ascending | descending,
+  data_field_index?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+
+## update
+
+`pivotTables.update`
+
+Edit pivot table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.pivotTables.update({ resource_id: 'aaaaabbbbbccccdddddeeeee', pivot_name: 'OrdersByMonth' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `pivot_name` | `string` | Yes | Name of the pivot table to edit (required). Example: PivotTable1 |
+| `new_name` | `string` | No | New display name for the pivot table (optional, max 255 characters). Must be unique among all pivot tables in the workbook. Example: SalesPivot |
+| `source_name` | `string` | No | Table or named range to use as the new data source (optional). If provided, source_worksheet_name/source_worksheet_id and range coordinates are not needed. Example: Table1 |
+| `source_worksheet_name` | `string` | No | Worksheet name containing the new source data (optional). Provide either this or source_worksheet_id. Required if changing source via cell range. Example: Sheet1 |
+| `source_worksheet_id` | `string` | No | Worksheet ID containing the new source data (optional). Provide either this or source_worksheet_name. Example: 0# |
+| `source_start_row` | `number \| string` | No | 1-based start row of the new source range (required if source_worksheet_name or source_worksheet_id is provided). Example: 1 |
+| `source_start_column` | `number \| string` | No | 1-based start column of the new source range (required if source_worksheet_name or source_worksheet_id is provided). Example: 1 |
+| `source_end_row` | `number \| string` | No | 1-based end row of the new source range (required if source_worksheet_name or source_worksheet_id is provided). Example: 100 |
+| `source_end_column` | `number \| string` | No | 1-based end column of the new source range (required if source_worksheet_name or source_worksheet_id is provided). Example: 5 |
+| `overwrite_data` | `boolean` | No | Whether to overwrite existing data at the target location (optional, default false). Example: false |
+| `page_fields` | `string[]` | No | JSON array of source column header names for page/filter area (optional). If omitted, existing page fields are retained. Pass [] to clear page fields. Example: ["Category"] |
+| `row_fields` | `string[]` | No | JSON array of source column header names for row area (optional). If omitted, existing row fields are retained. Pass [] to clear row fields. Example: ["Region"] |
+| `column_fields` | `string[]` | No | JSON array of source column header names for column area (optional). If omitted, existing column fields are retained. Pass [] to clear column fields. Example: ["Product"] |
+| `data_fields` | `object[]` | No | JSON array of objects for data/value fields. Each object has: field (source column header name, required), function (aggregation function, optional, defaults to SUM. Valid values: SUM, COUNT, AVERAGE, MAX, MIN, PRODUCT, STDEV, STDEVP, VAR, VARP, MEDIAN, COUNTNUMS, DISTINCTCOUNT), show_data_as (display mode, optional, defaults to NONE. valid values: NONE, ROW_PERCENTAGE, COLUMN_PERCENTAGE, TOTAL_PERCENTAGE). Example: [&#123;"field": "Sales", "function": "SUM", "show_data_as": "NONE"&#125;] |
+| `date_groups` | `object` | No | JSON object for date grouping on row, column, or page fields (optional). Each area key (row_fields, column_fields, page_fields) maps to a positional array of group types aligned with the corresponding fields array. Use null for fields that don't need grouping. Example: &#123;"row_fields": ["MonthByYear", null, "Year"]&#125;. Valid group types: Year, Quarter, Month, Day, Weekday, QuarterByYear, MonthByYear, Hour, Minute, Week, WeekOfYear. |
+| `number_groups` | `object` | No | JSON object for numeric grouping (optional). Keys are source column header names. Each value is an object with: start (group start value), end (group end value), interval (bucket size). Example: &#123;"Amount": &#123;"start": 0, "end": 1000, "interval": 100&#125;&#125; |
+| `pivot_settings` | `object` | No | JSON object with boolean flags to control pivot table settings (optional). Keys: subtotal (show/hide subtotals), row_grand_total (show/hide row grand total), column_grand_total (show/hide column grand total), repeat_labels (enable/disable repeat item labels), auto_refresh (auto-refresh pivot on source data change), auto_expand (auto-expand pivot when source range grows), hide_errors (hide error values in pivot). Example: &#123;"subtotal": true, "row_grand_total": true, "column_grand_total": false, "repeat_labels": false, "auto_refresh": true, "auto_expand": true, "hide_errors": false&#125; |
+| `pivot_style` | `object` | No | JSON object to set the visual theme of the pivot table (optional). Keys: template (Light, Medium1, Medium2, Dark1, Dark2), accent (Default, Accent1, Accent2, Accent3, Accent4, Accent5, Accent6). Default is &#123;"template": "Medium1", "accent": "Accent1"&#125;. Example: &#123;"template": "Medium2", "accent": "Accent3"&#125; |
+
+<AccordionGroup>
+<Accordion title="data_fields full type">
+
+```text
+{
+  field: string,
+  function?: SUM | COUNT | AVERAGE | MAX | MIN | PRODUCT | STDEV | STDEVP | VAR | VARP | MEDIAN | COUNTNUMS | DISTINCTCOUNT,
+  show_data_as?: NONE | ROW_PERCENTAGE | COLUMN_PERCENTAGE | TOTAL_PERCENTAGE
+}[]
+```
+</Accordion>
+
+<Accordion title="date_groups full type">
+
+```text
+{
+  row_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[],
+  column_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[],
+  page_fields?: (Year | Quarter | Month | Day | Weekday | QuarterByYear | MonthByYear | Hour | Minute | Week | WeekOfYear | null)[]
+}
+```
+</Accordion>
+
+<Accordion title="number_groups full type">
+
+```text
+Record<string, {
+  start: number,
+  end: number,
+  interval: number
+}>
+```
+</Accordion>
+
+<Accordion title="pivot_settings full type">
+
+```text
+{
+  subtotal?: boolean,
+  row_grand_total?: boolean,
+  column_grand_total?: boolean,
+  repeat_labels?: boolean,
+  auto_refresh?: boolean,
+  auto_expand?: boolean,
+  hide_errors?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pivot_style full type">
+
+```text
+{
+  template?: Light | Medium1 | Medium2 | Dark1 | Dark2,
+  accent?: Default | Accent1 | Accent2 | Accent3 | Accent4 | Accent5 | Accent6
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Legend visibility status |
+
+
+
+---
+

@@ -1,0 +1,3665 @@
+---
+title: "Square API: Catalog"
+sidebarTitle: "Catalog"
+description: "Square API reference for Catalog: 5 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`catalog.delete`
+
+Deletes a single CatalogObject based on the provided ID and returns the set of successfully deleted IDs in the response. Deletion is a cascading event such that all children of the targeted object are also deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.catalog.delete({ object_id: '<object id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string` | Yes | The ID of the catalog object to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `deleted_object_ids` | `string[] \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`catalog.get`
+
+Returns a single CatalogItem as a CatalogObject based on the provided ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.catalog.get({ object_id: '<object id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string` | Yes | The object ID of any type of catalog objects to be retrieved. |
+| `include_related_objects` | `boolean` | No | If `true`, the response will include additional objects that are related to the requested objects. |
+| `catalog_version` | `number` | No | Requests objects as of a specific version of the catalog. This allows you to retrieve historical versions of objects. |
+| `include_category_path_to_root` | `boolean` | No | Specifies whether or not to include the `path_to_root` list for each returned category instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `object` | `object \| null` | No | — |
+| `related_objects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="object full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_objects full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`catalog.list`
+
+Returns a list of all CatalogObjects of the specified types in the catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.catalog.list({ cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The pagination cursor returned in the previous response. Leave unset for an initial request. The page size is currently set to be 100. See Pagination for more information. |
+| `types` | `string` | No | An optional case-insensitive, comma-separated list of object types to retrieve. |
+| `catalog_version` | `number` | No | The specific version of the catalog objects to be included in the response. This allows you to retrieve historical versions of objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `objects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`catalog.search`
+
+Searches for CatalogObject of any type by matching supported search attribute values, excluding custom attribute values on items or item variations, against one or more of the specified query filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.catalog.search({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The pagination cursor returned in the previous response. Leave unset for an initial request. See Pagination for more information. |
+| `object_types` | `(ITEM \| IMAGE \| CATEGORY \| ITEM_VARIATION \| TAX \| DISCOUNT \| MODIFIER_LIST \| MODIFIER \| PRICING_RULE \| PRODUCT_SET \| TIME_PERIOD \| MEASUREMENT_UNIT \| SUBSCRIPTION_PLAN_VARIATION \| ITEM_OPTION \| ITEM_OPTION_VAL \| CUSTOM_ATTRIBUTE_DEFINITION \| QUICK_AMOUNTS_SETTINGS \| SUBSCRIPTION_PLAN \| AVAILABILITY_PERIOD)[]` | No | The desired set of object types to appear in the search results. |
+| `include_deleted_objects` | `boolean` | No | If `true`, deleted objects will be included in the results. Defaults to `false`. Deleted objects will have their `is_deleted` field set to `true`. |
+| `include_related_objects` | `boolean` | No | If `true`, the response will include additional objects that are related to the requested objects. |
+| `begin_time` | `string` | No | Return objects modified after this timestamp, in RFC 3339 format, e.g., `2016-09-04T23:59:33.123Z`. |
+| `query` | `object` | No | A query to be used to filter or sort the results. If no query is specified, the entire catalog will be returned. |
+| `limit` | `number` | No | A limit on the number of results to be returned in a single page. The limit is advisory - the implementation may return more or fewer results. |
+| `include_category_path_to_root` | `boolean` | No | Specifies whether or not to include the `path_to_root` list for each returned category instance. |
+| `include_options` | `object` | No | Options to include related resources in the response. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  sorted_attribute_query?: {
+    attribute_name: string,
+    initial_attribute_value?: string | null,
+    sort_order?: DESC | ASC
+  },
+  exact_query?: {
+    attribute_name: string,
+    attribute_value: string
+  },
+  set_query?: {
+    attribute_name: string,
+    attribute_values: string[]
+  },
+  prefix_query?: {
+    attribute_name: string,
+    attribute_prefix: string
+  },
+  range_query?: {
+    attribute_name: string,
+    attribute_min_value?: number | null,
+    attribute_max_value?: number | null
+  },
+  text_query?: {
+    keywords: string[]
+  },
+  items_for_tax_query?: {
+    tax_ids: string[]
+  },
+  items_for_modifier_list_query?: {
+    modifier_list_ids: string[]
+  },
+  items_for_item_options_query?: {
+    item_option_ids?: string[] | null
+  },
+  item_variations_for_item_option_values_query?: {
+    item_option_value_ids?: string[] | null
+  },
+  modifiers_for_child_list_query?: {
+    child_modifier_list_ids: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="include_options full type">
+
+```text
+{
+  include?: (INCLUDE_NESTED_MODIFIERS | INCLUDE_ANCESTOR_MODIFIERS)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `objects` | `object[] \| null` | No | — |
+| `related_objects` | `object[] \| null` | No | — |
+| `latest_time` | `string \| null` | No | — |
+| `included_resources` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="objects full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="related_objects full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included_resources full type">
+
+```text
+{
+  nested_modifiers?: {
+    type?: string | null,
+    id?: string | null,
+    updated_at?: string | null,
+    version?: number | null,
+    is_deleted?: boolean | null,
+    custom_attribute_values?: Record<string, {
+      name?: string | null,
+      string_value?: string | null,
+      custom_attribute_definition_id?: string | null,
+      type?: string | null,
+      number_value?: string | null,
+      boolean_value?: boolean | null,
+      selection_uid_values?: string[] | null,
+      key?: string | null
+    }> | null,
+    catalog_v1_ids?: {
+      catalog_v1_id?: string | null,
+      location_id?: string | null
+    }[] | null,
+    present_at_all_locations?: boolean | null,
+    present_at_location_ids?: string[] | null,
+    absent_at_location_ids?: string[] | null,
+    item_data?: {
+      name?: string | null,
+      description?: string | null,
+      abbreviation?: string | null,
+      label_color?: string | null,
+      is_taxable?: boolean | null,
+      category_id?: string | null,
+      buyer_facing_name?: string | null,
+      tax_ids?: string[] | null,
+      modifier_list_info?: {
+        modifier_list_id?: string | null,
+        modifier_overrides?: Record<string, any>[] | null,
+        min_selected_modifiers?: number | null,
+        max_selected_modifiers?: number | null,
+        enabled?: boolean | null,
+        ordinal?: number | null,
+        allow_quantities?: string | null,
+        is_conversational?: string | null,
+        hidden_from_customer_override?: string | null
+      }[] | null,
+      variations?: Record<string, any>[] | null,
+      product_type?: string | null,
+      skip_modifier_screen?: boolean | null,
+      item_options?: {
+        item_option_id?: string | null
+      }[] | null,
+      ecom_uri?: string | null,
+      ecom_image_uris?: string[] | null,
+      image_ids?: string[] | null,
+      sort_name?: string | null,
+      categories?: {
+        id?: string | null,
+        ordinal?: number | null
+      }[] | null,
+      description_html?: string | null,
+      description_plaintext?: string | null,
+      kitchen_name?: string | null,
+      channels?: string[] | null,
+      is_archived?: boolean | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      food_and_beverage_details?: {
+        calorie_count?: number | null,
+        dietary_preferences?: Record<string, any>[] | null,
+        ingredients?: Record<string, any>[] | null
+      } | null,
+      reporting_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_alcoholic?: boolean | null
+    } | null,
+    category_data?: {
+      name?: string | null,
+      image_ids?: string[] | null,
+      category_type?: string | null,
+      parent_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_top_level?: boolean | null,
+      channels?: string[] | null,
+      availability_period_ids?: string[] | null,
+      online_visibility?: boolean | null,
+      root_category?: string | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      path_to_root?: {
+        category_id?: string | null,
+        category_name?: string | null
+      }[] | null
+    } | null,
+    item_variation_data?: {
+      item_id?: string | null,
+      name?: string | null,
+      sku?: string | null,
+      upc?: string | null,
+      ordinal?: number | null,
+      pricing_type?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        pricing_type?: string | null,
+        track_inventory?: boolean | null,
+        inventory_alert_type?: string | null,
+        inventory_alert_threshold?: number | null,
+        sold_out?: boolean | null,
+        sold_out_valid_until?: string | null
+      }[] | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      user_data?: string | null,
+      service_duration?: number | null,
+      available_for_booking?: boolean | null,
+      item_option_values?: {
+        item_option_id?: string | null,
+        item_option_value_id?: string | null
+      }[] | null,
+      measurement_unit_id?: string | null,
+      sellable?: boolean | null,
+      stockable?: boolean | null,
+      image_ids?: string[] | null,
+      team_member_ids?: string[] | null,
+      stockable_conversion?: {
+        stockable_item_variation_id?: string | null,
+        stockable_quantity?: string | null,
+        nonstockable_quantity?: string | null
+      } | null,
+      kitchen_name?: string | null,
+      vendor_information?: {
+        vendor_id?: string | null,
+        vendor_code?: string | null,
+        unit_cost_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null,
+    tax_data?: {
+      name?: string | null,
+      calculation_phase?: string | null,
+      inclusion_type?: string | null,
+      percentage?: string | null,
+      applies_to_custom_amounts?: boolean | null,
+      enabled?: boolean | null,
+      applies_to_product_set_id?: string | null
+    } | null,
+    discount_data?: {
+      name?: string | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pin_required?: boolean | null,
+      label_color?: string | null,
+      modify_tax_basis?: string | null,
+      maximum_amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    modifier_list_data?: {
+      name?: string | null,
+      ordinal?: number | null,
+      selection_type?: string | null,
+      modifiers?: Record<string, any>[] | null,
+      image_ids?: string[] | null,
+      allow_quantities?: boolean | null,
+      is_conversational?: boolean | null,
+      modifier_type?: string | null,
+      max_length?: number | null,
+      text_required?: boolean | null,
+      internal_name?: string | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      hidden_from_customer?: boolean | null
+    } | null,
+    modifier_data?: {
+      name?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      on_by_default?: boolean | null,
+      ordinal?: number | null,
+      modifier_list_id?: string | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        sold_out?: boolean | null
+      }[] | null,
+      kitchen_name?: string | null,
+      image_id?: string | null,
+      hidden_online?: boolean | null,
+      child_modifier_list_ids?: string[] | null
+    } | null,
+    time_period_data?: {
+      event?: string | null
+    } | null,
+    product_set_data?: {
+      name?: string | null,
+      product_ids_any?: string[] | null,
+      product_ids_all?: string[] | null,
+      quantity_exact?: number | null,
+      quantity_min?: number | null,
+      quantity_max?: number | null,
+      all_products?: boolean | null
+    } | null,
+    pricing_rule_data?: {
+      name?: string | null,
+      time_period_ids?: string[] | null,
+      discount_id?: string | null,
+      match_products_id?: string | null,
+      apply_products_id?: string | null,
+      exclude_products_id?: string | null,
+      valid_from_date?: string | null,
+      valid_from_local_time?: string | null,
+      valid_until_date?: string | null,
+      valid_until_local_time?: string | null,
+      exclude_strategy?: string | null,
+      minimum_order_subtotal_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      customer_group_ids_any?: string[] | null
+    } | null,
+    image_data?: {
+      name?: string | null,
+      url?: string | null,
+      caption?: string | null,
+      photo_studio_order_id?: string | null
+    } | null,
+    measurement_unit_data?: {
+      measurement_unit?: {
+        custom_unit?: Record<string, any> | null,
+        area_unit?: string | null,
+        length_unit?: string | null,
+        volume_unit?: string | null,
+        weight_unit?: string | null,
+        generic_unit?: string | null,
+        time_unit?: string | null,
+        type?: string | null
+      } | null,
+      precision?: number | null
+    } | null,
+    subscription_plan_data?: {
+      name?: string | null,
+      phases?: {
+        uid?: string | null,
+        cadence?: string | null,
+        periods?: number | null,
+        recurring_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        ordinal?: number | null,
+        pricing?: Record<string, any> | null
+      }[] | null,
+      subscription_plan_variations?: Record<string, any>[] | null,
+      eligible_item_ids?: string[] | null,
+      eligible_category_ids?: string[] | null,
+      all_items?: boolean | null
+    } | null,
+    item_option_data?: {
+      name?: string | null,
+      display_name?: string | null,
+      description?: string | null,
+      show_colors?: boolean | null,
+      values?: Record<string, any>[] | null
+    } | null,
+    item_option_value_data?: {
+      item_option_id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      ordinal?: number | null
+    } | null,
+    custom_attribute_definition_data?: {
+      type?: string | null,
+      name?: string | null,
+      description?: string | null,
+      source_application?: {
+        product?: string | null,
+        application_id?: string | null,
+        name?: string | null
+      } | null,
+      allowed_object_types?: string[] | null,
+      seller_visibility?: string | null,
+      app_visibility?: string | null,
+      string_config?: {
+        enforce_uniqueness?: boolean | null
+      } | null,
+      number_config?: {
+        precision?: number | null
+      } | null,
+      selection_config?: {
+        max_allowed_selections?: number | null,
+        allowed_selections?: Record<string, any>[] | null
+      } | null,
+      custom_attribute_usage_count?: number | null,
+      key?: string | null
+    } | null,
+    quick_amounts_settings_data?: {
+      option?: string | null,
+      eligible_for_auto_amounts?: boolean | null,
+      amounts?: {
+        type?: string | null,
+        amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        score?: number | null,
+        ordinal?: number | null
+      }[] | null
+    } | null,
+    subscription_plan_variation_data?: {
+      name?: string | null,
+      phases?: {
+        uid?: string | null,
+        cadence?: string | null,
+        periods?: number | null,
+        recurring_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        ordinal?: number | null,
+        pricing?: Record<string, any> | null
+      }[] | null,
+      subscription_plan_id?: string | null,
+      monthly_billing_anchor_date?: number | null,
+      can_prorate?: boolean | null,
+      successor_plan_variation_id?: string | null
+    } | null,
+    availability_period_data?: {
+      start_local_time?: string | null,
+      end_local_time?: string | null,
+      day_of_week?: string | null
+    } | null
+  }[] | null,
+  ancestor_modifiers?: {
+    type?: string | null,
+    id?: string | null,
+    updated_at?: string | null,
+    version?: number | null,
+    is_deleted?: boolean | null,
+    custom_attribute_values?: Record<string, {
+      name?: string | null,
+      string_value?: string | null,
+      custom_attribute_definition_id?: string | null,
+      type?: string | null,
+      number_value?: string | null,
+      boolean_value?: boolean | null,
+      selection_uid_values?: string[] | null,
+      key?: string | null
+    }> | null,
+    catalog_v1_ids?: {
+      catalog_v1_id?: string | null,
+      location_id?: string | null
+    }[] | null,
+    present_at_all_locations?: boolean | null,
+    present_at_location_ids?: string[] | null,
+    absent_at_location_ids?: string[] | null,
+    item_data?: {
+      name?: string | null,
+      description?: string | null,
+      abbreviation?: string | null,
+      label_color?: string | null,
+      is_taxable?: boolean | null,
+      category_id?: string | null,
+      buyer_facing_name?: string | null,
+      tax_ids?: string[] | null,
+      modifier_list_info?: {
+        modifier_list_id?: string | null,
+        modifier_overrides?: Record<string, any>[] | null,
+        min_selected_modifiers?: number | null,
+        max_selected_modifiers?: number | null,
+        enabled?: boolean | null,
+        ordinal?: number | null,
+        allow_quantities?: string | null,
+        is_conversational?: string | null,
+        hidden_from_customer_override?: string | null
+      }[] | null,
+      variations?: Record<string, any>[] | null,
+      product_type?: string | null,
+      skip_modifier_screen?: boolean | null,
+      item_options?: {
+        item_option_id?: string | null
+      }[] | null,
+      ecom_uri?: string | null,
+      ecom_image_uris?: string[] | null,
+      image_ids?: string[] | null,
+      sort_name?: string | null,
+      categories?: {
+        id?: string | null,
+        ordinal?: number | null
+      }[] | null,
+      description_html?: string | null,
+      description_plaintext?: string | null,
+      kitchen_name?: string | null,
+      channels?: string[] | null,
+      is_archived?: boolean | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      food_and_beverage_details?: {
+        calorie_count?: number | null,
+        dietary_preferences?: Record<string, any>[] | null,
+        ingredients?: Record<string, any>[] | null
+      } | null,
+      reporting_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_alcoholic?: boolean | null
+    } | null,
+    category_data?: {
+      name?: string | null,
+      image_ids?: string[] | null,
+      category_type?: string | null,
+      parent_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_top_level?: boolean | null,
+      channels?: string[] | null,
+      availability_period_ids?: string[] | null,
+      online_visibility?: boolean | null,
+      root_category?: string | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      path_to_root?: {
+        category_id?: string | null,
+        category_name?: string | null
+      }[] | null
+    } | null,
+    item_variation_data?: {
+      item_id?: string | null,
+      name?: string | null,
+      sku?: string | null,
+      upc?: string | null,
+      ordinal?: number | null,
+      pricing_type?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        pricing_type?: string | null,
+        track_inventory?: boolean | null,
+        inventory_alert_type?: string | null,
+        inventory_alert_threshold?: number | null,
+        sold_out?: boolean | null,
+        sold_out_valid_until?: string | null
+      }[] | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      user_data?: string | null,
+      service_duration?: number | null,
+      available_for_booking?: boolean | null,
+      item_option_values?: {
+        item_option_id?: string | null,
+        item_option_value_id?: string | null
+      }[] | null,
+      measurement_unit_id?: string | null,
+      sellable?: boolean | null,
+      stockable?: boolean | null,
+      image_ids?: string[] | null,
+      team_member_ids?: string[] | null,
+      stockable_conversion?: {
+        stockable_item_variation_id?: string | null,
+        stockable_quantity?: string | null,
+        nonstockable_quantity?: string | null
+      } | null,
+      kitchen_name?: string | null,
+      vendor_information?: {
+        vendor_id?: string | null,
+        vendor_code?: string | null,
+        unit_cost_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null,
+    tax_data?: {
+      name?: string | null,
+      calculation_phase?: string | null,
+      inclusion_type?: string | null,
+      percentage?: string | null,
+      applies_to_custom_amounts?: boolean | null,
+      enabled?: boolean | null,
+      applies_to_product_set_id?: string | null
+    } | null,
+    discount_data?: {
+      name?: string | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pin_required?: boolean | null,
+      label_color?: string | null,
+      modify_tax_basis?: string | null,
+      maximum_amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    modifier_list_data?: {
+      name?: string | null,
+      ordinal?: number | null,
+      selection_type?: string | null,
+      modifiers?: Record<string, any>[] | null,
+      image_ids?: string[] | null,
+      allow_quantities?: boolean | null,
+      is_conversational?: boolean | null,
+      modifier_type?: string | null,
+      max_length?: number | null,
+      text_required?: boolean | null,
+      internal_name?: string | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      hidden_from_customer?: boolean | null
+    } | null,
+    modifier_data?: {
+      name?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      on_by_default?: boolean | null,
+      ordinal?: number | null,
+      modifier_list_id?: string | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        sold_out?: boolean | null
+      }[] | null,
+      kitchen_name?: string | null,
+      image_id?: string | null,
+      hidden_online?: boolean | null,
+      child_modifier_list_ids?: string[] | null
+    } | null,
+    time_period_data?: {
+      event?: string | null
+    } | null,
+    product_set_data?: {
+      name?: string | null,
+      product_ids_any?: string[] | null,
+      product_ids_all?: string[] | null,
+      quantity_exact?: number | null,
+      quantity_min?: number | null,
+      quantity_max?: number | null,
+      all_products?: boolean | null
+    } | null,
+    pricing_rule_data?: {
+      name?: string | null,
+      time_period_ids?: string[] | null,
+      discount_id?: string | null,
+      match_products_id?: string | null,
+      apply_products_id?: string | null,
+      exclude_products_id?: string | null,
+      valid_from_date?: string | null,
+      valid_from_local_time?: string | null,
+      valid_until_date?: string | null,
+      valid_until_local_time?: string | null,
+      exclude_strategy?: string | null,
+      minimum_order_subtotal_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      customer_group_ids_any?: string[] | null
+    } | null,
+    image_data?: {
+      name?: string | null,
+      url?: string | null,
+      caption?: string | null,
+      photo_studio_order_id?: string | null
+    } | null,
+    measurement_unit_data?: {
+      measurement_unit?: {
+        custom_unit?: Record<string, any> | null,
+        area_unit?: string | null,
+        length_unit?: string | null,
+        volume_unit?: string | null,
+        weight_unit?: string | null,
+        generic_unit?: string | null,
+        time_unit?: string | null,
+        type?: string | null
+      } | null,
+      precision?: number | null
+    } | null,
+    subscription_plan_data?: {
+      name?: string | null,
+      phases?: {
+        uid?: string | null,
+        cadence?: string | null,
+        periods?: number | null,
+        recurring_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        ordinal?: number | null,
+        pricing?: Record<string, any> | null
+      }[] | null,
+      subscription_plan_variations?: Record<string, any>[] | null,
+      eligible_item_ids?: string[] | null,
+      eligible_category_ids?: string[] | null,
+      all_items?: boolean | null
+    } | null,
+    item_option_data?: {
+      name?: string | null,
+      display_name?: string | null,
+      description?: string | null,
+      show_colors?: boolean | null,
+      values?: Record<string, any>[] | null
+    } | null,
+    item_option_value_data?: {
+      item_option_id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      ordinal?: number | null
+    } | null,
+    custom_attribute_definition_data?: {
+      type?: string | null,
+      name?: string | null,
+      description?: string | null,
+      source_application?: {
+        product?: string | null,
+        application_id?: string | null,
+        name?: string | null
+      } | null,
+      allowed_object_types?: string[] | null,
+      seller_visibility?: string | null,
+      app_visibility?: string | null,
+      string_config?: {
+        enforce_uniqueness?: boolean | null
+      } | null,
+      number_config?: {
+        precision?: number | null
+      } | null,
+      selection_config?: {
+        max_allowed_selections?: number | null,
+        allowed_selections?: Record<string, any>[] | null
+      } | null,
+      custom_attribute_usage_count?: number | null,
+      key?: string | null
+    } | null,
+    quick_amounts_settings_data?: {
+      option?: string | null,
+      eligible_for_auto_amounts?: boolean | null,
+      amounts?: {
+        type?: string | null,
+        amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        score?: number | null,
+        ordinal?: number | null
+      }[] | null
+    } | null,
+    subscription_plan_variation_data?: {
+      name?: string | null,
+      phases?: {
+        uid?: string | null,
+        cadence?: string | null,
+        periods?: number | null,
+        recurring_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        ordinal?: number | null,
+        pricing?: Record<string, any> | null
+      }[] | null,
+      subscription_plan_id?: string | null,
+      monthly_billing_anchor_date?: number | null,
+      can_prorate?: boolean | null,
+      successor_plan_variation_id?: string | null
+    } | null,
+    availability_period_data?: {
+      start_local_time?: string | null,
+      end_local_time?: string | null,
+      day_of_week?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`catalog.upsert`
+
+Creates a new or updates the specified CatalogObject. Replaces the whole object: any field left out of the request is cleared, nested variations included. Requires idempotency_key; pass the same key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.catalog.upsert({
+	idempotency_key: '<idempotency key>',
+	object: { type: 'ITEM', id: '<id>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A value you specify that uniquely identifies this request among all your requests. A common way to create a valid idempotency key is to use a Universally unique identifier (UUID). |
+| `object` | `object` | Yes | A CatalogObject to be created or updated. |
+
+Replaces the whole object: any field left out of the request is cleared, nested variations included. Read it with `catalog.get` first and send it back complete.
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  type: ITEM | IMAGE | CATEGORY | ITEM_VARIATION | TAX | DISCOUNT | MODIFIER_LIST | MODIFIER | PRICING_RULE | PRODUCT_SET | TIME_PERIOD | MEASUREMENT_UNIT | SUBSCRIPTION_PLAN_VARIATION | ITEM_OPTION | ITEM_OPTION_VAL | CUSTOM_ATTRIBUTE_DEFINITION | QUICK_AMOUNTS_SETTINGS | SUBSCRIPTION_PLAN | AVAILABILITY_PERIOD,
+  id: string,
+  updated_at?: string,
+  version?: number,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string,
+    type?: STRING | BOOLEAN | NUMBER | SELECTION,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id: string,
+      modifier_overrides?: {
+        modifier_id: string,
+        on_by_default?: boolean | null,
+        hidden_online_override?: NO | YES | NOT_SET,
+        on_by_default_override?: NO | YES | NOT_SET
+      }[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: NO | YES | NOT_SET,
+      is_conversational?: NO | YES | NOT_SET,
+      hidden_from_customer_override?: NO | YES | NOT_SET
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: REGULAR | GIFT_CARD | APPOINTMENTS_SERVICE | FOOD_AND_BEV | EVENT | DIGITAL | DONATION | LEGACY_SQUARE_ONLINE_SERVICE | LEGACY_SQUARE_ONLINE_MEMBERSHIP,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    },
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: {
+        type?: STANDARD | CUSTOM,
+        standard_name?: DAIRY_FREE | GLUTEN_FREE | HALAL | KOSHER | NUT_FREE | VEGAN | VEGETARIAN,
+        custom_name?: string | null
+      }[] | null,
+      ingredients?: {
+        type?: STANDARD | CUSTOM,
+        standard_name?: CELERY | CRUSTACEANS | EGGS | FISH | GLUTEN | LUPIN | MILK | MOLLUSCS | MUSTARD | PEANUTS | SESAME | SOY | SULPHITES | TREE_NUTS,
+        custom_name?: string | null
+      }[] | null
+    },
+    reporting_category?: {
+      id?: string,
+      ordinal?: number | null
+    },
+    is_alcoholic?: boolean | null
+  },
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: REGULAR_CATEGORY | MENU_CATEGORY | KITCHEN_CATEGORY,
+    parent_category?: {
+      id?: string,
+      ordinal?: number | null
+    },
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    },
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  },
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number,
+    pricing_type?: FIXED_PRICING | VARIABLE_PRICING,
+    price_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      pricing_type?: FIXED_PRICING | VARIABLE_PRICING,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: NONE | LOW_QUANTITY,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean,
+      sold_out_valid_until?: string
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: NONE | LOW_QUANTITY,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id: string,
+      stockable_quantity: string,
+      nonstockable_quantity: string
+    },
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      }
+    }[] | null
+  },
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: TAX_SUBTOTAL_PHASE | TAX_TOTAL_PHASE,
+    inclusion_type?: ADDITIVE | INCLUSIVE,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  },
+  discount_data?: {
+    name?: string | null,
+    discount_type?: FIXED_PERCENTAGE | FIXED_AMOUNT | VARIABLE_PERCENTAGE | VARIABLE_AMOUNT,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: MODIFY_TAX_BASIS | DO_NOT_MODIFY_TAX_BASIS,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  },
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: SINGLE | MULTIPLE,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: LIST | TEXT,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  },
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      sold_out?: boolean
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  },
+  time_period_data?: {
+    event?: string | null
+  },
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  },
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: LEAST_EXPENSIVE | MOST_EXPENSIVE | MOST_EXPENSIVE_LOWEST_VALUE,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    customer_group_ids_any?: string[] | null
+  },
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  },
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: {
+        name: string,
+        abbreviation: string
+      },
+      area_unit?: IMPERIAL_ACRE | IMPERIAL_SQUARE_INCH | IMPERIAL_SQUARE_FOOT | IMPERIAL_SQUARE_YARD | IMPERIAL_SQUARE_MILE | METRIC_SQUARE_CENTIMETER | METRIC_SQUARE_METER | METRIC_SQUARE_KILOMETER,
+      length_unit?: IMPERIAL_INCH | IMPERIAL_FOOT | IMPERIAL_YARD | IMPERIAL_MILE | METRIC_MILLIMETER | METRIC_CENTIMETER | METRIC_METER | METRIC_KILOMETER,
+      volume_unit?: GENERIC_FLUID_OUNCE | GENERIC_SHOT | GENERIC_CUP | GENERIC_PINT | GENERIC_QUART | GENERIC_GALLON | IMPERIAL_CUBIC_INCH | IMPERIAL_CUBIC_FOOT | IMPERIAL_CUBIC_YARD | METRIC_MILLILITER | METRIC_LITER,
+      weight_unit?: IMPERIAL_WEIGHT_OUNCE | IMPERIAL_POUND | IMPERIAL_STONE | METRIC_MILLIGRAM | METRIC_GRAM | METRIC_KILOGRAM,
+      generic_unit?: UNIT,
+      time_unit?: GENERIC_MILLISECOND | GENERIC_SECOND | GENERIC_MINUTE | GENERIC_HOUR | GENERIC_DAY,
+      type?: TYPE_CUSTOM | TYPE_AREA | TYPE_LENGTH | TYPE_VOLUME | TYPE_WEIGHT | TYPE_GENERIC
+    },
+    precision?: number | null
+  },
+  subscription_plan_data?: {
+    name: string,
+    phases?: {
+      uid?: string | null,
+      cadence: DAILY | WEEKLY | EVERY_TWO_WEEKS | THIRTY_DAYS | SIXTY_DAYS | NINETY_DAYS | MONTHLY | EVERY_TWO_MONTHS | QUARTERLY | EVERY_FOUR_MONTHS | EVERY_SIX_MONTHS | ANNUAL | EVERY_TWO_YEARS,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      ordinal?: number | null,
+      pricing?: {
+        type?: STATIC | RELATIVE,
+        discount_ids?: string[] | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+        }
+      }
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  },
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  },
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  },
+  custom_attribute_definition_data?: {
+    type: STRING | BOOLEAN | NUMBER | SELECTION,
+    name: string,
+    description?: string | null,
+    source_application?: {
+      product?: SQUARE_POS | EXTERNAL_API | BILLING | APPOINTMENTS | INVOICES | ONLINE_STORE | PAYROLL | DASHBOARD | ITEM_LIBRARY_IMPORT | OTHER,
+      application_id?: string | null,
+      name?: string | null
+    },
+    allowed_object_types: (ITEM | IMAGE | CATEGORY | ITEM_VARIATION | TAX | DISCOUNT | MODIFIER_LIST | MODIFIER | PRICING_RULE | PRODUCT_SET | TIME_PERIOD | MEASUREMENT_UNIT | SUBSCRIPTION_PLAN_VARIATION | ITEM_OPTION | ITEM_OPTION_VAL | CUSTOM_ATTRIBUTE_DEFINITION | QUICK_AMOUNTS_SETTINGS | SUBSCRIPTION_PLAN | AVAILABILITY_PERIOD)[],
+    seller_visibility?: SELLER_VISIBILITY_HIDDEN | SELLER_VISIBILITY_READ_WRITE_VALUES,
+    app_visibility?: APP_VISIBILITY_HIDDEN | APP_VISIBILITY_READ_ONLY | APP_VISIBILITY_READ_WRITE_VALUES,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    },
+    number_config?: {
+      precision?: number | null
+    },
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: {
+        uid?: string | null,
+        name: string
+      }[] | null
+    },
+    custom_attribute_usage_count?: number,
+    key?: string | null
+  },
+  quick_amounts_settings_data?: {
+    option: DISABLED | MANUAL | AUTO,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type: QUICK_AMOUNT_TYPE_MANUAL | QUICK_AMOUNT_TYPE_AUTO,
+      amount: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  },
+  subscription_plan_variation_data?: {
+    name: string,
+    phases: {
+      uid?: string | null,
+      cadence: DAILY | WEEKLY | EVERY_TWO_WEEKS | THIRTY_DAYS | SIXTY_DAYS | NINETY_DAYS | MONTHLY | EVERY_TWO_MONTHS | QUARTERLY | EVERY_FOUR_MONTHS | EVERY_SIX_MONTHS | ANNUAL | EVERY_TWO_YEARS,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      ordinal?: number | null,
+      pricing?: {
+        type?: STATIC | RELATIVE,
+        discount_ids?: string[] | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+        }
+      }
+    }[],
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  },
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: SUN | MON | TUE | WED | THU | FRI | SAT
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `catalog_object` | `object \| null` | No | — |
+| `id_mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="catalog_object full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  is_deleted?: boolean | null,
+  custom_attribute_values?: Record<string, {
+    name?: string | null,
+    string_value?: string | null,
+    custom_attribute_definition_id?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    boolean_value?: boolean | null,
+    selection_uid_values?: string[] | null,
+    key?: string | null
+  }> | null,
+  catalog_v1_ids?: {
+    catalog_v1_id?: string | null,
+    location_id?: string | null
+  }[] | null,
+  present_at_all_locations?: boolean | null,
+  present_at_location_ids?: string[] | null,
+  absent_at_location_ids?: string[] | null,
+  item_data?: {
+    name?: string | null,
+    description?: string | null,
+    abbreviation?: string | null,
+    label_color?: string | null,
+    is_taxable?: boolean | null,
+    category_id?: string | null,
+    buyer_facing_name?: string | null,
+    tax_ids?: string[] | null,
+    modifier_list_info?: {
+      modifier_list_id?: string | null,
+      modifier_overrides?: Record<string, any>[] | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      enabled?: boolean | null,
+      ordinal?: number | null,
+      allow_quantities?: string | null,
+      is_conversational?: string | null,
+      hidden_from_customer_override?: string | null
+    }[] | null,
+    variations?: Record<string, any>[] | null,
+    product_type?: string | null,
+    skip_modifier_screen?: boolean | null,
+    item_options?: {
+      item_option_id?: string | null
+    }[] | null,
+    ecom_uri?: string | null,
+    ecom_image_uris?: string[] | null,
+    image_ids?: string[] | null,
+    sort_name?: string | null,
+    categories?: {
+      id?: string | null,
+      ordinal?: number | null
+    }[] | null,
+    description_html?: string | null,
+    description_plaintext?: string | null,
+    kitchen_name?: string | null,
+    channels?: string[] | null,
+    is_archived?: boolean | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    food_and_beverage_details?: {
+      calorie_count?: number | null,
+      dietary_preferences?: Record<string, any>[] | null,
+      ingredients?: Record<string, any>[] | null
+    } | null,
+    reporting_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_alcoholic?: boolean | null
+  } | null,
+  category_data?: {
+    name?: string | null,
+    image_ids?: string[] | null,
+    category_type?: string | null,
+    parent_category?: {
+      id?: string | null,
+      ordinal?: number | null
+    } | null,
+    is_top_level?: boolean | null,
+    channels?: string[] | null,
+    availability_period_ids?: string[] | null,
+    online_visibility?: boolean | null,
+    root_category?: string | null,
+    ecom_seo_data?: {
+      page_title?: string | null,
+      page_description?: string | null,
+      permalink?: string | null
+    } | null,
+    path_to_root?: {
+      category_id?: string | null,
+      category_name?: string | null
+    }[] | null
+  } | null,
+  item_variation_data?: {
+    item_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    upc?: string | null,
+    ordinal?: number | null,
+    pricing_type?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_type?: string | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      sold_out?: boolean | null,
+      sold_out_valid_until?: string | null
+    }[] | null,
+    track_inventory?: boolean | null,
+    inventory_alert_type?: string | null,
+    inventory_alert_threshold?: number | null,
+    user_data?: string | null,
+    service_duration?: number | null,
+    available_for_booking?: boolean | null,
+    item_option_values?: {
+      item_option_id?: string | null,
+      item_option_value_id?: string | null
+    }[] | null,
+    measurement_unit_id?: string | null,
+    sellable?: boolean | null,
+    stockable?: boolean | null,
+    image_ids?: string[] | null,
+    team_member_ids?: string[] | null,
+    stockable_conversion?: {
+      stockable_item_variation_id?: string | null,
+      stockable_quantity?: string | null,
+      nonstockable_quantity?: string | null
+    } | null,
+    kitchen_name?: string | null,
+    vendor_information?: {
+      vendor_id?: string | null,
+      vendor_code?: string | null,
+      unit_cost_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  tax_data?: {
+    name?: string | null,
+    calculation_phase?: string | null,
+    inclusion_type?: string | null,
+    percentage?: string | null,
+    applies_to_custom_amounts?: boolean | null,
+    enabled?: boolean | null,
+    applies_to_product_set_id?: string | null
+  } | null,
+  discount_data?: {
+    name?: string | null,
+    discount_type?: string | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pin_required?: boolean | null,
+    label_color?: string | null,
+    modify_tax_basis?: string | null,
+    maximum_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  modifier_list_data?: {
+    name?: string | null,
+    ordinal?: number | null,
+    selection_type?: string | null,
+    modifiers?: Record<string, any>[] | null,
+    image_ids?: string[] | null,
+    allow_quantities?: boolean | null,
+    is_conversational?: boolean | null,
+    modifier_type?: string | null,
+    max_length?: number | null,
+    text_required?: boolean | null,
+    internal_name?: string | null,
+    min_selected_modifiers?: number | null,
+    max_selected_modifiers?: number | null,
+    hidden_from_customer?: boolean | null
+  } | null,
+  modifier_data?: {
+    name?: string | null,
+    price_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    on_by_default?: boolean | null,
+    ordinal?: number | null,
+    modifier_list_id?: string | null,
+    location_overrides?: {
+      location_id?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      sold_out?: boolean | null
+    }[] | null,
+    kitchen_name?: string | null,
+    image_id?: string | null,
+    hidden_online?: boolean | null,
+    child_modifier_list_ids?: string[] | null
+  } | null,
+  time_period_data?: {
+    event?: string | null
+  } | null,
+  product_set_data?: {
+    name?: string | null,
+    product_ids_any?: string[] | null,
+    product_ids_all?: string[] | null,
+    quantity_exact?: number | null,
+    quantity_min?: number | null,
+    quantity_max?: number | null,
+    all_products?: boolean | null
+  } | null,
+  pricing_rule_data?: {
+    name?: string | null,
+    time_period_ids?: string[] | null,
+    discount_id?: string | null,
+    match_products_id?: string | null,
+    apply_products_id?: string | null,
+    exclude_products_id?: string | null,
+    valid_from_date?: string | null,
+    valid_from_local_time?: string | null,
+    valid_until_date?: string | null,
+    valid_until_local_time?: string | null,
+    exclude_strategy?: string | null,
+    minimum_order_subtotal_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    customer_group_ids_any?: string[] | null
+  } | null,
+  image_data?: {
+    name?: string | null,
+    url?: string | null,
+    caption?: string | null,
+    photo_studio_order_id?: string | null
+  } | null,
+  measurement_unit_data?: {
+    measurement_unit?: {
+      custom_unit?: Record<string, any> | null,
+      area_unit?: string | null,
+      length_unit?: string | null,
+      volume_unit?: string | null,
+      weight_unit?: string | null,
+      generic_unit?: string | null,
+      time_unit?: string | null,
+      type?: string | null
+    } | null,
+    precision?: number | null
+  } | null,
+  subscription_plan_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_variations?: Record<string, any>[] | null,
+    eligible_item_ids?: string[] | null,
+    eligible_category_ids?: string[] | null,
+    all_items?: boolean | null
+  } | null,
+  item_option_data?: {
+    name?: string | null,
+    display_name?: string | null,
+    description?: string | null,
+    show_colors?: boolean | null,
+    values?: Record<string, any>[] | null
+  } | null,
+  item_option_value_data?: {
+    item_option_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    color?: string | null,
+    ordinal?: number | null
+  } | null,
+  custom_attribute_definition_data?: {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    source_application?: {
+      product?: string | null,
+      application_id?: string | null,
+      name?: string | null
+    } | null,
+    allowed_object_types?: string[] | null,
+    seller_visibility?: string | null,
+    app_visibility?: string | null,
+    string_config?: {
+      enforce_uniqueness?: boolean | null
+    } | null,
+    number_config?: {
+      precision?: number | null
+    } | null,
+    selection_config?: {
+      max_allowed_selections?: number | null,
+      allowed_selections?: Record<string, any>[] | null
+    } | null,
+    custom_attribute_usage_count?: number | null,
+    key?: string | null
+  } | null,
+  quick_amounts_settings_data?: {
+    option?: string | null,
+    eligible_for_auto_amounts?: boolean | null,
+    amounts?: {
+      type?: string | null,
+      amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      score?: number | null,
+      ordinal?: number | null
+    }[] | null
+  } | null,
+  subscription_plan_variation_data?: {
+    name?: string | null,
+    phases?: {
+      uid?: string | null,
+      cadence?: string | null,
+      periods?: number | null,
+      recurring_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      ordinal?: number | null,
+      pricing?: Record<string, any> | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    monthly_billing_anchor_date?: number | null,
+    can_prorate?: boolean | null,
+    successor_plan_variation_id?: string | null
+  } | null,
+  availability_period_data?: {
+    start_local_time?: string | null,
+    end_local_time?: string | null,
+    day_of_week?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="id_mappings full type">
+
+```text
+{
+  client_object_id?: string | null,
+  object_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

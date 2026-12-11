@@ -1,0 +1,186 @@
+---
+title: "eTermin API: Appointment Sync"
+sidebarTitle: "Appointment Sync"
+description: "eTermin API reference for Appointment Sync: 4 `etermin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eTermin API reference](/plugins/etermin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointmentSync.create`
+
+Create a new appointment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.etermin.api.appointmentSync.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentid` | `string` | Yes | ID of the appointment |
+| `start` | `string` | Yes | Start date and time of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 18:00 |
+| `end` | `string` | Yes | End date and time of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 19:00 |
+| `startutc` | `string` | Yes | Start date and time(utc) of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 18:00 |
+| `endutc` | `string` | Yes | End date and time (utc) of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 19:00 |
+| `calendarid` | `number` | Yes | ID of the calendar |
+| `summary` | `string` | Yes | Title (subject) of the appointment |
+| `description` | `string` | Yes | Body text of the appointment |
+| `email` | `string` | No | E-Mail |
+| `recurrencerule` | `string` | No | Recurrence rule |
+| `recurrenceparentid` | `string` | No | ID of the parent recurring appointment |
+| `sequence` | `string` | No | Sequence of the recurring appointment. Leave it empty if it is not an recurring appointment |
+| `location` | `string` | No | Location |
+| `sendemail` | `boolean` | No | Send a confirmation email to the adress that was specified in the email parameter (1 = yes, 0 = no) |
+
+
+
+**Output:** `undefined \| object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+undefined | {
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`appointmentSync.delete`
+
+Use this function to delete an appointment in the eTermin calendar. You can either use the id of a specific appointment or the start/end parameters to delete all appointments within a specific time span.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.etermin.api.appointmentSync.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentid` | `string` | No | ID of the appointment |
+| `start` | `string` | No | Start date of the appointments. |
+| `end` | `string` | No | End date of the appointments. |
+
+
+
+**Output:** `undefined \| object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+undefined | {
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`appointmentSync.list`
+
+Gets all inserted (I), modified (U) and deleted (D) appointments that were modified on the eTermin platform. The parameter 'SyncStatus' contains the status of the appointment (U, I, D). You can call this function e.g. every 5 minutes to get all appointments that were added, modified or deleted within the last 5 minutes on the eTermin platform. Important: If the SyncStatus returns 'U' and the appointment does not exist in your application, please insert this appointment in your application. There can be cases that the 'SyncStatus' returns 'U' although the appointment does not yet exist in your application.
+
+**Risk:** `read`
+
+```ts
+await corsair.etermin.api.appointmentSync.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `synctoken` | `number` | Yes | SyncToken. If you start the synchronization the first time, please use 1. eTermin will return a (new) SyncToken after each call. This value can be found in the header. Please use then the new SnycToken when you call the api function again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointments` | `object[]` | Yes | — |
+| `synctoken` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appointments full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointmentSync.update`
+
+Update an existing appointment
+
+**Risk:** `write`
+
+```ts
+await corsair.etermin.api.appointmentSync.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentid` | `string` | Yes | ID of the appointment |
+| `start` | `string` | Yes | Start date and time of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 18:00 |
+| `end` | `string` | Yes | End date and time of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 19:00 |
+| `startutc` | `string` | Yes | Start date and time(utc) of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 18:00 |
+| `endutc` | `string` | Yes | End date and time (utc) of the appointment. Format: yyyy-mm-dd HH:MM e.g. 2017-10-24 19:00 |
+| `calendarid` | `number` | Yes | ID of the calendar |
+| `summary` | `string` | Yes | Title (subject) of the appointment |
+| `description` | `string` | Yes | Body text of the appointment |
+| `email` | `string` | No | E-Mail |
+| `recurrencerule` | `string` | No | Recurrence rule |
+| `recurrenceparentid` | `string` | No | ID if the parent recurring appointment |
+| `sequence` | `string` | No | Sequence of the recurring appointment. Leave it empty if it is not an recurring appointment |
+| `location` | `string` | No | Location |
+
+
+
+**Output:** `undefined \| object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+undefined | {
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

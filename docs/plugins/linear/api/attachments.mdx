@@ -1,0 +1,1580 @@
+---
+title: "Linear API: Attachments"
+sidebarTitle: "Attachments"
+description: "Linear API reference for Attachments: 19 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attachments.create`
+
+Creates an attachment, or updates the existing attachment with the same URL on the same issue. This is useful for links and metadata managed by your integration. Use attachmentLinkURL or a service-specific link mutation when you want Linear to fetch integration metadata and apply its supported link behavior.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The attachment object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commentBody?: string | null,
+  createAsUser?: string | null,
+  displayIconUrl?: string | null,
+  groupBySource?: boolean | null,
+  iconUrl?: string | null,
+  id?: string | null,
+  issueId: string,
+  metadata?: any | null,
+  subtitle?: string | null,
+  title: string,
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Deletes the attachment record from its issue. This removes the link in Linear; it does not delete the external resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.attachments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the attachment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+An attachment by UUID or URL. A URL returns one matching attachment; use attachmentsForURL to retrieve all matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.attachments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The attachment UUID or URL. A URL returns one matching attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `bodyData` | `string \| null` | No | The first available metadata message body as a JSON-encoded ProseMirror document. Null if the body is missing, empty, or cannot be parsed. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The Linear user who created the attachment. Null if no user is recorded or the account was deleted. |
+| `externalUserCreator` | `object \| null` | No | The external user credited with creating the attachment. Null if none is recorded or the external user was deleted. |
+| `groupBySource` | `boolean \| null` | No | Whether attachments from the same source application should be visually grouped together in the Linear issue detail view. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `issue` | `object \| null` | No | The issue this attachment belongs to. |
+| `metadata` | `any \| null` | No | Details supplied by the source, such as ticket messages, named attributes, or pull request status. The available keys depend on the integration; treat missing keys as unavailable rather than assuming every attachment has the same shape. |
+| `originalIssue` | `object \| null` | No | The issue this attachment was moved from, for example when its issue was marked as a duplicate. Null if no original issue is recorded. The issue field identifies where the attachment belongs now. |
+| `source` | `any \| null` | No | Details identifying the application or integration that created the attachment. Null if no source is recorded. |
+| `sourceType` | `string \| null` | No | Raw source type from source.type, such as github, slack, or oauthClient. Returns unknown when no source is recorded. |
+| `subtitle` | `string \| null` | No | Subtitle displayed below the title. Null if none is set. |
+| `title` | `string \| null` | No | Title displayed for the attachment. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | Resource URL, unique among attachments on the same issue. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalUserCreator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originalIssue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkDiscord
+
+`attachments.linkDiscord`
+
+Link a Discord message to an issue. Requires a connected Discord integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkDiscord({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | The Discord channel ID for the message to link. |
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Discord message. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `messageId` | `string` | Yes | The Discord message ID for the message to link. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The Discord message URL for the message to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkFront
+
+`attachments.linkFront`
+
+Link a Front conversation to an issue. Requires a connected Front integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkFront({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | The Front conversation ID to link. |
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Front conversation. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The issue attachment that was created. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkGitHubIssue
+
+`attachments.linkGitHubIssue`
+
+Link a GitHub issue to a Linear issue. Uses the matching GitHub integration and sync mapping when available; may fall back to a URL attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkGitHubIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The Linear issue for which to link the GitHub issue. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The URL of the GitHub issue to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkGitHubPr
+
+`attachments.linkGitHubPr`
+
+Link a GitHub pull request to an issue. Uses the matching GitHub integration when available; may fall back to a URL attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkGitHubPr({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the GitHub pull request. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `linkKind` | `closes \| contributes \| links \| null` | No | The kind of link between the issue and the pull request. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The URL of the GitHub pull request to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkGitLabMr
+
+`attachments.linkGitLabMr`
+
+Links a GitLab merge request to an issue. Supply the merge-request URL, number, and full project path including any groups. Linear uses a matching integration when available and otherwise creates a basic URL attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkGitLabMr({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the GitLab merge request. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `number` | `number` | Yes | The GitLab merge request number to link. |
+| `projectPathWithNamespace` | `string` | Yes | The path name to the project including any (sub)groups. E.g. linear/main/client. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The URL of the GitLab merge request to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkIntercom
+
+`attachments.linkIntercom`
+
+Link an Intercom conversation to an issue. Requires a connected Intercom integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkIntercom({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | The Intercom conversation ID to link. |
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Intercom conversation. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `partId` | `string \| null` | No | An optional Intercom conversation part ID to link to |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkJiraIssue
+
+`attachments.linkJiraIssue`
+
+Links a Jira issue to a Linear issue. The URL selects a connected Jira site; if it identifies no connected site, Linear uses the workspace’s sole Jira integration. With multiple Jira integrations, provide a URL for the intended site.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkJiraIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Jira issue. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `jiraIssueId` | `string` | Yes | The Jira issue key or ID to link. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string \| null` | No | URL used to select the connected Jira site and as a fallback if the Jira issue cannot be fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkSalesforce
+
+`attachments.linkSalesforce`
+
+Link a Salesforce case to an issue. Requires a connected Salesforce integration and a valid case URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkSalesforce({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Salesforce case. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The URL of the Salesforce case to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkSlack
+
+`attachments.linkSlack`
+
+Link an existing Slack message to an issue. This creates a rich attachment using the workspace's Slack integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkSlack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue to which to link the Slack message. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `syncToCommentThread` | `boolean \| null` | No | Sync the Slack thread with issue comments and import existing replies. Defaults to false; the thread cannot already be synced elsewhere. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The Slack message URL for the message to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkUrl
+
+`attachments.linkUrl`
+
+Links a URL to an issue and, when recognized, uses the workspace’s matching integration to fetch richer details. Supported integrations can add behaviors such as status updates. If no matching integration can enrich the link, Linear creates a basic URL attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the url. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string` | Yes | The url to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkZendesk
+
+`attachments.linkZendesk`
+
+Link a Zendesk ticket to an issue. Requires a connected Zendesk integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.linkZendesk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createAsUser` | `string \| null` | No | Display name credited with creating the attachment. Available only to OAuth applications using actor=app. |
+| `displayIconUrl` | `string \| null` | No | Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. |
+| `id` | `string \| null` | No | The identifier in UUID format. If none is provided, the backend will generate one. |
+| `issueId` | `string` | Yes | The issue for which to link the Zendesk ticket. Can be a UUID or issue identifier (e.g., 'LIN-123'). |
+| `ticketId` | `string` | Yes | The Zendesk ticket ID to link. |
+| `title` | `string \| null` | No | The title to use for the attachment. |
+| `url` | `string \| null` | No | The URL of the Zendesk ticket to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Issue attachments the caller can access, with cursor pagination. Use attachmentsForURL to look up a resource URL. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned attachments. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  creator?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  sourceType?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  subtitle?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    null?: boolean | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  title?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  url?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUrl
+
+`attachments.listForUrl`
+
+Finds the attachments for a resource URL across issues you can access. A URL can appear on several issues, so use this connection and select each attachment’s issue to find all linked issues. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.attachments.listForUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+| `url` | `string` | Yes | The attachment URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources
+
+`attachments.sources`
+
+Lists distinct sources on accessible, non-archived issue attachments. API and OAuth attachment sources are grouped by URL domain; other sources are grouped by type. Each group includes the oldest attachment's source metadata. Results may be cached for up to one hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.attachments.sources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| null` | No | (optional) if provided will only return attachment sources for the given team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `any \| null` | No | A unique list of all source types used in this workspace. |
+
+
+
+---
+
+## syncToSlack
+
+`attachments.syncToSlack`
+
+Sync an existing Slack attachment with an issue comment thread and import existing replies. Requires a connected Slack integration whose bot can post in the channel; the Slack thread cannot already be synced elsewhere.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.syncToSlack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Slack attachment to begin syncing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attachments.update`
+
+Updates an existing attachment’s title, subtitle, metadata, or icon. title is required even when changing another field, and metadata replaces the full stored object. This mutation does not move the attachment or change its URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.attachments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the attachment to update. |
+| `input` | `object` | Yes | A partial attachment object to update the attachment with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  iconUrl?: string | null,
+  metadata?: any | null,
+  subtitle?: string | null,
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | The attachment created or updated by the operation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  archivedAt?: string | null,
+  bodyData?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalUserCreator?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  groupBySource?: boolean | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  source?: any | null,
+  sourceType?: string | null,
+  subtitle?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3587 @@
+---
+title: "AWS API: Ecr"
+sidebarTitle: "Ecr"
+description: "AWS API reference for Ecr: 62 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCheckLayerAvailability
+
+`ecr.batchCheckLayerAvailability`
+
+Checks the availability of one or more image layers in a repository. When an image is pushed to a repository, each image layer is checked to verify if it has been uploaded before. If it has been uploaded, then the image layer is skipped.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.batchCheckLayerAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the image layers to check. |
+| `repositoryName` | `string` | Yes | The name of the repository that is associated with the image layers to check. |
+| `layerDigests` | `string[]` | Yes | The digests of the image layers to check. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layers` | `object[] \| null` | No | A list of image layer objects corresponding to the image layer references in the request. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+(
+  {
+    layerDigest?: string | null,
+    layerAvailability?: string | null,
+    layerSize?: number | null,
+    mediaType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    layerDigest?: string | null,
+    failureCode?: string | null,
+    failureReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchDeleteImage
+
+`ecr.batchDeleteImage`
+
+Deletes a list of specified images within a repository. Images are specified with either an imageTag or imageDigest. You can remove a tag from an image by specifying the image's tag in your request. When you remove the last tag from an image, the image is deleted from your repository.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.batchDeleteImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the image to delete. |
+| `repositoryName` | `string` | Yes | The repository that contains the image to delete. |
+| `imageIds` | `object[]` | Yes | A list of image ID references that correspond to images to delete. The format of the imageIds reference is imageTag=tag or imageDigest=digest. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageIds` | `object[] \| null` | No | The image IDs of the deleted images. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+(
+  {
+    imageDigest?: string | null,
+    imageTag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    imageId?: {
+      imageDigest?: string | null,
+      imageTag?: string | null
+    } | null,
+    failureCode?: string | null,
+    failureReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchGetImage
+
+`ecr.batchGetImage`
+
+Gets detailed information for an image. Images are specified with either an imageTag or imageDigest. When an image is pulled, the BatchGetImage API is called once to retrieve the image manifest.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.batchGetImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the images to describe. |
+| `repositoryName` | `string` | Yes | The repository that contains the images to describe. |
+| `imageIds` | `object[]` | Yes | A list of image ID references that correspond to images to describe. The format of the imageIds reference is imageTag=tag or imageDigest=digest. |
+| `acceptedMediaTypes` | `string[]` | No | The accepted media types for the request. Valid values: application/vnd.docker.distribution.manifest.v1+json \| application/vnd.docker.distribution.man… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | A list of image objects corresponding to the image references in the request. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+(
+  {
+    registryId?: string | null,
+    repositoryName?: string | null,
+    imageId?: {
+      imageDigest?: string | null,
+      imageTag?: string | null
+    } | null,
+    imageManifest?: string | null,
+    imageManifestMediaType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    imageId?: {
+      imageDigest?: string | null,
+      imageTag?: string | null
+    } | null,
+    failureCode?: string | null,
+    failureReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchGetRepositoryScanningConfiguration
+
+`ecr.batchGetRepositoryScanningConfiguration`
+
+Gets the scanning configuration for one or more repositories.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.batchGetRepositoryScanningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryNames` | `string[]` | Yes | One or more repository names to get the scanning configuration for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanningConfigurations` | `object[] \| null` | No | The scanning configuration for the requested repositories. |
+| `failures` | `object[] \| null` | No | Any failures associated with the call. |
+
+<AccordionGroup>
+<Accordion title="scanningConfigurations full type">
+
+```text
+(
+  {
+    repositoryArn?: string | null,
+    repositoryName?: string | null,
+    scanOnPush?: boolean | null,
+    scanFrequency?: string | null,
+    appliedScanFilters?: (
+      {
+        filter?: string | null,
+        filterType?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+(
+  {
+    repositoryName?: string | null,
+    failureCode?: string | null,
+    failureReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeLayerUpload
+
+`ecr.completeLayerUpload`
+
+Informs Amazon ECR that the image layer upload has completed for a specified registry, repository name, and upload ID. You can optionally provide a sha256 digest of the image layer for data validation purposes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.completeLayerUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to which to upload layers. |
+| `repositoryName` | `string` | Yes | The name of the repository to associate with the image layer. |
+| `uploadId` | `string` | Yes | The upload ID from a previous InitiateLayerUpload operation to associate with the image layer. |
+| `layerDigests` | `string[]` | Yes | The sha256 digest of the image layer. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `uploadId` | `string \| null` | No | The upload ID associated with the layer. |
+| `layerDigest` | `string \| null` | No | The sha256 digest of the image layer. |
+
+
+
+---
+
+## createPullThroughCacheRule
+
+`ecr.createPullThroughCacheRule`
+
+Creates a pull through cache rule. A pull through cache rule provides a way to cache images from an upstream registry source in your Amazon ECR private registry. For more information, see Using pull through cache rules in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.createPullThroughCacheRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string` | Yes | The repository name prefix to use when caching images from the source registry. There is always an assumed / applied to the end of the prefix. |
+| `upstreamRegistryUrl` | `string` | Yes | The registry URL of the upstream public registry to use as the source for the pull through cache rule. |
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to create the pull through cache rule for. |
+| `upstreamRegistry` | `string` | No | The name of the upstream registry. One of: ecr, ecr-public, ecr-public-premium, quay, k8s, docker-hub, github-container-registry, azure-container-registry, gitlab-container-registry, chainguard. |
+| `credentialArn` | `string` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream regis… |
+| `customRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the upstream registry. |
+| `upstreamRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR assumes through customRoleArn to authenticate to the Amazon ECR Pu… |
+| `upstreamRepositoryPrefix` | `string` | No | The repository name prefix of the upstream registry to match with the upstream repository name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string \| null` | No | The Amazon ECR repository prefix associated with the pull through cache rule. |
+| `upstreamRegistryUrl` | `string \| null` | No | The upstream registry URL associated with the pull through cache rule. |
+| `createdAt` | `string \| null` | No | The date and time, in JavaScript date format, when the pull through cache rule was created. ISO 8601 date-time. |
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `upstreamRegistry` | `string \| null` | No | The name of the upstream registry associated with the pull through cache rule. One of: ecr, ecr-public, ecr-public-premium, quay, k8s, docker-hub, github-container-registry, azure-container-registry, gitlab-container-registry, chainguard. |
+| `credentialArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret associated with the pull through cache rule. |
+| `customRoleArn` | `string \| null` | No | The ARN of the IAM role associated with the pull through cache rule. |
+| `upstreamRoleArn` | `string \| null` | No | The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry. |
+| `upstreamRepositoryPrefix` | `string \| null` | No | The upstream repository prefix associated with the pull through cache rule. |
+
+
+
+---
+
+## createRepository
+
+`ecr.createRepository`
+
+Creates a repository. For more information, see Amazon ECR repositories in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.createRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to create the repository. |
+| `repositoryName` | `string` | Yes | The name to use for the repository. The repository name may be specified on its own (such as nginx-web-app) or it can be prepended with a namespace to… |
+| `tags` | `object[]` | No | The metadata that you apply to the repository to help you categorize and organize them. |
+| `imageTagMutability` | `string` | No | The tag mutability setting for the repository. If this parameter is omitted, the default setting of MUTABLE will be used which will allow image tags t… One of: MUTABLE, IMMUTABLE, IMMUTABLE_WITH_EXCLUSION, MUTABLE_WITH_EXCLUSION. |
+| `imageTagMutabilityExclusionFilters` | `object[]` | No | A list of filters that specify which image tags should be excluded from the repository's image tag mutability setting. |
+| `imageScanningConfiguration` | `object` | No | The imageScanningConfiguration parameter is being deprecated, in favor of specifying the image scanning configuration at the registry level. |
+| `encryptionConfiguration` | `object` | No | The encryption configuration for the repository. This determines how the contents of your repository are encrypted at rest. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="imageTagMutabilityExclusionFilters full type">
+
+```text
+{
+  filterType: string,
+  filter: string
+}[]
+```
+</Accordion>
+
+<Accordion title="imageScanningConfiguration full type">
+
+```text
+{
+  scanOnPush?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="encryptionConfiguration full type">
+
+```text
+{
+  encryptionType: string,
+  kmsKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `object \| null` | No | The repository that was created. |
+
+<AccordionGroup>
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryArn?: string | null,
+  registryId?: string | null,
+  repositoryName?: string | null,
+  repositoryUri?: string | null,
+  createdAt?: string | null,
+  imageTagMutability?: string | null,
+  imageTagMutabilityExclusionFilters?: (
+    {
+      filterType?: string | null,
+      filter?: string | null
+    } | null
+  )[] | null,
+  imageScanningConfiguration?: {
+    scanOnPush?: boolean | null
+  } | null,
+  encryptionConfiguration?: {
+    encryptionType?: string | null,
+    kmsKey?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRepositoryCreationTemplate
+
+`ecr.createRepositoryCreationTemplate`
+
+Creates a repository creation template. This template is used to define the settings for repositories created by Amazon ECR on your behalf. For example, repositories created through pull through cache actions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.createRepositoryCreationTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | The repository namespace prefix to associate with the template. |
+| `description` | `string` | No | A description for the repository creation template. |
+| `encryptionConfiguration` | `object` | No | The encryption configuration to use for repositories created using the template. |
+| `resourceTags` | `object[]` | No | The metadata to apply to the repository to help you categorize and organize. |
+| `imageTagMutability` | `string` | No | The tag mutability setting for the repository. If this parameter is omitted, the default setting of MUTABLE will be used which will allow image tags t… One of: MUTABLE, IMMUTABLE, IMMUTABLE_WITH_EXCLUSION, MUTABLE_WITH_EXCLUSION. |
+| `imageTagMutabilityExclusionFilters` | `object[]` | No | A list of filters that specify which image tags should be excluded from the repository creation template's image tag mutability setting. |
+| `repositoryPolicy` | `string` | No | The repository policy to apply to repositories created using the template. |
+| `lifecyclePolicy` | `string` | No | The lifecycle policy to use for repositories created using the template. |
+| `appliedFor` | `string[]` | Yes | A list of enumerable strings representing the Amazon ECR repository creation scenarios that this template will apply towards. |
+| `customRoleArn` | `string` | No | The ARN of the role to be assumed by Amazon ECR. This role must be in the same account as the registry that you are configuring. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="encryptionConfiguration full type">
+
+```text
+{
+  encryptionType: string,
+  kmsKey?: string
+}
+```
+</Accordion>
+
+<Accordion title="resourceTags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="imageTagMutabilityExclusionFilters full type">
+
+```text
+{
+  filterType: string,
+  filter: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryCreationTemplate` | `object \| null` | No | The details of the repository creation template associated with the request. |
+
+<AccordionGroup>
+<Accordion title="repositoryCreationTemplate full type">
+
+```text
+{
+  prefix?: string | null,
+  description?: string | null,
+  encryptionConfiguration?: {
+    encryptionType?: string | null,
+    kmsKey?: string | null
+  } | null,
+  resourceTags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  imageTagMutability?: string | null,
+  imageTagMutabilityExclusionFilters?: (
+    {
+      filterType?: string | null,
+      filter?: string | null
+    } | null
+  )[] | null,
+  repositoryPolicy?: string | null,
+  lifecyclePolicy?: string | null,
+  appliedFor?: (string | null)[] | null,
+  customRoleArn?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLifecyclePolicy
+
+`ecr.deleteLifecyclePolicy`
+
+Deletes the lifecycle policy associated with the specified repository.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteLifecyclePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `lifecyclePolicyText` | `string \| null` | No | The JSON lifecycle policy text. |
+| `lastEvaluatedAt` | `string \| null` | No | The time stamp of the last time that the lifecycle policy was run. ISO 8601 date-time. |
+
+
+
+---
+
+## deletePullThroughCacheRule
+
+`ecr.deletePullThroughCacheRule`
+
+Deletes a pull through cache rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deletePullThroughCacheRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string` | Yes | The Amazon ECR repository prefix associated with the pull through cache rule to delete. |
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the pull through cache rule. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string \| null` | No | The Amazon ECR repository prefix associated with the request. |
+| `upstreamRegistryUrl` | `string \| null` | No | The upstream registry URL associated with the pull through cache rule. |
+| `createdAt` | `string \| null` | No | The timestamp associated with the pull through cache rule. ISO 8601 date-time. |
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `credentialArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret associated with the pull through cache rule. |
+| `customRoleArn` | `string \| null` | No | The ARN of the IAM role associated with the pull through cache rule. |
+| `upstreamRoleArn` | `string \| null` | No | The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry. |
+| `upstreamRepositoryPrefix` | `string \| null` | No | The upstream repository prefix associated with the pull through cache rule. |
+
+
+
+---
+
+## deleteRegistryPolicy
+
+`ecr.deleteRegistryPolicy`
+
+Deletes the registry permissions policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteRegistryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `policyText` | `string \| null` | No | The contents of the registry permissions policy that was deleted. |
+
+
+
+---
+
+## deleteRepository
+
+`ecr.deleteRepository`
+
+Deletes a repository. If the repository isn't empty, you must either delete the contents of the repository or use the force option to delete the repository and have Amazon ECR delete all of its contents on your behalf.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository to delete. |
+| `repositoryName` | `string` | Yes | The name of the repository to delete. |
+| `force` | `boolean` | No | If true, deleting the repository force deletes the contents of the repository. If false, the repository must be empty before attempting to delete it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `object \| null` | No | The repository that was deleted. |
+
+<AccordionGroup>
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryArn?: string | null,
+  registryId?: string | null,
+  repositoryName?: string | null,
+  repositoryUri?: string | null,
+  createdAt?: string | null,
+  imageTagMutability?: string | null,
+  imageTagMutabilityExclusionFilters?: (
+    {
+      filterType?: string | null,
+      filter?: string | null
+    } | null
+  )[] | null,
+  imageScanningConfiguration?: {
+    scanOnPush?: boolean | null
+  } | null,
+  encryptionConfiguration?: {
+    encryptionType?: string | null,
+    kmsKey?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRepositoryCreationTemplate
+
+`ecr.deleteRepositoryCreationTemplate`
+
+Deletes a repository creation template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteRepositoryCreationTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | The repository namespace prefix associated with the repository creation template. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryCreationTemplate` | `object \| null` | No | The details of the repository creation template that was deleted. |
+
+<AccordionGroup>
+<Accordion title="repositoryCreationTemplate full type">
+
+```text
+{
+  prefix?: string | null,
+  description?: string | null,
+  encryptionConfiguration?: {
+    encryptionType?: string | null,
+    kmsKey?: string | null
+  } | null,
+  resourceTags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  imageTagMutability?: string | null,
+  imageTagMutabilityExclusionFilters?: (
+    {
+      filterType?: string | null,
+      filter?: string | null
+    } | null
+  )[] | null,
+  repositoryPolicy?: string | null,
+  lifecyclePolicy?: string | null,
+  appliedFor?: (string | null)[] | null,
+  customRoleArn?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRepositoryPolicy
+
+`ecr.deleteRepositoryPolicy`
+
+Deletes the repository policy associated with the specified repository.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteRepositoryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository policy to delete. |
+| `repositoryName` | `string` | Yes | The name of the repository that is associated with the repository policy to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `policyText` | `string \| null` | No | The JSON repository policy that was deleted from the repository. |
+
+
+
+---
+
+## deleteSigningConfiguration
+
+`ecr.deleteSigningConfiguration`
+
+Deletes the registry's signing configuration. Images pushed after deletion of the signing configuration will no longer be automatically signed. For more information, see Managed signing in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ecr.deleteSigningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The Amazon Web Services account ID associated with the registry. |
+| `signingConfiguration` | `object \| null` | No | The registry's deleted signing configuration. |
+
+<AccordionGroup>
+<Accordion title="signingConfiguration full type">
+
+```text
+{
+  rules?: (
+    {
+      signingProfileArn?: string | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deregisterPullTimeUpdateExclusion
+
+`ecr.deregisterPullTimeUpdateExclusion`
+
+Removes a principal from the pull time update exclusion list for a registry. Once removed, Amazon ECR will resume updating the pull time if the specified principal pulls an image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.deregisterPullTimeUpdateExclusion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalArn` | `string` | Yes | The ARN of the IAM principal to remove from the pull time update exclusion list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalArn` | `string \| null` | No | The ARN of the IAM principal that was removed from the pull time update exclusion list. |
+
+
+
+---
+
+## describeImageReplicationStatus
+
+`ecr.describeImageReplicationStatus`
+
+Returns the replication status for a specified image.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeImageReplicationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryName` | `string` | Yes | The name of the repository that the image is in. |
+| `imageId` | `object` | Yes | — |
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry. If you do not specify a registry, the default registry is assumed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageId` | `object \| null` | No | — |
+| `replicationStatuses` | `object[] \| null` | No | The replication status details for the images in the specified repository. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string | null,
+  imageTag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicationStatuses full type">
+
+```text
+(
+  {
+    region?: string | null,
+    registryId?: string | null,
+    status?: string | null,
+    failureCode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImages
+
+`ecr.describeImages`
+
+Returns metadata about the images in a repository. Starting with Docker version 1.9, the Docker client compresses image layers before pushing them to a V2 Docker registry. The output of the docker images command shows the uncompressed image size.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeImages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to describe images. |
+| `repositoryName` | `string` | Yes | The repository that contains the images to describe. |
+| `imageIds` | `object[]` | No | The list of image IDs for the requested repository. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribeImages request where maxResults was used and the results exceeded the value of that par… |
+| `maxResults` | `number` | No | The maximum number of repository results returned by DescribeImages in paginated output. |
+| `filter` | `object` | No | The filter key and value with which to filter your DescribeImages results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  tagStatus?: string,
+  imageStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageDetails` | `object[] \| null` | No | A list of ImageDetail objects that contain data about the image. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribeImages request. |
+
+<AccordionGroup>
+<Accordion title="imageDetails full type">
+
+```text
+(
+  {
+    registryId?: string | null,
+    repositoryName?: string | null,
+    imageDigest?: string | null,
+    imageTags?: (string | null)[] | null,
+    imageSizeInBytes?: number | null,
+    imagePushedAt?: string | null,
+    imageScanStatus?: {
+      status?: string | null,
+      description?: string | null
+    } | null,
+    imageScanFindingsSummary?: {
+      imageScanCompletedAt?: string | null,
+      vulnerabilitySourceUpdatedAt?: string | null,
+      findingSeverityCounts?: Record<string, number | null> | null
+    } | null,
+    imageManifestMediaType?: string | null,
+    artifactMediaType?: string | null,
+    lastRecordedPullTime?: string | null,
+    subjectManifestDigest?: string | null,
+    imageStatus?: string | null,
+    lastArchivedAt?: string | null,
+    lastActivatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImageScanFindings
+
+`ecr.describeImageScanFindings`
+
+Returns the scan findings for the specified image.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeImageScanFindings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to describe the image scan findings for. |
+| `repositoryName` | `string` | Yes | The repository for the image for which to describe the scan findings. |
+| `imageId` | `object` | Yes | — |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribeImageScanFindings request where maxResults was used and the results exceeded the value… |
+| `maxResults` | `number` | No | The maximum number of image scan results returned by DescribeImageScanFindings in paginated output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageId` | `object \| null` | No | — |
+| `imageScanStatus` | `object \| null` | No | The current state of the scan. |
+| `imageScanFindings` | `object \| null` | No | The information contained in the image scan findings. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribeImageScanFindings request. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string | null,
+  imageTag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="imageScanStatus full type">
+
+```text
+{
+  status?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="imageScanFindings full type">
+
+```text
+{
+  imageScanCompletedAt?: string | null,
+  vulnerabilitySourceUpdatedAt?: string | null,
+  findingSeverityCounts?: Record<string, number | null> | null,
+  findings?: (
+    {
+      name?: string | null,
+      description?: string | null,
+      uri?: string | null,
+      severity?: string | null,
+      attributes?: (
+        {
+          key?: string | null,
+          value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  enhancedFindings?: (
+    {
+      awsAccountId?: string | null,
+      description?: string | null,
+      findingArn?: string | null,
+      firstObservedAt?: string | null,
+      lastObservedAt?: string | null,
+      packageVulnerabilityDetails?: {
+        cvss?: (
+          {
+            baseScore?: number | null,
+            scoringVector?: string | null,
+            source?: string | null,
+            version?: string | null
+          } | null
+        )[] | null,
+        referenceUrls?: (string | null)[] | null,
+        relatedVulnerabilities?: (string | null)[] | null,
+        source?: string | null,
+        sourceUrl?: string | null,
+        vendorCreatedAt?: string | null,
+        vendorSeverity?: string | null,
+        vendorUpdatedAt?: string | null,
+        vulnerabilityId?: string | null,
+        vulnerablePackages?: (
+          {
+            arch?: string | null,
+            epoch?: number | null,
+            filePath?: string | null,
+            name?: string | null,
+            packageManager?: string | null,
+            release?: string | null,
+            sourceLayerHash?: string | null,
+            version?: string | null,
+            fixedInVersion?: string | null
+          } | null
+        )[] | null
+      } | null,
+      remediation?: {
+        recommendation?: {
+          url?: string | null,
+          text?: string | null
+        } | null
+      } | null,
+      resources?: (
+        {
+          details?: {
+            awsEcrContainerImage?: {
+              architecture?: string | null,
+              author?: string | null,
+              imageHash?: string | null,
+              imageTags?: (string | null)[] | null,
+              platform?: string | null,
+              pushedAt?: string | null,
+              lastInUseAt?: string | null,
+              inUseCount?: number | null,
+              registry?: string | null,
+              repositoryName?: string | null
+            } | null
+          } | null,
+          id?: string | null,
+          tags?: Record<string, string | null> | null,
+          type?: string | null
+        } | null
+      )[] | null,
+      score?: number | null,
+      scoreDetails?: {
+        cvss?: {
+          adjustments?: (
+            {
+              metric?: string | null,
+              reason?: string | null
+            } | null
+          )[] | null,
+          score?: number | null,
+          scoreSource?: string | null,
+          scoringVector?: string | null,
+          version?: string | null
+        } | null
+      } | null,
+      severity?: string | null,
+      status?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      fixAvailable?: string | null,
+      exploitAvailable?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImageSigningStatus
+
+`ecr.describeImageSigningStatus`
+
+Returns the signing status for a specified image. If the image matched signing rules that reference different signing profiles, a status is returned for each profile. For more information, see Managed signing in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeImageSigningStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryName` | `string` | Yes | The name of the repository that contains the image. |
+| `imageId` | `object` | Yes | An object containing identifying information for an image. |
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryName` | `string \| null` | No | The name of the repository. |
+| `imageId` | `object \| null` | No | An object with identifying information for the image. |
+| `registryId` | `string \| null` | No | The Amazon Web Services account ID associated with the registry. |
+| `signingStatuses` | `object[] \| null` | No | A list of signing statuses for the specified image. Each status corresponds to a signing profile. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string | null,
+  imageTag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signingStatuses full type">
+
+```text
+(
+  {
+    signingProfileArn?: string | null,
+    failureCode?: string | null,
+    failureReason?: string | null,
+    status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePullThroughCacheRules
+
+`ecr.describePullThroughCacheRules`
+
+Returns the pull through cache rules for a registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describePullThroughCacheRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to return the pull through cache rules for. |
+| `ecrRepositoryPrefixes` | `string[]` | No | The Amazon ECR repository prefixes associated with the pull through cache rules to return. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribePullThroughCacheRulesRequest request where maxResults was used and the results exceeded… |
+| `maxResults` | `number` | No | The maximum number of pull through cache rules returned by DescribePullThroughCacheRulesRequest in paginated output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullThroughCacheRules` | `object[] \| null` | No | The details of the pull through cache rules. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribePullThroughCacheRulesRequest request. |
+
+<AccordionGroup>
+<Accordion title="pullThroughCacheRules full type">
+
+```text
+(
+  {
+    ecrRepositoryPrefix?: string | null,
+    upstreamRegistryUrl?: string | null,
+    createdAt?: string | null,
+    registryId?: string | null,
+    credentialArn?: string | null,
+    customRoleArn?: string | null,
+    upstreamRoleArn?: string | null,
+    upstreamRepositoryPrefix?: string | null,
+    upstreamRegistry?: string | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRegistry
+
+`ecr.describeRegistry`
+
+Describes the settings for a registry. The replication configuration for a repository can be created or updated with the PutReplicationConfiguration API action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeRegistry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `replicationConfiguration` | `object \| null` | No | The replication configuration for the registry. |
+
+<AccordionGroup>
+<Accordion title="replicationConfiguration full type">
+
+```text
+{
+  rules?: (
+    {
+      destinations?: (
+        {
+          region?: string | null,
+          registryId?: string | null
+        } | null
+      )[] | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null,
+      deleteReplication?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReplicationBackfillResults
+
+`ecr.describeReplicationBackfillResults`
+
+Returns the status, progress, and per-image results for a replication backfill. The backfill to describe is identified by the replicationBackfillId returned by the StartReplicationBackfill operation. The per-image results are available only after the replication backfill reaches a terminal status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeReplicationBackfillResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the replication backfill to describe. |
+| `replicationBackfillId` | `string` | Yes | The ID of the replication backfill to describe. |
+| `resultStatusFilter` | `string` | No | The status used to filter the returned results. Each result has a status of COMPLETE or FAILED. One of: COMPLETE, FAILED. |
+| `maxResults` | `number` | No | The maximum number of replication backfill results returned by DescribeReplicationBackfillResults in paginated output. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribeReplicationBackfillResults request where maxResults was used and the results exceeded t… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `replicationBackfillId` | `string \| null` | No | The ID of the replication backfill. |
+| `destination` | `object \| null` | No | The destination Region and registry to which the images are replicated. |
+| `status` | `string \| null` | No | The current status of the replication backfill. One of: PREPARING, IN_PROGRESS, COMPLETE, FAILED, STOPPING, STOPPED. |
+| `failureCode` | `string \| null` | No | The failure code for a replication backfill that has failed. |
+| `progress` | `object \| null` | No | The progress of the replication backfill, including the total, completed, and failed replication counts. |
+| `results` | `object[] \| null` | No | The per-image results for the replication backfill. Results are available only after the replication backfill reaches a terminal status. |
+| `startedAt` | `string \| null` | No | The date and time, in JavaScript date format, when the replication backfill was started. ISO 8601 date-time. |
+| `endedAt` | `string \| null` | No | The date and time, in JavaScript date format, when the replication backfill ended. ISO 8601 date-time. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribeReplicationBackfillResults request. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  region?: string | null,
+  registryId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  totalReplicationCount?: number | null,
+  completedReplicationCount?: number | null,
+  failedReplicationCount?: number | null,
+  failureCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+(
+  {
+    repositoryName?: string | null,
+    imageId?: {
+      imageDigest?: string | null,
+      imageTag?: string | null
+    } | null,
+    status?: string | null,
+    failureCode?: string | null,
+    subImageFailureCodes?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRepositories
+
+`ecr.describeRepositories`
+
+Describes image repositories in a registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeRepositories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repositories to be described. |
+| `repositoryNames` | `string[]` | No | A list of repositories to describe. If this parameter is omitted, then all repositories in a registry are described. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribeRepositories request where maxResults was used and the results exceeded the value of th… |
+| `maxResults` | `number` | No | The maximum number of repository results returned by DescribeRepositories in paginated output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositories` | `object[] \| null` | No | A list of repository objects corresponding to valid repositories. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribeRepositories request. |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    repositoryArn?: string | null,
+    registryId?: string | null,
+    repositoryName?: string | null,
+    repositoryUri?: string | null,
+    createdAt?: string | null,
+    imageTagMutability?: string | null,
+    imageTagMutabilityExclusionFilters?: (
+      {
+        filterType?: string | null,
+        filter?: string | null
+      } | null
+    )[] | null,
+    imageScanningConfiguration?: {
+      scanOnPush?: boolean | null
+    } | null,
+    encryptionConfiguration?: {
+      encryptionType?: string | null,
+      kmsKey?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRepositoryCreationTemplates
+
+`ecr.describeRepositoryCreationTemplates`
+
+Returns details about the repository creation templates in a registry. The prefixes request parameter can be used to return the details for a specific repository creation template.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.describeRepositoryCreationTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefixes` | `string[]` | No | The repository namespace prefixes associated with the repository creation templates to describe. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated DescribeRepositoryCreationTemplates request where maxResults was used and the results exceeded… |
+| `maxResults` | `number` | No | The maximum number of repository results returned by DescribeRepositoryCreationTemplatesRequest in paginated output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryCreationTemplates` | `object[] \| null` | No | The details of the repository creation templates. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future DescribeRepositoryCreationTemplates request. |
+
+<AccordionGroup>
+<Accordion title="repositoryCreationTemplates full type">
+
+```text
+(
+  {
+    prefix?: string | null,
+    description?: string | null,
+    encryptionConfiguration?: {
+      encryptionType?: string | null,
+      kmsKey?: string | null
+    } | null,
+    resourceTags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    imageTagMutability?: string | null,
+    imageTagMutabilityExclusionFilters?: (
+      {
+        filterType?: string | null,
+        filter?: string | null
+      } | null
+    )[] | null,
+    repositoryPolicy?: string | null,
+    lifecyclePolicy?: string | null,
+    appliedFor?: (string | null)[] | null,
+    customRoleArn?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountSetting
+
+`ecr.getAccountSetting`
+
+Retrieves the account setting value for the specified setting name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getAccountSetting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the account setting, such as BASIC_SCAN_TYPE_VERSION, REGISTRY_POLICY_SCOPE, or BLOB_MOUNTING. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Retrieves the name of the account setting. |
+| `value` | `string \| null` | No | The setting value for the setting name. Valid value for basic scan type: AWS_NATIVE. Valid values for registry policy scope: V2. |
+
+
+
+---
+
+## getAuthorizationToken
+
+`ecr.getAuthorizationToken`
+
+Retrieves an authorization token. An authorization token represents your IAM authentication credentials and can be used to access any Amazon ECR registry that your IAM principal has access to. The authorization token is valid for 12 hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.getAuthorizationToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryIds` | `string[]` | No | A list of Amazon Web Services account IDs that are associated with the registries for which to get AuthorizationData objects. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorizationData` | `object[] \| null` | No | A list of authorization token data objects that correspond to the registryIds values in the request. |
+
+<AccordionGroup>
+<Accordion title="authorizationData full type">
+
+```text
+(
+  {
+    authorizationToken?: string | null,
+    expiresAt?: string | null,
+    proxyEndpoint?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownloadUrlForLayer
+
+`ecr.getDownloadUrlForLayer`
+
+Retrieves the pre-signed Amazon S3 download URL corresponding to an image layer. You can only get URLs for image layers that are referenced in an image. When an image is pulled, the GetDownloadUrlForLayer API is called once per image layer that is not already cached.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getDownloadUrlForLayer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the image layer to download. |
+| `repositoryName` | `string` | Yes | The name of the repository that is associated with the image layer to download. |
+| `layerDigest` | `string` | Yes | The digest of the image layer to download. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadUrl` | `string \| null` | No | The pre-signed Amazon S3 download URL for the requested layer. |
+| `layerDigest` | `string \| null` | No | The digest of the image layer to download. |
+
+
+
+---
+
+## getLifecyclePolicy
+
+`ecr.getLifecyclePolicy`
+
+Retrieves the lifecycle policy for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getLifecyclePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `lifecyclePolicyText` | `string \| null` | No | The JSON lifecycle policy text. |
+| `lastEvaluatedAt` | `string \| null` | No | The time stamp of the last time that the lifecycle policy was run. ISO 8601 date-time. |
+
+
+
+---
+
+## getLifecyclePolicyPreview
+
+`ecr.getLifecyclePolicyPreview`
+
+Retrieves the results of the lifecycle policy preview request for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getLifecyclePolicyPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository. |
+| `imageIds` | `object[]` | No | The list of imageIDs to be included. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated GetLifecyclePolicyPreviewRequest request where maxResults was used and the results exceeded the… |
+| `maxResults` | `number` | No | The maximum number of repository results returned by GetLifecyclePolicyPreviewRequest in paginated output. |
+| `filter` | `object` | No | An optional parameter that filters results based on image tag status and all tags, if tagged. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  tagStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `lifecyclePolicyText` | `string \| null` | No | The JSON lifecycle policy text. |
+| `status` | `string \| null` | No | The status of the lifecycle policy preview request. One of: IN_PROGRESS, COMPLETE, EXPIRED, FAILED. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future GetLifecyclePolicyPreview request. |
+| `previewResults` | `object[] \| null` | No | The results of the lifecycle policy preview request. |
+| `summary` | `object \| null` | No | The list of images that is returned as a result of the action. |
+
+<AccordionGroup>
+<Accordion title="previewResults full type">
+
+```text
+(
+  {
+    imageTags?: (string | null)[] | null,
+    imageDigest?: string | null,
+    imagePushedAt?: string | null,
+    action?: {
+      type?: string | null,
+      targetStorageClass?: string | null
+    } | null,
+    appliedRulePriority?: number | null,
+    storageClass?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  expiringImageTotalCount?: number | null,
+  transitioningImageTotalCounts?: (
+    {
+      targetStorageClass?: string | null,
+      imageTotalCount?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegistryPolicy
+
+`ecr.getRegistryPolicy`
+
+Retrieves the permissions policy for a registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getRegistryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `policyText` | `string \| null` | No | The JSON text of the permissions policy for a registry. |
+
+
+
+---
+
+## getRegistryScanningConfiguration
+
+`ecr.getRegistryScanningConfiguration`
+
+Retrieves the scanning configuration for a registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getRegistryScanningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `scanningConfiguration` | `object \| null` | No | The scanning configuration for the registry. |
+
+<AccordionGroup>
+<Accordion title="scanningConfiguration full type">
+
+```text
+{
+  scanType?: string | null,
+  rules?: (
+    {
+      scanFrequency?: string | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepositoryPolicy
+
+`ecr.getRepositoryPolicy`
+
+Retrieves the repository policy for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getRepositoryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository with the policy to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `policyText` | `string \| null` | No | The JSON repository policy text associated with the repository. |
+
+
+
+---
+
+## getSigningConfiguration
+
+`ecr.getSigningConfiguration`
+
+Retrieves the registry's signing configuration, which defines rules for automatically signing images using Amazon Web Services Signer. For more information, see Managed signing in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.getSigningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The Amazon Web Services account ID associated with the registry. |
+| `signingConfiguration` | `object \| null` | No | The registry's signing configuration. |
+
+<AccordionGroup>
+<Accordion title="signingConfiguration full type">
+
+```text
+{
+  rules?: (
+    {
+      signingProfileArn?: string | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiateLayerUpload
+
+`ecr.initiateLayerUpload`
+
+Notifies Amazon ECR that you intend to upload an image layer. When an image is pushed, the InitiateLayerUpload API is called once per image layer that has not already been uploaded. Whether or not an image layer has been uploaded is determined by the BatchCheckLayerAvailability API action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.initiateLayerUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to which you intend to upload layers. |
+| `repositoryName` | `string` | Yes | The name of the repository to which you intend to upload layers. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string \| null` | No | The upload ID for the layer upload. This parameter is passed to further UploadLayerPart and CompleteLayerUpload operations. |
+| `partSize` | `number \| null` | No | The size, in bytes, that Amazon ECR expects future layer part uploads to be. |
+
+
+
+---
+
+## listImageReferrers
+
+`ecr.listImageReferrers`
+
+Lists the artifacts associated with a specified subject image. The IAM principal invoking this operation must have the ecr:BatchGetImage permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.listImageReferrers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to list image referrers. |
+| `repositoryName` | `string` | Yes | The name of the repository that contains the subject image. |
+| `subjectId` | `object` | Yes | An object containing the image digest of the subject image for which to retrieve associated artifacts. |
+| `filter` | `object` | No | The filter key and value with which to filter your ListImageReferrers results. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated ListImageReferrers request where maxResults was used and the results exceeded the value of that… |
+| `maxResults` | `number` | No | The maximum number of image referrer results returned by ListImageReferrers in paginated output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="subjectId full type">
+
+```text
+{
+  imageDigest: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  artifactTypes?: string[],
+  artifactStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrers` | `object[] \| null` | No | The list of artifacts associated with the subject image. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future ListImageReferrers request. |
+
+<AccordionGroup>
+<Accordion title="referrers full type">
+
+```text
+(
+  {
+    digest?: string | null,
+    mediaType?: string | null,
+    artifactType?: string | null,
+    size?: number | null,
+    annotations?: Record<string, string | null> | null,
+    artifactStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImages
+
+`ecr.listImages`
+
+Lists all the image IDs for the specified repository. You can filter images based on whether or not they are tagged by using the tagStatus filter and specifying either TAGGED, UNTAGGED or ANY.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.listImages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to list images. |
+| `repositoryName` | `string` | Yes | The repository with image IDs to be listed. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated ListImages request where maxResults was used and the results exceeded the value of that paramet… |
+| `maxResults` | `number` | No | The maximum number of image results returned by ListImages in paginated output. |
+| `filter` | `object` | No | The filter key and value with which to filter your ListImages results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  tagStatus?: string,
+  imageStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageIds` | `object[] \| null` | No | The list of image IDs for the requested repository. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future ListImages request. |
+
+<AccordionGroup>
+<Accordion title="imageIds full type">
+
+```text
+(
+  {
+    imageDigest?: string | null,
+    imageTag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPullTimeUpdateExclusions
+
+`ecr.listPullTimeUpdateExclusions`
+
+Lists the IAM principals that are excluded from having their image pull times recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.listPullTimeUpdateExclusions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | The maximum number of pull time update exclusion results returned by ListPullTimeUpdateExclusions in paginated output. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated ListPullTimeUpdateExclusions request where maxResults was used and the results exceeded the val… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullTimeUpdateExclusions` | `(string \| null)[] \| null` | No | The list of IAM principal ARNs that are excluded from having their image pull times recorded. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future ListPullTimeUpdateExclusions request. |
+
+
+
+---
+
+## listReplicationBackfills
+
+`ecr.listReplicationBackfills`
+
+Lists the replication backfills for a registry, including their status and progress. Replication backfills that have reached a terminal status are retained for 90 days after they end, after which they are no longer returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.listReplicationBackfills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry for which to list replication backfills. |
+| `maxResults` | `number` | No | The maximum number of replication backfill results returned by ListReplicationBackfills in paginated output. |
+| `nextToken` | `string` | No | The nextToken value returned from a previous paginated ListReplicationBackfills request where maxResults was used and the results exceeded the value o… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `backfills` | `object[] \| null` | No | A list of the replication backfills for the registry. |
+| `nextToken` | `string \| null` | No | The nextToken value to include in a future ListReplicationBackfills request. |
+
+<AccordionGroup>
+<Accordion title="backfills full type">
+
+```text
+(
+  {
+    replicationBackfillId?: string | null,
+    destination?: {
+      region?: string | null,
+      registryId?: string | null
+    } | null,
+    status?: string | null,
+    failureCode?: string | null,
+    progress?: {
+      totalReplicationCount?: number | null,
+      completedReplicationCount?: number | null,
+      failedReplicationCount?: number | null,
+      failureCodes?: (string | null)[] | null
+    } | null,
+    startedAt?: string | null,
+    endedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`ecr.listTagsForResource`
+
+List the tags for an Amazon ECR resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The Amazon Resource Name (ARN) that identifies the resource for which to list the tags. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | The tags for the resource. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putAccountSetting
+
+`ecr.putAccountSetting`
+
+Allows you to change the basic scan type version or registry policy scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putAccountSetting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the account setting, such as BASIC_SCAN_TYPE_VERSION, REGISTRY_POLICY_SCOPE, or BLOB_MOUNTING. |
+| `value` | `string` | Yes | Setting value that is specified. Valid value for basic scan type: AWS_NATIVE. Valid values for registry policy scope: V2. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Retrieves the name of the account setting. |
+| `value` | `string \| null` | No | Retrieves the value of the specified account setting. |
+
+
+
+---
+
+## putImage
+
+`ecr.putImage`
+
+Creates or updates the image manifest and tags associated with an image. When an image is pushed and all new image layers have been uploaded, the PutImage API is called once to create or update the image manifest and the tags associated with the image.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to put the image. |
+| `repositoryName` | `string` | Yes | The name of the repository in which to put the image. |
+| `imageManifest` | `string` | Yes | The image manifest corresponding to the image to be uploaded. |
+| `imageManifestMediaType` | `string` | No | The media type of the image manifest. If you push an image manifest that does not contain the mediaType field, you must specify the imageManifestMedia… |
+| `imageTag` | `string` | No | The tag to associate with the image. This parameter is optional. |
+| `imageDigest` | `string` | No | The image digest of the image manifest corresponding to the image. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `object \| null` | No | Details of the image uploaded. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  registryId?: string | null,
+  repositoryName?: string | null,
+  imageId?: {
+    imageDigest?: string | null,
+    imageTag?: string | null
+  } | null,
+  imageManifest?: string | null,
+  imageManifestMediaType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putImageScanningConfiguration
+
+`ecr.putImageScanningConfiguration`
+
+The PutImageScanningConfiguration API is being deprecated, in favor of specifying the image scanning configuration at the registry level. For more information, see PutRegistryScanningConfiguration . Updates the image scanning configuration for the specified repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putImageScanningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to update the image scanning configuration setti… |
+| `repositoryName` | `string` | Yes | The name of the repository in which to update the image scanning configuration setting. |
+| `imageScanningConfiguration` | `object` | Yes | The image scanning configuration for the repository. This setting determines whether images are scanned for known vulnerabilities after being pushed t… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageScanningConfiguration full type">
+
+```text
+{
+  scanOnPush?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageScanningConfiguration` | `object \| null` | No | The image scanning configuration setting for the repository. |
+
+<AccordionGroup>
+<Accordion title="imageScanningConfiguration full type">
+
+```text
+{
+  scanOnPush?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putImageTagMutability
+
+`ecr.putImageTagMutability`
+
+Updates the image tag mutability settings for the specified repository. For more information, see Image tag mutability in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putImageTagMutability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to update the image tag mutability settings. |
+| `repositoryName` | `string` | Yes | The name of the repository in which to update the image tag mutability settings. |
+| `imageTagMutability` | `string` | Yes | The tag mutability setting for the repository. If MUTABLE is specified, image tags can be overwritten. One of: MUTABLE, IMMUTABLE, IMMUTABLE_WITH_EXCLUSION, MUTABLE_WITH_EXCLUSION. |
+| `imageTagMutabilityExclusionFilters` | `object[]` | No | A list of filters that specify which image tags should be excluded from the image tag mutability setting being applied. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageTagMutabilityExclusionFilters full type">
+
+```text
+{
+  filterType: string,
+  filter: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageTagMutability` | `string \| null` | No | The image tag mutability setting for the repository. One of: MUTABLE, IMMUTABLE, IMMUTABLE_WITH_EXCLUSION, MUTABLE_WITH_EXCLUSION. |
+| `imageTagMutabilityExclusionFilters` | `object[] \| null` | No | The list of filters that specify which image tags are excluded from the repository's image tag mutability setting. |
+
+<AccordionGroup>
+<Accordion title="imageTagMutabilityExclusionFilters full type">
+
+```text
+(
+  {
+    filterType?: string | null,
+    filter?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putLifecyclePolicy
+
+`ecr.putLifecyclePolicy`
+
+Creates or updates the lifecycle policy for the specified repository. For more information, see Lifecycle policy template.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putLifecyclePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository to receive the policy. |
+| `lifecyclePolicyText` | `string` | Yes | The JSON repository policy text to apply to the repository. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `lifecyclePolicyText` | `string \| null` | No | The JSON repository policy text. |
+
+
+
+---
+
+## putRegistryPolicy
+
+`ecr.putRegistryPolicy`
+
+Creates or updates the permissions policy for your registry. A registry policy is used to specify permissions for another Amazon Web Services account and is used when configuring cross-account replication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.putRegistryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyText` | `string` | Yes | The JSON policy text to apply to your registry. The policy text follows the same format as IAM policy text. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `policyText` | `string \| null` | No | The JSON policy text for your registry. |
+
+
+
+---
+
+## putRegistryScanningConfiguration
+
+`ecr.putRegistryScanningConfiguration`
+
+Creates or updates the scanning configuration for your private registry.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putRegistryScanningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanType` | `string` | No | The scanning type to set for the registry. When a registry scanning configuration is not defined, by default the BASIC scan type is used. One of: BASIC, ENHANCED. |
+| `rules` | `object[]` | No | The scanning rules to use for the registry. A scanning rule is used to determine which repository filters are used and at what frequency scanning will… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  scanFrequency: string,
+  repositoryFilters: {
+    filter: string,
+    filterType: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryScanningConfiguration` | `object \| null` | No | The scanning configuration for your registry. |
+
+<AccordionGroup>
+<Accordion title="registryScanningConfiguration full type">
+
+```text
+{
+  scanType?: string | null,
+  rules?: (
+    {
+      scanFrequency?: string | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putReplicationConfiguration
+
+`ecr.putReplicationConfiguration`
+
+Creates or updates the replication configuration for a registry. The existing replication configuration for a repository can be retrieved with the DescribeRegistry API action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putReplicationConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationConfiguration` | `object` | Yes | An object representing the replication configuration for a registry. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="replicationConfiguration full type">
+
+```text
+{
+  rules: {
+    destinations: {
+      region: string,
+      registryId: string
+    }[],
+    repositoryFilters?: {
+      filter: string,
+      filterType: string
+    }[],
+    deleteReplication?: {
+      enabled?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationConfiguration` | `object \| null` | No | The contents of the replication configuration for the registry. |
+
+<AccordionGroup>
+<Accordion title="replicationConfiguration full type">
+
+```text
+{
+  rules?: (
+    {
+      destinations?: (
+        {
+          region?: string | null,
+          registryId?: string | null
+        } | null
+      )[] | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null,
+      deleteReplication?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putSigningConfiguration
+
+`ecr.putSigningConfiguration`
+
+Creates or updates the registry's signing configuration, which defines rules for automatically signing images with Amazon Web Services Signer. For more information, see Managed signing in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.putSigningConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signingConfiguration` | `object` | Yes | The signing configuration to assign to the registry. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="signingConfiguration full type">
+
+```text
+{
+  rules: {
+    signingProfileArn: string,
+    repositoryFilters?: {
+      filter: string,
+      filterType: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signingConfiguration` | `object \| null` | No | The registry's updated signing configuration. |
+
+<AccordionGroup>
+<Accordion title="signingConfiguration full type">
+
+```text
+{
+  rules?: (
+    {
+      signingProfileArn?: string | null,
+      repositoryFilters?: (
+        {
+          filter?: string | null,
+          filterType?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerPullTimeUpdateExclusion
+
+`ecr.registerPullTimeUpdateExclusion`
+
+Adds an IAM principal to the pull time update exclusion list for a registry. Amazon ECR will not record the pull time if an excluded principal pulls an image.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.registerPullTimeUpdateExclusion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalArn` | `string` | Yes | The ARN of the IAM principal to exclude from having image pull times recorded. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalArn` | `string \| null` | No | The ARN of the IAM principal that was added to the pull time update exclusion list. |
+| `createdAt` | `string \| null` | No | The date and time, expressed in standard JavaScript date format, when the exclusion was created. ISO 8601 date-time. |
+
+
+
+---
+
+## setRepositoryPolicy
+
+`ecr.setRepositoryPolicy`
+
+Applies a repository policy to the specified repository to control access permissions. For more information, see Amazon ECR Repository policies in the Amazon Elastic Container Registry User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.setRepositoryPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository to receive the policy. |
+| `policyText` | `string` | Yes | The JSON repository policy text to apply to the repository. For more information, see Amazon ECR repository policies in the Amazon Elastic Container R… |
+| `force` | `boolean` | No | If the policy you are attempting to set on a repository policy would prevent you from setting another policy in the future, you must force the SetRepo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `policyText` | `string \| null` | No | The JSON repository policy text applied to the repository. |
+
+
+
+---
+
+## startImageScan
+
+`ecr.startImageScan`
+
+Starts a basic image vulnerability scan. A basic image scan can only be started once per 24 hours on an individual image. This limit includes if an image was scanned on initial push. You can start up to 100,000 basic scans per 24 hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.startImageScan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository in which to start an image scan request. |
+| `repositoryName` | `string` | Yes | The name of the repository that contains the images to scan. |
+| `imageId` | `object` | Yes | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageId` | `object \| null` | No | — |
+| `imageScanStatus` | `object \| null` | No | The current state of the scan. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string | null,
+  imageTag?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="imageScanStatus full type">
+
+```text
+{
+  status?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startLifecyclePolicyPreview
+
+`ecr.startLifecyclePolicyPreview`
+
+Starts a preview of a lifecycle policy for the specified repository. This allows you to see the results before associating the lifecycle policy with the repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.startLifecyclePolicyPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the repository. |
+| `repositoryName` | `string` | Yes | The name of the repository to be evaluated. |
+| `lifecyclePolicyText` | `string` | No | The policy to be evaluated against. If you do not specify a policy, the current policy for the repository is used. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `lifecyclePolicyText` | `string \| null` | No | The JSON repository policy text. |
+| `status` | `string \| null` | No | The status of the lifecycle policy preview request. One of: IN_PROGRESS, COMPLETE, EXPIRED, FAILED. |
+
+
+
+---
+
+## startReplicationBackfill
+
+`ecr.startReplicationBackfill`
+
+Starts a replication backfill for a registry. A replication backfill replicates a registry's existing images that match its replication configuration to the specified destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.startReplicationBackfill({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry from which to start the replication backfill. |
+| `destination` | `object` | Yes | The destination Region and registry to which the images are replicated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  region: string,
+  registryId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationBackfillId` | `string \| null` | No | The ID of the replication backfill that was started. Use this value to describe or stop the backfill. |
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `destination` | `object \| null` | No | The destination Region and registry to which the images are replicated. |
+| `status` | `string \| null` | No | The current status of the replication backfill. A newly started replication backfill is returned with a status of PREPARING. One of: PREPARING, IN_PROGRESS, COMPLETE, FAILED, STOPPING, STOPPED. |
+| `startedAt` | `string \| null` | No | The date and time, in JavaScript date format, when the replication backfill was started. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  region?: string | null,
+  registryId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopReplicationBackfill
+
+`ecr.stopReplicationBackfill`
+
+Stops an in progress replication backfill for a registry. The backfill to stop is identified by the replicationBackfillId returned by the StartReplicationBackfill operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ecr.stopReplicationBackfill({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the replication backfill to stop. |
+| `replicationBackfillId` | `string` | Yes | The ID of the replication backfill to stop. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `replicationBackfillId` | `string \| null` | No | The ID of the replication backfill. |
+| `destination` | `object \| null` | No | The destination Region and registry to which the images are replicated. |
+| `status` | `string \| null` | No | The current status of the replication backfill. When you stop a replication backfill, its status is STOPPED if the backfill is stopped immediately, or… One of: PREPARING, IN_PROGRESS, COMPLETE, FAILED, STOPPING, STOPPED. |
+| `startedAt` | `string \| null` | No | The date and time, in JavaScript date format, when the replication backfill was started. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  region?: string | null,
+  registryId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagResource
+
+`ecr.tagResource`
+
+Adds specified tags to a resource with the specified ARN. Existing tags on a resource are not changed if they are not specified in the request parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the the resource to which to add tags. Currently, the only supported resource is an Amazon ECR repository. |
+| `tags` | `object[]` | Yes | The tags to add to the resource. A tag is an array of key-value pairs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`ecr.untagResource`
+
+Deletes specified tags from a resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the resource from which to remove tags. Currently, the only supported resource is an Amazon ECR repository. |
+| `tagKeys` | `string[]` | Yes | The keys of the tags to be removed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateImageStorageClass
+
+`ecr.updateImageStorageClass`
+
+Transitions an image between storage classes. You can transition images from Amazon ECR standard storage class to Amazon ECR archival storage class for long-term storage, or restore archived images back to Amazon ECR standard.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.updateImageStorageClass({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry that contains the image to transition. |
+| `repositoryName` | `string` | Yes | The name of the repository that contains the image to transition. |
+| `imageId` | `object` | Yes | — |
+| `targetStorageClass` | `string` | Yes | The target storage class for the image. One of: STANDARD, ARCHIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string,
+  imageTag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `imageId` | `object \| null` | No | — |
+| `imageStatus` | `string \| null` | No | The current status of the image after the call to UpdateImageStorageClass is complete. Valid values are ACTIVE, ARCHIVED, and ACTIVATING. One of: ACTIVE, ARCHIVED, ACTIVATING. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  imageDigest?: string | null,
+  imageTag?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePullThroughCacheRule
+
+`ecr.updatePullThroughCacheRule`
+
+Updates an existing pull through cache rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.updatePullThroughCacheRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry associated with the pull through cache rule. |
+| `ecrRepositoryPrefix` | `string` | Yes | The repository name prefix to use when caching images from the source registry. |
+| `credentialArn` | `string` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream regis… |
+| `customRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the upstream registry. |
+| `upstreamRoleArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR assumes through customRoleArn to authenticate to the Amazon ECR Pu… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string \| null` | No | The Amazon ECR repository prefix associated with the pull through cache rule. |
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `updatedAt` | `string \| null` | No | The date and time, in JavaScript date format, when the pull through cache rule was updated. ISO 8601 date-time. |
+| `credentialArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret associated with the pull through cache rule. |
+| `customRoleArn` | `string \| null` | No | The ARN of the IAM role associated with the pull through cache rule. |
+| `upstreamRoleArn` | `string \| null` | No | The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry. |
+| `upstreamRepositoryPrefix` | `string \| null` | No | The upstream repository prefix associated with the pull through cache rule. |
+
+
+
+---
+
+## updateRepositoryCreationTemplate
+
+`ecr.updateRepositoryCreationTemplate`
+
+Updates an existing repository creation template.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.updateRepositoryCreationTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | The repository namespace prefix that matches an existing repository creation template in the registry. |
+| `description` | `string` | No | A description for the repository creation template. |
+| `encryptionConfiguration` | `object` | No | — |
+| `resourceTags` | `object[]` | No | The metadata to apply to the repository to help you categorize and organize. |
+| `imageTagMutability` | `string` | No | Updates the tag mutability setting for the repository. If this parameter is omitted, the default setting of MUTABLE will be used which will allow imag… One of: MUTABLE, IMMUTABLE, IMMUTABLE_WITH_EXCLUSION, MUTABLE_WITH_EXCLUSION. |
+| `imageTagMutabilityExclusionFilters` | `object[]` | No | A list of filters that specify which image tags should be excluded from the repository creation template's image tag mutability setting. |
+| `repositoryPolicy` | `string` | No | Updates the repository policy created using the template. A repository policy is a permissions policy associated with a repository to control access p… |
+| `lifecyclePolicy` | `string` | No | Updates the lifecycle policy associated with the specified repository creation template. |
+| `appliedFor` | `string[]` | No | Updates the list of enumerable strings representing the Amazon ECR repository creation scenarios that this template will apply towards. |
+| `customRoleArn` | `string` | No | The ARN of the role to be assumed by Amazon ECR. This role must be in the same account as the registry that you are configuring. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="encryptionConfiguration full type">
+
+```text
+{
+  encryptionType: string,
+  kmsKey?: string
+}
+```
+</Accordion>
+
+<Accordion title="resourceTags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="imageTagMutabilityExclusionFilters full type">
+
+```text
+{
+  filterType: string,
+  filter: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryCreationTemplate` | `object \| null` | No | The details of the repository creation template associated with the request. |
+
+<AccordionGroup>
+<Accordion title="repositoryCreationTemplate full type">
+
+```text
+{
+  prefix?: string | null,
+  description?: string | null,
+  encryptionConfiguration?: {
+    encryptionType?: string | null,
+    kmsKey?: string | null
+  } | null,
+  resourceTags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  imageTagMutability?: string | null,
+  imageTagMutabilityExclusionFilters?: (
+    {
+      filterType?: string | null,
+      filter?: string | null
+    } | null
+  )[] | null,
+  repositoryPolicy?: string | null,
+  lifecyclePolicy?: string | null,
+  appliedFor?: (string | null)[] | null,
+  customRoleArn?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadLayerPart
+
+`ecr.uploadLayerPart`
+
+Uploads an image layer part to Amazon ECR. When an image is pushed, each new image layer is uploaded in parts. The maximum size of each image layer part can be 20971520 bytes (or about 20MB). The UploadLayerPart API is called once per each new image layer part.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ecr.uploadLayerPart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string` | No | The Amazon Web Services account ID associated with the registry to which you are uploading layer parts. |
+| `repositoryName` | `string` | Yes | The name of the repository to which you are uploading layer parts. |
+| `uploadId` | `string` | Yes | The upload ID from a previous InitiateLayerUpload operation to associate with the layer part upload. |
+| `partFirstByte` | `number` | Yes | The position of the first byte of the layer part witin the overall image layer. |
+| `partLastByte` | `number` | Yes | The position of the last byte of the layer part within the overall image layer. |
+| `layerPartBlob` | `string \| object \| custom` | Yes | The base64-encoded layer part payload. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="layerPartBlob full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `repositoryName` | `string \| null` | No | The repository name associated with the request. |
+| `uploadId` | `string \| null` | No | The upload ID associated with the request. |
+| `lastByteReceived` | `number \| null` | No | The integer value of the last byte received in the request. |
+
+
+
+---
+
+## validatePullThroughCacheRule
+
+`ecr.validatePullThroughCacheRule`
+
+Validates an existing pull through cache rule for an upstream registry that requires authentication. This will retrieve the contents of the Amazon Web Services Secrets Manager secret, verify the syntax, and then validate that authentication to the upstream registry is successful.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ecr.validatePullThroughCacheRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string` | Yes | The repository name prefix associated with the pull through cache rule. |
+| `registryId` | `string` | No | The registry ID associated with the pull through cache rule. If you do not specify a registry, the default registry is assumed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ecrRepositoryPrefix` | `string \| null` | No | The Amazon ECR repository prefix associated with the pull through cache rule. |
+| `registryId` | `string \| null` | No | The registry ID associated with the request. |
+| `upstreamRegistryUrl` | `string \| null` | No | The upstream registry URL associated with the pull through cache rule. |
+| `credentialArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret associated with the pull through cache rule. |
+| `customRoleArn` | `string \| null` | No | The ARN of the IAM role associated with the pull through cache rule. |
+| `upstreamRoleArn` | `string \| null` | No | The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry. |
+| `upstreamRepositoryPrefix` | `string \| null` | No | The upstream repository prefix associated with the pull through cache rule. |
+| `isValid` | `boolean \| null` | No | Whether or not the pull through cache rule was validated. If true, Amazon ECR was able to reach the upstream registry and authentication was successfu… |
+| `failure` | `string \| null` | No | The reason the validation failed. For more details about possible causes and how to address them, see Using pull through cache rules in the Amazon Ela… |
+
+
+
+---
+

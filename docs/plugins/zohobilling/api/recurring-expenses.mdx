@@ -1,0 +1,763 @@
+---
+title: "Zoho Billing API: Recurring Expenses"
+sidebarTitle: "Recurring Expenses"
+description: "Zoho Billing API reference for Recurring Expenses: 9 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recurringExpenses.create`
+
+Create a recurring expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.create({
+	account_id: '3888833000000114027',
+	recurrence_name: 'Zylker Orders',
+	start_date: '2026-04-01',
+	recurrence_frequency: 'Zylker Orders',
+	repeat_every: 'Zylker Orders',
+	amount: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unique ID of an account |
+| `recurrence_name` | `string` | Yes | Name of the Recurring Expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `start_date` | `string` | Yes | Start date of the recurring expense. Expenses will not be generated for dates prior to the current date. &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the vendor. |
+| `source_of_supply` | `string` | No | Place from where the goods/services are supplied. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `destination_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, organisation's home state will be taken) |
+| `reverse_charge_tax_id` | `string` | No | Enter reverse charge tax ID |
+| `custom_fields` | `object[]` | No | Custom fields for a recurring-expense. |
+| `line_items` | `object[]` | No | Unique identifier of the line item. |
+| `end_date` | `string` | No | Date on which recurring expense has to expire. Can be left as empty to run forever. &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt;. |
+| `recurrence_frequency` | `string` | Yes | Frequency of the recurrance |
+| `repeat_every` | `string` | Yes | The cycle of recurrance |
+| `amount` | `number` | Yes | Recurring Expense amount. |
+| `vat_treatment` | `string` | No | VAT treatment for the expense. VAT treatment denotes the location of the vendor, if the vendor resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;.If the vendor is in an EU country & VAT registered, you are resides in Northen Ireland and purchasing Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt; and if he resides outside the EU then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt;(For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `product_type` | `string` | No | Type of the expense. This denotes whether the expense is to be treated as a goods or service purchase. Allowed Values: &lt;code&gt;goods&lt;/code&gt; and &lt;code&gt;service&lt;/code&gt;. |
+| `acquisition_vat_id` | `string` | No | This is the ID of the tax applied in case this is an EU - goods expense and acquisition VAT needs to be reported. |
+| `reverse_charge_vat_id` | `string` | No | This is the ID of the tax applied in case this is a non UK - service expense and reverse charge VAT needs to be reported. |
+| `tax_id` | `string` | No | Unique ID for the tax |
+| `is_inclusive_tax` | `boolean` | No | To check if the total is inclusive of tax |
+| `is_billable` | `boolean` | No | To check if the expense is billable |
+| `customer_id` | `string` | No | Search expenses by customer id. |
+| `project_id` | `string` | No | Unique ID of the tax applied |
+| `currency_id` | `string` | No | Unique ID of the currency used |
+| `exchange_rate` | `number` | No | Foreign exchange rate |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id?: string,
+  account_id?: string,
+  description?: string,
+  amount?: number,
+  tax_id?: string,
+  item_order?: string,
+  product_type?: string,
+  acquisition_vat_id?: string,
+  reverse_charge_vat_id?: string,
+  reverse_charge_tax_id?: string,
+  tax_exemption_code?: string,
+  tax_exemption_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recurring_expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_expense full type">
+
+```text
+{
+  account_id?: string | null,
+  recurrence_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  is_pre_gst?: boolean | null,
+  source_of_supply?: string | null,
+  destination_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  vat_treatment?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  is_reverse_charge_applied?: boolean | null,
+  acquisition_vat_total?: number | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  recurrence_frequency?: string | null,
+  repeat_every?: string | null,
+  amount?: number | null,
+  total?: number | null,
+  sub_total?: number | null,
+  bcy_total?: number | null,
+  product_type?: string | null,
+  acquisition_vat_id?: string | null,
+  reverse_charge_vat_id?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  currency_id?: string | null,
+  exchange_rate?: number | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  line_item?: {
+    line_item_id?: string | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    description?: string | null,
+    tax_amount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: string | null,
+    item_order?: string | null,
+    hsn_or_sac?: string | null,
+    reverse_charge_tax_id?: string | null,
+    reverse_charge_tax_name?: string | null,
+    reverse_charge_tax_percentage?: number | null,
+    reverse_charge_tax_amount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurringExpenses.delete`
+
+Delete a recurring expense.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.delete({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`recurringExpenses.get`
+
+Retrieve a recurring expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.get({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recurring_expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_expense full type">
+
+```text
+{
+  recurring_expense_id?: string | null,
+  recurrence_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  is_pre_gst?: boolean | null,
+  source_of_supply?: string | null,
+  destination_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  vat_treatment?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  is_reverse_charge_applied?: boolean | null,
+  acquisition_vat_total?: number | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  recurrence_frequency?: string | null,
+  repeat_every?: string | null,
+  last_created_date?: string | null,
+  next_expense_date?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  tax_amount?: number | null,
+  sub_total?: number | null,
+  total?: number | null,
+  bcy_total?: number | null,
+  amount?: number | null,
+  description?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  status?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  line_item?: {
+    line_item_id?: string | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    description?: string | null,
+    tax_amount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: string | null,
+    item_order?: string | null,
+    hsn_or_sac?: string | null,
+    reverse_charge_tax_id?: string | null,
+    reverse_charge_tax_name?: string | null,
+    reverse_charge_tax_percentage?: number | null,
+    reverse_charge_tax_amount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringExpenses.list`
+
+List recurring expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `recurrence_name` | `string` | No | Search recurring expenses by recurring expense name. Variants: &lt;code&gt;recurrence_name_startswith&lt;/code&gt; and &lt;code&gt;recurrence_name_contains&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `last_created_date` | `string` | No | Search recurring expenses by date on when last expense was generated. Variants: &lt;code&gt;last_created_date_start&lt;/code&gt;, &lt;code&gt;last_created_date_end&lt;/code&gt;, &lt;code&gt;last_created_date_before&lt;/code&gt; and &lt;code&gt;last_created_date_after&lt;/code&gt; . &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt; |
+| `next_expense_date` | `string` | No | Search recurring expenses by date on which next expense will be generated. Variants: &lt;code&gt;next_expense_date_start&lt;/code&gt;, &lt;code&gt;next_expense_date_end&lt;/code&gt;, &lt;code&gt;next_expense_date_before&lt;/code&gt; and &lt;code&gt;next_expense_date_after&lt;/code&gt; . &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt; |
+| `status` | `string` | No | Search expenses by expense status. Allowed Values &lt;code&gt;active&lt;/code&gt;, &lt;code&gt;stopped&lt;/code&gt; and &lt;code&gt;expired&lt;/code&gt; |
+| `account_id` | `string` | No | Unique ID of an account |
+| `account_name` | `string` | No | Search expenses by expense account name. Variants &lt;code&gt;account_name_startswith&lt;/code&gt; and &lt;code&gt;account_name_contains&lt;/code&gt; . &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `amount` | `number` | No | Search expenses by amount. Variants: &lt;code&gt;amount_less_than&lt;/code&gt;, &lt;code&gt;amount_less_equals&lt;/code&gt;, &lt;code&gt;amount_greater_than&lt;/code&gt; and &lt;code&gt;amount_greater_than&lt;/code&gt; |
+| `customer_name` | `string` | No | Search expenses by customer name. Variants: &lt;code&gt;customer_name_startswith&lt;/code&gt; and &lt;code&gt;customer_name_contains&lt;/code&gt; . &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `customer_id` | `string` | No | Search expenses by customer id. |
+| `paid_through_account_id` | `string` | No | Search expenses by paid through account id. |
+| `filter_by` | `string` | No | Filter expenses by expense status. Allowed Values &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Active&lt;/code&gt;, &lt;code&gt;Status.Expired&lt;/code&gt; and &lt;code&gt;Status.Stopped&lt;/code&gt; |
+| `search_text` | `string` | No | Search expenses by account name or description or &lt;code&gt;customer name&lt;/code&gt; or &lt;code&gt;vendor name&lt;/code&gt;. &lt;code&gt;Maximum length [100]&lt;/code&gt; . |
+| `sort_column` | `string` | No | Sort expenses.Allowed Values &lt;code&gt;next_expense_date&lt;/code&gt;, &lt;code&gt;account_name&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;last_created_date&lt;/code&gt;, &lt;code&gt;recurrence_name&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt; and &lt;code&gt;created_time&lt;/code&gt; |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recurring_expenses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_expenses full type">
+
+```text
+{
+  recurring_expense_id?: string | null,
+  recurrence_name?: string | null,
+  recurrence_frequency?: string | null,
+  repeat_every?: string | null,
+  last_created_date?: string | null,
+  next_expense_date?: string | null,
+  account_name?: string | null,
+  description?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  total?: number | null,
+  is_billable?: boolean | null,
+  customer_name?: string | null,
+  status?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  created_time?: string | null,
+  last_modified_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildExpensesRecurringExpense
+
+`recurringExpenses.listChildExpensesRecurringExpense`
+
+List child expenses created.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.listChildExpensesRecurringExpense({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+| `sort_column` | `string` | No | Sort expenses.Allowed Values &lt;code&gt;next_expense_date&lt;/code&gt;, &lt;code&gt;account_name&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;last_created_date&lt;/code&gt;, &lt;code&gt;recurrence_name&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt; and &lt;code&gt;created_time&lt;/code&gt; |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `expensehistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expensehistory full type">
+
+```text
+{
+  expense_id?: string | null,
+  date?: string | null,
+  account_name?: string | null,
+  customer_name?: string | null,
+  total?: number | null,
+  status?: string | null,
+  vendor_name?: string | null,
+  paid_through_account_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`recurringExpenses.listHistory`
+
+List recurring expense history.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.listHistory({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  recurring_expense_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  time?: string | null,
+  operation_type?: string | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeRecurringExpense
+
+`recurringExpenses.resumeRecurringExpense`
+
+Resume a recurring Expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.resumeRecurringExpense({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## stopRecurringExpense
+
+`recurringExpenses.stopRecurringExpense`
+
+Stop a recurring expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.stopRecurringExpense({ recurring_expense_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`recurringExpenses.update`
+
+Update a recurring expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.recurringExpenses.update({
+	recurring_expense_id: '3888833000000114027',
+	account_id: '3888833000000114027',
+	recurrence_name: 'Zylker Orders',
+	start_date: '2026-04-01',
+	recurrence_frequency: 'Zylker Orders',
+	repeat_every: 'Zylker Orders',
+	amount: 1,
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_expense_id` | `string` | Yes | Unique identifier of the recurring expense. |
+| `organization_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unique ID of an account |
+| `recurrence_name` | `string` | Yes | Name of the Recurring Expense. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `start_date` | `string` | Yes | Start date of the recurring expense. Expenses will not be generated for dates prior to the current date. &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the vendor. |
+| `source_of_supply` | `string` | No | Place from where the goods/services are supplied. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `destination_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, organisation's home state will be taken) |
+| `reverse_charge_tax_id` | `string` | No | Enter reverse charge tax ID |
+| `custom_fields` | `object[]` | No | Custom fields for a recurring-expense. |
+| `line_items` | `object[]` | No | Unique identifier of the line item. |
+| `end_date` | `string` | No | Date on which recurring expense has to expire. Can be left as empty to run forever. &lt;code&gt;Format [yyyy-mm-dd]&lt;/code&gt;. |
+| `recurrence_frequency` | `string` | Yes | Frequency of the recurrance |
+| `repeat_every` | `string` | Yes | The cycle of recurrance |
+| `amount` | `number` | Yes | Recurring Expense amount. |
+| `vat_treatment` | `string` | No | VAT treatment for the expense. VAT treatment denotes the location of the vendor, if the vendor resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;.If the vendor is in an EU country & VAT registered, you are resides in Northen Ireland and purchasing Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt; and if he resides outside the EU then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt;(For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `product_type` | `string` | No | Type of the expense. This denotes whether the expense is to be treated as a goods or service purchase. Allowed Values: &lt;code&gt;goods&lt;/code&gt; and &lt;code&gt;service&lt;/code&gt;. |
+| `acquisition_vat_id` | `string` | No | This is the ID of the tax applied in case this is an EU - goods expense and acquisition VAT needs to be reported. |
+| `reverse_charge_vat_id` | `string` | No | This is the ID of the tax applied in case this is a non UK - service expense and reverse charge VAT needs to be reported. |
+| `tax_id` | `string` | No | Unique ID for the tax |
+| `is_inclusive_tax` | `boolean` | No | To check if the total is inclusive of tax |
+| `is_billable` | `boolean` | No | To check if the expense is billable |
+| `customer_id` | `string` | No | Search expenses by customer id. |
+| `project_id` | `string` | No | Unique ID of the tax applied |
+| `currency_id` | `string` | No | Unique ID of the currency used |
+| `exchange_rate` | `number` | No | Foreign exchange rate |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  line_item_id?: string,
+  account_id?: string,
+  description?: string,
+  amount?: number,
+  tax_id?: string,
+  item_order?: string,
+  product_type?: string,
+  acquisition_vat_id?: string,
+  reverse_charge_vat_id?: string,
+  reverse_charge_tax_id?: string,
+  tax_exemption_code?: string,
+  tax_exemption_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recurring_expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_expense full type">
+
+```text
+{
+  account_id?: string | null,
+  recurrence_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  is_pre_gst?: boolean | null,
+  source_of_supply?: string | null,
+  destination_of_supply?: string | null,
+  gst_no?: string | null,
+  gst_treatment?: string | null,
+  destination_of_supply_state?: string | null,
+  hsn_or_sac?: string | null,
+  vat_treatment?: string | null,
+  reverse_charge_tax_id?: string | null,
+  reverse_charge_tax_name?: string | null,
+  reverse_charge_tax_percentage?: number | null,
+  reverse_charge_tax_amount?: number | null,
+  is_reverse_charge_applied?: boolean | null,
+  acquisition_vat_total?: number | null,
+  reverse_charge_vat_total?: number | null,
+  acquisition_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  reverse_charge_vat_summary?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  recurrence_frequency?: string | null,
+  repeat_every?: string | null,
+  amount?: string | null,
+  total?: number | null,
+  sub_total?: number | null,
+  bcy_total?: number | null,
+  product_type?: string | null,
+  acquisition_vat_id?: string | null,
+  reverse_charge_vat_id?: string | null,
+  tax_id?: string | null,
+  tax_name?: string | null,
+  tax_percentage?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_billable?: boolean | null,
+  customer_id?: string | null,
+  currency_id?: string | null,
+  exchange_rate?: number | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    value?: string | null
+  }[] | null,
+  line_item?: {
+    line_item_id?: string | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    description?: string | null,
+    tax_amount?: number | null,
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: string | null,
+    item_order?: string | null,
+    hsn_or_sac?: string | null,
+    reverse_charge_tax_id?: string | null,
+    reverse_charge_tax_name?: string | null,
+    reverse_charge_tax_percentage?: number | null,
+    reverse_charge_tax_amount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,103 @@
+---
+title: "Baseten API: Organization"
+sidebarTitle: "Organization"
+description: "Baseten API reference for Organization: 2 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organization.get`
+
+Gets the authenticated organization. Returns info about the organization of the user making the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.organization.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| null` | No | Unique identifier for the organization |
+| `name` | `string \| null \| null` | No | Display name of the organization |
+| `created_at` | `string \| null` | No | Time the organization was created in ISO 8601 format |
+| `aws_assume_role` | `object \| null` | No | AWS AssumeRole trust-policy inputs; null while the method is not enabled for the organization |
+| `allow_personal_api_keys` | `boolean \| null` | No | Whether members can create new personal API keys. Existing keys keep working. |
+| `allow_service_account_api_keys` | `boolean \| null` | No | Whether new team and organization API keys can be created. Existing keys keep working. |
+| `allow_team_admins_to_manage_roles` | `boolean \| null \| null` | No | Whether team admins create, change, and delete their team's custom roles. When false, only organization admins do, and team admins still assign roles in their team. Null when custom roles aren't available to your organization, or you can't read its roles. |
+
+<AccordionGroup>
+<Accordion title="aws_assume_role full type">
+
+```text
+{
+  baseten_role_arn?: string | null,
+  external_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`organization.update`
+
+Updates the authenticated organization. Updates settings of the organization of the user making the request. Only organization admins can call it. Omitted fields are unchanged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.organization.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_personal_api_keys` | `boolean \| null` | No | Whether members can create new personal API keys. Null is not accepted. |
+| `allow_service_account_api_keys` | `boolean \| null` | No | Whether new team and organization API keys can be created. Null is not accepted. |
+| `allow_team_admins_to_manage_roles` | `boolean \| null` | No | Whether team admins create, change, and delete their team's custom roles. Needs `access.role.write` for the organization. Null is not accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string \| null` | No | Unique identifier for the organization |
+| `name` | `string \| null \| null` | No | Display name of the organization |
+| `created_at` | `string \| null` | No | Time the organization was created in ISO 8601 format |
+| `aws_assume_role` | `object \| null` | No | AWS AssumeRole trust-policy inputs; null while the method is not enabled for the organization |
+| `allow_personal_api_keys` | `boolean \| null` | No | Whether members can create new personal API keys. Existing keys keep working. |
+| `allow_service_account_api_keys` | `boolean \| null` | No | Whether new team and organization API keys can be created. Existing keys keep working. |
+| `allow_team_admins_to_manage_roles` | `boolean \| null \| null` | No | Whether team admins create, change, and delete their team's custom roles. When false, only organization admins do, and team admins still assign roles in their team. Null when custom roles aren't available to your organization, or you can't read its roles. |
+
+<AccordionGroup>
+<Accordion title="aws_assume_role full type">
+
+```text
+{
+  baseten_role_arn?: string | null,
+  external_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
