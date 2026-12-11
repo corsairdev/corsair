@@ -67,7 +67,10 @@ async function resolveUsername(ctx: GuruContext): Promise<string> {
 				tryGetStoredKey(() => ctx.keys?.get_username?.()),
 			])
 		: [undefined, undefined];
-	if (storedKey && storedKey !== ctx.key) {
+	const selectedKey =
+		storedKey ||
+		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
+	if (ctx.database && selectedKey !== ctx.key) {
 		throw new Error('The Guru account credential changed during request setup');
 	}
 	const supplied =
