@@ -81,7 +81,8 @@ export function maskOutput(value: unknown, token: string): unknown {
 export type Echo = { text: string; exact: boolean };
 const STRUCTURAL_SUFFIX =
 	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
-const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
+const PERSON_NAME =
+	/^(?:full|first|given|last|family|additional|middle|preferred|priorlast)name$/i;
 
 export function collectEcho(
 	value: unknown,

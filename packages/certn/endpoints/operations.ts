@@ -81,11 +81,12 @@ export function createCertnOperation<Id extends CertnOperationId>(
 		if (id === 'users.update' && Object.keys(body).length === 0) {
 			throw new Error('Provide at least one documented user field to update');
 		}
-		if (
-			id === 'cases.order' &&
-			body.send_invite_email === false &&
-			body.return_invite_link !== true
-		) {
+		if (id === 'cases.order' && body.send_invite_email === false) {
+			if (body.return_invite_link === true) {
+				throw new Error(
+					'Certn invitation orders require send_invite_email because the connector omits invitation URLs',
+				);
+			}
 			const claims = asRecord(body.input_claims);
 			if (
 				claims.is_general_authorization_accepted !== true ||

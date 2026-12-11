@@ -121,6 +121,10 @@ it('blocks a quickscreen without consent and sends documented claims when presen
 	await expect(api().cases.order(input)).rejects.toThrow(
 		'Quickscreen requires the applicant',
 	);
+	await expect(
+		api().cases.order({ ...input, return_invite_link: true }),
+	).rejects.toThrow('Certn invitation orders require send_invite_email');
+	expect(send).not.toHaveBeenCalled();
 	const claims = {
 		is_general_authorization_accepted: true,
 		are_consents_and_disclosures_accepted: true,
@@ -134,6 +138,28 @@ it('blocks a quickscreen without consent and sends documented claims when presen
 		input_claims: claims,
 	});
 	expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('redacts a short full name from a user update diagnostic', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					errors: [
+						{
+							attr: 'full_name',
+							code: 'invalid',
+							detail: 'Name Li is invalid',
+						},
+					],
+				},
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api().users.update({ id: fixtureId, full_name: 'Li' }),
+	).rejects.toThrow('full_name: invalid: Name [REDACTED] is invalid');
 });
 
 it('keeps vendor diagnostics when empty normal and secret claims are supplied', async () => {
