@@ -1,0 +1,3078 @@
+---
+title: "Vincere API: Activities"
+sidebarTitle: "Activities"
+description: "Vincere API reference for Activities: 46 `vincere.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vincere API reference](/plugins/vincere/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activities.create
+
+`activities.activities.create`
+
+Search all activities. Each call returns a slice of maximum 25 activities. Each slice has its index and a field to indicate if it is the last slice. To get the next slice, need to repeat the call with the index of the next slice.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.activities.create({
+	index: 1,
+	categories: ['COMMENT'],
+	entity_types: ['CANDIDATE'],
+	entity_id: 9999,
+	user_id: 9999,
+	created_date_from: '2018-04-05T00:00:00.000Z',
+	created_date_to: '2018-04-05T00:00:00.000Z',
+	text_search: 'sample text search',
+	immutable_tag: 'sample_tag',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+| `categories` | `(COMMENT \| TASK \| MEETING \| APPLICATION \| PLACEMENT_NEW \| PLACEMENT_RENEWAL \| PLACEMENT_UPDATE \| PLACEMENT_DELETION \| EMAIL_SENT \| EMAIL_RECEIVED \| NEW_RECORD \| DELETION \| TWILIO_SMS \| SENDGRID_EMAIL \| null)[]` | No | Filters activities from the provided list of categories, default to all categories excluding &lt;code&gt;DELETION&lt;/code&gt; and &lt;code&gt;SENDGRID_EMAIL&lt;/code&gt;. |
+| `entity_types` | `(CANDIDATE \| COMPANY \| CONTACT \| JOB \| DEAL \| JOB_LEAD \| null)[]` | No | Filters activities from the provided list of entity types, default to all entity types. |
+| `entity_id` | `number \| null` | No | Filters activities by main entity ID. If specified, it is required that entity_types is set with only 1 type. |
+| `user_id` | `number \| null` | No | ID of an user in Vincere |
+| `created_date_from` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `created_date_to` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `text_search` | `string \| null` | No | Filters activities by main entity name. |
+| `immutable_tag` | `string \| null` | No | Filters activities by immutable tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null | null,
+  category?: string | null | null,
+  category_original_id?: string | null | null,
+  entity_type?: string | null | null,
+  entity_id?: number | null | null,
+  entity_name?: string | null | null,
+  subject?: string | null | null,
+  summary?: string | null | null,
+  created_by_id?: number | null | null,
+  created_by_name?: string | null | null,
+  created_date?: string | null | null,
+  mail_label?: string | null | null,
+  from?: string | null | null,
+  status?: string | null | null,
+  feedback_score?: number | null | null,
+  activity_name?: string | null | null,
+  existed_entity?: boolean | null | null,
+  immutable_tag?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## activities.createStatistics
+
+`activities.activities.createStatistics`
+
+Get activity statistics for the connected Vincere tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.activities.createStatistics({ user_id: 9999, created_date_from: '2018-04-05T00:00:00.000Z', created_date_to: '2018-04-05T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null` | No | ID of an user in Vincere |
+| `created_date_from` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `created_date_to` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidates` | `number \| null \| null` | No | Total number of candidates associated with activities. |
+| `contacts` | `number \| null \| null` | No | Total number of contacts associated with activities. |
+| `jobs` | `number \| null \| null` | No | Total number of jobs associated with activities. |
+| `companies` | `number \| null \| null` | No | Total number of companies associated with activities. |
+| `deals` | `number \| null \| null` | No | Total number of deals associated with activities. |
+| `users` | `number \| null \| null` | No | Total number of users associated with activities. |
+| `total` | `number \| null \| null` | No | Total number of activities. |
+| `average_per_user` | `number \| null \| null` | No | Average number of activities per user. |
+
+
+
+---
+
+## activities.get
+
+`activities.activities.get`
+
+Get details of activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.activities.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of activity to get details |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+| `category` | `string \| null \| null` | No | Category of Activity. |
+| `category_original_id` | `string \| null \| null` | No | String representing original ID of Email, SMS, Comment, Task, Meeting, Application or Placement activity. |
+| `entity_type` | `string \| null \| null` | No | Entity type. |
+| `entity_id` | `number \| null \| null` | No | ID |
+| `entity_name` | `string \| null \| null` | No | The name. |
+| `subject` | `string \| null \| null` | No | A text. |
+| `summary` | `string \| null \| null` | No | A text. |
+| `created_by_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `created_by_name` | `string \| null \| null` | No | User name |
+| `created_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `mail_label` | `string \| null \| null` | No | Email folder of Email Activity. |
+| `from` | `string \| null \| null` | No | Email/SMS "From" field. |
+| `status` | `string \| null \| null` | No | Email/SMS/Placement/Application status. |
+| `feedback_score` | `number \| null \| null` | No | Feedback score of Comment Activity. |
+| `activity_name` | `string \| null \| null` | No | Name of the Activity, which may linked to a specific KPI action. Please refer to reference section for Activity names. |
+| `existed_entity` | `boolean \| null \| null` | No | Indicates if main entity of the Activity is existed in the system or not. |
+| `to` | `(string \| null)[] \| null` | No | — |
+| `cc` | `(string \| null)[] \| null` | No | — |
+| `bcc` | `(string \| null)[] \| null` | No | — |
+| `content` | `string \| null \| null` | No | Content or the description of a comment. |
+| `attachments` | `object[] \| null` | No | Attachments of Activity. |
+| `comment_type` | `string \| null \| null` | No | A text. |
+| `jobs` | `object[] \| null` | No | — |
+| `job_leads` | `object[] \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `candidates` | `object[] \| null` | No | — |
+| `deals` | `object[] \| null` | No | — |
+| `notifiers` | `object[] \| null` | No | — |
+| `followers` | `object[] \| null` | No | — |
+| `due_date` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `task_labels` | `object[] \| null` | No | — |
+| `assignee_id` | `number \| null \| null` | No | ID of an user in Vincere |
+| `assignee_name` | `string \| null \| null` | No | User name |
+| `internal_attendees` | `object[] \| null` | No | — |
+| `external_attendees` | `(string \| null)[] \| null` | No | — |
+| `meeting_location` | `string \| null \| null` | No | Location name |
+| `meeting_room` | `string \| null \| null` | No | Meeting room. |
+| `stage` | `string \| null \| null` | No | The stage this application is at. [Please refer to reference section for application stage](#operation/getApplicationStages). |
+| `placement_action` | `string \| null \| null` | No | Placement action. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="job_leads full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notifiers full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="followers full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task_labels full type">
+
+```text
+{
+  color?: string | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="internal_attendees full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comment.create
+
+`activities.comment.create`
+
+NOTE: Depends on the value of field "main_entity_type": If "CANDIDATE", it is required that "candidate_ids" is set with ONLY 1 ID. If "COMPANY", it is required that "company_ids" is set with ONLY 1 ID. If "CONTACT", it is required that "contact_ids" is set with ONLY 1 ID. If "JOB", it is required that "position_ids" is set with ONLY 1 ID. If "DEAL", it is required that "deal_ids" is set with ONLY 1 ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.comment.create({
+	content: 'string',
+	insert_timestamp: '2018-04-05T00:00:00.000Z',
+	main_entity_type: 'CANDIDATE',
+	candidate_ids: [0],
+	category_ids: [0],
+	company_ids: [0],
+	contact_ids: [0],
+	deal_ids: [0],
+	creator_id: 9999,
+	kpi_action_id: 0,
+	position_ids: [0],
+	notifyee_ids: [0],
+	immutable_tag: 'elay',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_ids` | `(number \| null)[]` | No | — |
+| `category_ids` | `(number \| null)[]` | No | — |
+| `company_ids` | `(number \| null)[]` | No | — |
+| `contact_ids` | `(number \| null)[]` | No | — |
+| `deal_ids` | `(number \| null)[]` | No | — |
+| `content` | `string \| null` | Yes | Content or the description of a comment. |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `insert_timestamp` | `string \| null` | Yes | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `CANDIDATE \| COMPANY \| CONTACT \| JOB \| OTHER_MEETING \| PERSONAL \| PROJECT \| DEAL \| JOB_LEAD \| null` | Yes | Entity type. |
+| `position_ids` | `(number \| null)[]` | No | — |
+| `notifyee_ids` | `(number \| null)[]` | No | — |
+| `immutable_tag` | `string \| null` | No | Tagging activity for classification and filtering purposes. Start with letter and contain only letters, numbers, hyphens and underscores (A-Z, a-z, 0-9, _, -) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## comment.createFiles
+
+`activities.comment.createFiles`
+
+Upload a comment document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.comment.createFiles({ id: 1, file_name: 'ipsum.docx', base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## comment.get
+
+`activities.comment.get`
+
+Return information of the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null \| null` | No | Content or the description of a comment. |
+| `creator` | `object \| null` | No | — |
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+| `insert_timestamp` | `string \| null \| null` | No | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `string \| null \| null` | No | Entity type. |
+| `link_to` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_to full type">
+
+```text
+{
+  name?: string | null | null,
+  entity_id?: number | null,
+  entity_type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comment.listCandidates
+
+`activities.comment.listCandidates`
+
+Return candidates linked the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listCandidates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  affiliations?: string | null | null,
+  availability?: string | null | null,
+  availability_start?: string | null | null,
+  candidate_source_id?: number | null | null,
+  candidate_source_name?: string | null | null,
+  job_title?: string | null | null,
+  company_count?: number | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  contract_interval?: string | null | null,
+  contract_rate?: number | null | null,
+  country_of_domicile?: string | null | null,
+  creator_id?: number | null | null,
+  currency_type?: string | null | null,
+  current_bonus?: number | null | null,
+  current_salary?: number | null | null,
+  date_of_birth?: string | null | null,
+  desired_bonus?: number | null | null,
+  desired_contract_rate?: number | null | null,
+  desired_salary?: number | null | null,
+  desired_salary_monthly?: number | null | null,
+  driving_license_number?: string | null | null,
+  driving_license_type?: string | null | null,
+  education_summary?: string | null | null,
+  email?: string | null | null,
+  employment_type?: string | null | null,
+  experience?: string | null | null,
+  external_id?: string | null | null,
+  emergency_name?: string | null | null,
+  emergency_phone?: string | null | null,
+  emergency_relationship?: string | null | null,
+  emergency_email?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | null,
+  gender_title?: string | null | null,
+  highest_job_application_stage?: string | null | null,
+  home_phone?: string | null | null,
+  id?: number | null | null,
+  ielts_score?: number | null | null,
+  keyword?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linked_contact_id?: number | null | null,
+  linked_in?: string | null | null,
+  marital_status?: string | null | null,
+  met_status?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  mobile?: string | null | null,
+  nationality?: string | null | null,
+  nearest_train_station?: string | null | null,
+  note?: string | null | null,
+  note_by?: number | null | null,
+  note_on?: string | null | null,
+  notice_days?: number | null | null,
+  objective?: string | null | null,
+  other_benefits?: string | null | null,
+  payment_type?: string | null | null,
+  payslip_email?: string | null | null,
+  passport_no?: string | null | null,
+  personal_statements?: string | null | null,
+  phone?: string | null | null,
+  photo_url?: string | null | null,
+  place_of_birth?: string | null | null,
+  preferred_language?: string | null | null,
+  present_salary_rate?: number | null | null,
+  publications?: string | null | null,
+  reference?: string | null | null,
+  registration_date?: string | null | null,
+  relocate?: boolean | null | null,
+  salary_months_per_year?: number | null | null,
+  salary_type?: string | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  statements?: string | null | null,
+  summary?: string | null | null,
+  toeic_score?: number | null | null,
+  total_gross?: number | null | null,
+  twitter?: string | null | null,
+  variant?: string | null | null,
+  visa_note?: string | null | null,
+  visa_number?: string | null | null,
+  visa_renewal_date?: string | null | null,
+  visa_status?: string | null | null,
+  visa_type?: string | null | null,
+  website?: string | null | null,
+  work_email?: string | null | null,
+  work_phone?: string | null | null,
+  xing?: string | null | null,
+  updated_timestamp?: string | null | null,
+  nickname?: string | null | null,
+  email_subscribed?: boolean | null | null,
+  status_id?: number | null | null,
+  candidate_company_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_current_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_company_email?: string | null | null,
+  candidate_representative_name?: string | null | null,
+  company_bank_name?: string | null | null,
+  company_bank_branch?: string | null | null,
+  company_bank_account_number?: string | null | null,
+  company_bank_account_name?: string | null | null,
+  company_bank_account_swift_code?: string | null | null,
+  company_bank_sort_code?: string | null | null,
+  company_bsb_number?: string | null | null,
+  company_default_sale_tax_id?: number | null | null,
+  company_default_sale_tax_rate?: string | null | null,
+  company_default_sale_tax_number?: string | null | null,
+  company_sale_tax_registered?: number | null | null,
+  candidate_company_default_payment_terms?: number | null | null,
+  umbrella_company_id?: number | null | null,
+  ft_candidate?: {
+    office_code?: string | null,
+    status?: string | null,
+    skill_group?: string | null,
+    position?: string | null
+  } | null,
+  availability_url?: string | null,
+  archived_timestamp?: string | null | null,
+  archived_reason?: string | null | null,
+  archived_by?: number | null | null,
+  cv_exists?: boolean | null | null,
+  cv_expiry_date?: string | null | null,
+  last_activity_date?: string | null | null,
+  compliance?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listCategories
+
+`activities.comment.listCategories`
+
+Return categories of the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listCategories({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  background_color?: string | null | null,
+  id?: number | null | null,
+  label_name?: string | null | null,
+  text_color?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listCompanies
+
+`activities.comment.listCompanies`
+
+Return companies linked the Comment. The billing details of the primary Billing Address will be returned by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listCompanies({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  billing_group_name?: string | null | null,
+  business_number?: string | null | null,
+  careersite_url?: string | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  company_owners?: (number | null)[] | null,
+  contact_in_company?: number | null | null,
+  creator_id?: number | null | null,
+  employees_number?: number | null | null,
+  external_id?: string | null | null,
+  facebook_url?: string | null | null,
+  fax?: string | null | null,
+  general_PO_number?: string | null | null,
+  head_quarter?: string | null | null,
+  id?: number | null | null,
+  linkedin_url?: string | null | null,
+  note?: string | null | null,
+  parent_id?: number | null | null,
+  phone?: string | null | null,
+  registration_date?: string | null | null,
+  rss_urls?: string | null | null,
+  switch_board?: string | null | null,
+  tax_exempt?: boolean | null | null,
+  trading_name?: string | null | null,
+  website?: string | null | null,
+  updated_timestamp?: string | null | null,
+  stage?: string | null | null,
+  stage_status?: string | null | null,
+  status_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listContacts
+
+`activities.comment.listContacts`
+
+Return contacts linked the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listContacts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  admin_time_temp?: boolean | null | null,
+  contact_source_id?: number | null | null,
+  company_id?: number | null | null,
+  contact_owners?: (number | null)[] | null,
+  creator_id?: number | null | null,
+  customer_probability?: number | null | null,
+  date_of_birth?: string | null | null,
+  department?: string | null | null,
+  email?: string | null | null,
+  external_id?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | any | null | null,
+  gender_title?: string | null | null,
+  home_phone?: string | null | null,
+  is_assistant?: boolean | null | null,
+  job_level?: string | null | null,
+  job_level_hierarchy?: number | null | null,
+  job_title?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linkedin?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  preferred_name?: string | null | null,
+  note?: string | null | null,
+  mobile_phone?: string | null | null,
+  phone?: string | null | null,
+  preferred_contact_method?: string | null | null,
+  preferred_time_from?: string | null | null,
+  preferred_time_to?: string | null | null,
+  personal_email?: string | null | null,
+  registration_date?: string | null | null,
+  report_to_contact_id?: number | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  start_date?: string | null | null,
+  switchboard_phone?: string | null | null,
+  switchboard_phone_ext?: string | null | null,
+  twitter?: string | null | null,
+  xing?: string | null | null,
+  linked_candidate_id?: number | null | null,
+  last_activity_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listFiles
+
+`activities.comment.listFiles`
+
+Return attachments of the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listFiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  external_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listNotifyees
+
+`activities.comment.listNotifyees`
+
+Return a list of user notification recipients for the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listNotifyees({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.listPositions
+
+`activities.comment.listPositions`
+
+Return jobs linked the Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.comment.listPositions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: string | null | null,
+  id?: number | null | null,
+  external_id?: string | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_sub_type?: string | null | any | null | null,
+  category?: string | null,
+  employment_type?: string | null | null,
+  head_count?: number | null | null,
+  open_date?: string | null | null,
+  close_date?: string | null | null,
+  published_date?: string | null | null,
+  public_description?: string | null | null,
+  internal_description?: string | null | null,
+  contact_id?: number | null | null,
+  company_id?: number | null | null,
+  note?: string | null | null,
+  industry_id?: number | null | null,
+  hot_end_date?: string | null | null,
+  compensation?: {
+    id?: number | null | null,
+    contract_length?: number | null | null,
+    contract_length_type?: string | null | null,
+    currency?: string | null | null,
+    salary_type?: string | null | null,
+    pay_rate?: number | null | null,
+    formatted_pay_rate?: string | null | null,
+    salary_from?: number | null | null,
+    salary_to?: number | null | null,
+    formatted_salary_from?: string | null | null,
+    formatted_salary_to?: string | null | null,
+    use_quick_fee_forecast?: boolean | null | null,
+    quick_fee?: number | null | null,
+    profit?: number | null | null
+  } | null,
+  company_location_id?: number | null | null,
+  floated_job?: boolean | null | null,
+  auto_submit_candidate?: boolean | null | null,
+  visible_to_all?: boolean | null | null,
+  sourcing_difficulty?: number | null | null,
+  registration_date?: string | null | null,
+  indeed_published_date?: string | null | null,
+  updated_timestamp?: string | null | null,
+  update_user_id?: number | null | null,
+  creator_id?: number | null | null,
+  percentage_placement?: number | null | null,
+  forecast_annual_fee?: number | null | null,
+  forecast_annual_fee_currency?: string | null | null,
+  projected_placement_date?: string | null | null,
+  difficulty_level?: number | null | null,
+  reason_for_difficulty?: string | null | null,
+  hiring_line_manager?: string | null | null,
+  internal_recruiter_contact_id?: number | null | null,
+  site_manager_contact_id?: number | null | null,
+  skill_keywords?: string | null | null,
+  private_job?: boolean | null | null,
+  live_list_url?: string | null | null,
+  max_stage?: string | null | null,
+  active_candidate_count?: number | null | null,
+  status_id?: number | null | null,
+  from_job_lead_converted?: boolean | null | null,
+  deal_id?: number | null | null,
+  job_teams?: (number | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment.patch
+
+`activities.comment.patch`
+
+Update a specific comment. Currently, only the "content" field can be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.comment.patch({ id: 1, content: 'New content of the comment.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `content` | `string \| null` | Yes | Content or the description of a comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vincere accepted the call; it answered with no body. |
+
+
+
+---
+
+## meeting.create
+
+`activities.meeting.create`
+
+NOTE: Depends on the value of field "main_entity_type": If "CANDIDATE", it is required that "candidate_ids" is set with ONLY 1 ID. If "CONTACT", it is required that "contact_ids" is set with ONLY 1 ID. If "OTHER_MEETING", it is required that "custom_name" is set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.meeting.create({
+	assignee_id: 9999,
+	insert_timestamp: '2018-04-05T00:00:00.000Z',
+	content: 'string',
+	main_entity_type: 'CANDIDATE',
+	subject: 'string',
+	attendee_ids: [0],
+	candidate_ids: [0],
+	category_ids: [0],
+	company_ids: [0],
+	contact_ids: [0],
+	creator_id: 9999,
+	custom_name: 'string',
+	due_date_start: '2018-04-05T00:00:00.000Z',
+	due_date_end: '2018-04-05T00:00:00.000Z',
+	kpi_action_id: 0,
+	meeting_location: 'string',
+	meeting_room: 'string',
+	position_ids: [0],
+	other_attendee: 'string',
+	send_invitation: true,
+	notifyee_ids: [0],
+	reminder_at: 'TWO_HOURS',
+	immutable_tag: 'elay',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_id` | `number \| null` | Yes | ID of an user in Vincere |
+| `attendee_ids` | `(number \| null)[]` | No | — |
+| `candidate_ids` | `(number \| null)[]` | No | — |
+| `category_ids` | `(number \| null)[]` | No | — |
+| `company_ids` | `(number \| null)[]` | No | — |
+| `contact_ids` | `(number \| null)[]` | No | — |
+| `content` | `string \| null` | Yes | Content or the description of a comment. |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `custom_name` | `string \| null` | No | Use this field to set value if the main_entity_type is not a known Contact, Candidate, Job. |
+| `due_date_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `follower_ids` | `(number \| null)[]` | No | — |
+| `insert_timestamp` | `string \| null` | Yes | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `CANDIDATE \| COMPANY \| CONTACT \| JOB \| OTHER_MEETING \| PERSONAL \| PROJECT \| DEAL \| JOB_LEAD \| null` | Yes | Entity type. |
+| `meeting_location` | `string \| null` | No | Location name |
+| `meeting_room` | `string \| null` | No | Meeting room. |
+| `position_ids` | `(number \| null)[]` | No | — |
+| `other_attendee` | `string \| null` | No | A comma-separated string of emails. |
+| `send_invitation` | `boolean \| null` | No | If the value is true and assignee's email is connected to Vincere calendar, an event is added in the assignee's calendar as well as an email is sent to the assignee and attendee. |
+| `notifyee_ids` | `(number \| null)[]` | No | — |
+| `subject` | `string \| null` | Yes | Subject |
+| `reminder_at` | `string \| null` | No | The time set reminder to the task to notice before start time. Please refer to reference section for Task reminder types. |
+| `immutable_tag` | `string \| null` | No | Tagging activity for classification and filtering purposes. Start with letter and contain only letters, numbers, hyphens and underscores (A-Z, a-z, 0-9, _, -) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## meeting.createFiles
+
+`activities.meeting.createFiles`
+
+Upload a document and link to a meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.meeting.createFiles({ id: 1, file_name: 'ipsum.docx', base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## meeting.delete
+
+`activities.meeting.delete`
+
+Delete a specific meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.meeting.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## meeting.get
+
+`activities.meeting.get`
+
+Return information of the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean \| null \| null` | No | If the value is true, the task or meeting must be completed. If the value is false, the task or meeting must not be completed yet |
+| `content` | `string \| null \| null` | No | Content or the description of a comment. |
+| `creator` | `object \| null` | No | — |
+| `custom_name` | `string \| null \| null` | No | Use this field to set value if the main_entity_type is not a known Contact, Candidate, Job. |
+| `due_date_start` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+| `insert_timestamp` | `string \| null \| null` | No | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `string \| null \| null` | No | Entity type. |
+| `meeting_location` | `string \| null \| null` | No | Location name |
+| `meeting_room` | `string \| null \| null` | No | Meeting room. |
+| `other_attendee` | `string \| null \| null` | No | A comma-separated string of emails. |
+| `subject` | `string \| null \| null` | No | Subject |
+| `assignee` | `object \| null` | No | — |
+| `link_to` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_to full type">
+
+```text
+{
+  name?: string | null | null,
+  entity_id?: number | null,
+  entity_type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meeting.listAttendees
+
+`activities.meeting.listAttendees`
+
+Return attendees of the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listAttendees({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listCandidates
+
+`activities.meeting.listCandidates`
+
+Return candidates linked the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listCandidates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  affiliations?: string | null | null,
+  availability?: string | null | null,
+  availability_start?: string | null | null,
+  candidate_source_id?: number | null | null,
+  candidate_source_name?: string | null | null,
+  job_title?: string | null | null,
+  company_count?: number | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  contract_interval?: string | null | null,
+  contract_rate?: number | null | null,
+  country_of_domicile?: string | null | null,
+  creator_id?: number | null | null,
+  currency_type?: string | null | null,
+  current_bonus?: number | null | null,
+  current_salary?: number | null | null,
+  date_of_birth?: string | null | null,
+  desired_bonus?: number | null | null,
+  desired_contract_rate?: number | null | null,
+  desired_salary?: number | null | null,
+  desired_salary_monthly?: number | null | null,
+  driving_license_number?: string | null | null,
+  driving_license_type?: string | null | null,
+  education_summary?: string | null | null,
+  email?: string | null | null,
+  employment_type?: string | null | null,
+  experience?: string | null | null,
+  external_id?: string | null | null,
+  emergency_name?: string | null | null,
+  emergency_phone?: string | null | null,
+  emergency_relationship?: string | null | null,
+  emergency_email?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | null,
+  gender_title?: string | null | null,
+  highest_job_application_stage?: string | null | null,
+  home_phone?: string | null | null,
+  id?: number | null | null,
+  ielts_score?: number | null | null,
+  keyword?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linked_contact_id?: number | null | null,
+  linked_in?: string | null | null,
+  marital_status?: string | null | null,
+  met_status?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  mobile?: string | null | null,
+  nationality?: string | null | null,
+  nearest_train_station?: string | null | null,
+  note?: string | null | null,
+  note_by?: number | null | null,
+  note_on?: string | null | null,
+  notice_days?: number | null | null,
+  objective?: string | null | null,
+  other_benefits?: string | null | null,
+  payment_type?: string | null | null,
+  payslip_email?: string | null | null,
+  passport_no?: string | null | null,
+  personal_statements?: string | null | null,
+  phone?: string | null | null,
+  photo_url?: string | null | null,
+  place_of_birth?: string | null | null,
+  preferred_language?: string | null | null,
+  present_salary_rate?: number | null | null,
+  publications?: string | null | null,
+  reference?: string | null | null,
+  registration_date?: string | null | null,
+  relocate?: boolean | null | null,
+  salary_months_per_year?: number | null | null,
+  salary_type?: string | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  statements?: string | null | null,
+  summary?: string | null | null,
+  toeic_score?: number | null | null,
+  total_gross?: number | null | null,
+  twitter?: string | null | null,
+  variant?: string | null | null,
+  visa_note?: string | null | null,
+  visa_number?: string | null | null,
+  visa_renewal_date?: string | null | null,
+  visa_status?: string | null | null,
+  visa_type?: string | null | null,
+  website?: string | null | null,
+  work_email?: string | null | null,
+  work_phone?: string | null | null,
+  xing?: string | null | null,
+  updated_timestamp?: string | null | null,
+  nickname?: string | null | null,
+  email_subscribed?: boolean | null | null,
+  status_id?: number | null | null,
+  candidate_company_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_current_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_company_email?: string | null | null,
+  candidate_representative_name?: string | null | null,
+  company_bank_name?: string | null | null,
+  company_bank_branch?: string | null | null,
+  company_bank_account_number?: string | null | null,
+  company_bank_account_name?: string | null | null,
+  company_bank_account_swift_code?: string | null | null,
+  company_bank_sort_code?: string | null | null,
+  company_bsb_number?: string | null | null,
+  company_default_sale_tax_id?: number | null | null,
+  company_default_sale_tax_rate?: string | null | null,
+  company_default_sale_tax_number?: string | null | null,
+  company_sale_tax_registered?: number | null | null,
+  candidate_company_default_payment_terms?: number | null | null,
+  umbrella_company_id?: number | null | null,
+  ft_candidate?: {
+    office_code?: string | null,
+    status?: string | null,
+    skill_group?: string | null,
+    position?: string | null
+  } | null,
+  availability_url?: string | null,
+  archived_timestamp?: string | null | null,
+  archived_reason?: string | null | null,
+  archived_by?: number | null | null,
+  cv_exists?: boolean | null | null,
+  cv_expiry_date?: string | null | null,
+  last_activity_date?: string | null | null,
+  compliance?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listCategories
+
+`activities.meeting.listCategories`
+
+Return categories of the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listCategories({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  background_color?: string | null | null,
+  id?: number | null | null,
+  label_name?: string | null | null,
+  text_color?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listCompanies
+
+`activities.meeting.listCompanies`
+
+Return companies linked the Meeting. The billing details of the primary Billing Address will be returned by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listCompanies({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  billing_group_name?: string | null | null,
+  business_number?: string | null | null,
+  careersite_url?: string | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  company_owners?: (number | null)[] | null,
+  contact_in_company?: number | null | null,
+  creator_id?: number | null | null,
+  employees_number?: number | null | null,
+  external_id?: string | null | null,
+  facebook_url?: string | null | null,
+  fax?: string | null | null,
+  general_PO_number?: string | null | null,
+  head_quarter?: string | null | null,
+  id?: number | null | null,
+  linkedin_url?: string | null | null,
+  note?: string | null | null,
+  parent_id?: number | null | null,
+  phone?: string | null | null,
+  registration_date?: string | null | null,
+  rss_urls?: string | null | null,
+  switch_board?: string | null | null,
+  tax_exempt?: boolean | null | null,
+  trading_name?: string | null | null,
+  website?: string | null | null,
+  updated_timestamp?: string | null | null,
+  stage?: string | null | null,
+  stage_status?: string | null | null,
+  status_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listContacts
+
+`activities.meeting.listContacts`
+
+Return contacts linked the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listContacts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  admin_time_temp?: boolean | null | null,
+  contact_source_id?: number | null | null,
+  company_id?: number | null | null,
+  contact_owners?: (number | null)[] | null,
+  creator_id?: number | null | null,
+  customer_probability?: number | null | null,
+  date_of_birth?: string | null | null,
+  department?: string | null | null,
+  email?: string | null | null,
+  external_id?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | any | null | null,
+  gender_title?: string | null | null,
+  home_phone?: string | null | null,
+  is_assistant?: boolean | null | null,
+  job_level?: string | null | null,
+  job_level_hierarchy?: number | null | null,
+  job_title?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linkedin?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  preferred_name?: string | null | null,
+  note?: string | null | null,
+  mobile_phone?: string | null | null,
+  phone?: string | null | null,
+  preferred_contact_method?: string | null | null,
+  preferred_time_from?: string | null | null,
+  preferred_time_to?: string | null | null,
+  personal_email?: string | null | null,
+  registration_date?: string | null | null,
+  report_to_contact_id?: number | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  start_date?: string | null | null,
+  switchboard_phone?: string | null | null,
+  switchboard_phone_ext?: string | null | null,
+  twitter?: string | null | null,
+  xing?: string | null | null,
+  linked_candidate_id?: number | null | null,
+  last_activity_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listFiles
+
+`activities.meeting.listFiles`
+
+Return attachments of the meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listFiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  external_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listListRange
+
+`activities.meeting.listListRange`
+
+Return list information of the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listListRange({ start_date: 'example', end_date: 'example', index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Example: &lt;code&gt;end_date&lt;/code&gt;=2018-04-07T00:00:00.000Z&lt;br&gt; The Date end of range. That must to be greater Start Date and must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-07T00:00:00.000Z |
+| `end_date` | `string` | Yes | Example: &lt;code&gt;start_date&lt;/code&gt;=2018-04-05T00:00:00.000Z&lt;br&gt; The Date start of range. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-05T00:00:00.000Z |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  completed?: boolean | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  custom_name?: string | null | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  kpi_action_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  meeting_location?: string | null | null,
+  meeting_room?: string | null | null,
+  other_attendee?: string | null | null,
+  subject?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  link_to?: {
+    name?: string | null | null,
+    entity_id?: number | null,
+    entity_type?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listNotifyees
+
+`activities.meeting.listNotifyees`
+
+Return a list of user notification recipients for the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listNotifyees({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.listPositions
+
+`activities.meeting.listPositions`
+
+Return jobs linked the Meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.meeting.listPositions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: string | null | null,
+  id?: number | null | null,
+  external_id?: string | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_sub_type?: string | null | any | null | null,
+  category?: string | null,
+  employment_type?: string | null | null,
+  head_count?: number | null | null,
+  open_date?: string | null | null,
+  close_date?: string | null | null,
+  published_date?: string | null | null,
+  public_description?: string | null | null,
+  internal_description?: string | null | null,
+  contact_id?: number | null | null,
+  company_id?: number | null | null,
+  note?: string | null | null,
+  industry_id?: number | null | null,
+  hot_end_date?: string | null | null,
+  compensation?: {
+    id?: number | null | null,
+    contract_length?: number | null | null,
+    contract_length_type?: string | null | null,
+    currency?: string | null | null,
+    salary_type?: string | null | null,
+    pay_rate?: number | null | null,
+    formatted_pay_rate?: string | null | null,
+    salary_from?: number | null | null,
+    salary_to?: number | null | null,
+    formatted_salary_from?: string | null | null,
+    formatted_salary_to?: string | null | null,
+    use_quick_fee_forecast?: boolean | null | null,
+    quick_fee?: number | null | null,
+    profit?: number | null | null
+  } | null,
+  company_location_id?: number | null | null,
+  floated_job?: boolean | null | null,
+  auto_submit_candidate?: boolean | null | null,
+  visible_to_all?: boolean | null | null,
+  sourcing_difficulty?: number | null | null,
+  registration_date?: string | null | null,
+  indeed_published_date?: string | null | null,
+  updated_timestamp?: string | null | null,
+  update_user_id?: number | null | null,
+  creator_id?: number | null | null,
+  percentage_placement?: number | null | null,
+  forecast_annual_fee?: number | null | null,
+  forecast_annual_fee_currency?: string | null | null,
+  projected_placement_date?: string | null | null,
+  difficulty_level?: number | null | null,
+  reason_for_difficulty?: string | null | null,
+  hiring_line_manager?: string | null | null,
+  internal_recruiter_contact_id?: number | null | null,
+  site_manager_contact_id?: number | null | null,
+  skill_keywords?: string | null | null,
+  private_job?: boolean | null | null,
+  live_list_url?: string | null | null,
+  max_stage?: string | null | null,
+  active_candidate_count?: number | null | null,
+  status_id?: number | null | null,
+  from_job_lead_converted?: boolean | null | null,
+  deal_id?: number | null | null,
+  job_teams?: (number | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## meeting.update
+
+`activities.meeting.update`
+
+Update a specific meeting.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.meeting.update({
+	id: 1,
+	assignee_id: 9999,
+	content: 'string',
+	subject: 'string',
+	attendee_ids: [0],
+	company_ids: [0],
+	contact_ids: [0],
+	due_date_start: '2018-04-05T00:00:00.000Z',
+	due_date_end: '2018-04-05T00:00:00.000Z',
+	meeting_location: 'string',
+	meeting_room: 'string',
+	position_ids: [0],
+	other_attendee: 'string',
+	reminder_at: 'TWO_HOURS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `assignee_id` | `number \| null` | Yes | ID of an user in Vincere |
+| `attendee_ids` | `(number \| null)[]` | No | — |
+| `company_ids` | `(number \| null)[]` | No | — |
+| `contact_ids` | `(number \| null)[]` | No | — |
+| `content` | `string \| null` | Yes | Content or the description of a comment. |
+| `due_date_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `meeting_location` | `string \| null` | No | Location name |
+| `meeting_room` | `string \| null` | No | Meeting room. |
+| `position_ids` | `(number \| null)[]` | No | — |
+| `other_attendee` | `string \| null` | No | A comma-separated string of emails. |
+| `subject` | `string \| null` | Yes | Subject |
+| `reminder_at` | `string \| null` | No | The time set reminder to the task to notice before start time. Please refer to reference section for Task reminder types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## meeting.updateStatus
+
+`activities.meeting.updateStatus`
+
+Complete the Meeting if not yet completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.meeting.updateStatus({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## search.search
+
+`activities.search.search`
+
+Search all combined candidate, contact, job, and company activity records between two given dates. Each call returns a slice of a maximum of 25 activites. Each slice's index is in the response parameter &lt;code&gt;slice_index&lt;/code&gt; and the parameter &lt;code&gt;last&lt;/code&gt; indicates if it is the last slice. Repeat the call with the next slice index number to get the next slice of activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.search.search({
+	from_date: '2018-04-05T00:00:00.000Z',
+	to_date: '2018-04-05T00:00:00.000Z',
+	include_comment: true,
+	include_meeting: true,
+	include_task: true,
+	index: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `to_date` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `include_comment` | `boolean \| null` | No | True or false |
+| `include_meeting` | `boolean \| null` | No | True or false |
+| `include_task` | `boolean \| null` | No | True or false |
+| `index` | `number \| null` | No | Index of the slice, start at 0 and increase by 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice_index` | `number \| null \| null` | No | Index of the slice, start at 0 and increase by 1 |
+| `num_of_elements` | `number \| null \| null` | No | The number of elements of the slice |
+| `last` | `boolean \| null \| null` | No | Indicate that this slice is latest or not |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  action_id?: number | null | null,
+  activity_type?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  candidate_first_name?: string | null | null,
+  candidate_last_name?: string | null | null,
+  candidate_middle_name?: string | null | null,
+  categories?: {
+    background_color?: string | null | null,
+    id?: number | null | null,
+    label_name?: string | null | null,
+    text_color?: string | null | null
+  }[] | null,
+  company_name?: string | null | null,
+  completed?: boolean | null | null,
+  contact_first_name?: string | null | null,
+  contact_last_name?: string | null | null,
+  contact_middle_name?: string | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  job_title?: string | null | null,
+  main_candidate_id?: number | null | null,
+  main_company_id?: number | null | null,
+  main_contact_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  main_position_id?: number | null | null,
+  subject?: string | null | null,
+  attachment_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task.create
+
+`activities.task.create`
+
+NOTE: Depends on the value of field "main_entity_type": If "CANDIDATE", it is required that "candidate_ids" is set with ONLY 1 ID. If "CONTACT", it is required that "contact_ids" is set with ONLY 1 ID. If "JOB", it is required that "position_ids" is set with ONLY 1 ID. If "DEAL", it is required that "deal_ids" is set with ONLY 1 ID. If "PERSONAL", it is required that "custom_name" is set. If "PROJECT", it is required that "custom_name" is set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.task.create({
+	assignee_id: 9999,
+	insert_timestamp: '2018-04-05T00:00:00.000Z',
+	content: 'string',
+	main_entity_type: 'CANDIDATE',
+	subject: 'string',
+	candidate_ids: [0],
+	category_ids: [0],
+	company_ids: [0],
+	contact_ids: [0],
+	deal_ids: [0],
+	creator_id: 9999,
+	custom_name: 'string',
+	due_date_start: '2018-04-05T00:00:00.000Z',
+	due_date_end: '2018-04-05T00:00:00.000Z',
+	follower_ids: [9999],
+	kpi_action_id: 0,
+	position_ids: [0],
+	notifyee_ids: [0],
+	reminder_at: 'THIRTY_MINS',
+	calendar_sync: true,
+	immutable_tag: 'elay',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_id` | `number \| null` | Yes | ID of an user in Vincere |
+| `candidate_ids` | `(number \| null)[]` | No | — |
+| `category_ids` | `(number \| null)[]` | No | — |
+| `company_ids` | `(number \| null)[]` | No | — |
+| `contact_ids` | `(number \| null)[]` | No | — |
+| `deal_ids` | `(number \| null)[]` | No | — |
+| `content` | `string \| null` | Yes | Content or the description of a comment. |
+| `creator_id` | `number \| null` | No | ID of an user in Vincere |
+| `custom_name` | `string \| null` | No | Use this field to set value if the main_entity_type is not a known Contact, Candidate, Job. |
+| `due_date_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `follower_ids` | `(number \| null)[]` | No | — |
+| `insert_timestamp` | `string \| null` | Yes | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `CANDIDATE \| COMPANY \| CONTACT \| JOB \| OTHER_MEETING \| PERSONAL \| PROJECT \| DEAL \| JOB_LEAD \| null` | Yes | Entity type. |
+| `position_ids` | `(number \| null)[]` | No | — |
+| `notifyee_ids` | `(number \| null)[]` | No | — |
+| `subject` | `string \| null` | Yes | Subject |
+| `reminder_at` | `string \| null` | No | The time set reminder to the task to notice before start time. Please refer to reference section for Task reminder types. |
+| `calendar_sync` | `boolean \| null` | No | If true, the value cannot be updated, and the task will be synced with the calendar. |
+| `immutable_tag` | `string \| null` | No | Tagging activity for classification and filtering purposes. Start with letter and contain only letters, numbers, hyphens and underscores (A-Z, a-z, 0-9, _, -) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## task.createFiles
+
+`activities.task.createFiles`
+
+New document for the task for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.task.createFiles({ id: 1, file_name: 'ipsum.docx', base_64_content: 'TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4gSW4gZWxlbWVudHVtLCBudW5jIHZpdGFlIHNjZWxlcmlzcXVlIG1hdHRpcywgcmlzdXMgdHVycGlzIGJpYmVuZHVtIGV4LCBzZWQgbGFjaW5pYSBwdXJ1cyBtZXR1cyBpZCBzYXBpZW4uIEZ1c2NlIG1vbGxpcyBjb25zZXF1YXQgbGFjdXMgdmVoaWN1bGEgdWxsYW1jb3JwZXIuIER1aXMgbmVjIG51bmMgZGlhbS4gUHJhZXNlbnQgY29uZGltZW50dW0gbWV0dXMgaWQgcmhvbmN1cyB0ZW1wdXMuIFNlZCBmYXVjaWJ1cyB0ZWxsdXMgZXQgYXVndWUgdml2ZXJyYSBpYWN1bGlzLiBTdXNwZW5kaXNzZSBxdWlzIGxhb3JlZXQgb3JjaSwgbmVjIHRyaXN0aXF1ZSBxdWFtLiBQcmFlc2VudCBpZCBlc3QgbG9ib3J0aXMsIHJ1dHJ1bSBsaWJlcm8gYSwgcmhvbmN1cyB1cm5hLiBFdGlhbSBsb2JvcnRpcyBsaWJlcm8gdmVsIGlwc3VtIHNlbXBlciwgZXUgcG9ydHRpdG9yIGp1c3RvIGNvbnZhbGxpcy4gRG9uZWMgYXQgbWF0dGlzIG1hdXJpcywgdml0YWUgbWFsZXN1YWRhIHF1YW0uIE51bGxhbSBuZXF1ZSByaXN1cywgYXVjdG9yIG5lYyBsYW9yZWV0IGV0LCBmaW5pYnVzIGluIG1hdXJpcy4gTmFtIHZlc3RpYnVsdW0gc2VtcGVyIG5pc2ksIHV0IHJ1dHJ1bSB0b3J0b3IgaGVuZHJlcml0IGVnZXQuIEluIGxhY3VzIGVsaXQsIGlhY3VsaXMgbmVjIGVyb3MgYSwgY29uc2VjdGV0dXIgY29tbW9kbyBuaXNpLiBTZWQgZXJhdCBudWxsYSwgY3Vyc3VzIGV1IHNjZWxlcmlzcXVlIHZpdGFlLCBpYWN1bGlzIHZpdGFlIHRvcnRvci4=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `file_name` | `string \| null` | Yes | Name of the document. |
+| `url` | `string \| null` | No | URL where the document is stored. THE FILE CONTENT MUST BE LESS THAN 10MB. |
+| `base_64_content` | `string \| null` | No | Content of the document encoded with base64 encoding |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | Document ID. |
+
+
+
+---
+
+## task.delete
+
+`activities.task.delete`
+
+Delete task for the connected Vincere tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vincere.api.activities.task.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null \| null` | No | Status of action. |
+| `errors` | `any[] \| null` | No | List of errors |
+
+
+
+---
+
+## task.get
+
+`activities.task.get`
+
+Return information of the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean \| null \| null` | No | If the value is true, the task or meeting must be completed. If the value is false, the task or meeting must not be completed yet |
+| `content` | `string \| null \| null` | No | Content or the description of a comment. |
+| `creator` | `object \| null` | No | — |
+| `custom_name` | `string \| null \| null` | No | Use this field to set value if the main_entity_type is not a known Contact, Candidate, Job. |
+| `due_date_start` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+| `insert_timestamp` | `string \| null \| null` | No | The date when user is created. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `kpi_action_id` | `number \| null \| null` | No | The ID of the kpi action in Vincere. |
+| `main_entity_type` | `string \| null \| null` | No | Entity type. |
+| `subject` | `string \| null \| null` | No | Subject |
+| `assignee` | `object \| null` | No | — |
+| `link_to` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_to full type">
+
+```text
+{
+  name?: string | null | null,
+  entity_id?: number | null,
+  entity_type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## task.listCandidates
+
+`activities.task.listCandidates`
+
+Return candidates linked the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listCandidates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  affiliations?: string | null | null,
+  availability?: string | null | null,
+  availability_start?: string | null | null,
+  candidate_source_id?: number | null | null,
+  candidate_source_name?: string | null | null,
+  job_title?: string | null | null,
+  company_count?: number | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  contract_interval?: string | null | null,
+  contract_rate?: number | null | null,
+  country_of_domicile?: string | null | null,
+  creator_id?: number | null | null,
+  currency_type?: string | null | null,
+  current_bonus?: number | null | null,
+  current_salary?: number | null | null,
+  date_of_birth?: string | null | null,
+  desired_bonus?: number | null | null,
+  desired_contract_rate?: number | null | null,
+  desired_salary?: number | null | null,
+  desired_salary_monthly?: number | null | null,
+  driving_license_number?: string | null | null,
+  driving_license_type?: string | null | null,
+  education_summary?: string | null | null,
+  email?: string | null | null,
+  employment_type?: string | null | null,
+  experience?: string | null | null,
+  external_id?: string | null | null,
+  emergency_name?: string | null | null,
+  emergency_phone?: string | null | null,
+  emergency_relationship?: string | null | null,
+  emergency_email?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | null,
+  gender_title?: string | null | null,
+  highest_job_application_stage?: string | null | null,
+  home_phone?: string | null | null,
+  id?: number | null | null,
+  ielts_score?: number | null | null,
+  keyword?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linked_contact_id?: number | null | null,
+  linked_in?: string | null | null,
+  marital_status?: string | null | null,
+  met_status?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  mobile?: string | null | null,
+  nationality?: string | null | null,
+  nearest_train_station?: string | null | null,
+  note?: string | null | null,
+  note_by?: number | null | null,
+  note_on?: string | null | null,
+  notice_days?: number | null | null,
+  objective?: string | null | null,
+  other_benefits?: string | null | null,
+  payment_type?: string | null | null,
+  payslip_email?: string | null | null,
+  passport_no?: string | null | null,
+  personal_statements?: string | null | null,
+  phone?: string | null | null,
+  photo_url?: string | null | null,
+  place_of_birth?: string | null | null,
+  preferred_language?: string | null | null,
+  present_salary_rate?: number | null | null,
+  publications?: string | null | null,
+  reference?: string | null | null,
+  registration_date?: string | null | null,
+  relocate?: boolean | null | null,
+  salary_months_per_year?: number | null | null,
+  salary_type?: string | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  statements?: string | null | null,
+  summary?: string | null | null,
+  toeic_score?: number | null | null,
+  total_gross?: number | null | null,
+  twitter?: string | null | null,
+  variant?: string | null | null,
+  visa_note?: string | null | null,
+  visa_number?: string | null | null,
+  visa_renewal_date?: string | null | null,
+  visa_status?: string | null | null,
+  visa_type?: string | null | null,
+  website?: string | null | null,
+  work_email?: string | null | null,
+  work_phone?: string | null | null,
+  xing?: string | null | null,
+  updated_timestamp?: string | null | null,
+  nickname?: string | null | null,
+  email_subscribed?: boolean | null | null,
+  status_id?: number | null | null,
+  candidate_company_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_current_address?: {
+    id?: number | null | null,
+    location_name?: string | null | null,
+    address?: string | null | null,
+    address_line1?: string | null | null,
+    address_line2?: string | null | null,
+    district_suburb?: string | null | null,
+    town_city?: string | null | null,
+    zip_postal_code?: string | null | null,
+    country?: string | null | null,
+    state?: string | null | null,
+    nearest_train_stn?: string | null | null,
+    types?: string | null | null,
+    phone_number?: string | null | null,
+    note?: string | null | null
+  } | null,
+  candidate_company_email?: string | null | null,
+  candidate_representative_name?: string | null | null,
+  company_bank_name?: string | null | null,
+  company_bank_branch?: string | null | null,
+  company_bank_account_number?: string | null | null,
+  company_bank_account_name?: string | null | null,
+  company_bank_account_swift_code?: string | null | null,
+  company_bank_sort_code?: string | null | null,
+  company_bsb_number?: string | null | null,
+  company_default_sale_tax_id?: number | null | null,
+  company_default_sale_tax_rate?: string | null | null,
+  company_default_sale_tax_number?: string | null | null,
+  company_sale_tax_registered?: number | null | null,
+  candidate_company_default_payment_terms?: number | null | null,
+  umbrella_company_id?: number | null | null,
+  ft_candidate?: {
+    office_code?: string | null,
+    status?: string | null,
+    skill_group?: string | null,
+    position?: string | null
+  } | null,
+  availability_url?: string | null,
+  archived_timestamp?: string | null | null,
+  archived_reason?: string | null | null,
+  archived_by?: number | null | null,
+  cv_exists?: boolean | null | null,
+  cv_expiry_date?: string | null | null,
+  last_activity_date?: string | null | null,
+  compliance?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listCategories
+
+`activities.task.listCategories`
+
+Return categories of the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listCategories({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  background_color?: string | null | null,
+  id?: number | null | null,
+  label_name?: string | null | null,
+  text_color?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listCompanies
+
+`activities.task.listCompanies`
+
+Return companies linked the Task. The billing details of the primary Billing Address will be returned by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listCompanies({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  billing_group_name?: string | null | null,
+  business_number?: string | null | null,
+  careersite_url?: string | null | null,
+  company_name?: string | null | null,
+  company_number?: string | null | null,
+  company_owners?: (number | null)[] | null,
+  contact_in_company?: number | null | null,
+  creator_id?: number | null | null,
+  employees_number?: number | null | null,
+  external_id?: string | null | null,
+  facebook_url?: string | null | null,
+  fax?: string | null | null,
+  general_PO_number?: string | null | null,
+  head_quarter?: string | null | null,
+  id?: number | null | null,
+  linkedin_url?: string | null | null,
+  note?: string | null | null,
+  parent_id?: number | null | null,
+  phone?: string | null | null,
+  registration_date?: string | null | null,
+  rss_urls?: string | null | null,
+  switch_board?: string | null | null,
+  tax_exempt?: boolean | null | null,
+  trading_name?: string | null | null,
+  website?: string | null | null,
+  updated_timestamp?: string | null | null,
+  stage?: string | null | null,
+  stage_status?: string | null | null,
+  status_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listContacts
+
+`activities.task.listContacts`
+
+Return contacts linked the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listContacts({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  admin_time_temp?: boolean | null | null,
+  contact_source_id?: number | null | null,
+  company_id?: number | null | null,
+  contact_owners?: (number | null)[] | null,
+  creator_id?: number | null | null,
+  customer_probability?: number | null | null,
+  date_of_birth?: string | null | null,
+  department?: string | null | null,
+  email?: string | null | null,
+  external_id?: string | null | null,
+  facebook?: string | null | null,
+  first_name?: string | null | null,
+  first_name_kana?: string | null | null,
+  gender?: string | any | null | null,
+  gender_title?: string | null | null,
+  home_phone?: string | null | null,
+  is_assistant?: boolean | null | null,
+  job_level?: string | null | null,
+  job_level_hierarchy?: number | null | null,
+  job_title?: string | null | null,
+  last_name?: string | null | null,
+  last_name_kana?: string | null | null,
+  linkedin?: string | null | null,
+  middle_name?: string | null | null,
+  middle_name_kana?: string | null | null,
+  preferred_name?: string | null | null,
+  note?: string | null | null,
+  mobile_phone?: string | null | null,
+  phone?: string | null | null,
+  preferred_contact_method?: string | null | null,
+  preferred_time_from?: string | null | null,
+  preferred_time_to?: string | null | null,
+  personal_email?: string | null | null,
+  registration_date?: string | null | null,
+  report_to_contact_id?: number | null | null,
+  skills?: string | null | null,
+  skype?: string | null | null,
+  start_date?: string | null | null,
+  switchboard_phone?: string | null | null,
+  switchboard_phone_ext?: string | null | null,
+  twitter?: string | null | null,
+  xing?: string | null | null,
+  linked_candidate_id?: number | null | null,
+  last_activity_date?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listFiles
+
+`activities.task.listFiles`
+
+Return attachments of the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listFiles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_type_id?: number | null | null,
+  file_name?: string | null | null,
+  id?: number | null | null,
+  url?: string | null | null,
+  uploaded_date?: string | null | null,
+  external_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listFollowers
+
+`activities.task.listFollowers`
+
+Return followers of the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listFollowers({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listListRange
+
+`activities.task.listListRange`
+
+Return list information of the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listListRange({ start_date: 'example', end_date: 'example', index: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Example: &lt;code&gt;end_date&lt;/code&gt;=2018-04-07T00:00:00.000Z&lt;br&gt; The Date end of range. That must to be greater Start Date and must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-07T00:00:00.000Z |
+| `end_date` | `string` | Yes | Example: &lt;code&gt;start_date&lt;/code&gt;=2018-04-05T00:00:00.000Z&lt;br&gt; The Date start of range. Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Ex 2018-04-05T00:00:00.000Z |
+| `index` | `number` | Yes | Index of the slice to get, start at 0 and increase by 1 and index must be less than 400. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  completed?: boolean | null | null,
+  content?: string | null | null,
+  creator?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  custom_name?: string | null | null,
+  due_date_start?: string | null | null,
+  due_date_end?: string | null | null,
+  id?: number | null | null,
+  insert_timestamp?: string | null | null,
+  kpi_action_id?: number | null | null,
+  main_entity_type?: string | null | null,
+  subject?: string | null | null,
+  assignee?: {
+    email?: string | null | null,
+    full_name?: string | null | null,
+    id?: number | null | null
+  } | null,
+  link_to?: {
+    name?: string | null | null,
+    entity_id?: number | null,
+    entity_type?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listNotifyees
+
+`activities.task.listNotifyees`
+
+Return a list of user notification recipients for the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listNotifyees({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null | null,
+  full_name?: string | null | null,
+  id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.listPositions
+
+`activities.task.listPositions`
+
+Return jobs linked the Task.
+
+**Risk:** `read`
+
+```ts
+await corsair.vincere.api.activities.task.listPositions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: string | null | null,
+  id?: number | null | null,
+  external_id?: string | null | null,
+  job_title?: string | null | null,
+  job_type?: string | null | null,
+  job_sub_type?: string | null | any | null | null,
+  category?: string | null,
+  employment_type?: string | null | null,
+  head_count?: number | null | null,
+  open_date?: string | null | null,
+  close_date?: string | null | null,
+  published_date?: string | null | null,
+  public_description?: string | null | null,
+  internal_description?: string | null | null,
+  contact_id?: number | null | null,
+  company_id?: number | null | null,
+  note?: string | null | null,
+  industry_id?: number | null | null,
+  hot_end_date?: string | null | null,
+  compensation?: {
+    id?: number | null | null,
+    contract_length?: number | null | null,
+    contract_length_type?: string | null | null,
+    currency?: string | null | null,
+    salary_type?: string | null | null,
+    pay_rate?: number | null | null,
+    formatted_pay_rate?: string | null | null,
+    salary_from?: number | null | null,
+    salary_to?: number | null | null,
+    formatted_salary_from?: string | null | null,
+    formatted_salary_to?: string | null | null,
+    use_quick_fee_forecast?: boolean | null | null,
+    quick_fee?: number | null | null,
+    profit?: number | null | null
+  } | null,
+  company_location_id?: number | null | null,
+  floated_job?: boolean | null | null,
+  auto_submit_candidate?: boolean | null | null,
+  visible_to_all?: boolean | null | null,
+  sourcing_difficulty?: number | null | null,
+  registration_date?: string | null | null,
+  indeed_published_date?: string | null | null,
+  updated_timestamp?: string | null | null,
+  update_user_id?: number | null | null,
+  creator_id?: number | null | null,
+  percentage_placement?: number | null | null,
+  forecast_annual_fee?: number | null | null,
+  forecast_annual_fee_currency?: string | null | null,
+  projected_placement_date?: string | null | null,
+  difficulty_level?: number | null | null,
+  reason_for_difficulty?: string | null | null,
+  hiring_line_manager?: string | null | null,
+  internal_recruiter_contact_id?: number | null | null,
+  site_manager_contact_id?: number | null | null,
+  skill_keywords?: string | null | null,
+  private_job?: boolean | null | null,
+  live_list_url?: string | null | null,
+  max_stage?: string | null | null,
+  active_candidate_count?: number | null | null,
+  status_id?: number | null | null,
+  from_job_lead_converted?: boolean | null | null,
+  deal_id?: number | null | null,
+  job_teams?: (number | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## task.patch
+
+`activities.task.patch`
+
+Update partially task for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.task.patch({
+	id: 1,
+	candidate_ids: [1000, 1001, 1002],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `candidate_ids` | `(number \| null)[]` | No | List of candidate ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Vincere accepted the call; it answered with no body. |
+
+
+
+---
+
+## task.update
+
+`activities.task.update`
+
+Update Task for the connected Vincere tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.task.update({
+	id: 1,
+	assignee_id: 9999,
+	category_ids: [0],
+	company_ids: [0],
+	contact_ids: [0],
+	content: 'string',
+	due_date_start: '2018-04-05T00:00:00.000Z',
+	due_date_end: '2018-04-05T00:00:00.000Z',
+	follower_ids: [9999],
+	position_ids: [0],
+	subject: 'string',
+	reminder_at: 'THIRTY_MINS',
+	calendar_sync: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+| `assignee_id` | `number \| null` | No | ID of an user in Vincere |
+| `category_ids` | `(number \| null)[]` | No | — |
+| `company_ids` | `(number \| null)[]` | No | — |
+| `contact_ids` | `(number \| null)[]` | No | — |
+| `content` | `string \| null` | No | Content or the description of a comment. |
+| `due_date_start` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `due_date_end` | `string \| null` | No | Must be in format "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" |
+| `follower_ids` | `(number \| null)[]` | No | — |
+| `position_ids` | `(number \| null)[]` | No | — |
+| `subject` | `string \| null` | No | Subject |
+| `reminder_at` | `string \| null` | No | The time set reminder to the task to notice before start time. Please refer to reference section for Task reminder types. |
+| `calendar_sync` | `boolean \| null` | No | If true, the value cannot be updated, and the task will be synced with the calendar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---
+
+## task.updateStatus
+
+`activities.task.updateStatus`
+
+Complete the Task if not yet completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.vincere.api.activities.task.updateStatus({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Activity ID (comment, task, ...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null \| null` | No | ID of the activity: Comment, Task or Meeting. |
+
+
+
+---

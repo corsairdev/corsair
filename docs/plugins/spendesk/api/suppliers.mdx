@@ -1,0 +1,593 @@
+---
+title: "Spendesk API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "Spendesk API reference for Suppliers: 7 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`suppliers.createMany`
+
+Allowed Scopes: `experimental:supplier:manage` Create one or multiple suppliers. Send an array of 1 to 100 supplier objects; a single object outside an array is rejected with a 400. A one-item array returns `item`; two or more return `items`. A one-item array whose supplier name is already used in the company returns a 409; names are compared case- and accent-insensitively.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.suppliers.createMany({
+	items: [{
+		name: 'Marketing',
+		supplierDetails: { legalName: 'AP-1042' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `items` | `object[]` | Yes | Array of suppliers to create (minimum 1 item). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bankInfo?: {
+    accountHolderName?: string,
+    accountNumber?: string,
+    bankCountry?: string,
+    bic?: string,
+    iban?: string,
+    routingNumber?: string,
+    sortCode?: string
+  },
+  name: string,
+  primaryEmail?: string,
+  supplierDetails: {
+    address?: string,
+    city?: string,
+    country?: string,
+    legalName: string,
+    registrationNumber?: string,
+    vatNumber?: string,
+    zipcode?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    companyId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    primaryEmail?: string | null
+  } | null
+} | {
+  items?: (
+    {
+      outcome?: string | null,
+      supplier?: {
+        companyId?: string | null,
+        id?: string | null,
+        name?: string | null,
+        primaryEmail?: string | null
+      } | null
+    } | {
+      details?: any | null,
+      id?: string | null,
+      outcome?: string | null,
+      reason?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`suppliers.get`
+
+Allowed Scopes: `supplier:read` Retrieves a single supplier by its ID. Supplier data is cached for up to 24 hours; supplier account data (used for `accountPayable`) is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Pass `include=externalIds` to embed the IDs this supplier has in external systems (ERPs). It is opt-in because it costs an additional lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.suppliers.get({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `externalIds[]` | No | Extra data to embed in the response. |
+| `id` | `string` | Yes | ID of the supplier to retrieve. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountPayable?: {
+    auxiliaryAccountCode?: string | null | null,
+    externalId?: string | null | null,
+    generalAccountCode?: string | null,
+    id?: string | null
+  } | null | null,
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postalCode?: string | null | null,
+    stateOrCounty?: string | null | null
+  } | null,
+  bankCountry?: string | null | null,
+  bankDetailsUpdatedAt?: string | null | null,
+  bankDetailsUpdatedBy?: string | null | null,
+  bankInfo?: {
+    accountHolderName?: string | null | null,
+    accountNumber?: string | null | null,
+    bankCountry?: string | null | null,
+    bic?: string | null | null,
+    iban?: string | null | null,
+    routingNumber?: string | null | null,
+    sortCode?: string | null | null
+  } | null | null,
+  bic?: string | null | null,
+  createdAt?: string | null,
+  createdBy?: string | null | null,
+  externalIds?: {
+    externalId?: string | null,
+    provider?: string | null | null,
+    source?: string | null | null,
+    timestamp?: string | null
+  }[] | null,
+  iban?: string | null | null,
+  id?: string | null,
+  isArchived?: boolean | null,
+  legalName?: string | null | null,
+  name?: string | null,
+  registrationNo?: string | null | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null | null,
+  vatNo?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`suppliers.list`
+
+Allowed Scopes: `supplier:read` Returns suppliers existing in the Spendesk entity (company). Supplier data is cached for up to 24 hours; supplier account data (used for `accountPayable`) is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear. Pass `include=externalIds` to embed the IDs each supplier has in external systems (ERPs). It is opt-in because it costs one additional lookup per request. Filter with `externalIds` to return only the suppliers carrying given external IDs, optionally narrowed to one `provider`. Suppliers with no matching mapping are excluded, so an external ID that matches nothing yields an empty page rather than every supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.suppliers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `ids` | `string[]` | No | Supplier IDs to filter by. |
+| `search` | `string` | No | Free-text supplier search, for example by supplier name. |
+| `updatedBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `updatedAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `createdBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `createdAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `bankCountry` | `string` | No | ISO alpha-2 code of the bank country |
+| `iban` | `string` | No | Supplier IBAN |
+| `vatNumber` | `string` | No | Supplier VAT number |
+| `isArchived` | `true \| false` | No | Selects one archive state and is not additive: true returns ONLY archived suppliers, false ONLY active ones. Omit it to get both — every row carries isArchived. |
+| `externalIds` | `string[]` | No | Return only suppliers carrying one of these IDs in an external system (ERP), exact match, exploded `(externalIds=A&externalIds=B)`. Resolved against the external-reference registry, so unmapped suppliers are excluded. Up to 50 per request. |
+| `provider` | `string` | No | Restrict the `externalIds` filter to one external system (e.g. Netsuite, Xero). Worth setting when a company has been connected to more than one ERP, since the same external ID string can exist in each. Ignored without that filter, and it does not narrow the `externalIds` include, which returns the IDs from every system (read `provider` on each entry). |
+| `include` | `externalIds[]` | No | Extra data to embed in the response. `externalIds` costs one additional lookup per request, so it is opt-in. |
+| `sortBy` | `name \| created_at \| updated_at` | No | Field to sort suppliers by. |
+| `sort` | `asc \| desc` | No | Sort direction. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountPayable?: {
+      auxiliaryAccountCode?: string | null | null,
+      externalId?: string | null | null,
+      generalAccountCode?: string | null,
+      id?: string | null
+    } | null | null,
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postalCode?: string | null | null,
+      stateOrCounty?: string | null | null
+    } | null,
+    bankCountry?: string | null | null,
+    bankDetailsUpdatedAt?: string | null | null,
+    bankDetailsUpdatedBy?: string | null | null,
+    bankInfo?: {
+      accountHolderName?: string | null | null,
+      accountNumber?: string | null | null,
+      bankCountry?: string | null | null,
+      bic?: string | null | null,
+      iban?: string | null | null,
+      routingNumber?: string | null | null,
+      sortCode?: string | null | null
+    } | null | null,
+    bic?: string | null | null,
+    createdAt?: string | null,
+    createdBy?: string | null | null,
+    externalIds?: {
+      externalId?: string | null,
+      provider?: string | null | null,
+      source?: string | null | null,
+      timestamp?: string | null
+    }[] | null,
+    iban?: string | null | null,
+    id?: string | null,
+    isArchived?: boolean | null,
+    legalName?: string | null | null,
+    name?: string | null,
+    registrationNo?: string | null | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null | null,
+    vatNo?: string | null | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setStatus
+
+`suppliers.setStatus`
+
+Allowed Scopes: `experimental:supplier:manage` Archives or unarchives supplier by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.suppliers.setStatus({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', isArchived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the supplier to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `isArchived` | `boolean` | Yes | Indicates new status of the supplier. `true` to archive, `false` to unarchive. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entityUpdateResults?: (
+    {
+      id?: string | null,
+      result?: string | null
+    } | {
+      id?: string | null,
+      reason?: string | null,
+      result?: string | null
+    } | {
+      error?: {
+        message?: string | null,
+        name?: string | null
+      } | null,
+      id?: string | null,
+      reason?: string | null,
+      result?: string | null
+    }
+  )[] | null,
+  failedCount?: number | null,
+  skippedCount?: number | null,
+  updatedCount?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setStatuses
+
+`suppliers.setStatuses`
+
+Allowed Scopes: `experimental:supplier:manage` Archives or unarchives suppliers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.suppliers.setStatuses({ isArchived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `isArchived` | `boolean` | Yes | Indicates new status of the supplier. `true` to archive, `false` to unarchive. |
+| `supplierIds` | `string[]` | No | Supplier IDs to update. When omitted, the action applies to all company suppliers. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entityUpdateResults?: (
+    {
+      id?: string | null,
+      result?: string | null
+    } | {
+      id?: string | null,
+      reason?: string | null,
+      result?: string | null
+    } | {
+      error?: {
+        message?: string | null,
+        name?: string | null
+      } | null,
+      id?: string | null,
+      reason?: string | null,
+      result?: string | null
+    }
+  )[] | null,
+  failedCount?: number | null,
+  skippedCount?: number | null,
+  updatedCount?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`suppliers.update`
+
+Allowed Scopes: `experimental:supplier:manage` Update a single supplier by ID. Renaming a supplier to a name already used in the company returns a 409; names are compared case- and accent-insensitively.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.suppliers.update({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the supplier to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `bankInfo` | `object` | No | — |
+| `name` | `string` | No | The name of the supplier. |
+| `primaryEmail` | `string` | No | The primary email of the supplier. |
+| `supplierDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="bankInfo full type">
+
+```text
+{
+  accountHolderName?: string,
+  accountNumber?: string,
+  bankCountry?: string,
+  bic?: string,
+  iban?: string,
+  routingNumber?: string,
+  sortCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="supplierDetails full type">
+
+```text
+{
+  address?: string,
+  city?: string,
+  country?: string,
+  legalName?: string,
+  registrationNumber?: string,
+  vatNumber?: string,
+  zipcode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    companyId?: string | null,
+    id?: string | null,
+    name?: string | null,
+    primaryEmail?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`suppliers.updateMany`
+
+Allowed Scopes: `experimental:supplier:manage` Update multiple suppliers. Accepts an array of supplier update objects (minimum 2 items), each containing an id field. For a single supplier use PATCH /v1/suppliers/:id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.suppliers.updateMany({
+	items: [{ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' }, { id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `items` | `object[]` | Yes | Array of suppliers to update (minimum 2 items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bankInfo?: {
+    accountHolderName?: string,
+    accountNumber?: string,
+    bankCountry?: string,
+    bic?: string,
+    iban?: string,
+    routingNumber?: string,
+    sortCode?: string
+  },
+  id: string,
+  name?: string,
+  primaryEmail?: string,
+  supplierDetails?: {
+    address?: string,
+    city?: string,
+    country?: string,
+    legalName?: string,
+    registrationNumber?: string,
+    vatNumber?: string,
+    zipcode?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: (
+    {
+      outcome?: string | null,
+      supplier?: {
+        id?: string | null
+      } | null
+    } | {
+      details?: any | null,
+      id?: string | null,
+      outcome?: string | null,
+      reason?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

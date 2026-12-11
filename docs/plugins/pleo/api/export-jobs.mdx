@@ -1,0 +1,456 @@
+---
+title: "Pleo API: Export Jobs"
+sidebarTitle: "Export Jobs"
+description: "Pleo API reference for Export Jobs: 7 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exportJobs.create`
+
+Use this endpoint to create a new export job that would transfer a list of specific accounting entries from Pleo to the target ERP/accounting system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.exportJobs.create({
+	accountingEntryIds: ['123e4567-e89b-12d3-a456-426614174000'],
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountingEntryIds` | `string[]` | Yes | The IDs of accounting entries that you want to include in the export job for transmission. |
+| `companyId` | `string` | Yes | The unique company ID for which you want to create the export job. |
+| `employeeId` | `string \| null` | No | This is the Pleo unique identifier of the user that initiated the export job. For requests authenticated as an end user, this must be the caller's own employee ID (otherwise the request is rejected with 400 Bad Request); if omitted, it is set to the caller's own employee ID. |
+| `isInteractive` | `boolean \| null` | No | Non-interactive jobs are jobs that are not initiated by a user. These jobs are usually triggered in the background and require no user interaction. Interactive jobs are the opposite. Set this flag to true if the export job is to be initiated by a user. By default, this is set to true. Only service clients may set this to false; requests authenticated as an end user with isInteractive=false are rejected with 400 Bad Request. |
+| `options` | `object \| null` | No | Provides additional configurations for the export job. |
+| `targetSystem` | `string \| null` | No | The target system for this export job, for example, an ERP system or another integrated system. Must match an active Pleo App marketplace installation or currently connected integration for the company; the value is case-insensitive. If omitted, the target system is inferred automatically. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  vendorBasedBookkeeping?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null,
+    createdBy?: string | null | null,
+    expiredAt?: string | null | null,
+    expiresIn?: number | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    id?: string | null,
+    isInteractive?: boolean | null,
+    lastUpdatedAt?: string | null | null,
+    numberOfItems?: number | null,
+    startedAt?: string | null | null,
+    status?: string | null,
+    targetSystem?: string | null,
+    vendorBasedBookkeeping?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`exportJobs.get`
+
+Retrieve an export job by a specific export job ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.exportJobs.get({ jobId: 'b4c4d068-ebbe-45b7-b562-2f16f0deb8b9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Enter the specific export job ID that you are looking for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null,
+    createdBy?: string | null | null,
+    expiredAt?: string | null | null,
+    expiresIn?: number | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    id?: string | null,
+    isInteractive?: boolean | null,
+    lastUpdatedAt?: string | null | null,
+    numberOfItems?: number | null,
+    startedAt?: string | null | null,
+    status?: string | null,
+    targetSystem?: string | null,
+    vendorBasedBookkeeping?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getItem
+
+`exportJobs.getItem`
+
+Retrieve an export job item for a given accounting entry ID. The response describes the matching Pleo export jobs resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.exportJobs.getItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | — |
+| `accounting_entry_id` | `string` | No | — |
+| `target_system` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingEntryId?: string | null,
+    exportJobId?: string | null,
+    exportedAt?: string | null | null,
+    externalId?: string | null | null,
+    externalUrl?: string | null | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    status?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`exportJobs.list`
+
+Fetch a list of export jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.exportJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Enter the company ID for which you want to retrieve the list of export jobs processed previously. |
+| `statuses` | `(pending \| in_progress \| failed \| completed \| completed_with_errors)[]` | No | Fetch a list of jobs in specific states. |
+| `target_systems` | `string[]` | No | Restrict the returned export jobs to those recorded against any of the named target systems; the value is case-insensitive. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null,
+    createdBy?: string | null | null,
+    expiredAt?: string | null | null,
+    expiresIn?: number | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    id?: string | null,
+    isInteractive?: boolean | null,
+    lastUpdatedAt?: string | null | null,
+    numberOfItems?: number | null,
+    startedAt?: string | null | null,
+    status?: string | null,
+    targetSystem?: string | null,
+    vendorBasedBookkeeping?: boolean | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listItems
+
+`exportJobs.listItems`
+
+An export job item tracks the export progress of a specific accounting entry in an export job. Use this endpoint to retrieve a list of export job items that you want to track.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.exportJobs.listItems({ jobId: 'b4c4d068-ebbe-45b7-b562-2f16f0deb8b9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Enter the specific export job ID to retrieve details about the job items included in this export job. |
+| `status` | `pending \| in_progress \| failed \| successful \| abandoned` | No | \| Value \| Description \| \| ------ \| ----------- \| \| pending \| The export job item is selected for export, yet it is waiting to be exported. \| \| in_progress \| The export job item is currently being exported to the ERP/accounting system. \| \| failed \| The export job item could not be exported to the ERP/accounting system. \| \| successful \| The export job item is successfully exported to the ERP/accounting system. \| \| abandoned \| The export job item could not be exported to the ERP/accounting system because the export job could not be completed. \| |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingEntryId?: string | null,
+    exportJobId?: string | null,
+    exportedAt?: string | null | null,
+    externalId?: string | null | null,
+    externalUrl?: string | null | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    status?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recordEvent
+
+`exportJobs.recordEvent`
+
+The Export Job Events imply the current status of the Export Job through the export lifecycle. Send a request to this endpoint to update the status of the export job. If an export job has failed, mention the failure reason and the reason type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.exportJobs.recordEvent({ event: 'started', jobId: 'b4c4d068-ebbe-45b7-b562-2f16f0deb8b9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `started \| failed \| completed \| completed_with_errors` | Yes | \| Value \| Description \| \| ------ \| ----------- \| \| started \| The integration has started processing the job. \| \| failed \| The job has failed due to a connection error, authentication failure, or similar issue. \| \| completed \| The job has been successfully processed. \| \| completed_with_errors \| The job has been completed, but only some accounting entries were exported successfully. \| |
+| `failureReason` | `string` | No | Reason why the job failed in the case of a failure. Include this only when the export job event has a `failed` status. |
+| `failureReasonType` | `invalid_configuration \| missing_configuration \| authentication_failure \| accounting_system_authentication_failure \| pleo_rate_limit \| accounting_system_rate_limit \| service_unreachable \| accounting_system_unreachable \| validation_failure \| authorization_failure \| integration_unusable \| job_expired \| service_timeout \| accounting_system_timeout \| canceled_by_user` | No | \| Value \| Description \| \| ------ \| ----------- \| \| invalid_configuration \| This would define a failure reason pertaining to invalid configuration needed to complete the export job or interact with the accounting system. \| \| missing_configuration \| This would define a failure reason pertaining to incomplete configuration needed to complete the export job or interact with the accounting system. \| \| authentication_failure \| Pleo API failed to authenticate with the integration service when sending off a WebHook API call. \| \| accounting_system_authentication_failure \| Integration service could not authenticate with the accounting system. \| \| pleo_rate_limit \| Irrecoverable rate limit issue with Pleo API. \| \| accounting_system_rate_limit \| Irrecoverable rate limit issue with the accounting system. \| \| service_unreachable \| Integration service unreachable. \| \| accounting_system_unreachable \| Integration service unable to reach accounting system. \| \| validation_failure \| Irrecoverable validation error making the job unprocessable. \| \| authorization_failure \| Authorisation revoked or user no longer has access in the accounting system. \| \| integration_unusable \| Integration service blocked or unusable for the customer. \| \| job_expired \| Job not updated within expiry time limit. \| \| service_timeout \| Irrecoverable timeout communicating with integration service. \| \| accounting_system_timeout \| Irrecoverable timeout communicating with accounting system. \| \| canceled_by_user \| Job was canceled by user. \| |
+| `jobId` | `string` | Yes | Identifier of the job the event is to be processed for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateItems
+
+`exportJobs.updateItems`
+
+Update the status and other attributes of the export job items in batches of 100. This API only supports updating up to 100 items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.exportJobs.updateItems({
+	jobId: 'b4c4d068-ebbe-45b7-b562-2f16f0deb8b9',
+	items: [{ accountingEntryId: 'edb5d48e-6956-4e78-813c-cb27ab8ae2fb', status: 'successful' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Export Job ID |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountingEntryId: string,
+  exportedAt?: string,
+  externalId?: string,
+  externalUrl?: string,
+  failureReason?: string,
+  failureReasonType?: receipt_upload_failure | receipt_download_failure | receipt_file_size_limit_exceeded | receipt_conversion_failure | unexpected_failure | invalid_configuration | missing_configuration | accounting_system_authentication_failure | accounting_system_rate_limit | accounting_system_unreachable | validation_failure | accounting_system_validation_failure | authorization_failure | accounting_system_timeout | vendor_unknown | account_unknown | tax_code_unknown | tag_unknown,
+  status: pending | in_progress | failed | successful | abandoned
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingEntryId?: string | null,
+    exportJobId?: string | null,
+    exportedAt?: string | null | null,
+    externalId?: string | null | null,
+    externalUrl?: string | null | null,
+    failureReason?: string | null | null,
+    failureReasonType?: string | null,
+    status?: string | null
+  }[] | null,
+  errors?: {
+    accountingEntryId?: string | null,
+    message?: string | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
