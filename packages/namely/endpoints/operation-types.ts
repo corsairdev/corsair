@@ -614,8 +614,6 @@ export type NamelyProfile = {
 	asset_management?: string | null;
 	/** laptop asset number of the profile; null if never provided; blank if provided then deleted */
 	laptop_asset_number?: string | null;
-	/** corporate card number of the profile; null if never provided; blank if provided then deleted */
-	corporate_card_member?: string | null;
 	/** key tag number of the profile; null if never provided; blank if provided then deleted */
 	key_tag_number?: string | null;
 	/** linkedin_url of the profile; null if never provided; blank if provided then deleted */

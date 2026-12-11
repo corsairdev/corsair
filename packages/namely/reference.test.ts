@@ -184,6 +184,7 @@ it('filters payroll identifiers and tenant-defined attributes in profile reads',
 					id,
 					ssn: '900-00-0000',
 					nationalId: 'private-id',
+					corporate_card_member: 'synthetic-card',
 					custom_employee_record: 'custom-private-value',
 				},
 			],
@@ -196,7 +197,16 @@ it('filters credentials from a successful write with an unexpected response shap
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
-			Response.json([{ api_key: token, status: 'updated' }], { status: 201 }),
+			Response.json(
+				[
+					{
+						api_key: token,
+						corporateCardMember: 'synthetic-card',
+						status: 'updated',
+					},
+				],
+				{ status: 201 },
+			),
 		);
 	expect(
 		await api().folders.create({ folders: [{ title: 'Company Resources' }] }),
