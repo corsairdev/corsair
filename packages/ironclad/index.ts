@@ -139,20 +139,18 @@ export function ironclad<const T extends IroncladPluginOptions>(
 		keyBuilder: async (ctx: IroncladKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const [companyId, publicKey] = await Promise.all([
-					tryGetStoredKey(() => ctx.keys.get_company_id()),
-					tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
+					tryGetStoredKey(() => ctx.keys?.get_company_id?.()),
+					tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
 				]);
 				return companyId && publicKey
 					? JSON.stringify({ companyId, publicKey })
 					: '';
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('ironclad', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('ironclad', 'api_key');
 		},
 	} satisfies InternalIroncladPlugin;
 }

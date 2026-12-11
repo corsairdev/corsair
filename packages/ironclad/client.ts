@@ -86,15 +86,29 @@ export function validateIroncladOrigin(value: string): string {
 	return url.origin;
 }
 
-async function baseUrlOf(ctx: IroncladContext) {
-	const origin = ctx.database
-		? await tryGetStoredKey(() => ctx.keys.get_api_origin())
-		: undefined;
-	const fallback =
+async function baseUrlOf(ctx: IroncladContext): Promise<string> {
+	const [storedKey, storedValue] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
+			])
+		: [undefined, undefined];
+	if (storedKey && storedKey !== ctx.key) {
+		throw new Error(
+			'The Ironclad account credential changed during request setup',
+		);
+	}
+	const supplied =
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.apiOrigin
 			: undefined;
-	return validateIroncladOrigin(origin ?? fallback ?? IRONCLAD_API_BASE);
+	const value = storedKey
+		? storedValue
+		: !ctx.database
+			? ((await tryGetStoredKey(() => ctx.keys?.get_api_origin?.())) ??
+				supplied)
+			: supplied;
+	return validateIroncladOrigin(value ?? IRONCLAD_API_BASE);
 }
 
 /**
