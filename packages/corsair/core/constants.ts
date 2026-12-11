@@ -462,6 +462,7 @@ export const BaseProviders = [
 	'gitlab',
 	'givebutter',
 	'gladia',
+	'glean',
 	'gleap',
 	'globalping',
 	'gmail',
@@ -1685,6 +1686,7 @@ export const ProviderDisplayNames = {
 	gitlab: 'GitLab',
 	givebutter: 'Givebutter',
 	gladia: 'Gladia',
+	glean: 'Glean',
 	gleap: 'Gleap',
 	globalping: 'Globalping',
 	gmail: 'Gmail',
@@ -2915,6 +2917,7 @@ export type AllProviders =
 	| 'gitlab'
 	| 'givebutter'
 	| 'gladia'
+	| 'glean'
 	| 'gleap'
 	| 'globalping'
 	| 'gmail'
