@@ -41,8 +41,11 @@ export function errorRedactor(
 			if (!alphanumeric.test(credential)) continue;
 			result = result
 				.replaceAll(credential, '[REDACTED]')
+				.replaceAll(encodeURIComponent(credential.toWellFormed()), '[REDACTED]')
 				.replaceAll(
-					encodeURIComponent(credential.toWellFormed()),
+					new URLSearchParams({ value: credential })
+						.toString()
+						.slice('value='.length),
 					'[REDACTED]',
 				);
 		}

@@ -1161,7 +1161,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			age_of_people: z
 				.array(
@@ -1590,7 +1590,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			age_of_people: z
 				.array(
@@ -1667,8 +1667,12 @@ const operations = {
 					]),
 				)
 				.optional(),
-			date_from: z.iso.datetime({ offset: true }).optional(),
-			date_to: z.iso.datetime({ offset: true }).optional(),
+			date_from: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
+			date_to: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			download_product: z.string().optional(),
 			editorial_segments: z
 				.array(
@@ -2029,7 +2033,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			asset_id: z.string().optional(),
 			collection_codes: z.array(z.string()).optional(),
@@ -3454,7 +3458,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			age_of_people: z
 				.array(
@@ -3896,7 +3900,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			age_of_people: z
 				.array(
@@ -3978,8 +3982,12 @@ const operations = {
 					]),
 				)
 				.optional(),
-			date_from: z.iso.datetime({ offset: true }).optional(),
-			date_to: z.iso.datetime({ offset: true }).optional(),
+			date_from: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
+			date_to: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			download_product: z.string().optional(),
 			editorial_video_types: z.array(z.enum(['raw', 'produced'])).optional(),
 			event_ids: z.array(z.int()).optional(),
@@ -4322,7 +4330,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			asset_id: z.string().optional(),
 			collection_codes: z.array(z.string()).optional(),
@@ -4642,7 +4650,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			age_of_people: z
 				.array(
@@ -5054,7 +5062,7 @@ const operations = {
 				.optional(),
 			'GI-Country-Code': z
 				.string()
-				.regex(/^[A-Za-z]{2}$/)
+				.regex(/^[A-Za-z]{2,3}$/)
 				.optional(),
 			editorial_segment: z
 				.enum([
@@ -5066,8 +5074,12 @@ const operations = {
 					'sport',
 				])
 				.optional(),
-			date_from: z.iso.datetime({ offset: true }).optional(),
-			date_to: z.iso.datetime({ offset: true }).optional(),
+			date_from: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
+			date_to: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			fields: z
 				.array(
 					z.enum([
@@ -5430,8 +5442,12 @@ const operations = {
 				.string()
 				.regex(/^[A-Za-z0-9,;= .*-]+$/)
 				.optional(),
-			date_from: z.iso.datetime({ offset: true }).optional(),
-			date_to: z.iso.datetime({ offset: true }).optional(),
+			date_from: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
+			date_to: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			use_time: z.boolean().optional(),
 			page: z.int().optional(),
 			page_size: z.int().optional(),
@@ -5569,10 +5585,14 @@ const operations = {
 				.string()
 				.regex(/^[A-Za-z0-9,;= .*-]+$/)
 				.optional(),
-			date_to: z.iso.datetime({ offset: true }).optional(),
+			date_to: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			page: z.int().optional(),
 			page_size: z.int().optional(),
-			date_from: z.iso.datetime({ offset: true }).optional(),
+			date_from: z
+				.union([z.iso.date(), z.iso.datetime({ offset: true })])
+				.optional(),
 			company_purchases: z.boolean().optional(),
 		},
 		z.looseObject({

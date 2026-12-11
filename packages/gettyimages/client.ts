@@ -77,7 +77,11 @@ export async function requestGettyImages(
 		break;
 	}
 
-	const raw = await response.text().catch(() => undefined);
+	const raw = await response.text().catch(() => {
+		if (response.ok && method === 'GET' && !download)
+			throw new Error('Unable to read the Getty Images response.');
+		return undefined;
+	});
 	let data: unknown;
 	if (raw?.trim()) {
 		try {
@@ -100,6 +104,7 @@ export async function requestGettyImages(
 					status: response.status,
 					data: toFileOutput(file.bytes, file.contentType, {
 						filename: file.filename,
+						maxBytes: Math.max(1, file.bytes.byteLength),
 						text: false,
 					}),
 				};
@@ -111,6 +116,11 @@ export async function requestGettyImages(
 				return { status: response.status, data: { downloadError: detail } };
 			}
 		}
+		if (response.status === 303)
+			return {
+				status: response.status,
+				data: { downloadError: 'Getty Images did not return a download link.' },
+			};
 		return {
 			status: response.status,
 			data:
@@ -135,7 +145,7 @@ export async function requestGettyImages(
 	const code = [info.errorCode, info.error_code, info.code].find(
 		(value): value is string => typeof value === 'string',
 	);
-	const message = text && scrub(text.slice(0, 4096));
+	const message = text && scrub(text).slice(0, 4096);
 	const errorCode = code && scrub(code);
 	throw new ApiError(
 		{ method, url: 'Getty Images API' },

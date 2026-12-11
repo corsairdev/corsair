@@ -218,6 +218,35 @@ describe('user OAuth', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
+	it('describes a paid redirect that has no download link', async () => {
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(new Response(null, { status: 303 }));
+		await expect(api().images.download({ id: '1359230786' })).resolves.toEqual({
+			downloadError: 'Getty Images did not return a download link.',
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('returns a downloaded file beyond the default text inline size', async () => {
+		const href = 'https://media.gettyimages.com/test-file';
+		jest
+			.mocked(fetch)
+			.mockResolvedValueOnce(
+				new Response(null, { status: 303, headers: { Location: href } }),
+			);
+		const bytes = new Uint8Array(1_048_576);
+		jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+			bytes,
+			contentType: 'image/jpeg',
+			url: href,
+			filename: 'test.jpg',
+		});
+		await expect(
+			api().images.download({ id: '1359230786' }),
+		).resolves.toHaveProperty('contentBase64');
+	});
+
 	it('rejects unknown nested board fields with a validation reason', async () => {
 		await expect(
 			api().boards.create({
@@ -226,4 +255,65 @@ describe('user OAuth', () => {
 		).rejects.toThrow('Unknown input fields');
 		expect(fetch).not.toHaveBeenCalled();
 	});
+});
+
+it('accepts Getty country and date-only filters in the editorial search', async () => {
+	token();
+	reply({ images: [], result_count: 0 });
+	await app().images.searchEditorial({
+		'GI-Country-Code': 'GBR',
+		date_from: '2026-10-01',
+		date_to: '2026-10-02',
+	});
+	const req = wire(
+		'GET',
+		'/v3/search/images/editorial?date_from=2026-10-01&date_to=2026-10-02',
+	);
+	expect(new Headers(req?.headers).get('GI-Country-Code')).toBe('GBR');
+});
+
+it('redacts credentials echoed in the form encoding used by token exchange', async () => {
+	const fake = 'invalid secret ~';
+	const encoded = new URLSearchParams({ x: fake }).toString().slice(2);
+	jest.mocked(fetch).mockResolvedValueOnce(
+		Response.json(
+			{
+				error: 'invalid_client',
+				error_description: `Invalid client secret ${encoded}`,
+			},
+			{ status: 400 },
+		),
+	);
+	const api = createCorsair({
+		plugins: [gettyimages({ key, apiSecret: fake })],
+	}).gettyimages.api;
+	await expect(api.images.searchCreative({ phrase: 'bird' })).rejects.toThrow(
+		'invalid_client: Invalid client secret [REDACTED]',
+	);
+});
+
+it('does not fall back to the inline credentials for a selected stored account', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'gettyimages', 'default');
+		const c = createCorsair({
+			plugins: [gettyimages({ key, apiSecret })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		const account = await db.db
+			.selectFrom('corsair_accounts')
+			.select('id')
+			.executeTakeFirstOrThrow();
+		const { api } = c.withTenant('default', {
+			accounts: { gettyimages: account.id },
+		}).gettyimages;
+		await expect(api.images.searchCreative({ phrase: 'bird' })).rejects.toThrow(
+			/gettyimages/i,
+		);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		await db.cleanup();
+	}
 });
