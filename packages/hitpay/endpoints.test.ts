@@ -54,6 +54,42 @@ it('creates a hosted checkout with the two required auth headers and keeps its c
 	);
 });
 
+it('uses the returned transfer cursor to fetch the next page', async () => {
+	const cursor = 'opaque+cursor==';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ data: [], meta: { next_cursor: cursor } }))
+		.mockResolvedValueOnce(reply({ data: [], meta: { next_cursor: null } }));
+	const { hitpay: c } = createCorsair({ plugins: [hitpay({ key })] });
+	const first = await c.api.transfers.list({ per_page: 10 });
+	const nextCursor = 'meta' in first ? first.meta?.next_cursor : undefined;
+	expect(nextCursor).toBe(cursor);
+	await c.api.transfers.list({ per_page: 10, cursor: nextCursor ?? undefined });
+	const url = new URL(String(fetch.mock.calls[1]?.[0]));
+	expect(url.pathname).toBe('/v1/transfers');
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		per_page: '10',
+		cursor,
+	});
+});
+
+it('sends page numbers for beneficiary, location and remitter lists', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => reply({ data: [] }));
+	const { hitpay: c } = createCorsair({ plugins: [hitpay({ key })] });
+
+	await c.api.beneficiaries.list({ page: 2 });
+	await c.api.locations.list({ page: 3 });
+	await c.api.remitters.list({ page: 4 });
+
+	expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+		`${origin}/v1/beneficiaries?page=2`,
+		`${origin}/v1/locations?page=3`,
+		`${origin}/v1/remitters?page=4`,
+	]);
+});
+
 it('keeps the stored key and separately selects the stored environment when using a database', async () => {
 	const env = createTestDatabase();
 	try {

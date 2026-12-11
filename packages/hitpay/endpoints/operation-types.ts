@@ -426,6 +426,8 @@ export type HitPayOperationInputs = {
 		bank_swift_code?: string;
 	};
 	'beneficiaries.list': {
+		/** Page number from the pagination links. */
+		page?: number;
 		/** Search by holder name / nickname */
 		query?: string;
 		per_page?: number;
@@ -952,6 +954,8 @@ export type HitPayOperationInputs = {
 		location: string;
 	};
 	'locations.list': {
+		/** Page number from the pagination links. */
+		page?: number;
 		/** Filter by location name (space-separated keywords) or exact UUID */
 		keywords?: string;
 		/** Number of results per page */
@@ -1450,6 +1454,8 @@ export type HitPayOperationInputs = {
 		remitter_id: string;
 	};
 	'remitters.list': {
+		/** Page number from the pagination links. */
+		page?: number;
 		per_page?: number;
 	};
 	'staff.get': {
@@ -1678,6 +1684,8 @@ export type HitPayOperationInputs = {
 		transfer_id: string;
 	};
 	'transfers.list': {
+		/** The next_cursor value from the previous response metadata. */
+		cursor?: string;
 		/** The Beneficiary id */
 		beneficiary_id?: string;
 		/** The keywords to search by ID, beneficiary name and remark */
