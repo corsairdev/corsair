@@ -13,7 +13,7 @@ const tokenSchema = z.object({
 	refresh_token: z.string().min(1),
 });
 export const webhookSecrets = z.record(
-	z.string().regex(/^\d+$/),
+	z.union([z.guid(), z.string().regex(/^\d+$/)]),
 	z.string().min(1),
 );
 function retryAfter(response: Response) {
@@ -92,9 +92,13 @@ function diagnostics(value: unknown, echoes: readonly Echo[]): string[] {
 				info.title ??
 				info.detail,
 		) ?? string(value);
-	const code = string(
-		info.ErrorCode ?? info.errorCode ?? info.code ?? info.error,
-	);
+	const numericCode = info.error_code ?? info.ErrorCode ?? info.errorCode;
+	const code = [
+		typeof numericCode === 'number' ? String(numericCode) : string(numericCode),
+		string(info.code ?? info.error),
+	]
+		.filter(Boolean)
+		.join(' ');
 	const field = string(info.field ?? info.path);
 	const options = Array.isArray(info.options)
 		? info.options.slice(0, 5).flatMap((option) => {

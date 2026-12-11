@@ -4093,7 +4093,7 @@ export type HubstaffOperationInputs = {
 				/** The group to notify */
 				notify_group?: 'all_members' | 'org_management';
 			};
-		};
+		} | null;
 		/** Default pay rate (will be rounded to 2 decimal places). Set to null to remove the rate */
 		pay_rate?: number | null;
 		/** Default bill rate (will be rounded to 2 decimal places). Set to null to remove the rate */
@@ -4454,7 +4454,6 @@ export type HubstaffOperationInputs = {
 		idempotency_key?: string;
 		organization_id: number;
 		/** How the payment is built: hours, one_time or timesheets */
-		type: 'hours' | 'one_time' | 'timesheets';
 		/** A note for the payment (one_time) */
 		note?: string;
 		/** Only pay these active members (hours) */
@@ -4464,11 +4463,11 @@ export type HubstaffOperationInputs = {
 		/** Include time tracked on archived projects (hours) */
 		include_archived?: boolean;
 		/** First day of the period (hours) */
-		start_date: string;
+		start_date?: string;
 		/** Last day of the period (hours) */
-		stop_date: string;
+		stop_date?: string;
 		/** Who is paid and how much (one_time) */
-		members: Array<{
+		members?: Array<{
 			/** The active member to pay */
 			user_id: number;
 			/** The amount to pay, greater than 0 */
@@ -4477,8 +4476,15 @@ export type HubstaffOperationInputs = {
 			note?: string;
 		}>;
 		/** IDs of the approved, unpaid timesheets to pay (timesheets) */
-		timesheet_ids: Array<number>;
-	};
+		timesheet_ids?: Array<number>;
+	} & (
+		| { type: 'hours'; start_date: string; stop_date: string }
+		| {
+				type: 'one_time';
+				members: Array<{ user_id: number; amount: number; note?: string }>;
+		  }
+		| { type: 'timesheets'; timesheet_ids: Array<number> }
+	);
 	'teamPayments.get': {
 		/** Team payment ID */
 		team_payment_id: number;

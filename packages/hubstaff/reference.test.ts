@@ -145,7 +145,7 @@ describe('Hubstaff v2 contract', () => {
 					description,
 				}),
 			).rejects.toThrow(
-				'Hubstaff HTTP 400: invalid_request: Request body is invalid. | description: Description is required.',
+				'Hubstaff HTTP 400: 5 invalid_request: Request body is invalid. | description: Description is required.',
 			);
 		},
 	);
@@ -194,7 +194,7 @@ describe('Hubstaff v2 contract', () => {
 			await account.keys.issue_new_dek();
 			await account.keys.set_refresh_token('mock-old-hubstaff-refresh-token');
 			await account.keys.set_webhook_signature(
-				JSON.stringify({ '19': SECRET }),
+				JSON.stringify({ '99d53c57-b906-4ae8-a181-4658b4c0801d': SECRET }),
 			);
 			const fetch = jest
 				.spyOn(globalThis, 'fetch')
@@ -206,11 +206,23 @@ describe('Hubstaff v2 contract', () => {
 					}),
 				)
 				.mockResolvedValueOnce(
-					Response.json({ webhook: { id: 19, status: 'active' } }),
+					Response.json({
+						webhook: {
+							id: '99d53c57-b906-4ae8-a181-4658b4c0801d',
+							status: 'active',
+						},
+					}),
 				);
 			await expect(
-				account.api.webhooks.activate({ webhook_id: '19' }),
-			).resolves.toMatchObject({ webhook: { id: 19, status: 'active' } });
+				account.api.webhooks.activate({
+					webhook_id: '99d53c57-b906-4ae8-a181-4658b4c0801d',
+				}),
+			).resolves.toMatchObject({
+				webhook: {
+					id: '99d53c57-b906-4ae8-a181-4658b4c0801d',
+					status: 'active',
+				},
+			});
 			const [tokenUrl, mint] = fetch.mock.calls[0] ?? [];
 			const [activateUrl, activate] = fetch.mock.calls[1] ?? [];
 			expect(tokenUrl).toBe('https://account.hubstaff.com/access_tokens');
@@ -218,7 +230,9 @@ describe('Hubstaff v2 contract', () => {
 				grant_type: 'refresh_token',
 				refresh_token: 'mock-old-hubstaff-refresh-token',
 			});
-			expect(activateUrl).toBe(`${HOST}/v2/webhooks/19/activate`);
+			expect(activateUrl).toBe(
+				`${HOST}/v2/webhooks/99d53c57-b906-4ae8-a181-4658b4c0801d/activate`,
+			);
 			expect(new Headers(activate?.headers).get('X-Hook-Secret')).toBe(SECRET);
 			await expect(account.keys.get_refresh_token()).resolves.toBe(
 				'mock-new-hubstaff-refresh-token',
@@ -227,4 +241,57 @@ describe('Hubstaff v2 contract', () => {
 			db.cleanup();
 		}
 	});
+});
+
+it('accepts a one-time payment and an explicit budget clear', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const api = client().hubstaff.api;
+	await api.teamPayments.create({
+		organization_id: 13,
+		type: 'one_time',
+		members: [{ user_id: 23, amount: 10 }],
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		type: 'one_time',
+		members: [{ user_id: 23, amount: 10 }],
+	});
+	await api.projects.update({ project_id: 42, budget: null });
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toEqual({
+		budget: null,
+	});
+});
+
+it('propagates an interrupted successful read and retains invite-link records', async () => {
+	const broken = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(broken));
+	const api = client().hubstaff.api;
+	await expect(api.projects.list({ organization_id: 13 })).rejects.toThrow(
+		'Mock body read failure',
+	);
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			invite_link: {
+				id: 42,
+				url: 'https://example.com/join/example',
+				invite_token: 'mock-sensitive-invite',
+			},
+		}),
+	);
+	const result = await api.inviteLinks.create({
+		organization_id: 13,
+		name: 'Example team invitation',
+	});
+	expect(result).toMatchObject({
+		invite_link: { id: 42, url: 'https://example.com/join/example' },
+	});
+	expect(JSON.stringify(result)).not.toContain('mock-sensitive-invite');
 });

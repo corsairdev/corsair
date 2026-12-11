@@ -125,3 +125,21 @@ describe('Hubstaff webhook protocol', () => {
 		}
 	});
 });
+
+it('removes employee names before passing verified event data to a hook', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [hubstaff({ webhookHooks: { events: { received: { after } } } })],
+	});
+	await processWebhook(
+		corsair,
+		{},
+		{ ...sample, payload: { ...sample.payload, user_name: 'Example User' } },
+		undefined,
+		{ plugin: 'hubstaff', hubVerified: true },
+	);
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toContain(
+		'Example User',
+	);
+});

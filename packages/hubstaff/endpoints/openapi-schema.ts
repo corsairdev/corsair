@@ -445,6 +445,24 @@ export function hubstaffOperationFor(id: string): HubstaffOperationDefinition {
 
 function buildInputSchema(operation: HubstaffOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'teamPayments.create' && schema instanceof z.ZodObject) {
+		const { start_date, stop_date, members, timesheet_ids } = schema.shape;
+		return z.discriminatedUnion('type', [
+			schema.extend({
+				type: z.literal('hours'),
+				start_date: start_date.nonoptional(),
+				stop_date: stop_date.nonoptional(),
+			}),
+			schema.extend({
+				type: z.literal('one_time'),
+				members: members.nonoptional(),
+			}),
+			schema.extend({
+				type: z.literal('timesheets'),
+				timesheet_ids: timesheet_ids.nonoptional(),
+			}),
+		]);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

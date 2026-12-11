@@ -41,11 +41,23 @@ export function maskOutput(
 	}
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([key]) => {
+			.filter(([key, child]) => {
 				const name = normalized(key);
+				if (
+					!webhook &&
+					/^invitelink$/i.test(name) &&
+					child &&
+					typeof child === 'object' &&
+					!Array.isArray(child)
+				)
+					return true;
 				return (
 					!isCredentialField(name) &&
-					(!webhook || !CONTACT_FIELD.test(name)) &&
+					(!webhook ||
+						(!CONTACT_FIELD.test(name) &&
+							!/^(?:(?:user|first|last|middle|full|display|preferred)name)$/i.test(
+								name,
+							))) &&
 					(!list ||
 						!/^(?:case(?:no|number)|garnishmentcaseid|childsupportcaseid|courtordernumber|ordernumber)$/i.test(
 							name,

@@ -106,7 +106,9 @@ export function createHubstaffOperation<Id extends HubstaffOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

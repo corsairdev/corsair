@@ -22,40 +22,63 @@ await corsair.hubstaff.api.teamPayments.create({
 	type: 'hours',
 	start_date: '2024-01-01',
 	stop_date: '2024-01-01',
-	members: [{ user_id: 1, amount: 1 }],
-	timesheet_ids: [1],
 });
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idempotency_key` | `string` | No | Optional. Retrying a request with the same key returns the team payment created by the first request instead of creating another one. At most 255 characters |
-| `organization_id` | `number` | Yes | — |
-| `type` | `hours \| one_time \| timesheets` | Yes | How the payment is built: hours, one_time or timesheets |
-| `note` | `string` | No | A note for the payment (one_time) |
-| `user_ids` | `number[]` | No | Only pay these active members (hours) |
-| `project_ids` | `number[]` | No | Only pay time tracked on these projects (hours) |
-| `include_archived` | `boolean` | No | Include time tracked on archived projects (hours) |
-| `start_date` | `string` | Yes | First day of the period (hours) |
-| `stop_date` | `string` | Yes | Last day of the period (hours) |
-| `members` | `object[]` | Yes | Who is paid and how much (one_time) |
-| `timesheet_ids` | `number[]` | Yes | IDs of the approved, unpaid timesheets to pay (timesheets) |
+**Input:** `object`
 
 <AccordionGroup>
-<Accordion title="members full type">
+<Accordion title="Input full type">
 
 ```text
 {
-  user_id: number,
-  amount: number,
-  note?: string
-}[]
+  idempotency_key?: string,
+  organization_id: number,
+  type: hours,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date: nonoptional,
+  stop_date: nonoptional,
+  members?: {
+    user_id: number,
+    amount: number,
+    note?: string
+  }[],
+  timesheet_ids?: number[]
+} | {
+  idempotency_key?: string,
+  organization_id: number,
+  type: one_time,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date?: string,
+  stop_date?: string,
+  members: nonoptional,
+  timesheet_ids?: number[]
+} | {
+  idempotency_key?: string,
+  organization_id: number,
+  type: timesheets,
+  note?: string,
+  user_ids?: number[],
+  project_ids?: number[],
+  include_archived?: boolean,
+  start_date?: string,
+  stop_date?: string,
+  members?: {
+    user_id: number,
+    amount: number,
+    note?: string
+  }[],
+  timesheet_ids: nonoptional
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 **Output:** `object`
