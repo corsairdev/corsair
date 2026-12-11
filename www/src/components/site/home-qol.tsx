@@ -183,30 +183,57 @@ function PermissionsArt() {
 }
 
 /**
- * Pay-per-use APIs: a call goes out to the API (blue) and comes back; the
- * result lands in the store, a halftone that fills one dot. The next call
- * goes only as far as the store, and is back in half the time.
+ * Pay-per-use APIs: a call goes out to the API (blue) and comes back. The
+ * next one goes only as far as the store, along a line that fades out as it
+ * gets there, and the store's halftone ripples out from where it lands.
  */
 function ApisArt() {
 	const dots = [];
 	for (let r = 0; r < 3; r++)
-		for (let c = 0; c < 5; c++)
+		for (let c = 0; c < 5; c++) {
+			const cx = 114 + c * 8;
+			const cy = 64 + r * 8;
 			dots.push(
 				<circle
 					key={`${r}${c}`}
-					cx={114 + c * 8}
-					cy={64 + r * 8}
+					cx={cx}
+					cy={cy}
 					r={1.6}
-					className="ink qa-dim"
+					className="ink qa-dot"
+					style={
+						{
+							'--o': `${(Math.hypot(cx - 110, cy - 70) * 0.012).toFixed(2)}s`,
+						} as CSSProperties
+					}
 				/>,
 			);
+		}
 	return (
 		<>
+			<defs>
+				<linearGradient
+					id="qa-fade"
+					gradientUnits="userSpaceOnUse"
+					x1={26}
+					y1={48}
+					x2={110}
+					y2={68}
+				>
+					<stop offset="0" stopColor="currentColor" />
+					<stop offset="1" stopColor="currentColor" stopOpacity="0" />
+				</linearGradient>
+			</defs>
 			<line x1={26} y1={48} x2={126} y2={26} className="guide still" />
-			<line x1={26} y1={48} x2={126} y2={72} className="guide still" />
+			<line
+				x1={26}
+				y1={48}
+				x2={110}
+				y2={68}
+				className="guide still"
+				style={{ stroke: 'url(#qa-fade)' }}
+			/>
 			<rect x={116} y={14} width={22} height={22} className="acc3" />
 			{dots}
-			<circle cx={146} cy={80} r={2.4} className="acc qa-stored" />
 			<circle cx={26} cy={48} r={12} className="ink" />
 			<rect x={22} y={44} width={8} height={8} className="acc2 qa-call" />
 			<rect x={22} y={44} width={8} height={8} className="acc2 qa-cached" />

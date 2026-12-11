@@ -5015,19 +5015,19 @@ section.block.metrics > .wrap {
 }
 
 /* pay-per-use APIs: out to the API and back, stored; the next call stops at the store (5s) */
-.qa-dim {
+/* each dot of the store swells to amber and settles, in a ripple out from where the call lands */
+.qa-dot {
 	opacity: 0.35;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: qa-dot 5s var(--ease-jetway) infinite both;
+	animation-delay: var(--o, 0s);
 }
 .qa-call {
 	animation: qa-call 5s var(--ease-cantilever) infinite both;
 }
 .qa-cached {
 	animation: qa-cached 5s var(--ease-cantilever) infinite both;
-}
-.qa-stored {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: qa-stored 5s var(--ease-jetway) infinite both;
 }
 @keyframes qa-call {
 	0% {
@@ -5049,17 +5049,23 @@ section.block.metrics > .wrap {
 		opacity: 0;
 	}
 }
-@keyframes qa-stored {
+@keyframes qa-dot {
 	0%,
-	40% {
-		transform: scale(0);
-	}
-	48%,
-	92% {
+	64% {
 		transform: scale(1);
+		opacity: 0.35;
+		fill: var(--foreground);
 	}
+	70% {
+		transform: scale(1.9);
+		opacity: 1;
+		fill: var(--warning);
+	}
+	84%,
 	100% {
-		transform: scale(0);
+		transform: scale(1);
+		opacity: 0.35;
+		fill: var(--foreground);
 	}
 }
 @keyframes qa-cached {
@@ -5102,7 +5108,7 @@ section.block.metrics > .wrap {
 	.qp-gate,
 	.qa-call,
 	.qa-cached,
-	.qa-stored {
+	.qa-dot {
 		animation: none;
 		transition: none;
 	}
