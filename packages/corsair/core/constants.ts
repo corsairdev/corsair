@@ -829,6 +829,7 @@ export const BaseProviders = [
 	'pinterest',
 	'pipedream',
 	'pipedrive',
+	'pendo',
 	'penpot',
 	'perigon',
 	'pipelinecrm',
@@ -2061,6 +2062,7 @@ export const ProviderDisplayNames = {
 	pinterest: 'Pinterest',
 	pipedream: 'Pipedream',
 	pipedrive: 'Pipedrive',
+	pendo: 'Pendo',
 	penpot: 'Penpot',
 	perigon: 'Perigon',
 	pipelinecrm: 'Pipeline CRM',
@@ -3300,6 +3302,7 @@ export type AllProviders =
 	| 'pinterest'
 	| 'pipedream'
 	| 'pipedrive'
+	| 'pendo'
 	| 'penpot'
 	| 'perigon'
 	| 'pipelinecrm'
