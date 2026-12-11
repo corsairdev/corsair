@@ -1259,6 +1259,7 @@ export const BaseProviders = [
 	'zenrows',
 	'zenserp',
 	'zep',
+	'zeplin',
 	'zernio',
 	'zerobounce',
 	'zettle',
@@ -2540,6 +2541,7 @@ export const ProviderDisplayNames = {
 	zenrows: 'ZenRows',
 	zenserp: 'Zenserp',
 	zep: 'Zep',
+	zeplin: 'Zeplin',
 	zernio: 'Zernio',
 	zerobounce: 'ZeroBounce',
 	zettle: 'PayPal Point of Sale (Zettle)',
@@ -3828,6 +3830,7 @@ export type AllProviders =
 	| 'zenrows'
 	| 'zenserp'
 	| 'zep'
+	| 'zeplin'
 	| 'zernio'
 	| 'zerobounce'
 	| 'zettle'
