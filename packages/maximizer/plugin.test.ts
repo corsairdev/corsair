@@ -44,10 +44,13 @@ describe('maximizer plugin', () => {
 		});
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses the options key when the default key manager has no stored key', async () => {
 		const plugin = maximizer({ key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)(
+				{ tenantId: 'default', keys: { get_api_key: async () => null } },
+				'endpoint',
+			),
 		).resolves.toBe('from-options');
 	});
 

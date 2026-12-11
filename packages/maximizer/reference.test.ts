@@ -338,3 +338,74 @@ it('keeps the vendor reason when a credential-named and ordinary input are empty
 		'Maximizer 422: Please enter the company name. (-1)',
 	);
 });
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'maximizer', 'default');
+		const corsair = createCorsair({
+			plugins: [maximizer({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.maximizer.issue_new_dek();
+		const account = corsair.maximizer;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ Code: 0 }));
+		await account.api.objects.read({
+			entity: 'AbEntry',
+			query: { Scope: { Fields: { Key: 1 } } },
+		});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.objects.read({
+			entity: 'AbEntry',
+			query: { Scope: { Fields: { Key: 1 } } },
+		});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('uses the inline webhook secret for a stored default scope until a secret is stored', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'maximizer', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				maximizer({ webhookWorkspaceId: harbor, webhookSecret: 'mock-inline' }),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 52).toString('base64'),
+		});
+		await corsair.keys.maximizer.issue_new_dek();
+		const keys = corsair.maximizer.keys;
+		await keys.issue_new_dek();
+		await keys.set_workspace_id(harbor);
+		expect(await keys.get_webhook_secret()).toBeNull();
+		const raw = JSON.stringify(lead(harbor));
+		const deliver = (secret: string) =>
+			processWebhook(corsair, { 'X-Maximizer-Webhook-Secret': secret }, raw);
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			plugin: 'maximizer',
+			response: { success: true },
+		});
+		await keys.set_webhook_secret('mock-stored');
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		await expect(deliver('mock-stored')).resolves.toMatchObject({
+			response: { success: true },
+		});
+	} finally {
+		db.cleanup();
+	}
+});
