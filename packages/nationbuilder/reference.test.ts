@@ -272,6 +272,7 @@ it('uses the inline key for an empty default account and prefers its stored key'
 		await account.keys.issue_new_dek();
 
 		expect(await account.keys.get_api_key()).toBeNull();
+		expect(await account.keys.get_nation_slug()).toBeNull();
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => Response.json({ data: [] }));
@@ -283,6 +284,14 @@ it('uses the inline key for an empty default account and prefers its stored key'
 				new Headers(init?.headers).get('authorization'),
 			),
 		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+		expect(
+			mock.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual([
+			'https://unit-nation.nationbuilder.com',
+			'https://unit-nation.nationbuilder.com',
+		]);
 	} finally {
 		db.cleanup();
 	}
