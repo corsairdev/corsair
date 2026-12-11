@@ -79,6 +79,7 @@ export function createPaycorOperation<Id extends PaycorOperationId>(
 		}
 		if (
 			operation.request === 'json' &&
+			id !== 'legalEntityCustomFields.listForLegalEntity' &&
 			rawBody === undefined &&
 			Object.keys(body).length === 0
 		) {
@@ -107,7 +108,9 @@ export function createPaycorOperation<Id extends PaycorOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

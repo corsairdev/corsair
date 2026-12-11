@@ -413,3 +413,27 @@ it('uses configured credentials with an empty database and prefers saved credent
 		db.cleanup();
 	}
 });
+
+it('sends an empty filter object to read all legal entity custom fields', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ records: [] }));
+	await expect(
+		client().paycor.api.legalEntityCustomFields.listForLegalEntity({
+			legalEntityId: 501123,
+		}),
+	).resolves.toMatchObject({ records: [] });
+	expect(fetch.mock.calls[0]?.[1]?.body).toBe('{}');
+});
+
+it('propagates a body read failure after successful Paycor response headers', async () => {
+	const response = new Response(null);
+	jest
+		.spyOn(response, 'text')
+		.mockRejectedValueOnce(new Error('Mock interrupted body'));
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
+	await expect(
+		client().paycor.api.employees.get({ employeeId: EMPLOYEE }),
+	).rejects.toThrow('Mock interrupted body');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
