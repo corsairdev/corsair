@@ -437,6 +437,14 @@ it('passes string payroll IDs through timesheet filters and time-off supplementa
 	expect(
 		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('payroll_ids'),
 	).toBe('EMP-42,17');
+
+	await expect(
+		api.timesheets.list({
+			start_date: '2026-04-15',
+			payroll_ids: ['EMP-42,17'],
+		}),
+	).rejects.toThrow('Invalid QuickBooks Time input');
+	expect(fetch).toHaveBeenCalledTimes(1);
 	await expect(api.timeOffRequests.list({})).resolves.toMatchObject({
 		supplemental_data: { users: { '12': user } },
 	});
