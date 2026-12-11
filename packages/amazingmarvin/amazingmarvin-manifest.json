@@ -1,0 +1,2078 @@
+{
+  "source": "https://help.amazingmarvin.com/amazing-marvin/api-endpoints",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/me",
+      "tag": "Other",
+      "summary": "Get account information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "Profile"
+      }
+    },
+    {
+      "id": "account.testKey",
+      "method": "POST",
+      "path": "/test",
+      "tag": "Other",
+      "summary": "Test credentials",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "attachments.getDownloadLink",
+      "method": "POST",
+      "path": "/downloadAttachment",
+      "tag": "Other",
+      "summary": "Get an expiring direct download URL for a task or project attachment",
+      "request": "json",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uid": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["itemId", "uid", "fileName"]
+      }
+    },
+    {
+      "id": "categories.list",
+      "method": "GET",
+      "path": "/categories",
+      "tag": "Other",
+      "summary": "Get all categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Category"
+        }
+      }
+    },
+    {
+      "id": "documents.create",
+      "method": "POST",
+      "path": "/doc/create",
+      "tag": "Other",
+      "summary": "Create any doc",
+      "request": "json",
+      "response": "json",
+      "bodyField": "document",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "db": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["_id", "db"],
+            "additionalProperties": true,
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["document"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "documents.delete",
+      "method": "POST",
+      "path": "/doc/delete",
+      "tag": "Other",
+      "summary": "Delete any doc",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Document ID to delete"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["itemId"]
+      }
+    },
+    {
+      "id": "documents.get",
+      "method": "GET",
+      "path": "/doc",
+      "tag": "Other",
+      "summary": "Read any doc",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document ID to retrieve",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "documents.update",
+      "method": "POST",
+      "path": "/doc/update",
+      "tag": "Other",
+      "summary": "Update any doc",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Document ID to update"
+          },
+          "setters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "val": {
+                  "description": "Value to set"
+                }
+              },
+              "required": ["key", "val"],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["itemId", "setters"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "events.create",
+      "method": "POST",
+      "path": "/addEvent",
+      "tag": "Other",
+      "summary": "Create an event",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Event title"
+          },
+          "note": {
+            "type": "string",
+            "description": "Event note (markdown)"
+          },
+          "length": {
+            "type": "number",
+            "description": "Event length in milliseconds"
+          },
+          "start": {
+            "type": "string",
+            "description": "ISO formatted start time"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["title", "start", "length"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "_rev": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "goals.list",
+      "method": "GET",
+      "path": "/goals",
+      "tag": "Other",
+      "summary": "Get goals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Goal"
+        }
+      }
+    },
+    {
+      "id": "habits.get",
+      "method": "GET",
+      "path": "/habit",
+      "tag": "Other",
+      "summary": "Get a habit",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Habit ID",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "habitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "habits.list",
+      "method": "GET",
+      "path": "/habits",
+      "tag": "Other",
+      "summary": "List habits",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "number",
+            "enum": [0, 1],
+            "description": "Set to 1 to return full habit objects (requires full access token)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "habitId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "history": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            {
+              "$ref": "Habit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "habits.update",
+      "method": "POST",
+      "path": "/updateHabit",
+      "tag": "Other",
+      "summary": "Update habit",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "habitId": {
+            "type": "string"
+          },
+          "time": {
+            "type": "number",
+            "description": "Timestamp for recording"
+          },
+          "value": {
+            "type": "number",
+            "description": "Value to record"
+          },
+          "undo": {
+            "type": "boolean",
+            "description": "Set to true to undo last recording"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Array to rewrite habit history",
+            "minItems": 0
+          },
+          "updateDB": {
+            "type": "boolean",
+            "description": "Set to true to update the Habit in cloudant"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["habitId"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "habitId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          {
+            "$ref": "Habit"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "id": "items.listChildren",
+      "method": "GET",
+      "path": "/children",
+      "tag": "Other",
+      "summary": "Get child tasks/projects of a category/project",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "$ref": "Task"
+            },
+            {
+              "$ref": "Project"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "items.listCompleted",
+      "method": "GET",
+      "path": "/doneItems",
+      "tag": "Other",
+      "summary": "List tasks and projects completed on a date",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "items.listDue",
+      "method": "GET",
+      "path": "/dueItems",
+      "tag": "Other",
+      "summary": "Get open tasks and projects due today or earlier",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "by": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format (default is today)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "$ref": "Task"
+            },
+            {
+              "$ref": "Project"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "items.listScheduled",
+      "method": "GET",
+      "path": "/todayItems",
+      "tag": "Other",
+      "summary": "Get tasks and projects scheduled today",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "$ref": "Task"
+            },
+            {
+              "$ref": "Project"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "labels.list",
+      "method": "GET",
+      "path": "/labels",
+      "tag": "Other",
+      "summary": "Get all labels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Label"
+        }
+      }
+    },
+    {
+      "id": "notebooks.get",
+      "method": "GET",
+      "path": "/notebook",
+      "tag": "Other",
+      "summary": "Read a notebook and its pages by notebook ID or parent ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "parentId": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "notebook": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "notebooks.list",
+      "method": "GET",
+      "path": "/notebooks",
+      "tag": "Other",
+      "summary": "List notebook metadata and page titles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "projects.create",
+      "method": "POST",
+      "path": "/addProject",
+      "tag": "Other",
+      "summary": "Create a project",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Project title",
+            "minLength": 1
+          },
+          "done": {
+            "type": "boolean",
+            "default": false
+          },
+          "day": {
+            "type": "string",
+            "description": "Schedule date or null",
+            "nullable": true
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "labelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "firstScheduled": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "number"
+          },
+          "dailySection": {
+            "type": "string"
+          },
+          "bonusSection": {
+            "type": "string"
+          },
+          "customSection": {
+            "type": "string"
+          },
+          "timeBlockSection": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "timeEstimate": {
+            "type": "number"
+          },
+          "isReward": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "mid", "high"]
+          },
+          "isFrogged": {
+            "type": "number"
+          },
+          "plannedWeek": {
+            "type": "string"
+          },
+          "plannedMonth": {
+            "type": "string"
+          },
+          "rewardPoints": {
+            "type": "number"
+          },
+          "rewardId": {
+            "type": "string"
+          },
+          "backburner": {
+            "type": "boolean"
+          },
+          "reviewDate": {
+            "type": "string"
+          },
+          "itemSnoozeTime": {
+            "type": "number"
+          },
+          "permaSnoozeTime": {
+            "type": "string"
+          },
+          "timeZoneOffset": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "_rev": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "reminders.delete",
+      "method": "POST",
+      "path": "/reminder/delete",
+      "tag": "Other",
+      "summary": "Delete one or more reminders",
+      "request": "json",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reminderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["reminderIds"]
+      }
+    },
+    {
+      "id": "reminders.deleteAll",
+      "method": "POST",
+      "path": "/reminder/deleteAll",
+      "tag": "Other",
+      "summary": "Delete all reminders",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "reminders.list",
+      "method": "GET",
+      "path": "/reminders",
+      "tag": "Other",
+      "summary": "Get all reminders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Reminder"
+        }
+      }
+    },
+    {
+      "id": "reminders.set",
+      "method": "POST",
+      "path": "/reminder/set",
+      "tag": "Other",
+      "summary": "Set reminders",
+      "request": "json",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "Reminder"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["reminders"]
+      }
+    },
+    {
+      "id": "rewards.claim",
+      "method": "POST",
+      "path": "/claimRewardPoints",
+      "tag": "Other",
+      "summary": "Claim reward points",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "number",
+            "description": "Number of reward points"
+          },
+          "itemId": {
+            "type": "string",
+            "description": "Task ID or \"MANUAL\" for manual point reward"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format"
+          },
+          "op": {
+            "type": "string",
+            "enum": ["CLAIM"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["points", "itemId", "date", "op"]
+      },
+      "output": {
+        "$ref": "Profile"
+      }
+    },
+    {
+      "id": "rewards.getKudos",
+      "method": "GET",
+      "path": "/kudos",
+      "tag": "Other",
+      "summary": "Get Marvin Kudos info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "kudos": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          },
+          "kudosRemaining": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "rewards.reset",
+      "method": "POST",
+      "path": "/resetRewardPoints",
+      "tag": "Other",
+      "summary": "Reset reward points",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "Profile"
+      }
+    },
+    {
+      "id": "rewards.spend",
+      "method": "POST",
+      "path": "/spendRewardPoints",
+      "tag": "Other",
+      "summary": "Spend reward points",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": ["SPEND"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["points", "date", "op"]
+      },
+      "output": {
+        "$ref": "Profile"
+      }
+    },
+    {
+      "id": "rewards.unclaim",
+      "method": "POST",
+      "path": "/unclaimRewardPoints",
+      "tag": "Other",
+      "summary": "Unclaim reward points",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Which itemId to undo"
+          },
+          "date": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": ["UNCLAIM"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["itemId", "date", "op"]
+      },
+      "output": {
+        "$ref": "Profile"
+      }
+    },
+    {
+      "id": "tasks.complete",
+      "method": "POST",
+      "path": "/markDone",
+      "tag": "Other",
+      "summary": "Mark a task done",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "ID of the task to mark done"
+          },
+          "timeZoneOffset": {
+            "type": "number",
+            "description": "Timezone offset in minutes"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["itemId", "timeZoneOffset"]
+      }
+    },
+    {
+      "id": "tasks.create",
+      "method": "POST",
+      "path": "/addTask",
+      "tag": "Other",
+      "summary": "Create a task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "autoComplete": {
+            "type": "boolean",
+            "description": "Set to false to disable autocompletion",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Auto-Complete",
+            "x-corsair-name": "X-Auto-Complete"
+          },
+          "title": {
+            "type": "string",
+            "description": "Task title (supports autocompletion like +today,",
+            "minLength": 1
+          },
+          "done": {
+            "type": "boolean",
+            "default": false
+          },
+          "day": {
+            "type": "string",
+            "description": "Schedule date in YYYY-MM-DD format",
+            "nullable": true
+          },
+          "parentId": {
+            "type": "string",
+            "description": "ID of parent category/project"
+          },
+          "labelIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of label IDs"
+          },
+          "firstScheduled": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "number"
+          },
+          "dailySection": {
+            "type": "string",
+            "enum": ["Morning", "Afternoon", "Evening"]
+          },
+          "bonusSection": {
+            "type": "string",
+            "enum": ["Essential", "Bonus"]
+          },
+          "customSection": {
+            "type": "string",
+            "description": "ID of custom section"
+          },
+          "timeBlockSection": {
+            "type": "string",
+            "description": "ID of time block"
+          },
+          "note": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "timeEstimate": {
+            "type": "number",
+            "description": "Duration estimate in milliseconds"
+          },
+          "isReward": {
+            "type": "boolean"
+          },
+          "isStarred": {
+            "type": "number",
+            "description": "Priority level (3=red, 2=orange, 1=yellow)"
+          },
+          "isFrogged": {
+            "type": "number",
+            "description": "Frog status (1=normal, 2=baby, 3=monster)"
+          },
+          "plannedWeek": {
+            "type": "string",
+            "description": "Monday of the week (YYYY-MM-DD)"
+          },
+          "plannedMonth": {
+            "type": "string",
+            "description": "Month in YYYY-MM format"
+          },
+          "rewardPoints": {
+            "type": "number"
+          },
+          "backburner": {
+            "type": "boolean"
+          },
+          "reviewDate": {
+            "type": "string"
+          },
+          "permaSnoozeTime": {
+            "type": "string",
+            "description": "Time in HH:mm format"
+          },
+          "timeZoneOffset": {
+            "type": "number",
+            "description": "Time offset in minutes"
+          },
+          "startDate": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "noAutoOrbit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "_rev": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeBlocks.list",
+      "method": "GET",
+      "path": "/todayTimeBlocks",
+      "tag": "Other",
+      "summary": "Get today's time blocks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "TimeBlock"
+        }
+      }
+    },
+    {
+      "id": "tracking.getCurrent",
+      "method": "GET",
+      "path": "/trackedItem",
+      "tag": "Other",
+      "summary": "Get the currently tracked task",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tracking.list",
+      "method": "POST",
+      "path": "/tracks",
+      "tag": "Other",
+      "summary": "Get time track info",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "timeZone": {
+            "type": "integer",
+            "minimum": -840,
+            "maximum": 840
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskId": {
+              "type": "string"
+            },
+            "times": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tracking.set",
+      "method": "POST",
+      "path": "/track",
+      "tag": "Other",
+      "summary": "Start/stop time tracking",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "description": "Task ID to track"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["START", "STOP"],
+            "description": "Action to perform"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["taskId", "action"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "startId": {
+            "type": "string"
+          },
+          "startTimes": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "stopId": {
+            "type": "string",
+            "nullable": true
+          },
+          "stopTimes": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "Category": {
+      "allOf": [
+        {
+          "$ref": "Project"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["category"]
+            }
+          }
+        }
+      ]
+    },
+    "Goal": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "hideInDayView": {
+          "type": "boolean"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "isStarred": {
+          "type": "number"
+        },
+        "labelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "importance": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "difficulty": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "motivations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "committed": {
+          "type": "boolean"
+        },
+        "expectedTasks": {
+          "type": "number"
+        },
+        "expectedDuration": {
+          "type": "number"
+        },
+        "expectedHabits": {
+          "type": "string"
+        },
+        "checkIn": {
+          "type": "boolean"
+        },
+        "checkIns": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "lastCheckIn": {
+          "type": "string"
+        },
+        "checkInWeeks": {
+          "type": "number"
+        },
+        "checkInStart": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["backburner", "pending", "active", "done"]
+        },
+        "startedAt": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        },
+        "dueDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "hasEnd": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "taskProgress": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Habit": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "db": {
+          "type": "string",
+          "default": "Habits"
+        },
+        "title": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "labelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isStarred": {
+          "type": "number"
+        },
+        "isFrogged": {
+          "type": "number"
+        },
+        "timeEstimate": {
+          "type": "number"
+        },
+        "startDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "endDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "units": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string",
+          "enum": ["day", "week", "month", "quarter", "year"]
+        },
+        "target": {
+          "type": "number"
+        },
+        "isPositive": {
+          "type": "boolean"
+        },
+        "recordType": {
+          "type": "string",
+          "enum": ["boolean", "number"]
+        },
+        "showInDayView": {
+          "type": "boolean"
+        },
+        "showInCalendar": {
+          "type": "boolean"
+        },
+        "askOn": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "startTime": {
+          "type": "string"
+        },
+        "endTime": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "showAfterSuccess": {
+          "type": "boolean"
+        },
+        "showAfterRecord": {
+          "type": "boolean"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Array of [time1, val1, time2, val2, ...]"
+        },
+        "dismissed": {
+          "type": "string"
+        }
+      }
+    },
+    "Label": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "description": "Hex color like"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "showAs": {
+          "type": "string",
+          "enum": ["text", "icon", "both"]
+        },
+        "isAction": {
+          "type": "boolean"
+        },
+        "isHidden": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "parentEmail": {
+          "type": "string"
+        },
+        "emailConfirmed": {
+          "type": "boolean"
+        },
+        "billingPeriod": {
+          "type": "string",
+          "enum": ["TRIAL", "MONTH", "YEAR", "ONCE", "PAID"]
+        },
+        "paidThrough": {
+          "type": "string"
+        },
+        "iosSub": {
+          "type": "boolean"
+        },
+        "marvinPoints": {
+          "type": "number"
+        },
+        "nextMultiplier": {
+          "type": "number"
+        },
+        "rewardPointsEarned": {
+          "type": "number"
+        },
+        "rewardPointsSpent": {
+          "type": "number"
+        },
+        "rewardPointsEarnedToday": {
+          "type": "number"
+        },
+        "rewardPointsSpentToday": {
+          "type": "number"
+        },
+        "rewardPointsLastDate": {
+          "type": "string"
+        },
+        "tomatoes": {
+          "type": "number"
+        },
+        "tomatoesToday": {
+          "type": "number"
+        },
+        "tomatoTime": {
+          "type": "number"
+        },
+        "tomatoTimeToday": {
+          "type": "number"
+        },
+        "tomatoDate": {
+          "type": "string"
+        },
+        "defaultSnooze": {
+          "type": "number"
+        },
+        "defaultAutoSnooze": {
+          "type": "boolean"
+        },
+        "defaultOffset": {
+          "type": "number"
+        },
+        "tracking": {
+          "type": "string"
+        },
+        "trackingSince": {
+          "type": "number"
+        },
+        "currentVersion": {
+          "type": "string"
+        },
+        "signupAppVersion": {
+          "type": "string"
+        }
+      }
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "_rev": {
+          "type": "string"
+        },
+        "db": {
+          "type": "string",
+          "default": "Categories"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["project", "category"]
+        },
+        "title": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "workedOnAt": {
+          "type": "number"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "number"
+        },
+        "dayRank": {
+          "type": "number"
+        },
+        "day": {
+          "type": "string",
+          "nullable": true
+        },
+        "firstScheduled": {
+          "type": "string"
+        },
+        "dueDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "labelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeEstimate": {
+          "type": "number"
+        },
+        "startDate": {
+          "type": "string"
+        },
+        "endDate": {
+          "type": "string"
+        },
+        "plannedWeek": {
+          "type": "string"
+        },
+        "plannedMonth": {
+          "type": "string"
+        },
+        "sprintId": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "doneDate": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "mid", "high"]
+        },
+        "color": {
+          "type": "string",
+          "description": "Hex color like"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "recurring": {
+          "type": "boolean"
+        },
+        "recurringTaskId": {
+          "type": "string"
+        },
+        "echo": {
+          "type": "boolean"
+        },
+        "isFrogged": {
+          "type": "number"
+        },
+        "reviewDate": {
+          "type": "string"
+        },
+        "marvinPoints": {
+          "type": "number"
+        },
+        "mpNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Reminder": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "number",
+          "description": "Unix timestamp in seconds"
+        },
+        "offset": {
+          "type": "number",
+          "description": "Minutes ahead of time to remind (-1 = use default)"
+        },
+        "reminderId": {
+          "type": "string",
+          "description": "Unique ID (either taskId or randId)"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["T", "M", "DT", "DP", "t"],
+          "description": "T=task, M=manual, DT=due task, DP=due project, t=test"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "snooze": {
+          "type": "number",
+          "description": "Snooze duration in minutes"
+        },
+        "autoSnooze": {
+          "type": "boolean"
+        },
+        "canTrack": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Subtask": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "rank": {
+          "type": "number"
+        },
+        "timeEstimate": {
+          "type": "number"
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string",
+          "description": "Unique task ID"
+        },
+        "_rev": {
+          "type": "string"
+        },
+        "db": {
+          "type": "string",
+          "default": "Tasks"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "workedOnAt": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "parentId": {
+          "type": "string"
+        },
+        "dueDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "startDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "endDate": {
+          "type": "string",
+          "nullable": true
+        },
+        "day": {
+          "type": "string",
+          "description": "YYYY-MM-DD or \"unassigned\""
+        },
+        "firstScheduled": {
+          "type": "string"
+        },
+        "plannedWeek": {
+          "type": "string"
+        },
+        "plannedMonth": {
+          "type": "string"
+        },
+        "sprintId": {
+          "type": "string",
+          "nullable": true
+        },
+        "rank": {
+          "type": "number"
+        },
+        "masterRank": {
+          "type": "number"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "completedAt": {
+          "type": "number",
+          "nullable": true
+        },
+        "duration": {
+          "type": "number"
+        },
+        "times": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "firstTracked": {
+          "type": "number"
+        },
+        "doneAt": {
+          "type": "number"
+        },
+        "isReward": {
+          "type": "boolean"
+        },
+        "isStarred": {
+          "type": "number"
+        },
+        "isFrogged": {
+          "type": "number"
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinId": {
+          "type": "string"
+        },
+        "recurring": {
+          "type": "boolean"
+        },
+        "recurringTaskId": {
+          "type": "string"
+        },
+        "echo": {
+          "type": "boolean"
+        },
+        "echoId": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "subtasks": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "Subtask"
+          }
+        },
+        "labelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeEstimate": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "dailySection": {
+          "type": "string"
+        },
+        "bonusSection": {
+          "type": "string"
+        },
+        "customSection": {
+          "type": "string"
+        },
+        "timeBlockSection": {
+          "type": "string"
+        },
+        "dependsOn": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "backburner": {
+          "type": "boolean"
+        },
+        "reviewDate": {
+          "type": "string"
+        },
+        "itemSnoozeTime": {
+          "type": "number"
+        },
+        "permaSnoozeTime": {
+          "type": "string"
+        },
+        "marvinPoints": {
+          "type": "number"
+        },
+        "mpNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rewardPoints": {
+          "type": "number"
+        },
+        "rewardId": {
+          "type": "string"
+        }
+      }
+    },
+    "TimeBlock": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "db": {
+          "type": "string",
+          "default": "PlannerItems"
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string",
+          "description": "Start time in HH:mm format"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration in minutes"
+        },
+        "isSection": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
