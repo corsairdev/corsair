@@ -1,6 +1,7 @@
 import { bindEndpointsRecursively } from '../core/endpoints/bind';
 import type { CorsairPlugin, EndpointMetaEntry } from '../core/plugins';
-import type { ManagedCharge } from '../hub';
+// '../hub' is the corsair/hub entrypoint (package.json exports): what a runtime imports.
+import type { ManagedCharge, ManagedChargeListener } from '../hub';
 import { withManagedChargeListener } from '../hub';
 import type { HubConfig } from '../hub/types';
 
@@ -251,10 +252,10 @@ describe('a charge on Corsair’s key', () => {
 			).resolves.toEqual({ success: true });
 			await expect(
 				withManagedChargeListener(
-					async () => {
+					(async () => {
 						await new Promise((r) => setTimeout(r, 5));
 						throw new Error('async listener broke');
-					},
+					}) satisfies ManagedChargeListener,
 					() => api.scrape.run({}),
 				),
 			).resolves.toEqual({ success: true });

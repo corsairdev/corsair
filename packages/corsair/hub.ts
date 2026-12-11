@@ -75,6 +75,7 @@ export {
 	type ManagedAccessTokenResult,
 	type ManagedAuthContext,
 	type ManagedCharge,
+	type ManagedChargeListener,
 	type ManagedKeyBuilderContext,
 	ManagedOAuthDeliveryError,
 	type ManagedPricingApiKeyResult,
