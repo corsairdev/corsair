@@ -387,6 +387,7 @@ describe('Control D API contract', () => {
 		).resolves.toEqual({
 			ok: true,
 			status: 202,
+			responseVerified: false,
 			response: [{ accepted: true }],
 		});
 	});
@@ -407,4 +408,37 @@ describe('Control D API contract', () => {
 			);
 		},
 	);
+});
+
+it('lists root rules without a folder segment and accepts numeric folder IDs', async () => {
+	for (const folder_id of [undefined, 0, '0', 5, '5']) {
+		reply(200, { success: true, body: { rules: [] } });
+		await endpointFor('rules.list')(ctx(), {
+			profile_id: 'test-profile',
+			folder_id,
+		});
+	}
+	const root = CONTROLD_API_BASE + '/profiles/test-profile/rules';
+	expect(calls.map((call) => call.url)).toEqual([
+		root,
+		root,
+		root,
+		root + '/5',
+		root + '/5',
+	]);
+});
+
+it('masks an unexpected provider credential and a short quoted profile name', async () => {
+	reply(400, {
+		error: {
+			message: 'Profile XY is invalid',
+			token: 'mock-provider-credential',
+		},
+	});
+	const result = await endpointFor('profiles.create')(ctx(), {
+		name: 'XY',
+	}).catch((cause: unknown) => cause);
+	expect(result).toBeInstanceOf(ApiError);
+	expect(String(result)).not.toContain('XY');
+	expect(JSON.stringify(result)).not.toContain('mock-provider-credential');
 });

@@ -1733,7 +1733,7 @@
                           "required": ["count", "data"]
                         },
                         "da": {
-                          "type": "array",
+                          "type": "object",
                           "items": {},
                           "properties": {
                             "do": {
@@ -2183,7 +2183,7 @@
     {
       "id": "rules.list",
       "method": "GET",
-      "path": "/profiles/{profile_id}/rules/{folder_id}",
+      "path": "/profiles/{profile_id}/rules",
       "tag": "Profiles",
       "summary": "Custom Rules - List",
       "request": "none",
@@ -2198,13 +2198,21 @@
             "x-corsair-in": "path"
           },
           "folder_id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Folder ID (0 or omit for root)",
-            "x-corsair-in": "path"
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ],
+            "description": "Folder identifier. Omit it or use 0 for the root folder.",
+            "x-corsair-in": "query"
           }
         },
-        "required": ["profile_id", "folder_id"]
+        "required": ["profile_id"]
       },
       "output": {
         "type": "object",

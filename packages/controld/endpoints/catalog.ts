@@ -245,7 +245,7 @@ export const controldEndpointMeta = {
 	'rules.list': {
 		riskLevel: 'read',
 		description:
-			'List explicit rules in a selected folder. Pass 0 for the root folder.',
+			'List explicit rules in a selected folder. Omit the folder identifier or pass zero for the root folder.',
 	},
 	'services.listCategories': {
 		riskLevel: 'read',

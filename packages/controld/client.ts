@@ -66,6 +66,7 @@ export type ControlDRequest = {
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
 	timeoutMs?: number;
+	folderId?: string;
 	form?: boolean;
 };
 
@@ -94,12 +95,16 @@ export async function makeControlDRequest(
 	ctx: ControlDCallContext,
 	options: ControlDRequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('controld', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('controld', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeControlDPathValue(options.pathParameters?.[name] ?? ''),
 	);
-	const url = new URL(CONTROLD_API_BASE + path);
+	const folder = options.folderId
+		? '/' + encodeControlDPathValue(options.folderId)
+		: '';
+	const url = new URL(CONTROLD_API_BASE + path + folder);
 	for (const [name, value] of Object.entries(options.query ?? {})) {
 		for (const item of Array.isArray(value) ? value : [value])
 			url.searchParams.append(name, String(item));
@@ -146,7 +151,11 @@ export async function makeControlDRequest(
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
-		path: { ...options.pathParameters, organizationId },
+		path: {
+			...options.pathParameters,
+			organizationId,
+			folderId: options.folderId,
+		},
 		query: options.query,
 		body: options.body,
 	};
@@ -200,6 +209,12 @@ export async function makeControlDRequest(
 			}
 			return {
 				data: maskResponse(data, key),
+				responseVerified:
+					raw !== undefined &&
+					(raw.trim() === '' ||
+						(typeof data === 'object' &&
+							data !== null &&
+							!Array.isArray(data))),
 				status: result.status,
 			};
 		},
@@ -215,7 +230,8 @@ const CREDENTIAL_FIELD =
 	/^(?:api_?key|api_?token|token|secret|password|email|privateKey|resolvers?|legacy_ipv4|ddns|ddns_ext|provision(?:ing)?(?:_?url|_?link)|ctrld_custom_config)$/i;
 
 function maskResponse(value: unknown, key: string, depth = 0): unknown {
-	if (typeof value === 'string') return value.replaceAll(key, '[REDACTED]');
+	if (typeof value === 'string')
+		return key ? value.replaceAll(key, '[REDACTED]') : value;
 	if (depth > 32) return '[REDACTED]';
 	if (Array.isArray(value))
 		return value.map((item) => maskResponse(item, key, depth + 1));
@@ -381,7 +397,9 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const body = scrubContacts(
+		scrubSent(withoutEchoedValues(maskResponse(error.body, key ?? '')), sent),
+	);
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
@@ -552,7 +570,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const add = (text: string, secret: boolean, wholeWord = false) => {
 		if (
 			/[\p{L}\p{N}]/u.test(text) &&
-			text.length >= (secret ? 1 : 3) &&
+			text.length >= (secret ? 1 : 2) &&
 			!found.has(text)
 		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);

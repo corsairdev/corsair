@@ -141,11 +141,16 @@ export function createControlDOperation<Id extends ControlDOperationId>(
 			}
 		}
 
+		const { folder_id: folder, ...wireQuery } = query;
 		const request: ControlDRequest = {
 			method: operation.method,
 			path: operation.path,
 			pathParameters,
-			query,
+			folderId:
+				folder !== undefined && String(folder) !== '0'
+					? String(folder)
+					: undefined,
+			query: wireQuery,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
@@ -179,7 +184,8 @@ export function createControlDOperation<Id extends ControlDOperationId>(
 			getControlDDocumentedOutputSchema(id).safeParse(response);
 		const acknowledge =
 			response === undefined ||
-			(!parsedOutput.success && operation.method !== 'GET');
+			((!parsedOutput.success || !result.responseVerified) &&
+				operation.method !== 'GET');
 		if (!parsedOutput.success && !acknowledge) {
 			throw new Error(
 				`ControlD ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
@@ -189,6 +195,9 @@ export function createControlDOperation<Id extends ControlDOperationId>(
 			? {
 					ok: true,
 					status: result.status,
+					...(!result.responseVerified
+						? { responseVerified: false as const }
+						: {}),
 					...(response === undefined
 						? {}
 						: { response: scrubContacts(response) }),

@@ -506,10 +506,11 @@ export function controldSchemaEntry(id: string): {
 	};
 }
 
-const acknowledgement = z.object({
+const acknowledgement = z.strictObject({
 	ok: z.literal(true),
 	status: z.number().int(),
 	response: z.json().optional(),
+	responseVerified: z.literal(false).optional(),
 });
 const acknowledgementSchemas = new Map<string, z.ZodType>();
 export function getControlDOutputSchema(id: string): z.ZodType {

@@ -40,7 +40,7 @@ pnpm add @corsair-dev/controld
 | `restrictions.set` | `controld.api.restrictions.set` | `destructive` | Enable or disable one restriction on a profile. This can change DNS behavior for all endpoints enforcing it. |
 | `rules.createBlock` | `controld.api.rules.createBlock` | `destructive` | Add enabled blocking rules for specific hostnames on a profile. Devices enforcing the profile can lose DNS access to the matching names. |
 | `rules.delete` | `controld.api.rules.delete` | `destructive` | Delete the explicit rule for the hostname from the profile. This can expose an underlying rule with a different action. |
-| `rules.list` | `controld.api.rules.list` | `read` | List explicit rules in a selected folder. Pass 0 for the root folder. |
+| `rules.list` | `controld.api.rules.list` | `read` | List explicit rules in a selected folder. Omit the folder identifier or pass zero for the root folder. |
 | `services.listCategories` | `controld.api.services.listCategories` | `read` | List the categories used to group Control D’s predefined services. |
 | `services.listCategory` | `controld.api.services.listCategory` | `read` | List predefined services in the given category. |
 | `services.listProfile` | `controld.api.services.listProfile` | `read` | List the service rules configured for the selected profile. |

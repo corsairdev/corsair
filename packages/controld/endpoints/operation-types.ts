@@ -188,7 +188,7 @@ export type ControlDOperationInputs = {
 		/** Primary key (PK) of the profile */
 		profile_id: string;
 		/** Folder ID (0 or omit for root) */
-		folder_id: string;
+		folder_id?: string | number;
 	};
 	'services.listCategories': Record<string, never>;
 	'services.listCategory': {
@@ -585,7 +585,11 @@ type DocumentedOutputs = {
 							value?: number | null;
 						}> | null;
 					} | null;
-					da?: Array<ControlDJsonValue> | null;
+					da?: {
+						do?: number | null;
+						via?: string | null;
+						status?: number | null;
+					} | null;
 				} | null;
 			}> | null;
 		} | null;
@@ -719,6 +723,7 @@ export type ControlDAcknowledgement = {
 	ok: true;
 	status: number;
 	response?: ControlDJsonValue;
+	responseVerified?: false;
 };
 
 export type ControlDOperationOutputs = {
