@@ -1,0 +1,294 @@
+---
+title: "SAP Emarsys API: Media"
+sidebarTitle: "Media"
+description: "SAP Emarsys API reference for Media: 6 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMediaDatabaseFolder
+
+`media.createMediaDatabaseFolder`
+
+Creates a new folder in a specified existing parent folder in the Media Database.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.media.createMediaDatabaseFolder({ name: 'example', parent: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new folder. **Allowed characters:** Letters, numbers, underscore (*_*) and hyphen (*-*) **Note:** The name cannot start with a hyphen (*-*). |
+| `parent` | `number` | Yes | The identifier of the parent folder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMediaDatabaseFile
+
+`media.deleteMediaDatabaseFile`
+
+Removes a media file from the Media Database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.media.deleteMediaDatabaseFile({ fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number` | Yes | The identifier of the file. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMediaDatabaseFile
+
+`media.getMediaDatabaseFile`
+
+Returns the properties of a media file in the Media Database.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.media.getMediaDatabaseFile({ fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number` | Yes | The identifier of the file. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    folder?: number | null,
+    filename?: string | null,
+    size?: number | null,
+    original_name?: string | null,
+    url?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMediaDatabaseFiles
+
+`media.listMediaDatabaseFiles`
+
+Returns a list of all media files in the Media Database. Tip: Use the `folder` query parameter to only list files in a specific folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.media.listMediaDatabaseFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `number` | No | The folder identifier. If provided, only files in the specified folder are listed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    folder?: number | null,
+    filename?: string | null,
+    size?: number | null,
+    original_name?: string | null,
+    url?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMediaDatabaseFolders
+
+`media.listMediaDatabaseFolders`
+
+Returns a list of all folders in the Media Database. Tip: Use the `folder` query parameter to only list subfolders of a specific folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.media.listMediaDatabaseFolders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `number` | No | The folder identifier. If provided, only subfolders of the specified folder are listed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    parent?: number | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadFileIntoMediaDatabase
+
+`media.uploadFileIntoMediaDatabase`
+
+Uploads a file to the Media Database in Base64 encoding. Notes - File names are case sensitive. - The upload limit is 5 MB for images, 16 MB for animations (including .gif and video formats), 100 MB for documents and 4 MB for other file formats. - Refer to uploaded files in email campaigns in the following format: ``` ``` &gt; Please note that images uploaded before October 14, 2026, were limited to 16 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.media.uploadFileIntoMediaDatabase({ filename: 'example', file: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | The full name of the file with extension. **Example:** testimage.jpg |
+| `file` | `string` | Yes | The base64-encoded content of the file. |
+| `folder` | `number` | No | The identifier of the Media Database folder to upload into. **Note:** If not specified, the file is uploaded to the root directory. |
+| `preserve_filename` | `0 \| 1` | No | Set to *1* to keep the original file name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: string | null,
+    folder?: string | null,
+    filename?: string | null,
+    size?: string | null,
+    original_name?: string | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

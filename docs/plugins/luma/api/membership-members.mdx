@@ -1,0 +1,176 @@
+---
+title: "Luma API: Membership Members"
+sidebarTitle: "Membership Members"
+description: "Luma API reference for Membership Members: 2 `luma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Luma API reference](/plugins/luma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`membershipMembers.add`
+
+Add a user to a membership tier and send its welcome email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.membershipMembers.add({
+	body: { email: 'sample@example.com', membership_tier_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  membership_tier_id: string,
+  registration_answers?: (
+    {
+      label: string,
+      question_id: string,
+      value: boolean,
+      question_type: agree-check
+    } | {
+      label: string,
+      question_id: string,
+      job_title_label?: string | null,
+      value: {
+        company?: string | null,
+        job_title?: string | null
+      },
+      question_type: company
+    } | {
+      label: string,
+      question_id: string,
+      value: string | null,
+      question_type: phone-number
+    } | {
+      label: string,
+      question_id: string,
+      value: string | null,
+      question_type: select,
+      multiple?: false | null
+    } | {
+      label: string,
+      question_id: string,
+      value: string[] | null,
+      question_type: select,
+      multiple: true
+    } | {
+      label: string,
+      question_id: string,
+      value: string | true | null,
+      question_type: terms
+    } | {
+      label: string,
+      question_id: string,
+      value: string | null,
+      question_type: github | instagram | linkedin | telegram | text | twitter | youtube,
+      multiline?: boolean | null
+    } | {
+      label: string,
+      question_id: string,
+      value: string | null,
+      question_type: url
+    }
+  )[],
+  skip_payment?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  membership_id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStatus
+
+`membershipMembers.updateStatus`
+
+Update a member's membership status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.luma.api.membershipMembers.updateStatus({
+	body: { user_id: 'example', status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id: string,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

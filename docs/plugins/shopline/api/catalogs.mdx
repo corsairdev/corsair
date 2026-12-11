@@ -1,0 +1,724 @@
+---
+title: "SHOPLINE API: Catalogs"
+sidebarTitle: "Catalogs"
+description: "SHOPLINE API reference for Catalogs: 14 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCatalogProducts
+
+`catalogs.addCatalogProducts`
+
+Add products to a company's location catalog. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.catalogs.addCatalogProducts({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. |
+| `product_ids` | `string[]` | No | List of product IDs awaiting publishing, with a maximum limit of 50.Invalid IDs will be filtered out. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addCompanyLocations
+
+`catalogs.addCompanyLocations`
+
+Add company locations to the company location catalog. Required access scope * `read_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.catalogs.addCompanyLocations({
+	catalog_id: '5703943240925324252',
+	company_location_ids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of the company location catalog. Maximum length: 19 |
+| `company_location_ids` | `string[]` | Yes | List of company location IDs. Duplicate and invalid IDs are filtered out, and the remaining valid IDs are appended to the existing company location IDs without rewriting. Maximum size: 100 Maximum length per string：19 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_location_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createACompanyLocationCatalog
+
+`catalogs.createACompanyLocationCatalog`
+
+Create a company location catalog to configure the products and variant prices available at the company location. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.catalogs.createACompanyLocationCatalog({
+	adjustment_type: 1,
+	adjustment_value: 1,
+	status: 1,
+	title: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_add_product` | `boolean` | No | Whether newly added products should automatically be included in the catalog. - `true`: Automatically include - `false`: Do not automatically include Default value: `false` |
+| `company_location_ids` | `string[]` | No | List of company location IDs. Invalid IDs will be filtered out. Maximum size: 100 |
+| `currency_code` | `string` | No | Product currency. When the value of this parameter is empty, store currency is used. The value of this parameter is a three-letter currency code that follows the [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) standard. For example, `USD`. |
+| `status` | `number` | Yes | The status of the specified catalog, with a value of `1` representing active status and a value of `2` representing draft status. |
+| `title` | `string` | Yes | Specify the title of the catalog. Maximum length：250 |
+| `adjustment_type` | `number` | Yes | The type of percentage adjustment, with a value of `1` for decreasing the price and a value of `2` for increasing the price. |
+| `adjustment_value` | `number` | Yes | The adjustment value based on `adjustment_type`, formatted as a percentage. - When decreasing the price, the value is limited to 0-100. - When increasing the price, the value is limited to 0-10,000. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalog_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCatalog
+
+`catalogs.deleteCatalog`
+
+Delete a company location catalog. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.catalogs.deleteCatalog({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. Invalid IDs will be filtered out. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalog_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCatalogLocations
+
+`catalogs.getCatalogLocations`
+
+Retrieve a list of company locations from a specified company location catalog. This endpoint is scheduled for deprecation on November 1, 2024. Please migrate to the new interface (https://developer.shopline.com/docs/admin-rest-api/product/catalog/get-catalog-locations-recommended.md). Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.getCatalogLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_ids` | `string` | No | Company location catalog IDs: up to 10 can be provided, separated by commas.Locations should be sorted in descending order by binding time.Invalid company location catalog IDs will not be blocked. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalog_locations?: {
+    catalog_id?: string | null,
+    company_location_ids?: string[] | null,
+    company_locations_count?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCatalogLocationsRecommended
+
+`catalogs.getCatalogLocationsRecommended`
+
+Retrieve the list of company locations under the company location catalog. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.getCatalogLocationsRecommended({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of the company location catalog. Maximum length: 19 |
+| `limit` | `number` | No | The maximum number of queried company locations. Default value: `10` Value range: 1-50 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_location_ids?: string[] | null,
+  company_locations_count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCatalogProducts
+
+`catalogs.getCatalogProducts`
+
+Retrieve the list of products published in the catalog. Required access scope * `read_product_listings`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.getCatalogProducts({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. |
+| `limit` | `number` | No | Limit the number of queries. The default value is 50 and the value cannot exceed 250. |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  individual_price_products_count?: number | null,
+  product_ids?: string[] | null,
+  products_count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCatalogProducts
+
+`catalogs.removeCatalogProducts`
+
+Remove products from a company's location catalog. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.catalogs.removeCatalogProducts({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. |
+| `product_ids` | `string[]` | No | List of product IDs awaiting removal from publication, with a maximum limit of 50.Invalid IDs will be filtered out. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCompanyLocations
+
+`catalogs.removeCompanyLocations`
+
+Remove company locations from a company's location catalog. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.catalogs.removeCompanyLocations({
+	catalog_id: '5703943240925324252',
+	company_location_ids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of the company location catalog. Maximum length: 19 |
+| `company_location_ids` | `string[]` | Yes | List of company location IDs to be removed from the company location catalog. Invalid IDs will be filtered out. Maximum size: 100 Maximum length per string：19 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_location_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveACompanyLocationCatalog
+
+`catalogs.retrieveACompanyLocationCatalog`
+
+Retrieve a company location catalog. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.retrieveACompanyLocationCatalog({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of catalog. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalog?: {
+    catalog_id?: string | null,
+    create_at?: string | null,
+    currency_code?: string | null,
+    status?: number | null,
+    title?: string | null,
+    adjustment_type?: number | null,
+    adjustment_value?: number | null,
+    auto_add_product?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveAListOfCompanyLocationCatalogs
+
+`catalogs.retrieveAListOfCompanyLocationCatalogs`
+
+Retrieve a list of company location catalogs in the store. Required access scope * `read_product_listings`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.retrieveAListOfCompanyLocationCatalogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of queries. The default value is 10 and the value cannot exceed 50. |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `title` | `string` | No | Specify the title keywords for retrieving the catalog, using prefix fuzzy matching. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalogs?: {
+    status?: number | null,
+    title?: string | null,
+    adjustment_type?: number | null,
+    adjustment_value?: number | null,
+    auto_add_product?: boolean | null,
+    catalog_id?: string | null,
+    created_at?: string | null,
+    currency_code?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## separatePricingForCatalogVariants
+
+`catalogs.separatePricingForCatalogVariants`
+
+Batch removal of variant prices across multiple company location catalogs. Batch modification of tiered prices for variants across multiple company location catalogs, overwriting and updating them. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.catalogs.separatePricingForCatalogVariants({ catalog_id: '5703943240925324252', product_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. |
+| `prices_to_delete_by_variant_ids` | `string[]` | No | Identify the list of variants for which price rules and quantity rules need to be deleted. If both the deletion list and the addition list are provided simultaneously, the price of the variant will be cleared. A maximum of 500 variants can be processed.Invalid IDs will be filtered out. |
+| `product_id` | `string` | Yes | The ID of the product in the catalog. |
+| `variant_prices` | `object[]` | No | Variant pricing list, limited to a maximum of 500 variants. |
+
+<AccordionGroup>
+<Accordion title="variant_prices full type">
+
+```text
+{
+  variant_id: string,
+  percent?: number,
+  percent_type?: number,
+  price?: string,
+  price_adjustment_method: number,
+  quantity_price_breaks?: {
+    percent?: number,
+    percent_type?: number,
+    price?: string,
+    minimum_qty?: number
+  }[],
+  quantity_rules: {
+    maximum?: number,
+    minimum: number,
+    increment: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## specifyVariantForPricingRules
+
+`catalogs.specifyVariantForPricingRules`
+
+Specify company location catalog variant to query pricing rules. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.catalogs.specifyVariantForPricingRules({ catalog_id: '5703943240925324252', variant_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of company location catalog. |
+| `variant_id` | `string` | Yes | The ID of the variant in the catalog. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  percent?: number | null,
+  percent_type?: number | null,
+  price?: string | null,
+  price_adjustment_method?: number | null,
+  quantity_price_breaks?: {
+    price?: string | null,
+    minimum_qty?: number | null,
+    percent?: number | null,
+    percent_type?: number | null
+  }[] | null,
+  quantity_rules?: {
+    minimum?: number | null,
+    increment?: number | null,
+    maximum?: number | null
+  } | null,
+  variant_id?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateACompanyLocationCatalog
+
+`catalogs.updateACompanyLocationCatalog`
+
+Update a company location catalog. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.catalogs.updateACompanyLocationCatalog({ catalog_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The ID of the company location catalog. Maximum length: 19 |
+| `adjustment_value` | `number` | No | The adjustment value based on `adjustment_type`, formatted as a percentage. - When decreasing the price, the value is limited to 0-100. - When increasing the price, the value is limited to 0-10,000. |
+| `auto_add_product` | `boolean` | No | Whether newly added products are automatically included in the catalog. - `true`: automatically included - `false`: not automatically included Default value: `false` |
+| `currency_code` | `string` | No | Product currency. When the value of this parameter is empty, store currency is used. The value of this parameter is a three-letter currency code that follows the [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) standard. For example, `USD`. |
+| `status` | `number` | No | The status of the specified catalog, with a value of `1` representing active status and a value of `2` representing draft status. |
+| `title` | `string` | No | Specify the title of the catalog. Maximum length：250 |
+| `adjustment_type` | `number` | No | The type of percentage adjustment, with a value of `1` for decreasing the price and a value of `2` for increasing the price. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

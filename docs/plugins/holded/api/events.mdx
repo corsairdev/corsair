@@ -1,0 +1,287 @@
+---
+title: "Holded API: Events"
+sidebarTitle: "Events"
+description: "Holded API reference for Events: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Required permission: `crm:events.write` Creates a new CRM event. Events represent activities such as calls, meetings, or tasks associated with contacts and deals. The response returns the new event `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.events.create({ name: 'example', start_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Event name |
+| `user_id` | `string \| null` | No | Owner user ID |
+| `contact_id` | `string \| null` | No | Associated contact ID |
+| `contact_name` | `string \| null` | No | Contact display name, kept only together with `contact_id` |
+| `kind` | `string \| null` | No | Activity type key (e.g. call, meeting, task) |
+| `description` | `string \| null` | No | Event description |
+| `start_date` | `string` | Yes | Start date and time of the event in local time, without timezone offset (e.g. 2026-04-01T09:00:00 for 9am). Date only also accepted (e.g. 2026-04-01). |
+| `end_date` | `string \| null` | No | End date and time of the event in local time, without timezone offset (e.g. 2026-04-01T10:00:00 for 10am). Preferred over duration. Date only also accepted (e.g. 2026-04-01). |
+| `duration` | `number \| null` | No | Duration in seconds (used if end_date is not provided, default 3600) |
+| `status` | `number \| null` | No | Event status (0 = pending, 1 = completed) |
+| `tags` | `string[] \| null` | No | List of tag names |
+| `lead_id` | `string \| null` | No | Associated deal/lead ID |
+| `location` | `string \| null` | No | Event location |
+| `participants` | `object[] \| null` | No | List of participants/invitees to add to the event |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  email: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`events.delete`
+
+Required permission: `crm:events.write` Permanently deletes a CRM event. This action cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.events.delete({ eventId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Required permission: `crm:events.read` Retrieves the full details of a single CRM event by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.events.get({ eventId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  kind?: string | null | null,
+  description?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  status?: number | null,
+  tags?: string[] | null,
+  location?: string | null | null,
+  lead_id?: string | null | null,
+  funnel_id?: string | null | null,
+  user_id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`events.list`
+
+Required permission: `crm:events.read` Returns a paginated list of CRM events. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Default page size is 50, configurable up to 200 with `limit`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor from a previous response |
+| `limit` | `number` | No | Maximum number of items to return |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    kind?: string | null | null,
+    description?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    status?: number | null,
+    tags?: string[] | null,
+    location?: string | null | null,
+    lead_id?: string | null | null,
+    funnel_id?: string | null | null,
+    user_id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Required permission: `crm:events.write` Updates an existing CRM event. All fields are optional — only provided fields are updated. The response returns the event `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.events.update({ eventId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event ID (24-char hex ObjectId) |
+| `name` | `string` | No | Event name |
+| `user_id` | `string \| null` | No | Owner user ID |
+| `contact_id` | `string \| null` | No | Associated contact ID |
+| `contact_name` | `string \| null` | No | Contact display name, kept only together with `contact_id` |
+| `kind` | `string \| null` | No | Activity type key (e.g. call, meeting, task) |
+| `description` | `string \| null` | No | Event description |
+| `start_date` | `string` | No | Start date and time of the event in local time, without timezone offset (e.g. 2026-04-01T09:00:00 for 9am). Date only also accepted (e.g. 2026-04-01). |
+| `end_date` | `string \| null` | No | End date and time of the event in local time, without timezone offset (e.g. 2026-04-01T10:00:00 for 10am). Preferred over duration. Date only also accepted (e.g. 2026-04-01). |
+| `duration` | `number \| null` | No | Duration in seconds (used if end_date is not provided, default 3600) |
+| `status` | `number \| null` | No | Event status (0 = pending, 1 = completed) |
+| `tags` | `string[] \| null` | No | List of tag names |
+| `lead_id` | `string \| null` | No | Associated deal/lead ID |
+| `location` | `string \| null` | No | Event location |
+| `participants` | `object[] \| null` | No | List of participants/invitees to add to the event |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  email: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

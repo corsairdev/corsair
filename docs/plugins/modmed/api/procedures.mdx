@@ -1,0 +1,174 @@
+---
+title: "ModMed API: Procedures"
+sidebarTitle: "Procedures"
+description: "ModMed API reference for Procedures: 3 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`procedures.create`
+
+Record a completed history procedure in the patient clipboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.procedures.create({
+	resource: {
+		resourceType: 'Procedure',
+		status: 'completed',
+		subject: { reference: 'Patient/patient-fixture' },
+		code: {
+			coding: [{ system: 'SNOMED CT', code: '442338001' }],
+		},
+		identifier: [{ value: 'PSX' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Procedure,
+  id?: string,
+  status: string,
+  subject: {
+  },
+  code: {
+  },
+  identifier: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`procedures.get`
+
+Get one procedure resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.procedures.get({ id: 'fixture-101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID, in the form PSX\|&lt;integer&gt; or OSX\|&lt;integer&gt; |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`procedures.search`
+
+Search procedure resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.procedures.search({ patient: 'Patient/patient-fixture', identifier: 'fixture-identifier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patient` | `string` | Yes | The unique Patient Identifier. Required. |
+| `identifier` | `string` | Yes | Required. Filter by section, in the form identifier=procedure-type\|PSX or identifier=procedure-type\|OSX. No other values are accepted. |
+| `count` | `number` | No | Number of records to use as the page size for paginated search. |
+| `page` | `number` | No | Page to be used for paginated search |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

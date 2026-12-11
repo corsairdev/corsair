@@ -1,0 +1,2164 @@
+---
+title: "YouCanBookMe API reference"
+sidebarTitle: "API"
+description: "API reference for the YouCanBookMe plugin in Corsair: every `youcanbookme.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Appointment Types
+
+### create
+
+`appointmentTypes.create`
+
+Add an appointment type to a booking page.
+
+**Risk:** `write`
+
+```ts
+await corsair.youcanbookme.api.appointmentTypes.create({
+	profileId: 'example-profile',
+	fields: 'id',
+	body: { name: 'Sample appointment' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `order` | `number` | No | — |
+| `profileId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  pic?: string,
+  slotLength?: string,
+  numberOfSlots?: number,
+  price?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  pic?: string | null,
+  slotLength?: string | null,
+  numberOfSlots?: number | null,
+  price?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`appointmentTypes.delete`
+
+Remove an appointment type from a booking page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.appointmentTypes.delete({ profileId: 'example-profile', appointmentTypeId: 'example-appointmenttype' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `appointmentTypeId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`appointmentTypes.update`
+
+Change an appointment type on a booking page.
+
+**Risk:** `write`
+
+```ts
+await corsair.youcanbookme.api.appointmentTypes.update({
+	profileId: 'example-profile',
+	appointmentTypeId: 'example-appointmenttype',
+	fields: 'id',
+	body: { name: 'Sample appointment' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `order` | `number` | No | — |
+| `profileId` | `string` | Yes | — |
+| `appointmentTypeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  pic?: string,
+  slotLength?: string,
+  numberOfSlots?: number,
+  price?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  pic?: string | null,
+  slotLength?: string | null,
+  numberOfSlots?: number | null,
+  price?: number | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Bookings
+
+### create
+
+`bookings.create`
+
+Create a booking with the supplied time and answers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.bookings.create({
+	fields: 'id,title',
+	body: {
+		startsAt: '2026-12-18T18:00:00Z',
+		timeZone: 'UTC',
+		units: 1,
+		answers: [{ code: 'EMAIL', string: 'sample@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  startsAt?: string,
+  endsAt?: string,
+  noShow?: boolean,
+  locale?: string,
+  timeZone?: string,
+  cancelled?: boolean,
+  units?: number,
+  teamMember?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    pic?: string,
+    email?: string,
+    calendarId?: string
+  },
+  appointmentTypes?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    pic?: string,
+    slotLength?: string,
+    numberOfSlots?: number,
+    price?: number
+  }[],
+  answers?: {
+    code?: string,
+    string?: string
+  }[],
+  linkFields?: string,
+  teamMemberId?: string,
+  appointmentTypesIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  accountId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  noShow?: boolean | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  rescheduledAt?: string | null,
+  cancelledAt?: string | null,
+  cancelled?: boolean | null,
+  acceptedAt?: string | null,
+  rejectedAt?: string | null,
+  noShowAt?: string | null,
+  cancelledBy?: string | null,
+  rescheduledBy?: string | null,
+  cancellationReason?: string | null,
+  reviewAt?: string | null,
+  ref?: string | null,
+  units?: number | null,
+  price?: number | null,
+  currency?: string | null,
+  teamMember?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    email?: string | null,
+    calendarId?: string | null
+  } | null,
+  appointmentTypes?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    slotLength?: string | null,
+    numberOfSlots?: number | null,
+    price?: number | null
+  }[] | null,
+  answers?: {
+    code?: string | null,
+    string?: string | null
+  }[] | null,
+  intentId?: string | null,
+  promotionCode?: string | null,
+  discount?: number | null,
+  currencyFactor?: number | null,
+  teamMemberId?: string | null,
+  cancellable?: boolean | null,
+  cancelReasonRequired?: boolean | null,
+  appointmentTypesIds?: string[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`bookings.delete`
+
+Permanently delete a booking by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.bookings.delete({ bookingId: 'example-booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`bookings.get`
+
+Get a booking by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.youcanbookme.api.bookings.get({ bookingId: 'example-booking', fields: 'id,title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayTimeZone` | `string` | No | — |
+| `fields` | `string` | No | — |
+| `bookingId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  accountId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  noShow?: boolean | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  rescheduledAt?: string | null,
+  cancelledAt?: string | null,
+  cancelled?: boolean | null,
+  acceptedAt?: string | null,
+  rejectedAt?: string | null,
+  noShowAt?: string | null,
+  cancelledBy?: string | null,
+  rescheduledBy?: string | null,
+  cancellationReason?: string | null,
+  reviewAt?: string | null,
+  ref?: string | null,
+  units?: number | null,
+  price?: number | null,
+  currency?: string | null,
+  teamMember?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    email?: string | null,
+    calendarId?: string | null
+  } | null,
+  appointmentTypes?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    slotLength?: string | null,
+    numberOfSlots?: number | null,
+    price?: number | null
+  }[] | null,
+  answers?: {
+    code?: string | null,
+    string?: string | null
+  }[] | null,
+  intentId?: string | null,
+  promotionCode?: string | null,
+  discount?: number | null,
+  currencyFactor?: number | null,
+  teamMemberId?: string | null,
+  cancellable?: boolean | null,
+  cancelReasonRequired?: boolean | null,
+  appointmentTypesIds?: string[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`bookings.list`
+
+List account bookings, optionally using the cursor from the Link header.
+
+**Risk:** `read`
+
+```ts
+await corsair.youcanbookme.api.bookings.list({ boundaryStartsAt: '2026-12-18T18:00:00Z', boundaryId: 'example-booking', direction: 'forwards' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boundaryStartsAt` | `string` | No | — |
+| `boundaryId` | `string` | No | — |
+| `fields` | `string` | No | — |
+| `displayTimeZone` | `string` | No | — |
+| `direction` | `forwards \| backwards` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string,
+    startsAt?: string,
+    endsAt?: string
+  }[],
+  next?: string,
+  previous?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### query
+
+`bookings.query`
+
+Search account bookings by time range, booking page, or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.youcanbookme.api.bookings.query({
+	from: '2026-12-18T18:00:00Z',
+	statuses: ['upcoming', 'finished'],
+	pageSize: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingPageIds` | `string[]` | No | — |
+| `statuses` | `(tentative \| rejected \| cancelled \| upcoming \| inProgress \| finished \| noShow)[]` | No | — |
+| `fromBookingId` | `string` | No | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | No | — |
+| `searchTextCriteria` | `(title \| form \| ref)[]` | No | — |
+| `searchTimeRangeCriteria` | `startsAt \| createdAt` | No | — |
+| `searchText` | `string` | No | — |
+| `direction` | `forwards \| backwards` | No | — |
+| `sortBy` | `startsAt \| createdAt` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string,
+    startsAt?: string,
+    endsAt?: string
+  }[],
+  next?: string,
+  previous?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`bookings.update`
+
+Update, cancel, or mark a booking as a no-show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.bookings.update({
+	bookingId: 'example-booking',
+	fields: 'id,title',
+	body: { cancelled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `displayTimeZone` | `string` | No | — |
+| `bookingId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  startsAt?: string,
+  endsAt?: string,
+  noShow?: boolean,
+  locale?: string,
+  timeZone?: string,
+  cancelled?: boolean,
+  units?: number,
+  teamMember?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    pic?: string,
+    email?: string,
+    calendarId?: string
+  },
+  appointmentTypes?: {
+    id?: string,
+    name?: string,
+    description?: string,
+    pic?: string,
+    slotLength?: string,
+    numberOfSlots?: number,
+    price?: number
+  }[],
+  answers?: {
+    code?: string,
+    string?: string
+  }[],
+  linkFields?: string,
+  teamMemberId?: string,
+  appointmentTypesIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  accountId?: string | null,
+  profileId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  noShow?: boolean | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  rescheduledAt?: string | null,
+  cancelledAt?: string | null,
+  cancelled?: boolean | null,
+  acceptedAt?: string | null,
+  rejectedAt?: string | null,
+  noShowAt?: string | null,
+  cancelledBy?: string | null,
+  rescheduledBy?: string | null,
+  cancellationReason?: string | null,
+  reviewAt?: string | null,
+  ref?: string | null,
+  units?: number | null,
+  price?: number | null,
+  currency?: string | null,
+  teamMember?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    email?: string | null,
+    calendarId?: string | null
+  } | null,
+  appointmentTypes?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    pic?: string | null,
+    slotLength?: string | null,
+    numberOfSlots?: number | null,
+    price?: number | null
+  }[] | null,
+  answers?: {
+    code?: string | null,
+    string?: string | null
+  }[] | null,
+  intentId?: string | null,
+  promotionCode?: string | null,
+  discount?: number | null,
+  currencyFactor?: number | null,
+  teamMemberId?: string | null,
+  cancellable?: boolean | null,
+  cancelReasonRequired?: boolean | null,
+  appointmentTypesIds?: string[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Permissions
+
+### create
+
+`permissions.create`
+
+Create an invitation or grant a booking page editor role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.permissions.create({
+	body: {
+		fromAccount: { email: 'sample@example.com' },
+		toAccount: { email: 'owner@example.com' },
+		type: 'ORG_CONTRIBUTOR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromAccount: {
+    email: string
+  },
+  toAccount: {
+    email: string
+  },
+  type: ORG_CONTRIBUTOR | ORG_PROFILE_EDITOR,
+  resource?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createMany
+
+`permissions.createMany`
+
+Create invitations or grant booking page editor roles in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.permissions.createMany({
+	body: [{
+		fromAccount: { email: 'sample@example.com' },
+		toAccount: { email: 'owner@example.com' },
+		type: 'ORG_CONTRIBUTOR',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromAccount: {
+    email: string
+  },
+  toAccount: {
+    email: string
+  },
+  type: ORG_CONTRIBUTOR | ORG_PROFILE_EDITOR,
+  resource?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### send
+
+`permissions.send`
+
+Send the invitation email for the given permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.permissions.send({
+	permissionId: 'prm-example',
+	body: { requestedAction: 'pushRequest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestedAction: pushRequest
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendMany
+
+`permissions.sendMany`
+
+Send invitation emails for the specified permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.permissions.sendMany({
+	permissionIds: ['prm-example', 'prm-other'],
+	body: { requestedAction: 'pushRequest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionIds` | `string[]` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestedAction: pushRequest
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Profiles
+
+### create
+
+`profiles.create`
+
+Create a booking page with its scheduling, notifications, and display settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.profiles.create({
+	fields: 'id,title',
+	body: { title: 'Sample availability', subdomain: 'sample-booking' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountId?: string,
+  title?: string,
+  description?: string,
+  subdomain?: string,
+  logo?: string,
+  timeZoneOverride?: boolean,
+  captchaActive?: boolean,
+  accessCode?: string,
+  questions?: {
+    code?: string,
+    before?: string,
+    after?: string,
+    required?: boolean,
+    options?: string[],
+    validation?: string,
+    validationMessage?: string
+  }[],
+  afterwards?: {
+    text?: string,
+    url?: string,
+    isUrl?: boolean,
+    updateWholeBrowserWindow?: boolean,
+    eventShouldAppendLinks?: boolean,
+    ownerEvent?: {
+      title?: string,
+      description?: string,
+      location?: string,
+      participants?: string[],
+      usingInviteParticipants?: boolean
+    },
+    bookerEvent?: {
+      title?: string,
+      description?: string,
+      location?: string,
+      participants?: string[],
+      usingInviteParticipants?: boolean
+    },
+    bookingDescription?: string,
+    bookingTitle?: string,
+    bookingLocation?: string
+  },
+  calendars?: {
+    calendarIds?: string[],
+    targetCalendarId?: string
+  },
+  cancelOrReschedule?: {
+    allowed?: boolean,
+    cancellationInstructions?: string,
+    limitMinutes?: number,
+    limitMessage?: string,
+    reasonRequired?: boolean,
+    showReasonTextBox?: boolean
+  },
+  display?: {
+    showTimeZone?: boolean,
+    customThemeColor?: string,
+    header?: string,
+    footer?: string,
+    initialAvailabilityLayout?: MONTH | DAY,
+    dayAvailabilityLayout?: AGENDA | DAY_ONLY
+  },
+  payments?: {
+    active?: boolean,
+    currency?: string,
+    priceType?: PER_HOUR | PER_BOOKING,
+    partner?: STRIPE,
+    partnerDescription?: string,
+    promotionCodeAllowed?: boolean,
+    bookerReceiptRequired?: boolean,
+    pricePerSlot?: number
+  },
+  appointmentTypes?: {
+    active?: boolean,
+    description?: string,
+    combinable?: boolean,
+    randomizable?: boolean,
+    groupsCollapse?: boolean,
+    groupsActive?: boolean,
+    groupsDivider?: string,
+    items?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      pic?: string,
+      slotLength?: string,
+      numberOfSlots?: number,
+      price?: number
+    }[]
+  },
+  teamMembers?: {
+    description?: string,
+    active?: boolean,
+    includeNoPreferenceOption?: boolean,
+    assumeNoPreferenceOption?: boolean,
+    allocationStrategy?: ORDERED | RANDOM | ROUND_ROBIN_MAXIMUM_AVAILABILITY | ROUND_ROBIN_EQUAL_DISTRIBUTION | ORDERED_FIRST_FREE | RANDOM_FIRST_FREE,
+    allocationStrategyOnReschedule?: TRY_KEEPING_ORIGINAL | FORCE_ORIGINAL,
+    items?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      pic?: string,
+      email?: string,
+      calendarId?: string
+    }[]
+  },
+  tentative?: {
+    active?: boolean
+  },
+  workingTimes?: {
+    fixedStart?: string,
+    fixedEnd?: string,
+    bookingPadding?: string,
+    maxNoticeDays?: number,
+    minNotice?: string,
+    unitsPerSlot?: number,
+    customAvailabilityToken?: string,
+    workingDays?: Record<string, {
+      startTime?: string,
+      endTime?: string
+    }[]>,
+    slotIncrement?: string,
+    defaultDuration?: string,
+    durations?: string
+  },
+  timeZone?: string,
+  locale?: string,
+  profileId?: string,
+  status?: ONLINE | OFFLINE,
+  actions?: {
+    id?: string,
+    type?: ZAP | WEBHOOK | EMAIL | SMS | SALESFORCE_TASK | SALESFORCE_UPSERT,
+    anchor?: BOOKING_CREATED | BOOKING_RESCHEDULED | BOOKING_CANCELLED | BOOKING_RESCHEDULED_BY_OWNER | BOOKING_RESCHEDULED_BY_BOOKER | BOOKING_CANCELLED_BY_OWNER | BOOKING_CANCELLED_BY_BOOKER | BOOKING_ACCEPTED | BOOKING_REJECTED | BOOKING_STARTS | BOOKING_ENDS | NO_SHOW | booked | rescheduled | cancelled | start | end,
+    offsetMinutes?: number,
+    title?: string,
+    to?: string,
+    fromName?: string,
+    fromAddress?: string,
+    subject?: string,
+    body?: string,
+    attachIcs?: boolean,
+    headers?: Record<string, string>,
+    timeZone?: string
+  }[],
+  brandingType?: NO_BRANDING | PAID_BRANDING | FREE_BRANDING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  accountId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  title?: string | null,
+  description?: string | null,
+  subdomain?: string | null,
+  logo?: string | null,
+  timeZoneOverride?: boolean | null,
+  captchaActive?: boolean | null,
+  questions?: {
+    code?: string | null,
+    before?: string | null,
+    after?: string | null,
+    required?: boolean | null,
+    options?: string[] | null,
+    validation?: string | null,
+    validationMessage?: string | null
+  }[] | null,
+  afterwards?: {
+    text?: string | null,
+    url?: string | null,
+    isUrl?: boolean | null,
+    updateWholeBrowserWindow?: boolean | null,
+    eventShouldAppendLinks?: boolean | null,
+    ownerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookingDescription?: string | null,
+    bookingTitle?: string | null,
+    bookingLocation?: string | null
+  } | null,
+  calendars?: {
+    calendarIds?: string[] | null,
+    targetCalendarId?: string | null
+  } | null,
+  cancelOrReschedule?: {
+    allowed?: boolean | null,
+    cancellationInstructions?: string | null,
+    limitMinutes?: number | null,
+    limitMessage?: string | null,
+    reasonRequired?: boolean | null,
+    showReasonTextBox?: boolean | null
+  } | null,
+  display?: {
+    showTimeZone?: boolean | null,
+    customThemeColor?: string | null,
+    header?: string | null,
+    footer?: string | null,
+    initialAvailabilityLayout?: string | null,
+    dayAvailabilityLayout?: string | null
+  } | null,
+  payments?: {
+    active?: boolean | null,
+    currency?: string | null,
+    priceType?: string | null,
+    partner?: string | null,
+    partnerDescription?: string | null,
+    promotionCodeAllowed?: boolean | null,
+    bookerReceiptRequired?: boolean | null,
+    currencyFactor?: number | null,
+    pricePerSlot?: number | null
+  } | null,
+  appointmentTypes?: {
+    active?: boolean | null,
+    description?: string | null,
+    combinable?: boolean | null,
+    randomizable?: boolean | null,
+    groupsCollapse?: boolean | null,
+    groupsActive?: boolean | null,
+    groupsDivider?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      slotLength?: string | null,
+      numberOfSlots?: number | null,
+      price?: number | null
+    }[] | null
+  } | null,
+  teamMembers?: {
+    description?: string | null,
+    active?: boolean | null,
+    includeNoPreferenceOption?: boolean | null,
+    assumeNoPreferenceOption?: boolean | null,
+    allocationStrategy?: string | null,
+    allocationStrategyOnReschedule?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      email?: string | null,
+      calendarId?: string | null
+    }[] | null
+  } | null,
+  tentative?: {
+    active?: boolean | null
+  } | null,
+  workingTimes?: {
+    fixedStart?: string | null,
+    fixedEnd?: string | null,
+    bookingPadding?: string | null,
+    maxNoticeDays?: number | null,
+    minNotice?: string | null,
+    unitsPerSlot?: number | null,
+    customAvailabilityToken?: string | null,
+    workingDays?: Record<string, {
+      startTime?: any | null,
+      endTime?: any | null
+    }[]> | null,
+    slotIncrement?: string | null,
+    defaultDuration?: string | null,
+    durations?: string | null,
+    active?: boolean | null
+  } | null,
+  timeZone?: string | null,
+  locale?: string | null,
+  profileId?: string | null,
+  status?: string | null,
+  actions?: {
+    id?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    accountId?: string | null,
+    profileId?: string | null,
+    bookingId?: string | null,
+    type?: string | null,
+    status?: string | null,
+    anchor?: string | null,
+    offsetMinutes?: number | null,
+    firedAt?: string | null,
+    title?: string | null,
+    to?: string | null,
+    fromName?: string | null,
+    fromAddress?: string | null,
+    subject?: string | null,
+    body?: string | null,
+    creditsUsed?: number | null,
+    attachIcs?: boolean | null,
+    failureCode?: string | null,
+    displayTimeZone?: string | null,
+    withinQuota?: boolean | null,
+    timeZone?: string | null,
+    ycbmBranded?: boolean | null
+  }[] | null,
+  brandingType?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`profiles.get`
+
+Get a booking page and its supported settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.youcanbookme.api.profiles.get({ profileId: 'example-profile', fields: 'id,title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  accountId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  title?: string | null,
+  description?: string | null,
+  subdomain?: string | null,
+  logo?: string | null,
+  timeZoneOverride?: boolean | null,
+  captchaActive?: boolean | null,
+  questions?: {
+    code?: string | null,
+    before?: string | null,
+    after?: string | null,
+    required?: boolean | null,
+    options?: string[] | null,
+    validation?: string | null,
+    validationMessage?: string | null
+  }[] | null,
+  afterwards?: {
+    text?: string | null,
+    url?: string | null,
+    isUrl?: boolean | null,
+    updateWholeBrowserWindow?: boolean | null,
+    eventShouldAppendLinks?: boolean | null,
+    ownerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookingDescription?: string | null,
+    bookingTitle?: string | null,
+    bookingLocation?: string | null
+  } | null,
+  calendars?: {
+    calendarIds?: string[] | null,
+    targetCalendarId?: string | null
+  } | null,
+  cancelOrReschedule?: {
+    allowed?: boolean | null,
+    cancellationInstructions?: string | null,
+    limitMinutes?: number | null,
+    limitMessage?: string | null,
+    reasonRequired?: boolean | null,
+    showReasonTextBox?: boolean | null
+  } | null,
+  display?: {
+    showTimeZone?: boolean | null,
+    customThemeColor?: string | null,
+    header?: string | null,
+    footer?: string | null,
+    initialAvailabilityLayout?: string | null,
+    dayAvailabilityLayout?: string | null
+  } | null,
+  payments?: {
+    active?: boolean | null,
+    currency?: string | null,
+    priceType?: string | null,
+    partner?: string | null,
+    partnerDescription?: string | null,
+    promotionCodeAllowed?: boolean | null,
+    bookerReceiptRequired?: boolean | null,
+    currencyFactor?: number | null,
+    pricePerSlot?: number | null
+  } | null,
+  appointmentTypes?: {
+    active?: boolean | null,
+    description?: string | null,
+    combinable?: boolean | null,
+    randomizable?: boolean | null,
+    groupsCollapse?: boolean | null,
+    groupsActive?: boolean | null,
+    groupsDivider?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      slotLength?: string | null,
+      numberOfSlots?: number | null,
+      price?: number | null
+    }[] | null
+  } | null,
+  teamMembers?: {
+    description?: string | null,
+    active?: boolean | null,
+    includeNoPreferenceOption?: boolean | null,
+    assumeNoPreferenceOption?: boolean | null,
+    allocationStrategy?: string | null,
+    allocationStrategyOnReschedule?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      email?: string | null,
+      calendarId?: string | null
+    }[] | null
+  } | null,
+  tentative?: {
+    active?: boolean | null
+  } | null,
+  workingTimes?: {
+    fixedStart?: string | null,
+    fixedEnd?: string | null,
+    bookingPadding?: string | null,
+    maxNoticeDays?: number | null,
+    minNotice?: string | null,
+    unitsPerSlot?: number | null,
+    customAvailabilityToken?: string | null,
+    workingDays?: Record<string, {
+      startTime?: any | null,
+      endTime?: any | null
+    }[]> | null,
+    slotIncrement?: string | null,
+    defaultDuration?: string | null,
+    durations?: string | null,
+    active?: boolean | null
+  } | null,
+  timeZone?: string | null,
+  locale?: string | null,
+  profileId?: string | null,
+  status?: string | null,
+  actions?: {
+    id?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    accountId?: string | null,
+    profileId?: string | null,
+    bookingId?: string | null,
+    type?: string | null,
+    status?: string | null,
+    anchor?: string | null,
+    offsetMinutes?: number | null,
+    firedAt?: string | null,
+    title?: string | null,
+    to?: string | null,
+    fromName?: string | null,
+    fromAddress?: string | null,
+    subject?: string | null,
+    body?: string | null,
+    creditsUsed?: number | null,
+    attachIcs?: boolean | null,
+    failureCode?: string | null,
+    displayTimeZone?: string | null,
+    withinQuota?: boolean | null,
+    timeZone?: string | null,
+    ycbmBranded?: boolean | null
+  }[] | null,
+  brandingType?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`profiles.list`
+
+List the booking pages available to your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.youcanbookme.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  accountId?: string | null,
+  status?: string | null,
+  title?: string | null,
+  subdomain?: string | null,
+  logo?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  locale?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`profiles.update`
+
+Change a booking page and its scheduling or notification settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.profiles.update({
+	profileId: 'example-profile',
+	fields: 'id,title',
+	body: { title: 'Sample schedule' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `profileId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountId?: string,
+  title?: string,
+  description?: string,
+  subdomain?: string,
+  logo?: string,
+  timeZoneOverride?: boolean,
+  captchaActive?: boolean,
+  accessCode?: string,
+  questions?: {
+    code?: string,
+    before?: string,
+    after?: string,
+    required?: boolean,
+    options?: string[],
+    validation?: string,
+    validationMessage?: string
+  }[],
+  afterwards?: {
+    text?: string,
+    url?: string,
+    isUrl?: boolean,
+    updateWholeBrowserWindow?: boolean,
+    eventShouldAppendLinks?: boolean,
+    ownerEvent?: {
+      title?: string,
+      description?: string,
+      location?: string,
+      participants?: string[],
+      usingInviteParticipants?: boolean
+    },
+    bookerEvent?: {
+      title?: string,
+      description?: string,
+      location?: string,
+      participants?: string[],
+      usingInviteParticipants?: boolean
+    },
+    bookingDescription?: string,
+    bookingTitle?: string,
+    bookingLocation?: string
+  },
+  calendars?: {
+    calendarIds?: string[],
+    targetCalendarId?: string
+  },
+  cancelOrReschedule?: {
+    allowed?: boolean,
+    cancellationInstructions?: string,
+    limitMinutes?: number,
+    limitMessage?: string,
+    reasonRequired?: boolean,
+    showReasonTextBox?: boolean
+  },
+  display?: {
+    showTimeZone?: boolean,
+    customThemeColor?: string,
+    header?: string,
+    footer?: string,
+    initialAvailabilityLayout?: MONTH | DAY,
+    dayAvailabilityLayout?: AGENDA | DAY_ONLY
+  },
+  payments?: {
+    active?: boolean,
+    currency?: string,
+    priceType?: PER_HOUR | PER_BOOKING,
+    partner?: STRIPE,
+    partnerDescription?: string,
+    promotionCodeAllowed?: boolean,
+    bookerReceiptRequired?: boolean,
+    pricePerSlot?: number
+  },
+  appointmentTypes?: {
+    active?: boolean,
+    description?: string,
+    combinable?: boolean,
+    randomizable?: boolean,
+    groupsCollapse?: boolean,
+    groupsActive?: boolean,
+    groupsDivider?: string,
+    items?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      pic?: string,
+      slotLength?: string,
+      numberOfSlots?: number,
+      price?: number
+    }[]
+  },
+  teamMembers?: {
+    description?: string,
+    active?: boolean,
+    includeNoPreferenceOption?: boolean,
+    assumeNoPreferenceOption?: boolean,
+    allocationStrategy?: ORDERED | RANDOM | ROUND_ROBIN_MAXIMUM_AVAILABILITY | ROUND_ROBIN_EQUAL_DISTRIBUTION | ORDERED_FIRST_FREE | RANDOM_FIRST_FREE,
+    allocationStrategyOnReschedule?: TRY_KEEPING_ORIGINAL | FORCE_ORIGINAL,
+    items?: {
+      id?: string,
+      name?: string,
+      description?: string,
+      pic?: string,
+      email?: string,
+      calendarId?: string
+    }[]
+  },
+  tentative?: {
+    active?: boolean
+  },
+  workingTimes?: {
+    fixedStart?: string,
+    fixedEnd?: string,
+    bookingPadding?: string,
+    maxNoticeDays?: number,
+    minNotice?: string,
+    unitsPerSlot?: number,
+    customAvailabilityToken?: string,
+    workingDays?: Record<string, {
+      startTime?: string,
+      endTime?: string
+    }[]>,
+    slotIncrement?: string,
+    defaultDuration?: string,
+    durations?: string
+  },
+  timeZone?: string,
+  locale?: string,
+  profileId?: string,
+  status?: ONLINE | OFFLINE,
+  actions?: {
+    id?: string,
+    type?: ZAP | WEBHOOK | EMAIL | SMS | SALESFORCE_TASK | SALESFORCE_UPSERT,
+    anchor?: BOOKING_CREATED | BOOKING_RESCHEDULED | BOOKING_CANCELLED | BOOKING_RESCHEDULED_BY_OWNER | BOOKING_RESCHEDULED_BY_BOOKER | BOOKING_CANCELLED_BY_OWNER | BOOKING_CANCELLED_BY_BOOKER | BOOKING_ACCEPTED | BOOKING_REJECTED | BOOKING_STARTS | BOOKING_ENDS | NO_SHOW | booked | rescheduled | cancelled | start | end,
+    offsetMinutes?: number,
+    title?: string,
+    to?: string,
+    fromName?: string,
+    fromAddress?: string,
+    subject?: string,
+    body?: string,
+    attachIcs?: boolean,
+    headers?: Record<string, string>,
+    timeZone?: string
+  }[],
+  brandingType?: NO_BRANDING | PAID_BRANDING | FREE_BRANDING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  accountId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  title?: string | null,
+  description?: string | null,
+  subdomain?: string | null,
+  logo?: string | null,
+  timeZoneOverride?: boolean | null,
+  captchaActive?: boolean | null,
+  questions?: {
+    code?: string | null,
+    before?: string | null,
+    after?: string | null,
+    required?: boolean | null,
+    options?: string[] | null,
+    validation?: string | null,
+    validationMessage?: string | null
+  }[] | null,
+  afterwards?: {
+    text?: string | null,
+    url?: string | null,
+    isUrl?: boolean | null,
+    updateWholeBrowserWindow?: boolean | null,
+    eventShouldAppendLinks?: boolean | null,
+    ownerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookerEvent?: {
+      title?: string | null,
+      description?: string | null,
+      location?: string | null,
+      participants?: string[] | null,
+      usingInviteParticipants?: boolean | null
+    } | null,
+    bookingDescription?: string | null,
+    bookingTitle?: string | null,
+    bookingLocation?: string | null
+  } | null,
+  calendars?: {
+    calendarIds?: string[] | null,
+    targetCalendarId?: string | null
+  } | null,
+  cancelOrReschedule?: {
+    allowed?: boolean | null,
+    cancellationInstructions?: string | null,
+    limitMinutes?: number | null,
+    limitMessage?: string | null,
+    reasonRequired?: boolean | null,
+    showReasonTextBox?: boolean | null
+  } | null,
+  display?: {
+    showTimeZone?: boolean | null,
+    customThemeColor?: string | null,
+    header?: string | null,
+    footer?: string | null,
+    initialAvailabilityLayout?: string | null,
+    dayAvailabilityLayout?: string | null
+  } | null,
+  payments?: {
+    active?: boolean | null,
+    currency?: string | null,
+    priceType?: string | null,
+    partner?: string | null,
+    partnerDescription?: string | null,
+    promotionCodeAllowed?: boolean | null,
+    bookerReceiptRequired?: boolean | null,
+    currencyFactor?: number | null,
+    pricePerSlot?: number | null
+  } | null,
+  appointmentTypes?: {
+    active?: boolean | null,
+    description?: string | null,
+    combinable?: boolean | null,
+    randomizable?: boolean | null,
+    groupsCollapse?: boolean | null,
+    groupsActive?: boolean | null,
+    groupsDivider?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      slotLength?: string | null,
+      numberOfSlots?: number | null,
+      price?: number | null
+    }[] | null
+  } | null,
+  teamMembers?: {
+    description?: string | null,
+    active?: boolean | null,
+    includeNoPreferenceOption?: boolean | null,
+    assumeNoPreferenceOption?: boolean | null,
+    allocationStrategy?: string | null,
+    allocationStrategyOnReschedule?: string | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      pic?: string | null,
+      email?: string | null,
+      calendarId?: string | null
+    }[] | null
+  } | null,
+  tentative?: {
+    active?: boolean | null
+  } | null,
+  workingTimes?: {
+    fixedStart?: string | null,
+    fixedEnd?: string | null,
+    bookingPadding?: string | null,
+    maxNoticeDays?: number | null,
+    minNotice?: string | null,
+    unitsPerSlot?: number | null,
+    customAvailabilityToken?: string | null,
+    workingDays?: Record<string, {
+      startTime?: any | null,
+      endTime?: any | null
+    }[]> | null,
+    slotIncrement?: string | null,
+    defaultDuration?: string | null,
+    durations?: string | null,
+    active?: boolean | null
+  } | null,
+  timeZone?: string | null,
+  locale?: string | null,
+  profileId?: string | null,
+  status?: string | null,
+  actions?: {
+    id?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    accountId?: string | null,
+    profileId?: string | null,
+    bookingId?: string | null,
+    type?: string | null,
+    status?: string | null,
+    anchor?: string | null,
+    offsetMinutes?: number | null,
+    firedAt?: string | null,
+    title?: string | null,
+    to?: string | null,
+    fromName?: string | null,
+    fromAddress?: string | null,
+    subject?: string | null,
+    body?: string | null,
+    creditsUsed?: number | null,
+    attachIcs?: boolean | null,
+    failureCode?: string | null,
+    displayTimeZone?: string | null,
+    withinQuota?: boolean | null,
+    timeZone?: string | null,
+    ycbmBranded?: boolean | null
+  }[] | null,
+  brandingType?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Team Members
+
+### create
+
+`teamMembers.create`
+
+Add a team member to a booking page.
+
+**Risk:** `write`
+
+```ts
+await corsair.youcanbookme.api.teamMembers.create({
+	profileId: 'example-profile',
+	fields: 'id',
+	body: { name: 'Sample member' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `order` | `number` | No | — |
+| `profileId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account?: string,
+  id?: string,
+  name?: string,
+  description?: string,
+  pic?: string,
+  email?: string,
+  calendarId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  value?: {
+  } | null,
+  filters?: {
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`teamMembers.delete`
+
+Remove a team member from a booking page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youcanbookme.api.teamMembers.delete({ profileId: 'example-profile', teamMemberId: 'example-teammember' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `teamMemberId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`teamMembers.update`
+
+Update a team member assigned to a booking page.
+
+**Risk:** `write`
+
+```ts
+await corsair.youcanbookme.api.teamMembers.update({
+	profileId: 'example-profile',
+	teamMemberId: 'example-teammember',
+	fields: 'id',
+	body: { name: 'Sample member' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `order` | `number` | No | — |
+| `profileId` | `string` | Yes | — |
+| `teamMemberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  description?: string,
+  pic?: string,
+  email?: string,
+  calendarId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  pic?: string | null,
+  email?: string | null,
+  calendarId?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

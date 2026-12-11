@@ -1,0 +1,199 @@
+---
+title: "SAP Concur API: Purchase Requests"
+sidebarTitle: "Purchase Requests"
+description: "SAP Concur API reference for Purchase Requests: 2 `sapconcur.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`purchaseRequests.create`
+
+Creates a purchase request from header details and line items. Identify the employee with one of userId, userEmail or userLoginId. Returns the new purchase request ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sapconcur.api.purchaseRequests.create({
+	userId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
+	currencyCode: 'USD',
+	lineItems: [{
+		purchaseType: 'GOODS',
+		vendorCode: 'VEN1',
+		vendorAddressCode: 'ADDR1',
+		description: 'Office supplies',
+		quantity: '1',
+		unitPrice: '12.50',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurCorrelationid` | `string` | No | Concur specific custom header used for technical support in the form of a RFC 4122 A Universally Unique IDentifier (UUID) URN Namespace. |
+| `description` | `string` | No | A description of the purchase request. |
+| `userId` | `string` | No | The employee that is requesting the items. This is the UUID of the employee. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `userEmail` | `string` | No | The employee that is requesting the items. This is the employee’s email. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `userLoginId` | `string` | No | The employee that is requesting the items. This is the employee’s Login Id. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `policyExternalId` | `string` | No | The external identifier of the policy that should be associated with the purchase request. If not supplied, the API will use the default policy set up for the user group assigned to the requesting employee. This is the External Id from the Invoice Policy configuration. Clients will need to get these Ids from their SAP Concur contact if they need to assign policies other than the group default. |
+| `currencyCode` | `string` | Yes | The 3-letter ISO 4217 currency code of the currency that is associated with the purchase request. This code will be used for all items on this request. Example: USD. |
+| `notesToSupplier` | `string` | No | Notes to print on the transmitted purchase order PDF sent to the supplier. |
+| `comments` | `string` | No | Internal comments related to this record. |
+| `custom1` | `string` | No | A value that can be applied to a custom field 1 that is part of the purchase request header form. |
+| `custom2` | `string` | No | A value that can be applied to a custom field 2 that is part of the purchase request header form. |
+| `custom3` | `string` | No | A value that can be applied to a custom field 3 that is part of the purchase request header form. |
+| `custom4` | `string` | No | A value that can be applied to a custom field 4 that is part of the purchase request header form. |
+| `custom5` | `string` | No | A value that can be applied to a custom field 5 that is part of the purchase request header form. |
+| `custom6` | `string` | No | A value that can be applied to a custom field 6 that is part of the purchase request header form. |
+| `custom7` | `string` | No | A value that can be applied to a custom field 7 that is part of the purchase request header form. |
+| `custom8` | `string` | No | A value that can be applied to a custom field 8 that is part of the purchase request header form. |
+| `custom9` | `string` | No | A value that can be applied to a custom field 9 that is part of the purchase request header form. |
+| `custom10` | `string` | No | A value that can be applied to a custom field 10 that is part of the purchase request header form. |
+| `custom11` | `string` | No | A value that can be applied to a custom field 11 that is part of the purchase request header form. |
+| `custom12` | `string` | No | A value that can be applied to a custom field 12 that is part of the purchase request header form. |
+| `custom13` | `string` | No | A value that can be applied to a custom field 13 that is part of the purchase request header form. |
+| `custom14` | `string` | No | A value that can be applied to a custom field 14 that is part of the purchase request header form. |
+| `custom15` | `string` | No | A value that can be applied to a custom field 15 that is part of the purchase request header form. |
+| `custom16` | `string` | No | A value that can be applied to a custom field 16 that is part of the purchase request header form. |
+| `custom17` | `string` | No | A value that can be applied to a custom field 17 that is part of the purchase request header form. |
+| `custom18` | `string` | No | A value that can be applied to a custom field 18 that is part of the purchase request header form. |
+| `custom19` | `string` | No | A value that can be applied to a custom field 19 that is part of the purchase request header form. |
+| `custom20` | `string` | No | A value that can be applied to a custom field 20 that is part of the purchase request header form. |
+| `custom21` | `string` | No | A value that can be applied to a custom field 21 that is part of the purchase request header form. |
+| `custom22` | `string` | No | A value that can be applied to a custom field 22 that is part of the purchase request header form. |
+| `custom23` | `string` | No | A value that can be applied to a custom field 23 that is part of the purchase request header form. |
+| `custom24` | `string` | No | A value that can be applied to a custom field 24 that is part of the purchase request header form. |
+| `shipToAddressCode` | `string` | No | The shipping address of the Purchase Request. The accepted value is the address code from ShipTo record. If not supplied, the API will use the requesting user’s default shipping address. |
+| `billToAddressCode` | `string` | No | The billing address of the Purchase Request to be used for invoicing. The accepted value is the address code from the BillTo record. If not supplied the API will use the policy’s default BillTo address. |
+| `lineItems` | `object[]` | Yes | Requested items or services related to this Purchase Request. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  purchaseType: string,
+  vendorCode: string,
+  vendorAddressCode: string,
+  description: string,
+  quantity: string,
+  unitPrice: string,
+  expenseType?: string,
+  receiptType?: string,
+  neededByDate?: string,
+  uoMCode?: string,
+  shipping?: string,
+  tax?: string,
+  supplierPartId?: string,
+  url?: string[],
+  notesToVendor?: string,
+  comments?: string,
+  custom1?: string,
+  custom2?: string,
+  custom3?: string,
+  custom4?: string,
+  custom5?: string,
+  custom6?: string,
+  custom7?: string,
+  custom8?: string,
+  custom9?: string,
+  custom10?: string,
+  custom11?: string,
+  custom12?: string,
+  custom13?: string,
+  custom14?: string,
+  custom15?: string,
+  custom16?: string,
+  custom17?: string,
+  custom18?: string,
+  custom19?: string,
+  custom20?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`purchaseRequests.get`
+
+Gets purchase request details. The supported mode is COMPACT, which returns basic info about the purchase request along with any exceptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sapconcur.api.purchaseRequests.get({ id: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643', mode: 'COMPACT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurCorrelationid` | `string` | No | Concur specific custom header used for technical support in the form of a RFC 4122 A Universally Unique IDentifier (UUID) URN Namespace. |
+| `id` | `string` | Yes | The identifier for the purchase request. |
+| `mode` | `COMPACT` | Yes | Specifies mode for Get Purchase Request Details. Supported value: COMPACT. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  purchaseRequestId?: string | null,
+  purchaseRequestNumber?: string | null,
+  purchaseRequestQueueStatus?: string | null,
+  purchaseRequestWorkflowStatus?: string | null,
+  purchaseOrders?: {
+    purchaseOrderNumber?: string | null
+  }[] | null,
+  purchaseRequestExceptions?: {
+    eventCode?: string | null,
+    exceptionCode?: string | null,
+    isCleared?: boolean | null,
+    prExceptionId?: string | null,
+    message?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

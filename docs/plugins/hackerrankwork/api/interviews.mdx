@@ -1,0 +1,530 @@
+---
+title: "HackerRank Work API: Interviews"
+sidebarTitle: "Interviews"
+description: "HackerRank Work API reference for Interviews: 8 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`interviews.create`
+
+Create an interview. Enable send_email to notify the candidate and interviewers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.interviews.create({ title: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Scheduled start time |
+| `to` | `string` | No | Scheduled end time |
+| `title` | `string` | Yes | Title of interview |
+| `notes` | `string` | No | Notes for interviewer |
+| `resume_url` | `string` | No | Candidate's resume link |
+| `interviewers` | `object[]` | No | List of interviewers to invite for the interview. You can either send an array of interviewer' ' emails or an array of the type: [&#123;email: 'example@company.com', name: 'Interviewer'&#125;] . On update, this value is only read to replace the existing interviewers when replace_interviewers is set to true. |
+| `result_url` | `string` | No | Webhook url for results to be posted after interview is ended, or when thumbs/feedback is changed on a completed interview |
+| `candidate` | `object` | No | — |
+| `send_email` | `boolean` | No | Send/Resend invitation email to Interview Attendants. |
+| `replace_interviewers` | `boolean` | No | If set to true, the interviewers list is replaced with the interviewers provided. |
+| `metadata` | `object` | No | Any additional information related to the interview. |
+| `interview_template_id` | `number` | No | ID of the interview template |
+| `ai_assistant_available` | `boolean` | No | If set to true, AI assistant will be available for this interview. Applicable only when AI add-on and AI assistant setting are enabled for the company. |
+| `desktop_app_enabled` | `boolean` | No | Whether the interview is set to use the HackerRank Desktop App. Always true when the company setting is Always on. |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+(string | {
+  name?: string,
+  email: string
+})[]
+```
+</Accordion>
+
+<Accordion title="candidate full type">
+
+```text
+{
+  name?: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  user?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  feedback?: string | null,
+  thumbs_up?: number | null,
+  notes?: string | null,
+  interviewers?: string[] | null,
+  candidate?: {
+  } | null,
+  metadata?: {
+  } | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  interview_template_id?: number | null,
+  ai_assistant_available?: boolean | null,
+  desktop_app_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`interviews.delete`
+
+Permanently delete an interview.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hackerrankwork.api.interviews.delete({ interviewId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`interviews.get`
+
+Show interview.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.interviews.get({ interviewId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  user?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  feedback?: string | null,
+  thumbs_up?: number | null,
+  notes?: string | null,
+  interviewers?: string[] | null,
+  candidate?: {
+  } | null,
+  metadata?: {
+  } | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  interview_template_id?: number | null,
+  ai_assistant_available?: boolean | null,
+  desktop_app_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTranscript
+
+`interviews.getTranscript`
+
+Returns the transcript of your interview.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.interviews.getTranscript({ interviewId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  messages?: {
+    author?: string | null,
+    timestamp?: number | null,
+    text?: string | null,
+    candidate?: boolean | null,
+    messageId?: string | null,
+    email?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`interviews.list`
+
+Returns the list of your interviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.interviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to fetch |
+| `offset` | `number` | No | Offset of records |
+| `createdAt` | `string` | No | It is the datetime when the interview was created. It needs to be passed in the form of "from..to". For example: 2024-01-21T13:36:21+0000..2024-01-22T00:00:00+0000. Both "from" and "to" are in form of YYYY-MM-DDThh:mm:ss±zzz where zzz is offset form UTC timezone in form of hh:mm including a leading zero for single digit hour value. All time values are 24 hour format |
+| `updatedAt` | `string` | No | It is the datetime when the interview was updated. It needs to be passed in the form of "from..to". For example: 2024-01-21T13:36:21+0000..2024-01-22T00:00:00+0000. Both "from" and "to" are in form of YYYY-MM-DDThh:mm:ss±zzz where zzz is offset form UTC timezone in form of hh:mm including a leading zero for single digit hour value. All time values are 24 hour format |
+| `endedAt` | `string` | No | It is the datetime when the interview ended. It needs to be passed in the form of "from..to". For example: 2024-01-21T13:36:21+0000..2024-01-22T00:00:00+0000. Both "from" and "to" are in form of YYYY-MM-DDThh:mm:ss±zzz where zzz is offset form UTC timezone in form of hh:mm including a leading zero for single digit hour value. All time values are 24 hour format |
+| `user` | `string` | No | Filter by ID of the user who created the interview |
+| `interviewers` | `string` | No | Filter by ID of any one interviewer |
+| `access` | `owned \| shared` | No | Filter interviews based on access rights. It can have the following values: - owned - shared |
+| `currentStatus` | `0 \| 1 \| 2 \| 3` | No | Filters all interviews based on the current status of the interview. 0: New 1: Active 2: Ended 3: Paused |
+| `orderBy` | `title \| id \| created_at \| ended_at \| current_status \| user` | No | Sort the interviews in a specific order. It can have the following values: - title - id (ID of the interview) - created_at - ended_at - current_status - user |
+| `orderDir` | `asc \| desc` | No | Defines the direction of sorting. This parameter is required to be passed if you are using "order_by". It can have the following values: - asc: Ascending order - desc: Descending order |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    from?: string | null,
+    to?: string | null,
+    status?: string | null,
+    user?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    title?: string | null,
+    feedback?: string | null,
+    thumbs_up?: number | null,
+    notes?: string | null,
+    interviewers?: string[] | null,
+    candidate?: {
+    } | null,
+    metadata?: {
+    } | null,
+    started_at?: string | null,
+    ended_at?: string | null,
+    interview_template_id?: number | null,
+    ai_assistant_available?: boolean | null,
+    desktop_app_enabled?: boolean | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotes
+
+`interviews.listNotes`
+
+Returns the interviewer notes for an interview. Available only for interviews created in the new Interviews experience. Users who do not have permission to view interview reports only receive their own note.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.interviews.listNotes({ interviewId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+| `noteIds` | `number[]` | No | Return only the notes with these IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  notes?: {
+    note_id?: number | null,
+    evaluator_id?: number | null,
+    evaluator_name?: string | null,
+    content?: string | null,
+    updated_at?: string | null,
+    editable?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`interviews.update`
+
+Update an interview. Setting replace_interviewers replaces the existing list. Setting send_email sends invitations again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.interviews.update({ interviewId: '10001', title: 'Architecture interview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+| `from` | `string` | No | Scheduled start time |
+| `to` | `string` | No | Scheduled end time |
+| `title` | `string` | No | Title of interview |
+| `notes` | `string` | No | Notes for interviewer |
+| `resume_url` | `string` | No | Candidate's resume link |
+| `interviewers` | `object[]` | No | List of interviewers to invite for the interview. You can either send an array of interviewer' ' emails or an array of the type: [&#123;email: 'example@company.com', name: 'Interviewer'&#125;] . On update, this value is only read to replace the existing interviewers when replace_interviewers is set to true. |
+| `result_url` | `string` | No | Webhook url for results to be posted after interview is ended, or when thumbs/feedback is changed on a completed interview |
+| `candidate` | `object` | No | — |
+| `send_email` | `boolean` | No | Send/Resend invitation email to Interview Attendants. |
+| `replace_interviewers` | `boolean` | No | If set to true, the interviewers list is replaced with the interviewers provided. |
+| `metadata` | `object` | No | Any additional information related to the interview. |
+| `interview_template_id` | `number` | No | ID of the interview template |
+| `ai_assistant_available` | `boolean` | No | If set to true, AI assistant will be available for this interview. Applicable only when AI add-on and AI assistant setting are enabled for the company. |
+| `desktop_app_enabled` | `boolean` | No | Whether the interview is set to use the HackerRank Desktop App. Always true when the company setting is Always on. |
+
+<AccordionGroup>
+<Accordion title="interviewers full type">
+
+```text
+(string | {
+  name?: string,
+  email: string
+})[]
+```
+</Accordion>
+
+<Accordion title="candidate full type">
+
+```text
+{
+  name?: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  user?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  feedback?: string | null,
+  thumbs_up?: number | null,
+  notes?: string | null,
+  interviewers?: string[] | null,
+  candidate?: {
+  } | null,
+  metadata?: {
+  } | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  interview_template_id?: number | null,
+  ai_assistant_available?: boolean | null,
+  desktop_app_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertNote
+
+`interviews.upsertNote`
+
+Creates or updates the current user's interviewer note for the interview. Each interviewer has a single note per interview. Available only for interviews created in the new Interviews experience.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerrankwork.api.interviews.upsertNote({ interviewId: 'example', content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | ID of interview |
+| `content` | `string` | Yes | Content of the note |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  content?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
