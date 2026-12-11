@@ -206,6 +206,7 @@ export const BaseProviders = [
 	'checkr',
 	'chmeetings',
 	'cincopa',
+	'circleback',
 	'circleci',
 	'claidai',
 	'classmarker',
@@ -1439,6 +1440,7 @@ export const ProviderDisplayNames = {
 	checkr: 'Checkr',
 	chmeetings: 'ChMeetings',
 	cincopa: 'Cincopa',
+	circleback: 'Circleback',
 	circleci: 'CircleCI',
 	claidai: 'Claid.ai',
 	classmarker: 'ClassMarker',
@@ -2679,6 +2681,7 @@ export type AllProviders =
 	| 'checkr'
 	| 'chmeetings'
 	| 'cincopa'
+	| 'circleback'
 	| 'circleci'
 	| 'claidai'
 	| 'classmarker'

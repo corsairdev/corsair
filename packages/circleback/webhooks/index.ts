@@ -1,0 +1,117 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import { z } from 'zod';
+import type { CirclebackContext } from '../index';
+
+const payload = z.looseObject({
+	id: z.string().min(1),
+	name: z.string(),
+	createdAt: z.string(),
+	duration: z.number(),
+	url: z.string().nullable(),
+	recordingUrl: z.string().nullable(),
+	tags: z.array(z.string()),
+	icalUid: z.string().nullable(),
+	attendees: z.array(
+		z.object({ name: z.string().nullable(), email: z.string().nullable() }),
+	),
+	notes: z.string(),
+	actionItems: z.array(
+		z.looseObject({
+			id: z.number(),
+			title: z.string(),
+			description: z.string(),
+			status: z.enum(['PENDING', 'DONE']),
+		}),
+	),
+	transcript: z.array(
+		z.looseObject({
+			speaker: z.string(),
+			text: z.string(),
+			timestamp: z.number(),
+		}),
+	),
+	insights: z.record(
+		z.string(),
+		z.array(
+			z.looseObject({ insight: z.union([z.string(), z.looseObject({})]) }),
+		),
+	),
+});
+
+function parse(body: unknown): unknown {
+	try {
+		return typeof body === 'string' ? JSON.parse(body) : body;
+	} catch {
+		return undefined;
+	}
+}
+
+function signature(headers: RawWebhookRequest['headers']): string | undefined {
+	const entries = Object.entries(headers).filter(
+		([key]) => key.toLowerCase() === 'x-signature',
+	);
+	const value = entries.length === 1 ? entries[0]?.[1] : undefined;
+	return typeof value === 'string'
+		? value
+		: value?.length === 1
+			? value[0]
+			: undefined;
+}
+
+export function matchesCircleback(request: RawWebhookRequest) {
+	return Boolean(
+		signature(request.headers) &&
+			payload.safeParse(parse(request.body)).success,
+	);
+}
+
+const meeting: CorsairWebhook<
+	CirclebackContext,
+	unknown,
+	z.output<typeof payload>
+> = {
+	match: (request) => payload.safeParse(parse(request.body)).success,
+	handler: async (ctx, request) => {
+		const { rawBody } = request;
+		if (request.hubVerified !== true) {
+			const signed = signature(request.headers);
+			if (
+				!ctx.key ||
+				rawBody === undefined ||
+				!signed ||
+				!/^[a-f0-9]{64}$/i.test(signed)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Missing Circleback signature data',
+				};
+			}
+			const digest = createHmac('sha256', ctx.key).update(rawBody).digest();
+			if (!timingSafeEqual(digest, Buffer.from(signed, 'hex'))) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Circleback signature',
+				};
+			}
+		}
+		const checked = payload.safeParse(parse(rawBody ?? request.payload));
+		if (!checked.success)
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid Circleback meeting payload',
+			};
+		return { success: true, data: checked.data };
+	},
+};
+
+export const circlebackWebhooks = { events: { meeting } };
+export const circlebackWebhookSchemas = {
+	'events.meeting': {
+		payload,
+		description: 'Receives meeting data from a Circleback webhook automation.',
+	},
+};
