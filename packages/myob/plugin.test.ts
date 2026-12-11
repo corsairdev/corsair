@@ -121,6 +121,12 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await c.myob.api.companyFiles.get({
 			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
 		});
+		await keys.set_expires_at('1');
+		await expect(
+			c.myob.api.companyFiles.get({
+				companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
+			}),
+		).rejects.toThrow();
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];
