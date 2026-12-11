@@ -1150,6 +1150,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtube',
 	'zendesk',
+	'zendesksell',
 	'zenrows',
 	'zenserp',
 	'zep',
@@ -2324,6 +2325,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtube: 'YouTube',
 	zendesk: 'Zendesk',
+	zendesksell: 'Zendesk Sell',
 	zenrows: 'ZenRows',
 	zenserp: 'Zenserp',
 	zep: 'Zep',
@@ -3505,6 +3507,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtube'
 	| 'zendesk'
+	| 'zendesksell'
 	| 'zenrows'
 	| 'zenserp'
 	| 'zep'

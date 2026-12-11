@@ -1,0 +1,569 @@
+---
+title: "Zendesk Sell API: Deals"
+sidebarTitle: "Deals"
+description: "Zendesk Sell API reference for Deals: 6 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deals.create`
+
+Create a deal in the connected Sell account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.deals.create({
+	data: {
+		name: 'Website Redesign',
+		value: '1000.50',
+		hot: true,
+		source_id: 10,
+		contact_id: 1,
+		tags: ['important'],
+		custom_fields: { website: 'http://www.coffeeshop.com' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  contact_id: number,
+  value?: number | string,
+  currency?: string,
+  owner_id?: number,
+  hot?: boolean,
+  stage_id?: number,
+  last_stage_change_at?: string,
+  added_at?: string,
+  source_id?: number,
+  loss_reason_id?: number,
+  unqualified_reason_id?: number,
+  estimated_close_date?: string,
+  customized_win_likelihood?: number,
+  tags?: string[],
+  custom_fields?: Record<string, string | number | boolean | string[] | {
+    line1?: string,
+    line2?: string,
+    city?: string,
+    postal_code?: string,
+    state?: string,
+    country?: string
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  currency?: string | null,
+  custom_fields?: {
+    website?: string | null
+  } | null,
+  dropbox_email?: string | null,
+  estimated_close_date?: any | null,
+  hot?: boolean | null,
+  id?: number | null,
+  last_activity_at?: string | null,
+  last_stage_change_at?: string | null,
+  last_stage_change_by_id?: number | null,
+  loss_reason_id?: any | null,
+  name?: string | null,
+  organization_id?: number | null,
+  owner_id?: number | null,
+  source_id?: number | null,
+  stage_id?: number | null,
+  tags?: string[] | null,
+  unqualified_reason_id?: any | null,
+  updated_at?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`deals.delete`
+
+Delete an existing deal and remove all of the associated contacts from the deal in a single call. If the specified deal does not exist, the request will return an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.deals.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the deal. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`deals.get`
+
+Returns a single deal available to the user, according to the unique deal ID provided. If the specified deal does not exist, the request will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.deals.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the deal. |
+| `includes` | `string` | No | Comma-separated list of one or more resources related to the deal. Possible values: `associated_contacts` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  currency?: string | null,
+  custom_fields?: {
+    website?: string | null
+  } | null,
+  dropbox_email?: string | null,
+  estimated_close_date?: any | null,
+  hot?: boolean | null,
+  id?: number | null,
+  last_activity_at?: string | null,
+  last_stage_change_at?: string | null,
+  last_stage_change_by_id?: number | null,
+  loss_reason_id?: any | null,
+  name?: string | null,
+  organization_id?: number | null,
+  owner_id?: number | null,
+  source_id?: number | null,
+  stage_id?: number | null,
+  tags?: string[] | null,
+  unqualified_reason_id?: any | null,
+  updated_at?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+Returns all deals available to the user according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.deals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. Default limit is _25_ and the maximum number that can be returned is _100_. |
+| `sort_by` | `string` | No | A field to sort by. You can sort by filterable custom fields as well. Example: To sort by a custom field named "external_id", use `?sort_by=custom_fields:external_id`. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select. The default ordering is ascending. To change the sort order to descending, append `:desc` to the field. Example: `sort_by=value:desc`. Possible values: "id", "value", "name", "estimated_close_date", "updated_at", "created_at" |
+| `ids` | `string` | No | Comma-separated list of deal IDs to be returned in a request. |
+| `includes` | `string` | No | Comma-separated list of one or more resources related to a deal. |
+| `creator_id` | `number` | No | Unique identifier of the user the deal was created by. Returns all deals created by the user. |
+| `owner_id` | `number` | No | Unique identifier of the user the deal is owned by. Returns all deals owned by the user. |
+| `contact_id` | `number` | No | Unique identifier of a primary contact. |
+| `organization_id` | `number` | No | Unique identifier of an organization. |
+| `hot` | `boolean` | No | Indicator of whether or not the deal is hot. |
+| `source_id` | `number` | No | Id of the Source. |
+| `stage_id` | `number` | No | Id of the Stage. |
+| `name` | `string` | No | Name of the deal. |
+| `value` | `number \| string` | No | Value of the deal. We encourage you to use a string with two decimal places. |
+| `estimated_close_date` | `string` | No | Estimated close date of the deal. |
+| `custom_fields` | `string` | No | Filterable custom field. Example: To find deals with a custom field named "external_id" with a value of "SKU01", use the following: `?custom_fields[external_id]=SKU01`. Custom fields must be defined and have a **Filterable** property assigned to them. Supported custom field types: Number, Single Line Text, Dropdown, Multi Select. |
+| `inclusive` | `boolean` | No | Indicates how filters should be combine. `true` value, the default, uses AND logic. `false` value uses OR logic to combine filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    contact_id?: number | null,
+    created_at?: string | null,
+    creator_id?: number | null,
+    currency?: string | null,
+    custom_fields?: {
+      website?: string | null
+    } | null,
+    customized_win_likelihood?: number | null,
+    dropbox_email?: string | null,
+    estimated_close_date?: any | null,
+    hot?: boolean | null,
+    id?: number | null,
+    last_activity_at?: string | null,
+    last_stage_change_at?: string | null,
+    last_stage_change_by_id?: number | null,
+    loss_reason_id?: any | null,
+    name?: string | null,
+    organization_id?: number | null,
+    owner_id?: number | null,
+    source_id?: number | null,
+    stage_id?: number | null,
+    tags?: string[] | null,
+    unqualified_reason_id?: any | null,
+    updated_at?: string | null,
+    value?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deals.update`
+
+Updates deal information. If the specified deal does not exist, the request will return an error. Note: In order to modify tags used on a record, you need to supply the entire set. tags are replaced every time they are used in a request. Providing tags replaces the entire tag set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.deals.update({
+	id: 1,
+	data: { stage_id: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  value?: number | string,
+  currency?: string,
+  owner_id?: number,
+  hot?: boolean,
+  stage_id?: number,
+  last_stage_change_at?: string,
+  added_at?: string,
+  source_id?: number,
+  loss_reason_id?: number,
+  unqualified_reason_id?: number,
+  contact_id?: number,
+  estimated_close_date?: string,
+  customized_win_likelihood?: number,
+  tags?: string[],
+  custom_fields?: Record<string, string | number | boolean | string[] | {
+    line1?: string,
+    line2?: string,
+    city?: string,
+    postal_code?: string,
+    state?: string,
+    country?: string
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  currency?: string | null,
+  custom_fields?: {
+    website?: string | null
+  } | null,
+  customized_win_likelihood?: number | null,
+  dropbox_email?: string | null,
+  estimated_close_date?: any | null,
+  hot?: boolean | null,
+  id?: number | null,
+  last_activity_at?: string | null,
+  last_stage_change_at?: string | null,
+  last_stage_change_by_id?: number | null,
+  loss_reason_id?: any | null,
+  name?: string | null,
+  organization_id?: number | null,
+  owner_id?: number | null,
+  source_id?: number | null,
+  stage_id?: number | null,
+  tags?: string[] | null,
+  unqualified_reason_id?: any | null,
+  updated_at?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`deals.upsert`
+
+Create a new deal or update an existing, based on a value of a filter or a set of filters. At least a single filter - query parameter - is required. If no parameters are present, the request will return an error. Behaviour: 1. If multiple deals match a set of filters, the request will return an error - 409. 2. If a single deal matches, then the existing deal is updated 3. If none matches the query, a new deal is created Notice Use Upsert API, instead of Create or Update, to avoid creating unwanted, duplicated records. Also very useful if you want Sell to carry external system ids - stored as custom fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.deals.upsert({
+	custom_fields: { external_id: 'SKU01' },
+	data: {
+		name: 'Website Redesign for Coffeeshop',
+		custom_fields: { external_id: 'SKU01' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creator_id` | `number` | No | Unique identifier of the user the deal was created by. Returns all deals created by the user. |
+| `owner_id` | `number` | No | Unique identifier of the user the deal is owned by. Returns all deals owned by the user. |
+| `contact_id` | `number` | No | Unique identifier of a primary contact. |
+| `organization_id` | `number` | No | Unique identifier of an organization. |
+| `hot` | `boolean` | No | Indicator of whether or not the deal is hot. |
+| `source_id` | `number` | No | Id of the Source. |
+| `stage_id` | `number` | No | Id of the Stage. |
+| `last_stage_change_at` | `string` | No | Date and time when the deal was moved into the current stage in UTC (ISO8601 format)) |
+| `added_at` | `string` | No | Date and time that the deal was started in UTC (ISO8601 format). |
+| `name` | `string` | No | Name of the deal. |
+| `value` | `number \| string` | No | Value of the deal. We encourage you to use a string with two decimal places. |
+| `estimated_close_date` | `string` | No | Estimated close date of the deal. |
+| `customized_win_likelihood` | `number` | No | User-provided win likelihood with value range 0--100. |
+| `custom_fields` | `Record<string, string \| number>` | No | Filter by the values of fields marked filterable in Sell. |
+| `inclusive` | `boolean` | No | Indicates how filters should be combine. `true` value, the default, uses AND logic. `false` value uses OR logic to combine filters. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  value?: number | string,
+  currency?: string,
+  owner_id?: number,
+  hot?: boolean,
+  stage_id?: number,
+  last_stage_change_at?: string,
+  added_at?: string,
+  source_id?: number,
+  loss_reason_id?: number,
+  unqualified_reason_id?: number,
+  contact_id?: number,
+  estimated_close_date?: string,
+  customized_win_likelihood?: number,
+  tags?: string[],
+  custom_fields?: Record<string, string | number | boolean | string[] | {
+    line1?: string,
+    line2?: string,
+    city?: string,
+    postal_code?: string,
+    state?: string,
+    country?: string
+  } | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  currency?: string | null,
+  custom_fields?: {
+    external_id?: string | null,
+    website?: string | null
+  } | null,
+  customized_win_likelihood?: number | null,
+  dropbox_email?: string | null,
+  estimated_close_date?: any | null,
+  hot?: boolean | null,
+  id?: number | null,
+  last_activity_at?: string | null,
+  last_stage_change_at?: string | null,
+  last_stage_change_by_id?: number | null,
+  loss_reason_id?: any | null,
+  name?: string | null,
+  organization_id?: number | null,
+  owner_id?: number | null,
+  source_id?: number | null,
+  stage_id?: number | null,
+  tags?: string[] | null,
+  unqualified_reason_id?: any | null,
+  updated_at?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

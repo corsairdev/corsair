@@ -1,0 +1,236 @@
+---
+title: "Zendesk Sell API: Collaborations"
+sidebarTitle: "Collaborations"
+description: "Zendesk Sell API reference for Collaborations: 4 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collaborations.create`
+
+Create a new collaboration and associate it with one of the resources listed below: - Leads - Contacts - SalesAccounts - Deals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.collaborations.create({
+	data: { resource_type: 'lead', resource_id: 1, collaborator_id: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collaborator_id: number,
+  resource_id: number,
+  resource_type: lead | contact | deal
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collaborator_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collaborations.delete`
+
+Delete an existing collaboration. If the collaboration ID does not exist, this request will return an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.collaborations.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the collaboration. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`collaborations.get`
+
+Returns a single collaboration available to the user, according to the unique collaboration ID provided. If the collaboration ID does not exist, this request will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.collaborations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the collaboration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collaborator_id?: number | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collaborations.list`
+
+Returns all collaborations available to the user, according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.collaborations.list({ resource_type: 'deals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. e.g. `?page=2` |
+| `per_page` | `number` | No | Number of records to return per page. Default limit is `25` and the maximum number that can be returned is `100`. e.g. `?per_page=20` |
+| `ids` | `string` | No | Comma-separated list of call IDs to be returned in request. e.g. `?ids=1,2,3` |
+| `sort_by` | `string` | No | A field to sort by. **Default** ordering is **ascending**. If you want to change the sort ordering to descending, append `:desc` to the field e.g. `sort_by=resource_type:desc`. |
+| `creator_id` | `number` | No | Unique identifier of the user. Returns all collaborations created by the user. e.g. `?creator_id=1` |
+| `resource_id` | `number` | No | Unique identifier of the resource calls are attached to. e.g. `?resource_id=7` |
+| `resource_type` | `lead \| contact \| deal \| leads \| contacts \| deals` | No | Name of the type of resource calls are attached to. Possible valies: `lead`, `contact`, `deal`, `sales_account`. e.g. `?resource_type=lead` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    collaborator_id?: number | null,
+    created_at?: string | null,
+    creator_id?: number | null,
+    id?: number | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
