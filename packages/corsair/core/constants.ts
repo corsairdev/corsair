@@ -447,6 +447,7 @@ export const BaseProviders = [
 	'gmicloud',
 	'godial',
 	'gong',
+	'goodbits',
 	'googleaddressvalidation',
 	'googleadmin',
 	'googleads',
@@ -1607,6 +1608,7 @@ export const ProviderDisplayNames = {
 	gmicloud: 'GMI Cloud',
 	godial: 'GoDial',
 	gong: 'Gong',
+	goodbits: 'Goodbits',
 	googleaddressvalidation: 'Google Address Validation',
 	googleadmin: 'Google Admin',
 	googleads: 'Google Ads',
@@ -2774,6 +2776,7 @@ export type AllProviders =
 	| 'gmicloud'
 	| 'godial'
 	| 'gong'
+	| 'goodbits'
 	| 'googleaddressvalidation'
 	| 'googleadmin'
 	| 'googleads'
