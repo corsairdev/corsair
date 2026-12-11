@@ -269,6 +269,8 @@ it('selects each stored account before verifying a signed meeting event', async 
 				meetingIdChili: 'meeting-a',
 				workspaceIdChili: `workspace-${tenant}`,
 				guestEmail: 'guest@example.com',
+				meetingTitle: 'Call with private@example.test',
+				hostFullName: 'Private Name',
 			};
 			const result = await deliver(corsair, event, `mock-signing-${tenant}`);
 			expect(result).toMatchObject({
@@ -287,6 +289,8 @@ it('selects each stored account before verifying a signed meeting event', async 
 				workspaceIdChili: `workspace-${tenant}`,
 			});
 			expect(handled.data).not.toHaveProperty('guestEmail');
+			expect(handled.data).not.toHaveProperty('meetingTitle');
+			expect(handled.data).not.toHaveProperty('hostFullName');
 		}
 		const event = {
 			type: 'Deleted',
@@ -320,4 +324,35 @@ it('selects each stored account before verifying a signed meeting event', async 
 	} finally {
 		testDb.cleanup();
 	}
+});
+
+it('validates provider mapping values and sends a flat replacement body', async () => {
+	const client = api().chilipiper.api.integrations;
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		client.replaceHubspotUserMappings({ [routingId]: 'bad' } as never),
+	).rejects.toThrow(/Invalid input/);
+	expect(mock).not.toHaveBeenCalled();
+	const mappings = { [routingId]: 12345678 };
+	await client.replaceHubspotUserMappings(mappings);
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		base + '/v1/org/integration/hubspot/user-mappings',
+	);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(mappings);
+});
+
+it('preserves complete CSV content even when a cell contains a URL', async () => {
+	const csv = 'link,name\nhttps://example.test/?code=reference,Demo\n';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(csv, {
+			headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+		}),
+	);
+	const result = await api().chilipiper.api.meetings.export({
+		start: '2026-11-01',
+		end: '2026-11-02',
+	});
+	expect(result).toMatchObject({ text: csv });
 });

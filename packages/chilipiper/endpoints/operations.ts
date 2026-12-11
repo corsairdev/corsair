@@ -282,7 +282,8 @@ export function createChiliPiperOperation<Id extends ChiliPiperOperationId>(
 		}
 
 		// Accept an unexpected 2xx write response without retrying the side effect.
-		const masked = maskChiliPiper(response);
+		const masked =
+			operation.response === 'file' ? response : maskChiliPiper(response);
 		const parsedOutput = getChiliPiperOutputSchema(id).safeParse(masked);
 		if (!parsedOutput.success && isRead) {
 			throw new Error(

@@ -4,14 +4,12 @@ import { asRecord } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { ChiliPiperContext, ChiliPiperPluginOptions } from '../index';
-import { maskChiliPiper } from '../privacy';
 
 const types = ['Created', 'Updated', 'Deleted'] as const;
-const envelope = z.looseObject({
+const envelope = z.object({
 	type: z.enum(types),
 	meetingIdChili: z.string().min(1),
 	workspaceIdChili: z.string().min(1),
-	meetingTitle: z.string().nullish(),
 	meetingStartTime: z.iso.datetime({ offset: true }).nullish(),
 	meetingEndTime: z.iso.datetime({ offset: true }).nullish(),
 });
@@ -79,7 +77,7 @@ function event(
 			asRecord(request.body)?.type === type &&
 			envelope.safeParse(request.body).success,
 		handler: async (ctx, request) => {
-			const payload = envelope.safeParse(maskChiliPiper(request.payload, true));
+			const payload = envelope.safeParse(request.payload);
 			if (!payload.success || payload.data.type !== type)
 				return {
 					success: false,

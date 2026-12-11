@@ -31,6 +31,10 @@ import {
 	webhookSettings,
 } from './webhooks';
 
+type ChiliPiperMeetingHooks = NonNullable<
+	NonNullable<InternalChiliPiperPlugin['webhookHooks']>['meetings']
+>;
+
 export type ChiliPiperPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Create an API Access Token in Command Center, Integrations, Credentials. */
@@ -39,6 +43,14 @@ export type ChiliPiperPluginOptions = {
 	webhookWorkspaceId?: string;
 	webhookSecret?: string;
 	hooks?: InternalChiliPiperPlugin['hooks'];
+	webhookHooks?: {
+		meetings?: {
+			[Event in keyof ChiliPiperMeetingHooks]?: Pick<
+				NonNullable<ChiliPiperMeetingHooks[Event]>,
+				'after'
+			>;
+		};
+	};
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof chilipiperEndpointsNested>;
 };
@@ -116,6 +128,13 @@ export function chilipiper<const T extends ChiliPiperPluginOptions>(
 		endpoints: chilipiperEndpointsNested,
 		webhooks: chilipiperWebhooks,
 		webhookSchemas: chilipiperWebhookSchemas,
+		webhookHooks: {
+			meetings: {
+				created: { after: options.webhookHooks?.meetings?.created?.after },
+				updated: { after: options.webhookHooks?.meetings?.updated?.after },
+				deleted: { after: options.webhookHooks?.meetings?.deleted?.after },
+			},
+		},
 		authConfig: chilipiperAuthConfig,
 		endpointMeta: chilipiperEndpointMeta,
 		endpointSchemas: chilipiperEndpointSchemas,

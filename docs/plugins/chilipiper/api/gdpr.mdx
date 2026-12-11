@@ -14,7 +14,7 @@ Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists ev
 
 [operation: gdpr-anonymize-prospects] MUTATING — DESTRUCTIVE, IDEMPOTENT Anonymize the prospects with the given emails (GDPR erasure). Requests GDPR "Right to Erasure" anonymization of the prospects (guests) with the given emails. Each Chili Piper product that processes the request replaces the prospect's email and personal data with a redacted value. Use it to honor an erasure request without a Support ticket. - emails (req): 1–100 prospect emails; duplicates (ignoring case) are sent once → &#123;requestedAt, emailCount&#125; Note: the request is accepted, not finished; emailCount is the number of distinct emails sent. ⚠ irreversible — anonymized data cannot be restored ⚠ asynchronous — products anonymize after this call returns ⚠ API key: needs the opt-in gdpr.anonymize scope. MCP: Super Admin sessions only see: gdpr-anonymize-prospects-by-time (a whole time window).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.chilipiper.api.gdpr.createAnonymizeProspects({
@@ -47,7 +47,7 @@ await corsair.chilipiper.api.gdpr.createAnonymizeProspects({
 
 [operation: gdpr-anonymize-prospects-by-time] MUTATING — DESTRUCTIVE, IDEMPOTENT Anonymize EVERY prospect whose data falls in a time window (GDPR erasure). ⚠ DANGER — affects ALL prospects (guests) of the tenant whose data falls in the window, not a chosen few. Requests GDPR "Right to Erasure" anonymization of every such prospect: each Chili Piper product that processes the request replaces their emails and personal data with redacted values. Prefer gdpr-anonymize-prospects when you know the emails. - from (req): window start, inclusive (ISO-8601 instant) - to (req): window end, exclusive; after from and not in the future → &#123;requestedAt, from, to&#125; Note: the request is accepted, not finished. ⚠ irreversible — anonymized data cannot be restored ⚠ asynchronous — products anonymize after this call returns ⚠ API key: needs the opt-in gdpr.anonymize-by-time scope (separate from gdpr.anonymize). MCP: Super Admin sessions only see: gdpr-anonymize-prospects (by email).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.chilipiper.api.gdpr.createAnonymizeProspectsByTime({ from: 'example', to: 'example' });

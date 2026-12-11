@@ -10770,11 +10770,11 @@ export type ChiliPiperOperationInputs = {
 		/** Number of items per page. Maximum is 50 */
 		pageSize?: number;
 	};
-	'integrations.replaceGongUserMappings': Record<string, never>;
-	'integrations.replaceHubspotUserMappings': Record<string, never>;
-	'integrations.replaceSalesforceUserMappings': Record<string, never>;
-	'integrations.replaceSlackUserMappings': Record<string, never>;
-	'integrations.replaceTeamsUserMappings': Record<string, never>;
+	'integrations.replaceGongUserMappings': Record<string, string>;
+	'integrations.replaceHubspotUserMappings': Record<string, number>;
+	'integrations.replaceSalesforceUserMappings': Record<string, string>;
+	'integrations.replaceSlackUserMappings': Record<string, string>;
+	'integrations.replaceTeamsUserMappings': Record<string, string>;
 	'integrations.searchSalesloftProspect': {
 		/** Prospect email to match. */
 		email?: string;
