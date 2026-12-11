@@ -1,0 +1,1195 @@
+---
+title: "Jamf Pro API reference"
+sidebarTitle: "API"
+description: "API reference for the Jamf Pro plugin in Corsair: every `jamf.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Buildings
+
+### create
+
+`buildings.create`
+
+Add a building record and return its Jamf Pro record ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.buildings.create({ name: 'Apple Park', city: 'Cupertino' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `streetAddress1` | `string \| null` | No | — |
+| `streetAddress2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `stateProvince` | `string \| null` | No | — |
+| `zipPostalCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`buildings.delete`
+
+Remove the specified building record from Jamf Pro.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.buildings.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of building record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`buildings.deleteMany`
+
+Remove only the listed buildings using their Jamf Pro record IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.buildings.deleteMany({
+	ids: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`buildings.get`
+
+Read the building record with the supplied Jamf Pro record ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.buildings.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of building record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  streetAddress1?: string | null | null,
+  streetAddress2?: string | null | null,
+  city?: string | null | null,
+  stateProvince?: string | null | null,
+  zipPostalCode?: string | null | null,
+  country?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`buildings.list`
+
+Find buildings with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.buildings.list({
+	page: 0,
+	'page-size': 100,
+	sort: ['id:asc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page-size` | `number` | No | — |
+| `sort` | `string[]` | No | Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc |
+| `filter` | `string` | No | Query in the RSQL format, allowing to filter buildings collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: name, streetAddress1, streetAddress2, city, stateProvince, zipPostalCode, country. This param can be combined with paging and sorting. Example: filter=city=="Chicago" and name=="*build*" |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  totalCount?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    streetAddress1?: string | null | null,
+    streetAddress2?: string | null | null,
+    city?: string | null | null,
+    stateProvince?: string | null | null,
+    zipPostalCode?: string | null | null,
+    country?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`buildings.update`
+
+Replace the editable fields of the building with the supplied values.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.buildings.update({ id: '1', name: 'Apple Park', city: 'Cupertino' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of building record |
+| `name` | `string` | Yes | — |
+| `streetAddress1` | `string \| null` | No | — |
+| `streetAddress2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `stateProvince` | `string \| null` | No | — |
+| `zipPostalCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  streetAddress1?: string | null | null,
+  streetAddress2?: string | null | null,
+  city?: string | null | null,
+  stateProvince?: string | null | null,
+  zipPostalCode?: string | null | null,
+  country?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Categories
+
+### create
+
+`categories.create`
+
+Add a category record and return its Jamf Pro record ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.categories.create({ name: 'The Best', priority: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `priority` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`categories.delete`
+
+Remove the specified category record from Jamf Pro.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.categories.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of category record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`categories.deleteMany`
+
+Remove only the listed categories using their Jamf Pro record IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.categories.deleteMany({
+	ids: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`categories.get`
+
+Read the category record with the supplied Jamf Pro record ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.categories.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of category record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  priority?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`categories.list`
+
+Find categories with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.categories.list({
+	page: 0,
+	'page-size': 100,
+	sort: ['id:asc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page-size` | `number` | No | — |
+| `sort` | `string[]` | No | Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc |
+| `filter` | `string` | No | Query in the RSQL format, allowing to filter categories collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: name, priority. This param can be combined with paging and sorting. Example: filter=name=="Apps*" and priority&gt;=5 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  totalCount?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    priority?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`categories.update`
+
+Replace the editable fields of the category with the supplied values.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.categories.update({ id: '1', name: 'The Best', priority: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of category record |
+| `name` | `string` | Yes | — |
+| `priority` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  priority?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Computers
+
+### get
+
+`computers.get`
+
+Read a computer's inventory record. The General section is used by default. Hardware, Operating System, Security and Group Memberships are also available.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.computers.get({
+	id: '1',
+	section: ['GENERAL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of computer record |
+| `section` | `(GENERAL \| HARDWARE \| SECURITY \| OPERATING_SYSTEM \| GROUP_MEMBERSHIPS)[]` | No | section of computer details, if not specified, General section data is returned. Multiple section parameters are supported, e.g. section=general&amp;section=hardware |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  general?: {
+    name?: string | null,
+    jamfBinaryVersion?: string | null,
+    platform?: string | null,
+    supervised?: boolean | null,
+    mdmCapable?: {
+      capable?: boolean | null,
+      capableUsers?: string[] | null,
+      userManagementInfo?: {
+        capableUser?: string | null,
+        managementId?: string | null
+      }[] | null
+    } | null,
+    reportDate?: string | null,
+    site?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    enrolledViaAutomatedDeviceEnrollment?: boolean | null,
+    userApprovedMdm?: boolean | null
+  } | null,
+  hardware?: {
+    make?: string | null,
+    model?: string | null,
+    modelIdentifier?: string | null,
+    processorSpeedMhz?: number | null,
+    processorCount?: number | null,
+    coreCount?: number | null,
+    processorType?: string | null,
+    processorArchitecture?: string | null,
+    totalRamMegabytes?: number | null
+  } | null,
+  security?: {
+    sipStatus?: string | null,
+    gatekeeperStatus?: string | null,
+    xprotectVersion?: string | null,
+    autoLoginDisabled?: boolean | null,
+    remoteDesktopEnabled?: boolean | null,
+    activationLockEnabled?: boolean | null,
+    firewallEnabled?: boolean | null,
+    secureBootLevel?: string | null
+  } | null,
+  operatingSystem?: {
+    name?: string | null,
+    version?: string | null,
+    build?: string | null,
+    supplementalBuildVersion?: string | null,
+    rapidSecurityResponse?: string | null,
+    activeDirectoryStatus?: string | null,
+    fileVault2Status?: string | null,
+    softwareUpdateDeviceId?: string | null,
+    extensionAttributes?: {
+      definitionId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      enabled?: boolean | null,
+      multiValue?: boolean | null,
+      values?: string[] | null | null,
+      dataType?: string | null | null,
+      options?: string[] | null | null,
+      inputType?: string | null | null
+    }[] | null
+  } | null,
+  groupMemberships?: {
+    groupId?: string | null,
+    groupName?: string | null,
+    groupDescription?: string | null,
+    smartGroup?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`computers.list`
+
+List computer inventory by zero-based page. Request General, Hardware, Operating System, Security or Group Memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.computers.list({
+	page: 0,
+	'page-size': 100,
+	section: ['GENERAL'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `(GENERAL \| HARDWARE \| SECURITY \| OPERATING_SYSTEM \| GROUP_MEMBERSHIPS)[]` | No | section of computer details, if not specified, General section data is returned. Multiple section parameters are supported, e.g. section=GENERAL&amp;section=HARDWARE |
+| `page` | `number` | No | — |
+| `page-size` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  totalCount?: number | null,
+  results?: {
+    id?: string | null,
+    general?: {
+      name?: string | null,
+      jamfBinaryVersion?: string | null,
+      platform?: string | null,
+      supervised?: boolean | null,
+      mdmCapable?: {
+        capable?: boolean | null,
+        capableUsers?: string[] | null,
+        userManagementInfo?: {
+          capableUser?: string | null,
+          managementId?: string | null
+        }[] | null
+      } | null,
+      reportDate?: string | null,
+      site?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      enrolledViaAutomatedDeviceEnrollment?: boolean | null,
+      userApprovedMdm?: boolean | null
+    } | null,
+    hardware?: {
+      make?: string | null,
+      model?: string | null,
+      modelIdentifier?: string | null,
+      processorSpeedMhz?: number | null,
+      processorCount?: number | null,
+      coreCount?: number | null,
+      processorType?: string | null,
+      processorArchitecture?: string | null,
+      totalRamMegabytes?: number | null
+    } | null,
+    security?: {
+      sipStatus?: string | null,
+      gatekeeperStatus?: string | null,
+      xprotectVersion?: string | null,
+      autoLoginDisabled?: boolean | null,
+      remoteDesktopEnabled?: boolean | null,
+      activationLockEnabled?: boolean | null,
+      firewallEnabled?: boolean | null,
+      secureBootLevel?: string | null
+    } | null,
+    operatingSystem?: {
+      name?: string | null,
+      version?: string | null,
+      build?: string | null,
+      supplementalBuildVersion?: string | null,
+      rapidSecurityResponse?: string | null,
+      activeDirectoryStatus?: string | null,
+      fileVault2Status?: string | null,
+      softwareUpdateDeviceId?: string | null,
+      extensionAttributes?: {
+        definitionId?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        enabled?: boolean | null,
+        multiValue?: boolean | null,
+        values?: string[] | null | null,
+        dataType?: string | null | null,
+        options?: string[] | null | null,
+        inputType?: string | null | null
+      }[] | null
+    } | null,
+    groupMemberships?: {
+      groupId?: string | null,
+      groupName?: string | null,
+      groupDescription?: string | null,
+      smartGroup?: boolean | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Departments
+
+### create
+
+`departments.create`
+
+Add a department record and return its Jamf Pro record ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.departments.create({ name: 'Department of Redundancy Department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`departments.delete`
+
+Remove the specified department record from Jamf Pro.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.departments.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of department record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`departments.deleteMany`
+
+Remove only the listed departments using their Jamf Pro record IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jamf.api.departments.deleteMany({
+	ids: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`departments.get`
+
+Read the department record with the supplied Jamf Pro record ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.departments.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of department record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`departments.list`
+
+Find departments with a zero-based page, sort order and optional RSQL filter. The response includes totalCount and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.departments.list({
+	page: 0,
+	'page-size': 100,
+	sort: ['id:asc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page-size` | `number` | No | — |
+| `sort` | `string[]` | No | Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc |
+| `filter` | `string` | No | Query in the RSQL format, allowing to filter department collection. Default filter is empty query - returning all results for the requested page. Fields allowed in the query: id, name. Example: name=="*department*" |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  totalCount?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`departments.update`
+
+Replace the editable fields of the department with the supplied values.
+
+**Risk:** `write`
+
+```ts
+await corsair.jamf.api.departments.update({ id: '1', name: 'Department of Redundancy Department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of department record |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inventory
+
+### getStatistics
+
+`inventory.getStatistics`
+
+Return managed and unmanaged totals for computers and mobile devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.inventory.getStatistics({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  managedComputers?: number | null,
+  unmanagedComputers?: number | null,
+  managedDevices?: number | null,
+  unmanagedDevices?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Mobile Devices
+
+### get
+
+`mobileDevices.get`
+
+Read a mobile-device inventory summary by its Jamf Pro record ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.mobileDevices.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | instance id of mobile device record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  model?: string | null,
+  modelIdentifier?: string | null,
+  type?: string | null,
+  softwareUpdateDeviceId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`mobileDevices.list`
+
+List mobile-device inventory summaries by zero-based page. Responses include totalCount for paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.mobileDevices.list({
+	page: 0,
+	'page-size': 100,
+	sort: ['id:asc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page-size` | `number` | No | — |
+| `sort` | `string[]` | No | Sorting criteria in the format: property:asc/desc. Default sort is id:asc. Multiple sort criteria are supported and must be separated with a comma. Example: sort=date:desc,name:asc |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  totalCount?: number | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    model?: string | null,
+    modelIdentifier?: string | null,
+    type?: string | null,
+    softwareUpdateDeviceId?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sites
+
+### list
+
+`sites.list`
+
+List the sites defined in the connected Jamf Pro instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.sites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  divisionId?: string | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Version
+
+### get
+
+`version.get`
+
+Read the installed Jamf Pro version from the connected instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.jamf.api.version.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
