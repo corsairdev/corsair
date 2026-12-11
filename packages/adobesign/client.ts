@@ -104,7 +104,10 @@ async function accountOrigin(
 				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 			])
 		: [undefined, undefined];
-	if (storedKey && storedKey !== ctx.key) {
+	const selectedKey =
+		storedKey ||
+		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
+	if (ctx.database && selectedKey !== ctx.key) {
 		throw new Error(
 			'The AdobeSign account credential changed during request setup',
 		);
