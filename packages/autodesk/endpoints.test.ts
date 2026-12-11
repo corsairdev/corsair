@@ -143,3 +143,33 @@ it('uses a success acknowledgment for an empty response or a malformed mutation 
 		await createAutodeskOperation('folders.create')(ctx, create?.args as never),
 	).toEqual({ ok: true, status: 201 });
 });
+
+it('enforces APS folder name and pagination bounds before sending a request', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const folder = contracts.find(({ id }) => id === 'folders.create')?.args;
+	expect(folder).toBeDefined();
+	const input = {
+		...folder,
+		data: {
+			...folder?.data,
+			attributes: { ...folder?.data?.attributes, name: 'A'.repeat(256) },
+		},
+	};
+	await expect(
+		createAutodeskOperation('folders.create')(ctx, input as never),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createAutodeskOperation('projects.list')(ctx, {
+			hub_id: 'a.ZXhhbXBsZQ',
+			pageNumber: -1,
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createAutodeskOperation('projects.list')(ctx, {
+			hub_id: 'a.ZXhhbXBsZQ',
+			pageLimit: 201,
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).not.toHaveBeenCalled();
+	expect(autodesk().oauthConfig?.scopes).toContain('data:search');
+});

@@ -186,13 +186,13 @@ export type AutodeskOperationInputs = {
 	'versions.get': {
 		/** The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``. */
 		project_id: string;
-		/** The URL encoded unique identifier of a version. */
+		/** Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path. */
 		version_id: string;
 	};
 	'versions.getItem': {
 		/** The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``. */
 		project_id: string;
-		/** The URL encoded unique identifier of a version. */
+		/** Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path. */
 		version_id: string;
 	};
 	'versions.getTip': {

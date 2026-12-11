@@ -125,7 +125,7 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 			providerName: 'Autodesk Platform Services',
 			authUrl: 'https://developer.api.autodesk.com/authentication/v2/authorize',
 			tokenUrl: 'https://developer.api.autodesk.com/authentication/v2/token',
-			scopes: ['data:read', 'data:write', 'data:create'],
+			scopes: ['data:read', 'data:write', 'data:create', 'data:search'],
 			tokenAuthMethod: 'basic',
 		},
 		endpointMeta: autodeskEndpointMeta,
@@ -170,9 +170,11 @@ export function autodesk<const T extends AutodeskPluginOptions>(
 					},
 				);
 			}
-			if ((!ctx.tenantId || ctx.tenantId === 'default') && options.key)
-				return options.key;
-			const stored = await ctx.keys.get_api_key();
+			const stored = ctx.keys
+				? await ctx.keys.get_api_key()
+				: ctx.tenantId === 'default'
+					? options.key
+					: undefined;
 			if (!stored) throw new AuthMissingError('autodesk', 'api_key');
 			return stored;
 		},
