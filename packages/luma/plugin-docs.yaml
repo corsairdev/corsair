@@ -1,0 +1,168 @@
+displayName: "Luma"
+description: "Manage events, guests, ticket types, and calendar subscriptions."
+category: marketing
+docsUrl: https://docs.luma.com/reference/getting-started-with-your-api
+recommendedAuth: api_key
+domain: luma.com
+overviewNote: |
+  Use a Luma Plus calendar or organization API key. Calendar keys already select a calendar. Set `calendarId` on a request or in your account connection when an organization key needs to act on a specific calendar.
+
+  For direct event delivery, generate a different random UUID for each subscription and append `?luma_route=<uuid>` to the callback URL you register. Store that UUID as the tenant's `webhook_route` key and webhook link. Store that subscription's full signing secret in `webhook_signature`. The delivery is verified with the secret for that tenant and the exact raw body.
+examples:
+  read:
+    path: calendarEvents.list
+    title: List calendar events
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1, "platforms": ["luma", "external"], "access": ["manage", "view"]}
+  write:
+    path: events.create
+    title: Create an event
+    args: {"body": {"name": "Sample event", "start_at": "2026-12-18T18:00:00Z", "timezone": "America/New_York", "end_at": "2026-12-18T20:00:00Z"}}
+exampleWebhook:
+  path: events.created
+apiExamples:
+  events.get:
+    args: {"event_id": "evt-example"}
+  calendars.get:
+    args: {}
+  calendarEvents.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1, "platforms": ["luma", "external"], "access": ["manage", "view"]}
+  guests.get:
+    args: {"event_id": "evt-example", "id": "evt-example"}
+  guests.list:
+    args: {"event_id": "evt-example", "pagination_cursor": "cursor-2", "pagination_limit": 1}
+  users.getSelf:
+    args: {}
+  apiKeys.getSelf:
+    args: {}
+  contactTags.list:
+    args: {}
+  eventTags.list:
+    args: {}
+  admins.list:
+    args: {}
+  entities.lookup:
+    args: {"slug": "example"}
+  places.search:
+    args: {"query": "example"}
+  images.search:
+    args: {"query": "example", "pagination_cursor": "cursor-2", "pagination_limit": 1}
+  calendarEvents.lookup:
+    args: {}
+  contacts.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  coupons.list:
+    args: {"event_id": "evt-example", "pagination_cursor": "cursor-2", "pagination_limit": 1}
+  calendarCoupons.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  ticketTypes.list:
+    args: {"event_id": "evt-example"}
+  ticketTypes.get:
+    args: {"event_ticket_type_id": "example"}
+  blasts.list:
+    args: {"event_id": "evt-example"}
+  blasts.get:
+    args: {"blast_id": "example"}
+  membershipTiers.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  webhooks.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  webhooks.get:
+    args: {"id": "evt-example"}
+  organizationAdmins.list:
+    args: {}
+  organizationCalendars.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  organizationEvents.list:
+    args: {"pagination_cursor": "cursor-2", "pagination_limit": 1}
+  events.create:
+    args: {"body": {"name": "Sample event", "start_at": "2026-12-18T18:00:00Z", "timezone": "America/New_York", "end_at": "2026-12-18T20:00:00Z"}}
+  events.update:
+    args: {"body": {"event_id": "evt-example"}}
+  guests.updateStatus:
+    args: {"body": {"event_id": "evt-example", "guest_id": "example", "status": "approved"}}
+  guests.updateTickets:
+    args: {"body": {"event_id": "evt-example", "guest_id": "example"}}
+  guests.sendInvites:
+    args: {"body": {"event_id": "evt-example", "guests": [{"email": "sample@example.com"}]}}
+  guests.add:
+    args: {"body": {"event_id": "evt-example", "guests": [{"email": "sample@example.com"}]}}
+  hosts.add:
+    args: {"body": {"event_id": "evt-example", "email": "sample@example.com"}}
+  hosts.update:
+    args: {"body": {"event_id": "evt-example", "email": "sample@example.com"}}
+  hosts.remove:
+    args: {"body": {"event_id": "evt-example", "email": "sample@example.com"}}
+  coupons.create:
+    args: {"body": {"code": "example", "discount": {"discount_type": "percent", "percent_off": 1}, "event_id": "evt-example"}}
+  coupons.update:
+    args: {"body": {"event_id": "evt-example", "code": "example"}}
+  calendarCoupons.create:
+    args: {"body": {"code": "example", "discount": {"discount_type": "percent", "percent_off": 1}}}
+  calendarCoupons.update:
+    args: {"body": {"code": "example"}}
+  contacts.import:
+    args: {"body": {"contacts": [{"email": "sample@example.com"}]}}
+  contacts.block:
+    args: {"body": {}}
+  contacts.remove:
+    args: {"body": {}}
+  contacts.restore:
+    args: {"body": {}}
+  contactTags.create:
+    args: {"body": {"name": "example"}}
+  contactTags.update:
+    args: {"body": {"tag_id": "example"}}
+  contactTags.delete:
+    args: {"body": {"tag_id": "example"}}
+  contactTags.apply:
+    args: {"body": {"tag": "example"}}
+  contactTags.unapply:
+    args: {"body": {"tag": "example"}}
+  eventTags.create:
+    args: {"body": {"name": "example"}}
+  eventTags.update:
+    args: {"body": {"tag_id": "example"}}
+  eventTags.delete:
+    args: {"body": {"tag_id": "example"}}
+  eventTags.apply:
+    args: {"body": {"tag": "example", "event_ids": ["example"]}}
+  eventTags.unapply:
+    args: {"body": {"tag": "example", "event_ids": ["example"]}}
+  calendarEvents.add:
+    args: {"body": {"platform": "external", "url": "https://example.com/event", "name": "example", "start_at": "2026-12-18T18:00:00Z", "duration_interval": "PT2H", "timezone": "America/New_York"}}
+  calendarEvents.approve:
+    args: {"body": {"calendar_event_id": "example"}}
+  calendarEvents.reject:
+    args: {"body": {"calendar_event_id": "example"}}
+  ticketTypes.create:
+    args: {"body": {"event_id": "evt-example", "name": "example", "type": "free"}}
+  ticketTypes.update:
+    args: {"body": {"event_ticket_type_id": "example"}}
+  ticketTypes.delete:
+    args: {"body": {"event_ticket_type_id": "example"}}
+  blasts.create:
+    args: {"body": {"event_id": "evt-example", "content_md": "example"}}
+  blasts.update:
+    args: {"body": {"blast_id": "example"}}
+  blasts.delete:
+    args: {"body": {"blast_id": "example"}}
+  membershipMembers.add:
+    args: {"body": {"email": "sample@example.com", "membership_tier_id": "example"}}
+  membershipMembers.updateStatus:
+    args: {"body": {"user_id": "example", "status": "approved"}}
+  webhooks.create:
+    args: {"body": {"url": "https://example.com/event", "event_types": ["*"]}}
+  webhooks.update:
+    args: {"body": {"id": "evt-example"}}
+  webhooks.delete:
+    args: {"body": {"id": "evt-example"}}
+  events.cancel:
+    args: {"body": {"event_id": "evt-example"}}
+  admins.add:
+    args: {"body": {"emails": ["example"]}}
+  calendars.update:
+    args: {"body": {"calendar_id": "cal-example"}}
+  organizationCalendars.create:
+    args: {"body": {"name": "example"}}
+  organizationEvents.transferCalendar:
+    args: {"body": {"event_id": "evt-example", "calendar_id": "cal-example"}}
