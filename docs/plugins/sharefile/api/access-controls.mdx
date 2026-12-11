@@ -1,0 +1,613 @@
+---
+title: "ShareFile API: Access Controls"
+sidebarTitle: "Access Controls"
+description: "ShareFile API reference for Access Controls: 10 `sharefile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShareFile API reference](/plugins/sharefile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`accessControls.clone`
+
+Recursively clones multiple access controls for multiple principals in the connected ShareFile account. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.clone({
+	FolderId: 'top-level-folder-id',
+	PrincipalId: 'source-user-or-group-id',
+	ClonePrincipalIds: ['clone-user-or-group-id-1', 'clone-user-or-group-id-2', 'clone-user-or-group-id-3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FolderId` | `string` | No | — |
+| `PrincipalId` | `string` | No | — |
+| `ClonePrincipalIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`accessControls.create`
+
+Creates a new Access Controls entry for a given Item. Access controls can only define a single Principal, which can be either a Group or User. The 'Principal' element is specified as an object - you should populate either the URL or the ID reference. If CanDownload is set to true, CanView will automatically be set to true. If CanDownload is set to false, CanDelete will be set to false. In order for a user/group to be able to manage permissions, they must be able to upload, download, and delete. Otherwise it will be set to false. This endpoint can return an AsyncOperation if the request is to be fulfilled asynchronously This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.create({
+	id: 'fo00000000-0000-0000-0000-000000000000',
+	Principal: { url: 'https://account.sf-api.com/v3/Groups(id)' },
+	CanUpload: true,
+	CanDownload: true,
+	CanView: true,
+	CanDelete: true,
+	CanManagePermissions: true,
+	Message: 'Message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `recursive` | `boolean` | No | — |
+| `Principal` | `object` | Yes | — |
+| `CanUpload` | `boolean` | No | — |
+| `CanDownload` | `boolean` | No | — |
+| `CanView` | `boolean` | No | — |
+| `CanDelete` | `boolean` | No | — |
+| `CanManagePermissions` | `boolean` | No | — |
+| `Message` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="Principal full type">
+
+```text
+{
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  CanUpload?: boolean | null,
+  CanDownload?: boolean | null,
+  CanView?: boolean | null,
+  CanDelete?: boolean | null,
+  CanManagePermissions?: boolean | null,
+  NotifyOnUpload?: boolean | null,
+  NotifyOnDownload?: boolean | null,
+  IsOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accessControls.delete`
+
+Deletes an AccessControl entry by itemID and principalID. This method does not return any object, a 204 (No Content) response indicates success. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.delete({ principalid: 'fo00000000-0000-0000-0000-000000000000', itemid: 'fo00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalid` | `string` | Yes | ShareFile principalid identifier. |
+| `itemid` | `string` | Yes | ShareFile itemid identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sharefile accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`accessControls.deleteMany`
+
+Delete multiple access controls in the connected ShareFile account. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.deleteMany({
+	grandparentid: 'fo00000000-0000-0000-0000-000000000000',
+	ids: ['id1', 'id2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grandparentid` | `string` | Yes | ShareFile grandparentid identifier. |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteManyForPrincipal
+
+`accessControls.deleteManyForPrincipal`
+
+Delete multiple access controls for principal in the connected ShareFile account. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.deleteManyForPrincipal({
+	principalId: 'xxxxx',
+	ids: ['id1', 'id2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalId` | `string` | Yes | — |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`accessControls.get`
+
+Retrieves a single Access Control entry for a given Item and Principal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.accessControls.get({ principalid: 'fo00000000-0000-0000-0000-000000000000', itemid: 'fo00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalid` | `string` | Yes | ShareFile principalid identifier. |
+| `itemid` | `string` | Yes | ShareFile itemid identifier. |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`accessControls.list`
+
+Retrieves the Access Control List for a given Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.accessControls.list({ id: 'fo00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  CanUpload?: boolean | null,
+  CanDownload?: boolean | null,
+  CanView?: boolean | null,
+  CanDelete?: boolean | null,
+  CanManagePermissions?: boolean | null,
+  NotifyOnUpload?: boolean | null,
+  NotifyOnDownload?: boolean | null,
+  IsOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setMany
+
+`accessControls.setMany`
+
+All the AccessControls are created or updated for a single Item identified by the Item id in the URI. AccessControl.Item Ids are not allowed. If an AccessControl doesn't specify NotifyUser or NotifyMessage property their values are inherited from the corresponding top-level properties. The Principal can be identified by Id or Email (Users). If a User with the specified email does not exist it will be created. Defaults for NotifyUser and Recursive are false. See AccessControlsBulkParams for other details. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.setMany({
+	id: 'fo00000000-0000-0000-0000-000000000000',
+	NotifyUser: true,
+	NotifyMessage: 'msg',
+	AccessControlParams: [{
+		AccessControl: {
+			Principal: { Id: 'u00000000-0000-0000-0000-000000000001' },
+			CanUpload: true,
+			CanDownload: false,
+			CanView: true,
+		},
+		NotifyUser: false,
+	}, {
+		AccessControl: {
+			Principal: { Id: 'g00000000-0000-0000-0000-000000000001' },
+			CanUpload: false,
+			CanDownload: true,
+			CanView: true,
+		},
+		Recursive: true,
+	}, {
+		AccessControl: {
+			Principal: { Email: 'new_or_existing_user@a.com' },
+			CanUpload: false,
+			CanDownload: true,
+			CanView: true,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `NotifyUser` | `boolean` | No | — |
+| `NotifyMessage` | `string` | No | — |
+| `AccessControlParams` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccessControlParams full type">
+
+```text
+{
+  AccessControl?: {
+    Principal?: {
+      Id?: string,
+      Email?: string
+    },
+    CanUpload?: boolean,
+    CanDownload?: boolean,
+    CanView?: boolean
+  },
+  NotifyUser?: boolean,
+  Recursive?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setManyForPrincipal
+
+`accessControls.setManyForPrincipal`
+
+Update multiple access controls for a single principal in the connected ShareFile account. This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.setManyForPrincipal({
+	principalId: 'my-principal-id',
+	NotifyUser: true,
+	NotifyMessage: 'msg',
+	AccessControlParams: [{
+		AccessControl: {
+			Item: { Id: 'item-id-1' },
+			Principal: { Id: 'u00000000-0000-0000-0000-000000000001' },
+			CanUpload: true,
+			CanDownload: false,
+			CanView: true,
+		},
+		NotifyUser: false,
+	}, {
+		AccessControl: {
+			Item: { Id: 'item-id-3' },
+			Principal: { Id: 'g00000000-0000-0000-0000-000000000001' },
+			CanUpload: false,
+			CanDownload: true,
+			CanView: true,
+		},
+		Recursive: true,
+	}, {
+		AccessControl: {
+			Item: { Id: 'item-id-2' },
+			Principal: { Email: 'new_or_existing_user@a.com' },
+			CanUpload: false,
+			CanDownload: true,
+			CanView: true,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principalId` | `string` | Yes | — |
+| `NotifyUser` | `boolean` | No | — |
+| `NotifyMessage` | `string` | No | — |
+| `AccessControlParams` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccessControlParams full type">
+
+```text
+{
+  AccessControl?: {
+    Item?: {
+      Id?: string
+    },
+    Principal?: {
+      Id?: string,
+      Email?: string
+    },
+    CanUpload?: boolean,
+    CanDownload?: boolean,
+    CanView?: boolean
+  },
+  NotifyUser?: boolean,
+  Recursive?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `CanUpload` | `boolean \| null` | No | — |
+| `CanDownload` | `boolean \| null` | No | — |
+| `CanView` | `boolean \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CanManagePermissions` | `boolean \| null` | No | — |
+| `NotifyOnUpload` | `boolean \| null` | No | — |
+| `NotifyOnDownload` | `boolean \| null` | No | — |
+| `IsOwner` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`accessControls.update`
+
+Updates an existing Access Controls of a given Item. The Principal element cannot be modified, it is provided in the Body to identity the AccessControl element to be modified. You can provide an ID, Email or URL on the Principal object. This endpoint can return an AsyncOperation if the request is to be fulfilled asynchronously This operation can change access to shared content or notify the affected recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.accessControls.update({
+	id: 'fo00000000-0000-0000-0000-000000000000',
+	Principal: { Email: 'user@domain.com' },
+	CanUpload: true,
+	CanDownload: true,
+	CanView: true,
+	CanDelete: true,
+	CanManagePermissions: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `recursive` | `boolean` | No | — |
+| `Principal` | `object` | Yes | — |
+| `CanUpload` | `boolean` | No | — |
+| `CanDownload` | `boolean` | No | — |
+| `CanView` | `boolean` | No | — |
+| `CanDelete` | `boolean` | No | — |
+| `CanManagePermissions` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="Principal full type">
+
+```text
+{
+  Email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  CanUpload?: boolean | null,
+  CanDownload?: boolean | null,
+  CanView?: boolean | null,
+  CanDelete?: boolean | null,
+  CanManagePermissions?: boolean | null,
+  NotifyOnUpload?: boolean | null,
+  NotifyOnDownload?: boolean | null,
+  IsOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

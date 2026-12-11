@@ -1,0 +1,7248 @@
+{
+  "source": "https://developer.sharefile.com/docs",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "accessControls.clone",
+      "method": "POST",
+      "path": "/sf/v3/AccessControls/Clone",
+      "tag": "Other",
+      "summary": "Recursively clones multiple access controls for multiple principals",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "FolderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+          },
+          "PrincipalId": {
+            "type": "string"
+          },
+          "ClonePrincipalIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.create",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/AccessControls",
+      "tag": "Other",
+      "summary": "Create AccessControl",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "recursive": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Principal": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "CanUpload": {
+            "type": "boolean"
+          },
+          "CanDownload": {
+            "type": "boolean"
+          },
+          "CanView": {
+            "type": "boolean"
+          },
+          "CanDelete": {
+            "type": "boolean"
+          },
+          "CanManagePermissions": {
+            "type": "boolean"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "Principal"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AccessControl"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accessControls.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/AccessControls(principalid={principalid},itemid={itemid})",
+      "tag": "Other",
+      "summary": "Delete AccessControl",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "principalid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile principalid identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["principalid", "itemid"]
+      }
+    },
+    {
+      "id": "accessControls.deleteMany",
+      "method": "POST",
+      "path": "/sf/v3/Items({grandparentid})/AccessControls/BulkDelete",
+      "tag": "Other",
+      "summary": "Delete multiple access controls",
+      "request": "json",
+      "response": "json",
+      "bodyField": "ids",
+      "input": {
+        "type": "object",
+        "properties": {
+          "grandparentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile grandparentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["grandparentid", "ids"]
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.deleteManyForPrincipal",
+      "method": "POST",
+      "path": "/sf/v3/AccessControls/BulkDeleteForPrincipal",
+      "tag": "Other",
+      "summary": "Delete multiple access controls for principal",
+      "request": "json",
+      "response": "json",
+      "bodyField": "ids",
+      "input": {
+        "type": "object",
+        "properties": {
+          "principalId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["principalId", "ids"]
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.get",
+      "method": "GET",
+      "path": "/sf/v3/AccessControls(principalid={principalid},itemid={itemid})",
+      "tag": "Other",
+      "summary": "Get AccessControl by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "principalid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile principalid identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["principalid", "itemid"]
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.list",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/AccessControls",
+      "tag": "Other",
+      "summary": "Get AccessControl List By Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AccessControl"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accessControls.setMany",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/AccessControls/BulkSet",
+      "tag": "Other",
+      "summary": "Create or Update multiple AccessControls for a given Item",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "NotifyUser": {
+            "type": "boolean"
+          },
+          "NotifyMessage": {
+            "type": "string"
+          },
+          "AccessControlParams": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "AccessControl": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "Principal": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "Id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                        },
+                        "Email": {
+                          "type": "string",
+                          "format": "email"
+                        }
+                      }
+                    },
+                    "CanUpload": {
+                      "type": "boolean"
+                    },
+                    "CanDownload": {
+                      "type": "boolean"
+                    },
+                    "CanView": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "NotifyUser": {
+                  "type": "boolean"
+                },
+                "Recursive": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.setManyForPrincipal",
+      "method": "POST",
+      "path": "/sf/v3/AccessControls/BulkSetForPrincipal",
+      "tag": "Other",
+      "summary": "Update multiple access controls for a single principal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "principalId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "NotifyUser": {
+            "type": "boolean"
+          },
+          "NotifyMessage": {
+            "type": "string"
+          },
+          "AccessControlParams": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "AccessControl": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "Item": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "Id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                        }
+                      }
+                    },
+                    "Principal": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "Id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                        },
+                        "Email": {
+                          "type": "string",
+                          "format": "email"
+                        }
+                      }
+                    },
+                    "CanUpload": {
+                      "type": "boolean"
+                    },
+                    "CanDownload": {
+                      "type": "boolean"
+                    },
+                    "CanView": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "NotifyUser": {
+                  "type": "boolean"
+                },
+                "Recursive": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["principalId"]
+      },
+      "output": {
+        "$ref": "AccessControl"
+      }
+    },
+    {
+      "id": "accessControls.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Items({id})/AccessControls",
+      "tag": "Other",
+      "summary": "Update AccessControl",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "recursive": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Principal": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "CanUpload": {
+            "type": "boolean"
+          },
+          "CanDownload": {
+            "type": "boolean"
+          },
+          "CanView": {
+            "type": "boolean"
+          },
+          "CanDelete": {
+            "type": "boolean"
+          },
+          "CanManagePermissions": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "Principal"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AccessControl"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accounts.get",
+      "method": "GET",
+      "path": "/sf/v3/Accounts",
+      "tag": "Other",
+      "summary": "Get current Account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "accounts.getAddressBook",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/AddressBook",
+      "tag": "Other",
+      "summary": "Get Account AddressBooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Account"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accounts.getBranding",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/Branding",
+      "tag": "Other",
+      "summary": "Get current Account branding",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "accounts.getClients",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/Clients",
+      "tag": "Other",
+      "summary": "Get List of current Account Clients",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Account"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accounts.getEmployees",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/Employees",
+      "tag": "Other",
+      "summary": "Get List of current Account Employees",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Account"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accounts.getFolderAccessControlDomains",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/FolderAccessControlDomains",
+      "tag": "Other",
+      "summary": "Get the Folder Access Control List of domains",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Account"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "accounts.getOutlookInformation",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/OutlookInformation",
+      "tag": "Other",
+      "summary": "Get Outlook Information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "accounts.getPreferences",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/Preferences",
+      "tag": "Other",
+      "summary": "Get Account Preferences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "accounts.getProductDefaults",
+      "method": "GET",
+      "path": "/sf/v3/Accounts/ProductDefaults",
+      "tag": "Other",
+      "summary": "Get Account Product Defaults",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "Account"
+      }
+    },
+    {
+      "id": "asyncOperations.cancel",
+      "method": "POST",
+      "path": "/sf/v3/AsyncOperations({id})/Cancel",
+      "tag": "Other",
+      "summary": "Cancel AsyncOperation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AsyncOperation"
+      }
+    },
+    {
+      "id": "asyncOperations.cancelBatch",
+      "method": "POST",
+      "path": "/sf/v3/AsyncOperations/CancelBatch({id})",
+      "tag": "Other",
+      "summary": "Cancel an Operation Batch",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AsyncOperation"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "asyncOperations.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/AsyncOperations({id})",
+      "tag": "Other",
+      "summary": "Delete AsyncOperation",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "asyncOperations.get",
+      "method": "GET",
+      "path": "/sf/v3/AsyncOperations({id})",
+      "tag": "Other",
+      "summary": "Get AsyncOperation by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AsyncOperation"
+      }
+    },
+    {
+      "id": "asyncOperations.getGetBatch",
+      "method": "GET",
+      "path": "/sf/v3/AsyncOperations/GetBatch({id})",
+      "tag": "Other",
+      "summary": "Get progress of AsyncOperations by Operation Batch ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "AsyncOperation"
+      }
+    },
+    {
+      "id": "asyncOperations.getGetByBatch",
+      "method": "GET",
+      "path": "/sf/v3/AsyncOperations/GetByBatch({id})",
+      "tag": "Other",
+      "summary": "Get List of AsyncOperations by Operation Batch ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AsyncOperation"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "asyncOperations.getGetByFolder",
+      "method": "GET",
+      "path": "/sf/v3/AsyncOperations/GetByFolder({id})",
+      "tag": "Other",
+      "summary": "Get List of AsyncOperations by Folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "AsyncOperation"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "capabilities.list",
+      "method": "GET",
+      "path": "/sf/v3/Capabilities",
+      "tag": "Other",
+      "summary": "Get List of Capabilities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "favoriteFolders.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Users({id})/FavoriteFolders({itemid})",
+      "tag": "Other",
+      "summary": "Delete FavoriteFolder",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "itemid"]
+      }
+    },
+    {
+      "id": "favoriteFolders.get",
+      "method": "GET",
+      "path": "/sf/v3/FavoriteFolders(userid={userid},itemid={itemid})",
+      "tag": "Other",
+      "summary": "Get FavoriteFolder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["userid", "itemid"]
+      },
+      "output": {
+        "$ref": "FavoriteFolder"
+      }
+    },
+    {
+      "id": "favoriteFolders.getForItem",
+      "method": "GET",
+      "path": "/sf/v3/Items({parentid})/FavoriteFolder",
+      "tag": "Other",
+      "summary": "Get Item as Favorite Folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["parentid"]
+      },
+      "output": {
+        "$ref": "FavoriteFolder"
+      }
+    },
+    {
+      "id": "favoriteFolders.getForUser",
+      "method": "GET",
+      "path": "/sf/v3/Users({userid})/FavoriteFolders({itemid})",
+      "tag": "Other",
+      "summary": "Get FavoriteFolder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["userid", "itemid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "FavoriteFolder"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "favoriteFolders.list",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/FavoriteFolders",
+      "tag": "Other",
+      "summary": "Get List of FavoriteFolders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "FavoriteFolder"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "favorites.create",
+      "method": "POST",
+      "path": "/sf/v3/Users({userid})/Favorites",
+      "tag": "Other",
+      "summary": "Mark an Item as Favorite",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "Item": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "StreamID": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          },
+          "Alias": {
+            "type": "string"
+          },
+          "DisplayPosition": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Favorite"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "favorites.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Favorites(userid={userid},streamid={streamid})",
+      "tag": "Other",
+      "summary": "Remove the given Favorite Item for a User",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "streamid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile streamid identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["userid", "streamid"]
+      }
+    },
+    {
+      "id": "favorites.get",
+      "method": "GET",
+      "path": "/sf/v3/Favorites(userid={userid},streamid={streamid})",
+      "tag": "Other",
+      "summary": "Get a single Favorite Item for a User with a given streamid of the Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "streamid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile streamid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["userid", "streamid"]
+      },
+      "output": {
+        "$ref": "Favorite"
+      }
+    },
+    {
+      "id": "favorites.list",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/Favorites",
+      "tag": "Other",
+      "summary": "Get a list of all Favorite Items marked by the user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Favorite"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "favorites.replace",
+      "method": "PUT",
+      "path": "/sf/v3/Users({userid})/Favorites",
+      "tag": "Other",
+      "summary": "Replace the Favorite Items for a User with the given list of new Favorite Items",
+      "request": "json",
+      "response": "json",
+      "bodyField": "entries",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Item": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "StreamID": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                    }
+                  }
+                },
+                "Alias": {
+                  "type": "string"
+                },
+                "DisplayPosition": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["userid", "entries"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Favorite"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "folderTemplates.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/FolderTemplates({id})",
+      "tag": "Other",
+      "summary": "Delete Folder Template",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "folderTemplates.get",
+      "method": "GET",
+      "path": "/sf/v3/FolderTemplates({id})",
+      "tag": "Other",
+      "summary": "Get folder template",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "FolderTemplate"
+      }
+    },
+    {
+      "id": "folderTemplates.list",
+      "method": "GET",
+      "path": "/sf/v3/FolderTemplates",
+      "tag": "Other",
+      "summary": "Get Folder Templates for Current Account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "FolderTemplate"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "folders.create",
+      "method": "POST",
+      "path": "/sf/v3/Items({parentid})/Folder",
+      "tag": "Other",
+      "summary": "Create Folder",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "passthrough": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Zone": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          },
+          "ExpirationDate": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentid", "Name"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "groupContacts.addMany",
+      "method": "POST",
+      "path": "/sf/v3/Groups({id})/Contacts",
+      "tag": "Other",
+      "summary": "Add Contacts to Group",
+      "request": "json",
+      "response": "json",
+      "bodyField": "contacts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "contacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Email": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "Id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["id", "contacts"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "groupContacts.list",
+      "method": "GET",
+      "path": "/sf/v3/Groups({id})/Contacts",
+      "tag": "Other",
+      "summary": "Get Group Contacts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "groupContacts.removeMany",
+      "method": "DELETE",
+      "path": "/sf/v3/Groups({id})/Contacts",
+      "tag": "Other",
+      "summary": "Remove Contacts from Group",
+      "request": "json",
+      "response": "empty",
+      "bodyField": "contacts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "contacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Email": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "Id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["id", "contacts"]
+      }
+    },
+    {
+      "id": "groups.create",
+      "method": "POST",
+      "path": "/sf/v3/Groups",
+      "tag": "Other",
+      "summary": "Create Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string"
+          },
+          "IsShared": {
+            "type": "boolean"
+          },
+          "Contacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Email": {
+                  "type": "string",
+                  "format": "email"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["Name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Group"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "groups.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Groups({id})",
+      "tag": "Other",
+      "summary": "Delete Group",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "groups.get",
+      "method": "GET",
+      "path": "/sf/v3/Groups({id})",
+      "tag": "Other",
+      "summary": "Get Group By ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "groups.list",
+      "method": "GET",
+      "path": "/sf/v3/Groups",
+      "tag": "Other",
+      "summary": "Get Group List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Group"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "groups.listForUser",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/Groups",
+      "tag": "Other",
+      "summary": "Retrieve Groups associated with a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Group"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "groups.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Groups({id})",
+      "tag": "Other",
+      "summary": "Update Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "IsShared": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "itemChildren.list",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Children",
+      "tag": "Other",
+      "summary": "Get Children",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "itemVersions.list",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Stream",
+      "tag": "Other",
+      "summary": "Get Stream",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "items.checkIn",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/CheckIn",
+      "tag": "Other",
+      "summary": "Unlock File",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "items.checkOut",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/CheckOut",
+      "tag": "Other",
+      "summary": "Lock File",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "items.checkPreviewable",
+      "method": "POST",
+      "path": "/sf/v3/Items({parentid})/CheckIfPreviewable",
+      "tag": "Other",
+      "summary": "Check if Items would be previewable when created with a specific Parent",
+      "request": "json",
+      "response": "json",
+      "bodyField": "entries",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "FileName": {
+                  "type": "string"
+                },
+                "FileSizeBytes": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["parentid", "entries"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.copy",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/Copy",
+      "tag": "Other",
+      "summary": "Copy Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "targetid": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "targetid"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Items({id})",
+      "tag": "Other",
+      "summary": "Delete Item",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "singleversion": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "forceSync": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "items.deleteMany",
+      "method": "POST",
+      "path": "/sf/v3/Items({parentid})/BulkDelete",
+      "tag": "Other",
+      "summary": "Delete Multiple Items",
+      "request": "json",
+      "response": "json",
+      "bodyField": "ids",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "forcesync": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "deletePermanently": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "required": ["parentid", "ids"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.discardCheckout",
+      "method": "POST",
+      "path": "/sf/v3/Items({id})/DiscardCheckOut",
+      "tag": "Other",
+      "summary": "Discard CheckOut",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "items.get",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})",
+      "tag": "Other",
+      "summary": "Get Item by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "includeDeleted": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getBreadcrumbs",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Breadcrumbs",
+      "tag": "Other",
+      "summary": "Get Breadcrumbs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "path": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "bubbleSharedPassthroughs": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getByDlpStatus",
+      "method": "GET",
+      "path": "/sf/v3/Items/ByDlpStatus",
+      "tag": "Other",
+      "summary": "Get Items by Data Loss Prevention scan status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["Unscanned", "InProgress", "Fail", "Pass", "Unknown"],
+            "x-corsair-in": "query"
+          },
+          "zone": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "enddate": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getByPath",
+      "method": "GET",
+      "path": "/sf/v3/Items/ByPath",
+      "tag": "Other",
+      "summary": "Get Item by Path",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["path"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getByRelativePath",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/ByPath",
+      "tag": "Other",
+      "summary": "Get Item by relative Path from ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "path": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "path"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getChildren",
+      "method": "GET",
+      "path": "/sf/v3/ConnectorGroups({id})/Children",
+      "tag": "Other",
+      "summary": "Get Symbolic Links of a Connector Group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "items.getDeletedChildren",
+      "method": "GET",
+      "path": "/sf/v3/Items({parentid})/DeletedChildren",
+      "tag": "Other",
+      "summary": "Get a collection of recoverable/deleted items in a folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["parentid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "items.getHome",
+      "method": "GET",
+      "path": "/sf/v3/Items",
+      "tag": "Other",
+      "summary": "Get HomeFolder for Current User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "items.getInfo",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Info",
+      "tag": "Other",
+      "summary": "Get Folder Access Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getParent",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Parent",
+      "tag": "Other",
+      "summary": "Get Parent Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getTree",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/TreeView",
+      "tag": "Other",
+      "summary": "Get TreeView",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "treemode": {
+            "type": "string",
+            "enum": ["copy", "move", "manage"],
+            "x-corsair-in": "query"
+          },
+          "sourceId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "canCreateRootFolder": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "treemode"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.getUserDeletedItems",
+      "method": "GET",
+      "path": "/sf/v3/Items/UserDeletedItems",
+      "tag": "Other",
+      "summary": "Get a collection of recoverable/deleted items for a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "zone": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "items.search",
+      "method": "GET",
+      "path": "/sf/v3/Items/Search",
+      "tag": "Other",
+      "summary": "Search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "homefolderonly": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "SearchResults"
+      }
+    },
+    {
+      "id": "items.searchAdvanced",
+      "method": "POST",
+      "path": "/sf/v3/Items/AdvancedSearch",
+      "tag": "Other",
+      "summary": "Advanced Search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Query": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ItemTypes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ParentID": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "CreatorID": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "SearchQuery": {
+                "type": "string"
+              },
+              "CreateStartDate": {
+                "type": "string"
+              },
+              "CreateEndDate": {
+                "type": "string"
+              },
+              "ItemNameOnly": {
+                "type": "boolean"
+              }
+            }
+          },
+          "Paging": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Count": {
+                "type": "integer"
+              },
+              "Skip": {
+                "type": "integer"
+              }
+            }
+          },
+          "Sort": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "SortBy": {
+                "type": "string"
+              },
+              "Ascending": {
+                "type": "boolean"
+              }
+            }
+          },
+          "TimeoutInSeconds": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchResults"
+      }
+    },
+    {
+      "id": "items.searchAdvancedSimple",
+      "method": "POST",
+      "path": "/sf/v3/Items/AdvancedSimpleSearch",
+      "tag": "Other",
+      "summary": "Advanced Simple Search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Query": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ItemType": {
+                "type": "string"
+              },
+              "ParentID": {
+                "type": "string"
+              },
+              "CreatorID": {
+                "type": "string"
+              },
+              "SearchQuery": {
+                "type": "string"
+              },
+              "CreateStartDate": {
+                "type": "string"
+              },
+              "CreateEndDate": {
+                "type": "string"
+              },
+              "ItemNameOnly": {
+                "type": "boolean"
+              }
+            }
+          },
+          "Paging": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Count": {
+                "type": "integer"
+              },
+              "Skip": {
+                "type": "integer"
+              }
+            }
+          },
+          "Sort": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "SortBy": {
+                "type": "string"
+              },
+              "Ascending": {
+                "type": "boolean"
+              }
+            }
+          },
+          "TimeoutInSeconds": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchResults"
+      }
+    },
+    {
+      "id": "items.searchInFolder",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Search",
+      "tag": "Other",
+      "summary": "Search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "query": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "homefolderonly": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "query"]
+      },
+      "output": {
+        "$ref": "SearchResults"
+      }
+    },
+    {
+      "id": "items.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Items({id})",
+      "tag": "Other",
+      "summary": "Update Item",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "FileName": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "ExpirationDate": {
+            "type": "string"
+          },
+          "Parent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          },
+          "Zone": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "links.create",
+      "method": "POST",
+      "path": "/sf/v3/Items({parentid})/Link",
+      "tag": "Other",
+      "summary": "Create Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentid", "Name", "Uri"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "links.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Items/Link({id})",
+      "tag": "Other",
+      "summary": "Update Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "notify": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Parent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "metadata.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Items({id})/Metadata({metadataId})",
+      "tag": "Other",
+      "summary": "Delete Metadata",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "metadataId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile metadataId identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id", "metadataId"]
+      }
+    },
+    {
+      "id": "metadata.deleteForItem",
+      "method": "DELETE",
+      "path": "/sf/v3/Metadata(name={name},itemid={itemid})",
+      "tag": "Other",
+      "summary": "Delete Metadata",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile name identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["name", "itemid"]
+      }
+    },
+    {
+      "id": "metadata.get",
+      "method": "GET",
+      "path": "/sf/v3/Metadata(name={name},itemid={itemid})",
+      "tag": "Other",
+      "summary": "Get Metadata by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile name identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["name", "itemid"]
+      },
+      "output": {
+        "$ref": "Metadata"
+      }
+    },
+    {
+      "id": "metadata.list",
+      "method": "GET",
+      "path": "/sf/v3/Items({id})/Metadata",
+      "tag": "Other",
+      "summary": "Get Metadata List By Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Metadata"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "notes.create",
+      "method": "POST",
+      "path": "/sf/v3/Items({parentid})/Note",
+      "tag": "Other",
+      "summary": "Create Note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentid", "Name"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "notes.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Items/Note({id})",
+      "tag": "Other",
+      "summary": "Update Note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "notify": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Parent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "reports.get",
+      "method": "GET",
+      "path": "/sf/v3/Reports({id})",
+      "tag": "Other",
+      "summary": "Get Report by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Report"
+      }
+    },
+    {
+      "id": "reports.getGetJsonData",
+      "method": "GET",
+      "path": "/sf/v3/Reports/Records({id})/GetJsonData",
+      "tag": "Other",
+      "summary": "Get JSON Data",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Report"
+      }
+    },
+    {
+      "id": "reports.getRecent",
+      "method": "GET",
+      "path": "/sf/v3/Reports/Recent",
+      "tag": "Other",
+      "summary": "Get recent reports",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "maxReports": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reports.getRecord",
+      "method": "GET",
+      "path": "/sf/v3/Reports/Record({id})",
+      "tag": "Other",
+      "summary": "Get Report Record by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Report"
+      }
+    },
+    {
+      "id": "reports.getRecords",
+      "method": "GET",
+      "path": "/sf/v3/Reports({id})/Records",
+      "tag": "Other",
+      "summary": "Get all Records by Report ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reports.getRecurring",
+      "method": "GET",
+      "path": "/sf/v3/Reports/Recurring",
+      "tag": "Other",
+      "summary": "Get recurring reports",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "reports.list",
+      "method": "GET",
+      "path": "/sf/v3/Reports",
+      "tag": "Other",
+      "summary": "Get Reports for Current Account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Report"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shareItems.get",
+      "method": "GET",
+      "path": "/sf/v3/Shares({shareid})/Items({itemid})",
+      "tag": "Other",
+      "summary": "Get Items of a Send Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "shareid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile shareid identifier.",
+            "x-corsair-in": "path"
+          },
+          "itemid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile itemid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["shareid", "itemid"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "shareItems.list",
+      "method": "GET",
+      "path": "/sf/v3/Shares({id})/Items",
+      "tag": "Other",
+      "summary": "Get Items of a Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shareRecipients.create",
+      "method": "POST",
+      "path": "/sf/v3/Shares({parentid})/Recipients",
+      "tag": "Other",
+      "summary": "Create Recipient for a Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email",
+            "x-corsair-in": "query"
+          },
+          "FirstName": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "LastName": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "Company": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["parentid", "Email"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Share"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shareRecipients.deleteAlias",
+      "method": "DELETE",
+      "path": "/sf/v3/Shares({id})/Alias",
+      "tag": "Other",
+      "summary": "Delete Share Alias",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id", "email"]
+      }
+    },
+    {
+      "id": "shareRecipients.get",
+      "method": "GET",
+      "path": "/sf/v3/Shares({parentid})/Recipients({id})",
+      "tag": "Other",
+      "summary": "Get Recipient of a Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile parentid identifier.",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["parentid", "id"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "shareRecipients.list",
+      "method": "GET",
+      "path": "/sf/v3/Shares({id})/Recipients",
+      "tag": "Other",
+      "summary": "Get Recipients of a Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Share"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shares.create",
+      "method": "POST",
+      "path": "/sf/v3/Shares",
+      "tag": "Other",
+      "summary": "Create Share",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "notify": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "ShareType": {
+            "type": "string"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "Recipients": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "User": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                    },
+                    "Email": {
+                      "type": "string",
+                      "format": "email"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "ExpirationDate": {
+            "type": "string"
+          },
+          "RequireLogin": {
+            "type": "boolean"
+          },
+          "RequireUserInfo": {
+            "type": "boolean"
+          },
+          "UsesStreamIDs": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ShareType", "Title"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Share"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shares.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Shares({id})",
+      "tag": "Other",
+      "summary": "Delete Share",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "shares.get",
+      "method": "GET",
+      "path": "/sf/v3/Shares({id})",
+      "tag": "Other",
+      "summary": "Get Share",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "includeExpired": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "shares.getInbox",
+      "method": "GET",
+      "path": "/sf/v3/Shares/Inbox",
+      "tag": "Other",
+      "summary": "Get Inbox for Recipient",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Share"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shares.list",
+      "method": "GET",
+      "path": "/sf/v3/Shares",
+      "tag": "Other",
+      "summary": "Get List of Shares",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Share"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "shares.request",
+      "method": "POST",
+      "path": "/sf/v3/Shares/Request",
+      "tag": "Other",
+      "summary": "Deliver Request a File Email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "FolderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+          },
+          "Emails": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Body": {
+            "type": "string"
+          },
+          "CcSender": {
+            "type": "boolean"
+          },
+          "NotifyOnUpload": {
+            "type": "boolean"
+          },
+          "RequireLogin": {
+            "type": "boolean"
+          },
+          "ExpirationDays": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["FolderId", "Emails", "Subject"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "shares.resend",
+      "method": "POST",
+      "path": "/sf/v3/Shares/Resend",
+      "tag": "Other",
+      "summary": "Re-deliver an Existing Share Link",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Recipients": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Body": {
+            "type": "string"
+          },
+          "CcSender": {
+            "type": "boolean"
+          },
+          "NotifyOnUse": {
+            "type": "boolean"
+          },
+          "ShareId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["Recipients", "ShareId"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "shares.send",
+      "method": "POST",
+      "path": "/sf/v3/Shares/Send",
+      "tag": "Other",
+      "summary": "Deliver Send a File Email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "Emails": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Body": {
+            "type": "string"
+          },
+          "CcSender": {
+            "type": "boolean"
+          },
+          "NotifyOnDownload": {
+            "type": "boolean"
+          },
+          "RequireLogin": {
+            "type": "boolean"
+          },
+          "ExpirationDays": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["Items", "Emails", "Subject"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "shares.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Shares({id})",
+      "tag": "Other",
+      "summary": "Update Share",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "appendItemsFeed": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "ExpirationDate": {
+            "type": "string"
+          },
+          "RequireLogin": {
+            "type": "boolean"
+          },
+          "Items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Share"
+      }
+    },
+    {
+      "id": "users.createClient",
+      "method": "POST",
+      "path": "/sf/v3/Users",
+      "tag": "Other",
+      "summary": "Create Client User",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Email": {
+            "type": "string",
+            "format": "email"
+          },
+          "FirstName": {
+            "type": "string"
+          },
+          "LastName": {
+            "type": "string"
+          },
+          "Company": {
+            "type": "string"
+          },
+          "DefaultZone": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["Email", "FirstName", "LastName"]
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/Users({id})",
+      "tag": "Other",
+      "summary": "Delete User",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "completely": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "itemsReassignTo": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "groupsReassignTo": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "users.getAllSharedFolders",
+      "method": "GET",
+      "path": "/sf/v3/Users/AllSharedFolders",
+      "tag": "Other",
+      "summary": "Get List of User Shared Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getAllSharedFoldersForUsers",
+      "method": "GET",
+      "path": "/sf/v3/Users({userid})/AllSharedFolders",
+      "tag": "Other",
+      "summary": "Get List of User Shared Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userid": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile userid identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["userid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getBox",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/Box",
+      "tag": "Other",
+      "summary": "Get User's FileBox children",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "users.getCurrent",
+      "method": "GET",
+      "path": "/sf/v3/Users",
+      "tag": "Other",
+      "summary": "Get User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.getFileBox",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/FileBox",
+      "tag": "Other",
+      "summary": "Get User's FileBox folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getHomeFolder",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/HomeFolder",
+      "tag": "Other",
+      "summary": "Get HomeFolder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Item"
+      }
+    },
+    {
+      "id": "users.getInbox",
+      "method": "GET",
+      "path": "/sf/v3/Users/Inbox",
+      "tag": "Other",
+      "summary": "Get Inbox for Recipient",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getInboxMetadata",
+      "method": "GET",
+      "path": "/sf/v3/Users/InboxMetadata",
+      "tag": "Other",
+      "summary": "Get Inbox Metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.getNetworkShareConnectors",
+      "method": "GET",
+      "path": "/sf/v3/Users/NetworkShareConnectors",
+      "tag": "Other",
+      "summary": "Get List of User Shared Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getPreferences",
+      "method": "GET",
+      "path": "/sf/v3/Users/Preferences",
+      "tag": "Other",
+      "summary": "Get User Preferences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.getSentMessages",
+      "method": "GET",
+      "path": "/sf/v3/Users/SentMessages",
+      "tag": "Other",
+      "summary": "Get Sent Messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getSharepointConnectors",
+      "method": "GET",
+      "path": "/sf/v3/Users/SharepointConnectors",
+      "tag": "Other",
+      "summary": "Get List of User Shared Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "User"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getTopFolders",
+      "method": "GET",
+      "path": "/sf/v3/Users({id})/TopFolders",
+      "tag": "Other",
+      "summary": "Get User's top Folder",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.getTopFoldersForUsers",
+      "method": "GET",
+      "path": "/sf/v3/Users/TopFolders",
+      "tag": "Other",
+      "summary": "Get List of User Shared Folders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "Item"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "users.me",
+      "method": "GET",
+      "path": "/sf/v3/Users/Info",
+      "tag": "Other",
+      "summary": "Get Current User Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "UserInfo"
+      }
+    },
+    {
+      "id": "users.resendWelcome",
+      "method": "POST",
+      "path": "/sf/v3/Users({id})/ResendWelcome",
+      "tag": "Other",
+      "summary": "Send Welcome Email (Deprecated)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "users.sendWelcome",
+      "method": "POST",
+      "path": "/sf/v3/Users({id})/WelcomeNotification",
+      "tag": "Other",
+      "summary": "Send Welcome Notification",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "CustomMessage": {
+            "type": "string"
+          },
+          "NotifySender": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "users.update",
+      "method": "PATCH",
+      "path": "/sf/v3/Users({id})",
+      "tag": "Other",
+      "summary": "Update User",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "FirstName": {
+            "type": "string"
+          },
+          "LastName": {
+            "type": "string"
+          },
+          "Company": {
+            "type": "string"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email"
+          },
+          "Security": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "IsDisabled": {
+                "type": "boolean"
+              }
+            }
+          },
+          "DefaultZone": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.create",
+      "method": "POST",
+      "path": "/sf/v3/WebhookSubscriptions",
+      "tag": "Other",
+      "summary": "Creates a WebhookSubscription",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "SubscriptionContext": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ResourceType": {
+                "type": "string"
+              },
+              "ResourceId": {
+                "type": "string"
+              }
+            },
+            "required": ["ResourceType", "ResourceId"]
+          },
+          "WebhookUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "Events": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "ResourceType": {
+                  "type": "string"
+                },
+                "OperationName": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": ["ResourceType", "OperationName"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["WebhookUrl", "SubscriptionContext", "Events"]
+      },
+      "output": {
+        "$ref": "WebhookSubscription"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.delete",
+      "method": "DELETE",
+      "path": "/sf/v3/WebhookSubscriptions({id})",
+      "tag": "Other",
+      "summary": "Deletes a WebhookSubscription based on id",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "webhookSubscriptions.get",
+      "method": "GET",
+      "path": "/sf/v3/WebhookSubscriptions({id})",
+      "tag": "Other",
+      "summary": "Gets a WebhookSubscription based on id",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "WebhookSubscription"
+      }
+    },
+    {
+      "id": "webhookSubscriptions.list",
+      "method": "GET",
+      "path": "/sf/v3/WebhookSubscriptions",
+      "tag": "Other",
+      "summary": "Gets all webhook subscriptions for the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "WebhookSubscription"
+            }
+          },
+          "odata.nextLink": {
+            "type": "string",
+            "nullable": true
+          },
+          "odata.count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.get",
+      "method": "GET",
+      "path": "/sf/v3/Workflows({id})",
+      "tag": "Other",
+      "summary": "Get a workflow by id",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.getInitiated",
+      "method": "GET",
+      "path": "/sf/v3/Workflows/Initiated",
+      "tag": "Other",
+      "summary": "Gets workflows initiated by the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.getLink",
+      "method": "GET",
+      "path": "/sf/v3/Workflows({id})/Link",
+      "tag": "Other",
+      "summary": "Get a protocol link to view a workflow in a web browser",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "ShareFile id identifier.",
+            "x-corsair-in": "path"
+          },
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "workflows.getShared",
+      "method": "GET",
+      "path": "/sf/v3/Workflows/Shared",
+      "tag": "Other",
+      "summary": "Gets workflows shared with the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "$select": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$expand": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$filter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "$orderby": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  ],
+  "definitions": {
+    "AccessControl": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "CanUpload": {
+          "type": "boolean"
+        },
+        "CanDownload": {
+          "type": "boolean"
+        },
+        "CanView": {
+          "type": "boolean"
+        },
+        "CanDelete": {
+          "type": "boolean"
+        },
+        "CanManagePermissions": {
+          "type": "boolean"
+        },
+        "NotifyOnUpload": {
+          "type": "boolean"
+        },
+        "NotifyOnDownload": {
+          "type": "boolean"
+        },
+        "IsOwner": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Account": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "CompanyName": {
+          "type": "string"
+        },
+        "BillingContactId": {
+          "type": "string"
+        },
+        "TechnicalContactId": {
+          "type": "string"
+        },
+        "AccountManagerId": {
+          "type": "string"
+        },
+        "AccountType": {
+          "type": "string"
+        },
+        "PlanName": {
+          "type": "string"
+        },
+        "PlanTrack": {
+          "type": "string"
+        },
+        "PlanTrackEnum": {
+          "type": "string"
+        },
+        "BillingType": {
+          "type": "string"
+        },
+        "BillingCycle": {
+          "type": "string"
+        },
+        "BaseBandwidth": {
+          "type": "integer"
+        },
+        "BaseDiskSpace": {
+          "type": "integer"
+        },
+        "BaseUsers": {
+          "type": "integer"
+        },
+        "AdditionalBandwidth": {
+          "type": "integer"
+        },
+        "AdditionalDiskSpace": {
+          "type": "integer"
+        },
+        "AdditionalUsers": {
+          "type": "integer"
+        },
+        "UserMax": {
+          "type": "integer"
+        },
+        "DiskSpaceMax": {
+          "type": "integer"
+        },
+        "BandwidthMax": {
+          "type": "integer"
+        },
+        "HasPowerTools": {
+          "type": "boolean"
+        },
+        "HasEncryption": {
+          "type": "boolean"
+        },
+        "Address1": {
+          "type": "string"
+        },
+        "Address2": {
+          "type": "string"
+        },
+        "City": {
+          "type": "string"
+        },
+        "State": {
+          "type": "string"
+        },
+        "Zip": {
+          "type": "string"
+        },
+        "Country": {
+          "type": "string"
+        },
+        "TaxAreaId": {
+          "type": "string"
+        },
+        "CreditCardType": {
+          "type": "string"
+        },
+        "CreditCardNumber": {
+          "type": "string"
+        },
+        "CreditCardExpirationMonth": {
+          "type": "string"
+        },
+        "CreditCardExpirationYear": {
+          "type": "string"
+        },
+        "CreditCardFirstName": {
+          "type": "string"
+        },
+        "CreditCardLastName": {
+          "type": "string"
+        },
+        "Phone": {
+          "type": "string"
+        },
+        "LastBillingDate": {
+          "type": "string"
+        },
+        "NextBillingDate": {
+          "type": "string"
+        },
+        "UseAdvancedCustomBranding": {
+          "type": "boolean"
+        },
+        "AdvancedCustomBrandingFolderName": {
+          "type": "string"
+        },
+        "LogoURL": {
+          "type": "string"
+        },
+        "RootItemId": {
+          "type": "string"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "IsFreeTrial": {
+          "type": "boolean"
+        },
+        "IsCancelled": {
+          "type": "boolean"
+        },
+        "CancellationDate": {
+          "type": "string"
+        },
+        "Subdomain": {
+          "type": "string"
+        },
+        "StorageQuotaPerUser": {
+          "type": "integer"
+        },
+        "FreeTrialId": {
+          "type": "string"
+        },
+        "Source": {
+          "type": "string"
+        },
+        "AttributedSource": {
+          "type": "string"
+        },
+        "CompanyURL": {
+          "type": "string"
+        },
+        "MarketingOptIn": {
+          "type": "boolean"
+        },
+        "CreditCardSecurityCode": {
+          "type": "string"
+        },
+        "ConversionType": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "AsyncOperation": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "UpdateDate": {
+          "type": "string"
+        },
+        "BatchID": {
+          "type": "string"
+        },
+        "BatchSourceID": {
+          "type": "string"
+        },
+        "BatchTargetID": {
+          "type": "string"
+        },
+        "BatchProgress": {
+          "type": "number"
+        },
+        "BatchTotal": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Favorite": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "DisplayPosition": {
+          "type": "integer"
+        },
+        "Alias": {
+          "type": "string"
+        },
+        "CreationDate": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "FavoriteFolder": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "SortOrder": {
+          "type": "integer"
+        },
+        "FolderAlias": {
+          "type": "string"
+        },
+        "FolderName": {
+          "type": "string"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "FileSize": {
+          "type": "integer"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "CreatorFirstName": {
+          "type": "string"
+        },
+        "CreatorLastName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "FolderTemplate": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "IsShared": {
+          "type": "boolean"
+        },
+        "NumberOfContacts": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "FileName": {
+          "type": "string"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "ProgenyEditDate": {
+          "type": "string"
+        },
+        "ClientCreatedDate": {
+          "type": "string"
+        },
+        "ClientModifiedDate": {
+          "type": "string"
+        },
+        "ExpirationDate": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        },
+        "DiskSpaceLimit": {
+          "type": "integer"
+        },
+        "IsHidden": {
+          "type": "boolean"
+        },
+        "BandwidthLimitInMB": {
+          "type": "integer"
+        },
+        "FileSizeInKB": {
+          "type": "integer"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "CreatorFirstName": {
+          "type": "string"
+        },
+        "CreatorLastName": {
+          "type": "string"
+        },
+        "ExpirationDays": {
+          "type": "integer"
+        },
+        "FileSizeBytes": {
+          "type": "integer"
+        },
+        "MaxPreviewSize": {
+          "type": "integer"
+        },
+        "HasPendingDeletion": {
+          "type": "boolean"
+        },
+        "AssociatedFolderTemplateID": {
+          "type": "string"
+        },
+        "IsTemplateOwned": {
+          "type": "boolean"
+        },
+        "HasPermissionInfo": {
+          "type": "boolean"
+        },
+        "State": {
+          "type": "integer"
+        },
+        "StreamID": {
+          "type": "string"
+        },
+        "CreatorNameShort": {
+          "type": "string"
+        },
+        "HasMultipleVersions": {
+          "type": "boolean"
+        },
+        "HasPendingAsyncOp": {
+          "type": "boolean"
+        },
+        "SemanticPath": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Metadata": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "Value": {
+          "type": "string"
+        },
+        "IsPublic": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Report": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "AccountId": {
+          "type": "string"
+        },
+        "Title": {
+          "type": "string"
+        },
+        "ObjectId": {
+          "type": "string"
+        },
+        "ActivityTypes": {
+          "type": "string"
+        },
+        "StartDate": {
+          "type": "string"
+        },
+        "EndDate": {
+          "type": "string"
+        },
+        "LastRunDate": {
+          "type": "string"
+        },
+        "IsRecurring": {
+          "type": "boolean"
+        },
+        "IsScheduled": {
+          "type": "boolean"
+        },
+        "IncludeSubFolders": {
+          "type": "boolean"
+        },
+        "SaveToFolder": {
+          "type": "boolean"
+        },
+        "SaveFormat": {
+          "type": "string"
+        },
+        "SaveFolderId": {
+          "type": "string"
+        },
+        "CreatorId": {
+          "type": "string"
+        },
+        "CreateDate": {
+          "type": "string"
+        },
+        "DayOfWeek": {
+          "type": "integer"
+        },
+        "DayOfMonth": {
+          "type": "integer"
+        },
+        "EmailNotice": {
+          "type": "boolean"
+        },
+        "EmailToNotify": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "SearchResult": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "Rank": {
+          "type": "integer"
+        },
+        "ItemID": {
+          "type": "string"
+        },
+        "ParentID": {
+          "type": "string"
+        },
+        "ParentName": {
+          "type": "string"
+        },
+        "ItemType": {
+          "type": "string"
+        },
+        "FileName": {
+          "type": "string"
+        },
+        "DisplayName": {
+          "type": "string"
+        },
+        "Size": {
+          "type": "integer"
+        },
+        "CreatorID": {
+          "type": "string"
+        },
+        "CreatorName": {
+          "type": "string"
+        },
+        "CreatorFirstName": {
+          "type": "string"
+        },
+        "CreatorLastName": {
+          "type": "string"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "Details": {
+          "type": "string"
+        },
+        "MD5": {
+          "type": "string"
+        },
+        "PreviewStatus": {
+          "type": "integer"
+        },
+        "VirusStatus": {
+          "type": "integer"
+        },
+        "Url": {
+          "type": "string"
+        },
+        "CanDownload": {
+          "type": "boolean"
+        },
+        "CanView": {
+          "type": "boolean"
+        },
+        "CanDelete": {
+          "type": "boolean"
+        },
+        "ParentSemanticPath": {
+          "type": "string"
+        },
+        "Path": {
+          "type": "string"
+        },
+        "StreamID": {
+          "type": "string"
+        },
+        "AccountID": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "SearchResults": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "PartialResults": {
+          "type": "boolean"
+        },
+        "TimedOut": {
+          "type": "boolean"
+        },
+        "Results": {
+          "type": "array",
+          "items": {
+            "$ref": "SearchResult"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Share": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "AliasID": {
+          "type": "string"
+        },
+        "Title": {
+          "type": "string"
+        },
+        "HasSentMessage": {
+          "type": "boolean"
+        },
+        "SentMessageTitle": {
+          "type": "string"
+        },
+        "RequireLogin": {
+          "type": "boolean"
+        },
+        "RequireUserInfo": {
+          "type": "boolean"
+        },
+        "CreationDate": {
+          "type": "string"
+        },
+        "ExpirationDate": {
+          "type": "string"
+        },
+        "MaxDownloads": {
+          "type": "integer"
+        },
+        "TotalDownloads": {
+          "type": "integer"
+        },
+        "IsViewOnly": {
+          "type": "boolean"
+        },
+        "TrackUntilDate": {
+          "type": "string"
+        },
+        "SendFrequency": {
+          "type": "integer"
+        },
+        "SendInterval": {
+          "type": "integer"
+        },
+        "LastDateSent": {
+          "type": "string"
+        },
+        "IsConsumed": {
+          "type": "boolean"
+        },
+        "IsRead": {
+          "type": "boolean"
+        },
+        "IsArchived": {
+          "type": "boolean"
+        },
+        "SendTool": {
+          "type": "string"
+        },
+        "SendMethod": {
+          "type": "string"
+        },
+        "UsesStreamIDs": {
+          "type": "boolean"
+        },
+        "Uri": {
+          "type": "string"
+        },
+        "HasRemoteChildren": {
+          "type": "boolean"
+        },
+        "IrmProtected": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "Company": {
+          "type": "string"
+        },
+        "TotalSharedFiles": {
+          "type": "integer"
+        },
+        "Contacted": {
+          "type": "integer"
+        },
+        "FullName": {
+          "type": "string"
+        },
+        "ReferredBy": {
+          "type": "string"
+        },
+        "FirstName": {
+          "type": "string"
+        },
+        "LastName": {
+          "type": "string"
+        },
+        "DateCreated": {
+          "type": "string"
+        },
+        "FullNameShort": {
+          "type": "string"
+        },
+        "IsConfirmed": {
+          "type": "boolean"
+        },
+        "IsDeleted": {
+          "type": "boolean"
+        },
+        "AffiliatedPartnerUserId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "UserInfo": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "CompanyName": {
+          "type": "string"
+        },
+        "PlanName": {
+          "type": "string"
+        },
+        "ApplicationUrl": {
+          "type": "string"
+        },
+        "StorageCenterUrl": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "WebhookSubscription": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string"
+        },
+        "WebhookUrl": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

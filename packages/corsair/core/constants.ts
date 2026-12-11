@@ -938,6 +938,7 @@ export const BaseProviders = [
 	'servicem8',
 	'servicenow',
 	'sevdesk',
+	'sharefile',
 	'sharepoint',
 	'shipday',
 	'shipengine',
@@ -2112,6 +2113,7 @@ export const ProviderDisplayNames = {
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
+	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
 	shipday: 'Shipday',
 	shipengine: 'ShipStation API (formerly ShipEngine)',
@@ -3293,6 +3295,7 @@ export type AllProviders =
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'
+	| 'sharefile'
 	| 'sharepoint'
 	| 'shipday'
 	| 'shipengine'
