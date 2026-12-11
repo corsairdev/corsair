@@ -106,7 +106,7 @@ it('falls back to option credentials with a database and prefers stored credenti
 	try {
 		await createIntegrationAndAccount(db.db, 'exactonline');
 		const c = createCredentialTestClient({
-			plugins: [exactonline({ key: optionKey })],
+			plugins: [exactonline({ key: optionKey, site: 'be' })],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
@@ -132,7 +132,8 @@ it('falls back to option credentials with a database and prefers stored credenti
 		).rejects.toThrow();
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
-			const init = fetchMock.mock.calls[i]?.[1];
+			const [url, init] = fetchMock.mock.calls[i] ?? [];
+			expect(new URL(String(url)).hostname).toBe('start.exactonline.be');
 			expect(new Headers(init?.headers).get('Authorization')).toEqual(
 				`Bearer ${key}`,
 			);
