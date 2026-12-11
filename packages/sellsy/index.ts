@@ -108,11 +108,11 @@ export function sellsy<const T extends SellsyPluginOptions>(
 	// Safe: every SellsyPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: SellsyPluginOptions & T = {} as SellsyPluginOptions & T,
 ): ExternalSellsyPlugin<T> {
-	const getToken = createTokenProvider();
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const getToken = createTokenProvider(options);
 	return {
 		id: 'sellsy',
 		schema: SellsySchema,
@@ -167,7 +167,11 @@ export function sellsy<const T extends SellsyPluginOptions>(
 				storedSecret || storedKey || fallback?.clientSecret || fallback?.key;
 			if (!clientId || !clientSecret)
 				throw new AuthMissingError('sellsy', 'api_key');
-			return getToken(tenant, { clientId, clientSecret });
+			const credentials = { clientId, clientSecret };
+			// Core retries 401 responses automatically only for read operations.
+			(ctx as Record<string, unknown>)._refreshAuth = () =>
+				getToken(tenant, credentials);
+			return getToken(tenant, credentials);
 		},
 	} satisfies InternalSellsyPlugin;
 }

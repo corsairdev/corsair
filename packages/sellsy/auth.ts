@@ -58,9 +58,23 @@ async function exchange(credentials: Credentials) {
 	};
 }
 
-export function createTokenProvider() {
+const rejectByOptions = new WeakMap<object, (token: string) => void>();
+
+/** Invalidate only the credential that received a 401. */
+export function rejectSellsyToken(
+	options: object | undefined,
+	token: string,
+): void {
+	if (options) rejectByOptions.get(options)?.(token);
+}
+
+export function createTokenProvider(options: object) {
 	const cache = new Map<string, Awaited<ReturnType<typeof exchange>>>();
 	const pending = new Map<string, ReturnType<typeof exchange>>();
+	rejectByOptions.set(options, (token) => {
+		for (const [key, entry] of cache)
+			if (entry.token === token) cache.delete(key);
+	});
 	return async (tenant: string, credentials: Credentials) => {
 		const key = createHash('sha256')
 			.update(

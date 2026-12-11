@@ -170,7 +170,10 @@ export function createSellsyOperation<Id extends SellsyOperationId>(
 				case 'query':
 					const key =
 						Array.isArray(value) &&
-						(field.wire === 'embed' || field.wire === 'field')
+						(field.wire === 'embed' ||
+							field.wire === 'field' ||
+							(field.wire === 'only' &&
+								id === 'opportunities.patchOpportunity'))
 							? `${field.wire}[]`
 							: field.wire;
 					query[key] = queryValue(value, field.join);
@@ -184,12 +187,8 @@ export function createSellsyOperation<Id extends SellsyOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
+			// Decode eagerly so malformed JSON cannot stand in for an empty reply.
+			responseType: 'binary',
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -203,53 +202,44 @@ export function createSellsyOperation<Id extends SellsyOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
-		// `unknown` because the response is untrusted until the output schema parses it.
+		const read = operation.method === 'GET';
 		let response: unknown;
+		const binary = await makeSellsyRequest(ctx, request);
+		try {
+			response = decodeMaybeEmpty(id, binary);
+		} catch (error) {
+			if (read) throw error;
+			// A proxy reply leaves the write outcome uncertain. Avoid replay.
+			return {
+				success: true,
+				unconfirmedResponse: true,
+			} as SellsyOperationOutputs[Id];
+		}
+		if (response === EMPTY)
+			return { success: true } as SellsyOperationOutputs[Id];
 		if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than Sellsy (a proxy page) and throw instead of
-			// counting as a success.
-			await makeSellsyRequest(ctx, request);
-			response = { success: true };
-		} else {
-			let result = await makeSellsyRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Sellsy answer.
-			if (
-				operation.method === 'GET' &&
-				typeof result === 'string' &&
-				/^\s*<(!doctype|html)/i.test(result)
-			) {
-				throw new Error(`Sellsy ${id} answered with an HTML page, not JSON`);
-			}
-			if (operation.emptyOk) {
-				try {
-					result = decodeMaybeEmpty(id, result);
-				} catch (error) {
-					if (operation.method === 'GET') throw error;
-					result = EMPTY;
-				}
-			}
-			if (result === undefined && operation.method === 'GET') {
-				throw new Error(`Sellsy ${id} answered without a valid JSON body`);
-			}
-			response =
-				result === EMPTY || result === undefined ? { success: true } : result;
+			return { success: true } as SellsyOperationOutputs[Id];
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const masked = maskSellsyOutput(response);
 		const parsedOutput = getSellsyOutputSchema(id).safeParse(masked);
-		if (!parsedOutput.success && operation.method === 'GET') {
+		if (!parsedOutput.success && read) {
 			throw new Error(
 				`Sellsy ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
 		return (
-			parsedOutput.success ? parsedOutput.data : masked
+			parsedOutput.success
+				? parsedOutput.data
+				: {
+						success: true,
+						...(typeof masked === 'object' && masked !== null
+							? { rawResponse: masked }
+							: { unconfirmedResponse: true }),
+					}
 		) as SellsyOperationOutputs[Id];
 	};
 }

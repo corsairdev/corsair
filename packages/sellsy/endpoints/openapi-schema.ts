@@ -519,7 +519,13 @@ export function getSellsyInputSchema(
 }
 
 function buildOutputSchema(operation: SellsyOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return SellsyEmptyResponseSchema;
+	const acknowledgment = SellsyEmptyResponseSchema.extend({
+		unconfirmedResponse: z.literal(true).optional(),
+		...(operation.method === 'GET'
+			? {}
+			: { rawResponse: z.unknown().optional() }),
+	});
+	if (operation.response === 'empty') return acknowledgment;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	const schema = schemaFromOpenApi(
@@ -527,9 +533,7 @@ function buildOutputSchema(operation: SellsyOperationDefinition): z.ZodType {
 		'response',
 		definitionCache,
 	);
-	return operation.emptyOk
-		? z.union([schema, SellsyEmptyResponseSchema])
-		: schema;
+	return z.union([schema, acknowledgment]);
 }
 
 export function getSellsyOutputSchema(id: string): z.ZodType {

@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { rejectSellsyToken } from './auth';
 import { sellsyDefinitions, sellsyOperations } from './endpoints/manifest';
 
 /**
@@ -40,6 +41,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type SellsyCallContext = {
 	key: string;
+	options?: object;
 };
 
 /**
@@ -139,6 +141,7 @@ export async function makeSellsyRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
+			if (error.status === 401) rejectSellsyToken(ctx.options, ctx.key);
 			throw withoutRequestData(error, ctx.key, base);
 		}
 		throw error;
@@ -644,12 +647,16 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result = Object.create(null) as Record<string, unknown>;
+		let counter = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const key =
+				scrubSent(field, sent, depth + 1) === field
+					? field
+					: replacementKey(result, value, () => ++counter);
+			result[key] = field === 'loc' ? true : scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

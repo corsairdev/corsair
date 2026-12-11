@@ -257,3 +257,51 @@ it('routes the signed JSON envelope to the stored company before running hooks',
 		testDb.cleanup();
 	}
 });
+
+it('exchanges a new token after the provider rejects a cached token on a read', async () => {
+	const client = api();
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token('mock-rejected'))
+		.mockResolvedValueOnce(
+			Response.json({ error: 'invalid_token' }, { status: 401 }),
+		)
+		.mockResolvedValueOnce(token('mock-renewed'))
+		.mockResolvedValueOnce(Response.json({}));
+	await client.quotas.get({});
+	expect(fetch.mock.calls[0]?.[0]).toBe(tokenUrl);
+	expect(fetch.mock.calls[2]?.[0]).toBe(tokenUrl);
+	expect(
+		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer mock-rejected');
+	expect(
+		new Headers(fetch.mock.calls[3]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer mock-renewed');
+});
+
+it('sends bracketed opportunity selectors and marks a non-JSON write response as unconfirmed', async () => {
+	const client = api();
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			new Response('<html>proxy</html>', {
+				headers: { 'Content-Type': 'text/html' },
+			}),
+		);
+	await client.opportunities.patchOpportunity({
+		id: 1,
+		only: ['name', 'status'],
+		name: 'Example',
+		status: 'open',
+	});
+	const url = new URL(String(fetch.mock.calls[1]?.[0]));
+	expect(url.searchParams.getAll('only[]')).toEqual(['name', 'status']);
+	expect(url.searchParams.getAll('only')).toEqual([]);
+	await expect(client.accountingCodes.delete({ id: 1 })).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+	});
+	expect(fetch).toHaveBeenCalledTimes(3);
+});

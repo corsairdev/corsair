@@ -23505,7 +23505,7 @@ export type SellsyOperationInputs = {
 	};
 };
 
-export type SellsyOperationOutputs = {
+type SellsyDocumentedOutputs = {
 	'accountingCodes.create': SellsyAccountingCode;
 	'accountingCodes.delete': {
 		/** Sellsy accepted the call; it answered with no body. */
@@ -26025,4 +26025,16 @@ export type SellsyOperationOutputs = {
 		data?: Array<SellsyWebhookReadItem> | null;
 	};
 	'webhooks.update': SellsyWebhookReadItem;
+};
+
+export type SellsyOperationOutputs = {
+	[Id in keyof SellsyDocumentedOutputs]:
+		| SellsyDocumentedOutputs[Id]
+		| ({
+				success: true;
+				rawResponse?: SellsyJsonValue;
+				unconfirmedResponse?: true;
+		  } & Partial<
+				Record<Exclude<keyof SellsyDocumentedOutputs[Id], 'success'>, never>
+		  >);
 };
