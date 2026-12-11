@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { emarsysInputSchemas, emarsysOutputSchemas } from './openapi-schema';
 import type {
+	EmarsysJsonValue,
 	EmarsysOperationInputs,
 	EmarsysOperationOutputs,
 } from './operation-types';
@@ -9,7 +10,17 @@ import type {
 // (`accounts.getAdministrator.create`, `invoices.list`).
 
 export type EmarsysEndpointInputs = EmarsysOperationInputs;
-export type EmarsysEndpointOutputs = EmarsysOperationOutputs;
+export type EmarsysEndpointOutputs = {
+	[Id in keyof EmarsysOperationOutputs]:
+		| EmarsysOperationOutputs[Id]
+		| ({
+				success: true;
+				unconfirmedResponse?: true;
+				rawResponse?: EmarsysJsonValue;
+		  } & Partial<
+				Record<Exclude<keyof EmarsysOperationOutputs[Id], 'success'>, never>
+		  >);
+};
 
 export type {
 	EmarsysJsonValue,

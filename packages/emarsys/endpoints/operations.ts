@@ -1,5 +1,4 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { BinaryResponse } from 'corsair/http';
 import type { EmarsysRequest } from '../client';
 import { makeEmarsysRequest } from '../client';
 import type { EmarsysContext } from '../index';
@@ -9,21 +8,21 @@ import {
 	emarsysInputFields,
 	emarsysOperationFor,
 	getEmarsysInputSchema,
-	getEmarsysOutputSchema,
+	getEmarsysWireOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
 import type {
 	EmarsysOperationId,
 	EmarsysOperationInputs,
-	EmarsysOperationOutputs,
 } from './operation-types';
+import type { EmarsysEndpointOutputs } from './types';
 
 export type EmarsysOperationEndpoint<Id extends EmarsysOperationId> =
 	CorsairEndpoint<
 		EmarsysContext,
 		EmarsysOperationInputs[Id],
-		EmarsysOperationOutputs[Id]
+		EmarsysEndpointOutputs[Id]
 	>;
 
 type Issue = {
@@ -70,22 +69,6 @@ export function describeIssues(
 			return `${where}: ${message}`;
 		})
 		.join('; ');
-}
-
-/**
- * The body of a route the spec documents without one, read as bytes:
- * nothing (or whitespace) and JSON both pass; anything else (a proxy page)
- * is an error, never a made-up success.
- */
-// `unknown` because the value came from core's binary transport.
-export // `unknown` because the value came from core's binary transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
 }
 
 /**
@@ -179,12 +162,6 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route documented without a body is read as bytes: core turns both
-			// an empty body and JSON it can't decode into `undefined`, and only
-			// the second is an error.
-			...(operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
 		if (
@@ -259,9 +236,9 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 				Accept: 'text/plain, text/markdown, */*',
 				...headers,
 			};
-			const binary = await makeEmarsysRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Emarsys returned no body');
+			const result = await makeEmarsysRequest(ctx, request);
+			if (result.kind !== 'bytes') throw new Error('Emarsys returned no body');
+			const binary = result.response;
 			// A text route answers text; an HTML page is a proxy or login page.
 			const type = (binary.contentType ?? '').toLowerCase();
 			if (
@@ -276,40 +253,45 @@ export function createEmarsysOperation<Id extends EmarsysOperationId>(
 				text: new TextDecoder().decode(binary.bytes),
 				contentType: binary.contentType ?? null,
 			};
-		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer; a body
-			// that is neither empty nor JSON throws instead of counting as one.
-			await makeEmarsysRequest(ctx, request);
-			response = { success: true };
 		} else {
 			const result = await makeEmarsysRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Emarsys answer.
-			if (
-				typeof result === 'string' &&
-				/^\s*<(!doctype|html)/i.test(result) &&
-				!isMutation
-			) {
-				throw new Error(`Emarsys ${id} answered with an HTML page, not JSON`);
+			if (result.kind === 'empty') {
+				return { success: true } as EmarsysEndpointOutputs[Id];
 			}
-			if (result === undefined && !isMutation) {
-				throw new Error(`Emarsys ${id} answered without a valid JSON body`);
+			if (result.kind !== 'json') {
+				if (!isMutation) {
+					const reason =
+						result.kind === 'invalid' && result.html
+							? 'with an HTML page, not JSON'
+							: 'without a valid JSON body';
+					throw new Error(`Emarsys ${id} answered ${reason}`);
+				}
+				return {
+					success: true,
+					unconfirmedResponse: true,
+				} as EmarsysEndpointOutputs[Id];
 			}
-			response = result ?? { success: true };
+			// The client checked any provider reply code, including on bodyless routes.
+			response =
+				operation.response === 'empty' ? { success: true } : result.value;
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
 		const masked = maskEmarsysOutput(response);
-		const parsedOutput = getEmarsysOutputSchema(id).safeParse(masked);
-		if (!parsedOutput.success && !isMutation) {
+		const parsedOutput = getEmarsysWireOutputSchema(id).safeParse(masked);
+		if (parsedOutput.success)
+			return parsedOutput.data as EmarsysEndpointOutputs[Id];
+		if (!isMutation) {
 			throw new Error(
 				`Emarsys ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
-		return (
-			parsedOutput.success ? parsedOutput.data : masked
-		) as EmarsysOperationOutputs[Id];
+		return {
+			success: true,
+			unconfirmedResponse: true,
+			...(typeof masked === 'object' && masked !== null
+				? { rawResponse: masked }
+				: {}),
+		} as EmarsysEndpointOutputs[Id];
 	};
 }

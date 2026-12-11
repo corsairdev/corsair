@@ -1,6 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
@@ -99,6 +100,13 @@ export const EMARSYS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
+type EmarsysResponse =
+	| { kind: 'empty' }
+	| { kind: 'invalid'; html: boolean }
+	| { kind: 'bytes'; response: BinaryResponse }
+	// Provider JSON is untrusted until the operation validates it.
+	| { kind: 'json'; value: unknown };
+
 function mediaTypeFor(options: EmarsysRequest): string | undefined {
 	const body = options.body;
 	if (body === undefined) return undefined;
@@ -112,7 +120,7 @@ function mediaTypeFor(options: EmarsysRequest): string | undefined {
 export async function makeEmarsysRequest(
 	ctx: EmarsysCallContext,
 	options: EmarsysRequest,
-): Promise<unknown> {
+): Promise<EmarsysResponse> {
 	if (!ctx.key) {
 		throw new AuthMissingError('emarsys', 'api_key');
 	}
@@ -126,27 +134,27 @@ export async function makeEmarsysRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
+		responseType: 'binary',
 	};
 	try {
 		const rateLimit = EMARSYS_RATE_LIMIT_CONFIG;
-		let result = await withCappedRateLimitWaits(
+		const binary = await withCappedRateLimitWaits(
 			() =>
-				request<unknown>(config, requestOptions, {
+				request<BinaryResponse>(config, requestOptions, {
 					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
 				}),
 			rateLimit,
 		);
-		if (
-			options.path.startsWith('/v3/ac/programs') &&
-			typeof result === 'string' &&
-			/^\s*\{/.test(result)
-		) {
-			try {
-				result = JSON.parse(result);
-			} catch {
-				// Output validation distinguishes an invalid read from a completed write.
-			}
+		if (options.responseType === 'binary')
+			return { kind: 'bytes', response: binary };
+		const text = new TextDecoder().decode(binary.bytes).trim();
+		if (!text) return { kind: 'empty' };
+		// Parse provider JSON even if the endpoint uses a legacy Content-Type.
+		let result: unknown;
+		try {
+			result = JSON.parse(text);
+		} catch {
+			return { kind: 'invalid', html: /^<(!doctype|html)/i.test(text) };
 		}
 		const fields = recordOf(result);
 		const replyCode = fields?.replyCode;
@@ -171,7 +179,7 @@ export async function makeEmarsysRequest(
 				'SAP Emarsys rejected the request',
 			);
 		}
-		return result;
+		return { kind: 'json', value: result };
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base);
@@ -333,7 +341,7 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(
-		scrubSent(withoutEchoedValues(maskEmarsysOutput(error.body)), sent),
+		scrubSent(withoutEchoedValues(maskEmarsysOutput(error.body, true)), sent),
 	);
 
 	// A proxy can send its own reason phrase: it is scrubbed like the body.

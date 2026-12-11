@@ -28,26 +28,29 @@ await corsair.emarsys.api.events.create({ name: 'example' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
-| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
-| `data` | `object \| null` | No | The requested data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: number | null,
-  name?: string | null
-} | null
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -72,26 +75,29 @@ await corsair.emarsys.api.events.delete({ eventId: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*; otherwise, see [errors](docs/response-codes/http-400-errors.md). |
-| `replyText` | `string \| null` | No | Additional information on the status of the request. |
-| `data` | `string \| number \| object \| null` | No | Contains the requested data, if applicable. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
-string | number | {
-  ?: {
-  } | null
-} | null | null
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -116,26 +122,25 @@ await corsair.emarsys.api.events.get({ eventId: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
-| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
-| `data` | `object[] \| null` | No | The requested data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: number | null,
-  name?: string | null
-}[] | null
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -155,27 +160,26 @@ await corsair.emarsys.api.events.list({});
 **Input:** _empty object_
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
-| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
-| `data` | `object[] \| null` | No | The requested data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  created?: string | null
-}[] | null
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    created?: string | null
+  }[] | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -200,27 +204,26 @@ await corsair.emarsys.api.events.listUsesOfExternalEvent({ eventId: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
-| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
-| `data` | `object \| null` | No | The requested data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  program_ids?: number[] | null,
-  email_ids?: number[] | null,
-  interactions_program_ids?: string[] | null
-} | null
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    program_ids?: number[] | null,
+    email_ids?: number[] | null,
+    interactions_program_ids?: string[] | null
+  } | null
+} | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -333,6 +336,12 @@ string | {
       interactionsProgram?: boolean | null
     } | null
   } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
 }
 ```
 </Accordion>
@@ -351,11 +360,12 @@ Activates a wishlist update event for the specified contacts. ### Prerequisites 
 
 ```ts
 await corsair.emarsys.api.events.triggerWishlistUpdate({
-	key_id: 'example',
+	key_id: '3',
 	events: [{
-		external_id: 'example',
-		event_time: 'example',
-		wishlist_content: [{ item_id: 'example' }],
+		external_id: 'jamie@example.com',
+		event_time: '2026-06-19T00:00:00Z',
+		wishlist_content: [{ item_id: 'spring-01' }],
+		event_attributes: { source: 'web' },
 	}],
 });
 ```
@@ -379,10 +389,7 @@ await corsair.emarsys.api.events.triggerWishlistUpdate({
     item_id: string,
     quantity?: number
   }[],
-  event_attributes?: {
-    myNumber?: number,
-    myString?: string
-  }
+  event_attributes?: Record<string, any>
 }[]
 ```
 </Accordion>
@@ -412,6 +419,12 @@ await corsair.emarsys.api.events.triggerWishlistUpdate({
       } | null
     } | null
   } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
 }
 ```
 </Accordion>
@@ -441,26 +454,29 @@ await corsair.emarsys.api.events.update({ eventId: 1, name: 'example' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
-| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
-| `data` | `object \| null` | No | The requested data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: number | null,
-  name?: string | null
-} | null
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

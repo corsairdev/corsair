@@ -4,7 +4,11 @@ import type {
 	EmarsysOpenApiSchema,
 	EmarsysOperationDefinition,
 } from './manifest';
-import { emarsysDefinitions, emarsysOperations } from './manifest';
+import {
+	emarsysDefinitions,
+	emarsysOperations,
+	isReadOperation,
+} from './manifest';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;
@@ -458,6 +462,7 @@ const definitionCache = new Map<string, z.ZodType>();
 // `unknown` is necessary because each cached request schema has its own fields.
 const inputSchemaCache = new Map<string, z.ZodType<Record<string, unknown>>>();
 const outputSchemaCache = new Map<string, z.ZodType>();
+const wireOutputSchemaCache = new Map<string, z.ZodType>();
 const operationsById = new Map(
 	emarsysOperations.map((operation) => [operation.id, operation]),
 );
@@ -504,10 +509,38 @@ function buildOutputSchema(operation: EmarsysOperationDefinition): z.ZodType {
 	return schema;
 }
 
+export function getEmarsysWireOutputSchema(id: string): z.ZodType {
+	let schema = wireOutputSchemaCache.get(id);
+	if (!schema) {
+		schema = buildOutputSchema(emarsysOperationFor(id));
+		wireOutputSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
+const uncertainAcknowledgment = EmarsysEmptyResponseSchema.extend({
+	unconfirmedResponse: z.literal(true),
+	// JSON returned by a provider write may use an undocumented shape.
+	rawResponse: z.unknown().optional(),
+});
+
 export function getEmarsysOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildOutputSchema(emarsysOperationFor(id));
+		const operation = emarsysOperationFor(id);
+		const wireSchema = getEmarsysWireOutputSchema(id);
+		schema =
+			operation.response === 'text'
+				? wireSchema
+				: operation.response === 'empty'
+					? z.union([wireSchema, uncertainAcknowledgment])
+					: isReadOperation(operation)
+						? z.union([wireSchema, EmarsysEmptyResponseSchema])
+						: z.union([
+								wireSchema,
+								EmarsysEmptyResponseSchema,
+								uncertainAcknowledgment,
+							]);
 		outputSchemaCache.set(id, schema);
 	}
 	return schema;

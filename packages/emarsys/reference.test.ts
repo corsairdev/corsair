@@ -299,7 +299,88 @@ it('masks a credential in an unexpected successful write reply', async () => {
 			key_id: '3',
 			fields: { '3': 'jamie@example.com' },
 		}),
-	).resolves.toEqual([{ id: 9 }]);
+	).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+		rawResponse: [{ id: 9 }],
+	});
+});
+
+it('distinguishes unreadable successful writes from provider rejections and empty replies', async () => {
+	const { api } = createCorsair({ plugins: [emarsys(options)] }).emarsys;
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(new Response('<html>Proxy reply</html>'))
+		.mockResolvedValueOnce(
+			Response.json({ replyCode: 2004, replyText: 'Invalid key field id' }),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(
+			new Response('{', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+	await expect(
+		api.contacts.create({
+			key_id: '3',
+			fields: { '3': 'jamie@example.com' },
+		}),
+	).resolves.toEqual({ success: true, unconfirmedResponse: true });
+	await expect(api.autoImportProfiles.create({})).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining('Invalid key field id'),
+	});
+	await expect(api.accounts.getSettings({})).resolves.toEqual({
+		success: true,
+	});
+	await expect(api.accounts.getSettings({})).rejects.toThrow(/valid JSON body/);
+	expect(mock).toHaveBeenCalledTimes(5);
+});
+
+it('sends documented date-only metrics and arbitrary wishlist event attributes', async () => {
+	const { api } = createCorsair({ plugins: [emarsys(options)] }).emarsys;
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(ok({ id: 17 }))
+		.mockResolvedValueOnce(ok({}));
+	const dates = {
+		type: 'opened' as const,
+		start_date: '2026-06-19',
+		end_date: '2026-06-20',
+	};
+	const wishlist = {
+		key_id: '3',
+		events: [
+			{
+				external_id: 'jamie@example.com',
+				event_time: '2026-06-19T00:00:00Z',
+				wishlist_content: [{ item_id: 'spring-01' }],
+				event_attributes: {
+					source: 'web',
+					weights: [1, 3],
+					context: { signedIn: true },
+				},
+			},
+		],
+	};
+	await expect(
+		api.emailCampaigns.queryEmailResponseMetricsAndDeliverability(dates),
+	).resolves.toMatchObject({
+		data: { id: 17 },
+	});
+	await expect(
+		api.events.triggerWishlistUpdate(wishlist),
+	).resolves.toMatchObject({ replyCode: 0 });
+	expect(
+		mock.mock.calls
+			.slice(1)
+			.map(([url, init]) => [url, JSON.parse(String(init?.body))]),
+	).toEqual([
+		[base + '/email/responses', dates],
+		[base + '/wishlist/update', wishlist],
+	]);
 });
 
 it('lists segments and tracked links without a detail identifier', async () => {
@@ -308,12 +389,24 @@ it('lists segments and tracked links without a detail identifier', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(token())
 		.mockResolvedValueOnce(ok([{ id: 42, criteriaTypes: ['contact'] }]))
-		.mockResolvedValueOnce(ok([]));
+		.mockResolvedValueOnce(
+			ok([
+				{ id: 1, url: 'https://shop.example/promo?code=SUMMER' },
+				{ id: 2, url: 'https://shop.example/signed?sig=mock-signature' },
+			]),
+		);
 	await expect(
 		corsair.emarsys.api.segments.listSegments({}),
 	).resolves.toMatchObject({ data: [{ criteriaTypes: ['contact'] }] });
-	await corsair.emarsys.api.trackedLinks.listTrackedLinksInEmailCampaign({
-		emailId: 42,
+	await expect(
+		corsair.emarsys.api.trackedLinks.listTrackedLinksInEmailCampaign({
+			emailId: 42,
+		}),
+	).resolves.toMatchObject({
+		data: [
+			{ url: 'https://shop.example/promo?code=SUMMER' },
+			{ url: '[REDACTED]' },
+		],
 	});
 	expect(mock.mock.calls.slice(1).map(([url]) => url)).toEqual([
 		base + '/filter',

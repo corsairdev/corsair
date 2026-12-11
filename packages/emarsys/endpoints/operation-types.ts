@@ -740,7 +740,7 @@ export type EmarsysOperationInputs = {
 			| 'block_bounced';
 		/** Returns metrics from the specified date. **Accepted format:** YYYY-MM-DD */
 		start_date?: string;
-		/** Returns metrics until the specified date. **Accepted format:** YYYY-MM-DD> */
+		/** Returns metrics until the specified date. **Accepted format:** YYYY-MM-DD */
 		end_date?: string;
 		/** If provided, queries a specific campaign. */
 		campaign_id?: number;
@@ -885,10 +885,7 @@ export type EmarsysOperationInputs = {
 				quantity?: number;
 			}>;
 			/** Additional custom attributes to the event. Any field with any type of value can be provided. */
-			event_attributes?: {
-				myNumber?: number;
-				myString?: string;
-			};
+			event_attributes?: Record<string, EmarsysJsonValue>;
 		}>;
 	};
 	'events.update': {
