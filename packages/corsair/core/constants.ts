@@ -182,6 +182,7 @@ export const BaseProviders = [
 	'canvas',
 	'capsulecrm',
 	'carbone',
+	'carta',
 	'castingwords',
 	'cdrplatform',
 	'celigo',
@@ -1345,6 +1346,7 @@ export const ProviderDisplayNames = {
 	canvas: 'Canvas LMS',
 	capsulecrm: 'Capsule CRM',
 	carbone: 'Carbone',
+	carta: 'Carta',
 	castingwords: 'CastingWords',
 	cdrplatform: 'CDR Platform',
 	celigo: 'Celigo',
@@ -2515,6 +2517,7 @@ export type AllProviders =
 	| 'canvas'
 	| 'capsulecrm'
 	| 'carbone'
+	| 'carta'
 	| 'castingwords'
 	| 'cdrplatform'
 	| 'celigo'
