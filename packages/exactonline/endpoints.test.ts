@@ -275,3 +275,13 @@ it('requires a linked account and one nonblank name for a new contact', () => {
 			.success,
 	).toBe(false);
 });
+
+it('rejects an invalid account representation from a successful create', async () => {
+	reply(201, { d: { Name: 77 } });
+	await expect(
+		endpointFor('accounts.create')(ctx(), {
+			division: 123456,
+			Name: 'Mock customer',
+		}),
+	).rejects.toThrow('EXACTONLINE accounts.create response did not match');
+});

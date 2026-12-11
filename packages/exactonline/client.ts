@@ -131,13 +131,13 @@ async function sendExactOnlineRequest(
 				try {
 					content = JSON.parse(plain);
 				} catch {
-					if (!response.ok) content = plain;
+					if (response.ok)
+						throw new Error('Exact Online returned invalid JSON');
+					content = plain;
 				}
 			}
-		} catch {
-			if (response.ok && request.method === 'GET') {
-				throw new Error('Exact Online response body could not be read');
-			}
+		} catch (error) {
+			if (response.ok) throw error;
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'), base);

@@ -179,13 +179,6 @@ export function createExactOnlineOperation<Id extends ExactOnlineOperationId>(
 			};
 		}
 		if (!parsed.success || response === undefined) {
-			if (operation.method !== 'GET') {
-				return {
-					success: true,
-					status: result.status,
-					...(response === undefined ? {} : { body: response }),
-				};
-			}
 			throw new Error(
 				`EXACTONLINE ${id} response did not match its documented schema: ${describeIssues(id, parsed.error?.issues ?? [], 'output', 3)}`,
 			);
