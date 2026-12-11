@@ -163,6 +163,8 @@ export function createMaximizerOperation<Id extends MaximizerOperationId>(
 			method: operation.method,
 			path: operation.path,
 			singleAttempt: operation.singleAttempt,
+			requireJsonResponse:
+				operation.response === 'json' && !operation.singleAttempt,
 			pathParameters,
 			query,
 			headers,

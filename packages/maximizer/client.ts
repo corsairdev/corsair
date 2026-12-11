@@ -74,6 +74,7 @@ export type MaximizerRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	requireJsonResponse?: boolean;
 	timeoutMs?: number;
 	singleAttempt?: boolean;
 	protectedCredential?: string;
@@ -160,6 +161,7 @@ export async function makeMaximizerRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		requireJsonResponse: options.requireJsonResponse,
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
@@ -697,12 +699,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 1;
+		for (const [field, child] of Object.entries(value)) {
+			const cleaned = scrubSent(field, sent, depth + 1);
+			const key =
+				cleaned === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[key] = field === 'loc' || scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

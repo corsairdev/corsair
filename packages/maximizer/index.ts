@@ -180,9 +180,13 @@ export function maximizer<const T extends MaximizerPluginOptions>(
 			if (source === 'webhook')
 				return JSON.stringify(await readWebhookSettings(ctx, options));
 			if (ctx.authType === 'oauth_2') {
+				const { redirect_url } = await ctx.keys.get_integration_credentials();
 				return getOAuthAccessToken(ctx, {
 					plugin: 'maximizer',
 					tokenUrl: 'https://auth.maximizer.com/v1/token',
+					extraParams: redirect_url
+						? { redirect_uri: redirect_url }
+						: undefined,
 				});
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

@@ -409,3 +409,86 @@ it('uses the inline webhook secret for a stored default scope until a secret is 
 		db.cleanup();
 	}
 });
+
+it('decodes an Octopus validation JSON reply labeled as a binary response', async () => {
+	const corsair = corsairForTests();
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({ Code: 0, Opportunity: { Status: 'Open' } }),
+				{ headers: { 'Content-Type': 'application/octet-stream' } },
+			),
+		);
+	await expect(
+		corsair.maximizer.api.objects.validate({
+			entity: 'Opportunity',
+			data: { Objective: 'Example opportunity' },
+		}),
+	).resolves.toMatchObject({ Code: 0, Opportunity: { Status: 'Open' } });
+});
+
+it('scrubs credentials echoed as provider error keys', async () => {
+	const corsair = corsairForTests();
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ 'unit-token': 'Invalid credential', message: 'Access denied' },
+				{ status: 401 },
+			),
+		);
+	const error = await corsair.maximizer.api.objects
+		.read({
+			entity: 'AbEntry',
+			query: { Scope: { Fields: { Key: 1 } } },
+		})
+		.catch((cause: unknown) => cause);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({
+		status: 401,
+		body: { message: 'Access denied' },
+	});
+	expect(JSON.stringify(error)).not.toContain('unit-token');
+});
+
+it('sends the registered redirect URI in a local OAuth refresh', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'maximizer', 'default');
+		const corsair = createCorsair({
+			plugins: [maximizer({ authType: 'oauth_2' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 53).toString('base64'),
+		});
+		const app = corsair.keys.maximizer;
+		await app.issue_new_dek();
+		await app.set_client_id('mock-client');
+		await app.set_client_secret('mock-secret');
+		const redirect = 'https://mock.example.com/callback';
+		await app.set_redirect_url(redirect);
+		const { api, keys } = corsair.maximizer;
+		await keys.issue_new_dek();
+		await keys.set_refresh_token('mock-refresh');
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'mock-refreshed', expires_in: 600 }),
+			)
+			.mockResolvedValueOnce(Response.json({ Code: 0 }));
+		await api.objects.read({
+			entity: 'AbEntry',
+			query: { Scope: { Fields: { Key: 1 } } },
+		});
+		expect(
+			new URLSearchParams(String(mock.mock.calls[0]?.[1]?.body)).get(
+				'redirect_uri',
+			),
+		).toBe(redirect);
+		expect(
+			new Headers(mock.mock.calls[1]?.[1]?.headers).get('authorization'),
+		).toBe('Bearer mock-refreshed');
+	} finally {
+		db.cleanup();
+	}
+});
