@@ -1,0 +1,94 @@
+---
+title: "TriNet HR Platform webhooks"
+sidebarTitle: "Webhooks"
+description: "TriNet HR Platform incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The TriNet HR Platform plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zenefits/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `receive` (`events.receive`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Receive
+
+`events.receive`
+
+Receive TriNet HR Platform company, people, employment, time off, and application lifecycle events.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `/meta/event` | Yes | — |
+| `type` | `companies.did_create \| companies.did_change \| people.did_create \| people.did_change \| employments.did_start \| employments.will_start \| employments.did_terminate \| employments.did_create \| employments.did_change \| banks.did_create \| banks.did_change \| company_banks.did_create \| company_banks.did_change \| departments.did_create \| departments.did_change \| locations.did_create \| locations.did_change \| equal_employment_opportunities.did_create \| equal_employment_opportunities.did_change \| labor_groups.did_create \| labor_groups.did_change \| labor_group_types.did_create \| labor_group_types.did_change \| custom_fields.did_create \| custom_fields.did_change \| custom_field_values.did_create \| custom_field_values.did_change \| time_durations.did_create \| time_durations.did_change \| vacation_requests.did_create \| vacation_requests.did_change \| vacation_types.did_create \| vacation_types.did_change \| person_subscriptions.did_enable \| person_subscriptions.did_disable \| company_installs.did_uninstall \| flows.did_complete.hiring \| flows.did_complete.onboarding \| flows.did_complete.termination \| flows.did_complete.employment_change \| flow.did_complete.hiring \| flow.did_complete.onboarding \| flow.did_complete.termination \| flow.did_complete.employment_change` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zenefits({
+    webhookHooks: {
+        events: {
+            receive: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

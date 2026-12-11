@@ -1,0 +1,167 @@
+import { zenefitsDefinitions } from './endpoints/manifest';
+
+const REDACTED = '[REDACTED]';
+const HAS_TEXT = /[\p{L}\p{N}]/u;
+const CREDENTIAL =
+	/^(?:authorization|cookie|setcookie|clientsecret|secret|password|pin|signature|(?:access|refresh|auth|bearer)?token|(?:api|access|private|encryption|signing)key)$/i;
+const FINANCIAL_ID =
+	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked)$/i;
+const CONTACT_VALUE =
+	/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?<![\d-])(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-]?)\d{3}[ .-]?\d{4}(?![\d-])|\b\d{3}-\d{2}-\d{4}\b/gi;
+const SIGNED_LINK =
+	/https?:\/\/[^\s"'<>]+[?&](?:x-amz-[\w-]+|sig(?:nature)?|(?:access_)?token|access_key|secret|password|key)=\S+/gi;
+
+function normalized(field: string) {
+	return field.replace(/[_-]/g, '');
+}
+
+export function isCredentialField(field: string) {
+	return (
+		CREDENTIAL.test(normalized(field)) || FINANCIAL_ID.test(normalized(field))
+	);
+}
+
+export function asRecord(value: unknown): Record<string, unknown> {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: {};
+}
+
+const SSN_VALUE = /\b\d{3}-\d{2}-\d{4}\b/g;
+const PRIVATE_FIELDS =
+	/^(?:authorization|token|webhooksecret|signingsecret|numberlast4full|reservedfields|fields|photourl|photothumbnailurl|customfieldvalues|password|accesstoken|refreshtoken|accountnumber|routingnumberany)$/i;
+const WEBHOOK_CONTACT =
+	/email|phone|street|postalcode|birth|first.?name|last.?name|preferred.?name|salary/i;
+
+export function maskOutput(
+	value: unknown,
+	secret: string,
+	webhook = false,
+): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskOutput(item, secret, webhook));
+	if (typeof value === 'string') {
+		const text = secret ? value.replaceAll(secret, REDACTED) : value;
+		return text.replace(SSN_VALUE, REDACTED).replace(SIGNED_LINK, REDACTED);
+	}
+	if (value === null || typeof value !== 'object') return value;
+	const record = asRecord(value);
+	const bank =
+		typeof record.object === 'string' &&
+		/\/banks$|\/company_banks$/.test(record.object);
+	const custom =
+		typeof record.object === 'string' &&
+		/\/custom_field_values$/.test(record.object);
+	return Object.fromEntries(
+		Object.entries(record)
+			.filter(
+				([key]) =>
+					(!secret || !key.includes(secret)) &&
+					!isCredentialField(key) &&
+					!PRIVATE_FIELDS.test(normalized(key)) &&
+					!(bank && /^(?:number|routing|account|ein)$/i.test(key)) &&
+					!(custom && key === 'value') &&
+					!(webhook && WEBHOOK_CONTACT.test(key)),
+			)
+			.map(([key, child]) => [key, maskOutput(child, secret, webhook)]),
+	);
+}
+
+export type Echo = { text: string; exact: boolean };
+const STRUCTURAL_SUFFIX =
+	/^(?:dettypes|codeResource|category)$|(?:Code|reason|status|gender|relationship|filingStatus|ratePer)$/i;
+const PERSON_NAME = /^(?:first|last|middle|preferred|priorlast)name$/i;
+
+export function collectEcho(
+	value: unknown,
+	schema: Record<string, unknown>,
+	name: string,
+	echoes: Echo[],
+	secret = isCredentialField(name),
+) {
+	if (typeof schema.$ref === 'string') {
+		schema = asRecord(zenefitsDefinitions[schema.$ref]);
+	}
+	if (Array.isArray(value)) {
+		for (const item of value)
+			collectEcho(item, asRecord(schema.items), name, echoes, secret);
+	} else if (value !== null && typeof value === 'object') {
+		for (const [field, item] of Object.entries(value)) {
+			collectEcho(
+				item,
+				asRecord(asRecord(schema.properties)[field]),
+				field,
+				echoes,
+				secret || isCredentialField(field),
+			);
+		}
+	} else if (
+		typeof value === 'string' ||
+		(typeof value === 'number' && (secret || /id$/i.test(name)))
+	) {
+		if (
+			!secret &&
+			(schema.const === value ||
+				(Array.isArray(schema.enum) && schema.enum.includes(value)) ||
+				STRUCTURAL_SUFFIX.test(name))
+		)
+			return;
+		const text = String(value).trim();
+		if (
+			HAS_TEXT.test(text) &&
+			(secret ||
+				text.length >= 3 ||
+				PERSON_NAME.test(normalized(name)) ||
+				/ids?$/i.test(name))
+		) {
+			echoes.push({ text, exact: !secret || text.length < 6 });
+			if (text.length >= 3 && PERSON_NAME.test(normalized(name))) {
+				for (const part of text.split(/\s+/)) {
+					if (part !== text && part.length >= 3 && HAS_TEXT.test(part))
+						echoes.push({ text: part, exact: true });
+				}
+			}
+		}
+	}
+}
+
+const VENDOR =
+	/(?<![\w.@-])(?:(?:api|secure|developers)\.)?(?:zenefits|trinet)\.com(?![\w.-])/gi;
+
+function escapeRegex(text: string) {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function scrubText(message: string, echoes: readonly Echo[]) {
+	const protectedSpans = Array.from(
+		message.matchAll(VENDOR),
+		(match) => [match.index, match.index + match[0].length] as const,
+	);
+	const marks = new Uint8Array(message.length);
+	for (const { text, exact } of echoes) {
+		if (!HAS_TEXT.test(text)) continue;
+		const spellings = new Set([
+			text,
+			encodeURIComponent(text),
+			new URLSearchParams({ v: text }).toString().slice(2),
+		]);
+		for (const spelling of spellings) {
+			const match = escapeRegex(spelling);
+			const pattern = new RegExp(
+				exact ? `(?<![\\p{L}\\p{N}_])${match}(?![\\p{L}\\p{N}_])` : match,
+				'gu',
+			);
+			for (const hit of message.matchAll(pattern))
+				marks.fill(1, hit.index, hit.index + hit[0].length);
+		}
+	}
+	for (const match of message.matchAll(CONTACT_VALUE))
+		marks.fill(1, match.index, match.index + match[0].length);
+	for (const [start, end] of protectedSpans) marks.fill(0, start, end);
+	let output = '';
+	for (let index = 0; index < message.length; index++) {
+		if (!marks[index]) output += message[index];
+		else if (index === 0 || !marks[index - 1]) output += REDACTED;
+	}
+	return output.replace(SIGNED_LINK, REDACTED);
+}

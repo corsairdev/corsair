@@ -1208,6 +1208,7 @@ export const BaseProviders = [
 	'youtube',
 	'zendesk',
 	'zendesksell',
+	'zenefits',
 	'zenrows',
 	'zenserp',
 	'zep',
@@ -2441,6 +2442,7 @@ export const ProviderDisplayNames = {
 	youtube: 'YouTube',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
+	zenefits: 'TriNet HR Platform',
 	zenrows: 'ZenRows',
 	zenserp: 'Zenserp',
 	zep: 'Zep',
@@ -3681,6 +3683,7 @@ export type AllProviders =
 	| 'youtube'
 	| 'zendesk'
 	| 'zendesksell'
+	| 'zenefits'
 	| 'zenrows'
 	| 'zenserp'
 	| 'zep'
