@@ -1,0 +1,582 @@
+---
+title: "Lark API: Approval Tasks"
+sidebarTitle: "Approval Tasks"
+description: "Lark API reference for Approval Tasks: 12 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApproversAsUser
+
+`approvalTasks.addApproversAsUser`
+
+Add approvers(user-scoped). It adds approvers to the request, who are notified. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.addApproversAsUser({
+	instance_code: '289330DE-FBF1-4A47-91F9-9EFCCF11BCAE',
+	task_id: '6955096766400167956',
+	comment: 'Due to system requirements, increased business approval',
+	add_sign_user_ids: ['123456789'],
+	add_sign_type: 1,
+	approval_method: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `instance_code` | `string` | Yes | Approval instance code, obtained through the approval task list |
+| `task_id` | `string` | Yes | Task id, obtained through the approval task list |
+| `comment` | `string` | No | Approval comments, controlled within 500 characters |
+| `add_sign_user_ids` | `string[]` | Yes | Added person id |
+| `add_sign_type` | `1 \| 2 \| 3` | Yes | 1/2/3 stand for Pre-approver/post-approver/and sign Values: `1`: Pre-approver; `2`: post-approver; `3`: And sign |
+| `approval_method` | `1 \| 2 \| 3` | No | It is only required to fill in the pre-approver and post-approver, 1/2 represents or sign/countersign respectively Values: `1`: or sign; `2`: countersign; `3`: approval in sequence |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## approve
+
+`approvalTasks.approve`
+
+Agree to approval task. It approves the request step (the decision is recorded). Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.approve({
+	approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	user_id: 'f7cb567e',
+	comment: 'OK',
+	task_id: '12345',
+	form: '[{"id":"111", "type": "input", "value":"test"}]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | Fill in the operation user id according to the user_id_type |
+| `comment` | `string` | No | Opinion |
+| `task_id` | `string` | Yes | Task ID, approval instance details task_list id |
+| `form` | `string` | No | JSON array, Widget value(Will affect the process, if some widget is missing) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## approveAsUser
+
+`approvalTasks.approveAsUser`
+
+Approval of the task (user-scoped). It approves the request step (the decision is recorded). Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.approveAsUser({ instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained through the relevant interface of the approval list |
+| `task_id` | `string` | Yes | The approval task ID can be obtained through the relevant interface of the approval list |
+| `form` | `string` | No | Form data does not need to be passed by default. Only the form fields that need to be entered by this node need to be passed in. |
+| `comment` | `string` | No | approval comment |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listForUser
+
+`approvalTasks.listForUser`
+
+Query the user's task list. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalTasks.listForUser({ topic: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size, the default value is 100, and the limit is between 1 and 100 |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `topic` | `1 \| 2 \| 3 \| 17 \| 18` | Yes | The task grouping topics that need to be queried, such as "to-do", "done", etc Values: `1`: pending approval; `2`: Approved; `3`: Approval has been initiated; `17`: unread notice; `18`: Read the notice |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | language Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+| `definition_code` | `string` | No | Approval Definition Code |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | task list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `count` | `number \| null` | No | List count, only returned on the first page of the pagination, 99 will be returned when there are 100 tasks or more. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  topic?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  instance_status?: string | null,
+  definition_code?: string | null,
+  initiator?: string | null,
+  initiator_name?: string | null,
+  task_id?: string | null,
+  instance_code?: string | null,
+  definition_group_id?: string | null,
+  definition_group_name?: string | null,
+  definition_name?: string | null,
+  summaries?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  instance_external_id?: string | null,
+  task_external_id?: string | null,
+  support_api_operate?: boolean | null,
+  link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`approvalTasks.query`
+
+Query the user's task list. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalTasks.query({ user_id: 'example_user_id', topic: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id` | `string` | Yes | User ID to query |
+| `topic` | `1 \| 2 \| 3 \| 17 \| 18` | Yes | Topic of task group to query, such as "Pending", "Done", etc. Values: `1`: Pending approval; `2`: Completed approvals; `3`: Approval initiated; `17`: Unread notifications; `18`: Read notifications |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | Task list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `count` | `object \| null` | No | List count, only returned on first page |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  topic?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  urls?: {
+    helpdesk?: string | null,
+    mobile?: string | null,
+    pc?: string | null
+  } | null,
+  process_external_id?: string | null,
+  task_external_id?: string | null,
+  status?: string | null,
+  process_status?: string | null,
+  definition_code?: string | null,
+  initiators?: string[] | null,
+  initiator_names?: string[] | null,
+  task_id?: string | null,
+  process_id?: string | null,
+  process_code?: string | null,
+  definition_group_id?: string | null,
+  definition_group_name?: string | null,
+  definition_id?: string | null,
+  definition_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="count full type">
+
+```text
+{
+  total?: number | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`approvalTasks.reject`
+
+Refuse to approve tasks. It rejects the request (the decision is recorded). Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.reject({
+	approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	user_id: 'f7cb567e',
+	comment: 'OK',
+	task_id: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | Fill in the operation user id according to the user_id_type |
+| `comment` | `string` | No | Opinion |
+| `task_id` | `string` | Yes | Task ID, approval instance details task_list id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rejectAsUser
+
+`approvalTasks.rejectAsUser`
+
+Refuse to approve tasks (user-scoped). It rejects the request (the decision is recorded). Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.rejectAsUser({ instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71', task_id: '123456789', comment: 'rejected' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained through the query task list interface |
+| `task_id` | `string` | Yes | The approval task ID can be obtained by querying the task list interface |
+| `comment` | `string` | No | Approval comments should be limited to 500 characters |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resubmit
+
+`approvalTasks.resubmit`
+
+Resubmit the task for approval. It resubmits the returned request to its approvers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.resubmit({
+	approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	user_id: 'f7cb567e',
+	comment: 'OK',
+	task_id: '12345',
+	form: '[{"id":"user_name", "type": "input", "value":"test"}]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval Definition Code |
+| `instance_code` | `string` | Yes | Approval Example Code |
+| `user_id` | `string` | Yes | Fill in the operation user id according to the user_id_type |
+| `comment` | `string` | No | Opinion |
+| `task_id` | `string` | Yes | Task ID, approval instance details task_list id |
+| `form` | `string` | Yes | JSON array, control value, same as the form field in the interface of creating an approval instance |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rollbackAsUser
+
+`approvalTasks.rollbackAsUser`
+
+Return approval task(user-scoped). It sends the request back to an earlier step. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.rollbackAsUser({
+	instance_code: '289330DE-FBF1-4A47-91F9-9EFCCF11BCAE',
+	task_id: '6955096766400168956',
+	comment: 'If it does not meet the requirements, it will be returned for re-approval.',
+	node_ids: ['46e6d96cfa756980907209209ec03b64'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_code` | `string` | Yes | Approval instance code, obtained through the approval task list |
+| `task_id` | `string` | Yes | Task id, obtained through the approval task list |
+| `comment` | `string` | No | Approval comments are limited to 500 characters |
+| `node_ids` | `string[]` | Yes | Node id, originating node id is START |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`approvalTasks.search`
+
+List of tasks. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `approval:approval.list:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalTasks.search({
+	user_id: 'lwiu098wj',
+	approval_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED942',
+	instance_code: 'EB828003-9FFE-4B3F-AA50-2E199E2ED943',
+	instance_external_id: 'EB828003-9FFE-4B3F-AA50-2E199E2ED976',
+	group_external_id: '1234567',
+	task_title: 'test',
+	task_status: 'PENDING',
+	task_start_time_from: '1547654251506',
+	task_start_time_to: '1547654251506',
+	locale: 'zh-CN',
+	task_status_list: ['PENDING'],
+	order: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Pagination mark, the first request is not filled, indicating that the traversal is started from the beginning; if there are more items in the paging query result, a new page_token will be returned at the same time, and the next traversal can use this page_token to obtain the query result |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | No | Fill in the Approver id according to the x_user_type |
+| `approval_code` | `string` | No | Review the code |
+| `instance_code` | `string` | No | Review example code |
+| `instance_external_id` | `string` | No | Review example third party id note: and approval_code and set |
+| `group_external_id` | `string` | No | Review Definition Group 3rd party id Note: and instance_code take union |
+| `task_title` | `string` | No | Review task title (only for third-party reviews) |
+| `task_status` | `PENDING \| REJECTED \| APPROVED \| TRANSFERRED \| DONE \| RM_REPEAT \| PROCESSED \| ALL` | No | Review task status, note: if not in the collection, report an error Values: `PENDING`: Under review; `REJECTED`: Reject; `APPROVED`: Pass; `TRANSFERRED`: Transfer; `DONE`: Completed; `RM_REPEAT`: Deduplicate; `PROCESSED`: Processed; `ALL`: All states |
+| `task_start_time_from` | `string` | No | task query start time (unix millisecond timestamp) |
+| `task_start_time_to` | `string` | No | task query end time (unix millisecond timestamp) |
+| `locale` | `zh-CN \| en-US \| ja-JP` | No | Area Values: `zh-CN`: Chinese; `en-US`: English; `ja-JP`: Japanese |
+| `task_status_list` | `string[]` | No | Multiple states in the task_status can be selected, when this parameter is filled, the task_status invalidated |
+| `order` | `0 \| 1 \| 2 \| 3` | No | Sort by task time Values: `0`: Reverse update_time; `1`: Line up update_time; `2`: Reverse start_time; `3`: Line up start_time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Query return number |
+| `task_list` | `object[] \| null` | No | Review task list |
+| `page_token` | `string \| null` | No | Page Turn Token |
+| `has_more` | `boolean \| null` | No | Are there more tasks to pull |
+
+<AccordionGroup>
+<Accordion title="task_list full type">
+
+```text
+{
+  approval?: {
+    code?: string | null,
+    name?: string | null,
+    is_external?: boolean | null,
+    external?: {
+      batch_cc_read?: boolean | null
+    } | null,
+    approval_id?: string | null,
+    icon?: string | null
+  } | null,
+  group?: {
+    external_id?: string | null,
+    name?: string | null
+  } | null,
+  instance?: {
+    code?: string | null,
+    external_id?: string | null,
+    user_id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    status?: string | null,
+    title?: string | null,
+    extra?: string | null,
+    serial_id?: string | null,
+    link?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null
+  } | null,
+  task?: {
+    user_id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    status?: string | null,
+    title?: string | null,
+    extra?: string | null,
+    link?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null,
+    task_id?: string | null,
+    update_time?: string | null,
+    task_external_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`approvalTasks.transfer`
+
+Transfer the approval task. It hands the approval to another person, who is notified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.transfer({
+	approval_code: '7C468A54-8745-2245-9675-08B7C63E7A85',
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	user_id: 'f7cb567e',
+	comment: 'OK',
+	transfer_user_id: 'f4ip317q',
+	task_id: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_code` | `string` | Yes | Approval definition code |
+| `instance_code` | `string` | Yes | Approval instance code |
+| `user_id` | `string` | Yes | Fill in the operation user id according to the user_id_type |
+| `comment` | `string` | No | Opinion |
+| `transfer_user_id` | `string` | Yes | Fill in the unique ID of the transferred person according to the user_id_type |
+| `task_id` | `string` | Yes | Task ID, review instance details task_list id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## transferAsUser
+
+`approvalTasks.transferAsUser`
+
+Transfer the approval task(user-scoped). It hands the approval to another person, who is notified. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `approval:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalTasks.transferAsUser({
+	instance_code: '81D31358-93AF-92D6-7425-01A5D67C4E71',
+	task_id: '123456789',
+	transfer_user_id: 'ou_abacc112aa',
+	comment: 'Transfer to the product specialist for processing.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `instance_code` | `string` | Yes | Approval instance Code, which can be obtained by querying the approval list interface |
+| `task_id` | `string` | Yes | The approval task ID can be obtained by querying the approval list interface |
+| `transfer_user_id` | `string` | Yes | User ID of the person being transferred, consistent with user_id_type type |
+| `comment` | `string` | No | Approval comments, no more than 500 characters |
+
+
+
+**Output:** _empty object_
+
+
+---
+

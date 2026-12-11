@@ -1,0 +1,999 @@
+---
+title: "Clio API: Communications"
+sidebarTitle: "Communications"
+description: "Clio API reference for Communications: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`communications.create`
+
+Create a new Communication. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, subject, body, type, date, time_entries_count, created_at, updated_at, received_at, user, matter, communication_eml_file, senders, receivers, external_properties, time_entries, documents, notification_event_subscribers. Needs approval: it can email or notify people (notification_event_subscribers, receivers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.communications.create({
+	data: {
+		body: 'Communication body',
+		received_at: 'Communication received at',
+		subject: 'Communication subject',
+		type: 'PhoneCommunication',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body: string,
+  external_properties?: {
+    name?: string,
+    value?: string
+  }[],
+  matter?: {
+    id?: number
+  },
+  notification_event_subscribers?: {
+    user_id: string
+  }[],
+  received_at: string,
+  receivers?: {
+    _deleted?: boolean,
+    id?: number,
+    type?: User | Contact
+  }[],
+  senders?: {
+    _deleted?: boolean,
+    id?: number,
+    type?: User | Contact
+  }[],
+  subject: string,
+  type: PhoneCommunication | EmailCommunication
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  type?: string | null,
+  date?: string | number | null,
+  time_entries_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  received_at?: string | number | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  communication_eml_file?: {
+    id?: number | string | null
+  } | null,
+  senders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  receivers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`communications.delete`
+
+Delete a single Communication. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.communications.delete({ id: 614280 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Communication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`communications.get`
+
+Return the data for a single Communication. Clio returns only `id` and `etag` unless `fields` names more: id, etag, subject, body, type, date, time_entries_count, created_at, updated_at, received_at, user, matter, communication_eml_file, senders, receivers, external_properties, time_entries, documents, notification_event_subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.communications.get({ id: 614280, fields: 'id,subject,body,type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Communication. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  type?: string | null,
+  date?: string | number | null,
+  time_entries_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  received_at?: string | number | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  communication_eml_file?: {
+    id?: number | string | null
+  } | null,
+  senders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  receivers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`communications.list`
+
+Return the data for all Communications. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, subject, body, type, date, time_entries_count, created_at, updated_at, received_at, user, matter, communication_eml_file, senders, receivers, external_properties, time_entries, documents, notification_event_subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.communications.list({ fields: 'id,subject,body,type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | No | The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the Communication records with the matching property. |
+| `created_since` | `string` | No | Filter Communication records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `date` | `string` | No | Filter Communication records to those that occur on the specified date (Expects an ISO-8601 date). |
+| `external_property_name` | `string` | No | Filter records to only those with the given external property(s) name set. e.g. `?external_property_name=Name` |
+| `external_property_value` | `string` | No | Filter records to only those with the given external property(s) value set. Requires external property name as well. e.g. `?external_property_name=Name&external_property_value=Value` |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `having_time_entries` | `boolean` | No | Filter Communication records to those that do or do not have time entries. |
+| `ids` | `number[]` | No | Filter Communication records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of Communication records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. Use the keyword `null` to match those without a Communication. The list will be filtered to include only the Communication records with the matching property. |
+| `order` | `id(asc) \| id(desc) \| date(asc) \| date(desc) \| received_at(asc) \| received_at(desc) \| matter(asc) \| matter(desc)` | No | Orders the Communication records by the given field. Default: `date(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `body` or `subject` matching a given string. |
+| `received_at` | `string` | No | Filter Communication records to those that occur on the specified date (Expects an ISO-8601 date-time). |
+| `received_before` | `string` | No | Filter Communication records to those whose `date` is on or before the date provided (Expects an ISO-8601 date). |
+| `received_since` | `string` | No | Filter Communication records to those whose `date` is on or after the date provided (Expects an ISO-8601 date). |
+| `type` | `EmailCommunication \| PhoneCommunication` | No | Filter Communication records to those of the specified type. |
+| `updated_since` | `string` | No | Filter Communication records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `user_id` | `number` | No | The unique identifier for a single User. The keyword `null` is not valid for this field. The list will be filtered to include only the Communication records with the matching property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Communication List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  type?: string | null,
+  date?: string | number | null,
+  time_entries_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  received_at?: string | number | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  communication_eml_file?: {
+    id?: number | string | null
+  } | null,
+  senders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  receivers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`communications.update`
+
+Update a single Communication. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, subject, body, type, date, time_entries_count, created_at, updated_at, received_at, user, matter, communication_eml_file, senders, receivers, external_properties, time_entries, documents, notification_event_subscribers. Needs approval: it can email or notify people (notification_event_subscribers, receivers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.communications.update({
+	id: 614280,
+	data: { body: 'Communication body' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Communication. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body?: string,
+  external_properties?: {
+    id?: number,
+    name?: string,
+    value?: string,
+    _destroy?: boolean
+  }[],
+  matter?: {
+    id?: number
+  },
+  notification_event_subscribers?: {
+    user_id?: string,
+    id?: number,
+    _destroy?: boolean
+  }[],
+  received_at?: string,
+  receivers?: {
+    _deleted?: boolean,
+    id?: number,
+    type?: User | Contact
+  }[],
+  senders?: {
+    _deleted?: boolean,
+    id?: number,
+    type?: User | Contact
+  }[],
+  subject?: string,
+  type?: PhoneCommunication | EmailCommunication
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  subject?: string | number | null,
+  body?: string | number | null,
+  type?: string | null,
+  date?: string | number | null,
+  time_entries_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  received_at?: string | number | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  communication_eml_file?: {
+    id?: number | string | null
+  } | null,
+  senders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  receivers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  external_properties?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  documents?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

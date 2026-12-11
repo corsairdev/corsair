@@ -1,0 +1,151 @@
+---
+title: "Samsara API: Agent Studio"
+sidebarTitle: "Agent Studio"
+description: "Samsara API reference for Agent Studio: 2 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getVoiceSessionsStream
+
+`agentStudio.getVoiceSessionsStream`
+
+Stream voice agent session summaries. Returns a paginated stream of voice agent session summaries, filterable by start time, agent, vehicle, driver, and status. Sessions are returned ordered by `happenedAtTime` descending (most recent first). Use this endpoint to discover sessions; pass the returned IDs to GET /agent-studio/voice-sessions to fetch full session details. Rate limit: 100 requests/min. Token scope: Read Agent Studio Voice Sessions (Closed Beta). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.agentStudio.getVoiceSessionsStream({
+	startTime: 'Stream startTime',
+	agentIds: ['Stream agentId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | Lower bound on session start time, in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2026-05-19T14:23:11Z, 2026-05-19T14:23:11.455Z, OR 2026-05-19T10:23:11-04:00). |
+| `endTime` | `string` | No | Upper bound on session start time, in RFC 3339 format. Defaults to the current time when omitted. Millisecond precision and timezones are supported. |
+| `agentIds` | `string[]` | Yes | Required, comma-separated list of Agent Studio agent IDs to filter sessions on. Up to 100 agent IDs per call. |
+| `vehicleIds` | `string[]` | No | Optional, comma-separated list of vehicle IDs. When set, only sessions whose target device was associated with one of these vehicles are returned. Up to 100 vehicle IDs per call. |
+| `driverIds` | `string[]` | No | Optional, comma-separated list of driver IDs. When set, only sessions whose target device was associated with one of these drivers are returned. Up to 100 driver IDs per call. |
+| `sessionStatus` | `string[]` | No | Optional, comma-separated list of session statuses to filter on. Valid values: `completed`, `running`, `failed`, `unknown`. Defaults to `completed` when omitted. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of sessions to return. Default 50, max 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Voice session summaries for the requested page. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | number | null,
+  agentName?: string | number | null,
+  durationMilliseconds?: number | string | null,
+  happenedAtTime?: string | number | null,
+  id?: string | number | null,
+  recipient?: string | number | null,
+  sessionStatus?: string | null,
+  triggerType?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoiceSessions
+
+`agentStudio.listVoiceSessions`
+
+Get voice agent session details. Returns full details — including the transcript, tool calls, lifecycle events, and a recording URL — for a batch of voice agent sessions identified by `ids`. Discover session IDs with GET /agent-studio/voice-sessions/stream. Up to 100 IDs may be requested per call; IDs that are not found are omitted from the response. Rate limit: 100 requests/min. Token scope: Read Agent Studio Voice Sessions (Closed Beta). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.agentStudio.listVoiceSessions({
+	ids: ['495335'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Required, comma-separated list of voice session IDs to fetch full details for. Up to 100 session IDs per call. IDs that are not found are omitted from the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Voice session details for the requested IDs. IDs that were not found are omitted. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | number | null,
+  agentName?: string | number | null,
+  callEvents?: {
+    happenedAtTime?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  durationMilliseconds?: number | string | null,
+  happenedAtTime?: string | number | null,
+  id?: string | number | null,
+  recipient?: string | number | null,
+  recordingUrl?: string | number | null,
+  recordingUrlExpiresAtTime?: string | number | null,
+  sessionStatus?: string | null,
+  toolCalls?: {
+    arguments?: string | number | null,
+    durationMilliseconds?: number | string | null,
+    name?: string | number | null,
+    output?: string | number | null,
+    startMilliseconds?: number | string | null,
+    status?: string | null
+  }[] | null,
+  transcript?: {
+    endMilliseconds?: number | string | null,
+    speakerType?: string | null,
+    startMilliseconds?: number | string | null,
+    text?: string | number | null
+  }[] | null,
+  triggerType?: string | number | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

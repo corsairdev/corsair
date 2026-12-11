@@ -1,0 +1,323 @@
+{
+  "id": "apiflash",
+  "displayName": "ApiFlash",
+  "description": "Capture website screenshots as images or cache references for screenshots.download, download cached files, and check the account quota.",
+  "npmPackageName": "@corsair-dev/apiflash",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 3,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "apiflash.api.quota.get",
+      "shortPath": "quota.get",
+      "description": "Read the account’s screenshot limit, remaining captures and reset time for the current billing period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apiflash.api.screenshots.capture",
+      "shortPath": "screenshots.capture",
+      "description": "Capture a website screenshot. ApiFlash can reuse a cached screenshot without spending quota. A fresh request loads the target URL with the supplied scripts, headers and cookies, publishes a cache object, and spends one screenshot from the billing quota. Set response_type to json to get cache references for screenshots.download. Captures are attempted once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "jpeg | png | webp"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "full_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "delay",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "scroll_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "ttl",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "json | image"
+          },
+          {
+            "key": "thumbnail_width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "no_cookie_banners",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_ads",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_tracking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scale_factor",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "element",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "element_overlap",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "user_agent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "extract_html",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "extract_text",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "transparent",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "wait_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "wait_until",
+            "optional": true,
+            "type": "dom_loaded | page_loaded | network_idle"
+          },
+          {
+            "key": "wait_until_timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fail_on_status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "accept_language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "css",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cookies",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "proxy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "accuracy",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "js",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ip_location",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { url?: string | null, extracted_html?: string | null, extracted_text?: string | null }"
+      }
+    },
+    {
+      "path": "apiflash.api.screenshots.download",
+      "shortPath": "screenshots.download",
+      "description": "Download a cached screenshot or extracted HTML or text using the cache URL returned by capture.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

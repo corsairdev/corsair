@@ -1,0 +1,201 @@
+---
+title: "BILL API: Card Accounts"
+sidebarTitle: "Card Accounts"
+description: "BILL API reference for Card Accounts: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cardAccounts.get`
+
+Get details about an existing card account.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.cardAccounts.get({ cardAccountId: 'cat01QZKWRXTLPJM6d1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardAccountId` | `string` | Yes | BILL-generated ID of the card account. The value begins with `cat`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card account. The value begins with `cat`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the card account is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the card account. The value begins with `006`. |
+| `issuingBankName` | `string \| null` | No | Card issuing bank name |
+| `nameOnAccount` | `string \| null` | No | Full name on card account |
+| `brand` | `string \| null` | No | Card brand |
+| `type` | `string \| null` | No | Card type. |
+| `status` | `string \| null` | No | Card account status. |
+| `last4` | `string \| null` | No | Card last four digits |
+| `expiration` | `object \| null` | No | Card expiration information |
+| `default` | `object \| null` | No | Card payment defaults for BILL operations |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  year?: string | null,
+  month?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default full type">
+
+```text
+{
+  payables?: boolean | null,
+  receivables?: boolean | null,
+  funding?: boolean | null,
+  disbursement?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cardAccounts.list`
+
+Get a list of card account objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.cardAccounts.list({ cardUserStatus: 'VERIFIED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardUserStatus` | `VERIFIED \| NOMINATED` | Yes | Card user status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rates` | `object \| null` | No | Applicable card rates |
+| `cards` | `object[] \| null` | No | List of card accounts |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  defaultCardAccountId?: string | null,
+  funding?: {
+    creditCardRate?: number | null,
+    debitCardRate?: number | null
+  } | null,
+  activePromotion?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    creditCardRate?: number | null,
+    debitCardRate?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  createdBy?: string | null,
+  issuingBankName?: string | null,
+  nameOnAccount?: string | null,
+  brand?: string | null,
+  type?: string | null,
+  status?: string | null,
+  last4?: string | null,
+  expiration?: {
+    year?: string | null,
+    month?: string | null
+  } | null,
+  default?: {
+    payables?: boolean | null,
+    receivables?: boolean | null,
+    funding?: boolean | null,
+    disbursement?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFundingPurposes
+
+`cardAccounts.listFundingPurposes`
+
+Get a list of card funding purpose values based on the vendor and card brand. When you create a payment (`POST /v3/payments` or `POST /v3/payments/bulk`) with a `CARD_ACCOUNT` funding account `type`, BILL requires a vendor industry value for compliance. When BILL cannot identify the vendor industry, the `cardFundingPurpose` field must be set in your payment request. Use this endpoint to get the list of card funding purpose values you can set. If you get an empty 200 response, BILL has information about the vendor industry and setting the `cardFundingPurpose` field is not required in your payment request.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.cardAccounts.listFundingPurposes({ vendorId: '00901ZTKAMYJXLRP3gd4', brand: 'visa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor to be paid. The value begins with `009`. |
+| `brand` | `string` | Yes | Card brand |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastUsedPurpose` | `string \| null` | No | Last used purpose. This value was last used as the `cardFundingPurpose` value in a payment request. **Note**: This field is available only for the AMEX, VISA, and MASTERCARD card brands. |
+| `results` | `object[] \| null` | No | List of card funding purpose values based on the vendor and card brand. Use a `subCategories` value for an AMEX, VISA, or MASTERCARD card brand. Use a `category` value for all other card brands. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  category?: string | null,
+  subCategories?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

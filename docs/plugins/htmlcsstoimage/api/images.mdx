@@ -1,0 +1,879 @@
+---
+title: "HTML/CSS to Image API: Images"
+sidebarTitle: "Images"
+description: "HTML/CSS to Image API reference for Images: 11 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`images.create`
+
+Create an image from HTML and CSS, a page URL or saved template values. The request consumes image credits, including extra credits for rendering delays and jumbo output. A worst-case jumbo render with delay uses up to 104 image credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.create({ html: '<div class="box">Hello, world!</div>', css: '.box { color: red; }' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | No | HTML document or fragment to capture. HTML fragments are rendered in a wrapper document unless a complete HTML document is supplied. Required for HTML requests. |
+| `css` | `string \| null \| string \| null` | No | — |
+| `device_scale` | `number \| string \| null` | No | Adjusts the pixel ratio used for capture. Minimum: 0.1. Maximum: 3. HTML and template renders default to 2; URL renders default to 1. |
+| `google_fonts` | `string \| null` | No | Google fonts to load. Separate multiple fonts with a pipe, such as 'Roboto\|OpenSans', and set font-family in the CSS to use them. |
+| `max_wait_ms` | `number \| string \| null` | No | Sets a limit on how long to wait before taking the screenshot when the page continues loading irrelevant content. Minimum: 500. Maximum: 10000 and subject to the account plan limit. |
+| `metadata` | `Record<string, string> \| null` | No | Custom key-value metadata stored with the capture. |
+| `ms_delay` | `number \| string \| null` | No | Adds extra time in milliseconds before taking the screenshot so JavaScript can execute. Minimum: 0. Maximum: 10000. |
+| `render_when_ready` | `boolean \| null` | No | Waits until the page signals that the screenshot is ready. The image fails if the readiness signal is never sent. |
+| `selector` | `string \| null` | No | A CSS selector for an element in the HTML. We’ll crop the image to this specific element. |
+| `viewport_height` | `number \| string \| null` | No | Sets the height of Chrome's viewport in CSS pixels. For screenshots, setting a viewport disables automatic cropping. Minimum: 1. Maximum: 6000. Both viewport dimensions must be supplied together. |
+| `viewport_width` | `number \| string \| null` | No | Sets the width of Chrome's viewport in CSS pixels. For screenshots, setting a viewport disables automatic cropping. Minimum: 1. Maximum: 6000. Both viewport dimensions must be supplied together. |
+| `pdf_options` | `object \| null` | No | — |
+| `disable_twemoji` | `boolean \| null \| boolean \| null` | No | — |
+| `dedupe_duration_s` | `number \| string \| null` | No | Reuse an existing capture with identical content if it was created within this many seconds. Minimum: 0. Maximum: 31536000. Availability and maximum effective duration depend on the account plan. |
+| `max_render_once` | `boolean \| null` | No | Ensure the image is only ever rendered and saved one time. This is an advanced option not applicable to most requests. |
+| `color_scheme` | `light \| dark \| null \| null` | No | — |
+| `timezone` | `string \| null` | No | Sets the IANA timezone used by Chrome while rendering. Must be a recognized IANA timezone identifier. |
+| `viewport_mobile` | `boolean \| null` | No | Specifies whether the page uses mobile viewport behavior, including its viewport meta tag. |
+| `viewport_landscape` | `boolean \| null` | No | Specifies whether the emulated viewport is in landscape orientation. |
+| `viewport_touch` | `boolean \| null` | No | Specifies whether the emulated viewport supports touch events. |
+| `media_type` | `print \| screen \| null \| null` | No | — |
+| `proxy_id` | `string \| null` | No | Specifies which configured organization proxy to use when rendering. |
+| `storage_destination_id` | `string \| null` | No | Specifies which configured organization storage destination receives the rendered output. |
+| `jumbo_max_height` | `number \| string \| null` | No | Maximum height of the rendered image in jumbo mode. Jumbo rendering consumes additional renders and requires jumbo_max_width. Supply both jumbo dimensions. Each must be greater than 0 and no more than 80000; at least one must exceed 8000; total area cannot exceed 400000000 pixels. |
+| `jumbo_max_width` | `number \| string \| null` | No | Maximum width of the rendered image in jumbo mode. Jumbo rendering consumes additional renders and requires jumbo_max_height. Supply both jumbo dimensions. Each must be greater than 0 and no more than 80000; at least one must exceed 8000; total area cannot exceed 400000000 pixels. |
+| `transparent_background` | `boolean \| null` | No | Specifies whether the image is rendered with a transparent background. |
+| `format` | `png \| jpg \| jpeg \| webp \| pdf \| null \| null` | No | — |
+| `request_overrides` | `object[] \| null` | No | Rules that override browser network requests. The block action blocks requests matching a URL wildcard pattern and/or resource types. When both matchers are supplied, both must match. A request is blocked if any block rule matches. Omitted, null, or an empty array adds no overrides. Requires a paid plan. Accepts a JSON array in JSON requests or a JSON-encoded array string in form requests. Maximum 100 rules and 512 characters per URL pattern. Each block rule requires a nonempty URL pattern or at least one resource type; supplied matchers cannot be empty. Not supported in query strings. |
+| `url` | `string` | No | Public HTTP or HTTPS URL to capture. Required for URL requests. |
+| `full_screen` | `boolean \| null` | No | Take a screenshot of the entire screen after scrolling down and back to the top. |
+| `block_consent_banners` | `boolean \| null` | No | Attempt to block cookie/consent banners from displaying. |
+| `identify_as_hcti` | `boolean \| null` | No | Identify the top-level page navigation as an HCTI capture request using the X-HCTI-SCREENSHOT header. |
+| `headers` | `Record<string, string> \| null` | No | HTTP headers to include on top-level page navigations to the requested URL's origin and any additional_header_origins. Supports up to 20 headers with names up to 512 ASCII characters and values up to 8192 UTF-8 bytes. For GET and form-encoded requests, repeat this parameter using the format `headers=name:value`. |
+| `additional_header_origins` | `string[] \| null` | No | Additional exact HTTP or HTTPS origins allowed to receive custom headers. Supports up to 20 unique origins of up to 512 UTF-8 bytes each. Origins must use the format scheme://host[:port] without a path; duplicates are ignored. For GET and form-encoded requests, repeat this parameter for each origin. |
+| `include_headers_on_subrequests` | `boolean \| null` | No | Include custom headers on subrequests to the requested URL's origin and any additional_header_origins. Defaults to false. Requires at least one header. |
+| `template_values` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pdf_options full type">
+
+```text
+{
+  page_height?: string | null,
+  page_width?: string | null,
+  scale?: number | string | null,
+  margins?: string[] | null,
+  print_background?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="request_overrides full type">
+
+```text
+{
+  action?: block,
+  url?: string | null,
+  resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="template_values full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+
+
+---
+
+## createBatch
+
+`images.createBatch`
+
+Render up to 10 images with shared defaults and per-image options. With all delay and jumbo options enabled each image is bounded by 104 credits, for a maximum of 1,040 credits per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.createBatch({
+	default_options: { css: 'body { font-family: sans-serif; }', device_scale: 2 },
+	variations: [{ html: '<div>Image 1</div>' }, { html: '<div>Image 2</div>' }, { html: '<div>Image 3</div>', device_scale: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_options` | `object \| null` | No | Image request containing all available properties. Batch variations override matching values supplied here. |
+| `variations` | `object[]` | Yes | One variation per image. Supply at least one variation, within your plan's batch limit. Each merged request must provide HTML or a URL. Results preserve this order. |
+
+<AccordionGroup>
+<Accordion title="default_options full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  full_screen?: boolean | null,
+  google_fonts?: string | null,
+  html?: string | null,
+  max_wait_ms?: number | string | null,
+  metadata?: Record<string, string> | null,
+  ms_delay?: number | string | null,
+  render_when_ready?: boolean | null,
+  selector?: string | null,
+  template_values?: {
+  } | null,
+  url?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  pdf_options?: {
+    page_height?: string | null,
+    page_width?: string | null,
+    scale?: number | string | null,
+    margins?: string[] | null,
+    print_background?: boolean
+  } | null,
+  disable_twemoji?: boolean | null,
+  dedupe_duration_s?: number | string | null,
+  max_render_once?: boolean | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  jumbo_max_height?: number | string | null,
+  jumbo_max_width?: number | string | null,
+  transparent_background?: boolean | null,
+  format?: png | jpg | jpeg | webp | pdf | null | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  full_screen?: boolean | null,
+  google_fonts?: string | null,
+  html?: string | null,
+  max_wait_ms?: number | string | null,
+  metadata?: Record<string, string> | null,
+  ms_delay?: number | string | null,
+  render_when_ready?: boolean | null,
+  selector?: string | null,
+  template_values?: {
+  } | null,
+  url?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  pdf_options?: {
+    page_height?: string | null,
+    page_width?: string | null,
+    scale?: number | string | null,
+    margins?: string[] | null,
+    print_background?: boolean
+  } | null,
+  disable_twemoji?: boolean | null,
+  dedupe_duration_s?: number | string | null,
+  max_render_once?: boolean | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  jumbo_max_height?: number | string | null,
+  jumbo_max_width?: number | string | null,
+  transparent_background?: boolean | null,
+  format?: png | jpg | jpeg | webp | pdf | null | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTemplateBatch
+
+`images.createTemplateBatch`
+
+Render up to 10 saved-template images with shared defaults and per-image values. Including delay and jumbo options inherited from each template, the request is bounded by 1,040 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.createTemplateBatch({
+	default_options: {
+		template_id: 't-product-card',
+		template_version: 3,
+		format: 'webp',
+		template_values: {
+			brand: { name: 'Acme', color: '#2563eb' },
+			tags: ['New'],
+			subtitle: 'Available now',
+		},
+	},
+	variations: [{
+		template_values: { title: 'First product' },
+	}, {
+		template_values: {
+			title: 'Second product',
+			brand: { color: '#dc2626' },
+			tags: ['Sale'],
+			subtitle: null,
+		},
+	}, {
+		template_id: 't-promo-card',
+		format: 'png',
+		template_values: { title: 'Weekend sale' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_options` | `object \| null` | No | — |
+| `variations` | `object[]` | Yes | One variation per image. Supply at least one variation, within your plan's batch limit. Each variation must resolve to a template_id. Each merged template_values object must be nonempty and satisfy the template's required variables. Results preserve this order. |
+
+<AccordionGroup>
+<Accordion title="default_options full type">
+
+```text
+{
+  template_values?: {
+  } | null,
+  template_id?: string | null,
+  template_version?: number | string | null,
+  format?: png | jpg | jpeg | webp | pdf | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  template_values?: {
+  } | null,
+  template_id?: string | null,
+  template_version?: number | string | null,
+  format?: png | jpg | jpeg | webp | pdf | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`images.delete`
+
+Permanently delete an image and purge its CDN copies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.delete({ id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBatch
+
+`images.deleteBatch`
+
+Permanently delete up to 25 images and purge their CDN copies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.deleteBatch({
+	ids: ['be4c5118-fe19-462b-a49e-48cf72697a9d', 'a3ab2ab2-906e-4b5c-a88d-41a1c3f3779e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Up to 25 ids of images to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Read the metadata of a previously created image. Use images.render or images.renderFormat with its image ID to retrieve bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.images.get({ id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  image_type?: string | null,
+  css?: string | null | null,
+  device_scale?: number | string | null | null,
+  google_fonts?: string | null | null,
+  html?: string | null,
+  max_wait_ms?: number | string | null | null,
+  metadata?: Record<string, string> | null | null,
+  ms_delay?: number | string | null | null,
+  render_when_ready?: boolean | null | null,
+  selector?: string | null | null,
+  viewport_height?: number | string | null | null,
+  viewport_width?: number | string | null | null,
+  pdf_options?: {
+    page_height?: string | null | null,
+    page_width?: string | null | null,
+    scale?: number | string | null | null,
+    margins?: string[] | null | null,
+    print_background?: boolean | null
+  } | null | null,
+  disable_twemoji?: boolean | null | null,
+  max_render_once?: boolean | null | null,
+  color_scheme?: string | null | null | null,
+  timezone?: string | null | null,
+  viewport_mobile?: boolean | null | null,
+  viewport_landscape?: boolean | null | null,
+  viewport_touch?: boolean | null | null,
+  media_type?: string | null | null | null,
+  proxy_id?: string | null | null,
+  storage_destination_id?: string | null | null,
+  jumbo_max_height?: number | string | null | null,
+  jumbo_max_width?: number | string | null | null,
+  transparent_background?: boolean | null | null,
+  request_overrides?: {
+    action?: string | null,
+    url?: string | null | null,
+    resource_types?: string[] | null | null
+  }[] | null | null,
+  id?: string | null,
+  created_at?: string | null,
+  last_render_stored_at?: string | null | null,
+  og_config_id?: string | null | null,
+  og_config_content_version?: number | string | null | null,
+  saved_to_storage_destination_at?: string | null | null,
+  storage_destination_hcti_storage_disabled?: boolean | null | null
+} | {
+  image_type?: string | null,
+  css?: string | null | null,
+  device_scale?: number | string | null | null,
+  full_screen?: boolean | null | null,
+  max_wait_ms?: number | string | null | null,
+  metadata?: Record<string, string> | null | null,
+  ms_delay?: number | string | null | null,
+  render_when_ready?: boolean | null | null,
+  selector?: string | null | null,
+  url?: string | null,
+  viewport_height?: number | string | null | null,
+  viewport_width?: number | string | null | null,
+  pdf_options?: {
+    page_height?: string | null | null,
+    page_width?: string | null | null,
+    scale?: number | string | null | null,
+    margins?: string[] | null | null,
+    print_background?: boolean | null
+  } | null | null,
+  disable_twemoji?: boolean | null | null,
+  max_render_once?: boolean | null | null,
+  color_scheme?: string | null | null | null,
+  timezone?: string | null | null,
+  block_consent_banners?: boolean | null | null,
+  identify_as_hcti?: boolean | null | null,
+  headers?: Record<string, string> | null | null,
+  additional_header_origins?: string[] | null | null,
+  include_headers_on_subrequests?: boolean | null | null,
+  viewport_mobile?: boolean | null | null,
+  viewport_landscape?: boolean | null | null,
+  viewport_touch?: boolean | null | null,
+  media_type?: string | null | null | null,
+  proxy_id?: string | null | null,
+  storage_destination_id?: string | null | null,
+  jumbo_max_height?: number | string | null | null,
+  jumbo_max_width?: number | string | null | null,
+  transparent_background?: boolean | null | null,
+  request_overrides?: {
+    action?: string | null,
+    url?: string | null | null,
+    resource_types?: string[] | null | null
+  }[] | null | null,
+  id?: string | null,
+  created_at?: string | null,
+  last_render_stored_at?: string | null | null,
+  og_config_id?: string | null | null,
+  og_config_content_version?: number | string | null | null,
+  saved_to_storage_destination_at?: string | null | null,
+  storage_destination_hcti_storage_disabled?: boolean | null | null
+} | {
+  image_type?: string | null,
+  template_id?: string | null,
+  template_version?: number | string | null,
+  template_values?: {
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  last_render_stored_at?: string | null | null,
+  og_config_id?: string | null | null,
+  og_config_content_version?: number | string | null | null,
+  saved_to_storage_destination_at?: string | null | null,
+  storage_destination_hcti_storage_disabled?: boolean | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`images.list`
+
+List account images by cursor and return their IDs and creation times.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.images.list({ count: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | The page token to use to get the next page of results. If this field is omitted, it defaults to the first page. |
+| `count` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | Image summaries returned on this page. |
+| `next_page_token` | `string \| null` | No | Opaque continuation token. Pass this value as page_token to retrieve the next page when has_next_page is true. |
+| `has_next_page` | `boolean \| null` | No | Whether another page of results is available. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`images.render`
+
+Render and download an image as bytes. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.render({ id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `width` | `number \| null` | No | Width to resize the rendered image |
+| `height` | `number \| null` | No | Height to resize the rendered image |
+| `dpi` | `number \| null` | No | DPI to specify in rendered image's metadata. |
+| `dl` | `0 \| 1 \| null` | No | Add this to cause the rendered image to be downloaded as a file instead of being displayed |
+| `aspect_ratio` | `string \| null` | No | Define an aspect ratio to crop the rendered image to. Specify the value as x_y. When using aspect_ratio, you must include one of: [x_1 & x_2], [y_1 & y_2], [x_1 & crop_width], [y_1 & crop_height], [crop_width] or [crop_height]. |
+| `x_origin` | `string \| null` | No | Define the origin for cropping along the x axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `y_origin` | `string \| null` | No | Define the origin for cropping along the y axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `x_1` | `string \| null` | No | Define the x_1 position for cropping. You can specify either x_1 & x_2 or x_1 and crop_width. |
+| `x_2` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have an x_1 specified. |
+| `y_1` | `string \| null` | No | Define the y_1 position for cropping. You can specify either y_1 & y_2 or y_1 and crop_height. |
+| `y_2` | `string \| null` | No | Define the y_2 position for cropping. Cannot be specified with crop_height, and must have a y_1 specified. |
+| `crop_width` | `string \| null` | No | Define the width for cropping. Cannot be specified with crop_height, and must have a x_1 specified. |
+| `crop_height` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have a y_1 specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## renderFormat
+
+`images.renderFormat`
+
+Render and download an image in the requested file format. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.renderFormat({ format: 'png', width: 600, id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `png \| jpg \| jpeg \| webp \| pdf` | Yes | — |
+| `width` | `number \| null` | No | Width to resize the rendered image |
+| `height` | `number \| null` | No | Height to resize the rendered image |
+| `dpi` | `number \| null` | No | DPI to specify in rendered image's metadata. |
+| `dl` | `0 \| 1 \| null` | No | Add this to cause the rendered image to be downloaded as a file instead of being displayed |
+| `aspect_ratio` | `string \| null` | No | Define an aspect ratio to crop the rendered image to. Specify the value as x_y. When using aspect_ratio, you must include one of: [x_1 & x_2], [y_1 & y_2], [x_1 & crop_width], [y_1 & crop_height], [crop_width] or [crop_height]. |
+| `x_origin` | `string \| null` | No | Define the origin for cropping along the x axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `y_origin` | `string \| null` | No | Define the origin for cropping along the y axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `x_1` | `string \| null` | No | Define the x_1 position for cropping. You can specify either x_1 & x_2 or x_1 and crop_width. |
+| `x_2` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have an x_1 specified. |
+| `y_1` | `string \| null` | No | Define the y_1 position for cropping. You can specify either y_1 & y_2 or y_1 and crop_height. |
+| `y_2` | `string \| null` | No | Define the y_2 position for cropping. Cannot be specified with crop_height, and must have a y_1 specified. |
+| `crop_width` | `string \| null` | No | Define the width for cropping. Cannot be specified with crop_height, and must have a x_1 specified. |
+| `crop_height` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have a y_1 specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## store
+
+`images.store`
+
+Force a lazy image to render and store its bytes. This action can consume image credits. A worst-case jumbo render with delay uses up to 104 image credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.store({ width: 600, id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `width` | `number \| null` | No | Width to resize the rendered image |
+| `height` | `number \| null` | No | Height to resize the rendered image |
+| `dpi` | `number \| null` | No | DPI to specify in rendered image's metadata. |
+| `aspect_ratio` | `string \| null` | No | Define an aspect ratio to crop the rendered image to. Specify the value as x_y. When using aspect_ratio, you must include one of: [x_1 & x_2], [y_1 & y_2], [x_1 & crop_width], [y_1 & crop_height], [crop_width] or [crop_height]. |
+| `x_origin` | `string \| null` | No | Define the origin for cropping along the x axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `y_origin` | `string \| null` | No | Define the origin for cropping along the y axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `x_1` | `string \| null` | No | Define the x_1 position for cropping. You can specify either x_1 & x_2 or x_1 and crop_width. |
+| `x_2` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have an x_1 specified. |
+| `y_1` | `string \| null` | No | Define the y_1 position for cropping. You can specify either y_1 & y_2 or y_1 and crop_height. |
+| `y_2` | `string \| null` | No | Define the y_2 position for cropping. Cannot be specified with crop_height, and must have a y_1 specified. |
+| `crop_width` | `string \| null` | No | Define the width for cropping. Cannot be specified with crop_height, and must have a x_1 specified. |
+| `crop_height` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have a y_1 specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outcome` | `string \| null` | No | — |
+| `baseResult` | `object \| null` | No | — |
+| `transformationResult` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `referenceId` | `string \| null \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="baseResult full type">
+
+```text
+{
+  status?: string | null,
+  target?: string | null,
+  bucket?: string | null | null,
+  key?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transformationResult full type">
+
+```text
+{
+  status?: string | null,
+  target?: string | null,
+  bucket?: string | null | null,
+  key?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## storeFormat
+
+`images.storeFormat`
+
+Force a lazy image to render, transform to the requested format and store its bytes. This action can consume image credits. A worst-case jumbo render with delay uses up to 104 image credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.images.storeFormat({ width: 600, format: 'png', id: 'be4c5118-fe19-462b-a49e-48cf72697a9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `png \| jpg \| jpeg \| webp \| pdf` | Yes | — |
+| `width` | `number \| null` | No | Width to resize the rendered image |
+| `height` | `number \| null` | No | Height to resize the rendered image |
+| `dpi` | `number \| null` | No | DPI to specify in rendered image's metadata. |
+| `aspect_ratio` | `string \| null` | No | Define an aspect ratio to crop the rendered image to. Specify the value as x_y. When using aspect_ratio, you must include one of: [x_1 & x_2], [y_1 & y_2], [x_1 & crop_width], [y_1 & crop_height], [crop_width] or [crop_height]. |
+| `x_origin` | `string \| null` | No | Define the origin for cropping along the x axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `y_origin` | `string \| null` | No | Define the origin for cropping along the y axis. When using aspect_ratio, you can only specify one of x_origin or y_origin. |
+| `x_1` | `string \| null` | No | Define the x_1 position for cropping. You can specify either x_1 & x_2 or x_1 and crop_width. |
+| `x_2` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have an x_1 specified. |
+| `y_1` | `string \| null` | No | Define the y_1 position for cropping. You can specify either y_1 & y_2 or y_1 and crop_height. |
+| `y_2` | `string \| null` | No | Define the y_2 position for cropping. Cannot be specified with crop_height, and must have a y_1 specified. |
+| `crop_width` | `string \| null` | No | Define the width for cropping. Cannot be specified with crop_height, and must have a x_1 specified. |
+| `crop_height` | `string \| null` | No | Define the x_2 position for cropping. Cannot be specified with crop_width, and must have a y_1 specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outcome` | `string \| null` | No | — |
+| `baseResult` | `object \| null` | No | — |
+| `transformationResult` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `referenceId` | `string \| null \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="baseResult full type">
+
+```text
+{
+  status?: string | null,
+  target?: string | null,
+  bucket?: string | null | null,
+  key?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transformationResult full type">
+
+```text
+{
+  status?: string | null,
+  target?: string | null,
+  bucket?: string | null | null,
+  key?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

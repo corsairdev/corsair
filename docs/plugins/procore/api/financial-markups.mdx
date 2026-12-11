@@ -1,0 +1,512 @@
+---
+title: "Procore API: Financial Markups"
+sidebarTitle: "Financial Markups"
+description: "Procore API reference for Financial Markups: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNew
+
+`financialMarkups.addNew`
+
+Add a new Markup to the holder. This endpoint supports the Contract and Potential Change Order tools. Access requires the user to have admin permissions for the relevant tool. Markups associated with contracts can be updated at any time. Markups on potential change orders can only be updated when the SOV (Schedule of Values) lines are in an editable state.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.financialMarkups.addNew({
+	project_id: 6778,
+	holder_type: 'Contract',
+	holder_id: 620189,
+	markup: { markup_set: 'vertical', name: 'Profit', percentage: '5.25' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `holder_type` | `Contract \| PotentialChangeOrder` | Yes | Type of record that owns the markups. Use `Contract` for Prime Contract or Commitment change-order markup templates, and `PotentialChangeOrder` for change order markups across 1-, 2-, and 3-tier projects. |
+| `holder_id` | `number` | Yes | Unique identifier of the Contract (Prime Contract or Commitment) or lowest-tier Change Order (Potential Change Order) within the project. |
+| `markup` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="markup full type">
+
+```text
+{
+  applies_to_all?: boolean,
+  compound?: {
+    selections?: number[] | null,
+    type?: string | null
+  },
+  compounds_markups_above?: boolean,
+  line_item_type_ids?: number[],
+  markup_conditions?: {
+    match_type?: excludes | includes,
+    wbs_segment_id?: number,
+    markup_condition_items?: {
+      wbs_segment_item_id?: number
+    }[] | null
+  }[] | null,
+  markup_set: change_orders_horizontal | change_orders_vertical | horizontal | vertical,
+  name: string,
+  percentage: string,
+  position?: number,
+  prime_line_item_id?: number | null,
+  tax_code_id?: number | null,
+  funding_rule_id?: number | null,
+  tax_code_ids?: number[] | null,
+  wbs_code_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `applies_to_all` | `boolean \| null` | No | — |
+| `compound` | `object \| null` | No | — |
+| `compounds_markups_above` | `boolean \| null` | No | — |
+| `holder_id` | `number \| string \| null` | No | — |
+| `holder_type` | `string \| null` | No | — |
+| `line_item_type_ids` | `(number \| string)[] \| null` | No | — |
+| `markup_conditions` | `object[] \| null` | No | — |
+| `markup_set` | `string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `prime_line_item_id` | `number \| string \| null \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `tax_code_id` | `number \| string \| null \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `tax_code_ids` | `(number \| string)[] \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="compound full type">
+
+```text
+{
+  selections?: (number | string)[] | null | null,
+  type?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="markup_conditions full type">
+
+```text
+{
+  id?: number | string | null,
+  match_type?: string | null,
+  wbs_segment_id?: number | string | null,
+  markup_condition_items?: {
+    id?: number | string | null,
+    wbs_segment_item_id?: number | string | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null | null,
+  segment_items?: {
+    id?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    path_codes?: (string | number)[] | null,
+    path_ids?: (number | string)[] | null,
+    segment_type?: string | number | null,
+    segment_id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsFor
+
+`financialMarkups.getDetailsFor`
+
+Retrieve details for the Markup for specified holder. This endpoint supports the Contract and Potential Change Order tools. Access requires the user to have admin permissions for the relevant tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.financialMarkups.getDetailsFor({
+	project_id: 6778,
+	holder_type: 'Contract',
+	holder_id: 620189,
+	id: 81756,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `holder_type` | `Contract \| PotentialChangeOrder` | Yes | Type of record that owns the markups. Use `Contract` for Prime Contract or Commitment change-order markup templates, and `PotentialChangeOrder` for change order markups across 1-, 2-, and 3-tier projects. |
+| `holder_id` | `number` | Yes | Unique identifier of the Contract (Prime Contract or Commitment) or lowest-tier Change Order (Potential Change Order) within the project. |
+| `id` | `number` | Yes | ID of the Markup |
+| `view` | `with_erp_data` | No | When set to `with_erp_data` for an ERP-integrated company, includes `prime_line_item_id` in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `applies_to_all` | `boolean \| null` | No | — |
+| `compound` | `object \| null` | No | — |
+| `compounds_markups_above` | `boolean \| null` | No | — |
+| `holder_id` | `number \| string \| null` | No | — |
+| `holder_type` | `string \| null` | No | — |
+| `line_item_type_ids` | `(number \| string)[] \| null` | No | — |
+| `markup_conditions` | `object[] \| null` | No | — |
+| `markup_set` | `string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `prime_line_item_id` | `number \| string \| null \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `tax_code_id` | `number \| string \| null \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `tax_code_ids` | `(number \| string)[] \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="compound full type">
+
+```text
+{
+  selections?: (number | string)[] | null | null,
+  type?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="markup_conditions full type">
+
+```text
+{
+  id?: number | string | null,
+  match_type?: string | null,
+  wbs_segment_id?: number | string | null,
+  markup_condition_items?: {
+    id?: number | string | null,
+    wbs_segment_item_id?: number | string | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null | null,
+  segment_items?: {
+    id?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    path_codes?: (string | number)[] | null,
+    path_ids?: (number | string)[] | null,
+    segment_type?: string | number | null,
+    segment_id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getList
+
+`financialMarkups.getList`
+
+Retrieve a list of Markups. Returns all Financial Markup rules configured on a Contract (Prime Contract or Commitment) or Change Order (Potential Change Order) in one unpaginated response. Contract markups are templates copied onto new change orders, and Potential Change Order markups are effective rules on that record. Access requires Admin permission on the tool that owns the holder's contract: Prime Contracts for Prime Contract holders and their Potential Change Orders, Commitments for Commitment holders and their Potential Change Orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.financialMarkups.getList({ project_id: 6778, holder_type: 'Contract', holder_id: 620189 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `holder_type` | `Contract \| PotentialChangeOrder` | Yes | Type of record that owns the markups. Use `Contract` for Prime Contract or Commitment change-order markup templates, and `PotentialChangeOrder` for change order markups across 1-, 2-, and 3-tier projects. |
+| `holder_id` | `number` | Yes | Unique identifier of the Contract (Prime Contract or Commitment) or lowest-tier Change Order (Potential Change Order) within the project. |
+| `view` | `with_erp_data` | No | When set to `with_erp_data` for an ERP-integrated company, includes `prime_line_item_id` in the response. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  applies_to_all?: boolean | null,
+  compound?: {
+    selections?: (number | string)[] | null | null,
+    type?: string | number | null | null
+  } | null,
+  compounds_markups_above?: boolean | null,
+  holder_id?: number | string | null,
+  holder_type?: string | null,
+  line_item_type_ids?: (number | string)[] | null,
+  markup_conditions?: {
+    id?: number | string | null,
+    match_type?: string | null,
+    wbs_segment_id?: number | string | null,
+    markup_condition_items?: {
+      id?: number | string | null,
+      wbs_segment_item_id?: number | string | null
+    }[] | null | null
+  }[] | null | null,
+  markup_set?: string | null,
+  name?: string | number | null,
+  percentage?: string | number | null,
+  position?: number | string | null,
+  prime_line_item_id?: number | string | null | null,
+  project_id?: number | string | null,
+  tax_code_id?: number | string | null | null,
+  funding_rule_id?: number | string | null | null,
+  tax_code_ids?: (number | string)[] | null | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null | null,
+    segment_items?: {
+      id?: number | string | null,
+      code?: string | number | null,
+      name?: string | number | null,
+      path_codes?: (string | number)[] | null,
+      path_ids?: (number | string)[] | null,
+      segment_type?: string | number | null,
+      segment_id?: number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeExisting
+
+`financialMarkups.removeExisting`
+
+Remove an existing Markup from the holder. This endpoint supports the Contract and Potential Change Order tools. Access requires the user to have admin permissions for the relevant tool. Markups associated with contracts can be updated at any time. Markups on potential change orders can only be updated when the SOV (Schedule of Values) lines are in an editable state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.financialMarkups.removeExisting({
+	project_id: 6778,
+	holder_type: 'Contract',
+	holder_id: 620189,
+	id: 81756,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `holder_type` | `Contract \| PotentialChangeOrder` | Yes | Type of record that owns the markups. Use `Contract` for Prime Contract or Commitment change-order markup templates, and `PotentialChangeOrder` for change order markups across 1-, 2-, and 3-tier projects. |
+| `holder_id` | `number` | Yes | Unique identifier of the Contract (Prime Contract or Commitment) or lowest-tier Change Order (Potential Change Order) within the project. |
+| `id` | `number` | Yes | ID of the Markup |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateExisting
+
+`financialMarkups.updateExisting`
+
+Modify an existing Markup with new data for specified holder. This endpoint supports the Contract and Potential Change Order tools. Access requires the user to have admin permissions for the relevant tool. Markups associated with contracts can be updated at any time. Markups on potential change orders can only be updated when the SOV (Schedule of Values) lines are in an editable state. Needs approval: it can delete nested records (_destroy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.financialMarkups.updateExisting({
+	project_id: 6778,
+	holder_type: 'Contract',
+	holder_id: 620189,
+	id: 81756,
+	markup: { applies_to_all: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `holder_type` | `Contract \| PotentialChangeOrder` | Yes | Type of record that owns the markups. Use `Contract` for Prime Contract or Commitment change-order markup templates, and `PotentialChangeOrder` for change order markups across 1-, 2-, and 3-tier projects. |
+| `holder_id` | `number` | Yes | Unique identifier of the Contract (Prime Contract or Commitment) or lowest-tier Change Order (Potential Change Order) within the project. |
+| `id` | `number` | Yes | ID of the Markup |
+| `markup` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="markup full type">
+
+```text
+{
+  applies_to_all?: boolean,
+  compound?: {
+    selections?: number[] | null,
+    type?: string | null
+  },
+  compounds_markups_above?: boolean,
+  line_item_type_ids?: number[],
+  markup_conditions?: {
+    _destroy?: boolean,
+    id?: number,
+    match_type?: excludes | includes,
+    wbs_segment_id?: number,
+    markup_condition_items?: {
+      _destroy?: boolean,
+      id?: number,
+      wbs_segment_item_id?: number
+    }[] | null
+  }[] | null,
+  markup_set?: change_orders_horizontal | change_orders_vertical | horizontal | vertical,
+  name?: string,
+  percentage?: string,
+  position?: number,
+  prime_line_item_id?: number | null,
+  tax_code_id?: number | null,
+  funding_rule_id?: number | null,
+  tax_code_ids?: number[] | null,
+  wbs_code_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `applies_to_all` | `boolean \| null` | No | — |
+| `compound` | `object \| null` | No | — |
+| `compounds_markups_above` | `boolean \| null` | No | — |
+| `holder_id` | `number \| string \| null` | No | — |
+| `holder_type` | `string \| null` | No | — |
+| `line_item_type_ids` | `(number \| string)[] \| null` | No | — |
+| `markup_conditions` | `object[] \| null` | No | — |
+| `markup_set` | `string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `percentage` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `prime_line_item_id` | `number \| string \| null \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `tax_code_id` | `number \| string \| null \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `tax_code_ids` | `(number \| string)[] \| null \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="compound full type">
+
+```text
+{
+  selections?: (number | string)[] | null | null,
+  type?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="markup_conditions full type">
+
+```text
+{
+  id?: number | string | null,
+  match_type?: string | null,
+  wbs_segment_id?: number | string | null,
+  markup_condition_items?: {
+    id?: number | string | null,
+    wbs_segment_item_id?: number | string | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null | null,
+  segment_items?: {
+    id?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    path_codes?: (string | number)[] | null,
+    path_ids?: (number | string)[] | null,
+    segment_type?: string | number | null,
+    segment_id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

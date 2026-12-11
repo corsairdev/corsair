@@ -2,11 +2,48 @@
 
 export const FAQ_ITEMS = [
 	{
+		id: 'what-is-a-gateway',
+		question: 'What is an MCP gateway?',
+		answer:
+			'A single endpoint between AI agents and the MCP servers or apps they use. The agent connects to the gateway, and the gateway handles sign-in, decides which tools the agent may use and routes each call to the right app. Corsair is a hosted MCP gateway: one URL for every app and agent, with nothing to run.',
+	},
+	{
+		id: 'gateway-vs-server',
+		question:
+			'What is the difference between an MCP gateway and an MCP server?',
+		answer:
+			'An MCP server exposes the tools of one app or system. An MCP gateway sits in front of many of them and adds one address, one place to sign in, access rules and routing.',
+	},
+	{
+		id: 'gateway-vs-proxy',
+		question: 'What is the difference between an MCP gateway and an MCP proxy?',
+		answer:
+			'An MCP proxy forwards traffic to one server, usually to change its transport or add auth. A gateway fronts many servers or apps at once and decides, per agent, which tools it sees and what it may do with them.',
+	},
+	{
+		id: 'gateway-vs-api-gateway',
+		question: 'Is an MCP gateway the same as an API gateway?',
+		answer:
+			'No. An API gateway fronts REST APIs for apps and services. An MCP gateway speaks the Model Context Protocol to agents and decides which tools each agent sees and what it may do with them.',
+	},
+	{
+		id: 'need-a-gateway',
+		question: 'Do I need an MCP gateway?',
+		answer:
+			"Not for one agent and one server. Once you use several MCP servers, or the same ones in more than one agent, a gateway saves you a config block per app in every client, keeps tokens out of those files and keeps the agent's tool list short.",
+	},
+	{
+		id: 'best-gateway',
+		question: 'What is the best MCP gateway?',
+		answer:
+			"It depends on who runs it. Corsair is hosted: apps come already wired up and every agent gets the same URL. Docker's and Microsoft's open-source gateways run on your own machines with your own MCP servers and credentials. Kong, TrueFoundry and Traefik suit platform teams putting many internal MCP servers behind single sign-on and company-wide policy.",
+	},
+	{
 		id: 'what-is-it',
 		question: 'What is an MCP URL?',
 		answer:
 			'One address, such as yourname.lug.dev/work, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 1,000+ apps don’t fill its context window.',
-		link: { href: '/mcp-gateway', label: 'How the MCP gateway works' },
+		link: { href: '/#how-it-works', label: 'How it works' },
 	},
 	{
 		id: 'clients',
@@ -32,8 +69,8 @@ export const FAQ_ITEMS = [
 		id: 'cost',
 		question: 'What does it cost?',
 		answer:
-			"It's free for 10 connected accounts and 100 credits a month. Pro is $20 a month for 30 connections and 10,000 credits. Apps that run on Corsair's own key, such as Exa and Firecrawl, cost credits per call, and $5 buys 1,000 more.",
-		link: { href: '/pricing', label: 'See the plans' },
+			"It's free for 30 connections and 10,000 tool calls a month. Pro is $20 a month for unlimited connections and 100,000 tool calls, plus integration sharing and governance for teams.",
+		link: { href: '/#pricing', label: 'See the plans' },
 	},
 	{
 		id: 'missing-integration',

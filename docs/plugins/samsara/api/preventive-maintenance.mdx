@@ -1,0 +1,480 @@
+---
+title: "Samsara API: Preventive Maintenance"
+sidebarTitle: "Preventive Maintenance"
+description: "Samsara API reference for Preventive Maintenance: 6 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSchedule
+
+`preventiveMaintenance.createSchedule`
+
+Create a preventive maintenance schedule. Creates a preventive maintenance schedule definition for the organization. At least one of distanceInterval, dateIntervalMs, or engineHourInterval must be set to a positive value. Optional targeting fields assets, tagIds, and attributes assign the schedule at create time. Omit a targeting field for none; pass an empty array to clear. Rate limit: 100 requests/min. Token scope: Write Preventive Maintenance Schedules (Preventive Maintenance). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.createSchedule({ title: 'Engine oil and filter change', dateIntervalMs: 7776000000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | No | Assets explicitly assigned to this schedule. Omit for none; pass [] to clear. |
+| `attributes` | `object[]` | No | Asset attributes targeting this schedule. Each entry requires attribute id and at least one value. Omit for none; pass [] to clear. |
+| `dateIntervalMs` | `number` | No | Date interval for the preventive maintenance schedule if applicable. Measured in milliseconds. |
+| `description` | `string` | No | Description of the preventive maintenance schedule. |
+| `distanceInterval` | `number` | No | Distance interval for the preventive maintenance schedule if applicable. Measured in meters. |
+| `engineHourInterval` | `number` | No | Engine hour interval for the preventive maintenance schedule if applicable. |
+| `linkedScheduleIds` | `string[]` | No | IDs of other preventive maintenance schedules linked to this schedule. |
+| `scheduleType` | `string` | No | Optional PM schedule type. Wire values are A, B, C, or D. Omitted when the schedule is untyped. |
+| `tagIds` | `object[]` | No | Tags dynamically targeting this schedule. Omit for none; pass [] to clear. |
+| `title` | `string` | Yes | Title of the preventive maintenance schedule. |
+| `workOrderTemplateId` | `string` | No | ID of the work order template associated with this schedule. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tagIds full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | PreventativeMaintenanceSchedule object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets?: {
+    id?: string | number | null
+  }[] | null,
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  dateIntervalMs?: number | string | null,
+  description?: string | number | null,
+  distanceInterval?: number | string | null,
+  engineHourInterval?: number | string | null,
+  id?: string | number | null,
+  linkedSchedules?: {
+    id?: string | number | null
+  }[] | null,
+  scheduleType?: string | number | null,
+  tagIds?: {
+    id?: string | number | null
+  }[] | null,
+  title?: string | number | null,
+  workOrderTemplateId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchedules
+
+`preventiveMaintenance.listSchedules`
+
+List preventive maintenance schedules. Returns a paginated list of preventive maintenance schedules for the organization. Rate limit: 5 requests/sec. Token scope: Read Preventive Maintenance Schedules (Preventive Maintenance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A filter on the data based on this comma-separated list of ID values. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of PreventativeMaintenanceSchedules |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dateIntervalMs?: number | string | null,
+  description?: string | number | null,
+  distanceInterval?: number | string | null,
+  engineHourInterval?: number | string | null,
+  id?: string | number | null,
+  linkedSchedules?: {
+    id?: string | number | null
+  }[] | null,
+  scheduleType?: string | number | null,
+  title?: string | number | null,
+  workOrderTemplateId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpcoming
+
+`preventiveMaintenance.listUpcoming`
+
+List upcoming preventive maintenance. Returns a paginated list of upcoming preventive maintenance schedules for the organization's assets, enriched with live telemetry (current odometer, engine hours) and due-date projections. Rate limit: 5 requests/sec. Token scope: Read Upcoming Preventive Maintenance (Preventive Maintenance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.listUpcoming({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleIds` | `string` | No | A filter on the data based on this comma-separated list of Preventive maintenance schedule ID values. |
+| `assetIds` | `string` | No | A filter on the data based on this comma-separated list of Asset ID values. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of UpcomingPreventativeMaintenances |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    id?: string | number | null
+  } | null,
+  currentEngineHours?: number | string | null,
+  currentOdometer?: number | string | null,
+  dueInDays?: number | string | null,
+  dueInEngineHours?: number | string | null,
+  dueInOdometer?: number | string | null,
+  lastResolvedAt?: string | number | null,
+  lastResolvedAtEngineHours?: number | string | null,
+  lastResolvedAtOdometer?: number | string | null,
+  nextEngineHours?: number | string | null,
+  nextOdometer?: number | string | null,
+  nextTime?: string | number | null,
+  schedule?: {
+    id?: string | number | null
+  } | null,
+  status?: string | null,
+  workOrder?: {
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`preventiveMaintenance.resolve`
+
+Resolve a preventive maintenance instance. Resolves the current open preventive maintenance instance for a schedule and asset, and automatically creates the next due record based on the schedule's intervals. Rate limit: 5 requests/sec. Token scope: Write Preventive Maintenance Resolve (Preventive Maintenance).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.resolve({ resolvedAt: '2026-08-14T09:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | No | Samsara ID of the asset the instance is being resolved for. |
+| `scheduleId` | `string` | No | ID of the preventive maintenance schedule to resolve. |
+| `resolvedAt` | `string` | No | RFC3339 time when the maintenance was resolved. Defaults to the current time if not provided. |
+| `resolvedAtEngineHours` | `number` | No | Engine hours reading at the time of resolution. |
+| `resolvedAtOdometer` | `number` | No | Odometer reading at the time of resolution. Measured in meters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response for the ResolvePreventiveMaintenance action |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`preventiveMaintenance.updateSchedule`
+
+Update a preventive maintenance schedule. Updates an existing preventive maintenance schedule definition by Samsara id. After the update, at least one of distanceInterval, dateIntervalMs, or engineHourInterval must remain set to a positive value. Optional targeting fields assets, tagIds, and attributes replace assignment when provided. Omit a targeting field to leave it unchanged; pass an empty array to clear. Rate limit: 100 requests/min. Token scope: Write Preventive Maintenance Schedules (Preventive Maintenance). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.updateSchedule({ id: '495335', dateIntervalMs: 7776000000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the PreventativeMaintenanceSchedule record. |
+| `assets` | `object[]` | No | Assets explicitly assigned to this schedule. Omit to leave unchanged; pass [] to clear. |
+| `attributes` | `object[]` | No | Asset attributes targeting this schedule. Each entry requires attribute id and at least one value. Omit to leave unchanged; pass [] to clear. |
+| `dateIntervalMs` | `number` | No | Date interval for the preventive maintenance schedule if applicable. Measured in milliseconds. |
+| `description` | `string` | No | Description of the preventive maintenance schedule. |
+| `distanceInterval` | `number` | No | Distance interval for the preventive maintenance schedule if applicable. Measured in meters. |
+| `engineHourInterval` | `number` | No | Engine hour interval for the preventive maintenance schedule if applicable. |
+| `linkedScheduleIds` | `string[]` | No | IDs of other preventive maintenance schedules linked to this schedule. |
+| `scheduleType` | `string` | No | Optional PM schedule type. Wire values are A, B, C, or D. Omitted when the schedule is untyped. |
+| `tagIds` | `object[]` | No | Tags dynamically targeting this schedule. Omit to leave unchanged; pass [] to clear. |
+| `title` | `string` | No | Title of the preventive maintenance schedule. |
+| `workOrderTemplateId` | `string` | No | ID of the work order template associated with this schedule. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tagIds full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | PreventativeMaintenanceSchedule object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets?: {
+    id?: string | number | null
+  }[] | null,
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  dateIntervalMs?: number | string | null,
+  description?: string | number | null,
+  distanceInterval?: number | string | null,
+  engineHourInterval?: number | string | null,
+  id?: string | number | null,
+  linkedSchedules?: {
+    id?: string | number | null
+  }[] | null,
+  scheduleType?: string | number | null,
+  tagIds?: {
+    id?: string | number | null
+  }[] | null,
+  title?: string | number | null,
+  workOrderTemplateId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUpcoming
+
+`preventiveMaintenance.updateUpcoming`
+
+Update an upcoming preventive maintenance instance. Patches the due-target and last-resolved values on the open preventive maintenance instance for a schedule and asset. Only fields provided in the request are updated. Rate limit: 5 requests/sec. Token scope: Write Upcoming Preventive Maintenance (Preventive Maintenance).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.preventiveMaintenance.updateUpcoming({ lastResolvedAt: '2026-05-14T09:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | No | Samsara ID for the asset. |
+| `scheduleId` | `string` | No | ID of the preventive maintenance schedule that the vehicle is scheduled to be serviced for. |
+| `lastResolvedAt` | `string` | No | Date and time when the prior instance was resolved. |
+| `lastResolvedAtEngineHours` | `number` | No | Engine hours at the time the prior instance was resolved. |
+| `lastResolvedAtOdometer` | `number` | No | Odometer reading at the time the prior instance was resolved. Measured in meters. |
+| `nextEngineHours` | `number` | No | The next engine hour value that the vehicle is scheduled to be serviced. |
+| `nextOdometer` | `number` | No | The next odometer value that the vehicle is scheduled to be serviced. Measured in meters. |
+| `nextTime` | `string` | No | The next time that the vehicle is scheduled to be serviced for a date based PM. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | UpcomingPreventativeMaintenance object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    id?: string | number | null
+  } | null,
+  currentEngineHours?: number | string | null,
+  currentOdometer?: number | string | null,
+  currentOdometerMiles?: number | string | null,
+  dueInDays?: number | string | null,
+  dueInEngineHours?: number | string | null,
+  dueInOdometer?: number | string | null,
+  dueInOdometerMiles?: number | string | null,
+  lastResolvedAt?: string | number | null,
+  lastResolvedAtEngineHours?: number | string | null,
+  lastResolvedAtOdometer?: number | string | null,
+  nextEngineHours?: number | string | null,
+  nextOdometer?: number | string | null,
+  nextOdometerMiles?: number | string | null,
+  nextTime?: string | number | null,
+  priority?: number | string | null,
+  schedule?: {
+    id?: string | number | null
+  } | null,
+  status?: string | null,
+  workOrder?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

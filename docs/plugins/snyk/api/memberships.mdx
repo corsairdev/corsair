@@ -1,0 +1,415 @@
+---
+title: "Snyk API: Memberships"
+sidebarTitle: "Memberships"
+description: "Snyk API reference for Memberships: 4 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberships.create`
+
+Create a org membership for a user with role. Needs approval: Gives a user a role in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.memberships.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'org_membership',
+		relationships: {
+			role: {
+				data: { type: 'org_role', id: '331ede0a-de94-456f-b788-166caeca58bf' },
+			},
+			user: {
+				data: { type: 'user', id: '677d5f47-a8bf-4090-ba52-680903e7c8b5' },
+			},
+			org: {
+				data: { type: 'org', id: '8aab168e-fb3b-47c0-9d87-442715788b31' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relationships: {
+    org: {
+      data: {
+        id: string,
+        type: org
+      }
+    },
+    role: {
+      data: {
+        id: string,
+        type: org_role
+      }
+    },
+    user: {
+      data: {
+        id: string,
+        type: user
+      }
+    }
+  },
+  type: org_membership
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: any | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    org?: {
+      data?: {
+        attributes?: {
+          name?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    role?: {
+      data?: {
+        attributes?: {
+          name?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        attributes?: {
+          email?: string | null,
+          login_method?: string | null,
+          name?: string | null,
+          username?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`memberships.delete`
+
+Remove a user's membership of the organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.memberships.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', membership_id: 'f547d44f-3f57-52fe-8e8a-9009f9ab9db5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org |
+| `membership_id` | `string` | Yes | The id of the org membership |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`memberships.list`
+
+Get all memberships of the org. Returns all memberships of the org.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.memberships.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The ID of the org |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `sort_by` | `username \| user_display_name \| email \| login_method \| role` | No | Which column to sort by. |
+| `sort_order` | `ASC \| DESC` | No | Order in which results are returned. |
+| `email` | `string` | No | Filter the response by Users that match the provided email |
+| `user_id` | `string` | No | Filter the response by Users that match the provided user ID |
+| `username` | `string` | No | Filter the response by Users that match the provided username |
+| `role_name` | `string` | No | Filter the response for results only with the specified role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    org?: {
+      data?: {
+        attributes?: {
+          name?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    role?: {
+      data?: {
+        attributes?: {
+          name?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        attributes?: {
+          email?: string | null,
+          login_method?: string | null,
+          name?: string | null,
+          username?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`memberships.update`
+
+Update a org membership for a user with role. Needs approval: Changes a user's role in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.memberships.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	membership_id: 'f547d44f-3f57-52fe-8e8a-9009f9ab9db5',
+	data: {
+		type: 'org_membership',
+		id: 'f547d44f-3f57-52fe-8e8a-9009f9ab9db5',
+		relationships: {
+			role: {
+				data: { type: 'org_role', id: 'f60ff965-6889-4db2-8c86-0285d62f35ab' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The id of the org |
+| `membership_id` | `string` | Yes | The id of the org membership |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: Record<string, any>,
+  id: string,
+  relationships: {
+    role: {
+      data?: {
+        id: string,
+        type: org_role
+      }
+    }
+  },
+  type: org_membership
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
