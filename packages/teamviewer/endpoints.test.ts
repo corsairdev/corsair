@@ -511,3 +511,43 @@ it('refreshes a rejected OAuth write credential without resending the write', as
 it('validates the manifest used by the endpoint registry', () => {
 	expect(TeamViewerManifestSchema.parse(manifest).operations).toHaveLength(25);
 });
+
+it('removes caller-supplied group search names from TeamViewer errors', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: 'invalid_request',
+					error_description: 'Group Private customer group could not be found.',
+				},
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createTeamViewerOperation('contactGroups.list')(ctx, {
+			name: 'Private customer group',
+		}),
+	).rejects.toThrow('Group [REDACTED] could not be found.');
+});
+
+it('surfaces a failed OAuth refresh without replaying the rejected write', async () => {
+	const authContext = {
+		...ctx,
+		_refreshAuth: jest
+			.fn()
+			.mockRejectedValue(new Error('Reconnect TeamViewer')),
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ error: 'invalid_token' }, { status: 401 }),
+		);
+	await expect(
+		createTeamViewerOperation('managedDevices.updateDescription')(authContext, {
+			id,
+			deviceDescription: 'TV_test',
+		}),
+	).rejects.toThrow('Reconnect TeamViewer');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});

@@ -97,7 +97,7 @@ export function createTeamViewerOperation<Id extends TeamViewerOperationId>(
 			) {
 				// Refresh the cached OAuth grant for the next call. The caller receives
 				// the original rejection and retains control over retrying this write.
-				await _refreshAuth?.().catch(() => undefined);
+				await _refreshAuth?.();
 			}
 			throw error;
 		});

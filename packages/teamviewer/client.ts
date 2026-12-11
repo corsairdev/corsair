@@ -21,6 +21,11 @@ function escapePattern(value: string): string {
 
 function requestValues(input: TeamViewerRequest): string[] {
 	const values = Object.values(input.pathParameters);
+	for (const field of ['name', 'paginationToken']) {
+		const value = input.query[field];
+		if (typeof value === 'string' && /[\p{L}\p{N}]/u.test(value))
+			values.push(value);
+	}
 	if (input.body && typeof input.body === 'object') {
 		for (const [field, value] of Object.entries(input.body)) {
 			if (
