@@ -12,6 +12,10 @@ type Options = {
 };
 const empty = z.object({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
+const partialSources = z.object({
+	created: z.array(z.unknown()),
+	rejected: z.array(z.unknown()),
+});
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 	method: Method,
@@ -100,7 +104,10 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			throw error;
 		});
 		const checked = output.safeParse(answer.value);
-		if (answer.status === 207 && !checked.success)
+		if (
+			answer.status === 207 &&
+			(!checked.success || !partialSources.safeParse(answer.value).success)
+		)
 			throw new Error(
 				'Fairing returned an invalid partial-success result. Check source status before retrying.',
 			);

@@ -261,9 +261,7 @@ it('requires a usable partial-success body before confirming the outcome', async
 	await expect(client().sources.createMany({ body })).rejects.toThrow(
 		'Could not read the Fairing response.',
 	);
-	fetch.mockResolvedValueOnce(
-		Response.json('incomplete source response', { status: 207 }),
-	);
+	fetch.mockResolvedValueOnce(Response.json({}, { status: 207 }));
 	await expect(client().sources.createMany({ body })).rejects.toThrow(
 		'Fairing returned an invalid partial-success result.',
 	);
