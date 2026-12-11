@@ -80,7 +80,7 @@ export type ZettleRequest = {
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	stockPage?: boolean;
+	pageItems?: 'stock' | 'productUuids';
 };
 
 function requestUrl(base: string, request: ZettleRequest) {
@@ -158,10 +158,10 @@ export async function makeZettleRequest(
 			return {
 				status: response.status,
 				body:
-					request.stockPage && Array.isArray(content)
+					request.pageItems && Array.isArray(content)
 						? {
-								stock: content,
-								nextCursor: stockCursor(response.headers.get('Link'), url),
+								[request.pageItems]: content,
+								nextCursor: inventoryCursor(response.headers.get('Link'), url),
 							}
 						: content,
 				...(location ? { location } : {}),
@@ -199,7 +199,10 @@ export async function makeZettleRequest(
 	}, ZETTLE_RATE_LIMIT_CONFIG);
 }
 
-function stockCursor(link: string | null, requestUrl: URL): string | undefined {
+function inventoryCursor(
+	link: string | null,
+	requestUrl: URL,
+): string | undefined {
 	const href = link?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
 	if (!href) return undefined;
 	try {

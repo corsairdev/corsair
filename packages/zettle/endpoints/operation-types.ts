@@ -88,6 +88,9 @@ export type ZettleOperationInputs = {
 		inventoryUuid: string;
 		/** Identifier issued by or recorded in Zettle. */
 		productUuid: string;
+		/** Identifier issued by or recorded in Zettle. */
+		cursor?: string;
+		limit?: number;
 	};
 	'inventory.getSelectedBalances': {
 		/** Identifier issued by or recorded in Zettle. */
@@ -100,7 +103,11 @@ export type ZettleOperationInputs = {
 		cursor?: string;
 		limit?: number;
 	};
-	'inventory.listTrackedProducts': Record<string, never>;
+	'inventory.listTrackedProducts': {
+		/** Identifier issued by or recorded in Zettle. */
+		cursor?: string;
+		limit?: number;
+	};
 	'inventory.setTracking': {
 		products: Array<{
 			/** Identifier issued by or recorded in Zettle. */
@@ -284,21 +291,25 @@ export type ZettleOperationOutputs = {
 		/** Identifier issued by or recorded in Zettle. */
 		nextCursor?: string | null;
 	};
-	'inventory.getProductBalance': Array<{
+	'inventory.getProductBalance': {
+		stock?: Array<{
+			/** Identifier issued by or recorded in Zettle. */
+			organizationUuid?: string | null;
+			/** Identifier issued by or recorded in Zettle. */
+			inventoryUuid?: string | null;
+			/** Identifier issued by or recorded in Zettle. */
+			productUuid?: string | null;
+			/** Identifier issued by or recorded in Zettle. */
+			variantUuid?: string | null;
+			balance?: number | null;
+			lowStockLevel?: number | null;
+			lowStockAlert?: boolean | null;
+			updated?: string | null;
+			checksum?: string | null;
+		}> | null;
 		/** Identifier issued by or recorded in Zettle. */
-		organizationUuid?: string | null;
-		/** Identifier issued by or recorded in Zettle. */
-		inventoryUuid?: string | null;
-		/** Identifier issued by or recorded in Zettle. */
-		productUuid?: string | null;
-		/** Identifier issued by or recorded in Zettle. */
-		variantUuid?: string | null;
-		balance?: number | null;
-		lowStockLevel?: number | null;
-		lowStockAlert?: boolean | null;
-		updated?: string | null;
-		checksum?: string | null;
-	}>;
+		nextCursor?: string | null;
+	};
 	'inventory.getSelectedBalances': Array<{
 		/** Identifier issued by or recorded in Zettle. */
 		organizationUuid?: string | null;
@@ -341,7 +352,11 @@ export type ZettleOperationOutputs = {
 		/** Identifier issued by or recorded in Zettle. */
 		nextCursor?: string | null;
 	};
-	'inventory.listTrackedProducts': Array<string>;
+	'inventory.listTrackedProducts': {
+		productUuids?: Array<string> | null;
+		/** Identifier issued by or recorded in Zettle. */
+		nextCursor?: string | null;
+	};
 	'inventory.setTracking': {
 		/** Zettle accepted the call; it answered with no body. */
 		success: true;

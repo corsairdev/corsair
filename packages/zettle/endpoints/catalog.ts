@@ -118,7 +118,8 @@ export const zettleEndpointMeta = {
 	},
 	'inventory.listTrackedProducts': {
 		riskLevel: 'read',
-		description: 'List product identifiers with inventory tracking enabled.',
+		description:
+			'List product identifiers with inventory tracking enabled. Pass nextCursor from the response to fetch the next page.',
 	},
 	'inventory.setTracking': {
 		riskLevel: 'destructive',

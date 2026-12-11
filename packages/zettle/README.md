@@ -21,7 +21,7 @@ pnpm add @corsair-dev/zettle
 | `inventory.getSelectedBalances` | `zettle.api.inventory.getSelectedBalances` | `read` | Read balances for specific products in an inventory. |
 | `inventory.listLocations` | `zettle.api.inventory.listLocations` | `read` | List inventories for the authenticated organization. |
 | `inventory.listStock` | `zettle.api.inventory.listStock` | `read` | List stock in all inventories. Pass nextCursor from the response to fetch the next page. |
-| `inventory.listTrackedProducts` | `zettle.api.inventory.listTrackedProducts` | `read` | List product identifiers with inventory tracking enabled. |
+| `inventory.listTrackedProducts` | `zettle.api.inventory.listTrackedProducts` | `read` | List product identifiers with inventory tracking enabled. Pass nextCursor from the response to fetch the next page. |
 | `inventory.setTracking` | `zettle.api.inventory.setTracking` | `destructive` | Enable or disable inventory tracking for one or more products. |
 | `inventory.updateBalance` | `zettle.api.inventory.updateBalance` | `destructive` | Move stock between inventories. |
 | `products.create` | `zettle.api.products.create` | `write` | Create a catalog product and variants using client-generated identifiers. |

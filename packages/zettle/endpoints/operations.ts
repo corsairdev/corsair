@@ -155,8 +155,14 @@ export function createZettleOperation<Id extends ZettleOperationId>(
 			pathParameters,
 			query,
 			headers,
-			stockPage:
-				id === 'inventory.listStock' || id === 'inventory.getLocationBalance',
+			pageItems:
+				id === 'inventory.listTrackedProducts'
+					? 'productUuids'
+					: id === 'inventory.listStock' ||
+							id === 'inventory.getLocationBalance' ||
+							id === 'inventory.getProductBalance'
+						? 'stock'
+						: undefined,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

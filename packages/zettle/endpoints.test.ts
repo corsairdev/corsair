@@ -34,8 +34,8 @@ function responseOf(output?: Record<string, unknown>): unknown {
 				output.$ref
 			],
 		);
-	if ((output?.properties as Record<string, unknown> | undefined)?.stock)
-		return [];
+	const properties = output?.properties as Record<string, unknown> | undefined;
+	if (properties?.stock || properties?.productUuids) return [];
 	if (output?.type === 'array') return [];
 	if (output?.type === 'number' || output?.type === 'integer') return 0;
 	if (output?.type === 'string') return 'ok';
@@ -181,4 +181,31 @@ describe('PayPal Point of Sale contract', () => {
 			body: 'unrecognized response [REDACTED]',
 		});
 	});
+});
+
+it('preserves next-page cursors for product stock and tracking pages', async () => {
+	const ret = (path: string, body: unknown) =>
+		Response.json(body, {
+			headers: {
+				Link: `<https://inventory.izettle.com${path}?cursor=${variant}&limit=10>; rel="next"`,
+			},
+		});
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(ret(`/v3/stock/${variant}/products/${product}`, []))
+		.mockResolvedValueOnce(ret('/v3/products', [product]));
+	const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+	await expect(
+		c.zettle.api.inventory.getProductBalance({
+			inventoryUuid: variant,
+			productUuid: product,
+			cursor: product,
+		}),
+	).resolves.toEqual({ stock: [], nextCursor: variant });
+	await expect(
+		c.zettle.api.inventory.listTrackedProducts({ limit: 10 }),
+	).resolves.toEqual({ productUuids: [product], nextCursor: variant });
+	expect(
+		new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get('cursor'),
+	).toBe(product);
 });
