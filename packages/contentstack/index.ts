@@ -108,9 +108,7 @@ export function contentstack<const T extends ContentstackOptions>(
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
 			const local =
-				!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-					? options
-					: undefined;
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			const [stack, region, credential] = await Promise.all([
 				stored(() => ctx.keys?.get_stack_key()),
 				stored(() => ctx.keys?.get_region()),

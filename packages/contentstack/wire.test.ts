@@ -371,3 +371,23 @@ it('retains the public asset path segment and masks credential echoes elsewhere'
 		},
 	});
 });
+
+it('uses the factory credential when the default database account has no stored key', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'contentstack');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [contentstack({ key, stackKey })],
+		});
+		const { keys, api } = corsair.contentstack;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		mockReply({ entries: [articleSample] });
+		await api.entries.list(article);
+		checkWire('GET', '/v3/content_types/article/entries');
+	} finally {
+		await database.cleanup();
+	}
+});
