@@ -1,0 +1,219 @@
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { withoutRequestData } from './client';
+import { parseThrivecartWebhookForm, thrivecart } from './index';
+
+afterEach(() => jest.restoreAllMocks());
+
+function body(slug: string, secret: string) {
+	return parseThrivecartWebhookForm(
+		new URLSearchParams({
+			event: 'order.success',
+			thrivecart_account: slug,
+			thrivecart_secret: secret,
+			webhook_id: 'delivery-1',
+			order_id: '42',
+			'customer[name]': 'Taylor',
+			'order[charges][0][reference]': 'product-1',
+			'fulfillment[url]': 'https://example.com/private-confirmation',
+		}),
+	);
+}
+
+it('routes form deliveries to two named tenants and verifies the whole stored secret', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'thrivecart', 'harbor');
+		const now = new Date();
+		await db.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'thrivecart-account-northside',
+				tenant_id: 'northside',
+				integration_id: 'thrivecart-integration',
+				config: {},
+				created_at: now,
+				updated_at: now,
+			} as never)
+			.execute();
+		const seen: unknown[] = [];
+		const corsair = createCorsair({
+			plugins: [
+				thrivecart({
+					webhookHooks: {
+						orders: {
+							changed: {
+								after: async (ctx, response) => {
+									seen.push({ tenant: ctx.tenantId, event: response.data });
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 66).toString('base64'),
+			multiTenancy: true,
+		});
+		await corsair.keys.thrivecart.issue_new_dek();
+		for (const [tenant, secret] of [
+			['harbor', 'first webhook secret'],
+			['northside', 'second webhook secret'],
+		] as const) {
+			const keys = corsair.withTenant(tenant).thrivecart.keys;
+			await keys.issue_new_dek();
+			await keys.set_account_slug(tenant);
+			await keys.set_webhook_secret(secret);
+			await expect(
+				processWebhook(corsair, {}, body(tenant, secret)),
+			).resolves.toMatchObject({
+				plugin: 'thrivecart',
+				response: { success: true },
+			});
+		}
+		await expect(
+			processWebhook(corsair, {}, body('northside', 'first webhook secret')),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		await expect(
+			processWebhook(corsair, {}, body('northside', 'second')),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		expect(seen).toMatchObject([
+			{
+				tenant: 'harbor',
+				event: {
+					customer: { name: 'Taylor' },
+					order: { charges: { 0: { reference: 'product-1' } } },
+				},
+			},
+			{ tenant: 'northside', event: { webhook_id: 'delivery-1' } },
+		]);
+		expect(JSON.stringify(seen)).not.toMatch(
+			/thrivecart_secret|private-confirmation/,
+		);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('handles a Hub-verified event without the original secret and rejects ambiguous form keys', async () => {
+	const corsair = createCorsair({ plugins: [thrivecart()] });
+	await expect(
+		processWebhook(
+			corsair,
+			{},
+			{
+				event: 'order_created',
+				thrivecart_account: 'harbor',
+				webhook_id: 'delivery-1',
+			},
+			undefined,
+			{ plugin: 'thrivecart', hubVerified: true },
+		),
+	).resolves.toMatchObject({
+		plugin: 'thrivecart',
+		response: { success: true },
+	});
+	expect(() =>
+		parseThrivecartWebhookForm('thrivecart_secret=a&thrivecart_secret=b'),
+	).toThrow(/Duplicate/);
+	expect(() => parseThrivecartWebhookForm('a[__proto__][x]=a')).toThrow(
+		/Invalid/,
+	);
+});
+
+it('sends refund parameters as a URL-encoded form in test mode', async () => {
+	const corsair = createCorsair({
+		plugins: [thrivecart({ key: 'unit-token', mode: 'test' })],
+	});
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ success: true }));
+	await corsair.thrivecart.api.transactions.refund({
+		order_id: 42,
+		reference: 'product-1',
+		reason: 'Order correction',
+	});
+	expect(String(mock.mock.calls[0]?.[0])).toBe(
+		'https://thrivecart.com/api/external/refund',
+	);
+	const request = mock.mock.calls[0]?.[1];
+	const headers = new Headers(request?.headers);
+	expect(headers.get('authorization')).toBe('Bearer unit-token');
+	expect(headers.get('x-tc-api-mode')).toBe('test');
+	expect(headers.get('content-type')).toBe('application/x-www-form-urlencoded');
+	expect(
+		Object.fromEntries(new URLSearchParams(String(request?.body))),
+	).toEqual({
+		order_id: '42',
+		reference: 'product-1',
+		reason: 'Order correction',
+	});
+});
+
+it('uses the documented multipart keys for a ThriveCart Learn student', async () => {
+	const corsair = createCorsair({
+		plugins: [thrivecart({ key: 'unit-token' })],
+	});
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ success: true }));
+	await corsair.thrivecart.api.students.create({
+		email: 'student@example.com',
+		course_id: 1,
+		tags: ['alumni', 'member'],
+		order_id: 42,
+		purchase_type: 'product',
+		purchase_id: 1,
+		trigger_emails: false,
+	});
+	const form = mock.mock.calls[0]?.[1]?.body;
+	if (!(form instanceof FormData)) throw new Error('Expected multipart form');
+	expect(form.getAll('tags[]')).toEqual(['alumni', 'member']);
+	expect(form.get('order_info[order_id]')).toBe('42');
+	expect(form.get('trigger_emails')).toBe('false');
+});
+
+it('preserves the vendor reason when a credential-named and ordinary field are empty', () => {
+	const error = new ApiError(
+		{
+			method: 'POST',
+			url: '/api/external/refund',
+			body: 'secret=&reason=',
+		},
+		{
+			url: 'https://thrivecart.com/api/external/refund',
+			ok: false,
+			status: 422,
+			statusText: 'Unprocessable Entity',
+			body: { message: 'Missing reference and reason.' },
+		},
+		'request failed',
+	);
+	expect(withoutRequestData(error, 'unit-token').message).toBe(
+		'ThriveCart 422: Missing reference and reason.',
+	);
+});
+
+it('masks credentials even when a successful write returns an undocumented response shape', async () => {
+	const corsair = createCorsair({
+		plugins: [thrivecart({ key: 'unit-token' })],
+	});
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json([{ access_token: 'hidden', state: 'queued' }]),
+		);
+	await expect(
+		corsair.thrivecart.api.transactions.refund({
+			order_id: 42,
+			reference: 'product-1',
+		}),
+	).resolves.toEqual([{ state: 'queued' }]);
+	expect(mock).toHaveBeenCalledTimes(1);
+});

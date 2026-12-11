@@ -1,0 +1,1313 @@
+---
+title: "ThriveCart API reference"
+sidebarTitle: "API"
+description: "API reference for the ThriveCart plugin in Corsair: every `thrivecart.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### ping
+
+`accounts.ping`
+
+Get information about the account that your API key or access token grants access to. No parameters are required for this endpoint. It's also useful to check the validity of your token.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.accounts.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_url` | `string \| null` | No | — |
+| `account_version` | `string \| null` | No | — |
+| `custom_domain` | `any \| null` | No | — |
+| `custom_domain_enabled` | `boolean \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `user_username` | `string \| null` | No | — |
+
+
+
+---
+
+## Affiliates
+
+### approve
+
+`affiliates.approve`
+
+Approve an affiliate for a pending application to a product or products. Note, if the application isn't already pending, no changes will be made.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.approve({
+	affiliate_id: 'example',
+	product_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+| `product_ids` | `number[]` | Yes | — |
+| `trigger_emails` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### create
+
+`affiliates.create`
+
+Create a new affiliate in your account. You can optionally specify an affiliate_id key to set their preferred affiliate ID. Affiliate IDs are unique across the system, so this may be modified by the system to ensure uniqueness. If you do not specify any affiliate_id , we will generate one based on the user's name or email address. If the user already exists in the system and has an affiliate ID set already, your parameter will be ignored and their affiliate ID will not be modified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.create({ email: 'ada@example.com', product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `affiliate_id` | `string` | No | — |
+| `product_id` | `number` | Yes | — |
+| `product_ids` | `number[]` | No | — |
+| `auto_approve` | `boolean` | No | — |
+| `parent_affiliate` | `number` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `company` | `string` | No | — |
+| `country` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `trigger_emails` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`affiliates.delete`
+
+Remove the identified affiliate from the connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.delete({ affiliate_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### favorite
+
+`affiliates.favorite`
+
+Mark an affiliate as a 'favorite' or VIP affiliate.
+
+**Risk:** `write`
+
+```ts
+await corsair.thrivecart.api.affiliates.favorite({ affiliate_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`affiliates.get`
+
+Return the information about a specific affiliate by their affiliate ID, their numeric user ID, or their email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.affiliates.get({ affiliate_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `is_favourite` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  affiliate_link?: string | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  status?: string | null,
+  status_string?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`affiliates.register`
+
+Register an existing affiliate for a specific product or list of products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.register({
+	affiliate_id: 'example',
+	product_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+| `product_ids` | `number[]` | Yes | — |
+| `trigger_emails` | `boolean` | No | — |
+| `auto_approve` | `boolean` | No | — |
+| `parent_affiliate` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### reject
+
+`affiliates.reject`
+
+Reject a pending affiliate application for each specified product. May notify the affiliate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.reject({
+	affiliate_id: 'example',
+	product_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+| `product_ids` | `number[]` | Yes | — |
+| `trigger_emails` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### search
+
+`affiliates.search`
+
+Search for affiliates by the product ID they're approved for, or by their name, email, or affiliate ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.affiliates.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | No | — |
+| `query` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliates` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affiliates full type">
+
+```text
+{
+  affiliate_id?: string | null,
+  email?: string | null,
+  is_favourite?: boolean | null,
+  label?: string | null,
+  name?: string | null,
+  products?: {
+    affiliate_link?: string | null,
+    product_id?: string | null,
+    product_name?: string | null,
+    status?: string | null,
+    status_string?: string | null
+  }[] | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  results?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setCommissions
+
+`affiliates.setCommissions`
+
+Specify a block of custom commissions for a specific affiliate and product they are promoting. This enables you to override the affiliate much like affiliate rules, and change how much, when, and how they get paid. See our example SDK for further examples and insight.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.affiliates.setCommissions({
+	affiliate_id: 1,
+	product_id: 1,
+	commission_object: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+| `product_id` | `number` | Yes | — |
+| `commission_object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="commission_object full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### unfavorite
+
+`affiliates.unfavorite`
+
+Remove the 'favorite' marker from an affiliate.
+
+**Risk:** `write`
+
+```ts
+await corsair.thrivecart.api.affiliates.unfavorite({ affiliate_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Bumps
+
+### get
+
+`bumps.get`
+
+Get bump for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.bumps.get({ bump_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bump_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bump_id` | `string \| null` | No | — |
+| `embed_type` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `payment_currency` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | — |
+| `product_name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusString` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `typeString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### getPricing
+
+`bumps.getPricing`
+
+Get bump price details for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.bumps.getPricing({ bump_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bump_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`bumps.list`
+
+List bump offers for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.bumps.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  bump_id?: string | null,
+  bump_name?: string | null,
+  embed_type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  payment_amount?: number | null,
+  payment_currency?: string | null,
+  product_id?: string | null,
+  product_label?: string | null,
+  product_name?: string | null,
+  status?: string | null,
+  statusString?: string | null,
+  type?: string | null,
+  typeString?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Customers
+
+### get
+
+`customers.get`
+
+Read the full history of an individual customer and all of their purchases and subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.customers.get({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | — |
+| `lifetime_value` | `object \| null` | No | — |
+| `purchases` | `object[] \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifetime_value full type">
+
+```text
+{
+  USD?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  invoice_id?: string | null,
+  item_id?: string | null,
+  item_name?: string | null,
+  item_type?: string | null,
+  net_amount?: number | null,
+  order_id?: string | null,
+  processor?: string | null,
+  reference?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null,
+  date_started?: string | null,
+  events?: {
+    amount?: number | null,
+    date?: string | null,
+    event_id?: string | null,
+    event_type?: string | null,
+    reference?: string | null
+  }[] | null,
+  frequency?: string | null,
+  invoice_id?: string | null,
+  item_id?: string | null,
+  item_name?: string | null,
+  item_type?: string | null,
+  last_payment?: string | null,
+  next_payment?: string | null,
+  order_id?: string | null,
+  payments?: string | null,
+  payments_remaining?: string | null,
+  processor?: string | null,
+  status?: string | null,
+  subscription_id?: string | null,
+  subscription_reference?: string | null,
+  total_paid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateEmail
+
+`customers.updateEmail`
+
+Update a customer's email address in your ThriveCart account. This affects all their orders and customer hub access associated with the customer. When the new email matches an existing customer in your account, explicit merge confirmation is required to prevent accidental data consolidation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.customers.updateEmail({ current_email: 'old@example.com', new_email: 'new@example.com', allow_merge: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_email` | `string` | Yes | — |
+| `new_email` | `string` | Yes | — |
+| `allow_merge` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_email?: string | null,
+  customer_id?: string | null,
+  previous_email?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Downsells
+
+### get
+
+`downsells.get`
+
+Get downsell for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.downsells.get({ downsell_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downsell_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downsell_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### getPricing
+
+`downsells.getPricing`
+
+Get downsell price details for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.downsells.getPricing({ downsell_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downsell_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`downsells.list`
+
+List downsells for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.downsells.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  downsell_id?: string | null,
+  label?: string | null,
+  name?: string | null,
+  type?: string | null,
+  typeString?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Event Subscriptions
+
+### create
+
+`eventSubscriptions.create`
+
+Subscribe an endpoint to receive custom webhook notifications. Accepts JSON containing event , target_url and trigger_fields . Target URL You must have registered the beginning of your target URL with your app. For example, to receive events at https://mysite.com/webhook , you must register at least https://mysite.com within your app's URL settings or you will receive an error. Important : Unsubscribing is done by URL. As such, as highly recommend creating a unique URL for each subscription you create! Potential event values * (receives all events) order_payment_product (notified when a product is purchased) order_payment_bump (notified when a bump offer is purchased) order_payment_upsell (notified when an upsell is purchased) order_payment_downsell (notified when a downsell is purchased) order_payment_declined_product (notified when a purchase is declined) cart_abandoned (notified when a cart is abandoned) order_refund (notified when a refund is issused) order_rebill (notified on successful recurring payment) order_rebill_failed (notified when a recurring payment fails) order_rebill_cancelled (notified on subscription cancellation) order_rebill_completed (notified once all payments in a split pay have been completed) subscription_paused (notified when a subscription is paused) subscription_resumed (notified when a subscription is resumed) affiliate_created (notified when a new affiliate is created) affiliate_approved (notified when an affiliate is approved for a product) affiliate_rejected (notified when an affiliate is rejected from a product) affiliate_commission_earned (notified when an affiliate earns commission) affiliate_commission_payout (notified when an affiliate is paid some commission) affiliate_commission_refund (notified when an affiliate has commission clawed back) See the detailed documentation on our developer site to see examples and learn how to filter using trigger fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.eventSubscriptions.create({ event: 'order_created', target_url: 'https://example.com/events/thrivecart' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `target_url` | `string` | Yes | — |
+| `trigger_fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="trigger_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`eventSubscriptions.delete`
+
+Unsubscribe an endpoint and no longer receive notifications to it. Important : As noted when creating an event subscription, we highly recommend using random and unique URLs for each subscription so that they are easily removable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.eventSubscriptions.delete({ url: 'https://example.com/events/thrivecart' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Get product for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.products.get({ product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embed_type` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `payment_currency` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusString` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `typeString` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### getPricing
+
+`products.getPricing`
+
+Get product price details for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.products.getPricing({ product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number` | Yes | — |
+| `affiliate_id` | `number \| string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`products.list`
+
+List products for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.products.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  embed_type?: string | null,
+  label?: string | null,
+  name?: string | null,
+  product_id?: string | null,
+  status?: string | null,
+  statusString?: string | null,
+  type?: string | null,
+  typeString?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Students
+
+### create
+
+`students.create`
+
+Create a new student in your Learn account. Specify the student's email address (which they will use to sign in), and the numeric course ID to add them to. You will receive a key auto_signin_url which will either take them to set up their password for the first time (if they aren't a student of yours already), or to sign in to your course automatically. Students should be taken here immediately after creating their access. You may specify an array of tags to apply to them. You may also specify an order ID, purchase type and purchase ID to assign this relationship to a purchase of theirs. The system will then automatically cancel their membership if the corresponding subscription is cancelled (depending on your course settings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.students.create({ email: 'ada@example.com', course_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `course_id` | `number` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `order_id` | `number` | No | — |
+| `purchase_type` | `product \| bump \| upsell \| downsell` | No | — |
+| `purchase_id` | `number` | No | — |
+| `trigger_emails` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_signin_url` | `string \| null` | No | — |
+| `signin_url` | `string \| null` | No | — |
+| `student` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="student full type">
+
+```text
+{
+  account_id?: string | null,
+  date_created?: string | null,
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription using the order ID and subscription ID pulled from either a Transaction search or the full history of a customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.subscriptions.cancel({ order_id: 1, subscription_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | — |
+| `subscription_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### pause
+
+`subscriptions.pause`
+
+Pause a subscription using the order ID and subscription ID pulled from either a Transaction search or the full history of a customer. Note that you can provide an optional timestamp to automatically resume the subscription on that date, or leave this blank to pause indefinitely. An auto-resume timestamp must be at least 24 hours from now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.subscriptions.pause({ order_id: 1, subscription_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | — |
+| `subscription_id` | `number` | Yes | — |
+| `auto_resume` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `plan_id` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### resume
+
+`subscriptions.resume`
+
+Resume a subscription using the order ID and subscription ID pulled from either a Transaction search or the full history of a customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.subscriptions.resume({ order_id: 1, subscription_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | — |
+| `subscription_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Transactions
+
+### refund
+
+`transactions.refund`
+
+Refund a specific transaction using the order ID and purchase reference pulled from either a Transaction search or the full history of a customer. The item reference is available in the order and identifies the line item to refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thrivecart.api.transactions.refund({ order_id: 1, reference: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | — |
+| `reference` | `string` | Yes | — |
+| `reason` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### search
+
+`transactions.search`
+
+Search through transaction events and return the info about activity within your account. Events such as charges, rebills, refunds and cancellations will be included under the transaction_type key.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.transactions.search({ page: 1, perPage: 10, currency: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `query` | `string` | No | — |
+| `transactionType` | `any \| charge \| rebill \| refund \| cancel` | No | — |
+| `currency` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  results?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  amount?: number | null,
+  base_product?: string | null,
+  currency?: string | null,
+  customer?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  date?: string | null,
+  event_id?: string | null,
+  invoice_id?: string | null,
+  item_id?: number | null,
+  item_type?: string | null,
+  order_id?: string | null,
+  processor?: string | null,
+  reference?: string | null,
+  time?: string | null,
+  timestamp?: number | null,
+  transaction_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Upsells
+
+### get
+
+`upsells.get`
+
+Get upsell for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.upsells.get({ upsell_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsell_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `upsell_id` | `string \| null` | No | — |
+
+
+
+---
+
+### getPricing
+
+`upsells.getPricing`
+
+Get upsell price details for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.upsells.getPricing({ upsell_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsell_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`upsells.list`
+
+List upsells for the connected ThriveCart account.
+
+**Risk:** `read`
+
+```ts
+await corsair.thrivecart.api.upsells.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  label?: string | null,
+  name?: string | null,
+  type?: string | null,
+  typeString?: string | null,
+  upsell_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
