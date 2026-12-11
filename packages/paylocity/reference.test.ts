@@ -472,17 +472,23 @@ it('uses configured credentials with an empty database and prefers saved credent
 			companyId: COMPANY,
 			employeeId: EMPLOYEE,
 		});
+		await account.keys.set_api_key('   ');
+		await account.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		});
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.api.employees.get({
 			companyId: COMPANY,
 			employeeId: EMPLOYEE,
 		});
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
 	} finally {
 		db.cleanup();
