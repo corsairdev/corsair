@@ -905,6 +905,7 @@ export const BaseProviders = [
 	'reducto',
 	'referralrock',
 	'refiner',
+	'reloadly',
 	'remarkety',
 	'remoet',
 	'remoteretrieval',
@@ -2138,6 +2139,7 @@ export const ProviderDisplayNames = {
 	reducto: 'Reducto',
 	referralrock: 'Referral Rock',
 	refiner: 'Refiner',
+	reloadly: 'Reloadly',
 	remarkety: 'Remarkety',
 	remoet: 'Remoet',
 	remoteretrieval: 'Remote Retrieval',
@@ -3378,6 +3380,7 @@ export type AllProviders =
 	| 'reducto'
 	| 'referralrock'
 	| 'refiner'
+	| 'reloadly'
 	| 'remarkety'
 	| 'remoet'
 	| 'remoteretrieval'

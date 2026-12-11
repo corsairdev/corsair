@@ -1,0 +1,2640 @@
+---
+title: "Reloadly API reference"
+sidebarTitle: "API"
+description: "API reference for the Reloadly plugin in Corsair: every `reloadly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Airtime
+
+### detectOperator
+
+`airtime.detectOperator`
+
+Retrieve the details of a mobile number by making a request using the mobile number and the ISO code of the country where it is registered.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.detectOperator({ phone: 1, countryisocode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `number` | Yes | The mobile number whose details are to be retrieved. |
+| `countryisocode` | `string` | Yes | The ISO code of the country where the mobile number is registered. |
+| `suggestedAmountsMap` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+| `suggestedAmounts` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  operatorId?: number | null,
+  name?: string | null,
+  bundle?: boolean | null,
+  data?: boolean | null,
+  comboProduct?: boolean | null,
+  pin?: boolean | null,
+  supportsLocalAmounts?: boolean | null,
+  denominationType?: string | null,
+  senderCurrencyCode?: string | null,
+  senderCurrencySymbol?: string | null,
+  destinationCurrencyCode?: string | null,
+  destinationCurrencySymbol?: string | null,
+  commission?: number | null,
+  internationalDiscount?: number | null,
+  localDiscount?: number | null,
+  mostPopularAmount?: number | null,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  localMinAmount?: number | null,
+  localMaxAmount?: number | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null
+  } | null,
+  fx?: {
+    rate?: number | null,
+    currencyCode?: string | null
+  } | null,
+  logoUrls?: any[] | null,
+  fixedAmounts?: any[] | null,
+  fixedAmountsDescriptions?: any[] | null,
+  localFixedAmounts?: any[] | null,
+  localFixedAmountsDescriptions?: any[] | null,
+  suggestedAmounts?: any[] | null,
+  suggestedAmountsMap?: any[] | null,
+  promotions?: any[] | null,
+  fees?: {
+    international?: number | null,
+    internationalPercentage?: number | null,
+    local?: number | null,
+    localPercentage?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getBalance
+
+`airtime.getBalance`
+
+Retrieve the details of your account's balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  balance?: number | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  updatedAt?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCommission
+
+`airtime.getCommission`
+
+Retrieve the details of a discount being offered by an operator by making a request with the operator's identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getCommission({ operatorid: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorid` | `number` | Yes | The operator's identification number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    operator?: {
+      operatorId?: number | null,
+      name?: string | null,
+      countryCode?: string | null,
+      status?: boolean | null,
+      data?: boolean | null,
+      bundle?: boolean | null
+    } | null,
+    percentage?: number | null,
+    internationalPercentage?: number | null,
+    localPercentage?: number | null,
+    updatedAt?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCountry
+
+`airtime.getCountry`
+
+Retrieve the details of a country by making a request with its ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getCountry({ countrycode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countrycode` | `string` | Yes | The country's ISO Code. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isoName?: string | null,
+  name?: string | null,
+  continent?: string | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  currencySymbol?: string | null,
+  flag?: string | null,
+  callingCodes?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFxRate
+
+`airtime.getFxRate`
+
+Retrieve the foreign exchange rate details of an operator by making a request with its identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getFxRate({ operatorId: 5, amount: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorId` | `number` | Yes | The operator's identification number. |
+| `amount` | `number` | Yes | The amount to be converted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  fxRate?: number | null,
+  currencyCode?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getNumberPortability
+
+`airtime.getNumberPortability`
+
+The GET method receives the mobile number and the given ISO code of the country where the mobile number is registered as path parameters to make this request. A developer may make use of the GET method when retrieving the details of a number under the following circumstances &#9679; &nbsp; The number details to be retrieved need to be cached. &#9679; &nbsp; The number details to be retrieved are not sensitive - this is determined by the use case involved. &#9679; &nbsp; Details for a single mobile number are required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.airtime.getNumberPortability({ phone: 1, countryCode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `number` | Yes | This is the mobile number whose details are to be retrieved. |
+| `countryCode` | `string` | Yes | This is the &lt;a href="https://en.wikipedia.org/wiki/ISO_3166-1"&gt;ISO code&lt;/a&gt; of the country where the mobile number is registered. |
+| `suggestedAmountsMap` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+| `suggestedAmounts` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  operatorId?: number | null,
+  name?: string | null,
+  bundle?: boolean | null,
+  data?: boolean | null,
+  comboProduct?: boolean | null,
+  pin?: boolean | null,
+  supportsLocalAmounts?: boolean | null,
+  denominationType?: string | null,
+  senderCurrencyCode?: string | null,
+  senderCurrencySymbol?: string | null,
+  destinationCurrencyCode?: string | null,
+  destinationCurrencySymbol?: string | null,
+  commission?: number | null,
+  internationalDiscount?: number | null,
+  localDiscount?: number | null,
+  mostPopularAmount?: number | null,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  localMinAmount?: number | null,
+  localMaxAmount?: number | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null
+  } | null,
+  fx?: {
+    rate?: number | null,
+    currencyCode?: string | null
+  } | null,
+  logoUrls?: any[] | null,
+  fixedAmounts?: any[] | null,
+  fixedAmountsDescriptions?: any[] | null,
+  localFixedAmounts?: any[] | null,
+  localFixedAmountsDescriptions?: any[] | null,
+  suggestedAmounts?: any[] | null,
+  suggestedAmountsMap?: any[] | null,
+  promotions?: any[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getOperator
+
+`airtime.getOperator`
+
+Retrieve the details of an operator by making a request with its identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getOperator({ operatorid: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorid` | `number` | Yes | The operator's identification number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  operatorId?: number | null,
+  name?: string | null,
+  bundle?: boolean | null,
+  data?: boolean | null,
+  comboProduct?: boolean | null,
+  pin?: boolean | null,
+  supportsLocalAmounts?: boolean | null,
+  denominationType?: string | null,
+  senderCurrencyCode?: string | null,
+  senderCurrencySymbol?: string | null,
+  destinationCurrencyCode?: string | null,
+  destinationCurrencySymbol?: string | null,
+  commission?: number | null,
+  internationalDiscount?: number | null,
+  localDiscount?: number | null,
+  mostPopularAmount?: number | null,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  localMinAmount?: number | null,
+  localMaxAmount?: number | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null
+  } | null,
+  fx?: {
+    rate?: number | null,
+    currencyCode?: string | null
+  } | null,
+  logoUrls?: any[] | null,
+  fixedAmounts?: any[] | null,
+  fixedAmountsDescriptions?: any[] | null,
+  localFixedAmounts?: any[] | null,
+  localFixedAmountsDescriptions?: any[] | null,
+  suggestedAmounts?: any[] | null,
+  suggestedAmountsMap?: any[] | null,
+  promotions?: any[] | null,
+  fees?: {
+    international?: number | null,
+    internationalPercentage?: number | null,
+    local?: number | null,
+    localPercentage?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getPromotion
+
+`airtime.getPromotion`
+
+Retrieve the details of a promotion by making a request with its identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getPromotion({ promotionid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionid` | `number` | Yes | The promotion's identification number. |
+| `languageCode` | `string` | No | This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the &lt;a href="https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes" target=__blank__&gt;ISO 639-1&lt;/a&gt; format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    promotionId?: number | null,
+    operatorId?: number | null,
+    title1?: string | null,
+    title2?: string | null,
+    description?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    denominations?: string | null,
+    localDenominations?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTopupStatus
+
+`airtime.getTopupStatus`
+
+Retrieve the real-time status of a top-up by making a request with its identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getTopupStatus({ transactionId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `number` | Yes | The transaction identification number of a top-up |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  transaction?: {
+    transactionId?: number | null,
+    operatorTransactionId?: string | null,
+    customIdentifier?: string | null,
+    recipientPhone?: string | null,
+    senderPhone?: string | null,
+    countryCode?: string | null,
+    operatorId?: number | null,
+    operatorName?: string | null,
+    discount?: number | null,
+    discountCurrencyCode?: string | null,
+    requestedAmount?: number | null,
+    requestedAmountCurrencyCode?: string | null,
+    deliveredAmount?: number | null,
+    deliveredAmountCurrencyCode?: string | null,
+    transactionDate?: string | null,
+    pinDetail?: {
+      serial?: string | null,
+      info?: string | null,
+      value?: string | null,
+      code?: string | null,
+      ivr?: string | null,
+      validity?: string | null
+    } | null,
+    balanceInfo?: {
+      oldBalance?: number | null,
+      newBalance?: number | null,
+      currencyCode?: string | null,
+      currencyName?: string | null,
+      updatedAt?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTransaction
+
+`airtime.getTransaction`
+
+Retrieve the details of a top-up transaction by making a request with its identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.getTransaction({ transactionId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `number` | Yes | This indicates the identification number of the transaction to be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  status?: string | null,
+  operatorTransactionId?: string | null,
+  customIdentifier?: string | null,
+  recipientPhone?: string | null,
+  senderPhone?: string | null,
+  countryCode?: string | null,
+  operatorId?: number | null,
+  operatorName?: string | null,
+  discount?: number | null,
+  discountCurrencyCode?: string | null,
+  requestedAmount?: number | null,
+  requestedAmountCurrencyCode?: string | null,
+  deliveredAmount?: number | null,
+  deliveredAmountCurrencyCode?: string | null,
+  transactionDate?: string | null,
+  pinDetail?: {
+    serial?: string | null,
+    info?: string | null,
+    value?: string | null,
+    code?: string | null,
+    ivr?: string | null,
+    validity?: string | null
+  } | null,
+  balanceInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCommissions
+
+`airtime.listCommissions`
+
+Retrieve the details of every discount being issued by all the airtime and data operators available on Reloadly.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listCommissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | This indicates the number of operators offering discounts to be retrieved on a page. Default value is 200. |
+| `page` | `number` | No | This indicates the page of the discounts list being retrieved. Default value is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    operator?: {
+      operatorId?: number | null,
+      name?: string | null,
+      countryCode?: string | null,
+      status?: boolean | null,
+      data?: boolean | null,
+      bundle?: boolean | null
+    } | null,
+    percentage?: number | null,
+    internationalPercentage?: number | null,
+    localPercentage?: number | null,
+    updatedAt?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCountries
+
+`airtime.listCountries`
+
+Retrieve the details of every country where a top-up can be made.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isoName?: string | null,
+  name?: string | null,
+  continent?: string | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  currencySymbol?: string | null,
+  flag?: string | null,
+  callingCodes?: string[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOperators
+
+`airtime.listOperators`
+
+Retrieve the details of every operator that can be used to send or receive a top-up.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listOperators({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeBundles` | `boolean` | No | Indicates if any airtime and data bundles being offered by the operator should be included in the API response. Default value is true. |
+| `includeData` | `boolean` | No | Indicates if any airtime or data plans being offered by the operator should be included in the API response. Default value is true. |
+| `suggestedAmountsMap` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+| `size` | `number` | No | This indicates the number of operators to be retrieved on a page. Default value is 200. |
+| `page` | `number` | No | This indicates the page of the operator list being retrieved. Default value is 1. |
+| `includeCombo` | `boolean` | No | Indicates if any combo products being offered by the operator should be returned as a response. Default value is true. |
+| `comboOnly` | `boolean` | No | This adds a filter that only returns the available combo operators. Default value is false. |
+| `bundlesOnly` | `boolean` | No | This adds a filter that only returns the available bundle operators. Default value is false. |
+| `dataOnly` | `boolean` | No | This adds a filter that only returns the available data operators. Default value is false |
+| `pinOnly` | `boolean` | No | This adds a filter that only returns the available pin operators. Default value is false |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    id?: number | null,
+    operatorId?: number | null,
+    name?: string | null,
+    bundle?: boolean | null,
+    data?: boolean | null,
+    comboProduct?: boolean | null,
+    pin?: boolean | null,
+    supportsLocalAmounts?: boolean | null,
+    denominationType?: string | null,
+    senderCurrencyCode?: string | null,
+    senderCurrencySymbol?: string | null,
+    destinationCurrencyCode?: string | null,
+    destinationCurrencySymbol?: string | null,
+    commission?: number | null,
+    internationalDiscount?: number | null,
+    localDiscount?: number | null,
+    mostPopularAmount?: number | null,
+    minAmount?: number | null,
+    maxAmount?: number | null,
+    localMinAmount?: number | null,
+    localMaxAmount?: number | null,
+    country?: {
+      isoName?: string | null,
+      name?: string | null
+    } | null,
+    fx?: {
+      rate?: number | null,
+      currencyCode?: string | null
+    } | null,
+    logoUrls?: any[] | null,
+    fixedAmounts?: any[] | null,
+    fixedAmountsDescriptions?: any[] | null,
+    localFixedAmounts?: any[] | null,
+    localFixedAmountsDescriptions?: any[] | null,
+    suggestedAmounts?: any[] | null,
+    suggestedAmountsMap?: any[] | null,
+    promotions?: any[] | null,
+    fees?: {
+      international?: number | null,
+      internationalPercentage?: number | null,
+      local?: number | null,
+      localPercentage?: number | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOperatorsForCountry
+
+`airtime.listOperatorsForCountry`
+
+Retrieve the details of all the operators within a particular country by making a request with the country's ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listOperatorsForCountry({ countrycode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countrycode` | `string` | Yes | The ISO code of the country where the operator is registered. |
+| `suggestedAmountsMap` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+| `suggestedAmounts` | `boolean` | No | Indicates if this field should be returned as a response. Default value is false. |
+| `includePin` | `boolean` | No | Indicates if PIN details if applicable to the operator, should be returned as a response. Default value is true. |
+| `includeData` | `boolean` | No | Indicates if any data plans being offered by the operator should be returned as a response. Default value is true. |
+| `includeBundles` | `boolean` | No | Indicates if any airtime and data bundles being offered by the operator should be returned as a response. Default value is true. |
+| `includeCombo` | `boolean` | No | Indicates if any combo products being offered by the operator should be returned as a response. Default value is true. |
+| `comboOnly` | `boolean` | No | This adds a filter that only returns the available combo operators. Default value is false. |
+| `bundlesOnly` | `boolean` | No | This adds a filter that only returns the available bundle operators. Default value is false. |
+| `dataOnly` | `boolean` | No | This adds a filter that only returns the available data operators. Default value is false |
+| `pinOnly` | `boolean` | No | This adds a filter that only returns the available pin operators. Default value is false |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  operatorId?: number | null,
+  name?: string | null,
+  bundle?: boolean | null,
+  data?: boolean | null,
+  comboProduct?: boolean | null,
+  pin?: boolean | null,
+  supportsLocalAmounts?: boolean | null,
+  denominationType?: string | null,
+  senderCurrencyCode?: string | null,
+  senderCurrencySymbol?: string | null,
+  destinationCurrencyCode?: string | null,
+  destinationCurrencySymbol?: string | null,
+  commission?: number | null,
+  internationalDiscount?: number | null,
+  localDiscount?: number | null,
+  mostPopularAmount?: number | null,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  localMinAmount?: number | null,
+  localMaxAmount?: number | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null
+  } | null,
+  fx?: {
+    rate?: number | null,
+    currencyCode?: string | null
+  } | null,
+  logoUrls?: any[] | null,
+  fixedAmounts?: any[] | null,
+  fixedAmountsDescriptions?: any[] | null,
+  localFixedAmounts?: any[] | null,
+  localFixedAmountsDescriptions?: any[] | null,
+  suggestedAmounts?: any[] | null,
+  suggestedAmountsMap?: any[] | null,
+  promotions?: any[] | null,
+  fees?: {
+    international?: number | null,
+    internationalPercentage?: number | null,
+    local?: number | null,
+    localPercentage?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPromotions
+
+`airtime.listPromotions`
+
+Retrieve the details of every promotion being issued by any operator available on Reloadly.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listPromotions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | This indicates the number of promotions to be retrieved on a page. Default value is 200. |
+| `page` | `number` | No | This indicates the page of the promotions list being retrieved. Default value is 1. |
+| `languageCode` | `string` | No | This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the &lt;a href="https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes" target=__blank__&gt;ISO 639-1&lt;/a&gt; format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    promotionId?: number | null,
+    operatorId?: number | null,
+    title1?: string | null,
+    title2?: string | null,
+    description?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    denominations?: string | null,
+    localDenominations?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPromotionsForCountry
+
+`airtime.listPromotionsForCountry`
+
+Retrieve the details of every promotion going on in a country by making a request with its ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listPromotionsForCountry({ countrycode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countrycode` | `string` | Yes | The ISO code of the country whose promotions are to be retrieved. |
+| `languageCode` | `string` | No | This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the &lt;a href="https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes" target=__blank__&gt;ISO 639-1&lt;/a&gt; format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    promotionId?: number | null,
+    operatorId?: number | null,
+    title1?: string | null,
+    title2?: string | null,
+    description?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    denominations?: string | null,
+    localDenominations?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPromotionsForOperator
+
+`airtime.listPromotionsForOperator`
+
+Retrieve the details of every promotion being ofered by an operator by making a request with the operator's identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listPromotionsForOperator({ operatorid: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorid` | `number` | Yes | The identification number of the operator whose promotions are to be retrieved. |
+| `languageCode` | `string` | No | This indicates the language you want the promotion information to be displayed in. The language code is to be specified in the &lt;a href="https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes" target=__blank__&gt;ISO 639-1&lt;/a&gt; format. Choices are 'EN', 'ES', 'FR', 'IT', 'PT', 'ZH', 'AR', 'HI', 'HT', 'JA' and 'DE'. Default is 'EN'. This is a case-insensitive field. The promotion information is returned in your requested language irrespective of the original language in which the promotion was launched. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    promotionId?: number | null,
+    operatorId?: number | null,
+    title1?: string | null,
+    title2?: string | null,
+    description?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    denominations?: string | null,
+    localDenominations?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactions
+
+`airtime.listTransactions`
+
+Retrieve the details of every top-up transaction carried out on your Reloadly account.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.airtime.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | This indicates the number of transactions to be retrieved on a page. Default value is 200. |
+| `page` | `number` | No | This indicates the page of the transactions list being retrieved. Default value is 1. |
+| `countryCode` | `string` | No | Indicates the ISO code of the country assigned to the top-up's receiver at the time the top-up transaction was made. |
+| `operatorId` | `string` | No | Indicates the operator identification number assigned to the top-up transaction at the time it was made. |
+| `operatorName` | `string` | No | Indicates the operator name assigned to the top-up transaction at the time it was made. |
+| `customIdentifier` | `string` | No | Indicates the unique reference assigned to the top-up transaction at the time it was made. |
+| `startDate` | `string` | No | Indicates the beginning of the timeframe range for the transactions to be retrieved. |
+| `endDate` | `string` | No | Indicates the end of the timeframe range for the transactions to be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  status?: string | null,
+  operatorTransactionId?: string | null,
+  customIdentifier?: string | null,
+  recipientPhone?: string | null,
+  senderPhone?: string | null,
+  countryCode?: string | null,
+  operatorId?: number | null,
+  operatorName?: string | null,
+  discount?: number | null,
+  discountCurrencyCode?: string | null,
+  requestedAmount?: number | null,
+  requestedAmountCurrencyCode?: string | null,
+  deliveredAmount?: number | null,
+  deliveredAmountCurrencyCode?: string | null,
+  transactionDate?: string | null,
+  pinDetail?: {
+    serial?: string | null,
+    info?: string | null,
+    value?: string | null,
+    code?: string | null,
+    ivr?: string | null,
+    validity?: string | null
+  } | null,
+  balanceInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### lookupNumberPortability
+
+`airtime.lookupNumberPortability`
+
+The POST method receives the mobile number and the given ISO code of the country where the mobile number is registered as body parameters to make this request. A developer may make use of the POST method when retrieving the details of a number under the following conditions &#9679; &nbsp; The number details to be retrieved are not to be stored or cached. &#9679; &nbsp; The number details to be retrieved are sensitive and need to be protected. &#9679; &nbsp; Details for multiple mobile numbers are required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.airtime.lookupNumberPortability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | This is the mobile number whose operator details are to be retrieved. |
+| `countryCode` | `string` | No | This indicates the &lt;a href="https://en.wikipedia.org/wiki/ISO_3166-1" target=__blank__&gt;ISO code of the receiving mobile number's country. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  operatorId?: number | null,
+  name?: string | null,
+  bundle?: boolean | null,
+  data?: boolean | null,
+  comboProduct?: boolean | null,
+  pin?: boolean | null,
+  supportsLocalAmounts?: boolean | null,
+  denominationType?: string | null,
+  senderCurrencyCode?: string | null,
+  senderCurrencySymbol?: string | null,
+  destinationCurrencyCode?: string | null,
+  destinationCurrencySymbol?: string | null,
+  commission?: number | null,
+  internationalDiscount?: number | null,
+  localDiscount?: number | null,
+  mostPopularAmount?: number | null,
+  minAmount?: number | null,
+  maxAmount?: number | null,
+  localMinAmount?: number | null,
+  localMaxAmount?: number | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null
+  } | null,
+  fx?: {
+    rate?: number | null,
+    currencyCode?: string | null
+  } | null,
+  logoUrls?: any[] | null,
+  fixedAmounts?: any[] | null,
+  fixedAmountsDescriptions?: any[] | null,
+  localFixedAmounts?: any[] | null,
+  localFixedAmountsDescriptions?: any[] | null,
+  suggestedAmounts?: any[] | null,
+  suggestedAmountsMap?: any[] | null,
+  promotions?: any[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendTopup
+
+`airtime.sendTopup`
+
+Recharge a mobile number with airtime or data by making a request with its operator details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.airtime.sendTopup({
+	operatorId: '5',
+	amount: '10',
+	recipientPhone: { countryCode: 'US', number: '2025550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorId` | `string` | Yes | This indicates the operator's identification number. |
+| `amount` | `string` | Yes | This indicates the amount of airtime or data that is to be recharged. |
+| `useLocalAmount` | `boolean` | No | This indicates if the recharge is to be made in the operator's local currency. Default is false. |
+| `customIdentifier` | `string` | No | This indicates the transaction reference of the recharge. Note that each transaction reference is to be unique. Once a reference has been used for a top-up, it cannot be reused. &lt;br&gt; &lt;br&gt; _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._ |
+| `recipientEmail` | `string` | No | This indicates the top-up receiver's email (only applicable to Nauta Cuba top-ups). |
+| `recipientPhone` | `object` | Yes | This contains information on the top-up recipient's phone details. |
+| `senderPhone` | `object` | No | This contains information on the top-up sender's phone details. |
+
+<AccordionGroup>
+<Accordion title="recipientPhone full type">
+
+```text
+{
+  countryCode?: string,
+  number?: string
+}
+```
+</Accordion>
+
+<Accordion title="senderPhone full type">
+
+```text
+{
+  countryCode?: string,
+  number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  status?: string | null,
+  operatorTransactionId?: string | null,
+  customIdentifier?: string | null,
+  recipientPhone?: number | null,
+  senderPhone?: string | null,
+  countryCode?: string | null,
+  operatorId?: number | null,
+  operatorName?: string | null,
+  discount?: number | null,
+  discountCurrencyCode?: string | null,
+  requestedAmount?: number | null,
+  requestedAmountCurrencyCode?: string | null,
+  deliveredAmount?: number | null,
+  deliveredAmountCurrencyCode?: string | null,
+  transactionDate?: string | null,
+  fee?: number | null,
+  pinDetail?: {
+    serial?: number | null,
+    info?: string | null,
+    value?: string | null,
+    code?: number | null,
+    ivr?: string | null,
+    validity?: string | null
+  } | null,
+  balanceInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendTopupAsync
+
+`airtime.sendTopupAsync`
+
+This endpoint helps users by returning a transactionId for every top-up transaction made. This ID can then be used to requery the transaction and get its real-time status. This guide provides more information on how to work with async top-ups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.airtime.sendTopupAsync({
+	operatorId: '5',
+	amount: '10',
+	recipientPhone: { countryCode: 'US', number: '2025550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operatorId` | `string` | Yes | This indicates the operator's identification number. |
+| `amount` | `string` | Yes | This indicates the amount of airtime or data that is to be recharged. |
+| `useLocalAmount` | `boolean` | No | This indicates if the recharge is to be made in the operator's local currency. Default is false. |
+| `customIdentifier` | `string` | No | This indicates the transaction reference of the recharge. Note that each transaction reference is to be unique. Once a reference has been used for a top-up, it cannot be reused. &lt;br&gt; &lt;br&gt; _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._ |
+| `recipientEmail` | `string` | No | This indicates the top-up receiver's email (only applicable to Nauta Cuba top-ups). |
+| `recipientPhone` | `object` | Yes | This contains information on the top-up recipient's phone details. |
+| `senderPhone` | `object` | No | This contains information on the top-up sender's phone details. |
+
+<AccordionGroup>
+<Accordion title="recipientPhone full type">
+
+```text
+{
+  countryCode?: string,
+  number?: string
+}
+```
+</Accordion>
+
+<Accordion title="senderPhone full type">
+
+```text
+{
+  countryCode?: string,
+  number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Gift Cards
+
+### createOrder
+
+`giftCards.createOrder`
+
+Order a gift card product by making a request with its details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.giftCards.createOrder({
+	senderName: 'example',
+	productId: 1,
+	quantity: 1,
+	unitPrice: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number` | Yes | This indicates the product identification number of the gift card to be purchased/ordered. |
+| `quantity` | `number` | Yes | This indicates the number of gift cards to be ordered. |
+| `unitPrice` | `number` | Yes | This indicates the price of the gift card to be purchased. &lt;br&gt;&lt;br&gt; _Note that this must be specified using a price listed in any of the following sections &lt;br&gt; &lt;br&gt; 1. The **fixedRecipientDenominations** section of the gift card product's details — for gift cards where **denominationType** equals **FIXED** &lt;br&gt; &lt;br&gt; 2. The **minRecipientDenominations** or **maxRecipientDenominations** section of the gift card product's details — for gift cards where **denominationType** equals **RANGE**_. |
+| `customIdentifier` | `string` | No | This is a unique reference assigned to a gift card order before it is purchased. &lt;br&gt; &lt;br&gt; _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._ |
+| `productAdditionalRequirements` | `object` | No | This optional object allows the passage of additional information that may be required for some products. |
+| `senderName` | `string` | Yes | This indicates the name on the gift card receipt upon purchase. |
+| `recipientEmail` | `string` | No | This indicates the recipient's email for the gift card purchase. If absent, no email will be sent from Reloadly's end. |
+| `recipientPhoneDetails` | `object` | No | This is an object that contains details of the recipient's mobile number. It can be used as a second layer of authentication for recipients of gift card purchases. |
+| `preOrder` | `boolean` | No | Set it to true if your users want to pre-order the gift card. If you omit this parameter, it will default to false |
+
+<AccordionGroup>
+<Accordion title="productAdditionalRequirements full type">
+
+```text
+{
+  userId?: string
+}
+```
+</Accordion>
+
+<Accordion title="recipientPhoneDetails full type">
+
+```text
+{
+  countryCode?: string,
+  phoneNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  amount?: number | null,
+  discount?: number | null,
+  currencyCode?: string | null,
+  fee?: number | null,
+  recipientEmail?: string | null,
+  customIdentifier?: string | null,
+  status?: string | null,
+  product?: {
+    productId?: number | null,
+    productName?: string | null,
+    countryCode?: string | null,
+    quantity?: number | null,
+    unitPrice?: number | null,
+    totalPrice?: number | null,
+    currencyCode?: string | null,
+    brand?: {
+      brandId?: number | null,
+      brandName?: string | null
+    } | null
+  } | null,
+  smsFee?: number | null,
+  totalFee?: number | null,
+  recipientPhone?: string | null,
+  transactionCreatedTime?: string | null,
+  preOrdered?: boolean | null,
+  balaneInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    cost?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getBalance
+
+`giftCards.getBalance`
+
+Retrieve the details of your account's balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  balance?: number | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  updatedAt?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getCountry
+
+`giftCards.getCountry`
+
+Retrieve the details of a country by making a request with its ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getCountry({ countrycode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countrycode` | `string` | Yes | The country's ISO Code. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isoName?: string | null,
+  name?: string | null,
+  continent?: string | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  currencySymbol?: string | null,
+  flag?: string | null,
+  callingCodes?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getDiscount
+
+`giftCards.getDiscount`
+
+Retrieve the discount details of a giftcard product by making a request with the product's identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getDiscount({ productId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number` | Yes | The product's identification number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    productId?: number | null,
+    productName?: string | null,
+    countryCode?: string | null,
+    global?: boolean | null
+  } | null,
+  discountPercentage?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFxRate
+
+`giftCards.getFxRate`
+
+Retrieve the foreign exchange rate details of a product by making a request with its product ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getFxRate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currencyCode` | `string` | No | This indicates the code of the currency for which the fx-rate will be fetched. |
+| `amount` | `string` | No | Indicates the amount to convert using the fx-rate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  senderCurrency?: string | null,
+  senderAmount?: number | null,
+  recipientCurrency?: string | null,
+  recipientAmount?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getProduct
+
+`giftCards.getProduct`
+
+Retrieve the details of a giftcard product by making a request with the gift card product's identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getProduct({ productid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productid` | `number` | Yes | The product's identification number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productId?: number | null,
+  productName?: string | null,
+  global?: boolean | null,
+  senderFee?: number | null,
+  senderFeePercentage?: number | null,
+  discountPercentage?: number | null,
+  denominationType?: string | null,
+  recipientCurrencyCode?: string | null,
+  recipientCurrencyToSenderCurrencyExchangeRate?: number | null,
+  minRecipientDenomination?: number | null,
+  maxRecipientDenomination?: number | null,
+  senderCurrencyCode?: string | null,
+  minSenderDenomination?: number | null,
+  maxSenderDenomination?: number | null,
+  fixedRecipientDenominations?: any[] | null,
+  fixedSenderDenominations?: any[] | null,
+  fixedRecipientToSenderDenominationsMap?: any[] | null,
+  logoUrls?: any[] | null,
+  brand?: {
+    brandId?: number | null,
+    brandName?: string | null
+  } | null,
+  category?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null,
+    flagUrl?: string | null
+  } | null,
+  redeemInstructions?: {
+    concise?: string | null,
+    verbose?: string | null
+  } | null,
+  additionalRequirements?: {
+    userIdRequired?: boolean | null
+  } | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getRedeemInstructions
+
+`giftCards.getRedeemInstructions`
+
+Retrieve the redeem instruction details of a gift card product by making a request with its product ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getRedeemInstructions({ productId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number` | Yes | The gift card product's ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productId?: number | null,
+  productName?: string | null,
+  concise?: string | null,
+  verbose?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTransaction
+
+`giftCards.getTransaction`
+
+Retrieve information on a gift card transaction by making a request with its transaction identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.getTransaction({ transactionId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | Indicates the identification number of the transaction to be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  amount?: number | null,
+  discount?: number | null,
+  currencyCode?: string | null,
+  fee?: number | null,
+  recipientEmail?: string | null,
+  customIdentifier?: string | null,
+  status?: string | null,
+  product?: {
+    productId?: number | null,
+    productName?: string | null,
+    countryCode?: string | null,
+    quantity?: number | null,
+    unitPrice?: number | null,
+    totalPrice?: number | null,
+    currencyCode?: string | null,
+    brand?: {
+      brandId?: number | null,
+      brandName?: string | null
+    } | null
+  } | null,
+  balaneInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    cost?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null,
+  smsFee?: number | null,
+  totalFee?: number | null,
+  recipientPhone?: string | null,
+  transactionCreatedTime?: string | null,
+  preOrdered?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCategories
+
+`giftCards.listCategories`
+
+Retrieve the details of every gift card category.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCountries
+
+`giftCards.listCountries`
+
+Retrieve the details of every country where a gift card order can be made.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isoName?: string | null,
+  name?: string | null,
+  continent?: string | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  currencySymbol?: string | null,
+  flag?: string | null,
+  callingCodes?: string[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDiscounts
+
+`giftCards.listDiscounts`
+
+Retrieve the details of all available discounts on gift card products that can be purchased on Reloadly.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listDiscounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | Indicates the number of gift card products offering discounts to be retrieved on a page. |
+| `page` | `number` | No | Indicates the page of the list of gift card products offering discounts. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    productId?: number | null,
+    productName?: string | null,
+    countryCode?: string | null,
+    global?: boolean | null
+  } | null,
+  discountPercentage?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listProducts
+
+`giftCards.listProducts`
+
+Retrieve the details of every gift card product that can be purchased on Reloadly. Note that a gift card product may have one or more brands attached to it. For example, an Amazon gift card product may have Amazon UK and Amazon US as two brands attached to the Amazon product.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | This indicates the number of gift card products to be retrieved on a page. |
+| `page` | `number` | No | This indicates the page of the product list being retrieved. |
+| `productName` | `string` | No | Indicates the name of the gift card product. |
+| `countryCode` | `string` | No | Indicates the ISO code of the country whose gift card products are to be retrieved. |
+| `productCategoryId` | `string` | No | Indicates the unique identifier of the category. |
+| `includeRange` | `boolean` | No | Indicates the list of gift card products with the **denominationType** property specified as **RANGE** are to be retrieved. |
+| `includeFixed` | `boolean` | No | Indicates the list of gift card products with the **denominationType** property specified as **FIXED** are to be retrieved. |
+| `global` | `boolean` | No | This is used to retrieve gift card products that are globally available. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productId?: number | null,
+  productName?: string | null,
+  global?: boolean | null,
+  senderFee?: number | null,
+  senderFeePercentage?: number | null,
+  discountPercentage?: number | null,
+  denominationType?: string | null,
+  recipientCurrencyCode?: string | null,
+  recipientCurrencyToSenderCurrencyExchangeRate?: number | null,
+  minRecipientDenomination?: number | null,
+  maxRecipientDenomination?: number | null,
+  senderCurrencyCode?: string | null,
+  minSenderDenomination?: number | null,
+  maxSenderDenomination?: number | null,
+  fixedRecipientDenominations?: any[] | null,
+  fixedSenderDenominations?: any[] | null,
+  fixedRecipientToSenderDenominationsMap?: {
+    object?: any | null
+  }[] | null,
+  logoUrls?: any[] | null,
+  brand?: {
+    brandId?: number | null,
+    brandName?: string | null
+  } | null,
+  category?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null,
+    flagUrl?: string | null
+  } | null,
+  redeemInstructions?: {
+    concise?: string | null,
+    verbose?: string | null
+  } | null,
+  supportsPreOrder?: boolean | null,
+  additionalRequirements?: {
+    userIdRequired?: boolean | null
+  } | null,
+  status?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listProductsForCountry
+
+`giftCards.listProductsForCountry`
+
+Retrieve the details of every giftcard product available to a country by making a request with the country's ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listProductsForCountry({ countrycode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countrycode` | `string` | Yes | The ISO code of the country you want to display available gift cards for. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productId?: number | null,
+  productName?: string | null,
+  global?: boolean | null,
+  senderFee?: number | null,
+  senderFeePercentage?: number | null,
+  discountPercentage?: number | null,
+  denominationType?: string | null,
+  recipientCurrencyCode?: string | null,
+  recipientCurrencyToSenderCurrencyExchangeRate?: number | null,
+  minRecipientDenomination?: number | null,
+  maxRecipientDenomination?: number | null,
+  senderCurrencyCode?: string | null,
+  minSenderDenomination?: number | null,
+  maxSenderDenomination?: number | null,
+  fixedRecipientDenominations?: any[] | null,
+  fixedSenderDenominations?: any[] | null,
+  fixedRecipientToSenderDenominationsMap?: any[] | null,
+  logoUrls?: any[] | null,
+  brand?: {
+    brandId?: number | null,
+    brandName?: string | null
+  } | null,
+  category?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  country?: {
+    isoName?: string | null,
+    name?: string | null,
+    flagUrl?: string | null
+  } | null,
+  redeemInstructions?: {
+    concise?: string | null,
+    verbose?: string | null
+  } | null,
+  additionalRequirements?: {
+    userIdRequired?: boolean | null
+  } | null,
+  status?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRedeemInstructions
+
+`giftCards.listRedeemInstructions`
+
+Retrieve the redeem instruction details of every gift card product that can be purchased via Reloadly.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listRedeemInstructions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  brandId?: number | null,
+  brandName?: string | null,
+  concise?: string | null,
+  verbose?: string | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactions
+
+`giftCards.listTransactions`
+
+Retrieve information on all gift card transactions made on an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.giftCards.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number` | No | This indicates the number of transactions to be retrieved on a page. |
+| `page` | `number` | No | This indicates the page of the transactions list being retrieved. |
+| `customIdentifier` | `string` | No | This is the unique reference assigned to the gift card order before it was purchased. |
+| `startDate` | `string` | No | Indicates the start date for the range of transactions to be retrieved. |
+| `endDate` | `string` | No | Indicates the end date for the range of transactions to be retrieved. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionId?: number | null,
+  amount?: number | null,
+  discount?: number | null,
+  currencyCode?: string | null,
+  fee?: number | null,
+  recipientEmail?: string | null,
+  customIdentifier?: string | null,
+  status?: string | null,
+  product?: {
+    productId?: number | null,
+    productName?: string | null,
+    countryCode?: string | null,
+    quantity?: number | null,
+    unitPrice?: number | null,
+    totalPrice?: number | null,
+    currencyCode?: any | null,
+    brand?: {
+      brandId?: number | null,
+      brandName?: string | null
+    } | null
+  } | null,
+  balaneInfo?: {
+    oldBalance?: number | null,
+    newBalance?: number | null,
+    cost?: number | null,
+    currencyCode?: string | null,
+    currencyName?: string | null,
+    updatedAt?: string | null
+  } | null,
+  smsFee?: number | null,
+  totalFee?: number | null,
+  recipientPhone?: string | null,
+  transactionCreatedTime?: string | null,
+  preOrdered?: boolean | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Utilities
+
+### getBalance
+
+`utilities.getBalance`
+
+Retrieve the details of your account's balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.utilities.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  balance?: number | null,
+  currencyCode?: string | null,
+  currencyName?: string | null,
+  updatedAt?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTransaction
+
+`utilities.getTransaction`
+
+Retrieve the details of a utility payment by making a request with the payment's identification number.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.utilities.getTransaction({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The utility payment's identification number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  transaction?: {
+    id?: number | null,
+    status?: string | null,
+    referenceId?: string | null,
+    amount?: number | null,
+    amountCurrencyCode?: string | null,
+    deliveryAmount?: number | null,
+    deliveryAmountCurrencyCode?: string | null,
+    fee?: number | null,
+    feeCurrencyCode?: string | null,
+    discount?: number | null,
+    discountCurrencyCode?: string | null,
+    submittedAt?: string | null,
+    balanceInfo?: {
+      oldBalance?: number | null,
+      newBalance?: number | null,
+      cost?: number | null,
+      currencyCode?: string | null,
+      currencyName?: string | null,
+      updatedAt?: string | null
+    } | null,
+    billDetails?: {
+      type?: string | null,
+      billerId?: number | null,
+      billerName?: string | null,
+      billerCountryCode?: string | null,
+      serviceType?: string | null,
+      completedAt?: string | null,
+      subscriberDetails?: {
+        accountNumber?: string | null
+      } | null,
+      pinDetails?: {
+        token?: number | null,
+        info1?: string | null,
+        info2?: string | null,
+        info3?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listBillers
+
+`utilities.listBillers`
+
+Retrieve the details of every utility payment service / biller you can access via Reloadly.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.utilities.listBillers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | This is the unique identification number of each biller. It uniquely identifies the biller servicing the utility. |
+| `name` | `string` | No | This indicates the biller's name. In situations where the biller's name is exceptionally long, partial names are used. |
+| `type` | `string` | No | This indicates the type of utility payment handled by the biller. Values included are **ELECTRICITY_BILL_PAYMENT**, **WATER_BILL_PAYMENT**, **TV_BILL_PAYMENT** and **INTERNET_BILL_PAYMENT**. |
+| `serviceType` | `string` | No | This indicates the payment service type being rendered by the utility biller service. Examples are **PREPAID** and **POSTPAID**. |
+| `countryISOCode` | `string` | No | This indicates the &lt;a href="https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes"&gt;ISO code&lt;/a&gt; of the country where the utility biller is operating in. |
+| `page` | `number` | No | This indicates the page of the billers list being retrieved. Default value is 1. |
+| `size` | `number` | No | This indicates the number of billers to be retrieved on a page. Default value is 20. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    id?: number | null,
+    name?: string | null,
+    countryCode?: string | null,
+    countryName?: string | null,
+    denominationType?: string | null,
+    type?: string | null,
+    serviceType?: string | null,
+    localAmountSupported?: boolean | null,
+    localTransactionCurencyCode?: string | null,
+    minLocalTransactionAmount?: number | null,
+    maxLocalTransactionAmount?: number | null,
+    localTransactionFee?: number | null,
+    localTransactionFeePercentage?: number | null,
+    localTransactionFeeCurrencyCode?: string | null,
+    localDiscountPercentage?: number | null,
+    internationalAmountSupported?: boolean | null,
+    internationalTransactionCurrencyCode?: string | null,
+    minInternationalTransactionAmount?: number | null,
+    maxInternationalTransactionAmount?: number | null,
+    localFixedAmounts?: {
+      id?: number | null,
+      amount?: any | null,
+      description?: string | null
+    }[] | null,
+    internationalFixedAmounts?: {
+      id?: number | null,
+      amount?: any | null,
+      description?: string | null
+    }[] | null,
+    internationalTransactionFee?: number | null,
+    internationalTransactionFeePercentage?: number | null,
+    internationalTransactionFeeCurrencyCode?: string | null,
+    internationalDiscountPercentage?: number | null,
+    fx?: {
+      rate?: number | null,
+      currencyCode?: string | null
+    } | null,
+    requiresInvoice?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactions
+
+`utilities.listTransactions`
+
+Retrieve information on all utility payment transactions made on your account. Results can be paginated for your convenience.
+
+**Risk:** `read`
+
+```ts
+await corsair.reloadly.api.utilities.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceId` | `string` | No | The reference ID you may have specified while placing the transaction. |
+| `page` | `number` | No | The page to be retrieved from the transaction list. |
+| `size` | `number` | No | Number of items to include in a single page. |
+| `startDate` | `string` | No | Indicates the start date for the range of transactions to be retrieved. |
+| `endDate` | `string` | No | Indicates the end date for the range of transactions to be retrieved. |
+| `status` | `string` | No | The transaction's status. Can be either **PROCESSING**, **SUCCESSFUL**, **FAILED**, or **REFUNDED**. |
+| `serviceType` | `string` | No | The biller's service type. Can be either **PREPAID** or **POSTPAID**. |
+| `billerType` | `string` | No | The biller's type. Can be either **ELECTRICITY_BILL_PAYMENT**, **WATER_BILL_PAYMENT**, **TV_BILL_PAYMENT**, or **INTERNET_BILL_PAYMENT** |
+| `billerCountryCode` | `string` | No | Indicates the &lt;a href="https://en.wikipedia.org/wiki/ISO_3166-1"&gt;ISO code&lt;/a&gt; of the country where the biller is located. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    code?: string | null,
+    message?: string | null,
+    transaction?: {
+      id?: number | null,
+      status?: string | null,
+      referenceId?: string | null,
+      amount?: number | null,
+      amountCurrencyCode?: string | null,
+      deliveryAmount?: number | null,
+      deliveryAmountCurrencyCode?: string | null,
+      fee?: number | null,
+      feeCurrencyCode?: string | null,
+      discount?: number | null,
+      discountCurrencyCode?: string | null,
+      submittedAt?: string | null,
+      balanceInfo?: {
+        oldBalance?: number | null,
+        newBalance?: number | null,
+        cost?: number | null,
+        currencyCode?: string | null,
+        currencyName?: string | null,
+        updatedAt?: string | null
+      } | null,
+      billDetails?: {
+        type?: string | null,
+        billerId?: number | null,
+        billerName?: string | null,
+        billerCountryCode?: string | null,
+        serviceType?: string | null,
+        completedAt?: string | null,
+        subscriberDetails?: {
+          accountNumber?: string | null
+        } | null,
+        pinDetails?: {
+          token?: number | null,
+          info1?: string | null,
+          info2?: string | null,
+          info3?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### payBill
+
+`utilities.payBill`
+
+Make a utility payment with a biller. A payment is synonymous to a transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reloadly.api.utilities.payBill({ subscriberAccountNumber: 'example', amount: 10, billerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberAccountNumber` | `string` | Yes | This indicates the account, reference, or card number of the subscriber or recipient of the bill payment. |
+| `amount` | `number` | Yes | This indicates the amount to be paid. |
+| `amountId` | `number` | No | Indicates the unique id for fixed amounts. This is only applicable to billers with fixed denomination type. |
+| `billerId` | `number` | Yes | The biller identifiation number you would have retrieved from the **Get Billers** endpoint. |
+| `useLocalAmount` | `boolean` | No | Indicates if the amount being presented is in the local currency of the biller. If this parameter is not provided or is set to false, then the payment will be presented in the user's wallet currency. |
+| `referenceId` | `string` | No | A unique string that you may choose to provide. If you provide one, it will be tied to the transaction. You can query back your transaction with this **referenceId** as well. &lt;br&gt; &lt;br&gt; _Ensure you change the sample custom identifier in the payload before making a request so as to avoid any errors._ |
+| `additionalInfo` | `object` | No | This optional object allows the passage of extra information that may be required by some billers. |
+
+<AccordionGroup>
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  invoiceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  referenceId?: any | null,
+  code?: string | null,
+  message?: string | null,
+  submittedAt?: string | null,
+  finalStatusAvailabilityAt?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
