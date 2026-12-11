@@ -283,3 +283,33 @@ it('keeps the provider reason when a diagnostic path contains an object', () => 
 		}),
 	).toContain('Price: Try again');
 });
+
+it('keeps the bundle quantities sent as strings by Fortnox', async () => {
+	reply(200, {
+		Article: {
+			ArticleNumber: '001',
+			Bundle: { SubItems: [{ ArticleNumber: '002', Quantity: '2' }] },
+		},
+	});
+	await expect(
+		endpointFor('articles.get')(ctx(), { ArticleNumber: '001' }),
+	).resolves.toMatchObject({
+		Article: { Bundle: { SubItems: [{ Quantity: '2' }] } },
+	});
+});
+
+it('takes a manual subitem price only when the price is present', () => {
+	const schema = getFortnoxInputSchema('articles.calculateBundlePrices');
+	const BundleSubItem = {
+		AmountInBundle: 2,
+		SalesPriceInBundle: 150,
+		UserPrice: true,
+	};
+	const args = (row: Record<string, unknown>) => ({
+		BundlePriceCalculation: {
+			Rows: [{ Price: 1100, Bundle: { SubRows: [{ ...row, BundleSubItem }] } }],
+		},
+	});
+	expect(schema.safeParse(args({ Price: 150 })).success).toBe(true);
+	expect(schema.safeParse(args({})).success).toBe(false);
+});

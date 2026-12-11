@@ -1037,7 +1037,7 @@ export type FortnoxFortnoxUnitSinglePayloadItemInput = {
 export type FortnoxFortnoxArticleBundleItemSingleItem = {
 	ArticleNumber?: string | null;
 	FixedPrice?: boolean | null;
-	Quantity?: number | null;
+	Quantity?: number | string | null;
 };
 
 export type FortnoxFortnoxArticleBundleSingleItem = {
@@ -2658,6 +2658,7 @@ type BundlePriceCalculation = {
 					AmountInBundle?: number;
 					SalesPriceInBundle?: number;
 					PriceAdjustment?: boolean;
+					UserPrice?: boolean;
 				};
 			}>;
 		};

@@ -119,6 +119,8 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await keys.set_access_token(storedKey);
 
 		await c.fortnox.api.companyInformation.get({});
+		await keys.set_expires_at('1');
+		await expect(c.fortnox.api.companyInformation.get({})).rejects.toThrow();
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];

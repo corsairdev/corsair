@@ -476,10 +476,11 @@ function validBundleAdjustment(input: unknown): boolean {
 		)
 			return false;
 		return rows.every(
-			({ BundleSubItem }) =>
-				BundleSubItem.PriceAdjustment ||
-				(BundleSubItem.AmountInBundle !== undefined &&
-					BundleSubItem.SalesPriceInBundle !== undefined),
+			({ BundleSubItem, Price }) =>
+				(!BundleSubItem.UserPrice || Price !== undefined) &&
+				(BundleSubItem.PriceAdjustment ||
+					(BundleSubItem.AmountInBundle !== undefined &&
+						BundleSubItem.SalesPriceInBundle !== undefined)),
 		);
 	});
 }
@@ -490,7 +491,7 @@ function buildInputSchema(operation: FortnoxOperationDefinition): z.ZodType {
 		return schema.refine(validBundleAdjustment, {
 			path: ['BundlePriceCalculation', 'Rows'],
 			message:
-				'Specify the amount and price of each subitem, and include all row quantities when using a price adjustment.',
+				'Specify the amount and price of each subitem, and include all row quantities when using a price adjustment. Set a row price when using UserPrice.',
 		});
 	}
 	// With no body every field is a path, query or header parameter, so an

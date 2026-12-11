@@ -159,6 +159,14 @@ export function fortnox<const T extends FortnoxPluginOptions>(
 				ctx.keys?.get_refresh_token?.(),
 			);
 			if (!refreshToken) {
+				if (storedToken) {
+					const expiresAt = await tryGetStoredKey(() =>
+						ctx.keys?.get_expires_at?.(),
+					);
+					if (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+						return storedToken;
+					throw new AuthMissingError('fortnox', 'oauth_2');
+				}
 				const key =
 					storedToken ||
 					((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
