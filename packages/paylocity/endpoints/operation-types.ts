@@ -1276,19 +1276,19 @@ export type PaylocityOperationInputs = {
 		/** Not required. Valid values must match one of the system coded cost centers available in the Additional Rates Cost Center level 3 drop down. This cell must be in a text format.<br /> */
 		costCenter3?: string;
 		/** Required. Common formats include *MM-DD-CCYY*, *CCYY-MM-DD*.<br /> */
-		effectiveDate?: string;
+		effectiveDate: string;
 		/** Not required. Must match one of the system coded check dates available in the Additional Rates End Check Date drop down. Common formats include *MM-DD-CCYY*, *CCYY-MM-DD*.<br /> */
 		endCheckDate?: string;
 		/** Not required. If populated, must match one of the system coded values available in the Additional Rates Job drop down.<br /> */
 		job?: string;
 		/** Required. Enter dollar amount that corresponds to the Per selection.<br /> */
-		rate?: number;
+		rate: number;
 		/** Required. If populated, must match one of the system coded values available in the Additional Rates Rate Code drop down.<br /> */
-		rateCode?: string;
+		rateCode: string;
 		/** Not required.<br />Max length: 4000<br /> */
 		rateNotes?: string;
 		/** Required. Valid values are HOUR or WEEK.<br /> */
-		ratePer?: string;
+		ratePer: string;
 		/** Not required. If populated, must match one of the system coded values available in the Additional Rates Shift drop down.<br /> */
 		shift?: string;
 	};
@@ -2673,7 +2673,7 @@ export type PaylocityOperationInputs = {
 		/** Employee primary tax state. <br />Max Length: 2 */
 		taxState?: string;
 		/** Required. Employer assigned username to log into Onboarding. Duplicate usernames are not allowed. <br />Must be between 3 and 20 characters and cannot have special characters other than . (period) and _ (underscore) */
-		userName?: string;
+		userName: string;
 		/** Employee work email. <br />Max length: 50 */
 		workEmailAddress?: string;
 		/** Employee home zip code. <br />Max length: 10 */
@@ -3063,11 +3063,11 @@ export type PaylocityOperationInputs = {
 			/** Non-primary state tax reciprocity code.<br /> Max length: 50 */
 			reciprocityCode?: string;
 			/** Supplemental check calculation code. Common values are *Blocked* (Taxes blocked on Supplemental checks), *Supp* (Use supplemental Tax Rate-Code). <br />Max length: 10 */
-			specialCheckCalc?: number;
+			specialCheckCalc?: string | number;
 			/** Tax calculation code. Common values are *F* (Flat), *P* (Percentage), *FDFP* (Flat Dollar Amount plus Fixed Percentage). <br />Max length: 10 */
-			taxCalculationCode?: number;
+			taxCalculationCode?: string | number;
 			/** State tax code.<br /> Max length: 50 */
-			taxCode?: number;
+			taxCode?: string | number;
 			/** The state W4 form year <br />Integer */
 			w4FormYear?: number;
 		}>;

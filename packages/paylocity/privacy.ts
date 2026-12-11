@@ -95,7 +95,10 @@ export function collectEcho(
 		const text = String(value).trim();
 		if (
 			HAS_TEXT.test(text) &&
-			(secret || text.length >= 3 || /ids?$/i.test(name))
+			(secret ||
+				text.length >= 3 ||
+				PERSON_NAME.test(normalized(name)) ||
+				/ids?$/i.test(name))
 		) {
 			echoes.push({ text, exact: !secret || text.length < 6 });
 			if (text.length >= 3 && PERSON_NAME.test(name)) {

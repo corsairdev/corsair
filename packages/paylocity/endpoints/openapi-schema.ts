@@ -284,6 +284,16 @@ function schemaFromOpenApi(
 			if (value.format === 'date') stringSchema = z.iso.date();
 			if (value.format === 'date-time')
 				stringSchema = z.iso.datetime({ offset: true, local: true });
+			if (value.format === 'paylocity-date') {
+				const calendarDate = z.iso.date();
+				stringSchema = z.string().refine((text) => {
+					const alternate = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text);
+					const iso = alternate
+						? `${alternate[3]}-${alternate[1]}-${alternate[2]}`
+						: text;
+					return calendarDate.safeParse(iso).success;
+				}, 'Expected a valid MM-DD-YYYY or YYYY-MM-DD date');
+			}
 			if (value.format === 'uuid') stringSchema = z.uuid();
 			if (value.format === 'email') stringSchema = z.email();
 			if (value.format === 'uri') stringSchema = z.url();

@@ -66,7 +66,12 @@ export function createPaylocityOperation<Id extends PaylocityOperationId>(
 				query.append(name, String(value));
 			} else body[name] = value;
 		}
-		if (operation.request === 'json' && Object.keys(body).length === 0) {
+		if (
+			operation.request === 'json' &&
+			id !== 'employees.searchStatuses' &&
+			id !== 'payRates.search' &&
+			Object.keys(body).length === 0
+		) {
 			throw new Error(
 				`Invalid Paylocity input for ${id}: provide at least one request body field`,
 			);
@@ -89,7 +94,9 @@ export function createPaylocityOperation<Id extends PaylocityOperationId>(
 			operation.method === 'GET',
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,

@@ -362,3 +362,89 @@ describe('Paylocity WebLink contract', () => {
 		expect(fetch).toHaveBeenCalledTimes(3);
 	});
 });
+
+it('uses a caller-supplied WebLink token without database configuration', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ employeeId: EMPLOYEE }));
+	const corsair = createCorsair({ plugins: [paylocity({ key: TOKEN })] });
+	await expect(
+		corsair.paylocity.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		}),
+	).resolves.toMatchObject({ employeeId: EMPLOYEE });
+	expect(
+		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
+	).toBe(`Bearer ${TOKEN}`);
+});
+
+it('validates required additional-rate fields and both published calendar formats', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const api = createCorsair({ plugins: [paylocity({ key: TOKEN })] }).paylocity
+		.api;
+	const input = {
+		companyId: COMPANY,
+		employeeId: EMPLOYEE,
+		rate: 25,
+		rateCode: 'REG',
+		ratePer: 'HOUR',
+	};
+	for (const effectiveDate of ['2026-04-15', '04-15-2026'])
+		await api.additionalRates.upsert({ ...input, effectiveDate });
+	await expect(
+		api.additionalRates.upsert({ ...input, effectiveDate: '02-30-2026' }),
+	).rejects.toThrow('valid MM-DD-YYYY or YYYY-MM-DD date');
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('propagates a successful response body interruption and redacts short names', async () => {
+	const interrupted = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(interrupted))
+		.mockResolvedValueOnce(
+			Response.json([{ field: 'firstName', message: 'Invalid name: Li Wu.' }], {
+				status: 422,
+			}),
+		);
+	const api = createCorsair({ plugins: [paylocity({ key: TOKEN })] }).paylocity
+		.api;
+	await expect(
+		api.employees.get({ companyId: COMPANY, employeeId: EMPLOYEE }),
+	).rejects.toThrow('Mock body read failure');
+	await expect(
+		api.emergencyContacts.upsert({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+			firstName: 'Li',
+			lastName: 'Wu',
+		}),
+	).rejects.toThrow('Invalid name: [REDACTED] [REDACTED].');
+});
+
+it('sends the letter codes documented for a staged employee state-tax entry', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([]));
+	const api = createCorsair({ plugins: [paylocity({ key: TOKEN })] }).paylocity
+		.api;
+	const tax = [
+		{ specialCheckCalc: 'Supp', taxCalculationCode: 'F', taxCode: 'NY' },
+	];
+	await api.stagedEmployees.create({
+		companyId: COMPANY,
+		nonPrimaryStateTax: tax,
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toHaveProperty(
+		'nonPrimaryStateTax',
+		tax,
+	);
+});

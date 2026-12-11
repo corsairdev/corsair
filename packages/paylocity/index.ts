@@ -162,6 +162,10 @@ export function paylocity<const T extends PaylocityPluginOptions>(
 			}
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+			const environment = environmentSchema.parse(
+				options.environment ?? 'production',
+			);
+			if (local?.key) return JSON.stringify([environment, local.key]);
 			const [clientId, clientSecret] =
 				local?.clientId || local?.clientSecret
 					? [local?.clientId, local?.clientSecret]
@@ -169,9 +173,6 @@ export function paylocity<const T extends PaylocityPluginOptions>(
 							storedKey(() => ctx.keys.get_client_id()),
 							storedKey(() => ctx.keys.get_client_secret()),
 						]);
-			const environment = environmentSchema.parse(
-				options.environment ?? 'production',
-			);
 			if (!clientId || !clientSecret) {
 				const token =
 					local?.key ?? (await storedKey(() => ctx.keys.get_api_key()));
