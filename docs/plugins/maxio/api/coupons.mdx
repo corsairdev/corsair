@@ -1,0 +1,676 @@
+---
+title: "Maxio API: Coupons"
+sidebarTitle: "Coupons"
+description: "Maxio API reference for Coupons: 7 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`coupons.archive`
+
+Archives a coupon, making it unavailable for future use while remaining active on existing subscriptions. Archiving makes that Coupon unavailable for future use, but allows it to remain attached and functional on existing Subscriptions that are using it. The `archived_at` date and time will be assigned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.coupons.archive({ productFamilyId: 1, couponId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `couponId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`coupons.create`
+
+Creates a coupon under the specified product family. You can create either a flat amount coupon, by specifying `amount_in_cents`, or percentage coupon by specifying `percentage`. See Apply Coupons to Subscriptions (https://docs.maxio.com/billing/catalog/coupons/apply-coupons-to- subscriptions) for information on applying a coupon to a subscription in the Advanced Billing UI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.coupons.create({ productFamilyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `coupon` | `object` | No | — |
+| `restricted_products` | `Record<string, boolean>` | No | An object where the keys are product IDs or handles (prefixed with 'handle:'), and the values are booleans indicating if the coupon should be applicable to the product. |
+| `restricted_components` | `Record<string, boolean>` | No | An object where the keys are component IDs or handles (prefixed with 'handle:'), and the values are booleans indicating if the coupon should be applicable to the component. |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  name?: string,
+  code?: string,
+  description?: string,
+  percentage?: string | number,
+  amount_in_cents?: number,
+  allow_negative_balance?: boolean,
+  recurring?: boolean,
+  end_date?: string,
+  product_family_id?: string,
+  stackable?: boolean,
+  compounding_strategy?: compound | full-price,
+  exclude_mid_period_allocations?: boolean,
+  apply_on_cancel_at_end_of_period?: boolean,
+  apply_on_subscription_expiration?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findByCode
+
+`coupons.findByCode`
+
+Searches for a coupon by code. If you have more than one product family and if the coupon you are trying to find does not belong to the default product family in your site, you need to specify (either in the URL or as a query string param) the `product_family_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.coupons.findByCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_family_id` | `number` | No | — |
+| `code` | `string` | No | — |
+| `currency_prices` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`coupons.get`
+
+Returns a coupon by its system-assigned ID. You must identify the Coupon in this call by the ID parameter assigned to it. If instead you would like to find a Coupon using a Coupon code, use the [Find Coupon]($e/Coupons/findCoupon) endpoint. If the coupon is set to `use_site_exchange_rate: true`, it returns pricing based on the current exchange rate. If the flag is set to false, it returns all of the defined prices for each currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.coupons.get({ productFamilyId: 1, couponId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `couponId` | `number` | Yes | — |
+| `currency_prices` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`coupons.list`
+
+Lists coupons for a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+| `currency_prices` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  date_field?: updated_at | created_at,
+  start_date?: string,
+  end_date?: string,
+  start_datetime?: string,
+  end_datetime?: string,
+  ids?: number[],
+  codes?: string[],
+  use_site_exchange_rate?: boolean,
+  include_archived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`coupons.update`
+
+Updates a coupon. You can restrict a coupon to only apply to specific products / components by optionally passing in hashes of `restricted_products` and/or `restricted_components` in the format: `{ "<product/component_id>": boolean_value }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.coupons.update({ productFamilyId: 1, couponId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `couponId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `coupon` | `object` | No | — |
+| `restricted_products` | `Record<string, boolean>` | No | An object where the keys are product IDs or handles (prefixed with 'handle:'), and the values are booleans indicating if the coupon should be applicable to the product. |
+| `restricted_components` | `Record<string, boolean>` | No | An object where the keys are component IDs or handles (prefixed with 'handle:'), and the values are booleans indicating if the coupon should be applicable to the component. |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  name?: string,
+  code?: string,
+  description?: string,
+  percentage?: string | number,
+  amount_in_cents?: number,
+  allow_negative_balance?: boolean,
+  recurring?: boolean,
+  end_date?: string,
+  product_family_id?: string,
+  stackable?: boolean,
+  compounding_strategy?: compound | full-price,
+  exclude_mid_period_allocations?: boolean,
+  apply_on_cancel_at_end_of_period?: boolean,
+  apply_on_subscription_expiration?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`coupons.validate`
+
+Verifies whether a specific coupon code is valid. This method is useful for validating coupon codes that are entered by a customer. If you have more than one product family and if the coupon you are validating does not belong to the first product family in your site, you need to specify the product family, either in the URL or as a query string param. This can be done by supplying the id or the handle in the `handle:my-family` format. Supplying the `product_family_handle` in the URL: ``` https://<subdomain>.chargify.com/product_families/handle:<product_family_handle>/coupons/validate. <format>?code=<coupon_code> ``` Supplying the `product_family_id` as a query parameter: ``` https://<subdomain>.chargify.com/coupons/validate.<format>? code=<coupon_code>&product_family_id=<id> ```.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.coupons.validate({ code: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `product_family_id` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  coupon?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    description?: string | null,
+    amount?: number | null | null,
+    amount_in_cents?: number | null | null,
+    product_family_id?: number | null,
+    product_family_name?: string | null | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    percentage?: string | null | null,
+    recurring?: boolean | null,
+    recurring_scheme?: string | null,
+    duration_period_count?: number | null | null,
+    duration_interval?: number | null | null,
+    duration_interval_unit?: string | null | null,
+    duration_interval_span?: string | null | null,
+    allow_negative_balance?: boolean | null,
+    archived_at?: string | null | null,
+    conversion_limit?: string | null | null,
+    stackable?: boolean | null,
+    compounding_strategy?: string | null | null,
+    use_site_exchange_rate?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    discount_type?: string | null,
+    exclude_mid_period_allocations?: boolean | null,
+    apply_on_cancel_at_end_of_period?: boolean | null,
+    apply_on_subscription_expiration?: boolean | null,
+    coupon_restrictions?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null,
+      handle?: string | null | null
+    }[] | null,
+    currency_prices?: {
+      id?: number | null | null,
+      currency?: string | null,
+      price?: number | null | null,
+      coupon_id?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

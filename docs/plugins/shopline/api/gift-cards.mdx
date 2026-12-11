@@ -1,0 +1,585 @@
+---
+title: "SHOPLINE API: Gift Cards"
+sidebarTitle: "Gift Cards"
+description: "SHOPLINE API reference for Gift Cards: 9 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGiftCards
+
+`giftCards.createGiftCards`
+
+Create a gift card for the store. Required access scope * `write_gift_card`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.giftCards.createGiftCards({ initial_value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | The gift card code. It must be 8-20 characters long and contain only lowercase letters (a-z) and numbers (0-9). |
+| `customer_id` | `string` | No | The ID of the customer who owns the gift card. Maximum length：64 |
+| `expires_on` | `string` | No | The expiration date and time of the gift card to be created. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). Passing `null` or omitting the field or an empty string `""` sets the gift card to never expire. |
+| `initial_value` | `string` | Yes | The initial amount of the gift card. The value is rounded to two decimal places. The currency unit is the base unit of the store's current settlement currency. |
+| `note` | `string` | No | The note content of the gift card. Maximum length：500 |
+| `recipient_attributes` | `object` | No | The recipient information for the gift card. |
+
+<AccordionGroup>
+<Accordion title="recipient_attributes full type">
+
+```text
+{
+  email?: string,
+  message?: string,
+  nickname?: string,
+  send_around?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gift_card?: {
+    created_at?: string | null,
+    currency?: string | null,
+    initial_value?: string | null,
+    balance?: string | null,
+    code?: string | null,
+    line_item_id?: string | null,
+    note?: string | null,
+    order_id?: string | null,
+    recipient_attributes?: {
+      email?: string | null,
+      message?: string | null,
+      nickname?: string | null,
+      send_around?: string | null
+    } | null,
+    user_id?: string | null,
+    api_client_id?: string | null,
+    customer_id?: string | null,
+    disabled_at?: string | null,
+    expires_on?: string | null,
+    id?: string | null,
+    last_characters?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disableGiftCard
+
+`giftCards.disableGiftCard`
+
+Disable a gift card in the store. Required access scope * `write_gift_card`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.giftCards.disableGiftCard({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | The unique identifier for the gift card. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gift_card?: {
+    id?: string | null,
+    note?: string | null,
+    user_id?: string | null,
+    recipient_attributes?: {
+      nickname?: string | null,
+      send_around?: string | null,
+      email?: string | null,
+      message?: string | null
+    } | null,
+    api_client_id?: string | null,
+    created_at?: string | null,
+    disabled_at?: string | null,
+    last_characters?: string | null,
+    line_item_id?: string | null,
+    order_id?: string | null,
+    balance?: string | null,
+    currency?: string | null,
+    customer_id?: string | null,
+    expires_on?: string | null,
+    initial_value?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGiftCardOperationRecords
+
+`giftCards.getGiftCardOperationRecords`
+
+Retrieve a list of operation records for a specific gift card. Required access scope * `read_gift_card`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.giftCards.getGiftCardOperationRecords({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | Gift Card ID. |
+| `createtime_at_max` | `string` | No | Create time before xxx ( format see ISO8601 ), up to 180 days of data can be queried. |
+| `createtime_at_min` | `string` | No | Create time starts with xxx ( format see ISO8601 ), up to 180 days of data can be queried. |
+| `limit` | `string` | No | Limit of query , default 50 , can not exceed 100. |
+| `operation_type` | `string` | No | Gift Card Operation Types, separate multiple values with commas ",". If left blank, all types will be returned. \| Value \| Description \| \| --- \| --- \| \| OPERATE_ACTION_DEDUCT \| Deduction from gift card payment. \| \| OPERATE_ACTION_REFUND \| Refund returned to gift card. \| \| OPERATE_ACTION_ADJUST_BALANCE \| Balance adjustment by third-party applications. \| |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `sort_order` | `string` | No | Sorted by usage time \| Value \| Description \| \| --- \| --- \| \| asc \| Sorted in ascending order of usage time. \| \| desc \| Sorted in ascending order of usage time, is default. \| |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_id?: string | null,
+  gift_card_id?: string | null,
+  gift_card_records?: {
+    refund_id?: string | null,
+    created_at?: string | null,
+    cur_balance?: number | null,
+    id?: string | null,
+    last_balance?: number | null,
+    operation_type?: string | null,
+    order_id?: string | null,
+    pay_seq?: string | null
+  }[] | null,
+  status?: string | null,
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGiftCards
+
+`giftCards.getGiftCards`
+
+Get the information of gift cards. Required access scope * `read_gift_card`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.giftCards.getGiftCards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at_max` | `string` | No | Specify the latest creation time for the gift card to be queried. Gift cards created on and before this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.htm). |
+| `expires_on_max` | `string` | No | Specify the latest expiration time for the gift card to be queried. Gift cards expiring on and before this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the object in the `gift_cards` array in the response. |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `since_id` | `string` | No | The ID of a specific gift card. Start querying gift cards from this specified ID (including this ID). |
+| `status` | `string` | No | The status of the gift card. Valid values are: - `enabled`: Active and available for checkout. - `disabled`: Inactive and cannot be used for checkout. |
+| `code` | `string` | No | Gift card code. |
+| `created_at_min` | `string` | No | Specify the earliest creation time for the gift card to be queried. Gift cards created on and after this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `expires_on_min` | `string` | No | Specify the earliest expiration time for the gift card to be queried. Gift cards expiring on and after this time will be returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.htm). |
+| `limit` | `string` | No | The quantity limit of gift cards to be queried. Value range: 1-250 Default value: `50` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gift_cards?: {
+    user_id?: string | null,
+    created_at?: string | null,
+    last_characters?: string | null,
+    balance?: string | null,
+    disabled_at?: string | null,
+    initial_value?: string | null,
+    currency?: string | null,
+    customer_id?: string | null,
+    note?: string | null,
+    api_client_id?: string | null,
+    expires_on?: string | null,
+    id?: string | null,
+    line_item_id?: string | null,
+    order_id?: string | null,
+    recipient_attributes?: {
+      nickname?: string | null,
+      send_around?: string | null,
+      email?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryNumberOfGiftCards
+
+`giftCards.queryNumberOfGiftCards`
+
+Get the count of gift cards in the store. Required access scope * `read_gift_card`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.giftCards.queryNumberOfGiftCards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | The status of the gift card. Valid values are: - `enabled`: Active and available for checkout. - `disabled`: Inactive and cannot be used for checkout. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## querySingleGiftCard
+
+`giftCards.querySingleGiftCard`
+
+Get the information of a single gift card. Required access scope * `read_gift_card`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.giftCards.querySingleGiftCard({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | The unique identifier for the gift card. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gift_card?: {
+    expires_on?: string | null,
+    id?: string | null,
+    last_characters?: string | null,
+    line_item_id?: string | null,
+    balance?: string | null,
+    created_at?: string | null,
+    customer_id?: string | null,
+    order_id?: string | null,
+    api_client_id?: string | null,
+    recipient_attributes?: {
+      email?: string | null,
+      message?: string | null,
+      nickname?: string | null,
+      send_around?: string | null
+    } | null,
+    currency?: string | null,
+    initial_value?: string | null,
+    note?: string | null,
+    updated_at?: string | null,
+    user_id?: string | null,
+    disabled_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendGiftCardNotificationToPurchaser
+
+`giftCards.sendGiftCardNotificationToPurchaser`
+
+Send a notification to the gift card buyer's valid email. Each gift card is limited to a maximum of one notification per minute. Required access scope * `write_gift_card`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.giftCards.sendGiftCardNotificationToPurchaser({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | The unique identifier for the gift card. Maximum length：64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendGiftCardNotificationToRecipient
+
+`giftCards.sendGiftCardNotificationToRecipient`
+
+Send a notification to the gift card recipient's valid email. Each gift card is limited to a maximum of one notification per minute. Required access scope * `write_gift_card`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.giftCards.sendGiftCardNotificationToRecipient({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | The unique identifier for the gift card. Maximum length：64 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGiftCard
+
+`giftCards.updateGiftCard`
+
+Update the information of a specified gift card in the store. Required access scope * `write_gift_card`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.giftCards.updateGiftCard({ gift_card_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `string` | Yes | The unique identifier for the gift card. Maximum length：64 |
+| `balance` | `string` | No | The balance of the gift card. The value is rounded to two decimal places. The currency unit is the base unit of the store's current settlement currency. |
+| `customer_id` | `string` | No | The ID of the customer who owns the gift card. Allowed only when the gift card is not bound to a customer. The ID cannot be updated if the gift card already has an assigned customer ID. Maximum length：64 |
+| `expires_on` | `string` | No | The expiration date and time of the gift card to be updated. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). Passing `null` or omitting the field indicates no update to the original expiration time, while passing an empty string `""` sets the gift card to never expire. |
+| `note` | `string` | No | The note content of the gift card. Maximum length：500 |
+| `recipient_attributes` | `object` | No | Gift card gifting information. |
+
+<AccordionGroup>
+<Accordion title="recipient_attributes full type">
+
+```text
+{
+  email?: string,
+  message?: string,
+  nickname?: string,
+  send_around?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gift_card?: {
+    api_client_id?: string | null,
+    currency?: string | null,
+    expires_on?: string | null,
+    id?: string | null,
+    initial_value?: string | null,
+    last_characters?: string | null,
+    line_item_id?: string | null,
+    order_id?: string | null,
+    created_at?: string | null,
+    customer_id?: string | null,
+    disabled_at?: string | null,
+    recipient_attributes?: {
+      send_around?: string | null,
+      email?: string | null,
+      message?: string | null,
+      nickname?: string | null
+    } | null,
+    updated_at?: string | null,
+    balance?: string | null,
+    user_id?: string | null,
+    note?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

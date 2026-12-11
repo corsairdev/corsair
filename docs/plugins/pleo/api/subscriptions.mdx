@@ -1,0 +1,414 @@
+---
+title: "Pleo API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Pleo API reference for Subscriptions: 6 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Creates a subscription for given event type(s).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.subscriptions.create({
+	endpointUrl: 'https://example.com/webhook',
+	eventTypes: ['v1.export-job.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customHeaders` | `Record<string, string>` | No | Key values as headers to be sent to the webhooks vendor |
+| `endpointAuth` | `object` | No | Authentication details for the endpoint |
+| `endpointUrl` | `string` | Yes | The URL where the events should be sent |
+| `eventTypes` | `(v1.export-job.created \| v1.vendor.created)[]` | Yes | Name of the event types you wish to subscribe to. Possible values can be found in the EventType enum. |
+| `status` | `INACTIVE \| ACTIVE` | No | Status of subscription |
+
+<AccordionGroup>
+<Accordion title="endpointAuth full type">
+
+```text
+{
+  credentials?: {
+    password?: string,
+    token?: string,
+    username?: string
+  },
+  type?: NONE | BASIC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    createdAt?: string | null,
+    customHeaders?: Record<string, string> | null,
+    deletedAt?: string | null,
+    deletedBy?: string | null,
+    endpointAuth?: {
+      credentials?: {
+        password?: string | null,
+        token?: string | null,
+        username?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    endpointUrl?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Removes the specified subscription record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.subscriptions.delete({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pleo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Fetches subscription details by the specific subscription ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.subscriptions.get({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the subscription |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    createdAt?: string | null,
+    customHeaders?: Record<string, string> | null,
+    deletedAt?: string | null,
+    deletedBy?: string | null,
+    endpointAuth?: {
+      credentials?: {
+        password?: string | null,
+        token?: string | null,
+        username?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    endpointUrl?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Retrieves a list of subscriptions for the specific event types (registered for the specific company or organisation by the third party application).
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filters subscriptions by status. If the value is null, all subscriptions for the specific event types (registered for the specific company or organisation by the third party application) are returned. |
+| `event_types` | `string[]` | No | Filters subscriptions by versioned event types. If the value is null, all subscriptions for the specific event types (registered for the specific company or organisation by the third party application) are returned. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    createdAt?: string | null,
+    customHeaders?: Record<string, string> | null,
+    deletedAt?: string | null,
+    deletedBy?: string | null,
+    endpointAuth?: {
+      credentials?: {
+        password?: string | null,
+        token?: string | null,
+        username?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    endpointUrl?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivities
+
+`subscriptions.listActivities`
+
+Fetches subscription activities of a given subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.subscriptions.listActivities({ id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the subscription |
+| `operation_types` | `(CREATE \| UPDATE \| DELETE)[]` | No | Filters subscriptions by operationTypes. If the value is null, all subscription activities for the specified subscriptionId are returned. |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    actorUrn?: string | null,
+    createdAt?: string | null,
+    description?: string | null,
+    id?: string | null,
+    operationType?: string | null,
+    subscriptionId?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Modifies the subscription details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.subscriptions.update({
+	id: '123e4567-e89b-12d3-a456-426614174000',
+	endpointUrl: 'https://example.com/webhook',
+	eventTypes: ['v1.export-job.created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the subscription |
+| `customHeaders` | `Record<string, string>` | No | Key values as headers to be sent to the webhooks vendor |
+| `endpointAuth` | `object` | No | Authentication details for the endpoint |
+| `endpointUrl` | `string` | Yes | The URL where the events should be sent |
+| `eventTypes` | `(v1.export-job.created \| v1.vendor.created)[]` | Yes | Name of the event types you wish to subscribe to. Possible values can be found in the EventType enum. |
+| `status` | `INACTIVE \| ACTIVE` | No | Status of subscription |
+
+<AccordionGroup>
+<Accordion title="endpointAuth full type">
+
+```text
+{
+  credentials?: {
+    password?: string,
+    token?: string,
+    username?: string
+  },
+  type?: NONE | BASIC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    createdAt?: string | null,
+    customHeaders?: Record<string, string> | null,
+    deletedAt?: string | null,
+    deletedBy?: string | null,
+    endpointAuth?: {
+      credentials?: {
+        password?: string | null,
+        token?: string | null,
+        username?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    endpointUrl?: string | null,
+    eventTypes?: string[] | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

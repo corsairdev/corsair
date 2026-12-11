@@ -1,0 +1,1147 @@
+---
+title: "Maxio API: Components"
+sidebarTitle: "Components"
+description: "Maxio API reference for Components: 8 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`components.archive`
+
+Archives the component; all current subscribers will continue to be charged as usual.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.components.archive({ productFamilyId: 1, componentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `componentId` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  handle?: string | null | null,
+  pricing_scheme?: string | null | null,
+  unit_name?: string | null,
+  unit_price?: string | null | null,
+  product_family_id?: number | null | null,
+  product_family_name?: string | null | null,
+  product_family_handle?: string | null | null,
+  price_per_unit_in_cents?: number | null | null,
+  kind?: string | null,
+  archived?: boolean | null,
+  description?: string | null | null,
+  default_price_point_id?: number | null | null,
+  overage_prices?: {
+    id?: number | null,
+    component_id?: number | null,
+    starting_quantity?: number | null,
+    ending_quantity?: number | null | null,
+    unit_price?: string | null,
+    price_point_id?: number | null,
+    formatted_unit_price?: string | null,
+    segment_id?: number | null | null
+  }[] | null | null,
+  prices?: {
+    id?: number | null,
+    component_id?: number | null,
+    starting_quantity?: number | null,
+    ending_quantity?: number | null | null,
+    unit_price?: string | null,
+    price_point_id?: number | null,
+    formatted_unit_price?: string | null,
+    segment_id?: number | null | null
+  }[] | null | null,
+  price_point_count?: number | null,
+  price_points_url?: string | null | null,
+  default_price_point_name?: string | null,
+  taxable?: boolean | null,
+  tax_code?: string | null | null,
+  recurring?: boolean | null,
+  upgrade_charge?: string | null | null,
+  downgrade_credit?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  hide_date_range_on_invoice?: boolean | null,
+  allow_fractional_quantities?: boolean | null,
+  item_category?: string | null | null,
+  use_site_exchange_rate?: boolean | null | null,
+  accounting_code?: string | null | null,
+  event_based_billing_metric_id?: number | null,
+  metering_meter_id?: number | null,
+  interval?: number | null,
+  interval_unit?: string | null | null,
+  unspsc_code?: string | null | null,
+  features?: {
+    id?: number | null,
+    feature_template_id?: number | null,
+    feature_key?: string | null,
+    feature_name?: string | null,
+    feature_kind?: string | null,
+    value?: string | null,
+    periodicity_interval?: number | null | null,
+    periodicity_unit?: string | null | null,
+    price_point_type?: string | null | null,
+    price_point_id?: number | null | null,
+    archived_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMetered
+
+`components.createMetered`
+
+Creates a metered component definition under the specified product family. A metered component can then be added and “allocated” for a subscription. Metered components are used to bill for any type of unit that resets to 0 at the end of the billing period (think daily Google Ads clicks or monthly cell phone minutes). This is most commonly associated with usage-based billing and many other pricing schemes. Note that this is different from recurring quantity-based components, which DO NOT reset to zero at the start of every billing period. If you want to bill for a quantity of something that does not change unless you change it, then you want quantity components, instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.components.createMetered({
+	productFamilyId: 'example',
+	metered_component: { name: 'example', unit_name: 'example', pricing_scheme: 'stairstep' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `metered_component` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metered_component full type">
+
+```text
+{
+  name: string,
+  unit_name: string,
+  description?: string,
+  handle?: string,
+  taxable?: boolean,
+  pricing_scheme: stairstep | volume | per_unit | tiered,
+  prices?: {
+    starting_quantity: number | string,
+    ending_quantity?: number | string | null,
+    unit_price: number | string
+  }[],
+  secondary_pricing?: {
+    pricing_scheme?: stairstep | volume | per_unit | tiered,
+    prices?: {
+      starting_quantity: number | string,
+      ending_quantity?: number | string | null,
+      unit_price: number | string
+    }[]
+  },
+  price_points?: {
+    name?: string,
+    handle?: string,
+    pricing_scheme?: stairstep | volume | per_unit | tiered,
+    interval?: number,
+    interval_unit?: day | month | null,
+    prices?: {
+      starting_quantity: number | string,
+      ending_quantity?: number | string | null,
+      unit_price: number | string
+    }[],
+    secondary_pricing?: {
+      pricing_scheme?: stairstep | volume | per_unit | tiered,
+      prices?: {
+        starting_quantity: number | string,
+        ending_quantity?: number | string | null,
+        unit_price: number | string
+      }[]
+    }
+  }[],
+  unit_price?: string | number,
+  tax_code?: string,
+  hide_date_range_on_invoice?: boolean,
+  display_on_hosted_page?: boolean,
+  allow_fractional_quantities?: boolean,
+  public_signup_page_ids?: number[],
+  interval?: number,
+  interval_unit?: day | month | null,
+  unspsc_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOnOff
+
+`components.createOnOff`
+
+Creates an On/Off component definition under the specified product family. An On/Off component can then be added and “allocated” for a subscription. On/off components are used for any flat fee, recurring add on (think $99/month for tech support or a flat add on shipping fee). For more information on components, see our documentation here (https://docs.maxio. com/billing/catalog/products/understand-products). If you have the new [Catalog experience](page:help/announcements/2026-announcements#new-catalog- experience-and-terminology) enabled, taxable components must include a non-blank `tax_code`. Sending `"tax_code": ""` returns `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.components.createOnOff({
+	productFamilyId: 'example',
+	on_off_component: { name: 'example', unit_price: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `on_off_component` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="on_off_component full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  handle?: string,
+  taxable?: boolean,
+  upgrade_charge?: full | prorated | none | null,
+  downgrade_credit?: full | prorated | none | null,
+  price_points?: {
+    name?: string,
+    handle?: string,
+    pricing_scheme?: stairstep | volume | per_unit | tiered,
+    interval?: number,
+    interval_unit?: day | month | null,
+    prices?: {
+      starting_quantity: number | string,
+      ending_quantity?: number | string | null,
+      unit_price: number | string
+    }[],
+    secondary_pricing?: {
+      pricing_scheme?: stairstep | volume | per_unit | tiered,
+      prices?: {
+        starting_quantity: number | string,
+        ending_quantity?: number | string | null,
+        unit_price: number | string
+      }[]
+    }
+  }[],
+  unit_price: string | number,
+  tax_code?: string,
+  hide_date_range_on_invoice?: boolean,
+  display_on_hosted_page?: boolean,
+  allow_fractional_quantities?: boolean,
+  public_signup_page_ids?: number[],
+  interval?: number,
+  interval_unit?: day | month | null,
+  unspsc_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createQuantityBased
+
+`components.createQuantityBased`
+
+Creates a Quantity Based component definition under the specified product family. A Quantity Based component can then be added and “allocated” for a subscription. When defining a Quantity Based component, you can choose one of two types:.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.components.createQuantityBased({
+	productFamilyId: 'example',
+	quantity_based_component: { name: 'example', unit_name: 'example', pricing_scheme: 'stairstep' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `quantity_based_component` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quantity_based_component full type">
+
+```text
+{
+  name: string,
+  unit_name: string,
+  description?: string,
+  handle?: string,
+  taxable?: boolean,
+  pricing_scheme: stairstep | volume | per_unit | tiered,
+  prices?: {
+    starting_quantity: number | string,
+    ending_quantity?: number | string | null,
+    unit_price: number | string
+  }[],
+  secondary_pricing?: {
+    pricing_scheme?: stairstep | volume | per_unit | tiered,
+    prices?: {
+      starting_quantity: number | string,
+      ending_quantity?: number | string | null,
+      unit_price: number | string
+    }[]
+  },
+  upgrade_charge?: full | prorated | none | null,
+  downgrade_credit?: full | prorated | none | null,
+  price_points?: {
+    name?: string,
+    handle?: string,
+    pricing_scheme?: stairstep | volume | per_unit | tiered,
+    interval?: number,
+    interval_unit?: day | month | null,
+    prices?: {
+      starting_quantity: number | string,
+      ending_quantity?: number | string | null,
+      unit_price: number | string
+    }[],
+    secondary_pricing?: {
+      pricing_scheme?: stairstep | volume | per_unit | tiered,
+      prices?: {
+        starting_quantity: number | string,
+        ending_quantity?: number | string | null,
+        unit_price: number | string
+      }[]
+    }
+  }[],
+  unit_price?: string | number,
+  tax_code?: string,
+  hide_date_range_on_invoice?: boolean,
+  recurring?: boolean,
+  display_on_hosted_page?: boolean,
+  allow_fractional_quantities?: boolean,
+  public_signup_page_ids?: number[],
+  interval?: number,
+  interval_unit?: day | month | null,
+  unspsc_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`components.get`
+
+Returns information regarding a component from a specific product family. You can read the component by either the component's id or handle. When using the handle, it must be prefixed with `handle:`.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.components.get({ productFamilyId: 1, componentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `componentId` | `string` | Yes | — |
+| `include_features` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`components.list`
+
+Lists components for a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.components.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_field` | `updated_at \| created_at` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `include_archived` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: number[],
+  use_site_exchange_rate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForFamily
+
+`components.listForFamily`
+
+Lists components for a particular product family.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.components.listForFamily({ productFamilyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productFamilyId` | `number` | Yes | — |
+| `include_archived` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+| `date_field` | `updated_at \| created_at` | No | — |
+| `end_date` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: number[],
+  use_site_exchange_rate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`components.update`
+
+Updates a component. You may read the component by either the component's id or handle. When using the handle, it must be prefixed with `handle:`. If you have the new [Catalog experience](page:help/announcements/2026-announcements#new-catalog- experience-and-terminology) enabled, taxable components must include a non-blank `tax_code`. Sending `"tax_code": ""` returns `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.components.update({
+	componentId: 'example',
+	component: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentId` | `string` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `component` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="component full type">
+
+```text
+{
+  handle?: string,
+  name?: string,
+  description?: string | null,
+  accounting_code?: string | null,
+  taxable?: boolean,
+  tax_code?: string | null,
+  item_category?: Business Software | Consumer Software | Digital Services | Physical Goods | Other | null,
+  display_on_hosted_page?: boolean,
+  upgrade_charge?: full | prorated | none | null,
+  event_based_billing_metric_id?: number,
+  metering_meter_id?: number,
+  metering_formula?: string,
+  unspsc_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component?: {
+    id?: number | null,
+    name?: string | null,
+    handle?: string | null | null,
+    pricing_scheme?: string | null | null,
+    unit_name?: string | null,
+    unit_price?: string | null | null,
+    product_family_id?: number | null | null,
+    product_family_name?: string | null | null,
+    product_family_handle?: string | null | null,
+    price_per_unit_in_cents?: number | null | null,
+    kind?: string | null,
+    archived?: boolean | null,
+    description?: string | null | null,
+    default_price_point_id?: number | null | null,
+    overage_prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    prices?: {
+      id?: number | null,
+      component_id?: number | null,
+      starting_quantity?: number | null,
+      ending_quantity?: number | null | null,
+      unit_price?: string | null,
+      price_point_id?: number | null,
+      formatted_unit_price?: string | null,
+      segment_id?: number | null | null
+    }[] | null | null,
+    price_point_count?: number | null,
+    price_points_url?: string | null | null,
+    default_price_point_name?: string | null,
+    taxable?: boolean | null,
+    tax_code?: string | null | null,
+    recurring?: boolean | null,
+    upgrade_charge?: string | null | null,
+    downgrade_credit?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    hide_date_range_on_invoice?: boolean | null,
+    allow_fractional_quantities?: boolean | null,
+    item_category?: string | null | null,
+    use_site_exchange_rate?: boolean | null | null,
+    accounting_code?: string | null | null,
+    event_based_billing_metric_id?: number | null,
+    metering_meter_id?: number | null,
+    interval?: number | null,
+    interval_unit?: string | null | null,
+    unspsc_code?: string | null | null,
+    features?: {
+      id?: number | null,
+      feature_template_id?: number | null,
+      feature_key?: string | null,
+      feature_name?: string | null,
+      feature_kind?: string | null,
+      value?: string | null,
+      periodicity_interval?: number | null | null,
+      periodicity_unit?: string | null | null,
+      price_point_type?: string | null | null,
+      price_point_id?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
